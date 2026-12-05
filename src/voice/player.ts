@@ -17,6 +17,8 @@ let currentLang: Lang = 'af';
 let playing: AudioBufferSourceNode | null = null;
 let turn = 0;
 
+/** How much the two lists below remember. */
+const LOG_LENGTH = 1000;
 /** What was said last (newest at the end); used by the automatic tests. */
 export const spokenLog: string[] = [];
 /** Clips that really went to the loudspeaker (newest at the end); used by the automatic tests. */
@@ -148,7 +150,7 @@ async function speak(keys: string | string[], options: SayOptions): Promise<void
     if (myTurn !== turn) return;
     const key = list[i];
     spokenLog.push(`${lang}:${key}`);
-    if (spokenLog.length > 80) spokenLog.shift();
+    if (spokenLog.length > LOG_LENGTH) spokenLog.shift();
     const ctx = audio();
     const buf = pack ? await buffer(pack, key) : null;
     if (!buf || !ctx) {
@@ -164,7 +166,7 @@ async function speak(keys: string | string[], options: SayOptions): Promise<void
       continue;
     }
     playedLog.push(`${lang}:${key}`);
-    if (playedLog.length > 80) playedLog.shift();
+    if (playedLog.length > LOG_LENGTH) playedLog.shift();
     await play(ctx, buf, myTurn);
     if (i < list.length - 1 && myTurn === turn) await wait(options.gap ?? 220);
   }

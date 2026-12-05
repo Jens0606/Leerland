@@ -67,6 +67,27 @@ const section = (name) => console.log(`- ${name}`);
     }
   }
 
+  const spokenHas = (n, test) => page.waitForFunction(([from, src]) => window.__leerland.spoken.slice(from).some((x) => new RegExp(src).test(x)), [n, test.source], { timeout: 8000 }).then(() => true).catch(() => false);
+  const centre = async (locator) => {
+    const b = await locator.boundingBox();
+    return { x: b.x + b.width / 2, y: b.y + b.height / 2 };
+  };
+  /** Drags with a finger from one place to another. */
+  async function fingerDrag(from, to) {
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: from.x, y: from.y, id: 3 }] });
+    for (let i = 1; i <= 8; i++) await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: from.x + ((to.x - from.x) * i) / 8, y: from.y + ((to.y - from.y) * i) / 8, id: 3 }] });
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  }
+  /** Taps with the pen. */
+  async function penTap(at) {
+    const pen = (type, buttons) => cdp.send('Input.dispatchMouseEvent', { type, x: at.x, y: at.y, button: type === 'mouseMoved' ? 'none' : 'left', buttons, clickCount: type === 'mouseMoved' ? 0 : 1, pointerType: 'pen' });
+    await pen('mouseMoved', 0);
+    await pen('mousePressed', 1);
+    await pen('mouseReleased', 0);
+  }
+  const filled = () => page.locator('.slot.filled').count();
+  const nextTile = async () => page.locator(`.tray .ltile[data-letter="${(await app.built()).next}"]:not(.used)`).first();
+
   try {
     await app.start();
 
@@ -244,6 +265,146 @@ const section = (name) => console.log(`- ${name}`);
     await app.waitScreen('island');
     check('the island shows the stars of the game', await page.locator('[data-game="patterns"] .star.on').count() === 3);
 
+    section('hear the sound (3–5, gentle)');
+    await page.locator('.topbar .back').click();
+    await app.waitScreen('map');
+    before = await spokenCount();
+    await app.openGame('letters', 'sounds');
+    await page.waitForSelector('.sound-card');
+    await layout('hear the sound');
+    q = await app.hook('L.q');
+    check('the first step offers two pictures', q.kind === 'choice' && await page.locator('[data-option] img').count() === 2);
+    check('the letter is shown with its sound', await page.locator('.sound-card .sound-letter').count() === 1);
+    check('the question ends with the sound of the letter', await spokenHas(before, /^af:Watter prentjie begin met die klank$/) && await spokenHas(before, /^af:\[\[/));
+    await sleep(700);
+    before = await spokenCount();
+    await page.locator('.sound-card').click();
+    check('tapping the letter says its sound again', await spokenHas(before, /^af:\[\[/));
+    before = await spokenCount();
+    await app.answer(false);
+    check('a wrong picture is named, then "try again"', await spokenHas(before, /^af:[a-zë]+$/) && await spokenHas(before, /robeer/), (await spokenSince(before)).join(' | '));
+    before = await spokenCount();
+    await app.answer(true);
+    check('the right picture is named too', await spokenHas(before, /^af:[a-zë-]+$/));
+    await app.playRound();
+    check('a round of sounds ends with stars', await page.locator('.results').count() === 1);
+    await page.locator('[data-action="back"]').click();
+    await app.waitScreen('island');
+    await layout('letter island');
+    check('the youngest find five games on Letter Island', await page.locator('[data-game]').count() === 5);
+
+    section('first letter (3–5)');
+    before = await spokenCount();
+    await page.locator('[data-game="first"]').click();
+    await page.waitForSelector('.pic-card');
+    await layout('first letter');
+    q = await app.hook('L.q');
+    const letterOptions = await page.locator('[data-option]').allTextContents();
+    check('two letters to choose from', letterOptions.length === 2 && letterOptions.every((x) => /^[a-z]$/.test(x)), letterOptions.join(' '));
+    check('the word is said but not written (it would give the answer away)', (await page.locator('.q-stage').textContent()).trim() === '' && await spokenHas(before, /^af:Wat is die eerste letter van$/));
+    before = await spokenCount();
+    await app.answer(true);
+    check('tapping a letter says its sound', await spokenHas(before, /^af:\[\[/));
+    await app.playRound();
+    await page.locator('[data-action="back"]').click();
+    await app.waitScreen('island');
+
+    section('build the word with letter tiles (3–5)');
+    before = await spokenCount();
+    await page.locator('[data-game="build"]').click();
+    await page.waitForSelector('.tray .ltile');
+    await layout('build the word');
+    q = await app.hook('L.q');
+    let built = await app.built();
+    check('the word to build is short', q.kind === 'custom' && q.correct === built.word && built.word.length <= 3, built.word);
+    check('at the first step the word is shown pale, to copy', await page.locator('.slot .slot-model').count() === built.word.length);
+    const tileLetters = (await page.locator('.tray .ltile').allTextContents()).sort().join('');
+    check('the tiles are the letters of the word, mixed', tileLetters === built.word.split('').sort().join('') && (await page.locator('.tray .ltile').allTextContents()).join('') !== built.word, tileLetters);
+    check('the word is said', await spokenHas(before, /^af:Bou die woord$/) && await spokenHas(before, new RegExp(`^af:${built.word}$`)));
+    await sleep(600);
+    before = await spokenCount();
+    await app.wrongTile();
+    await sleep(300);
+    check('a tile that does not come next goes back, with a gentle "try again"', (await filled()) === 0 && await page.locator('.ltile.nope').count() === 1 && await spokenHas(before, /robeer/));
+    // a finger taps the first letter
+    before = await spokenCount();
+    await page.touchscreen.tap(...Object.values(await centre(await nextTile())));
+    await page.waitForFunction(() => document.querySelectorAll('.slot.filled').length === 1);
+    check('a tap with a finger places the letter, and its sound is said', await spokenHas(before, /^af:\[\[/));
+    // a finger drags the next one somewhere that is not the word: it just goes back
+    let tile = await nextTile();
+    let from = await centre(tile);
+    await fingerDrag(from, { x: from.x + 90, y: from.y - 30 });
+    await sleep(200);
+    check('a tile dragged beside the word goes back and nothing is lost', (await filled()) === 1 && (await tile.evaluate((e) => e.style.transform)) === '' && (await app.hook('L.q.total')) === q.total);
+    if (built.word.length === 3) {
+      // ...and dragged onto the word it is placed
+      await fingerDrag(from, await centre(page.locator('.slots')));
+      await page.waitForFunction(() => document.querySelectorAll('.slot.filled').length === 2);
+      check('a tile dragged onto the word is placed', true);
+    }
+    // the pen finishes the word while a hand rests on another tile
+    before = await spokenCount();
+    tile = await nextTile();
+    await penTap(await centre(tile));
+    await page.waitForFunction((n) => document.querySelectorAll('.slot.filled').length === n, built.word.length);
+    check('the pen places the last letter', true);
+    check('the finished word is sounded out and said', await spokenHas(before, new RegExp(`^af:${built.word}$`)) && (await spokenSince(before)).filter((x) => /^af:\[\[/.test(x)).length >= built.word.length, (await spokenSince(before)).join(' | '));
+    await page.waitForFunction((i) => window.__leerland.q.index !== i, q.index, { timeout: 15000 });
+    // two mistakes: the word is shown and comes back later
+    q = await app.hook('L.q');
+    await page.waitForSelector('.tray:not(.off) .ltile');
+    await app.wrongTile();
+    await sleep(700);
+    await app.wrongTile();
+    await sleep(300);
+    built = await app.built();
+    check('after two mistakes the word is shown', await page.locator('.slot.shown').count() === built.word.length && await page.locator('.tray.off').count() === 1);
+    await page.waitForFunction((i) => window.__leerland.q.index !== i, q.index, { timeout: 15000 });
+    check('...and a word comes back at the end', (await app.hook('L.q.total')) === q.total + 1);
+    await app.playRound();
+    check('building words earns stars', await page.locator('.results').count() === 1);
+    await sleep(1200);
+    await layout('build results');
+    await page.locator('[data-action="back"]').click();
+    await app.waitScreen('island');
+
+    section('write a whole word (3–5, gentle)');
+    before = await spokenCount();
+    const starsBeforeWord = await stars();
+    await page.locator('[data-game="write"]').click();
+    await page.waitForFunction(() => window.__leerland.trace && window.__leerland.trace.kind === 'write');
+    let wordHook = await app.hook('({ mode: L.trace.mode, text: L.trace.text, item: L.trace.item, passes: L.trace.passes })');
+    check('the youngest get a short word, and are shown how', wordHook.mode === 'guided' && wordHook.text.length <= 3 && wordHook.passes === wordHook.text.length, JSON.stringify(wordHook));
+    check('the word has its own address, so that Back leaves the game', page.url().endsWith(`#/game/write/${wordHook.item}`));
+    await waitTraceReady();
+    await layout('write the word');
+    check('the picture and the word are shown, and the word is said', (await page.locator('.side-card .word-text').textContent()) === wordHook.text && await spokenHas(before, /^af:Skryf die woord$/) && await spokenHas(before, new RegExp(`^af:${wordHook.text}$`)));
+    before = await spokenCount();
+    for (let i = 0; i < wordHook.text.length; i++) {
+      await page.waitForFunction((n) => window.__leerland.trace && window.__leerland.trace.pass === n, i, { timeout: 15000 });
+      check(`letter ${i + 1} to write is "${wordHook.text[i]}"`, (await app.hook('L.trace.ch')) === wordHook.text[i]);
+      if (i % 2) await traceWithPen();
+      else await traceWithFinger();
+    }
+    await page.waitForSelector('.results', { timeout: 20000 });
+    const wordSaid = await spokenSince(before);
+    check('each letter is followed by its sound, and the word is said at the end', wordSaid.filter((x) => /^af:\[\[/.test(x)).length >= wordHook.text.length && wordSaid.includes(`af:${wordHook.text}`), wordSaid.join(' | '));
+    check('writing a word earns stars', (await stars()) > starsBeforeWord);
+    await sleep(1500);
+    await layout('word results');
+    await page.locator('[data-action="next"]').click();
+    await page.waitForFunction((old) => window.__leerland.trace && window.__leerland.trace.kind === 'write' && window.__leerland.trace.item !== old, wordHook.item, { timeout: 8000 });
+    check('"next" brings another word', true);
+    await page.goBack();
+    await app.waitScreen('island');
+    check('Back from the next word returns to the island', true);
+    check('the island shows the stars for writing words', await page.locator('[data-game="write"] .star.on').count() >= 1);
+    await page.locator('.topbar .back').click();
+    await app.waitScreen('map');
+    await page.locator('[data-island="thinking"]').click();
+    await app.waitScreen('island');
+
     section('everything is kept');
     const kept = await stars();
     await page.reload();
@@ -260,11 +421,58 @@ const section = (name) => console.log(`- ${name}`);
 
     section('the oldest level, against the clock');
     await app.play('Maatjie', '9-11', 'hard');
-    check('an island without games for this age is "still being built"', await page.locator('[data-island="letters"].empty').count() === 1);
+    check('every island has games for the oldest too', await page.locator('.island.empty').count() === 0);
     before = await spokenCount();
-    await page.locator('[data-island="letters"]').click();
-    await sleep(1500);
-    check('...and says so instead of opening', (await app.screen()) === 'map' && (await spokenSince(before)).includes('af:Hierdie eiland word nog gebou.'));
+    await page.locator('[data-island="soon"]').click();
+    check('the island that is still being built says so', await spokenHas(before, /^af:Hierdie eiland word nog gebou\.$/) && (await app.screen()) === 'map');
+
+    section('spelling for the oldest (9–11, challenge)');
+    await app.openGame('letters', 'build');
+    await page.waitForSelector('.tray .ltile');
+    await layout('build (9–11)');
+    q = await app.hook('L.q');
+    let long = await app.built();
+    check('the oldest build long words against the clock', q.timed === true && q.total === 10 && long.word.length >= 6, long.word);
+    check('there are letters among the tiles that do not belong', await page.locator('.tray .ltile').count() > long.word.length);
+    check('nothing is shown in the boxes', await page.locator('.slot-model').count() === 0);
+    await app.buildWord();
+    await page.waitForFunction(() => window.__leerland.q.index === 1, null, { timeout: 15000 });
+    check('a word built quickly scores', Number(await page.locator('.q-score').textContent()) >= 10);
+    await page.waitForSelector('.tray:not(.off) .ltile');
+    before = await spokenCount();
+    await sleep(900);
+    check('the oldest hear each new word too', (await spokenSince(before)).length > 0 || (await app.hook('L.spoken')).slice(-1)[0] === `af:${(await app.built()).word}`);
+    await page.goBack();
+    await app.waitScreen('island');
+    check('Letter Island has two games for the oldest', await page.locator('[data-game]').count() === 2);
+    await page.locator('[data-game="write"]').click();
+    await page.waitForFunction(() => window.__leerland.trace && window.__leerland.trace.kind === 'write');
+    await waitTraceReady();
+    wordHook = await app.hook('({ mode: L.trace.mode, text: L.trace.text, item: L.trace.item })');
+    check('at the challenge level the word is written from memory', wordHook.mode === 'memory' && wordHook.text.length >= 6, JSON.stringify(wordHook));
+    check('...so the word is not shown, only its picture', await page.locator('.side-card .word-text').count() === 0 && (await page.locator('.pass-chips').textContent()).trim() === '');
+    check('...and neither is the letter', await page.locator('.board .ghost').evaluate((e) => getComputedStyle(e).display) === 'none' && await page.locator('.board .guide').evaluate((e) => getComputedStyle(e).display) === 'none');
+    check('there is no "show me" button', await page.locator('[data-action="demo"]').isHidden());
+    await layout('write from memory');
+    const memBoard = await page.locator('.board').boundingBox();
+    for (let i = 0; i < 3; i++) {
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: memBoard.x + 24, y: memBoard.y + memBoard.height - 24, id: 1 }] });
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: memBoard.x + 50, y: memBoard.y + memBoard.height - 30, id: 1 }] });
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+      await sleep(120);
+    }
+    check('after three misses the letter is shown after all', await page.locator('.board.hint').count() === 1 && await page.locator('.board .guide').evaluate((e) => getComputedStyle(e).display) !== 'none');
+    for (let i = 0; i < wordHook.text.length; i++) {
+      await page.waitForFunction((n) => window.__leerland.trace && window.__leerland.trace.pass === n, i, { timeout: 15000 });
+      await traceWithPen();
+    }
+    await page.waitForSelector('.results', { timeout: 20000 });
+    check('once written, the word is shown', (await page.locator('.side-card .word-text').textContent()) === wordHook.text);
+    check('a letter that had to be shown costs a star', await page.locator('.results[data-stars="2"]').count() === 1, await page.locator('.results').getAttribute('data-stars'));
+    await page.locator('[data-action="back"]').click();
+    await app.waitScreen('island');
+    await page.locator('.topbar .back').click();
+    await app.waitScreen('map');
     await app.openGame('numbers', 'sums');
     await page.waitForSelector('.sum-line');
     await layout('sums');
@@ -351,6 +559,17 @@ const section = (name) => console.log(`- ${name}`);
     const en = await spokenSince(before);
     check('the English voice says the sound and the instruction', en.includes('en:[[bˈə]]') && en.includes('en:Trace the letter.'), en.join(' | '));
     await page.goBack();
+    await page.waitForSelector('.tile-grid');
+    await page.goBack();
+    await app.waitScreen('island');
+    before = await spokenCount();
+    await page.locator('[data-game="build"]').click();
+    await page.waitForSelector('.tray .ltile');
+    check('in English, English words are built', await spokenHas(before, /^en:Build the word$/) && await spokenHas(before, new RegExp(`^en:${(await app.built()).word}$`)), (await app.built()).word);
+    check('6–8 "just right" builds without the word to copy', await page.locator('.slot-model').count() === 0);
+    await page.goBack();
+    await app.waitScreen('island');
+    await page.locator('[data-game="letters"]').click();
     await page.waitForSelector('.tile-grid');
 
     section('put away, the app is quiet');

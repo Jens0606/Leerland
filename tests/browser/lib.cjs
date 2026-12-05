@@ -79,7 +79,11 @@ async function open({ width, height, shots, touch = false }) {
     /** Answers the question on the screen; `right` false gives a wrong answer. */
     async answer(right = true) {
       const q = await app.hook('L.q');
-      if (q.kind === 'choice') {
+      if (q.kind === 'custom') {
+        // letter tiles: the whole word, or one tile that does not come next
+        if (right) await app.buildWord();
+        else await app.wrongTile();
+      } else if (q.kind === 'choice') {
         const count = await page.locator('[data-option]').count();
         const i = right ? q.correct : (q.correct + 1) % count;
         await page.locator(`[data-option="${i}"]`).click();
@@ -90,11 +94,32 @@ async function open({ width, height, shots, touch = false }) {
       }
       return q;
     },
+    /** How many boxes of the word are filled, and which letter comes next. */
+    built: () => page.evaluate(() => {
+      const word = document.querySelector('.slots').dataset.word;
+      const filled = document.querySelectorAll('.slot.filled, .slot.shown').length;
+      return { word, filled, next: word[filled] };
+    }),
+    /** Taps the letter tiles of the word that is asked for, in order. */
+    async buildWord() {
+      for (;;) {
+        const b = await app.built();
+        if (b.filled >= b.word.length) break;
+        await page.locator(`.tray .ltile[data-letter="${b.next}"]:not(.used)`).first().click();
+        await page.waitForFunction((n) => document.querySelectorAll('.slot.filled, .slot.shown').length > n, b.filled);
+      }
+    },
+    /** Taps a tile whose letter does not come next. */
+    async wrongTile() {
+      const b = await app.built();
+      const tile = page.locator(`.tray .ltile:not(.used):not([data-letter="${b.next}"])`).first();
+      await tile.click();
+    },
     /** Plays a whole round of a question game. `wrongAt` lists question numbers to get wrong once first. */
     async playRound({ wrongAt = [], shotName } = {}) {
       let guard = 0;
       for (;;) {
-        await page.waitForFunction(() => window.__leerland.q && (window.__leerland.q.finished || document.querySelector('[data-option], .q-answers .pad:not(.off)')));
+        await page.waitForFunction(() => window.__leerland.q && (window.__leerland.q.finished || document.querySelector('[data-option], .q-answers .pad:not(.off), .tray:not(.off) .ltile')));
         const q = await app.hook('L.q');
         if (q.finished) break;
         if (shotName && q.index === 0) await app.shot(shotName);

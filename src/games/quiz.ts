@@ -17,17 +17,39 @@ import { level, oneOf, showResults, storeRound } from './common';
 export interface Option {
   text?: string;
   pic?: string;
+  /** a clip said when the option is tapped (the word of a picture, the sound of a letter) */
+  say?: string;
+}
+
+/** What a game with its own way of answering (letter tiles) is given to report back with. */
+export interface AnswerCtl {
+  /** the answer is right; `clips` are said before the praise */
+  right(clips?: string[]): void;
+  /** a mistake: a gentle hint the first time, the answer is shown after the second */
+  wrong(): void;
+  /** true once the question is over (answered, shown, or out of time) */
+  readonly locked: boolean;
+  /** true when the clock is running: no time for speeches */
+  readonly timed: boolean;
+}
+
+export interface CustomView {
+  /** shows the right answer */
+  reveal(): void;
 }
 
 export type Answer =
   | { kind: 'choice'; options: Option[]; correct: number }
-  | { kind: 'number'; value: number };
+  | { kind: 'number'; value: number }
+  | { kind: 'custom'; key: string; mount(host: HTMLElement, ctl: AnswerCtl): CustomView };
 
 export interface Question {
   /** draws the question */
   show(host: HTMLElement): void;
   /** clips that ask the question */
   say: string[];
+  /** clips that even the oldest hear at every question (the word to spell) */
+  sayEach?: string[];
   answer: Answer;
   /** clips that tell the answer after two wrong tries */
   explain?: string[];
@@ -48,9 +70,9 @@ interface Hook {
   index: number;
   total: number;
   tier: number;
-  kind: 'choice' | 'number';
-  /** index of the right option, or the right number */
-  correct: number;
+  kind: 'choice' | 'number' | 'custom';
+  /** index of the right option, the right number, or the word to build */
+  correct: number | string;
   timed: boolean;
   finished: boolean;
 }
@@ -97,7 +119,7 @@ export function quizScreen(spec: QuizSpec): Promise<Screen> {
       total,
       tier: Math.round(tier),
       kind: current.answer.kind,
-      correct: current.answer.kind === 'choice' ? current.answer.correct : current.answer.value,
+      correct: current.answer.kind === 'choice' ? current.answer.correct : current.answer.kind === 'number' ? current.answer.value : current.answer.key,
       timed,
       finished: false,
     });
@@ -152,17 +174,31 @@ export function quizScreen(spec: QuizSpec): Promise<Screen> {
       setHook(hook());
       // The youngest hear every question; older children hear the first and can tap the speaker.
       if (lv.age !== '9-11' || index === 0) void say(current.say, { after: index === 0 });
+      else if (current.sayEach) void say(current.sayEach);
       startClock(current.seconds ?? 20);
     }
 
     let pad: Pad | null = null;
+    let custom: CustomView | null = null;
+    const ctl: AnswerCtl = {
+      right: (clips) => void right(clips),
+      wrong: () => void wrong(),
+      get locked() {
+        return locked || disposed;
+      },
+      timed,
+    };
     function drawAnswers() {
       const a = current.answer;
       pad = null;
-      if (a.kind === 'choice') {
+      custom = null;
+      if (a.kind === 'custom') {
+        answers.className = 'q-answers custom';
+        custom = a.mount(answers, ctl);
+      } else if (a.kind === 'choice') {
         answers.className = `q-answers choices n${a.options.length}`;
         a.options.forEach((o, i) => {
-          const b = button(o.pic ? 'option with-pic' : 'option', () => void choose(i, b), o.pic ? pic(o.pic) : null, o.text ? h('span', {}, o.text) : null);
+          const b = button(o.pic ? 'option with-pic' : 'option', () => void choose(i, b, o.say ? [o.say] : []), o.pic ? pic(o.pic) : null, o.text ? h('span', {}, o.text) : null);
           b.dataset.option = String(i);
           answers.append(b);
         });
@@ -182,15 +218,15 @@ export function quizScreen(spec: QuizSpec): Promise<Screen> {
       }
     }
 
-    async function choose(i: number, b: HTMLButtonElement) {
+    async function choose(i: number, b: HTMLButtonElement, clips: string[]) {
       if (locked || current.answer.kind !== 'choice') return;
       if (i === current.answer.correct) {
         b.classList.add('right');
-        await right();
+        await right(clips);
       } else {
         b.classList.add('wrong');
         b.disabled = true;
-        await wrong();
+        await wrong(clips);
       }
     }
 
@@ -206,7 +242,8 @@ export function quizScreen(spec: QuizSpec): Promise<Screen> {
       }
     }
 
-    async function right() {
+    async function right(clips: string[] = []) {
+      if (locked) return;
       locked = true;
       stopClock();
       sfx('right');
@@ -219,18 +256,19 @@ export function quizScreen(spec: QuizSpec): Promise<Screen> {
       }
       // Against the clock there is no time for a speech; the sound says it.
       if (timed) await wait(450);
-      else await Promise.race([say(oneOf('praise')), wait(1600)]);
+      else await Promise.race([say([...clips, oneOf('praise')]), wait(1600 + 1300 * clips.length)]);
       await advance();
     }
 
-    async function wrong() {
+    async function wrong(clips: string[] = []) {
+      if (locked) return;
       tries++;
       sfx('oops');
       if (tries >= 2) {
         await reveal(false);
         return;
       }
-      if (!timed) void say(oneOf('tryAgain'));
+      if (!timed) void say([...clips, oneOf('tryAgain')]);
     }
 
     /** Shows the answer: after two wrong tries, or when the clock has run out. */
@@ -239,7 +277,8 @@ export function quizScreen(spec: QuizSpec): Promise<Screen> {
       locked = true;
       stopClock();
       const a = current.answer;
-      if (a.kind === 'choice') {
+      if (a.kind === 'custom') custom?.reveal();
+      else if (a.kind === 'choice') {
         [...answers.children].forEach((c, i) => {
           (c as HTMLButtonElement).disabled = true;
           if (i === a.correct) c.classList.add('right', 'shown');

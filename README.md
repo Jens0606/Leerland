@@ -43,8 +43,12 @@ After that the app opens on **"Who is playing today?"**. A child taps their anim
 
 | | |
 |---|---|
-| **A map with islands** | Letter Island, Number Island and Thinking Island. More islands are being built. |
+| **A map with islands** | Letter Island, Number Island and Thinking Island, each with games for every age level. More islands are being built. |
 | **Write letters** (3–5, 6–8) | Every letter, capital and small: the app shows how it is written, then the child traces it with the pen or a finger, starting at the green dot. The voice says the letter's **sound** and a word that starts with it, with a picture. |
+| **Hear the sound** (3–5, 6–8) | The voice says the sound of a letter; which picture starts with it? Tapping a picture says its word. Later the letter is no longer shown, and at the last step there is only the letter, without its sound. |
+| **First letter** (3–5, 6–8) | A picture and its word; which letter does the word start with? Tapping a letter says its sound. Later come letters that are easily mixed up (b d p, m n), and the last letter of a word. |
+| **Build the word** (all ages) | A picture, its word said out loud, and letter tiles to tap or drag into place. The youngest copy short words that are shown pale and hear them sounded out ("k – a – t ... kat"); the oldest build long words from tiles with letters among them that do not belong. |
+| **Write the word** (all ages) | A whole word written with the pen or a finger, letter by letter: first with the app showing how, then along a dotted line, then by yourself, and at the last step **from memory** (only the picture is shown). |
 | **Write numbers** (3–5, 6–8) | The numbers 0 to 9, written the same way. |
 | **Count with me** (3–5, 6–8) | How many are there? Tapping a thing counts it out loud. |
 | **Sums** (6–8, 9–11) | From 2 + 3 up to times tables, division, missing numbers and three-digit sums. The answer is tapped on big number keys. |
@@ -59,9 +63,13 @@ After that the app opens on **"Who is playing today?"**. A child taps their anim
 
 ### Pen and finger
 
-Both work everywhere. While a letter is being written, a hand resting on the screen does not disturb the pen.
+Both work everywhere. While a letter is being written or a letter tile is being moved, a hand resting on the screen does not disturb the pen.
+
+The app cannot read handwriting. It knows which letter comes next and follows the pen along it; in "Write the word" from memory it shows only where the letter starts, and shows the way after three misses.
 
 ### The voice
+
+The letter games only use words that are written as they sound at the place that matters: a word in "Hear the sound" starts with the plain sound of its first letter (so no "giraffe" for g and no "uil" for u), and the first words to build and write can be sounded out letter by letter (kat, son, pig, hat). The lists are in `src/content/spelling.ts`.
 
 The voice is made in advance by a speech engine ([Piper](https://github.com/OHF-Voice/piper1-gpl)) and packed into the app as sound clips, so nothing has to be downloaded and it does not depend on the tablet's own text-to-speech. It is a computer voice. If it says a letter sound or a word wrongly, say which one: each can be corrected.
 

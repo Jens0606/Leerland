@@ -1,34 +1,42 @@
 // The writing games: choose a letter (or a number), then write it with the
-// pen or a finger. The capital comes first, then the small letter.
+// pen or a finger. The capital comes first, then the small letter. In
+// "Write the word" a whole word is written the same way, letter by letter.
 //
-// Three steps of help:
+// Four steps of help:
 //   guided – the letter is shown thick and pale with a dotted line inside it,
 //            the app first shows how it is written, and a bead runs ahead
 //   dotted – only the dotted line and the green start dot
 //   free   – a very faint letter and the start dot: "write it yourself"
+//   memory – (words only) nothing but the start dot: the child has to know
+//            which letter comes next. After three misses the way is shown.
 import { back, go, replace, state, type Screen } from '../../app';
 import { getProgress, listProgress } from '../../db';
-import { lang, t } from '../../i18n';
+import { lang, t, type Lang } from '../../i18n';
 import { LETTERS, LETTER_INFO, letterSoundClip } from '../../content/letters';
-import { word } from '../../content/words';
+import { isSoundedOut, soundedOutWords, spellWords } from '../../content/spelling';
+import { word, type Word } from '../../content/words';
 import { hook } from '../../hook';
-import { nextTier, tierRange, type TierBands } from '../../levels';
+import { nextTier, tierRange, type AgeBand, type TierBands, type TierRange } from '../../levels';
 import { sfx } from '../../sfx';
 import { say } from '../../voice/player';
-import { button, h, icon, pic, stars, svg, wait } from '../../ui/dom';
+import { button, h, icon, pic, pick, stars, svg, wait } from '../../ui/dom';
 import { playerChip, topBar } from '../../ui/common';
 import { level, showResults, storeRound, type Finished } from '../common';
 import { COUNTABLE } from '../count';
+import { Recent } from '../recent';
 import { glyph } from './glyphs';
 import { flatten, resample, type Point } from './path';
 import { Tracer, traceStars } from './tracer';
 
 export type WriteKind = 'letters' | 'digits';
-export type Mode = 'guided' | 'dotted' | 'free';
+export type Mode = 'guided' | 'dotted' | 'free' | 'memory';
 
 export const DIGITS = '0123456789'.split('');
 export const WRITE_BANDS: TierBands = { '3-5': [1, 2], '6-8': [1, 3], '9-11': [2, 3] };
 const MODES: Mode[] = ['guided', 'dotted', 'free'];
+/** "Write the word": the same three steps, and then from memory. */
+export const WORD_BANDS: TierBands = { '3-5': [1, 2], '6-8': [1, 4], '9-11': [3, 4] };
+const WORD_MODES: Mode[] = ['guided', 'dotted', 'free', 'memory'];
 
 /**
  * The drawing area in the units of the letter shapes: from above the top line
@@ -60,7 +68,7 @@ export function strokePoints(ch: string): Point[][] {
 /** How far from the line still counts, in letter units, before the screen size is taken into account. */
 export function baseTolerance(age: string, challenge: string, mode: Mode): number {
   const byChallenge = challenge === 'gentle' ? 15 : challenge === 'normal' ? 12 : 9.5;
-  return (byChallenge + (age === '3-5' ? 2 : 0)) * (mode === 'free' ? 1.4 : 1);
+  return (byChallenge + (age === '3-5' ? 2 : 0)) * (mode === 'free' || mode === 'memory' ? 1.4 : 1);
 }
 
 const toPoints = (pts: Point[]) => pts.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
@@ -86,6 +94,42 @@ export async function pickerScreen(kind: WriteKind): Promise<Screen> {
 
 // ----- writing it -----
 
+/** Everything the writing screen needs to know about what is written. */
+interface Writing {
+  /** names the screen for its colours and for the tests: letters, digits or write */
+  kind: string;
+  /** what the stars and the step are stored under */
+  game: string;
+  storeItem: string;
+  /** what is being written: a letter, a number, or the id of a word */
+  item: string;
+  /** the characters written, one after the other */
+  chars: string[];
+  mode: Mode;
+  tier: number;
+  range: TierRange;
+  /** shown large beside the page (the letter pair or the number) */
+  title: string | null;
+  /** the picture card; `done` is true once everything is written */
+  card: (cls: string, done: boolean) => HTMLElement;
+  /** said when the picture or the speaker is tapped */
+  name: string[];
+  /** said at the start */
+  intro: string[];
+  /** said when a line is there to follow */
+  traceSay: string[];
+  /** said when there is none */
+  freeSay: string[];
+  /** said after a character that is not the last */
+  afterPass: (index: number) => string[];
+  /** said when everything is written */
+  ending: string[];
+  /** the characters still to come are not shown */
+  hideAhead: boolean;
+  again: () => void;
+  next?: () => void;
+}
+
 export async function traceScreen(kind: WriteKind, item: string): Promise<Screen> {
   const items = itemsOf(kind);
   if (!items.includes(item)) {
@@ -97,15 +141,103 @@ export async function traceScreen(kind: WriteKind, item: string): Promise<Screen
   const range = tierRange(WRITE_BANDS, lv);
   const progress = await getProgress(p.id, kind, item);
   const tier = Math.min(range.max, Math.max(range.min, progress?.tier ?? range.start));
-  const mode = MODES[Math.round(tier) - 1];
-  const chars = charsOf(kind, item);
-  const startedAt = Date.now();
   const example = kind === 'letters' ? word(LETTER_INFO[lang()][item].word) : null;
   /** what the voice says for this letter or number */
   const sound = kind === 'letters' ? letterSoundClip(lang(), item) : item;
-  const title = kind === 'letters' ? `${item.toUpperCase()}${item}` : item;
-  const traceKey = kind === 'letters' ? 'traceLetter' : 'traceDigit';
-  const writeKey = kind === 'letters' ? 'writeLetter' : 'writeDigit';
+  const card = (cls: string): HTMLElement => {
+    if (example) return h('div', { class: `word-card ${cls}` }, pic(example.pic), h('span', { class: 'word-text' }, example[lang()]));
+    const things = h('div', { class: 'digit-things' });
+    const n = Number(item);
+    for (let i = 0; i < n; i++) things.append(pic(word(COUNTABLE[n % COUNTABLE.length]).pic));
+    return h('div', { class: `word-card digit ${cls}` }, h('span', { class: 'digit-big' }, item), things);
+  };
+  const next = items[items.indexOf(item) + 1];
+  return writingScreen({
+    kind,
+    game: kind,
+    storeItem: item,
+    item,
+    chars: charsOf(kind, item),
+    mode: MODES[Math.round(tier) - 1],
+    tier,
+    range,
+    title: kind === 'letters' ? `${item.toUpperCase()}${item}` : item,
+    card,
+    name: example ? [sound, example[lang()]] : [item],
+    intro: [sound],
+    traceSay: [t(kind === 'letters' ? 'traceLetter' : 'traceDigit'), t('startAtDot')],
+    freeSay: [t(kind === 'letters' ? 'writeLetter' : 'writeDigit')],
+    afterPass: () => [sound],
+    ending: example ? [sound, sound, example[lang()]] : [item],
+    hideAhead: false,
+    again: () => go(`/game/${kind}/${item}`),
+    next: next ? () => replace(`/game/${kind}/${next}`) : undefined,
+  });
+}
+
+// ----- writing a whole word -----
+
+/** The words for "Write the word" at an age level and step: short ones that can be sounded out first. */
+export function writeWordPool(l: Lang, age: AgeBand, tier: number): Word[] {
+  const between = (list: Word[], min: number, max: number) => list.filter((w) => w[l].length >= min && w[l].length <= max);
+  if (age === '9-11') return tier >= 4 ? between(spellWords(l), 6, 10) : between(spellWords(l), 5, 7);
+  if (tier <= 1) return between(soundedOutWords(l), 2, 3);
+  if (tier === 2) return between(soundedOutWords(l), 3, 4);
+  return between(spellWords(l), 3, 5);
+}
+
+const recentWords = new Recent(8);
+
+export async function wordScreen(wanted?: string): Promise<Screen> {
+  const p = state.profile!;
+  const lv = level();
+  const l = lang();
+  const range = tierRange(WORD_BANDS, lv);
+  const progress = await getProgress(p.id, 'write', lv.age);
+  const tier = Math.min(range.max, Math.max(range.min, progress?.tier ?? range.start));
+  const chosen = spellWords(l).find((w) => w.id === wanted);
+  if (!chosen) {
+    // No word yet (or one that cannot be written in this language): choose one, and give it its own address.
+    const pool = writeWordPool(l, lv.age, Math.round(tier));
+    const fresh = pool.filter((w) => !recentWords.items.includes(w.id));
+    replace(`/game/write/${pick(fresh.length ? fresh : pool).id}`);
+    return { el: h('main', {}) };
+  }
+  recentWords.add(chosen.id);
+  const mode = WORD_MODES[Math.round(tier) - 1];
+  const text = chosen[l].toLowerCase();
+  const chars = text.split('');
+  // Short regular words are sounded out for the younger children: "k", "a", "t" ... "kat".
+  const sounded = isSoundedOut(l, chosen.id) && lv.age !== '9-11';
+  const card = (cls: string, done: boolean): HTMLElement =>
+    h('div', { class: `word-card ${cls}` }, pic(chosen.pic), mode !== 'memory' || done ? h('span', { class: 'word-text' }, text) : null);
+  return writingScreen({
+    kind: 'write',
+    game: 'write',
+    storeItem: lv.age,
+    item: chosen.id,
+    chars,
+    mode,
+    tier,
+    range,
+    title: null,
+    card,
+    name: [chosen[l]],
+    intro: [t('gameWrite'), chosen[l]],
+    traceSay: [t('startAtDot')],
+    freeSay: [],
+    afterPass: (i) => (sounded ? [letterSoundClip(l, chars[i])] : []),
+    ending: sounded ? [...chars.map((c) => letterSoundClip(l, c)), chosen[l]] : [chosen[l]],
+    hideAhead: mode === 'memory',
+    again: () => go(`/game/write/${chosen.id}`),
+    next: () => replace('/game/write'),
+  });
+}
+
+async function writingScreen(w: Writing): Promise<Screen> {
+  const { kind, item, chars, mode, tier, range } = w;
+  const lv = level();
+  const startedAt = Date.now();
 
   let passIndex = 0;
   let tracer!: Tracer;
@@ -119,6 +251,8 @@ export async function traceScreen(kind: WriteKind, item: string): Promise<Screen
   let saidStart = false;
   let lastActivity = performance.now();
   const accuracies: number[] = [];
+  /** letters for which the way had to be shown */
+  let helped = 0;
 
   // --- the page with its writing lines ---
   const lines = svg('g', { class: 'lines' });
@@ -134,19 +268,12 @@ export async function traceScreen(kind: WriteKind, item: string): Promise<Screen
 
   const chips = h('div', { class: 'pass-chips' });
   const drawChips = () => {
-    chips.replaceChildren(...chars.map((c, i) => h('span', { class: i < passIndex ? 'pass-chip done' : i === passIndex ? 'pass-chip now' : 'pass-chip' }, c)));
+    chips.replaceChildren(...chars.map((c, i) => h('span', { class: i < passIndex ? 'pass-chip done' : i === passIndex ? 'pass-chip now' : 'pass-chip' }, w.hideAhead && i >= passIndex ? '' : c)));
   };
 
-  const sayIt = () => void say(example ? [sound, example[lang()]] : [item]);
-  const exampleCard = (cls: string): HTMLElement => {
-    if (example) return h('div', { class: `word-card ${cls}` }, pic(example.pic), h('span', { class: 'word-text' }, example[lang()]));
-    const things = h('div', { class: 'digit-things' });
-    const n = Number(item);
-    for (let i = 0; i < n; i++) things.append(pic(word(COUNTABLE[n % COUNTABLE.length]).pic));
-    return h('div', { class: `word-card digit ${cls}` }, h('span', { class: 'digit-big' }, item), things);
-  };
-  const side = button('side-card', sayIt, exampleCard(''));
-  side.setAttribute('aria-label', title);
+  const sayIt = () => void say(w.name);
+  const side = button('side-card', sayIt, w.card('', false));
+  side.setAttribute('aria-label', w.title ?? w.name.join(' '));
 
   const showBtn = button('round', () => {
     if (busy || finished) return;
@@ -165,10 +292,13 @@ export async function traceScreen(kind: WriteKind, item: string): Promise<Screen
   const speakBtn = button('round speaker', sayIt, icon('speaker'));
 
   const stage = h('div', { class: 'trace-stage' }, board);
+  // From memory there is nothing to show: the "show me" button would give the letter away.
+  showBtn.hidden = mode === 'memory';
+  chips.classList.toggle('word', chars.length > 2);
   const el = h('main', { class: `screen trace trace-${kind}` },
     topBar({ right: [showBtn, redoBtn] }),
     h('div', { class: 'trace-body' },
-      h('aside', { class: 'trace-side' }, h('div', { class: 'trace-title' }, h('span', { class: 'trace-letters' }, title), speakBtn), side, chips),
+      h('aside', { class: 'trace-side' }, h('div', { class: 'trace-title' }, w.title ? h('span', { class: 'trace-letters' }, w.title) : null, speakBtn), side, chips),
       stage));
 
   const setHook = () => {
@@ -179,6 +309,9 @@ export async function traceScreen(kind: WriteKind, item: string): Promise<Screen
       pass: passIndex,
       passes: chars.length,
       mode,
+      /** the word being written, in "Write the word" */
+      text: kind === 'write' ? chars.join('') : undefined,
+      hint,
       tier: Math.round(tier),
       stroke: tracer.stroke,
       strokes: pts.length,
@@ -351,6 +484,7 @@ export async function traceScreen(kind: WriteKind, item: string): Promise<Screen
     // Still lost: show the dotted line and the bead, whatever the step.
     if (misses >= 3 && !hint) {
       hint = true;
+      helped++;
       board.classList.add('hint');
     }
   }
@@ -424,13 +558,14 @@ export async function traceScreen(kind: WriteKind, item: string): Promise<Screen
     busy = true;
     activeId = null;
     trail = null;
-    accuracies.push(tracer.accuracy);
+    // A letter that had to be shown does not count as written from memory.
+    accuracies.push(mode === 'memory' && hint ? Math.min(tracer.accuracy, 0.6) : tracer.accuracy);
     board.classList.remove('writing', 'hint');
     board.classList.add('done');
     sfx('right');
     const last = passIndex === chars.length - 1;
     chips.children[passIndex]?.classList.replace('now', 'done');
-    if (!last) void say(sound);
+    if (!last) void say(w.afterPass(passIndex));
     setHook();
     await wait(last ? 800 : 1300);
     if (disposed) return;
@@ -450,11 +585,13 @@ export async function traceScreen(kind: WriteKind, item: string): Promise<Screen
     drawChips();
     const accuracy = accuracies.reduce((a, b) => a + b, 0) / accuracies.length;
     // At the gentle level a wobbly line is judged kindly.
-    const earned = traceStars(Math.min(1, accuracy + (lv.challenge === 'gentle' ? 0.12 : 0)));
+    let earned = traceStars(Math.min(1, accuracy + (lv.challenge === 'gentle' ? 0.12 : 0)));
+    // From memory, three stars are for a word written without being shown a letter.
+    if (mode === 'memory' && helped > 0) earned = helped * 3 > chars.length ? 1 : earned === 3 ? 2 : earned;
     const result = { firstTry: Math.round(accuracy * 10), total: 10 };
     const f: Finished = {
-      game: kind,
-      item,
+      game: w.game,
+      item: w.storeItem,
       stars: earned,
       tier: Math.round(tier),
       nextTier: nextTier(tier, result, range, lv.challenge),
@@ -465,33 +602,28 @@ export async function traceScreen(kind: WriteKind, item: string): Promise<Screen
     const saved = await storeRound(f);
     if (disposed) return;
     setHook();
-    // First the letter with its word and picture, then the stars.
-    const card = exampleCard('big');
-    stage.replaceChildren(card);
-    await Promise.race([say(example ? [sound, sound, example[lang()]] : [item]), wait(5000)]);
+    // First the letter (or the word) with its picture, then the stars.
+    stage.replaceChildren(w.card('big', true));
+    side.replaceChildren(w.card('', true));
+    await Promise.race([say(w.ending), wait(2500 + 1000 * w.ending.length)]);
     await wait(350);
     if (disposed) return;
-    const next = items[items.indexOf(item) + 1];
     stage.replaceChildren();
-    showResults(stage, f, saved, {
-      again: () => go(`/game/${kind}/${item}`),
-      back,
-      next: next ? () => replace(`/game/${kind}/${next}`) : undefined,
-    }, exampleCard('big'));
+    showResults(stage, f, saved, { again: w.again, back, next: w.next }, w.card('big', true));
   }
 
   setupPass();
   void (async () => {
     if (mode === 'guided') {
-      void say([sound, t('watchFirst')], { after: true });
+      void say([...w.intro, t('watchFirst')], { after: true });
       await wait(500);
       await demo();
       if (disposed) return;
       busy = false;
-      void say([t(traceKey), t('startAtDot')], { after: true });
+      void say(w.traceSay, { after: true });
     } else {
       busy = false;
-      void say(mode === 'dotted' ? [sound, t(traceKey), t('startAtDot')] : [sound, t(writeKey)], { after: true });
+      void say(mode === 'dotted' ? [...w.intro, ...w.traceSay] : [...w.intro, ...w.freeSay], { after: true });
     }
     setHook();
   })();

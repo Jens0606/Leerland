@@ -43,6 +43,27 @@ const shots = path.join(process.env.SHOTS || 'build/shots', name);
     await page.locator('.topbar .back').click();
     await app.waitScreen('island');
     await app.shot('island-letters');
+    // the sound and spelling games
+    for (const g of ['sounds', 'first', 'build']) {
+      await page.locator(`[data-game="${g}"]`).click();
+      await page.waitForSelector(g === 'sounds' ? '.sound-card' : g === 'first' ? '.pic-card' : '.tray .ltile');
+      await page.waitForTimeout(500);
+      await app.shot(g);
+      if (g === 'build') {
+        await page.locator(`.tray .ltile[data-letter="${(await app.built()).next}"]:not(.used)`).first().click();
+        await page.waitForTimeout(400);
+        await app.shot('build-one-letter');
+      }
+      await page.goBack();
+      await app.waitScreen('island');
+    }
+    await page.locator('[data-game="write"]').click();
+    await page.waitForFunction(() => window.__leerland.trace && window.__leerland.trace.kind === 'write');
+    await app.trace();
+    await page.waitForTimeout(600);
+    await app.shot('write-word');
+    await page.goBack();
+    await app.waitScreen('island');
     await page.locator('.topbar .back').click();
     await app.waitScreen('map');
 

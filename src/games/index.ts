@@ -1,10 +1,13 @@
-// The games of the first three islands.
+// The games of the islands.
 import { registerGame } from './registry';
 import { quizScreen } from './quiz';
 import { countQuiz } from './count';
 import { sumsQuiz } from './sums';
 import { patternsQuiz } from './patterns';
-import { pickerScreen, traceScreen } from './trace/view';
+import { soundsQuiz } from './sounds';
+import { firstQuiz } from './first';
+import { buildQuiz } from './build';
+import { pickerScreen, traceScreen, wordScreen } from './trace/view';
 
 export function registerGames(): void {
   registerGame({
@@ -16,6 +19,10 @@ export function registerGames(): void {
     picker: true,
     open: (args) => (args[0] ? traceScreen('letters', args[0]) : pickerScreen('letters')),
   });
+  registerGame({ id: 'sounds', island: 'letters', title: 'gameSounds', pic: 'ear', ages: ['3-5', '6-8'], open: () => quizScreen(soundsQuiz) });
+  registerGame({ id: 'first', island: 'letters', title: 'gameFirst', pic: 'input-latin-lowercase', ages: ['3-5', '6-8'], open: () => quizScreen(firstQuiz) });
+  registerGame({ id: 'build', island: 'letters', title: 'gameBuild', pic: 'brick', ages: ['3-5', '6-8', '9-11'], open: () => quizScreen(buildQuiz) });
+  registerGame({ id: 'write', island: 'letters', title: 'gameWrite', pic: 'memo', ages: ['3-5', '6-8', '9-11'], open: (args) => wordScreen(args[0]) });
   registerGame({
     id: 'digits',
     island: 'numbers',

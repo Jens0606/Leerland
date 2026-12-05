@@ -281,6 +281,55 @@ public class AppFlowTest {
         return true;
     }
 
+    private int placed() throws Exception {
+        return Integer.parseInt(need("the letters placed so far", "document.querySelectorAll('.slot.filled, .slot.shown').length"));
+    }
+
+    /**
+     * Puts the next letter of the word in its box: a tap on its tile, or the tile dragged up to the word.
+     * Checked by its result (a tile that has been placed is switched off and gives no "click").
+     */
+    private void placeNext(int toolType, boolean drag) throws Exception {
+        String where = "(function(){var s=document.querySelector('.slots');var t=document.querySelector('.tray:not(.off)');if(!s||!t||!L.q||L.q.finished)return null;"
+            + "var w=s.dataset.word;var n=document.querySelectorAll('.slot.filled, .slot.shown').length;if(n>=w.length)return null;"
+            + "var e=t.querySelector('.ltile[data-letter=\"'+w[n]+'\"]:not(.used)');if(!e)return null;var r=e.getBoundingClientRect();var q=s.getBoundingClientRect();"
+            + "return Math.round(r.left+r.width/2)+','+Math.round(r.top+r.height/2)+','+Math.round(q.left+q.width/2)+','+Math.round(q.top+q.height/2)})()";
+        for (int attempt = 1; ; attempt++) {
+            int before = placed();
+            String at = waitFor("the tile of the next letter", where, 30_000);
+            Thread.sleep(150);
+            at = waitFor("the tile of the next letter", where, 30_000);
+            String[] q = at.split(",");
+            double x = Double.parseDouble(q[0]), y = Double.parseDouble(q[1]), sx = Double.parseDouble(q[2]), sy = Double.parseDouble(q[3]);
+            double[][] pts;
+            if (drag) {
+                pts = new double[13][];
+                for (int i = 0; i <= 12; i++) pts[i] = new double[] {x + (sx - x) * i / 12.0, y + (sy - y) * i / 12.0};
+            } else pts = new double[][] {{x, y}};
+            long held = stroke(toolType, pts);
+            boolean landed = false;
+            for (int i = 0; i < 15 && !landed; i++) {
+                landed = placed() > before;
+                if (!landed) Thread.sleep(100);
+            }
+            if (landed) return;
+            log("the letter tile at " + at + " did not land (try " + attempt + "; down for " + held + " ms) :: " + focus());
+            if (attempt >= 4) fail("A letter tile cannot be placed. " + page());
+        }
+    }
+
+    /** Builds the word on the screen from its tiles; returns false when the round is over. */
+    private boolean buildWord(int toolType) throws Exception {
+        waitFor("letter tiles or the end of the round", "L.q && (L.q.finished || document.querySelector('.tray:not(.off) .ltile'))", 40_000);
+        JSONObject q = new JSONObject(need("the question", "L.q"));
+        if (q.getBoolean("finished")) return false;
+        int index = q.getInt("index");
+        int length = q.getString("correct").length();
+        while (placed() < length) placeNext(toolType, false);
+        waitFor("the next word", "L.q && (L.q.finished || L.q.index!==" + index + ")", 40_000);
+        return true;
+    }
+
     private void start() throws Exception {
         waitFor("the app to start", "window.__leerland && window.__leerland.ready", 90_000);
         awaitFront();
@@ -449,6 +498,75 @@ public class AppFlowTest {
                 log("sums against the clock: score " + score + ", stars " + get("L.state.profile.stars"));
                 assertTrue(Integer.parseInt(score) > 0);
                 // Nothing went wrong on the way.
+                assertNull("no clip was missing: " + get("L.missing.join(' | ')"), get("L.missing.length?L.missing.join(' | '):null"));
+            } finally {
+                hush();
+            }
+        }
+    }
+
+    @Test
+    public void t05_letterIsland_aSound_letterTiles_andAWholeWordWithThePen() throws Exception {
+        try (ActivityScenario<MainActivity> scenario = ActivityScenario.launch(MainActivity.class)) {
+            try {
+                start();
+                eval("location.hash='#/profiles';return 1;");
+                waitScreen("profiles");
+                tap(".profile-card:nth-of-type(1)");
+                waitScreen("start");
+                assertEquals("the youngest level is still chosen", "3-5", get("document.querySelector('.level-row.ages .on').dataset.age"));
+                tap(".btn.play");
+                waitScreen("map");
+                tap("[data-island=\"letters\"]");
+                waitScreen("island");
+                assertEquals("five games on Letter Island for the youngest", "5", get("document.querySelectorAll('[data-game]').length"));
+                int starsAtStart = Integer.parseInt(need("the stars", "L.state.profile.stars"));
+
+                // Hear the sound: the big button says the sound; a round is played with taps on the pictures.
+                tap("[data-game=\"sounds\"]");
+                waitFor("a sound to listen to", "document.querySelector('.sound-card') && L.q", 20_000);
+                tap(".sound-card");
+                waitFor("the sound of the letter to be played", "L.played.some(function(x){return x.indexOf('af:[[')===0})", 15_000);
+                int guard = 0;
+                while (answer()) if (++guard > 30) fail("the round does not end");
+                waitFor("the results", "document.querySelector('.results')", 20_000);
+                log("hear the sound: round done; stars " + get("L.state.profile.stars"));
+                tap("[data-action=\"back\"]");
+                waitScreen("island");
+
+                // Build the word: a finger taps a tile, the pen drags one up to the word, the pen taps the rest.
+                tap("[data-game=\"build\"]");
+                waitFor("letter tiles", "document.querySelector('.tray:not(.off) .ltile') && L.q", 20_000);
+                String word = need("the word to build", "document.querySelector('.slots').dataset.word");
+                assertEquals("the word is shown pale to copy", String.valueOf(word.length()), get("document.querySelectorAll('.slot .slot-model').length"));
+                placeNext(MotionEvent.TOOL_TYPE_FINGER, false);
+                assertEquals("a finger placed the first letter", 1, placed());
+                placeNext(MotionEvent.TOOL_TYPE_STYLUS, true);
+                assertEquals("the pen dragged the second letter into place", 2, placed());
+                while (placed() < word.length()) placeNext(MotionEvent.TOOL_TYPE_STYLUS, false);
+                log("built \"" + word + "\" with a finger and the pen");
+                waitFor("the word to be said", "L.played.indexOf('af:" + word + "')>=0", 20_000);
+                waitFor("the next word", "L.q && (L.q.finished || L.q.index!==0)", 40_000);
+                guard = 0;
+                while (buildWord(MotionEvent.TOOL_TYPE_FINGER)) if (++guard > 30) fail("the round does not end");
+                waitFor("the results", "document.querySelector('.results')", 20_000);
+                log("build the word: round done; stars " + get("L.state.profile.stars"));
+                tap("[data-action=\"back\"]");
+                waitScreen("island");
+
+                // Write the word: every letter with the pen or a finger, in turn.
+                tap("[data-game=\"write\"]");
+                waitFor("a word to write", "L.trace && L.trace.kind==='write' && L.trace.text", 20_000);
+                String text = need("the word to write", "L.trace.text");
+                for (int i = 0; i < text.length(); i++) {
+                    waitFor("letter " + (i + 1) + " of " + text, "L.trace && L.trace.pass===" + i + " && !L.trace.finished", 40_000);
+                    write(i % 2 == 0 ? MotionEvent.TOOL_TYPE_STYLUS : MotionEvent.TOOL_TYPE_FINGER);
+                }
+                waitFor("the results", "document.querySelector('.results')", 40_000);
+                int starsAtEnd = Integer.parseInt(need("the stars", "L.state.profile.stars"));
+                log("wrote \"" + text + "\" with the pen; stars " + starsAtStart + " -> " + starsAtEnd);
+                assertTrue("three rounds earn at least three stars", starsAtEnd >= starsAtStart + 3);
+                assertTrue("the written word is said", "true".equals(get("L.played.indexOf('af:" + text + "')>=0")));
                 assertNull("no clip was missing: " + get("L.missing.join(' | ')"), get("L.missing.length?L.missing.join(' | '):null"));
             } finally {
                 hush();
