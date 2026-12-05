@@ -1,0 +1,32 @@
+{
+  "name": "leerland",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "predev": "node scripts/copy-assets.mjs",
+    "dev": "vite",
+    "prebuild": "node scripts/copy-assets.mjs",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "voice:list": "vite-node scripts/voice-phrases.ts",
+    "build:app": "node scripts/copy-assets.mjs && tsc --noEmit && vite build --mode app && cap sync android"
+  },
+  "dependencies": {
+    "@capacitor/android": "8.3.7",
+    "@capacitor/core": "8.3.7",
+    "idb": "^8.0.4"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "8.3.7",
+    "@fontsource/andika": "^5.3.0",
+    "@iconify-json/noto": "^1.2.10",
+    "@types/node": "^22.20.7",
+    "fake-indexeddb": "^6.2.9",
+    "typescript": "^5.9.3",
+    "vite": "^6.4.6",
+    "vite-plugin-pwa": "^1.3.0",
+    "vitest": "^3.2.7"
+  }
+}

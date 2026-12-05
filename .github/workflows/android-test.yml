@@ -1,0 +1,69 @@
+name: Android tests
+
+# Runs the unit tests and then the whole app on an Android emulator (tablet).
+# Used on working branches before a change is released from main.
+on:
+  push:
+    branches: ['claude/**']
+  workflow_dispatch:
+
+concurrency:
+  group: android-test-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  emulator:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Android SDK (preinstalled on the runner)
+        run: |
+          SDKM="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          [ -x "$SDKM" ] || SDKM="$(ls -d $ANDROID_HOME/cmdline-tools/*/bin/sdkmanager | sort -V | tail -1)"
+          yes | "$SDKM" --licenses > /dev/null || true
+          "$SDKM" --install "platforms;android-36" "build-tools;36.0.0" > /dev/null
+      - run: npm ci
+      - run: npm test
+      - name: Voice clips
+        uses: ./.github/actions/voice
+      - name: Build the web app for Android
+        run: npm run build:app
+      - name: Enable hardware acceleration for the emulator
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Run the app on an emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_tablet
+          cores: 4
+          ram-size: 4096M
+          heap-size: 1024M
+          disk-size: 8G
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot -camera-back none
+          disable-animations: true
+          working-directory: android
+          script: |
+            adb logcat -c || true
+            chmod +x gradlew
+            ./gradlew :app:connectedDebugAndroidTest --no-daemon && echo TESTS_PASSED > result.txt || echo TESTS_FAILED > result.txt
+            echo "===== app log lines ====="
+            adb logcat -d -s System.out:I Leerland:V TestRunner:I chromium:I | grep -E "LEERLAND|Leerland|TestRunner" | tail -220 || true
+            if grep -q FAILED result.txt; then echo "===== recent errors ====="; adb logcat -d "*:E" | tail -150; fi
+            grep -q PASSED result.txt
+      - name: Show test results
+        if: always()
+        run: python3 scripts/show-android-results.py android/app/build/outputs/androidTest-results

@@ -1,0 +1,51 @@
+// The complete list of things the voice can say, per language. The build
+// turns each one into a clip (scripts/make-voice.py); the app plays a clip by
+// its `key`, which is the text as it is shown on screen.
+import { AVATARS, LANGS, SAY, SAY_MANY, helloText, type Lang } from '../i18n';
+import { WORDS, word } from '../content/words';
+import { LETTERS, LETTER_INFO, isHeldSound, letterSoundClip } from '../content/letters';
+
+export interface Phrase {
+  /** what the app asks for */
+  key: string;
+  /** what the speech engine is given (may hold [[phonetic]] parts) */
+  text: string;
+  /** above 1 is slower */
+  lengthScale?: number;
+}
+
+/** The largest number the voice can say. */
+export const MAX_SPOKEN_NUMBER = 120;
+
+/** Words the speech engine would otherwise say the English way. */
+const PRONOUNCE: Record<Lang, Array<[RegExp, string]>> = {
+  af: [[/\bHallo\b/g, '[[hɐlˈʊə]]']],
+  en: [],
+};
+
+function spoken(lang: Lang, text: string): string {
+  let out = text;
+  for (const [from, to] of PRONOUNCE[lang]) out = out.replace(from, to);
+  return out;
+}
+
+export function phrasesFor(lang: Lang): Phrase[] {
+  const out = new Map<string, Phrase>();
+  const add = (key: string, lengthScale?: number) => {
+    if (!out.has(key)) out.set(key, { key, text: spoken(lang, key), ...(lengthScale ? { lengthScale } : {}) });
+  };
+  for (const pair of Object.values(SAY)) add(pair[lang]);
+  for (const many of Object.values(SAY_MANY)) for (const s of many[lang]) add(s);
+  for (const a of AVATARS) add(helloText(lang, word(a)[lang]));
+  for (const w of WORDS) add(w[lang]);
+  for (const letter of LETTERS) {
+    const held = isHeldSound(LETTER_INFO[lang][letter].sound);
+    add(letterSoundClip(lang, letter), held ? 2.4 : 1.35);
+  }
+  for (let n = 0; n <= MAX_SPOKEN_NUMBER; n++) add(String(n));
+  return [...out.values()];
+}
+
+export function allPhrases(): Record<Lang, Phrase[]> {
+  return Object.fromEntries(LANGS.map((l) => [l, phrasesFor(l)])) as Record<Lang, Phrase[]>;
+}

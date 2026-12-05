@@ -1,0 +1,31 @@
+name: Voice clips
+description: >
+  Makes the built-in voice (public/voice/) for every phrase the app can say.
+  The clips are kept in the Actions cache and only made again when a phrase,
+  the voice or the script changes.
+runs:
+  using: composite
+  steps:
+    - name: List the phrases
+      shell: bash
+      run: npm run voice:list
+    - name: Restore the clips
+      id: clips
+      uses: actions/cache@v4
+      with:
+        path: public/voice
+        key: voice-v1-${{ hashFiles('build/phrases.json', 'scripts/make-voice.py') }}
+    - name: Python for the speech engine
+      if: steps.clips.outputs.cache-hit != 'true'
+      uses: actions/setup-python@v5
+      with:
+        python-version: '3.12'
+    - name: Make the clips
+      if: steps.clips.outputs.cache-hit != 'true'
+      shell: bash
+      run: |
+        python -m pip install --quiet piper-tts==1.9.0 lameenc==1.9.0
+        python scripts/make-voice.py
+    - name: Check that every phrase has a clip
+      shell: bash
+      run: node scripts/check-voice.mjs

@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffd35a"/>
+      <stop offset="0.62" stop-color="#ff9d2e"/>
+      <stop offset="1" stop-color="#f4762a"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" fill="url(#sky)"/>
+  <circle cx="256" cy="262" r="92" fill="#fff3b0"/>
+  <circle cx="256" cy="262" r="70" fill="#fffbe0"/>
+  <!-- far hill -->
+  <path d="M0 350 Q130 292 262 338 T512 322 V512 H0 Z" fill="#b5651d" opacity="0.55"/>
+  <!-- acacia: trunk and flat crown -->
+  <path d="M250 372 L244 300 L206 262 M246 310 L292 262 M247 330 L262 296" fill="none" stroke="#4a2c12" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
+  <ellipse cx="250" cy="246" rx="118" ry="30" fill="#2f7d32"/>
+  <ellipse cx="196" cy="234" rx="62" ry="22" fill="#3c9a3f"/>
+  <ellipse cx="300" cy="230" rx="70" ry="22" fill="#3c9a3f"/>
+  <!-- near ground -->
+  <path d="M0 384 Q120 350 256 368 T512 360 V512 H0 Z" fill="#2f7d32"/>
+  <path d="M0 420 Q150 392 300 410 T512 400 V512 H0 Z" fill="#256b29"/>
+</svg>

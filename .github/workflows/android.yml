@@ -1,0 +1,105 @@
+name: Build Android app
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: android
+  cancel-in-progress: true
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Android SDK (preinstalled on the runner)
+        run: |
+          SDKM="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          [ -x "$SDKM" ] || SDKM="$(ls -d $ANDROID_HOME/cmdline-tools/*/bin/sdkmanager | sort -V | tail -1)"
+          yes | "$SDKM" --licenses > /dev/null || true
+          "$SDKM" --install "platforms;android-36" "build-tools;36.0.0" > /dev/null
+      # The app must always be signed with the same key, or Android refuses
+      # updates. The key is generated once and kept in this repository's
+      # Actions cache (not in the code). keep-signing-key.yml touches the
+      # cache regularly so GitHub never evicts it.
+      - name: Restore signing key
+        uses: actions/cache@v4
+        with:
+          path: .signing
+          key: android-signing-key-v1
+      - name: Create signing key (first build only)
+        run: |
+          if [ ! -f .signing/leerland.keystore ]; then
+            if [ -s android/signing-fingerprint.txt ]; then
+              echo "::error::The signing key is missing from the Actions cache, but an app signed with it has already been released. A new key would make an app that cannot update the installed one. Nothing was built."
+              exit 1
+            fi
+            mkdir -p .signing
+            openssl rand -hex 24 > .signing/password
+            keytool -genkeypair -keystore .signing/leerland.keystore -alias leerland \
+              -keyalg RSA -keysize 2048 -validity 20000 \
+              -storepass "$(cat .signing/password)" -keypass "$(cat .signing/password)" \
+              -dname "CN=Leerland"
+          fi
+          echo "LEERLAND_KEYSTORE=$PWD/.signing/leerland.keystore" >> "$GITHUB_ENV"
+          echo "::add-mask::$(cat .signing/password)"
+          echo "LEERLAND_KEYSTORE_PASSWORD=$(cat .signing/password)" >> "$GITHUB_ENV"
+      - run: npm ci
+      - run: npm test
+      - name: Voice clips
+        uses: ./.github/actions/voice
+      - name: Build the web app for Android
+        run: npm run build:app
+      - name: Build the APK
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleRelease --no-daemon --stacktrace
+      - run: cp android/app/build/outputs/apk/release/app-release.apk Leerland.apk
+      # Android only installs an update that is signed with the same key as the
+      # app already on the tablet. The fingerprint of that key is public (it is
+      # in every APK) and is kept in android/signing-fingerprint.txt once the
+      # first app has been released. A build signed with any other key stops here.
+      - name: Check the signing certificate
+        run: |
+          APKSIGNER="$(ls -d $ANDROID_HOME/build-tools/*/apksigner | sort -V | tail -1)"
+          "$APKSIGNER" verify --print-certs Leerland.apk > certs.txt
+          FP="$(grep -m1 'SHA-256 digest' certs.txt | sed 's/.*: //')"
+          echo "Signing certificate SHA-256: $FP"
+          echo "FINGERPRINT=$FP" >> "$GITHUB_ENV"
+          echo "### Signing certificate SHA-256: \`$FP\`" >> "$GITHUB_STEP_SUMMARY"
+          if [ -s android/signing-fingerprint.txt ]; then
+            WANT="$(tr -d ' \n\r' < android/signing-fingerprint.txt)"
+            if [ "$FP" != "$WANT" ]; then
+              echo "::error::This APK is signed with $FP but the released app is signed with $WANT. It would not install over the app on the tablet, so it is not published."
+              exit 1
+            fi
+            echo "The certificate matches the released app."
+          else
+            echo "::notice::First signed build. Record this fingerprint in android/signing-fingerprint.txt: $FP"
+          fi
+      - name: Publish as the latest release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: app-v1.0.${{ github.run_number }}
+          name: Leerland app 1.0.${{ github.run_number }}
+          make_latest: true
+          files: Leerland.apk
+          body: |
+            Android app for Leerland. Download **Leerland.apk** on your tablet and open it to install or update.
+            Always-current link: https://github.com/${{ github.repository }}/releases/latest/download/Leerland.apk
+
+            Signing certificate (SHA-256): `${{ env.FINGERPRINT }}`

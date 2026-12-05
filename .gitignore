@@ -1,0 +1,13 @@
+node_modules
+dist
+dist-app
+*.log
+.DS_Store
+# Made by the build (see scripts/): pictures copied from the picture set, and the voice clips.
+public/pics
+public/voice
+build
+# The app signing key lives in the GitHub Actions cache and must never be in the code.
+*.keystore
+*.jks
+.signing/
