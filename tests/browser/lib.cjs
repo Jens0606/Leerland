@@ -1,0 +1,134 @@
+// Helpers for driving Leerland in a real browser (Playwright). Used by the
+// scripts in this folder; they need the built site to be served:
+//   npm run build && npx vite preview --port 4173
+const { chromium } = require('playwright');
+const fs = require('fs');
+const path = require('path');
+
+const URL = process.env.LEERLAND_URL || 'http://localhost:4173/Leerland/';
+
+async function open({ width, height, shots, touch = false }) {
+  const browser = await chromium.launch();
+  // Movement that never ends (the islands bob on the sea) is switched off, so the test can tap things that would otherwise never stand still.
+  const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 1, hasTouch: touch, reducedMotion: 'reduce' });
+  const page = await context.newPage();
+  const problems = [];
+  page.on('pageerror', (e) => problems.push(`page error: ${e.message}`));
+  page.on('console', (m) => {
+    if (m.type() === 'error' || m.type() === 'warning') problems.push(`${m.type()}: ${m.text()}`);
+  });
+  if (shots) fs.mkdirSync(shots, { recursive: true });
+  let n = 0;
+  const app = {
+    browser, context, page, problems,
+    async start() {
+      await page.goto(URL);
+      await page.waitForFunction(() => window.__leerland && window.__leerland.ready === true);
+    },
+    async shot(name) {
+      if (!shots) return;
+      n++;
+      await page.screenshot({ path: path.join(shots, `${String(n).padStart(2, '0')}-${name}.png`) });
+    },
+    screen: () => page.evaluate(() => document.getElementById('app').dataset.screen),
+    async waitScreen(name) {
+      await page.waitForFunction((s) => document.getElementById('app').dataset.screen === s, name);
+    },
+    hook: (expr) => page.evaluate(`(() => { const L = window.__leerland; return ${expr}; })()`),
+    async pin(digits) {
+      for (const d of digits) await page.locator('.pad .key', { hasText: new RegExp(`^${d}$`) }).last().click();
+    },
+    /** The very first start: language, PIN (twice), and one child per name given. */
+    async firstRun({ lang = 'af', pin = '1234', children = [['Toets', 'lion']] } = {}) {
+      await app.waitScreen('welcome');
+      await page.locator(`[data-lang="${lang}"]`).click();
+      await app.shot('welcome');
+      await page.locator('.welcome .btn.primary').click();
+      await app.shot('pin-choose');
+      await app.pin(pin);
+      await page.waitForTimeout(300);
+      await app.pin(pin);
+      await app.waitScreen('parents');
+      for (const [name, animal] of children) await app.addChild(name, animal);
+    },
+    async addChild(name, animal) {
+      await page.locator('.add-child').click();
+      await page.locator('.name-input').fill(name);
+      await page.locator(`[data-animal="${animal}"]`).click();
+      await app.shot(`edit-${name}`);
+      await page.locator('.edit-dialog .btn.primary').click();
+      await page.waitForFunction((n) => [...document.querySelectorAll('.child-name')].some((e) => e.textContent === n), name);
+    },
+    /** From "who is playing": choose a child and a level, and land on the map. */
+    async play(name, age, challenge) {
+      await app.waitScreen('profiles');
+      await page.locator('.profile-card', { hasText: name }).click();
+      await app.waitScreen('start');
+      await page.locator(`[data-age="${age}"]`).click();
+      await page.locator(`[data-challenge="${challenge}"]`).click();
+      await app.shot(`start-${age}-${challenge}`);
+      await page.locator('.btn.play').click();
+      await app.waitScreen('map');
+    },
+    async openGame(island, game) {
+      await page.locator(`[data-island="${island}"]`).click();
+      await app.waitScreen('island');
+      await page.locator(`[data-game="${game}"]`).click();
+      await app.waitScreen('game');
+    },
+    /** Answers the question on the screen; `right` false gives a wrong answer. */
+    async answer(right = true) {
+      const q = await app.hook('L.q');
+      if (q.kind === 'choice') {
+        const count = await page.locator('[data-option]').count();
+        const i = right ? q.correct : (q.correct + 1) % count;
+        await page.locator(`[data-option="${i}"]`).click();
+      } else {
+        const value = right ? q.correct : q.correct + 1;
+        for (const d of String(value)) await page.locator('.q-answers .pad .key', { hasText: new RegExp(`^${d}$`) }).click();
+        await page.locator('.q-answers .pad .key.ok').click();
+      }
+      return q;
+    },
+    /** Plays a whole round of a question game. `wrongAt` lists question numbers to get wrong once first. */
+    async playRound({ wrongAt = [], shotName } = {}) {
+      let guard = 0;
+      for (;;) {
+        await page.waitForFunction(() => window.__leerland.q && (window.__leerland.q.finished || document.querySelector('[data-option], .q-answers .pad:not(.off)')));
+        const q = await app.hook('L.q');
+        if (q.finished) break;
+        if (shotName && q.index === 0) await app.shot(shotName);
+        if (wrongAt.includes(q.index)) {
+          await app.answer(false);
+          await page.waitForTimeout(700);
+        }
+        await app.answer(true);
+        await page.waitForFunction((i) => window.__leerland.q && (window.__leerland.q.finished || window.__leerland.q.index !== i), q.index, { timeout: 15000 });
+        if (++guard > 40) throw new Error('the round does not end');
+      }
+      await page.waitForSelector('.results');
+      return app.hook('L.q');
+    },
+    /** Writes the letter on the screen by dragging along its strokes. `wobble` moves off the line by that many pixels. */
+    async trace({ wobble = 0, step = 2 } = {}) {
+      await page.waitForFunction(() => window.__leerland.trace && window.__leerland.trace.busy === false && !window.__leerland.trace.done, null, { timeout: 20000 });
+      const strokes = await app.hook('L.trace.path()');
+      for (const s of strokes) {
+        await page.mouse.move(s[0].x, s[0].y);
+        await page.mouse.down();
+        for (let i = 1; i < s.length; i += step) {
+          const w = wobble ? Math.sin(i / 3) * wobble : 0;
+          await page.mouse.move(s[i].x + w, s[i].y + w);
+        }
+        await page.mouse.move(s[s.length - 1].x, s[s.length - 1].y);
+        await page.mouse.up();
+      }
+    },
+    async close() {
+      await browser.close();
+    },
+  };
+  return app;
+}
+
+module.exports = { open, URL };

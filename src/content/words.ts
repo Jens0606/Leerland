@@ -140,6 +140,6 @@ export const EXTRA_PICS = [
   'red-square', 'blue-square', 'green-square', 'yellow-square', 'orange-square', 'purple-square',
   'red-triangle-pointed-up', 'large-blue-diamond', 'large-orange-diamond',
   'glowing-star', 'trophy', 'party-popper', 'locked', 'gear', 'speaker-high-volume',
-  'palm-tree', 'construction', 'check-mark-button', 'stopwatch', 'unlocked',
+  'palm-tree', 'construction', 'building-construction', 'check-mark-button', 'stopwatch', 'unlocked',
   'abacus', 'puzzle-piece', 'pencil', 'input-numbers', 'heavy-equals-sign',
 ] as const;

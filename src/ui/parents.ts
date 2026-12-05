@@ -1,0 +1,114 @@
+// The parents' area, behind the PIN: the children, sound, language, the
+// clock, the PIN itself, and the notice of a newer version.
+import { back, lockParent, parentIsUnlocked, refresh, state, switchLang, unlockParent, updateSettings, type Screen } from '../app';
+import { LANGS, LANG_NAME, lang, ui } from '../i18n';
+import { isApp } from '../platform';
+import { button, h, icon } from './dom';
+import { avatar, dialog, starBadge, topBar } from './common';
+import { pinChooser, pinGate } from './pinpad';
+import { editProfile } from './profile-edit';
+import { APK_URL, checkForUpdate, currentVersion, loadKnown, newerVersion, type Known } from './update';
+
+function toggle(label: string, on: boolean, onChange: (on: boolean) => void, hint?: string): HTMLElement {
+  const sw = h('button', { class: `switch ${on ? 'on' : ''}`, type: 'button', role: 'switch', 'aria-checked': String(on) }, h('span', { class: 'knob' }));
+  sw.addEventListener('click', () => {
+    on = !on;
+    sw.classList.toggle('on', on);
+    sw.setAttribute('aria-checked', String(on));
+    onChange(on);
+  });
+  return h('label', { class: 'setting' }, h('span', { class: 'setting-text' }, h('span', {}, label), hint ? h('small', {}, hint) : null), sw);
+}
+
+function updateCard(): HTMLElement {
+  const el = h('section', { class: 'card update-card', hidden: true });
+  const current = currentVersion();
+  const show = (known: Known | null) => {
+    const newer = newerVersion(current, known);
+    if (newer === null) return;
+    el.replaceChildren(
+      h('h2', {}, ui('updateTitle', { v: `1.0.${newer}` })),
+      h('p', {}, ui('updateText', { v: `1.0.${current}` })),
+      h('a', { class: 'btn primary', href: APK_URL, target: '_blank', rel: 'noopener' }, ui('updateGet')),
+    );
+    el.hidden = false;
+  };
+  show(loadKnown());
+  void checkForUpdate().then(show);
+  return el;
+}
+
+export function parentsScreen(): Screen {
+  if (!parentIsUnlocked()) {
+    const el = h('main', { class: 'screen parents locked' },
+      topBar({ title: ui('parentsArea') }),
+      h('div', { class: 'card pin-card' }, pinGate(() => {
+        unlockParent();
+        void refresh();
+      })));
+    return { el };
+  }
+  unlockParent(); // every visit keeps it open a little longer
+
+  const children = h('div', { class: 'child-list' });
+  for (const p of state.profiles) {
+    const row = h('div', { class: 'child-row' }, avatar(p, 'small'), h('span', { class: 'child-name' }, p.name), starBadge(p.stars - p.spent),
+      button('plain', async () => {
+        await editProfile(p);
+        await refresh();
+      }, icon('pen'), h('span', {}, ui('editChild'))));
+    row.dataset.profile = p.id;
+    children.append(row);
+  }
+  if (state.profiles.length === 0) children.append(h('p', { class: 'empty' }, ui('noChildren')));
+  const add = button('primary add-child', async () => {
+    await editProfile();
+    await refresh();
+  }, icon('plus'), ui('addChild'));
+
+  const langs = h('div', { class: 'segmented' });
+  for (const l of LANGS) {
+    const b = button(l === lang() ? 'seg on' : 'seg', () => void switchLang(l, true), LANG_NAME[l]);
+    b.dataset.lang = l;
+    langs.append(b);
+  }
+
+  const changePin = button('plain', () => {
+    const dlg = dialog('pin-dialog');
+    dlg.el.firstElementChild!.append(pinChooser(() => {
+      dlg.close();
+      const ok = dialog('confirm-dialog', h('p', {}, ui('pinChanged')), h('div', { class: 'dialog-actions' }, button('primary', () => ok.close(), ui('close'))));
+    }, () => dlg.close()));
+  }, icon('lock'), ui('changePin'));
+
+  const version = String(import.meta.env.VITE_BUILD ?? 'dev');
+  const el = h('main', { class: 'screen parents' },
+    topBar({
+      title: ui('parentsArea'),
+      back: () => {
+        lockParent();
+        back();
+      },
+    }),
+    h('div', { class: 'parents-body' },
+      updateCard(),
+      h('section', { class: 'card' }, h('h2', {}, ui('profiles')), children, add),
+      h('section', { class: 'card' },
+        h('h2', {}, ui('sound')),
+        toggle(ui('soundVoice'), state.settings.voice, (on) => void updateSettings({ voice: on })),
+        toggle(ui('soundEffects'), state.settings.sfx, (on) => void updateSettings({ sfx: on })),
+        h('h2', {}, ui('language')),
+        langs,
+        h('small', {}, ui('languageHint')),
+        toggle(ui('timers'), state.settings.timers, (on) => void updateSettings({ timers: on }), ui('timersHint'))),
+      h('section', { class: 'card' },
+        h('h2', {}, ui('about')),
+        h('p', {}, ui('aboutPrivacy')),
+        h('p', { class: 'version' }, `Leerland ${isApp ? ui('appKind') : ui('webKind')} · ${ui('version')} ${version}`),
+        isApp ? null : h('a', { class: 'btn plain', href: APK_URL, target: '_blank', rel: 'noopener' }, ui('getApp')),
+        h('p', { class: 'note' }, ui('credits')),
+        changePin),
+    ),
+  );
+  return { el };
+}

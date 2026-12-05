@@ -24,6 +24,10 @@ VOICES = {
     "af": ["af_ZA-google-medium", "af_ZA-google-x_low"],
     "en": ["en_GB-cori-medium", "en_GB-alba-medium", "en_GB-alan-medium"],
 }
+# A letter's sound said on its own ("mmm", "sss") comes out very short with
+# some voices. It is made again, more slowly each time, until it lasts this long.
+SOUND_MIN_MS = 300
+SOUND_TRIES = 6
 SENTENCE_GAP = 0.22  # seconds of quiet between two sentences of one phrase
 EDGE = 0.03  # seconds of quiet kept before and after a clip
 BITRATE = 48  # kbit/s, mono
@@ -48,7 +52,9 @@ def load_voice(lang: str) -> tuple[PiperVoice, str]:
 
 def trim(audio: np.ndarray, rate: int) -> np.ndarray:
     """Cuts the quiet off both ends, leaving a short edge, and fades the ends."""
-    loud = np.flatnonzero(np.abs(audio) > 0.012)
+    # Soft sounds (f, s, h) must not be mistaken for quiet: the limit follows the loudest part.
+    peak = float(np.max(np.abs(audio))) if audio.size else 0.0
+    loud = np.flatnonzero(np.abs(audio) > min(0.012, 0.06 * peak))
     if loud.size == 0:
         return audio[:0]
     edge = int(EDGE * rate)
@@ -101,14 +107,24 @@ def main() -> None:
         index = {}
         seconds = 0.0
         for n, item in enumerate(items):
-            audio, rate = speak(voice, item["text"], item.get("lengthScale"))
+            scale = item.get("lengthScale")
+            is_sound = item["key"].startswith("[[")
+            audio, rate = speak(voice, item["text"], scale)
             ms = round(1000 * audio.size / rate)
+            tries = 1
+            while is_sound and ms < SOUND_MIN_MS and tries < SOUND_TRIES:
+                scale = (scale or 1.0) * 1.5
+                audio, rate = speak(voice, item["text"], scale)
+                ms = round(1000 * audio.size / rate)
+                tries += 1
             rms = float(np.sqrt(np.mean(audio**2))) if audio.size else 0.0
             if ms < 60 or rms < 0.01:
                 problems.append(f"{lang}: nothing to hear for {item['key']!r} ({ms} ms)")
                 continue
-            if item["key"].startswith("[["):
-                print(f"  sound {item['key']}: {ms} ms", flush=True)
+            if is_sound:
+                print(f"  sound {item['key']}: {ms} ms at speed {scale:.2f}", flush=True)
+                if ms < 180:
+                    problems.append(f"{lang}: the sound {item['key']} is too short to hear ({ms} ms)")
             mp3 = to_mp3(audio, rate)
             index[item["key"]] = [len(blob), len(mp3), ms]
             blob += mp3

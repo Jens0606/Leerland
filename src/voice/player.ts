@@ -1,0 +1,177 @@
+// Plays the built-in voice. All clips of a language sit in one file
+// (public/voice/<lang>.bin, made by scripts/make-voice.py) with an index
+// that says where each clip is. A clip is asked for by the text it says.
+import { audio } from '../audio';
+import { BASE } from '../platform';
+import type { Lang } from '../i18n';
+
+interface Pack {
+  clips: Record<string, [offset: number, length: number, ms: number]>;
+  data: ArrayBuffer;
+  decoded: Map<string, AudioBuffer>;
+}
+
+const packs = new Map<Lang, Promise<Pack | null>>();
+let enabled = true;
+let currentLang: Lang = 'af';
+let playing: AudioBufferSourceNode | null = null;
+let turn = 0;
+
+/** What was said last (newest at the end); used by the automatic tests. */
+export const spokenLog: string[] = [];
+/** Clips that really went to the loudspeaker (newest at the end); used by the automatic tests. */
+export const playedLog: string[] = [];
+/** Clips that were asked for but do not exist. */
+export const missingLog: string[] = [];
+
+async function load(lang: Lang): Promise<Pack | null> {
+  try {
+    const [index, data] = await Promise.all([
+      fetch(`${BASE}voice/${lang}.json`).then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status))))),
+      fetch(`${BASE}voice/${lang}.bin`).then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(String(r.status))))),
+    ]);
+    return { clips: (index as { clips: Pack['clips'] }).clips, data, decoded: new Map() };
+  } catch (e) {
+    console.warn(`Leerland: the ${lang} voice could not be loaded`, e);
+    return null;
+  }
+}
+
+/** Starts loading a language's voice (does nothing if it is loaded already). */
+export function loadVoice(lang: Lang): Promise<boolean> {
+  if (!packs.has(lang)) packs.set(lang, load(lang));
+  return packs.get(lang)!.then((p) => p !== null);
+}
+
+export function setVoiceLang(lang: Lang): void {
+  currentLang = lang;
+  void loadVoice(lang);
+}
+
+export function setVoiceEnabled(on: boolean): void {
+  enabled = on;
+  if (!on) stopVoice();
+}
+
+export function stopVoice(): void {
+  turn++;
+  if (playing) {
+    try { playing.stop(); } catch { /* already stopped */ }
+    playing = null;
+  }
+}
+
+/** True when the voice can say this text. */
+export async function canSay(key: string, lang: Lang = currentLang): Promise<boolean> {
+  const pack = await (packs.get(lang) ?? Promise.resolve(null));
+  return Boolean(pack?.clips[key]);
+}
+
+async function buffer(pack: Pack, key: string): Promise<AudioBuffer | null> {
+  const cached = pack.decoded.get(key);
+  if (cached) return cached;
+  const where = pack.clips[key];
+  const ctx = audio();
+  if (!where || !ctx) return null;
+  try {
+    const decoded = await ctx.decodeAudioData(pack.data.slice(where[0], where[0] + where[1]));
+    pack.decoded.set(key, decoded);
+    if (pack.decoded.size > 150) pack.decoded.delete(pack.decoded.keys().next().value as string);
+    return decoded;
+  } catch {
+    return null;
+  }
+}
+
+const wait = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
+
+function play(ctx: AudioContext, buf: AudioBuffer, myTurn: number): Promise<void> {
+  return new Promise((resolve) => {
+    if (myTurn !== turn) return resolve();
+    const src = ctx.createBufferSource();
+    src.buffer = buf;
+    src.connect(ctx.destination);
+    let finished = false;
+    const finish = () => {
+      if (finished) return;
+      finished = true;
+      if (playing === src) playing = null;
+      resolve();
+    };
+    src.onended = finish;
+    playing = src;
+    src.start();
+    // If the sound output is asleep, "ended" never comes: do not wait for ever.
+    setTimeout(finish, buf.duration * 1000 + 400);
+  });
+}
+
+export interface SayOptions {
+  /** pause between two clips, in milliseconds */
+  gap?: number;
+  lang?: Lang;
+  /** wait for what is being said to finish, instead of cutting it off */
+  after?: boolean;
+}
+
+let lastSpeech: Promise<void> = Promise.resolve();
+
+/**
+ * Says one or more clips, one after the other. Anything still being said is
+ * cut off: the newest request wins (unless `after` is set, which lets the
+ * voice finish its sentence first). Resolves when it has been said (or was
+ * cut off, or the voice is switched off).
+ */
+export function say(keys: string | string[], options: SayOptions = {}): Promise<void> {
+  const before = lastSpeech;
+  const mine = (async () => {
+    if (options.after) {
+      const waitingAt = turn;
+      await before;
+      // Something newer was asked for while waiting: that one wins.
+      if (turn !== waitingAt) return;
+    }
+    await speak(keys, options);
+  })();
+  lastSpeech = mine;
+  return mine;
+}
+
+async function speak(keys: string | string[], options: SayOptions): Promise<void> {
+  stopVoice();
+  const myTurn = turn;
+  const list = (Array.isArray(keys) ? keys : [keys]).filter(Boolean);
+  if (!enabled || list.length === 0) return;
+  const lang = options.lang ?? currentLang;
+  const pack = await (packs.get(lang) ?? (packs.set(lang, load(lang)), packs.get(lang)!));
+  for (let i = 0; i < list.length; i++) {
+    if (myTurn !== turn) return;
+    const key = list[i];
+    spokenLog.push(`${lang}:${key}`);
+    if (spokenLog.length > 80) spokenLog.shift();
+    const ctx = audio();
+    const buf = pack ? await buffer(pack, key) : null;
+    if (!buf || !ctx) {
+      if (pack && !pack.clips[key]) {
+        missingLog.push(`${lang}:${key}`);
+        console.warn(`Leerland: no voice clip for "${key}" (${lang})`);
+      }
+      continue;
+    }
+    if (myTurn !== turn) return;
+    if (ctx.state === 'suspended') {
+      // Not unlocked by a touch yet: nothing can be heard, so do not hold things up.
+      continue;
+    }
+    playedLog.push(`${lang}:${key}`);
+    if (playedLog.length > 80) playedLog.shift();
+    await play(ctx, buf, myTurn);
+    if (i < list.length - 1 && myTurn === turn) await wait(options.gap ?? 220);
+  }
+}
+
+/** How long a clip lasts, in milliseconds (0 if unknown). */
+export async function clipLength(key: string, lang: Lang = currentLang): Promise<number> {
+  const pack = await (packs.get(lang) ?? Promise.resolve(null));
+  return pack?.clips[key]?.[2] ?? 0;
+}

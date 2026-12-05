@@ -1,0 +1,41 @@
+// "Who is playing today?" – the first screen: one big button per child.
+import { chooseProfile, go, state, unlockParent, parentIsUnlocked, type Screen } from '../app';
+import { helloText, lang, t, ui } from '../i18n';
+import { word } from '../content/words';
+import { say } from '../voice/player';
+import { button, h, icon } from './dom';
+import { avatar, langSwitch, speaker, starBadge } from './common';
+import { askPin } from './pinpad';
+
+export async function openParents(): Promise<void> {
+  if (parentIsUnlocked() || (await askPin())) {
+    unlockParent();
+    go('/parents');
+  }
+}
+
+export function parentsButton(): HTMLButtonElement {
+  const b = button('pill parents-btn', () => void openParents(), icon('lock'), h('span', {}, ui('parents')));
+  return b;
+}
+
+export function profilesScreen(): Screen {
+  chooseProfile(null);
+  const grid = h('div', { class: 'profile-grid' });
+  for (const p of state.profiles) {
+    const b = button('profile-card', () => {
+      chooseProfile(p);
+      void say(helloText(lang(), word(p.animal)[lang()]));
+      go('/start');
+    }, avatar(p, 'big'), h('span', { class: 'profile-name' }, p.name), starBadge(p.stars - p.spent));
+    b.dataset.profile = p.id;
+    grid.append(b);
+  }
+  if (state.profiles.length === 0) grid.append(h('p', { class: 'empty' }, ui('noChildren')));
+  const el = h('main', { class: 'screen profiles' },
+    h('header', { class: 'topbar' }, h('div', { class: 'bar-side' }, parentsButton()), h('div', { class: 'bar-mid' }), h('div', { class: 'bar-side right' }, langSwitch())),
+    h('div', { class: 'spoken hero' }, h('h1', {}, t('whoPlays')), speaker(() => t('whoPlays'))),
+    grid,
+  );
+  return { el };
+}

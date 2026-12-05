@@ -34,8 +34,9 @@ export const SAY = {
   gamePatterns: { af: 'Patrone', en: 'Patterns' },
   chooseLetter: { af: "Kies 'n letter.", en: 'Choose a letter.' },
   chooseDigit: { af: "Kies 'n syfer.", en: 'Choose a number.' },
-  traceLetter: { af: 'Trek die letter na. Begin by die groen kol.', en: 'Trace the letter. Start at the green dot.' },
-  traceDigit: { af: 'Trek die syfer na. Begin by die groen kol.', en: 'Trace the number. Start at the green dot.' },
+  traceLetter: { af: 'Trek die letter na.', en: 'Trace the letter.' },
+  traceDigit: { af: 'Trek die syfer na.', en: 'Trace the number.' },
+  startAtDot: { af: 'Begin by die groen kol.', en: 'Start at the green dot.' },
   writeLetter: { af: 'Skryf die letter self.', en: 'Write the letter yourself.' },
   writeDigit: { af: 'Skryf die syfer self.', en: 'Write the number yourself.' },
   watchFirst: { af: 'Kyk eers hoe dit gemaak word.', en: 'First watch how it is made.' },
@@ -136,6 +137,10 @@ export const UI = {
   soundVoice: { af: 'Stem', en: 'Voice' },
   soundEffects: { af: 'Klankeffekte', en: 'Sound effects' },
   language: { af: 'Taal', en: 'Language' },
+  languageHint: {
+    af: 'Vir al die kinders. Elke kind kan dit self weer verander met die AF/EN-knoppie; die app onthou dit per kind.',
+    en: 'For all children. Each child can change it again with the AF/EN button; the app remembers it for each child.',
+  },
   timers: { af: 'Horlosie by “Uitdaging”', en: 'Clock on “Challenge”' },
   timersHint: {
     af: 'Speletjies teen die horlosie, met ’n telling om te klop. Nooit by drie tot vyf jaar nie.',

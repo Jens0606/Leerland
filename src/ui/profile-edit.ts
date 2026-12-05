@@ -1,0 +1,118 @@
+// Making or changing a child's profile: a first name, an animal and a colour.
+// This is the only place in the app where the on-screen keyboard is used,
+// and it is for a parent.
+import { reloadProfiles, state } from '../app';
+import { word } from '../content/words';
+import { deleteProfile, newProfileId, saveProfile, type Profile } from '../db';
+import { AVATARS, lang, ui, type Avatar } from '../i18n';
+import { button, h, pic } from './dom';
+import { avatar, dialog } from './common';
+
+export const COLOURS = ['#ffd166', '#f79d65', '#ef767a', '#c77dff', '#7fb7ff', '#56cfe1', '#80ed99', '#b5c99a'];
+
+/** Opens the editor. Resolves with the saved profile, or null when cancelled or removed. */
+export function editProfile(existing?: Profile): Promise<Profile | null> {
+  return new Promise((resolve) => {
+    const used = new Set(state.profiles.filter((p) => p.id !== existing?.id).map((p) => p.animal));
+    const draft = {
+      name: existing?.name ?? '',
+      animal: existing?.animal ?? (AVATARS.find((a) => !used.has(a)) ?? AVATARS[0]),
+      colour: existing?.colour ?? COLOURS[state.profiles.length % COLOURS.length],
+    };
+    const preview = h('div', { class: 'edit-preview' });
+    const name = h('input', {
+      class: 'name-input',
+      type: 'text',
+      maxlength: 14,
+      autocomplete: 'off',
+      autocapitalize: 'words',
+      spellcheck: 'false',
+      enterkeyhint: 'done',
+      placeholder: ui('firstName'),
+      'aria-label': ui('firstName'),
+      value: draft.name,
+    });
+    const animals = h('div', { class: 'choice-grid animals' });
+    const colours = h('div', { class: 'choice-grid colours' });
+    const save = button('primary', () => void finish(), ui('save'));
+    const draw = () => {
+      preview.replaceChildren(avatar(draft, 'big'));
+      [...animals.children].forEach((c) => c.classList.toggle('on', (c as HTMLElement).dataset.animal === draft.animal));
+      [...colours.children].forEach((c) => c.classList.toggle('on', (c as HTMLElement).dataset.colour === draft.colour));
+      save.disabled = draft.name.trim().length === 0;
+    };
+    for (const a of AVATARS) {
+      const b = button('choice', () => {
+        draft.animal = a;
+        draw();
+      }, pic(word(a).pic));
+      b.dataset.animal = a;
+      b.setAttribute('aria-label', word(a)[lang()]);
+      animals.append(b);
+    }
+    for (const c of COLOURS) {
+      const b = button('choice colour', () => {
+        draft.colour = c;
+        draw();
+      });
+      b.dataset.colour = c;
+      b.style.background = c;
+      colours.append(b);
+    }
+    name.addEventListener('input', () => {
+      draft.name = name.value;
+      draw();
+    });
+    name.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') name.blur();
+    });
+    const dlg = dialog('edit-dialog');
+    const close = (result: Profile | null) => {
+      dlg.close();
+      resolve(result);
+    };
+    async function finish() {
+      const p: Profile = existing
+        ? { ...existing, name: draft.name.trim(), animal: draft.animal as Avatar, colour: draft.colour }
+        : {
+            id: newProfileId(),
+            name: draft.name.trim(),
+            animal: draft.animal as Avatar,
+            colour: draft.colour,
+            lang: lang(),
+            age: '6-8',
+            challenge: 'normal',
+            stars: 0,
+            spent: 0,
+            createdAt: Date.now(),
+          };
+      await saveProfile(p);
+      await reloadProfiles();
+      close(p);
+    }
+    const remove = existing
+      ? button('plain danger', () => {
+          const ask = dialog('confirm-dialog',
+            h('p', {}, ui('removeAsk', { name: existing.name })),
+            h('div', { class: 'dialog-actions' },
+              button('plain', () => ask.close(), ui('cancel')),
+              button('danger', async () => {
+                await deleteProfile(existing.id);
+                await reloadProfiles();
+                ask.close();
+                close(null);
+              }, ui('removeYes'))));
+        }, ui('remove'))
+      : null;
+    dlg.el.firstElementChild!.append(
+      h('h2', {}, existing ? ui('editChild') : ui('newChild')),
+      h('div', { class: 'edit-top' }, preview, h('div', { class: 'edit-name' }, name, h('small', {}, ui('firstNameHint')))),
+      h('h3', {}, ui('chooseAnimal')),
+      animals,
+      h('h3', {}, ui('chooseColour')),
+      colours,
+      h('div', { class: 'dialog-actions' }, remove, button('plain', () => close(null), ui('cancel')), save),
+    );
+    draw();
+  });
+}

@@ -5,6 +5,7 @@ import android.os.Bundle;
 import android.util.Log;
 import android.webkit.RenderProcessGoneDetail;
 import android.webkit.WebView;
+import androidx.activity.OnBackPressedCallback;
 import com.getcapacitor.Bridge;
 import com.getcapacitor.BridgeActivity;
 import com.getcapacitor.BridgeWebViewClient;
@@ -17,6 +18,17 @@ public class MainActivity extends BridgeActivity {
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         Bridge bridge = getBridge();
+        // The tablet's Back button (or Back gesture) goes one screen back
+        // inside the app. On the first screen it puts the app aside, as the
+        // Home button does; it never closes a game by surprise.
+        getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
+            @Override
+            public void handleOnBackPressed() {
+                WebView w = getBridge() == null ? null : getBridge().getWebView();
+                if (w != null && w.canGoBack()) w.goBack();
+                else moveTaskToBack(true);
+            }
+        });
         bridge.setWebViewClient(new BridgeWebViewClient(bridge) {
             /**
              * Android can stop the part of the app that draws the screen (for

@@ -1,0 +1,107 @@
+// What every game shares: who is playing at which level, saving a finished
+// round, and the "you did it" panel with the stars.
+import { state } from '../app';
+import { saveRound, type RoundSaved } from '../db';
+import { SAY_MANY, lang, t, ui, type SayManyKey } from '../i18n';
+import type { Level } from '../levels';
+import { sfx } from '../sfx';
+import { say } from '../voice/player';
+import { button, h, icon, pick, stars, wait } from '../ui/dom';
+import { avatar, starBadge } from '../ui/common';
+
+export function level(): Level {
+  const p = state.profile!;
+  return { age: p.age, challenge: p.challenge };
+}
+
+/** One of the wordings of a phrase, picked at random. */
+export function oneOf(key: SayManyKey): string {
+  return pick(SAY_MANY[key][lang()]);
+}
+
+export interface Finished {
+  game: string;
+  item: string;
+  stars: 1 | 2 | 3;
+  tier: number;
+  nextTier?: number;
+  total: number;
+  firstTry: number;
+  score?: number;
+  startedAt: number;
+}
+
+/** Stores the round and adds its stars to the child's total. */
+export async function storeRound(f: Finished): Promise<RoundSaved> {
+  const p = state.profile!;
+  const saved = await saveRound({
+    profileId: p.id,
+    game: f.game,
+    item: f.item,
+    stars: f.stars,
+    tier: f.nextTier,
+    score: f.score,
+    record: {
+      age: p.age,
+      challenge: p.challenge,
+      lang: lang(),
+      tier: f.tier,
+      total: f.total,
+      firstTry: f.firstTry,
+      duration: Date.now() - f.startedAt,
+    },
+  });
+  p.stars = saved.totalStars;
+  return saved;
+}
+
+export interface ResultActions {
+  again: () => void;
+  back: () => void;
+  /** e.g. the next letter */
+  next?: () => void;
+}
+
+/** The panel at the end of a round: stars, praise, and what to do next. */
+export function showResults(host: HTMLElement, f: Finished, saved: RoundSaved, actions: ResultActions, extra?: HTMLElement): HTMLElement {
+  const row = stars(0, 'huge');
+  const total = h('span', { class: 'player-chip' }, avatar(state.profile!, 'small'), starBadge(state.profile!.stars - state.profile!.spent));
+  const score = f.score !== undefined
+    ? h('p', { class: 'score-line' }, `${ui('score')}: `, h('strong', { 'data-score': f.score }, String(f.score)), saved.best !== undefined ? `  ·  ${ui('best')}: ${saved.best}` : '')
+    : null;
+  const again = button('round big', actions.again, icon('again'));
+  again.setAttribute('aria-label', t('again'));
+  again.dataset.action = 'again';
+  const backBtn = button('round big', actions.back, icon('home'));
+  backBtn.setAttribute('aria-label', t('back'));
+  backBtn.dataset.action = 'back';
+  const next = actions.next ? button('round big primary', actions.next, icon('next')) : null;
+  if (next) {
+    next.setAttribute('aria-label', t('next'));
+    next.dataset.action = 'next';
+  }
+  const panel = h('div', { class: 'results', 'data-stars': f.stars },
+    h('h2', {}, t('youDidIt')),
+    extra ?? null,
+    row,
+    saved.newBest ? h('p', { class: 'new-best' }, t('newBest')) : null,
+    score,
+    h('div', { class: 'results-total' }, total),
+    h('div', { class: 'results-actions' }, backBtn, again, next));
+  host.append(panel);
+  void (async () => {
+    sfx('win');
+    await wait(500);
+    for (let i = 0; i < f.stars; i++) {
+      if (!panel.isConnected) return;
+      row.children[i].classList.add('on', 'pop');
+      row.dataset.stars = String(i + 1);
+      sfx('star');
+      await wait(330);
+    }
+    if (!panel.isConnected) return;
+    const count = t(f.stars === 3 ? 'stars3' : f.stars === 2 ? 'stars2' : 'stars1');
+    await say(saved.newBest ? [t('newBest'), count] : [oneOf('praise'), count]);
+  })();
+  return panel;
+}

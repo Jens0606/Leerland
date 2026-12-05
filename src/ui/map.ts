@@ -1,0 +1,77 @@
+// The world map: one island for each area of learning.
+import { go, state, type Screen } from '../app';
+import { t, type SayKey } from '../i18n';
+import { say } from '../voice/player';
+import { listProgress } from '../db';
+import { GAMES, ISLANDS, gamesFor, type IslandId } from '../games/registry';
+import { button, h, pic, svg } from './dom';
+import { langSwitch, playerChip, speaker, topBar } from './common';
+import { parentsButton } from './profiles';
+
+/** The picture of an island: sand, grass, and something growing on it. */
+function islandArt(id: IslandId | 'soon'): SVGSVGElement {
+  const palette: Record<string, [string, string]> = {
+    letters: ['#7cc56a', '#4f9f46'],
+    numbers: ['#9bd06a', '#5fa83f'],
+    thinking: ['#86c98a', '#3f9a66'],
+    soon: ['#cfd8b0', '#aab58a'],
+  };
+  const [grass, dark] = palette[id];
+  const art = svg('svg', { viewBox: '0 0 300 200', class: 'island-art', 'aria-hidden': 'true' });
+  art.append(
+    svg('ellipse', { cx: 150, cy: 168, rx: 146, ry: 26, fill: '#bfe9f5', opacity: 0.7 }),
+    svg('path', { d: 'M12 160 Q150 196 288 160 Q262 118 150 114 Q38 118 12 160 Z', fill: '#f2d9a0' }),
+    svg('path', { d: 'M34 150 Q80 62 150 70 Q226 60 266 150 Q150 178 34 150 Z', fill: grass }),
+    svg('path', { d: 'M70 150 Q120 96 176 108 Q230 104 252 150 Q150 172 70 150 Z', fill: dark, opacity: 0.55 }),
+  );
+  if (id !== 'soon') {
+    // An acacia tree, as on the bushveld.
+    art.append(
+      svg('path', { d: 'M222 122 L220 92 L206 78 M221 96 L238 78', fill: 'none', stroke: '#5a3a1c', 'stroke-width': 6, 'stroke-linecap': 'round' }),
+      svg('ellipse', { cx: 222, cy: 72, rx: 44, ry: 13, fill: '#2f7d32' }),
+      svg('ellipse', { cx: 206, cy: 66, rx: 24, ry: 9, fill: '#3c9a3f' }),
+    );
+  }
+  return art;
+}
+
+export async function mapScreen(): Promise<Screen> {
+  const p = state.profile!;
+  const progress = await listProgress(p.id);
+  const starsOf = (island: IslandId) => {
+    const ids = new Set(GAMES.filter((g) => g.island === island).map((g) => g.id));
+    return progress.filter((x) => ids.has(x.game)).reduce((sum, x) => sum + x.stars, 0);
+  };
+  const sea = h('div', { class: 'sea' });
+  // A little life on the water.
+  for (const [name, cls] of [['sailboat', 'drift-1'], ['spouting-whale', 'drift-2'], ['dolphin', 'drift-3']] as const) sea.append(pic(name, `drift ${cls}`));
+  for (const island of ISLANDS) {
+    const count = gamesFor(island.id, p.age).length;
+    // An island with nothing yet for this age level is shown, but still being built.
+    const b = button(`island island-${island.id} ${count === 0 ? 'empty' : ''}`.trim(), () => {
+      if (count === 0) {
+        void say([t(island.title), t('islandSoon')]);
+        return;
+      }
+      void say(t(island.title));
+      go(`/island/${island.id}`);
+    },
+      islandArt(count === 0 ? 'soon' : island.id),
+      pic(count === 0 ? 'building-construction' : island.pic, 'island-animal'),
+      h('span', { class: 'island-sign' }, h('span', { class: 'island-name' }, t(island.title)), count === 0 ? null : h('span', { class: 'island-stars' }, h('span', { class: 'star on' }, '★'), String(starsOf(island.id)))),
+    );
+    b.dataset.island = island.id;
+    b.dataset.games = String(count);
+    sea.append(b);
+  }
+  const soon = button('island island-soon', () => void say(t('islandSoon')), islandArt('soon'), pic('building-construction', 'island-animal'));
+  soon.dataset.island = 'soon';
+  sea.append(soon);
+  const title: SayKey = 'chooseIsland';
+  const el = h('main', { class: 'screen map' },
+    topBar({ back: () => go('/profiles'), right: [playerChip(), langSwitch(), parentsButton()] }),
+    h('div', { class: 'spoken hero' }, h('h1', {}, t(title)), speaker(() => t(title))),
+    sea,
+  );
+  return { el };
+}

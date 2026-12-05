@@ -3,22 +3,42 @@ package io.github.jens0606.leerland;
 import static org.junit.Assert.*;
 
 import android.app.Activity;
+import android.app.Instrumentation;
+import android.os.ParcelFileDescriptor;
+import android.os.SystemClock;
+import android.view.InputDevice;
+import android.view.MotionEvent;
 import android.webkit.WebView;
 import androidx.test.core.app.ActivityScenario;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 import androidx.test.platform.app.InstrumentationRegistry;
 import androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry;
 import androidx.test.runner.lifecycle.Stage;
+import java.io.BufferedReader;
+import java.io.InputStreamReader;
 import java.util.Collection;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
+import org.json.JSONArray;
+import org.json.JSONObject;
+import org.json.JSONTokener;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 
-/** Drives the real app on a tablet: its screens run in the system WebView. */
+/**
+ * Drives the real app on a tablet, as a family would use it: the first start
+ * by a parent, a child writing a number with the pen and a finger, counting,
+ * sums against the clock, and everything still being there after a restart.
+ * Taps and strokes go through Android's input system, so the WebView sees a
+ * real finger or a real pen.
+ */
 @RunWith(AndroidJUnit4.class)
 @org.junit.FixMethodOrder(org.junit.runners.MethodSorters.NAME_ASCENDING)
 public class AppFlowTest {
+
+    private static void log(String s) {
+        System.out.println("LEERLAND " + s);
+    }
 
     private MainActivity current() {
         final MainActivity[] out = new MainActivity[1];
@@ -37,7 +57,7 @@ public class AppFlowTest {
         if (a == null) return null;
         a.runOnUiThread(() -> {
             WebView w = a.getBridge().getWebView();
-            w.evaluateJavascript("(function(){try{" + js + "}catch(e){return 'JSERR '+e.message}})()", v -> {
+            w.evaluateJavascript("(function(){try{var L=window.__leerland;" + js + "}catch(e){return 'JSERR '+e.message}})()", v -> {
                 out[0] = v;
                 latch.countDown();
             });
@@ -45,29 +65,303 @@ public class AppFlowTest {
         return latch.await(20, TimeUnit.SECONDS) ? out[0] : null;
     }
 
-    /** Waits until the JavaScript expression is truthy; returns its last value. */
+    /** The value of a JavaScript expression, as text (a string as it is, anything else as JSON). */
+    private String get(String expr) throws Exception {
+        String v = eval("var r=(" + expr + ");return (typeof r==='string')?r:JSON.stringify(r===undefined?null:r);");
+        if (v == null || "null".equals(v)) return null;
+        Object o = new JSONTokener(v).nextValue();
+        return o == null || o == JSONObject.NULL ? null : String.valueOf(o);
+    }
+
+    /** Waits until the JavaScript expression is truthy; returns its value as text. */
     private String waitFor(String what, String expr, long timeoutMs) throws Exception {
         long end = System.currentTimeMillis() + timeoutMs;
         String v = null;
         while (System.currentTimeMillis() < end) {
-            v = eval("var r=(" + expr + ");return r?(typeof r==='string'?r:JSON.stringify(r)):null;");
-            if (v != null && !"null".equals(v) && !v.contains("JSERR")) return v;
-            Thread.sleep(400);
+            v = get("(function(){var r=(" + expr + ");return r?r:null})()");
+            if (v != null && !v.contains("JSERR") && !"false".equals(v)) return v;
+            Thread.sleep(300);
         }
-        String page = eval("return document.body?document.body.innerText.slice(0,600):'no body'");
-        fail("Timed out waiting for " + what + " (last: " + v + "). Screen shows: " + page);
+        String page = get("(document.getElementById('app')?document.getElementById('app').dataset.screen:'?')+' :: '+(document.body?document.body.innerText.slice(0,500):'no body')");
+        fail("Timed out waiting for " + what + " (last: " + v + "). Screen: " + page);
         return null;
     }
 
+    private void waitScreen(String name) throws Exception {
+        waitFor("the " + name + " screen", "document.getElementById('app').dataset.screen==='" + name + "'", 30_000);
+    }
+
+    private String shell(String cmd) throws Exception {
+        ParcelFileDescriptor fd = InstrumentationRegistry.getInstrumentation().getUiAutomation().executeShellCommand(cmd);
+        StringBuilder sb = new StringBuilder();
+        try (BufferedReader r = new BufferedReader(new InputStreamReader(new ParcelFileDescriptor.AutoCloseInputStream(fd)))) {
+            String line;
+            while ((line = r.readLine()) != null) sb.append(line).append('\n');
+        }
+        return sb.toString();
+    }
+
+    /** Waits until the app's own window is the one in front (it takes the touches). */
+    private void awaitFront() throws Exception {
+        Instrumentation inst = InstrumentationRegistry.getInstrumentation();
+        final boolean[] front = new boolean[1];
+        for (int i = 0; i < 40; i++) {
+            MainActivity a = current();
+            if (a != null) inst.runOnMainSync(() -> front[0] = a.hasWindowFocus());
+            if (front[0]) return;
+            Thread.sleep(250);
+        }
+        log("the app's window is not in front");
+    }
+
+    /**
+     * Sends one stroke through Android's input system exactly as a real S Pen or finger would.
+     * Positions are in the page's own (CSS) pixels: [[x, y], [x, y], ...].
+     */
+    private void stroke(int toolType, double[][] pts) throws Exception {
+        for (int attempt = 1; ; attempt++) {
+            awaitFront();
+            try {
+                strokeOnce(toolType, pts);
+                return;
+            } catch (IllegalArgumentException | SecurityException e) {
+                // Something of the system lay over the app at that moment, so Android refused the touch.
+                log("touch refused (try " + attempt + "): " + e.getMessage());
+                if (attempt >= 4) throw e;
+                shell("am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS");
+                shell("cmd statusbar collapse");
+                Thread.sleep(2500);
+            }
+        }
+    }
+
+    private void strokeOnce(int toolType, double[][] pts) throws Exception {
+        Instrumentation inst = InstrumentationRegistry.getInstrumentation();
+        MainActivity a = current();
+        final int[] loc = new int[2];
+        inst.runOnMainSync(() -> a.getBridge().getWebView().getLocationOnScreen(loc));
+        float dpr = Float.parseFloat(get("String(window.devicePixelRatio)"));
+        int source = toolType == MotionEvent.TOOL_TYPE_STYLUS
+            ? (InputDevice.SOURCE_STYLUS | InputDevice.SOURCE_TOUCHSCREEN) : InputDevice.SOURCE_TOUCHSCREEN;
+        long down = SystemClock.uptimeMillis();
+        int last = pts.length - 1;
+        for (int i = 0; i <= last + 1; i++) {
+            double[] q = pts[Math.min(i, last)];
+            int action = i == 0 ? MotionEvent.ACTION_DOWN : i == last + 1 ? MotionEvent.ACTION_UP : MotionEvent.ACTION_MOVE;
+            MotionEvent.PointerProperties pp = new MotionEvent.PointerProperties();
+            pp.id = 0;
+            pp.toolType = toolType;
+            MotionEvent.PointerCoords pc = new MotionEvent.PointerCoords();
+            pc.x = loc[0] + (float) q[0] * dpr;
+            pc.y = loc[1] + (float) q[1] * dpr;
+            pc.pressure = 1f;
+            pc.size = 1f;
+            MotionEvent ev = MotionEvent.obtain(down, SystemClock.uptimeMillis(), action, 1,
+                new MotionEvent.PointerProperties[] {pp}, new MotionEvent.PointerCoords[] {pc}, 0, 0, 1f, 1f, 0, 0, source, 0);
+            try {
+                inst.sendPointerSync(ev);
+            } catch (IllegalArgumentException | SecurityException e) {
+                if (i > 0) {
+                    MotionEvent cancel = MotionEvent.obtain(down, SystemClock.uptimeMillis(), MotionEvent.ACTION_CANCEL, 1,
+                        new MotionEvent.PointerProperties[] {pp}, new MotionEvent.PointerCoords[] {pc}, 0, 0, 1f, 1f, 0, 0, source, 0);
+                    try { inst.sendPointerSync(cancel); } catch (RuntimeException ignored) { }
+                    cancel.recycle();
+                }
+                throw e;
+            } finally {
+                ev.recycle();
+            }
+            Thread.sleep(pts.length > 2 ? 12 : 60);
+        }
+        Thread.sleep(150);
+    }
+
+    /** A real tap with a finger on the middle of what the selector finds (the last one, if there are several). */
+    private void tap(String selector) throws Exception {
+        String sel = selector.replace("\\", "\\\\").replace("'", "\\'");
+        waitFor("something to tap: " + selector, "(function(){var all=document.querySelectorAll('" + sel + "');var e=all[all.length-1];if(!e||e.disabled)return null;var r=e.getBoundingClientRect();return r.width>0})()", 30_000);
+        String at = get("(function(){var all=document.querySelectorAll('" + sel + "');var e=all[all.length-1];e.scrollIntoView({block:'center'});var r=e.getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]})()");
+        JSONArray q = new JSONArray(at);
+        stroke(MotionEvent.TOOL_TYPE_FINGER, new double[][] {{q.getDouble(0), q.getDouble(1)}, {q.getDouble(0), q.getDouble(1)}});
+        Thread.sleep(250);
+    }
+
+    /** Taps the keys of the number pad that is on the screen. */
+    private void typeOnPad(String digits) throws Exception {
+        for (char d : digits.toCharArray()) {
+            String index = d == '0' ? "11" : String.valueOf(d - '0');
+            tap(".pad .key:nth-child(" + index + ")");
+        }
+    }
+
+    /** Writes what is on the tracing screen, one stroke after the other. */
+    private void write(int toolType) throws Exception {
+        waitFor("the letter to be ready for writing", "L.trace && L.trace.busy===false && !L.trace.done", 40_000);
+        JSONArray strokes = new JSONArray(get("L.trace.path()"));
+        for (int s = 0; s < strokes.length(); s++) {
+            JSONArray pts = strokes.getJSONArray(s);
+            int n = pts.length();
+            java.util.ArrayList<double[]> list = new java.util.ArrayList<>();
+            for (int i = 0; i < n; i += 2) list.add(new double[] {pts.getJSONObject(i).getDouble("x"), pts.getJSONObject(i).getDouble("y")});
+            list.add(new double[] {pts.getJSONObject(n - 1).getDouble("x"), pts.getJSONObject(n - 1).getDouble("y")});
+            stroke(toolType, list.toArray(new double[0][]));
+        }
+    }
+
+    /** Answers the question on the screen with real taps; returns false when the round is over. */
+    private boolean answer() throws Exception {
+        waitFor("a question or the end of the round", "L.q && (L.q.finished || document.querySelector('[data-option], .q-answers .pad:not(.off)'))", 40_000);
+        JSONObject q = new JSONObject(get("L.q"));
+        if (q.getBoolean("finished")) return false;
+        int index = q.getInt("index");
+        if ("choice".equals(q.getString("kind"))) tap("[data-option=\"" + q.getInt("correct") + "\"]");
+        else {
+            typeOnPad(String.valueOf(q.getInt("correct")));
+            tap(".q-answers .pad .key.ok");
+        }
+        waitFor("the next question", "L.q && (L.q.finished || L.q.index!==" + index + ")", 30_000);
+        return true;
+    }
+
+    private void start() throws Exception {
+        waitFor("the app to start", "window.__leerland && window.__leerland.ready", 90_000);
+        awaitFront();
+    }
+
     @Test
-    public void t01_appStartsAndHasItsVoice() throws Exception {
+    public void t01_theVoiceIsInsideTheApp() throws Exception {
         try (ActivityScenario<MainActivity> scenario = ActivityScenario.launch(MainActivity.class)) {
-            waitFor("the app to start", "window.__leerland && window.__leerland.ready", 60_000);
-            // The voice clips are packed into the app.
-            eval("window.__v=null;fetch('voice/af.json').then(function(r){return r.json()}).then(function(j){window.__v=Object.keys(j.clips).length}).catch(function(e){window.__v='ERR '+e});return 1;");
-            String n = waitFor("the Afrikaans voice index", "window.__v", 30_000);
-            assertFalse("voice index: " + n, n.contains("ERR"));
-            assertTrue("clips: " + n, Integer.parseInt(n.replace("\"", "")) > 300);
+            start();
+            for (String lang : new String[] {"af", "en"}) {
+                eval("window.__v=null;fetch('voice/" + lang + ".json').then(function(r){return r.json()}).then(function(j){window.__v=Object.keys(j.clips).length+' clips, '+j.voice}).catch(function(e){window.__v='ERR '+e});return 1;");
+                String n = waitFor("the " + lang + " voice index", "window.__v", 30_000);
+                log("voice " + lang + ": " + n);
+                assertFalse("voice index: " + n, n.contains("ERR"));
+                assertTrue("clips: " + n, Integer.parseInt(n.split(" ")[0]) > 300);
+            }
+            String version = get("document.documentElement.lang + ' / ' + navigator.userAgent.replace(/.*Chrome\\//,'Chrome ').split(' ').slice(0,2).join(' ')");
+            log("language and WebView: " + version);
+        }
+    }
+
+    @Test
+    public void t02_firstStart_aChildWritesANumberWithPenAndFinger() throws Exception {
+        try (ActivityScenario<MainActivity> scenario = ActivityScenario.launch(MainActivity.class)) {
+            start();
+            waitScreen("welcome");
+            tap("[data-lang=\"af\"]");
+            tap(".welcome .btn.primary");
+            typeOnPad("2580");
+            Thread.sleep(500);
+            typeOnPad("2580");
+            waitScreen("parents");
+
+            // A parent adds two children (the name is typed with the tablet's keyboard; here it is filled in).
+            for (String[] child : new String[][] {{"Toets", "lion"}, {"Maatjie", "zebra"}}) {
+                tap(".add-child");
+                waitFor("the new-child form", "document.querySelector('.name-input')", 15_000);
+                eval("var i=document.querySelector('.name-input');i.value='" + child[0] + "';i.dispatchEvent(new Event('input',{bubbles:true}));return 1;");
+                tap("[data-animal=\"" + child[1] + "\"]");
+                tap(".edit-dialog .btn.primary");
+                waitFor("the child in the list", "[].some.call(document.querySelectorAll('.child-name'),function(e){return e.textContent==='" + child[0] + "'})", 15_000);
+            }
+            tap(".topbar .back");
+            waitScreen("profiles");
+
+            tap(".profile-card:nth-of-type(1)");
+            waitScreen("start");
+            tap("[data-age=\"3-5\"]");
+            tap("[data-challenge=\"gentle\"]");
+            tap(".btn.play");
+            waitScreen("map");
+            tap("[data-island=\"numbers\"]");
+            waitScreen("island");
+            tap("[data-game=\"digits\"]");
+            waitFor("the list of numbers", "document.querySelector('.tile-grid.digits')", 15_000);
+            tap("[data-item=\"2\"]");
+            waitFor("the writing screen", "L.trace && L.trace.item==='2'", 15_000);
+            assertEquals("guided", get("L.trace.mode"));
+
+            write(MotionEvent.TOOL_TYPE_STYLUS);
+            waitFor("the second go", "L.trace && L.trace.pass===1", 20_000);
+            log("the pen wrote the number");
+            write(MotionEvent.TOOL_TYPE_FINGER);
+            waitFor("the stars", "document.querySelector('.results')", 30_000);
+            log("a finger wrote the number; stars: " + get("L.state.profile.stars"));
+            assertTrue(Integer.parseInt(get("L.state.profile.stars")) >= 1);
+
+            // After real touches the sound is on, and the voice really played its clips.
+            String played = waitFor("the voice to have played", "L.played.length>0 && L.played.join(' | ')", 20_000);
+            log("audio " + get("L.audioState()") + "; played: " + played);
+            assertEquals("running", get("L.audioState()"));
+            assertTrue(played.contains("af:2"));
+            assertNull("no clip was missing: " + get("L.missing.join(' | ')"), get("L.missing.length?L.missing.join(' | '):null"));
+            assertTrue(get("L.sfx.join(' ')").contains("win"));
+        }
+    }
+
+    @Test
+    public void t03_afterARestartEverythingIsKept_andCountingWorks() throws Exception {
+        try (ActivityScenario<MainActivity> scenario = ActivityScenario.launch(MainActivity.class)) {
+            start();
+            waitFor("the children to be there after the restart", "L.state.profiles.length===2", 20_000);
+            String starsBefore = get("L.state.profiles.filter(function(p){return p.name==='Toets'})[0].stars");
+            log("after the restart: " + get("L.state.profiles.map(function(p){return p.name+' '+p.stars+' '+p.age+' '+p.challenge}).join(', ')"));
+            assertTrue(Integer.parseInt(starsBefore) >= 1);
+            assertNotNull("the PIN is kept", get("L.state.settings.pinHash"));
+            if (!"profiles".equals(get("document.getElementById('app').dataset.screen"))) {
+                eval("location.hash='#/profiles';return 1;");
+            }
+            waitScreen("profiles");
+            tap(".profile-card:nth-of-type(1)");
+            waitScreen("start");
+            assertEquals("the level of last time is still chosen", "3-5", get("document.querySelector('.level-row.ages .on').dataset.age"));
+            tap(".btn.play");
+            waitScreen("map");
+            tap("[data-island=\"numbers\"]");
+            waitScreen("island");
+            assertTrue("the number written earlier shows its stars", Integer.parseInt(get("document.querySelector('[data-game=\"digits\"] .game-count').textContent.replace(/\\D/g,'')")) >= 1);
+            tap("[data-game=\"count\"]");
+            waitFor("things to count", "document.querySelector('.thing')", 20_000);
+            tap(".thing");
+            waitFor("the thing to be counted", "document.querySelector('.thing-number')", 10_000);
+            int guard = 0;
+            while (answer()) if (++guard > 30) fail("the round does not end");
+            waitFor("the results", "document.querySelector('.results')", 20_000);
+            String stars = get("L.state.profile.stars");
+            log("counting round done; stars " + starsBefore + " -> " + stars);
+            assertTrue(Integer.parseInt(stars) > Integer.parseInt(starsBefore));
+            // The tablet's own Back button leaves the game.
+            InstrumentationRegistry.getInstrumentation().runOnMainSync(() -> current().getOnBackPressedDispatcher().onBackPressed());
+            waitScreen("island");
+        }
+    }
+
+    @Test
+    public void t04_sumsAgainstTheClock_forTheOlderChild() throws Exception {
+        try (ActivityScenario<MainActivity> scenario = ActivityScenario.launch(MainActivity.class)) {
+            start();
+            eval("location.hash='#/profiles';return 1;");
+            waitScreen("profiles");
+            tap(".profile-card:nth-of-type(2)");
+            waitScreen("start");
+            tap("[data-age=\"9-11\"]");
+            tap("[data-challenge=\"hard\"]");
+            tap(".btn.play");
+            waitScreen("map");
+            tap("[data-island=\"numbers\"]");
+            waitScreen("island");
+            tap("[data-game=\"sums\"]");
+            waitFor("a sum", "document.querySelector('.sum-line') && L.q", 20_000);
+            assertEquals("true", get("L.q.timed"));
+            int guard = 0;
+            while (answer()) if (++guard > 30) fail("the round does not end");
+            waitFor("the score", "document.querySelector('.score-line [data-score]')", 20_000);
+            String score = get("document.querySelector('.score-line [data-score]').textContent");
+            log("sums against the clock: score " + score + ", stars " + get("L.state.profile.stars"));
+            assertTrue(Integer.parseInt(score) > 0);
+            // Nothing went wrong on the way.
+            assertNull("no clip was missing: " + get("L.missing.join(' | ')"), get("L.missing.length?L.missing.join(' | '):null"));
         }
     }
 }

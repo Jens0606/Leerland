@@ -1,0 +1,45 @@
+// The islands and the games on them.
+import type { Screen } from '../app';
+import type { SayKey } from '../i18n';
+import type { AgeBand } from '../levels';
+
+export type IslandId = 'letters' | 'numbers' | 'thinking';
+
+export interface Island {
+  id: IslandId;
+  title: SayKey;
+  /** the animal that lives there */
+  pic: string;
+}
+
+export const ISLANDS: Island[] = [
+  { id: 'letters', title: 'islandLetters', pic: 'giraffe' },
+  { id: 'numbers', title: 'islandNumbers', pic: 'elephant' },
+  { id: 'thinking', title: 'islandThinking', pic: 'monkey' },
+];
+
+export interface Game {
+  id: string;
+  island: IslandId;
+  title: SayKey;
+  pic: string;
+  /** the age levels the game is offered at */
+  ages: AgeBand[];
+  /** true for the writing games, where the child picks a letter or number first */
+  picker?: boolean;
+  open: (args: string[]) => Screen | Promise<Screen>;
+}
+
+export const GAMES: Game[] = [];
+
+export function registerGame(g: Game): void {
+  if (!GAMES.some((x) => x.id === g.id)) GAMES.push(g);
+}
+
+export function gamesFor(island: IslandId, age: AgeBand): Game[] {
+  return GAMES.filter((g) => g.island === island && g.ages.includes(age));
+}
+
+export function game(id: string): Game | undefined {
+  return GAMES.find((g) => g.id === id);
+}

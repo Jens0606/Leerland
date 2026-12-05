@@ -1,0 +1,323 @@
+// The question games (counting, sums, patterns) all work the same way:
+// a round of questions, a gentle hint and a second try after a mistake,
+// stars at the end, and questions that get harder or easier with how the
+// child is doing. At the challenge level a clock runs and there is a score
+// to beat.
+import { back, go, state, type Screen } from '../app';
+import { getProgress } from '../db';
+import { t, ui } from '../i18n';
+import { isTimed, nextTier, roundLength, roundStars, tierRange, type Level, type TierBands } from '../levels';
+import { sfx } from '../sfx';
+import { say, stopVoice } from '../voice/player';
+import { button, h, pic, shuffle, wait } from '../ui/dom';
+import { numberPad, speaker, topBar, type Pad } from '../ui/common';
+import { hook as testHook } from '../hook';
+import { level, oneOf, showResults, storeRound } from './common';
+
+export interface Option {
+  text?: string;
+  pic?: string;
+}
+
+export type Answer =
+  | { kind: 'choice'; options: Option[]; correct: number }
+  | { kind: 'number'; value: number };
+
+export interface Question {
+  /** draws the question */
+  show(host: HTMLElement): void;
+  /** clips that ask the question */
+  say: string[];
+  answer: Answer;
+  /** clips that tell the answer after two wrong tries */
+  explain?: string[];
+  /** seconds on the clock at the challenge level */
+  seconds?: number;
+}
+
+export type Rnd = () => number;
+
+export interface QuizSpec {
+  game: string;
+  bands: TierBands;
+  make(tier: number, rnd: Rnd, level: Level): Question;
+}
+
+interface Hook {
+  game: string;
+  index: number;
+  total: number;
+  tier: number;
+  kind: 'choice' | 'number';
+  /** index of the right option, or the right number */
+  correct: number;
+  timed: boolean;
+  finished: boolean;
+}
+
+export function quizScreen(spec: QuizSpec): Promise<Screen> {
+  return (async () => {
+    const lv = level();
+    const p = state.profile!;
+    const range = tierRange(spec.bands, lv);
+    const progress = await getProgress(p.id, spec.game, lv.age);
+    const tier = Math.min(range.max, Math.max(range.min, progress?.tier ?? range.start));
+    const timed = isTimed(lv, state.settings.timers);
+    const base = roundLength(lv.age);
+    const startedAt = Date.now();
+    const rnd: Rnd = Math.random;
+
+    let index = 0;
+    let total = base;
+    let extra = 0;
+    let firstTry = 0;
+    let score = 0;
+    let tries = 0;
+    let locked = false;
+    let disposed = false;
+    let current: Question;
+    let clock = 0;
+    let deadline = 0;
+    let saidTimeUp = false;
+
+    const dots = h('div', { class: 'progress-dots' });
+    const stage = h('div', { class: 'q-stage' });
+    const answers = h('div', { class: 'q-answers' });
+    const clockBar = h('div', { class: 'clock', hidden: !timed }, h('div', { class: 'clock-fill' }));
+    const scoreEl = h('span', { class: 'q-score', hidden: !timed, 'data-label': ui('score') }, '0');
+    const el = h('main', { class: `screen quiz quiz-${spec.game}` },
+      topBar({ back, right: [scoreEl, speaker(() => current?.say ?? [])] }),
+      dots,
+      clockBar,
+      h('div', { class: 'q-body' }, stage, answers));
+
+    const hook = (): Hook => ({
+      game: spec.game,
+      index,
+      total,
+      tier: Math.round(tier),
+      kind: current.answer.kind,
+      correct: current.answer.kind === 'choice' ? current.answer.correct : current.answer.value,
+      timed,
+      finished: false,
+    });
+    const setHook = (v: Hook | null) => {
+      testHook().q = v;
+    };
+
+    const drawDots = () => {
+      dots.replaceChildren();
+      for (let i = 0; i < total; i++) dots.append(h('span', { class: i < index ? 'dot done' : i === index ? 'dot now' : 'dot' }));
+    };
+
+    const stopClock = () => {
+      cancelAnimationFrame(clock);
+      clock = 0;
+    };
+    const startClock = (seconds: number) => {
+      stopClock();
+      if (!timed) return;
+      const fill = clockBar.firstElementChild as HTMLElement;
+      const length = seconds * 1000;
+      deadline = Date.now() + length;
+      let lastTick = 4;
+      const frame = () => {
+        if (disposed || locked) return;
+        const left = deadline - Date.now();
+        fill.style.transform = `scaleX(${Math.max(0, left / length)})`;
+        clockBar.classList.toggle('low', left < 4000);
+        const whole = Math.ceil(left / 1000);
+        if (whole <= 3 && whole < lastTick && whole > 0) {
+          lastTick = whole;
+          sfx('tick');
+        }
+        if (left <= 0) {
+          void reveal(true);
+          return;
+        }
+        clock = requestAnimationFrame(frame);
+      };
+      clock = requestAnimationFrame(frame);
+    };
+
+    function showQuestion() {
+      current = spec.make(Math.round(tier), rnd, lv);
+      tries = 0;
+      locked = false;
+      stage.replaceChildren();
+      answers.replaceChildren();
+      current.show(stage);
+      drawAnswers();
+      drawDots();
+      setHook(hook());
+      // The youngest hear every question; older children hear the first and can tap the speaker.
+      if (lv.age !== '9-11' || index === 0) void say(current.say, { after: index === 0 });
+      startClock(current.seconds ?? 20);
+    }
+
+    let pad: Pad | null = null;
+    function drawAnswers() {
+      const a = current.answer;
+      pad = null;
+      if (a.kind === 'choice') {
+        answers.className = `q-answers choices n${a.options.length}`;
+        a.options.forEach((o, i) => {
+          const b = button(o.pic ? 'option with-pic' : 'option', () => void choose(i, b), o.pic ? pic(o.pic) : null, o.text ? h('span', {}, o.text) : null);
+          b.dataset.option = String(i);
+          answers.append(b);
+        });
+      } else {
+        answers.className = 'q-answers typed';
+        const box = h('div', { class: 'answer-box', 'aria-live': 'polite' }, '?');
+        pad = numberPad({
+          maxDigits: Math.max(2, String(a.value).length + 1),
+          ok: true,
+          onChange: (digits) => {
+            box.textContent = digits || '?';
+            box.classList.remove('wrong');
+          },
+          onDone: (digits) => void typed(Number(digits), box),
+        });
+        answers.append(box, pad.el);
+      }
+    }
+
+    async function choose(i: number, b: HTMLButtonElement) {
+      if (locked || current.answer.kind !== 'choice') return;
+      if (i === current.answer.correct) {
+        b.classList.add('right');
+        await right();
+      } else {
+        b.classList.add('wrong');
+        b.disabled = true;
+        await wrong();
+      }
+    }
+
+    async function typed(value: number, box: HTMLElement) {
+      if (locked || current.answer.kind !== 'number') return;
+      if (value === current.answer.value) {
+        box.classList.add('right');
+        await right();
+      } else {
+        box.classList.add('wrong');
+        await wrong();
+        if (!locked) setTimeout(() => pad?.clear(), 500);
+      }
+    }
+
+    async function right() {
+      locked = true;
+      stopClock();
+      sfx('right');
+      if (tries === 0) firstTry++;
+      if (timed) {
+        const left = Math.max(0, deadline - Date.now());
+        const bonus = Math.round((5 * left) / ((current.seconds ?? 20) * 1000));
+        score += tries === 0 ? 10 + bonus : 5;
+        scoreEl.textContent = String(score);
+      }
+      // Against the clock there is no time for a speech; the sound says it.
+      if (timed) await wait(450);
+      else await Promise.race([say(oneOf('praise')), wait(1600)]);
+      await advance();
+    }
+
+    async function wrong() {
+      tries++;
+      sfx('oops');
+      if (tries >= 2) {
+        await reveal(false);
+        return;
+      }
+      if (!timed) void say(oneOf('tryAgain'));
+    }
+
+    /** Shows the answer: after two wrong tries, or when the clock has run out. */
+    async function reveal(timeUp: boolean) {
+      if (locked) return;
+      locked = true;
+      stopClock();
+      const a = current.answer;
+      if (a.kind === 'choice') {
+        [...answers.children].forEach((c, i) => {
+          (c as HTMLButtonElement).disabled = true;
+          if (i === a.correct) c.classList.add('right', 'shown');
+        });
+      } else {
+        pad?.setEnabled(false);
+        const box = answers.querySelector('.answer-box')!;
+        box.textContent = String(a.value);
+        box.classList.remove('wrong');
+        box.classList.add('right', 'shown');
+      }
+      // A question that went wrong comes back once more at the end, with new numbers.
+      if (extra < 2) {
+        extra++;
+        total++;
+        drawDots();
+      }
+      const clips = timeUp && !saidTimeUp ? [t('timeUp'), ...(current.explain ?? [])] : (current.explain ?? []);
+      if (timeUp) saidTimeUp = true;
+      await Promise.race([say(clips), wait(4000)]);
+      await wait(timed ? 700 : 1100);
+      await advance();
+    }
+
+    async function advance() {
+      if (disposed) return;
+      index++;
+      if (index < total) {
+        showQuestion();
+        return;
+      }
+      await finish();
+    }
+
+    async function finish() {
+      stopClock();
+      stopVoice();
+      const result = { firstTry: Math.min(firstTry, base), total: base };
+      const earned = roundStars(result, lv.challenge);
+      const f = {
+        game: spec.game,
+        item: lv.age,
+        stars: earned,
+        tier: Math.round(tier),
+        nextTier: nextTier(tier, result, range, lv.challenge),
+        total: base,
+        firstTry: result.firstTry,
+        score: timed ? score : undefined,
+        startedAt,
+      };
+      const saved = await storeRound(f);
+      if (disposed) return;
+      stage.replaceChildren();
+      answers.replaceChildren();
+      dots.replaceChildren();
+      clockBar.hidden = true;
+      setHook({ ...hook(), finished: true });
+      showResults(stage, f, saved, {
+        again: () => go(`/game/${spec.game}`),
+        back,
+      });
+    }
+
+    showQuestion();
+    return {
+      el,
+      dispose() {
+        disposed = true;
+        stopClock();
+        setHook(null);
+      },
+    };
+  })();
+}
+
+/** Mixes the options and says where the right one ended up. */
+export function mixOptions(rightOption: Option, others: Option[], rnd: Rnd): { options: Option[]; correct: number } {
+  const options = shuffle([rightOption, ...others], rnd);
+  return { options, correct: options.indexOf(rightOption) };
+}
+

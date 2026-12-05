@@ -1,7 +1,105 @@
 # Leerland
 
-A play-and-learn app for children, in Afrikaans and English.
+A play-and-learn app for children from about 3 to 11, in **Afrikaans and English**, made for a tablet with a pen (a finger works just as well).
 
-No adverts, no tracking and no accounts. Everything a child does stays on the tablet.
+**For a children's app:** no adverts, no tracking, no accounts. Names, stars and progress are stored on the tablet only and are never sent anywhere. The voice, the pictures and the games are all inside the app, so it works without the internet. The only thing the Android app ever asks the internet is "is there a newer version?" (about twice a day, from GitHub; nothing about the children is sent), and the answer is shown in the parents' area only.
 
-The first version is being built. Installation steps will appear here with the first release.
+**Website:** https://jens0606.github.io/Leerland/
+
+---
+
+## Install the Android app (recommended)
+
+The app has its own built-in voice, so it speaks on any tablet.
+
+1. On the tablet, open this link in Chrome: **https://github.com/Jens0606/Leerland/releases/latest/download/Leerland.apk**
+2. Chrome downloads `Leerland.apk`. Tap **Open** when the download finishes (or find it in **My Files → Downloads**).
+3. Android asks whether Chrome may install apps: tap **Settings**, switch on **Allow from this source**, then go back.
+4. Tap **Install**. If Google Play Protect asks, tap **More details → Install anyway** (the app is not from the Play Store, so Google does not know it yet).
+5. Open **Leerland** from your home screen.
+
+**Updating:** when a newer version is out, the parents' area says so at the top: tap **Get the update**, open the downloaded file and tap **Update**. (Or open the link above again and install it over the old one.) The children, their stars and their progress stay.
+
+> **Do not uninstall the app to update it.** Uninstalling removes the children's stars and progress. Installing a new version over the old one keeps everything.
+
+> The app and the website keep separate storage: stars earned in one do not show in the other. Use the app on the tablet; the website is a spare.
+
+## Or use the website
+
+1. Open **Chrome** and go to **https://jens0606.github.io/Leerland/**
+2. Tap the **⋮** menu → **Add to home screen** → **Install**.
+
+---
+
+## The first start (for a parent)
+
+1. Choose the language (it can be changed at any time).
+2. Choose a **parent PIN** of four digits and enter it twice. It locks the parents' area. **Write it down**: it cannot be recovered. If it is forgotten, the app has to be uninstalled and installed again, and everyone starts from the beginning.
+3. Add each child: a first name, an animal and a colour. The name stays on the tablet.
+
+After that the app opens on **"Who is playing today?"**. A child taps their animal, chooses the **age level** (3–5, 6–8 or 9–11) and **how much of a challenge** (tortoise = gentle, rabbit = just right, leopard = a challenge), and taps **Play**. The choice of last time is already selected.
+
+## What is in it now
+
+| | |
+|---|---|
+| **A map with islands** | Letter Island, Number Island and Thinking Island. More islands are being built. |
+| **Write letters** (3–5, 6–8) | Every letter, capital and small: the app shows how it is written, then the child traces it with the pen or a finger, starting at the green dot. The voice says the letter's **sound** and a word that starts with it, with a picture. |
+| **Write numbers** (3–5, 6–8) | The numbers 0 to 9, written the same way. |
+| **Count with me** (3–5, 6–8) | How many are there? Tapping a thing counts it out loud. |
+| **Sums** (6–8, 9–11) | From 2 + 3 up to times tables, division, missing numbers and three-digit sums. The answer is tapped on big number keys. |
+| **Patterns** (all ages) | What comes next? Rows of pictures for the younger children, rows of numbers for the older ones. |
+| **It adapts** | Each game quietly gets harder after good rounds and easier after hard ones, within the age level that was chosen. |
+| **Gentle with mistakes** | No red crosses. A hint and a second try; then the answer is shown and the question comes back later. |
+| **Stars** | One to three stars for every round. Stars are only ever added, never taken away. (They will be the coins for the animal park that is coming.) |
+| **Challenge level** | At the leopard level (never for 3–5) a clock runs and there is a score to beat. A parent can switch the clock off. |
+| **Read to me** | A speaker button on every screen says what is written. |
+| **Two languages** | The AF / EN button switches between Afrikaans and English; the app remembers it for each child. |
+| **Parents' area** | Behind the PIN: add or change children, switch the voice, the sound effects and the clock on or off, change the language and the PIN, and see when a newer version is ready. |
+
+### Pen and finger
+
+Both work everywhere. While a letter is being written, a hand resting on the screen does not disturb the pen.
+
+### The voice
+
+The voice is made in advance by a speech engine ([Piper](https://github.com/OHF-Voice/piper1-gpl)) and packed into the app as sound clips, so nothing has to be downloaded and it does not depend on the tablet's own text-to-speech. It is a computer voice. If it says a letter sound or a word wrongly, say which one: each can be corrected.
+
+---
+
+## For developers
+
+One web app (Vite + TypeScript, an installable PWA), wrapped as an Android app with Capacitor. No server; everything is stored on the device (IndexedDB).
+
+```
+npm ci
+npm run dev          # the website, on this computer
+npm test             # unit tests
+npm run build        # the website (dist/)
+npm run build:app    # the web part of the Android app (dist-app/) and `cap sync`
+```
+
+Browser tests (Playwright) go through the whole app at tablet and phone sizes:
+
+```
+npm run build && npx vite preview --port 4173 &
+node tests/browser/check.cjs 1280 800         # behaviour
+node tests/browser/walk.cjs tablet 1280 800   # a picture of every screen, in build/shots/
+```
+
+The voice clips are made in the GitHub build (`.github/actions/voice`, `scripts/make-voice.py`) from the list of everything the app can say (`src/voice/phrases.ts`), and cached until that list changes.
+
+| Workflow | When | What |
+|---|---|---|
+| `deploy.yml` | push to `main` | builds the website and publishes it on GitHub Pages |
+| `android.yml` | push to `main` | builds the signed APK and publishes it as the latest release (`app-v1.0.<run>`) |
+| `android-test.yml` | push to `claude/**` | unit tests, then the whole app on an Android tablet emulator, driven with real touches and a real pen |
+| `keep-signing-key.yml` | twice a week | keeps the signing key in the Actions cache alive |
+
+The signing key is created by the first build and lives only in this repository's Actions cache; it is never committed. Every release is checked against the recorded fingerprint of that key (`android/signing-fingerprint.txt`) before it is published, so an update can always be installed over the previous version.
+
+### Credits
+
+- Pictures: [Noto Emoji](https://github.com/googlefonts/noto-emoji) by Google, Apache License 2.0.
+- Font: [Andika](https://software.sil.org/andika/) by SIL International, SIL Open Font License 1.1.
+- Voices: made with [Piper](https://github.com/OHF-Voice/piper1-gpl) from the voices `af_ZA-google-medium` and `en_GB-cori-medium` of [rhasspy/piper-voices](https://huggingface.co/rhasspy/piper-voices); see the model cards there for their licences.

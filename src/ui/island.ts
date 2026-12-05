@@ -1,0 +1,40 @@
+// One island: its games, as big cards.
+import { go, replace, state, type Screen } from '../app';
+import { listProgress } from '../db';
+import { t } from '../i18n';
+import { say } from '../voice/player';
+import { ISLANDS, gamesFor, type IslandId } from '../games/registry';
+import { button, h, pic, stars } from './dom';
+import { playerChip, speaker, topBar } from './common';
+
+export async function islandScreen(args: string[]): Promise<Screen> {
+  const island = ISLANDS.find((i) => i.id === (args[0] as IslandId));
+  const p = state.profile!;
+  if (!island) {
+    replace('/map');
+    return { el: h('main', {}) };
+  }
+  const progress = await listProgress(p.id);
+  const cards = h('div', { class: 'game-grid' });
+  for (const g of gamesFor(island.id, p.age)) {
+    const mine = progress.filter((x) => x.game === g.id);
+    // Writing games show the stars of all letters together; the others show the best round at this age level.
+    const earned = g.picker ? mine.reduce((sum, x) => sum + x.stars, 0) : (mine.find((x) => x.item === p.age)?.stars ?? 0);
+    const badge = g.picker
+      ? h('span', { class: 'game-count' }, h('span', { class: 'star on' }, '★'), `${earned}`)
+      : stars(earned);
+    const b = button('game-card', () => {
+      void say(t(g.title));
+      go(`/game/${g.id}`);
+    }, pic(g.pic, 'game-pic'), h('span', { class: 'game-name' }, t(g.title)), badge);
+    b.dataset.game = g.id;
+    cards.append(b);
+  }
+  const el = h('main', { class: `screen island-screen island-bg-${island.id}` },
+    topBar({ title: t(island.title), say: [t(island.title), t('chooseGame')], right: [playerChip()] }),
+    h('div', { class: 'island-hero' }, pic(island.pic, 'hero-animal'), h('div', { class: 'spoken' }, h('h2', {}, t('chooseGame')), speaker(() => t('chooseGame')))),
+    cards,
+  );
+  void go;
+  return { el };
+}

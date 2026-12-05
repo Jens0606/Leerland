@@ -1,0 +1,218 @@
+// Everything the app remembers, kept on the device only (IndexedDB):
+// the children's profiles, their stars and progress, and the settings.
+import { openDB, type DBSchema, type IDBPDatabase } from 'idb';
+import type { Avatar, Lang } from './i18n';
+import type { AgeBand, Challenge } from './levels';
+
+export interface Profile {
+  id: string;
+  /** first name; never leaves the device */
+  name: string;
+  animal: Avatar;
+  colour: string;
+  lang: Lang;
+  /** the level chosen last time */
+  age: AgeBand;
+  challenge: Challenge;
+  /** stars earned in total (the coins for the animal park) */
+  stars: number;
+  /** stars already spent */
+  spent: number;
+  createdAt: number;
+}
+
+export interface Settings {
+  lang: Lang;
+  voice: boolean;
+  sfx: boolean;
+  /** allow the clock at the challenge level */
+  timers: boolean;
+  pinHash?: string;
+  pinSalt?: string;
+}
+
+export const DEFAULT_SETTINGS: Settings = { lang: 'af', voice: true, sfx: true, timers: true };
+
+/** What is remembered about one game (or one letter of a game) for one child. */
+export interface Progress {
+  key: string;
+  profileId: string;
+  game: string;
+  /** a letter or number for the writing games, otherwise the age level */
+  item: string;
+  /** best stars so far, 0 to 3 */
+  stars: number;
+  plays: number;
+  /** the step of difficulty for the next round */
+  tier?: number;
+  /** best score against the clock */
+  best?: number;
+  updatedAt: number;
+}
+
+/** One finished round, kept for the parents' progress view. */
+export interface RoundRecord {
+  id?: number;
+  profileId: string;
+  game: string;
+  item: string;
+  age: AgeBand;
+  challenge: Challenge;
+  lang: Lang;
+  tier: number;
+  total: number;
+  firstTry: number;
+  stars: number;
+  score?: number;
+  /** milliseconds the round took */
+  duration: number;
+  at: number;
+}
+
+interface Schema extends DBSchema {
+  kv: { key: string; value: unknown };
+  profiles: { key: string; value: Profile };
+  progress: { key: string; value: Progress; indexes: { byProfile: string } };
+  rounds: { key: number; value: RoundRecord; indexes: { byProfile: string } };
+}
+
+let dbPromise: Promise<IDBPDatabase<Schema>> | null = null;
+
+function db(): Promise<IDBPDatabase<Schema>> {
+  dbPromise ??= openDB<Schema>('leerland', 1, {
+    upgrade(d) {
+      d.createObjectStore('kv');
+      d.createObjectStore('profiles', { keyPath: 'id' });
+      d.createObjectStore('progress', { keyPath: 'key' }).createIndex('byProfile', 'profileId');
+      d.createObjectStore('rounds', { keyPath: 'id', autoIncrement: true }).createIndex('byProfile', 'profileId');
+    },
+  });
+  return dbPromise;
+}
+
+/** For tests: forget the open database so the next call opens a fresh one. */
+export function resetDbForTests(): void {
+  dbPromise = null;
+}
+
+// ----- settings -----
+
+export async function getSettings(): Promise<Settings> {
+  const stored = (await (await db()).get('kv', 'settings')) as Partial<Settings> | undefined;
+  return { ...DEFAULT_SETTINGS, ...stored };
+}
+
+export async function saveSettings(patch: Partial<Settings>): Promise<Settings> {
+  const next = { ...(await getSettings()), ...patch };
+  await (await db()).put('kv', next, 'settings');
+  return next;
+}
+
+export async function getValue<T>(key: string): Promise<T | undefined> {
+  return (await (await db()).get('kv', key)) as T | undefined;
+}
+
+export async function setValue(key: string, value: unknown): Promise<void> {
+  await (await db()).put('kv', value, key);
+}
+
+// ----- profiles -----
+
+export async function listProfiles(): Promise<Profile[]> {
+  const all = await (await db()).getAll('profiles');
+  return all.sort((a, b) => a.createdAt - b.createdAt);
+}
+
+export async function getProfile(id: string): Promise<Profile | undefined> {
+  return (await db()).get('profiles', id);
+}
+
+export async function saveProfile(p: Profile): Promise<void> {
+  await (await db()).put('profiles', p);
+}
+
+/** Removes a child and everything remembered about them. */
+export async function deleteProfile(id: string): Promise<void> {
+  const d = await db();
+  const tx = d.transaction(['profiles', 'progress', 'rounds'], 'readwrite');
+  await tx.objectStore('profiles').delete(id);
+  for (const store of ['progress', 'rounds'] as const) {
+    let cursor = await tx.objectStore(store).index('byProfile').openCursor(id);
+    while (cursor) {
+      await cursor.delete();
+      cursor = await cursor.continue();
+    }
+  }
+  await tx.done;
+}
+
+export function newProfileId(): string {
+  return `p${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`;
+}
+
+// ----- progress -----
+
+const progressKey = (profileId: string, game: string, item: string) => `${profileId}|${game}|${item}`;
+
+export async function getProgress(profileId: string, game: string, item: string): Promise<Progress | undefined> {
+  return (await db()).get('progress', progressKey(profileId, game, item));
+}
+
+export async function listProgress(profileId: string, game?: string): Promise<Progress[]> {
+  const all = await (await db()).getAllFromIndex('progress', 'byProfile', profileId);
+  return game ? all.filter((p) => p.game === game) : all;
+}
+
+export interface RoundOutcome {
+  profileId: string;
+  game: string;
+  item: string;
+  stars: number;
+  tier?: number;
+  score?: number;
+  record: Omit<RoundRecord, 'id' | 'profileId' | 'game' | 'item' | 'stars' | 'score' | 'at'>;
+}
+
+export interface RoundSaved {
+  /** the child's stars in total after this round */
+  totalStars: number;
+  /** true when the score beat the best one so far */
+  newBest: boolean;
+  best?: number;
+}
+
+/** Stores a finished round: the stars are added to the child's total and the progress is updated. */
+export async function saveRound(o: RoundOutcome): Promise<RoundSaved> {
+  const d = await db();
+  const tx = d.transaction(['profiles', 'progress', 'rounds'], 'readwrite');
+  const now = Date.now();
+  const key = progressKey(o.profileId, o.game, o.item);
+  const old = await tx.objectStore('progress').get(key);
+  const newBest = o.score !== undefined && o.score > 0 && (old?.best === undefined || o.score > old.best);
+  const best = o.score === undefined ? old?.best : Math.max(old?.best ?? 0, o.score);
+  await tx.objectStore('progress').put({
+    key,
+    profileId: o.profileId,
+    game: o.game,
+    item: o.item,
+    stars: Math.max(old?.stars ?? 0, o.stars),
+    plays: (old?.plays ?? 0) + 1,
+    tier: o.tier ?? old?.tier,
+    best,
+    updatedAt: now,
+  });
+  await tx.objectStore('rounds').add({ ...o.record, profileId: o.profileId, game: o.game, item: o.item, stars: o.stars, score: o.score, at: now });
+  const profile = await tx.objectStore('profiles').get(o.profileId);
+  let totalStars = o.stars;
+  if (profile) {
+    profile.stars += o.stars;
+    totalStars = profile.stars;
+    await tx.objectStore('profiles').put(profile);
+  }
+  await tx.done;
+  return { totalStars, newBest, best };
+}
+
+export async function listRounds(profileId: string): Promise<RoundRecord[]> {
+  return (await db()).getAllFromIndex('rounds', 'byProfile', profileId);
+}

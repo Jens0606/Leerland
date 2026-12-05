@@ -1,0 +1,192 @@
+// The heart of the app: what it knows right now (settings, children, who is
+// playing) and which screen is showing. Screens are addressed like pages
+// ("#/map", "#/game/letters/b") so the tablet's Back button works.
+import { DEFAULT_SETTINGS, getSettings, listProfiles, saveProfile, saveSettings, type Profile, type Settings } from './db';
+import { lang, setLang, type Lang } from './i18n';
+import { setSfxEnabled } from './sfx';
+import { setVoiceEnabled, setVoiceLang, stopVoice } from './voice/player';
+
+export interface Screen {
+  el: HTMLElement;
+  /** called when the screen is left */
+  dispose?: () => void;
+}
+
+export type ScreenMaker = (args: string[]) => Screen | Promise<Screen>;
+
+interface RouteDef {
+  make: ScreenMaker;
+  /** needs a child to be chosen */
+  needsProfile?: boolean;
+  /** where the Back button leads when there is no history (after a reload) */
+  parent: (args: string[]) => string;
+}
+
+export const state = {
+  settings: { ...DEFAULT_SETTINGS } as Settings,
+  profiles: [] as Profile[],
+  profile: null as Profile | null,
+  /** the parents' area stays open until this time (ms) after the PIN was entered */
+  parentUntil: 0,
+};
+
+const routes = new Map<string, RouteDef>();
+let root: HTMLElement;
+let current: Screen | null = null;
+let renderTurn = 0;
+
+/** How many of our own pages lie before this one in the history, so Back never leaves the app by surprise. */
+function depth(): number {
+  const i = (history.state as { i?: number } | null)?.i;
+  return typeof i === 'number' ? i : 0;
+}
+
+export function defineRoute(name: string, def: RouteDef): void {
+  routes.set(name, def);
+}
+
+function parse(hash: string): { name: string; args: string[] } {
+  const parts = hash.replace(/^#\/?/, '').split('/').filter(Boolean).map(decodeURIComponent);
+  return { name: parts[0] ?? '', args: parts.slice(1) };
+}
+
+export function currentPath(): string {
+  return location.hash.replace(/^#/, '') || '/';
+}
+
+/** Opens a screen. */
+export function go(path: string): void {
+  if (currentPath() === path) {
+    void render();
+    return;
+  }
+  history.pushState({ i: depth() + 1 }, '', `#${path}`);
+  void render();
+}
+
+/** Opens a screen in place of the current one (Back will skip the current one). */
+export function replace(path: string): void {
+  history.replaceState({ i: depth() }, '', `#${path}`);
+  void render();
+}
+
+/** One step back: to the previous screen, or to the screen "above" this one. */
+export function back(): void {
+  stopVoice();
+  if (depth() > 0) {
+    history.back();
+    return;
+  }
+  const { name, args } = parse(location.hash);
+  replace(routes.get(name)?.parent(args) ?? '/profiles');
+}
+
+const PROFILE_KEY = 'leerland-profile';
+
+export function chooseProfile(p: Profile | null): void {
+  state.profile = p;
+  try {
+    if (p) sessionStorage.setItem(PROFILE_KEY, p.id);
+    else sessionStorage.removeItem(PROFILE_KEY);
+  } catch { /* private mode: the child is simply asked again after a reload */ }
+  if (p) applyLang(p.lang);
+}
+
+export async function reloadProfiles(): Promise<void> {
+  state.profiles = await listProfiles();
+  if (state.profile) state.profile = state.profiles.find((p) => p.id === state.profile!.id) ?? null;
+}
+
+function applyLang(l: Lang): void {
+  setLang(l);
+  setVoiceLang(l);
+}
+
+/**
+ * Switches the language. Each child keeps their own language (one may play in
+ * Afrikaans, the other practise English): the switch on the child's screens
+ * changes it for the child who is playing, the one in the parents' area
+ * (`everyone`) changes it for all children.
+ */
+export async function switchLang(l: Lang, everyone = false): Promise<void> {
+  applyLang(l);
+  state.settings = await saveSettings({ lang: l });
+  for (const p of state.profiles) {
+    if (p.lang !== l && (everyone || p.id === state.profile?.id)) {
+      p.lang = l;
+      await saveProfile(p);
+    }
+  }
+  if (state.profile) state.profile.lang = l;
+  await render();
+}
+
+export async function updateSettings(patch: Partial<Settings>): Promise<void> {
+  state.settings = await saveSettings(patch);
+  setVoiceEnabled(state.settings.voice);
+  setSfxEnabled(state.settings.sfx);
+}
+
+export function parentIsUnlocked(): boolean {
+  return Date.now() < state.parentUntil;
+}
+
+export function unlockParent(minutes = 10): void {
+  state.parentUntil = Date.now() + minutes * 60_000;
+}
+
+export function lockParent(): void {
+  state.parentUntil = 0;
+}
+
+async function render(): Promise<void> {
+  const turn = ++renderTurn;
+  let { name, args } = parse(location.hash);
+  // The very first time (no PIN yet) a parent sets the app up.
+  if (!state.settings.pinHash) name = 'welcome';
+  else if (!routes.has(name) || name === 'welcome') name = 'profiles';
+  let def = routes.get(name)!;
+  if (def.needsProfile && !state.profile) {
+    name = 'profiles';
+    args = [];
+    def = routes.get(name)!;
+  }
+  const wanted = `/${[name, ...args].map(encodeURIComponent).join('/')}`;
+  if (currentPath() !== wanted) history.replaceState({ i: depth() }, '', `#${wanted}`);
+  // The old screen is told that it is over before the new one is made, so
+  // that the new one starts with a clean slate (clocks, sounds, test hooks).
+  current?.dispose?.();
+  current = null;
+  const next = await def.make(args);
+  if (turn !== renderTurn) {
+    next.dispose?.();
+    return;
+  }
+  current = next;
+  root.replaceChildren(next.el);
+  root.dataset.screen = name;
+  window.scrollTo(0, 0);
+}
+
+/** Draws the current screen again (after a change of language or data). */
+export function refresh(): Promise<void> {
+  return render();
+}
+
+export async function startApp(el: HTMLElement): Promise<void> {
+  root = el;
+  state.settings = await getSettings();
+  setVoiceEnabled(state.settings.voice);
+  setSfxEnabled(state.settings.sfx);
+  applyLang(state.settings.lang);
+  state.profiles = await listProfiles();
+  let remembered: string | null = null;
+  try { remembered = sessionStorage.getItem(PROFILE_KEY); } catch { /* ignore */ }
+  const p = state.profiles.find((x) => x.id === remembered);
+  if (p) chooseProfile(p);
+  // The tablet's Back button or gesture, and addresses typed by hand.
+  window.addEventListener('popstate', () => void render());
+  await render();
+}
+
+export { lang };
