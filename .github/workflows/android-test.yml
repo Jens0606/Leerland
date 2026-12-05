@@ -68,6 +68,7 @@ jobs:
           disk-size: 4G
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot -camera-back none
           disable-animations: true
+          pre-emulator-launch-script: bash "$GITHUB_WORKSPACE/scripts/emulator-screen.sh"
           working-directory: android
           script: |
             adb logcat -c || true
@@ -81,3 +82,8 @@ jobs:
             timeout 60 adb logcat -d -s System.out:I Leerland:V TestRunner:I chromium:I Capacitor/Console:W | grep -E "LEERLAND|Leerland|TestRunner|Console" | grep -v -E "TestRunner: .at (org.junit|androidx.test|android.app|java.lang.reflect)" | tail -220 || true
             if ! grep -q "^OK (4 tests)" instrument.txt; then echo "===== recent errors ====="; timeout 60 adb logcat -d "*:E" | tail -150 || true; fi
             grep -q "^OK (4 tests)" instrument.txt
+      - name: Why the emulator stopped, if it did
+        if: failure()
+        run: |
+          free -m | sed -n 1,2p
+          sudo dmesg -T | grep -i -E "out of memory|oom-kill|killed process|segfault" | tail -8 || true
