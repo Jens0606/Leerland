@@ -59,7 +59,9 @@ jobs:
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 35
-          target: google_apis
+          # Plain Android, without Google's apps: they keep a small build machine
+          # so busy after the first start that the emulator freezes.
+          target: default
           arch: x86_64
           profile: pixel_tablet
           cores: 2
@@ -76,6 +78,8 @@ jobs:
             timeout 300 adb install -r -t app/build/outputs/apk/debug/app-debug.apk
             timeout 300 adb install -r -t app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
             nohup adb logcat -v time > logcat.txt 2>&1 &
+            sleep 45
+            adb shell uptime
             timeout 1500 adb shell am instrument -w -r io.github.jens0606.leerland.test/androidx.test.runner.AndroidJUnitRunner > instrument.txt 2>&1 || true
             echo "===== test results ====="
             grep -v -E "^INSTRUMENTATION_STATUS: (class|current|id|numtests|stream)=|^$" instrument.txt | tail -80 || true
@@ -88,4 +92,5 @@ jobs:
         run: |
           free -m | sed -n 1,2p
           sudo dmesg -T | grep -i -E "out of memory|oom-kill|killed process|segfault|qemu|emulator" | tail -12 || true
-          ls -la /tmp/android-runner 2>/dev/null | tail -8 || true
+          find /tmp/android-runner -type f -size +0 2>/dev/null | head -12 || true
+          uptime
