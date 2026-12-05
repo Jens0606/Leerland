@@ -65,7 +65,7 @@ jobs:
             chmod +x gradlew
             ./gradlew :app:connectedDebugAndroidTest --no-daemon && echo TESTS_PASSED > result.txt || echo TESTS_FAILED > result.txt
             echo "===== app log lines ====="
-            adb logcat -d -s System.out:I Leerland:V TestRunner:I chromium:I | grep -E "LEERLAND|Leerland|TestRunner" | tail -220 || true
+            adb logcat -d -s System.out:I Leerland:V TestRunner:I chromium:I Capacitor/Console:W | grep -E "LEERLAND|Leerland|TestRunner|Console" | grep -v -E "TestRunner: .at (org.junit|androidx.test|android.app|java.lang.reflect)" | tail -220 || true
             if grep -q FAILED result.txt; then echo "===== recent errors ====="; adb logcat -d "*:E" | tail -150; fi
             grep -q PASSED result.txt
       - name: Show test results

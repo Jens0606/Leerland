@@ -65,25 +65,43 @@ public class AppFlowTest {
         return latch.await(20, TimeUnit.SECONDS) ? out[0] : null;
     }
 
-    /** The value of a JavaScript expression, as text (a string as it is, anything else as JSON). */
+    /**
+     * The value of a JavaScript expression, as text: a string as it is, anything
+     * else as JSON, and null for null, undefined or a page that is not there yet.
+     * A script error comes back as "JSERR " and its message.
+     */
     private String get(String expr) throws Exception {
-        String v = eval("var r=(" + expr + ");return (typeof r==='string')?r:JSON.stringify(r===undefined?null:r);");
-        if (v == null || "null".equals(v)) return null;
-        Object o = new JSONTokener(v).nextValue();
+        String outer = eval("var r=(" + expr + ");return JSON.stringify(r===undefined?null:r);");
+        if (outer == null || "null".equals(outer)) return null;
+        Object text = new JSONTokener(outer).nextValue();
+        if (!(text instanceof String)) return null;
+        String json = (String) text;
+        if (json.startsWith("JSERR")) return json;
+        Object o = new JSONTokener(json).nextValue();
         return o == null || o == JSONObject.NULL ? null : String.valueOf(o);
     }
 
-    /** Waits until the JavaScript expression is truthy; returns its value as text. */
+    /** As get(), but a script error stops the test and says what went wrong. */
+    private String need(String what, String expr) throws Exception {
+        String v = get(expr);
+        if (v != null && v.startsWith("JSERR")) fail(what + ": " + v + ". " + page());
+        return v;
+    }
+
+    private String page() throws Exception {
+        return "Screen: " + get("(document.getElementById('app')?document.getElementById('app').dataset.screen:'?')+' :: '+(document.body?document.body.innerText.replace(/\\s+/g,' ').slice(0,400):'no body')");
+    }
+
+    /** Waits until the JavaScript expression is truthy; returns its value as text ("true" for an object). */
     private String waitFor(String what, String expr, long timeoutMs) throws Exception {
         long end = System.currentTimeMillis() + timeoutMs;
         String v = null;
         while (System.currentTimeMillis() < end) {
-            v = get("(function(){var r=(" + expr + ");return r?r:null})()");
-            if (v != null && !v.contains("JSERR") && !"false".equals(v)) return v;
-            Thread.sleep(300);
+            v = get("(function(){var r=(" + expr + ");return r?((typeof r==='string'||typeof r==='number')?r:true):null})()");
+            if (v != null && !v.startsWith("JSERR") && !"false".equals(v) && !"0".equals(v) && !v.isEmpty()) return v;
+            Thread.sleep(200);
         }
-        String page = get("(document.getElementById('app')?document.getElementById('app').dataset.screen:'?')+' :: '+(document.body?document.body.innerText.slice(0,500):'no body')");
-        fail("Timed out waiting for " + what + " (last: " + v + "). Screen: " + page);
+        fail("Timed out waiting for " + what + " (last: " + v + "). " + page());
         return null;
     }
 
@@ -179,10 +197,16 @@ public class AppFlowTest {
     /** A real tap with a finger on the middle of what the selector finds (the last one, if there are several). */
     private void tap(String selector) throws Exception {
         String sel = selector.replace("\\", "\\\\").replace("'", "\\'");
-        waitFor("something to tap: " + selector, "(function(){var all=document.querySelectorAll('" + sel + "');var e=all[all.length-1];if(!e||e.disabled)return null;var r=e.getBoundingClientRect();return r.width>0})()", 30_000);
-        String at = get("(function(){var all=document.querySelectorAll('" + sel + "');var e=all[all.length-1];e.scrollIntoView({block:'center'});var r=e.getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]})()");
-        JSONArray q = new JSONArray(at);
-        stroke(MotionEvent.TOOL_TYPE_FINGER, new double[][] {{q.getDouble(0), q.getDouble(1)}, {q.getDouble(0), q.getDouble(1)}});
+        String find = "var all=document.querySelectorAll('" + sel + "');var e=all[all.length-1];";
+        // It must be there, be switched on, and be the thing a finger would really touch at that spot
+        // (not hidden under a pop-up that is still closing, for example).
+        String at = waitFor("something to tap: " + selector, "(function(){" + find
+            + "if(!e||e.disabled)return null;e.scrollIntoView({block:'center'});var r=e.getBoundingClientRect();if(r.width<=0)return null;"
+            + "var x=r.left+r.width/2,y=r.top+r.height/2;var top=document.elementFromPoint(x,y);"
+            + "if(!top||!(top===e||e.contains(top)))return null;return x+','+y})()", 30_000);
+        String[] q = at.split(",");
+        double x = Double.parseDouble(q[0]), y = Double.parseDouble(q[1]);
+        stroke(MotionEvent.TOOL_TYPE_FINGER, new double[][] {{x, y}, {x, y}});
         Thread.sleep(250);
     }
 
@@ -197,7 +221,7 @@ public class AppFlowTest {
     /** Writes what is on the tracing screen, one stroke after the other. */
     private void write(int toolType) throws Exception {
         waitFor("the letter to be ready for writing", "L.trace && L.trace.busy===false && !L.trace.done", 40_000);
-        JSONArray strokes = new JSONArray(get("L.trace.path()"));
+        JSONArray strokes = new JSONArray(need("the path of the letter", "L.trace.path()"));
         for (int s = 0; s < strokes.length(); s++) {
             JSONArray pts = strokes.getJSONArray(s);
             int n = pts.length();
@@ -211,7 +235,7 @@ public class AppFlowTest {
     /** Answers the question on the screen with real taps; returns false when the round is over. */
     private boolean answer() throws Exception {
         waitFor("a question or the end of the round", "L.q && (L.q.finished || document.querySelector('[data-option], .q-answers .pad:not(.off)'))", 40_000);
-        JSONObject q = new JSONObject(get("L.q"));
+        JSONObject q = new JSONObject(need("the question", "L.q"));
         if (q.getBoolean("finished")) return false;
         int index = q.getInt("index");
         if ("choice".equals(q.getString("kind"))) tap("[data-option=\"" + q.getInt("correct") + "\"]");
@@ -305,7 +329,7 @@ public class AppFlowTest {
         try (ActivityScenario<MainActivity> scenario = ActivityScenario.launch(MainActivity.class)) {
             start();
             waitFor("the children to be there after the restart", "L.state.profiles.length===2", 20_000);
-            String starsBefore = get("L.state.profiles.filter(function(p){return p.name==='Toets'})[0].stars");
+            String starsBefore = need("the first child's stars", "L.state.profiles.filter(function(p){return p.name==='Toets'})[0].stars");
             log("after the restart: " + get("L.state.profiles.map(function(p){return p.name+' '+p.stars+' '+p.age+' '+p.challenge}).join(', ')"));
             assertTrue(Integer.parseInt(starsBefore) >= 1);
             assertNotNull("the PIN is kept", get("L.state.settings.pinHash"));
