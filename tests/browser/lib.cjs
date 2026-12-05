@@ -79,7 +79,11 @@ async function open({ width, height, shots, touch = false }) {
     /** Answers the question on the screen; `right` false gives a wrong answer. */
     async answer(right = true) {
       const q = await app.hook('L.q');
-      if (q.kind === 'custom') {
+      if (q.kind === 'custom' && q.game === 'money') {
+        await app.pay(Number(String(q.correct).split(':')[1]), right);
+      } else if (q.kind === 'custom' && q.game === 'puzzles') {
+        await app.pair(String(q.correct).split(':')[1].split(',').map(Number), right);
+      } else if (q.kind === 'custom') {
         // letter tiles: the whole word, or one tile that does not come next
         if (right) await app.buildWord();
         else await app.wrongTile();
@@ -93,6 +97,24 @@ async function open({ width, height, shots, touch = false }) {
         await page.locator('.q-answers .pad .key.ok').click();
       }
       return q;
+    },
+    /** At the shop: taps coins and notes that make the price (or, for a wrong answer, one coin too many) and then OK. */
+    async pay(price, right = true) {
+      const tray = await page.locator('.pay-tray .pay-piece').evaluateAll((els) => els.map((e) => Number(e.dataset.money)));
+      const taps = [];
+      let left = price;
+      for (const p of tray.slice().sort((a, b) => b - a)) while (left >= p) { taps.push(p); left -= p; }
+      if (left !== 0) throw new Error(`the price ${price} cannot be paid with ${tray}`);
+      if (!right) taps.push(Math.min(...tray));
+      for (const p of taps) await page.locator(`.pay-tray .pay-piece[data-money="${p}"]`).click();
+      await page.locator('.pay-ok').click();
+    },
+    /** Taps the two number tiles that make the target, or two that do not. */
+    async pair([i, j], right = true) {
+      const count = await page.locator('.pair-tray .ntile').count();
+      const other = [...Array(count).keys()].find((k) => k !== i && k !== j);
+      await page.locator(`.pair-tray .ntile[data-i="${i}"]`).click();
+      await page.locator(`.pair-tray .ntile[data-i="${right ? j : other}"]`).click();
     },
     /** How many boxes of the word are filled, and which letter comes next. */
     built: () => page.evaluate(() => {
@@ -119,7 +141,7 @@ async function open({ width, height, shots, touch = false }) {
     async playRound({ wrongAt = [], shotName } = {}) {
       let guard = 0;
       for (;;) {
-        await page.waitForFunction(() => window.__leerland.q && (window.__leerland.q.finished || document.querySelector('[data-option], .q-answers .pad:not(.off), .tray:not(.off) .ltile')));
+        await page.waitForFunction(() => window.__leerland.q && (window.__leerland.q.finished || document.querySelector('[data-option], .q-answers .pad:not(.off), .tray:not(.off) .ltile, .pay-tray:not(.off) .pay-piece, .pair-tray:not(.off):not(.busy) .ntile')));
         const q = await app.hook('L.q');
         if (q.finished) break;
         if (shotName && q.index === 0) await app.shot(shotName);

@@ -15,8 +15,9 @@ export async function islandScreen(args: string[]): Promise<Screen> {
     return { el: h('main', {}) };
   }
   const progress = await listProgress(p.id);
-  const cards = h('div', { class: 'game-grid' });
-  for (const g of gamesFor(island.id, p.age)) {
+  const games = gamesFor(island.id, p.age);
+  const cards = h('div', { class: games.length > 8 ? 'game-grid many' : 'game-grid' });
+  for (const g of games) {
     const mine = progress.filter((x) => x.game === g.id);
     // Writing games show the stars of all letters together; the others show the best round at this age level.
     const earned = g.picker ? mine.reduce((sum, x) => sum + x.stars, 0) : (mine.find((x) => x.item === p.age)?.stars ?? 0);

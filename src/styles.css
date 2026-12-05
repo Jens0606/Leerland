@@ -472,6 +472,218 @@ img.pic { display: block; width: 100%; height: 100%; object-fit: contain; pointe
 .tray.off .ltile { opacity: 0.4; }
 .tray.many .ltile { width: 3.7rem; height: 3.7rem; font-size: 2.3rem; }
 
+/* ---------- number games ---------- */
+
+.quiz-fractions, .quiz-puzzles { background: linear-gradient(#ffe7c2, var(--bg) 30%); }
+.quiz-clock { background: linear-gradient(#d9eefc, var(--bg) 30%); }
+.quiz-money, .quiz-stories { background: linear-gradient(#e2f4d2, var(--bg) 30%); }
+.q-text { font-size: 1.5rem; font-weight: 700; text-align: center; max-width: 34rem; line-height: 1.25; }
+.option.drawn { padding: 0.6rem; }
+.sum-line.small { font-size: clamp(1.8rem, 7vmin, 3rem); }
+.sum-part.word { font-size: 0.6em; color: var(--soft); }
+.plus-sign { font-size: 3rem; font-weight: 700; color: var(--sun-dark); line-height: 1; }
+
+/* more or less */
+.thing-rows { display: grid; grid-template-columns: repeat(5, 2.9rem); gap: 0.35rem; align-content: center; justify-content: center; min-height: 6.2rem; }
+.thing-rows img { width: 2.9rem; height: 2.9rem; }
+.q-answers.sides { gap: 1.4rem; }
+.q-answers.sides .option { min-width: 18rem; min-height: 8.5rem; padding: 0.8rem; border-radius: 2rem; }
+.q-answers.big-numbers .option { min-width: 8.5rem; min-height: 8rem; font-size: 4rem; }
+.q-answers.signs .option { min-width: 7rem; font-size: 4rem; color: var(--sun-dark); }
+.sign-line .sum-part.hole { color: var(--sun-dark); }
+
+/* plus and minus with pictures */
+.plus-field { gap: 0.6rem 1.2rem; }
+.plus-field .count-group { max-width: 18rem; }
+.plus-field .count-group.first:only-child { max-width: 30rem; }
+.plus-field .thing { width: 4rem; height: 4rem; }
+.plus-field.many .thing { width: 3rem; height: 3rem; }
+.thing.gone { opacity: 0.28; filter: grayscale(1); outline: 3px dashed var(--soft); outline-offset: -0.35rem; border-radius: 50%; }
+.thing.gone:active { transform: none; }
+
+/* times tables */
+.tile-grid.tables { grid-template-columns: repeat(auto-fit, minmax(7.5rem, 9.5rem)); justify-content: center; align-content: center; gap: 1rem; flex: 1; width: min(54rem, 100%); }
+.tile-grid.tables .tile { min-height: 7rem; }
+.tile-grid.tables .tile-text { font-size: 2.5rem; white-space: nowrap; }
+.tile-note { font-size: 0.85rem; color: var(--soft); line-height: 1; }
+.dot-rows { display: flex; flex-direction: column; gap: 0.3rem; align-items: center; background: rgba(255, 255, 255, 0.55); border-radius: 1.2rem; padding: 0.7rem 0.9rem; }
+.dot-row { display: flex; gap: 0.3rem; }
+.dot-rows .counter { width: 1.25rem; height: 1.25rem; }
+.dot-row:nth-child(even) .counter { background: var(--sea); }
+
+/* fractions */
+.frac { display: inline-flex; flex-direction: column; align-items: center; font-weight: 700; line-height: 1.05; font-size: 2.4rem; vertical-align: middle; }
+.frac-n { padding: 0 0.25em; border-bottom: 0.09em solid currentColor; }
+.frac-d { padding: 0 0.25em; }
+.frac.big { font-size: 4.4rem; }
+.sum-line .frac { font-size: 0.72em; }
+.frac-shape { display: block; width: 6.4rem; height: 6.4rem; }
+.frac-shape.bar { width: 11rem; height: auto; aspect-ratio: 204 / 54; }
+.frac-shape.big { width: 11.5rem; height: 11.5rem; }
+.frac-shape.bar.big { width: min(22rem, 86vw); height: auto; }
+.frac-shape.bar.wide { width: min(20rem, 80vw); }
+.q-answers.fracs .option { min-width: 6.4rem; min-height: 7rem; }
+.q-answers.shapes .option { min-height: 7.6rem; }
+.q-answers.frac-bars { gap: 1.4rem; }
+.frac-with-bar { display: inline-flex; align-items: center; gap: 1rem; }
+.frac-stage { display: flex; flex-direction: column; align-items: center; gap: 0.9rem; }
+.frac-groups { display: flex; flex-wrap: wrap; gap: 0.7rem; justify-content: center; }
+.frac-groups .thing-rows { grid-template-columns: repeat(3, 2.3rem); min-height: 0; padding: 0.5rem; background: rgba(255, 255, 255, 0.6); border-radius: 1rem; box-shadow: inset 0 0 0 2px var(--line); }
+.frac-groups .thing-rows img { width: 2.3rem; height: 2.3rem; }
+
+/* the clock */
+.clock-face { display: block; width: 7rem; height: 7rem; }
+.clock-face.big { width: min(15rem, 62vw, 42vh); height: min(15rem, 62vw, 42vh); }
+.clock-face.mid { width: min(11rem, 44vw, 36vh); height: min(11rem, 44vw, 36vh); }
+.q-answers.times .option { font-size: 1.7rem; min-height: 4.6rem; min-width: 9rem; padding: 0.5rem 1.2rem; }
+.q-answers.digital .option { font-size: 2.3rem; min-height: 5rem; min-width: 7.5rem; }
+.time-label { font-size: 2.8rem; font-weight: 700; background: var(--card); border-radius: 1.2rem; padding: 0.3rem 1.4rem; box-shadow: 0 0.2rem 0 var(--shadow); }
+.time-label.digital { font-variant-numeric: tabular-nums; letter-spacing: 0.04em; }
+.later-stage, .between-stage { display: flex; align-items: center; justify-content: center; gap: 1.2rem; flex-wrap: wrap; }
+.later-arrow { font-size: 2rem; font-weight: 700; color: var(--sun-dark); white-space: nowrap; }
+
+/* money */
+.money { --u: 1rem; display: inline-grid; place-items: center; font-weight: 700; line-height: 1; flex: none; color: #3b2a1a; }
+.money-table { --u: 1.15rem; }
+.coin { width: calc(3.5 * var(--u)); height: calc(3.5 * var(--u)); border-radius: 50%; font-size: calc(1.15 * var(--u)); background: radial-gradient(circle at 35% 30%, #f3f3f3, #b9bdc4 70%); box-shadow: inset 0 0 0 calc(0.2 * var(--u)) rgba(255, 255, 255, 0.55), inset 0 0 0 calc(0.3 * var(--u)) rgba(0, 0, 0, 0.12), 0 0.15rem 0 rgba(0, 0, 0, 0.25); }
+.coin.m10, .coin.m20, .coin.m50 { background: radial-gradient(circle at 35% 30%, #f2c38b, #b9773a 70%); }
+.coin.m10 { width: calc(2.6 * var(--u)); height: calc(2.6 * var(--u)); font-size: calc(0.9 * var(--u)); }
+.coin.m20 { width: calc(2.9 * var(--u)); height: calc(2.9 * var(--u)); font-size: calc(0.95 * var(--u)); }
+.coin.m50 { width: calc(3.2 * var(--u)); height: calc(3.2 * var(--u)); font-size: calc(1.05 * var(--u)); }
+.coin.m100 { width: calc(3.1 * var(--u)); height: calc(3.1 * var(--u)); }
+.coin.m500 { width: calc(3.9 * var(--u)); height: calc(3.9 * var(--u)); font-size: calc(1.3 * var(--u)); background: radial-gradient(circle at 50% 50%, #f1d27a 0 52%, #c2c6cc 54% 100%); }
+.banknote { width: calc(6.6 * var(--u)); height: calc(3.5 * var(--u)); border-radius: calc(0.45 * var(--u)); font-size: calc(1.5 * var(--u)); color: #fff; text-shadow: 0 0.06em 0 rgba(0, 0, 0, 0.35); box-shadow: inset 0 0 0 calc(0.18 * var(--u)) rgba(255, 255, 255, 0.55), 0 0.15rem 0 rgba(0, 0, 0, 0.25); background: #3f9b53; }
+.banknote.m2000 { background: #a0703f; }
+.banknote.m5000 { background: #cf4a43; }
+.banknote.m10000 { background: #3f7fc4; }
+.banknote.m20000 { background: #e08a2b; }
+.money-table { display: flex; flex-wrap: wrap; gap: 0.7rem; justify-content: center; align-items: center; max-width: 40rem; background: rgba(255, 255, 255, 0.6); border-radius: 1.6rem; padding: 1.1rem 1.3rem; }
+.money-table .money, .shop-pays .money { --u: inherit; }
+.shop-pays { --u: 1.15rem; }
+.q-answers.amounts .option { font-size: 2rem; min-height: 4.8rem; min-width: 8rem; }
+.for-sale { position: relative; width: 8rem; height: 8rem; padding: 0.7rem; background: var(--card); border-radius: 1.6rem; box-shadow: 0 0.2rem 0 var(--shadow); flex: none; }
+.price-tag { position: absolute; right: -1.6rem; bottom: -0.7rem; background: var(--sun); border-radius: 0.8rem; padding: 0.15rem 0.7rem; font-size: 1.5rem; font-weight: 700; box-shadow: 0 0.18rem 0 var(--sun-dark); transform: rotate(-5deg); white-space: nowrap; }
+.shop-line { display: flex; align-items: center; justify-content: center; gap: 3.2rem; flex-wrap: wrap; padding-bottom: 0.6rem; }
+.shop-pays { display: inline-flex; padding: 0.7rem; background: rgba(255, 255, 255, 0.6); border-radius: 1rem; }
+.pay { display: flex; flex-direction: column; align-items: center; gap: 0.8rem; width: 100%; }
+.pay-counter { display: flex; align-items: center; justify-content: center; gap: 0.9rem; width: 100%; }
+.pay-pile { --u: 0.85rem; flex: 0 1 34rem; min-height: 5rem; display: flex; flex-wrap: wrap; gap: 0.35rem; align-items: center; justify-content: center; padding: 0.5rem 0.7rem; background: var(--card); border: 4px dashed var(--line); border-radius: 1.3rem; }
+.pay-pile.nope { border-color: var(--oops); animation: shake 0.4s; }
+.pay-pile.right { border-style: solid; border-color: var(--leaf); background: var(--leaf-pale); animation: pop 0.45s cubic-bezier(0.3, 1.8, 0.5, 1); }
+.pay-pile.shown { border-style: solid; border-color: var(--sun); background: var(--sun-pale); animation: glow 0.9s ease-in-out 2; }
+.pay-total { min-width: 4.6rem; text-align: center; font-size: 1.7rem; font-weight: 700; }
+.pay-tray { --u: 1rem; display: flex; flex-wrap: wrap; gap: 0.6rem; justify-content: center; align-items: center; }
+.pay-tray.off { opacity: 0.4; pointer-events: none; }
+.pay-piece { border: 0; background: none; padding: 0.25rem; font: inherit; touch-action: manipulation; border-radius: 1rem; cursor: pointer; }
+.pay-piece:active { transform: scale(0.92); }
+.pay-pile .pay-piece { padding: 0.05rem; min-width: 2.6rem; min-height: 2.6rem; display: grid; place-items: center; }
+.pay-pile .money, .pay-tray .money { --u: inherit; }
+
+/* word sums */
+.story-card { display: flex; flex-direction: column; align-items: center; gap: 0.7rem; background: var(--card); border-radius: 1.6rem; padding: 1rem 1.4rem; box-shadow: 0 0.2rem 0 var(--shadow); max-width: 38rem; }
+.story-pics { display: flex; gap: 0.8rem; }
+.story-pics img { width: 4.2rem; height: 4.2rem; }
+.story-text { font-size: 1.55rem; line-height: 1.45; text-align: center; }
+.story-num { font-size: 1.15em; color: var(--pen); }
+
+/* number puzzles */
+.pair-target { display: flex; flex-direction: column; align-items: center; gap: 0.5rem; }
+.pair-ask { font-size: 1.5rem; font-weight: 700; text-align: center; }
+.pair-number { min-width: 7rem; text-align: center; font-size: 4.6rem; font-weight: 700; line-height: 1.1; background: var(--sun); border-radius: 1.6rem; padding: 0 1.2rem; box-shadow: 0 0.3rem 0 var(--sun-dark); }
+.pair-tray { display: flex; flex-wrap: wrap; gap: 1rem; justify-content: center; max-width: 36rem; }
+.pair-tray.n6 { max-width: 22rem; }
+.pair-tray.off { pointer-events: none; }
+.ntile { width: 6rem; height: 6rem; min-height: 0; padding: 0; font-size: 3rem; font-weight: 700; border-radius: 1.5rem; }
+.ntile.on { background: var(--sun-pale); box-shadow: 0 0.26rem 0 var(--sun-dark), inset 0 0 0 4px var(--sun); }
+.ntile.nope { animation: shake 0.4s; box-shadow: inset 0 0 0 3px var(--oops); }
+.ntile.right { background: var(--leaf-pale); box-shadow: 0 0.26rem 0 var(--leaf-dark), inset 0 0 0 4px var(--leaf); animation: pop 0.45s cubic-bezier(0.3, 1.8, 0.5, 1); }
+.ntile.shown { animation: glow 0.9s ease-in-out 2; }
+.pyramid { display: flex; flex-direction: column; align-items: center; gap: 0.3rem; }
+.brick-row { display: flex; gap: 0.3rem; }
+.brick { width: 5.4rem; height: 3.6rem; display: grid; place-items: center; font-size: 2.1rem; font-weight: 700; line-height: 1; background: #f4b183; border-radius: 0.6rem; box-shadow: inset 0 -0.3rem 0 rgba(0, 0, 0, 0.12); }
+.pyramid.rows4 .brick { width: 4.5rem; height: 3rem; font-size: 1.8rem; }
+.brick.blank { background: #f9dcc4; }
+.brick.hole { background: var(--card); box-shadow: inset 0 0 0 4px var(--sun); color: var(--sun-dark); }
+.machine { display: flex; flex-direction: column; gap: 0.45rem; }
+.machine-row { display: grid; grid-template-columns: 5rem 4.2rem 5rem; gap: 0.6rem; align-items: center; }
+.machine-in, .machine-out { height: 3.2rem; display: grid; place-items: center; font-size: 2rem; font-weight: 700; line-height: 1; background: var(--card); border-radius: 0.9rem; box-shadow: 0 0.18rem 0 var(--shadow); }
+.machine-out.hole { box-shadow: inset 0 0 0 4px var(--sun); color: var(--sun-dark); }
+.machine-box { height: 3.2rem; display: grid; place-items: center; font-size: 1.9rem; line-height: 1; color: #fff; background: #6f7f95; border-radius: 0.7rem; position: relative; }
+.machine-box::before, .machine-box::after { content: '→'; position: absolute; top: 50%; transform: translateY(-50%); color: var(--soft); font-size: 1rem; font-weight: 700; }
+.machine-box::before { left: -0.55rem; }
+.machine-box::after { right: -0.55rem; }
+.magic-stage { display: flex; align-items: center; gap: 1rem; }
+.magic { display: grid; grid-template-columns: repeat(3, 4.6rem); gap: 0.3rem; }
+.magic .brick { width: 4.6rem; height: 4.6rem; background: #bfe3f5; }
+.magic .brick.blank { background: #e3f3fb; }
+.magic .brick.hole { background: var(--card); }
+.magic-sum { font-size: 2.2rem; font-weight: 700; color: var(--sun-dark); white-space: nowrap; }
+.quiz-puzzles .q-text { font-size: 1.15rem; font-weight: 400; color: var(--soft); max-width: 30rem; }
+
+/* an island with many games: smaller cards, so that they fit without scrolling far */
+.game-grid.many { gap: 0.8rem; padding-top: 0.2rem; }
+.game-grid.many .game-card { width: 9.1rem; padding: 0.7rem 0.4rem 0.6rem; gap: 0.25rem; border-radius: 1.5rem; }
+.game-grid.many .game-pic { width: 4.4rem !important; height: 4.4rem !important; }
+.game-grid.many .game-name { font-size: 1.05rem; }
+
+@media (min-width: 40rem) and (min-height: 34rem) {
+  .q-text { font-size: 1.8rem; }
+  .thing-rows { grid-template-columns: repeat(5, 3.5rem); gap: 0.45rem; min-height: 7.6rem; }
+  .thing-rows img { width: 3.5rem; height: 3.5rem; }
+  .q-answers.sides .option { min-width: 22rem; min-height: 10rem; padding: 1rem; }
+  .q-answers.sides { gap: 2rem; }
+  .dot-rows .counter { width: 1.7rem; height: 1.7rem; }
+  .dot-rows, .dot-row { gap: 0.4rem; }
+  .q-answers.fracs .option { min-width: 7.6rem; min-height: 8.6rem; }
+  .q-answers.fracs .frac, .frac-with-bar .frac { font-size: 3rem; }
+  .q-answers.fracs, .q-answers.shapes, .q-answers.clocks { gap: 1.3rem; }
+  .q-answers.shapes .frac-shape { width: 8.6rem; height: 8.6rem; }
+  .q-answers.shapes .frac-shape.bar { width: 12.5rem; height: auto; }
+  .frac-with-bar .frac-shape.bar { width: 14rem; }
+  .frac-shape.big { width: 14rem; height: 14rem; }
+  .frac-shape.bar.big { width: 26rem; height: auto; }
+  .frac-shape.bar.wide { width: 24rem; }
+  .frac.big { font-size: 5rem; }
+  .frac-groups .thing-rows { grid-template-columns: repeat(3, 3rem); }
+  .frac-groups .thing-rows img { width: 3rem; height: 3rem; }
+  .clock-face { width: 9.6rem; height: 9.6rem; }
+  .clock-face.big { width: min(19rem, 46vh); height: min(19rem, 46vh); }
+  .clock-face.mid { width: min(15rem, 40vh); height: min(15rem, 40vh); }
+  .q-answers.times .option { font-size: 1.9rem; min-height: 5.2rem; min-width: 9rem; padding: 0.5rem 0.9rem; }
+  .q-answers.times { gap: 0.8rem; }
+  .q-answers.digital .option { font-size: 2.7rem; min-height: 5.6rem; min-width: 9rem; }
+  .q-answers.amounts .option { font-size: 2.4rem; min-height: 5.4rem; min-width: 9.5rem; }
+  .time-label { font-size: 3.6rem; }
+  .later-arrow { font-size: 2.6rem; }
+  .money-table, .shop-pays { --u: 1.6rem; }
+  .money-table { gap: 1rem; padding: 1.4rem 1.8rem; }
+  .pay-tray { --u: 1.35rem; gap: 0.8rem; }
+  .pay-pile { --u: 1.05rem; min-height: 6rem; }
+  .pay-total { font-size: 2.2rem; min-width: 6rem; }
+  .for-sale { width: 10rem; height: 10rem; }
+  .price-tag { font-size: 1.9rem; right: -2.2rem; }
+  .shop-line { gap: 4.5rem; }
+  .story-text { font-size: 1.8rem; }
+  .story-pics img { width: 5rem; height: 5rem; }
+  .story-card { padding: 1.2rem 1.8rem; max-width: 40rem; }
+  .brick { width: 6.6rem; height: 4.3rem; font-size: 2.6rem; }
+  .pyramid.rows4 .brick { width: 5.6rem; height: 3.8rem; font-size: 2.2rem; }
+  .machine-row { grid-template-columns: 6.5rem 5rem 6.5rem; }
+  .machine-in, .machine-out, .machine-box { height: 3.9rem; font-size: 2.5rem; }
+  .magic { grid-template-columns: repeat(3, 5.6rem); }
+  .magic .brick { width: 5.6rem; height: 5.6rem; }
+  .magic-sum { font-size: 2.8rem; }
+  .quiz-puzzles .q-text { font-size: 1.3rem; }
+  .plus-field .thing { width: 4.8rem; height: 4.8rem; }
+  .plus-field.many .thing { width: 3.4rem; height: 3.4rem; }
+  .plus-field .count-group { max-width: 28rem; }
+  .plus-field.many .count-group { max-width: 21rem; }
+  .option.drawn { padding: 0.9rem; }
+  .pair-number { font-size: 5.4rem; }
+  .ntile { width: 7rem; height: 7rem; font-size: 3.4rem; }
+  .pair-tray.n6 { max-width: 26rem; }
+}
+
 /* ---------- the end of a round ---------- */
 
 .results { display: flex; flex-direction: column; align-items: center; gap: 0.7rem; text-align: center; padding: 1rem; animation: rise 0.35s ease; }
@@ -485,7 +697,7 @@ img.pic { display: block; width: 100%; height: 100%; object-fit: contain; pointe
 /* ---------- writing letters and numbers ---------- */
 
 .picker { background: linear-gradient(#e2f4d2, var(--bg) 35%); }
-.picker-digits { background: linear-gradient(#ffe7b5, var(--bg) 35%); }
+.picker-digits, .picker-tables { background: linear-gradient(#ffe7b5, var(--bg) 35%); }
 .tile-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(5.6rem, 1fr)); gap: 0.7rem; padding: 0.6rem 1rem 2rem; width: min(64rem, 100%); align-self: center; }
 .tile-grid.digits { grid-template-columns: repeat(5, minmax(0, 7.5rem)); justify-content: center; }
 .tile { flex-direction: column; gap: 0.1rem; padding: 0.5rem 0.2rem 0.45rem; border-radius: 1.2rem; min-height: 5.2rem; }
@@ -693,6 +905,55 @@ img.pic { display: block; width: 100%; height: 100%; object-fit: contain; pointe
   .ltile { width: 3.4rem; height: 3.4rem; font-size: 2.1rem; }
   .tray.many .ltile { width: 3rem; height: 3rem; font-size: 1.9rem; }
   .pass-chips.word .pass-chip { width: 1.9rem; height: 2.2rem; font-size: 1.3rem; }
+  .q-text { font-size: 1.25rem; }
+  .thing-rows { grid-template-columns: repeat(5, 2.2rem); gap: 0.25rem; min-height: 4.8rem; }
+  .thing-rows img { width: 2.2rem; height: 2.2rem; }
+  .q-answers.sides { flex-direction: column; gap: 0.8rem; }
+  .q-answers.sides .option { min-width: 15rem; min-height: 6rem; padding: 0.5rem; }
+  .q-answers.big-numbers .option { min-width: 5.6rem; min-height: 6rem; font-size: 3rem; }
+  .q-answers.signs .option { min-width: 5.4rem; }
+  .plus-field .thing { width: 3.1rem; height: 3.1rem; }
+  .plus-field.many .thing { width: 2.6rem; height: 2.6rem; }
+  .plus-sign { font-size: 2rem; }
+  .dot-rows .counter { width: 0.95rem; height: 0.95rem; }
+  .dot-rows, .dot-row { gap: 0.22rem; }
+  .frac.big { font-size: 3.4rem; }
+  .frac-shape { width: 5.2rem; height: 5.2rem; }
+  .frac-shape.bar { width: 8rem; }
+  .frac-shape.big { width: 9rem; height: 9rem; }
+  .frac-with-bar { gap: 0.6rem; }
+  .q-answers.frac-bars { flex-direction: column; gap: 0.8rem; }
+  .q-answers.fracs .option { min-width: 5rem; min-height: 6rem; }
+  .q-answers.shapes.n4, .q-answers.clocks.n4 { display: grid; grid-template-columns: repeat(2, auto); }
+  .clock-face { width: 6rem; height: 6rem; }
+  .q-answers.times .option { font-size: 1.4rem; min-width: 7rem; min-height: 4rem; padding: 0.4rem 0.8rem; }
+  .q-answers.digital .option { font-size: 1.9rem; min-width: 6.4rem; min-height: 4.4rem; }
+  .q-answers.amounts .option { font-size: 1.6rem; min-width: 6.6rem; min-height: 4.2rem; }
+  .time-label { font-size: 2.2rem; padding: 0.2rem 0.9rem; }
+  .for-sale { width: 6.2rem; height: 6.2rem; }
+  .price-tag { font-size: 1.25rem; right: -1.2rem; }
+  .shop-line { gap: 2.2rem; }
+  .pay-pile { min-height: 4.4rem; }
+  .pay-counter { gap: 0.5rem; }
+  .pay-total { min-width: 3.6rem; font-size: 1.35rem; }
+  .pay-tray { gap: 0.25rem; }
+  .pay-counter .btn.round.big { width: 3.8rem; height: 3.8rem; }
+  .story-text { font-size: 1.3rem; }
+  .story-pics img { width: 3.2rem; height: 3.2rem; }
+  .story-card { padding: 0.8rem 0.9rem; }
+  .pair-number { font-size: 3.6rem; }
+  .ntile { width: 4.8rem; height: 4.8rem; font-size: 2.5rem; }
+  .pair-tray { gap: 0.7rem; }
+  .brick { width: 4.4rem; height: 3.1rem; font-size: 1.8rem; }
+  .pyramid.rows4 .brick { width: 3.7rem; height: 2.7rem; font-size: 1.5rem; }
+  .machine-in, .machine-out, .machine-box { height: 2.7rem; font-size: 1.7rem; }
+  .magic { grid-template-columns: repeat(3, 4rem); }
+  .magic .brick { width: 4rem; height: 4rem; }
+  .game-grid.many .game-card { width: 9.4rem; }
+  .pay-tray { --u: 0.82rem; }
+  .pay-pile { --u: 0.72rem; }
+  .money-table, .shop-pays { --u: 0.95rem; }
+  .tile-grid.tables { grid-template-columns: repeat(3, 1fr); }
 }
 
 /* a low, wide screen (a phone on its side) */
@@ -719,4 +980,49 @@ img.pic { display: block; width: 100%; height: 100%; object-fit: contain; pointe
   .slots { --w: min(3.6rem, calc((100vw - 10rem) / var(--n) - 0.4rem)); }
   .tray { gap: 0.45rem; max-width: none; }
   .ltile, .tray.many .ltile { width: 3.2rem; height: 3.2rem; font-size: 2rem; }
+  /* the number games */
+  .progress-dots { min-height: 0.7rem; }
+  .clock { height: 0.5rem; margin-top: 0.25rem; }
+  .q-body { padding-bottom: 0.3rem; }
+  .q-answers.times { gap: 0.6rem; }
+  .pad { gap: 0.35rem; }
+  .pad .key { height: 2.5rem; font-size: 1.45rem; }
+  .q-answers.typed { gap: 0.4rem; }
+  .q-stage { gap: 0.5rem; }
+  .q-text { font-size: 1.25rem; }
+  .count-field .thing { width: 3.4rem; height: 3.4rem; }
+  .count-field.many .thing { width: 2.8rem; height: 2.8rem; }
+  .plus-field .thing { width: 2.9rem; height: 2.9rem; }
+  .plus-field.many .thing { width: 2.5rem; height: 2.5rem; }
+  .plus-field .count-group { padding: 0.3rem 0.5rem; gap: 0.2rem; max-width: 22rem; }
+  .plus-field.many .count-group { max-width: 36rem; }
+  .frac.big { font-size: 2.2rem; }
+  .frac-shape { width: 4.4rem; height: 4.4rem; }
+  .frac-shape.bar { width: 8rem; }
+  .frac-shape.big { width: 6.4rem; height: 6.4rem; }
+  .frac-shape.bar.big { width: 13rem; height: auto; }
+  .frac-stage { flex-direction: row; gap: 1.5rem; }
+  .q-answers.fracs .option { min-height: 4.6rem; }
+  .q-answers.shapes .option, .q-answers.clocks .option { min-height: 0; padding: 0.3rem 0.5rem; }
+  .clock-face { width: 5.2rem; height: 5.2rem; }
+  .clock-face.big { width: 7.4rem; height: 7.4rem; }
+  .time-label { font-size: 2rem; padding: 0.1rem 0.9rem; }
+  .q-answers.times .option { min-height: 3.4rem; }
+  .for-sale { width: 5.4rem; height: 5.4rem; padding: 0.4rem; border-radius: 1.2rem; }
+  .price-tag { font-size: 1.25rem; bottom: -0.4rem; }
+  .shop-line { padding-bottom: 0.3rem; }
+  .magic { grid-template-columns: repeat(3, 3.5rem); }
+  .magic .brick { width: 3.5rem; height: 3.5rem; font-size: 1.7rem; }
+  .q-answers.frac-bars { gap: 0.8rem; }
+  .q-answers.frac-bars .option { min-height: 3.6rem; padding: 0.25rem 0.8rem; }
+  .q-answers.frac-bars .frac { font-size: 1.8rem; }
+  .pay { gap: 0.4rem; }
+  .pay-pile { min-height: 3.6rem; }
+  .pay-tray { --u: 0.85rem; gap: 0.3rem; }
+  .pay-pile { --u: 0.75rem; }
+  .pair-number { font-size: 3rem; }
+  .ntile { width: 4.4rem; height: 4.4rem; font-size: 2.3rem; }
+  .pair-tray.n6 { max-width: none; }
+  .story-card { padding: 0.5rem 0.9rem; }
+  .story-pics img { width: 2.8rem; height: 2.8rem; }
 }

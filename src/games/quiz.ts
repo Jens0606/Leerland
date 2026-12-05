@@ -17,6 +17,8 @@ import { level, oneOf, showResults, storeRound } from './common';
 export interface Option {
   text?: string;
   pic?: string;
+  /** something drawn: a clock face, a shape, a group of things */
+  draw?: () => Node;
   /** a clip said when the option is tapped (the word of a picture, the sound of a letter) */
   say?: string;
 }
@@ -39,7 +41,7 @@ export interface CustomView {
 }
 
 export type Answer =
-  | { kind: 'choice'; options: Option[]; correct: number }
+  | { kind: 'choice'; options: Option[]; correct: number; cls?: string }
   | { kind: 'number'; value: number }
   | { kind: 'custom'; key: string; mount(host: HTMLElement, ctl: AnswerCtl): CustomView };
 
@@ -61,6 +63,8 @@ export type Rnd = () => number;
 
 export interface QuizSpec {
   game: string;
+  /** what the stars and the step are kept under; without it, the age level (a times table has its own) */
+  item?: string;
   bands: TierBands;
   make(tier: number, rnd: Rnd, level: Level): Question;
 }
@@ -82,8 +86,11 @@ export function quizScreen(spec: QuizSpec): Promise<Screen> {
     const lv = level();
     const p = state.profile!;
     const range = tierRange(spec.bands, lv);
-    const progress = await getProgress(p.id, spec.game, lv.age);
-    const tier = Math.min(range.max, Math.max(range.min, progress?.tier ?? range.start));
+    const item = spec.item ?? lv.age;
+    const progress = await getProgress(p.id, spec.game, item);
+    // The automatic tests can ask for a step directly, to look at every one of them.
+    const asked = Number(testHook().tier);
+    const tier = asked > 0 ? asked : Math.min(range.max, Math.max(range.min, progress?.tier ?? range.start));
     const timed = isTimed(lv, state.settings.timers);
     const base = roundLength(lv.age);
     const startedAt = Date.now();
@@ -97,6 +104,7 @@ export function quizScreen(spec: QuizSpec): Promise<Screen> {
     let tries = 0;
     let locked = false;
     let disposed = false;
+    let over = false;
     let current: Question;
     let clock = 0;
     let deadline = 0;
@@ -196,9 +204,9 @@ export function quizScreen(spec: QuizSpec): Promise<Screen> {
         answers.className = 'q-answers custom';
         custom = a.mount(answers, ctl);
       } else if (a.kind === 'choice') {
-        answers.className = `q-answers choices n${a.options.length}`;
+        answers.className = `q-answers choices n${a.options.length} ${a.cls ?? ''}`.trim();
         a.options.forEach((o, i) => {
-          const b = button(o.pic ? 'option with-pic' : 'option', () => void choose(i, b, o.say ? [o.say] : []), o.pic ? pic(o.pic) : null, o.text ? h('span', {}, o.text) : null);
+          const b = button(o.draw ? 'option drawn' : o.pic ? 'option with-pic' : 'option', () => void choose(i, b, o.say ? [o.say] : []), o.draw ? o.draw() : null, o.pic ? pic(o.pic) : null, o.text ? h('span', {}, o.text) : null);
           b.dataset.option = String(i);
           answers.append(b);
         });
@@ -320,7 +328,7 @@ export function quizScreen(spec: QuizSpec): Promise<Screen> {
       const earned = roundStars(result, lv.challenge);
       const f = {
         game: spec.game,
-        item: lv.age,
+        item,
         stars: earned,
         tier: Math.round(tier),
         nextTier: nextTier(tier, result, range, lv.challenge),
@@ -335,9 +343,10 @@ export function quizScreen(spec: QuizSpec): Promise<Screen> {
       answers.replaceChildren();
       dots.replaceChildren();
       clockBar.hidden = true;
+      over = true;
       setHook({ ...hook(), finished: true });
       showResults(stage, f, saved, {
-        again: () => go(`/game/${spec.game}`),
+        again: () => go(spec.item ? `/game/${spec.game}/${spec.item}` : `/game/${spec.game}`),
         back,
       });
     }
@@ -348,6 +357,8 @@ export function quizScreen(spec: QuizSpec): Promise<Screen> {
       dispose() {
         disposed = true;
         stopClock();
+        // A question that is left is not read out any further.
+        if (!over) stopVoice();
         setHook(null);
       },
     };

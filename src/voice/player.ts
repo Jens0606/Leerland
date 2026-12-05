@@ -16,6 +16,9 @@ let enabled = true;
 let currentLang: Lang = 'af';
 let playing: AudioBufferSourceNode | null = null;
 let turn = 0;
+/** How many things have been asked for, and how often the voice was told to be quiet. */
+let asked = 0;
+let stops = 0;
 
 /** How much the two lists below remember. */
 const LOG_LENGTH = 1000;
@@ -56,6 +59,11 @@ export function setVoiceEnabled(on: boolean): void {
 }
 
 export function stopVoice(): void {
+  stops++;
+  cut();
+}
+
+function cut(): void {
   turn++;
   if (playing) {
     try { playing.stop(); } catch { /* already stopped */ }
@@ -126,12 +134,14 @@ let lastSpeech: Promise<void> = Promise.resolve();
  */
 export function say(keys: string | string[], options: SayOptions = {}): Promise<void> {
   const before = lastSpeech;
+  const request = ++asked;
+  const stopsAt = stops;
   const mine = (async () => {
     if (options.after) {
-      const waitingAt = turn;
       await before;
-      // Something newer was asked for while waiting: that one wins.
-      if (turn !== waitingAt) return;
+      // Something newer was asked for while waiting, or the voice was told
+      // to be quiet: then this is not said any more.
+      if (asked !== request || stops !== stopsAt) return;
     }
     await speak(keys, options);
   })();
@@ -140,7 +150,7 @@ export function say(keys: string | string[], options: SayOptions = {}): Promise<
 }
 
 async function speak(keys: string | string[], options: SayOptions): Promise<void> {
-  stopVoice();
+  cut();
   const myTurn = turn;
   const list = (Array.isArray(keys) ? keys : [keys]).filter(Boolean);
   if (!enabled || list.length === 0) return;

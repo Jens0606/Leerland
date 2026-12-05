@@ -4,6 +4,7 @@
 import { AVATARS, LANGS, SAY, SAY_MANY, helloText, type Lang } from '../i18n';
 import { WORDS, word } from '../content/words';
 import { LETTERS, LETTER_INFO, isHeldSound, letterSoundClip } from '../content/letters';
+import { HALF_OF, NAMED, namedTimes, storyClips, timeName } from '../content/maths';
 
 export interface Phrase {
   /** what the app asks for */
@@ -43,6 +44,14 @@ export function phrasesFor(lang: Lang): Phrase[] {
     add(letterSoundClip(lang, letter), held ? 2.4 : 1.35);
   }
   for (let n = 0; n <= MAX_SPOKEN_NUMBER; n++) add(String(n));
+  // the times of the clock are shown with numbers ("half 4") and said in words ("half vier")
+  for (const x of namedTimes()) {
+    const key = timeName(x, lang);
+    if (!out.has(key)) out.set(key, { key, text: timeName(x, lang, true) });
+  }
+  for (const name of Object.values(NAMED[lang])) add(name);
+  add(HALF_OF[lang]);
+  for (const piece of storyClips(lang)) add(piece);
   return [...out.values()];
 }
 

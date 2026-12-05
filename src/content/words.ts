@@ -206,5 +206,6 @@ export const EXTRA_PICS = [
   'glowing-star', 'trophy', 'party-popper', 'locked', 'gear', 'speaker-high-volume',
   'palm-tree', 'construction', 'building-construction', 'check-mark-button', 'stopwatch', 'unlocked',
   'abacus', 'puzzle-piece', 'pencil', 'input-numbers', 'heavy-equals-sign',
+  'balance-scale', 'plus', 'multiply', 'pizza', 'alarm-clock', 'coin', 'thought-balloon', 'light-bulb',
   'input-latin-lowercase', 'brick', 'memo',
 ] as const;

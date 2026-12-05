@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
+import { describe, expect, it } from 'vitest';
 import { AVATARS, LANGS, SAY, SAY_MANY, UI } from '../src/i18n';
 import { EXTRA_PICS, WORDS, WORD_BY_ID } from '../src/content/words';
 import { LETTERS, LETTER_INFO, letterSoundClip } from '../src/content/letters';
@@ -81,5 +81,21 @@ describe('voice phrases', () => {
       for (const pair of Object.values(SAY)) expect(keys.has(pair[lang]), pair[lang]).toBe(true);
       for (const many of Object.values(SAY_MANY)) for (const s of many[lang]) expect(keys.has(s), s).toBe(true);
     }
+  });
+});
+
+describe('the stylesheet', () => {
+  it('opens and closes its blocks properly (a stray brace silently switches off everything after it)', () => {
+    const css = readFileSync('src/styles.css', 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+    let depth = 0;
+    css.split('\n').forEach((line, i) => {
+      depth += (line.match(/{/g) ?? []).length - (line.match(/}/g) ?? []).length;
+      // a rule, or a rule inside one @media or @keyframes block: never deeper, never below zero
+      expect(depth, `line ${i + 1}`).toBeGreaterThanOrEqual(0);
+      expect(depth, `line ${i + 1}`).toBeLessThanOrEqual(2);
+      // a line that holds a whole rule must not leave one open
+      if (/^\s+\S.*{.*}\s*$/.test(line) || /^\S.*{.*}\s*$/.test(line)) expect((line.match(/{/g) ?? []).length, `line ${i + 1}`).toBe((line.match(/}/g) ?? []).length);
+    });
+    expect(depth).toBe(0);
   });
 });

@@ -211,6 +211,11 @@ public class AppFlowTest {
      * long press, which presses nothing. So the tap is checked, and made again if it did not arrive.
      */
     private void tap(String selector) throws Exception {
+        tap(selector, MotionEvent.TOOL_TYPE_FINGER);
+    }
+
+    /** The same tap, with a finger or with the pen. */
+    private void tap(String selector, int toolType) throws Exception {
         String sel = selector.replace("\\", "\\\\").replace("'", "\\'");
         String find = "var all=document.querySelectorAll('" + sel + "');var e=all[all.length-1];";
         // It must be there, be switched on, and be the thing a finger would really touch at that spot
@@ -231,7 +236,7 @@ public class AppFlowTest {
             need("watching the tap", "(function(){" + find + "window.__tap=0;if(e)e.addEventListener('click',function(){window.__tap=1},{capture:true,once:true});return 1})()");
             String[] q = at.split(",");
             double x = Double.parseDouble(q[0]), y = Double.parseDouble(q[1]);
-            long held = stroke(MotionEvent.TOOL_TYPE_FINGER, new double[][] {{x, y}});
+            long held = stroke(toolType, new double[][] {{x, y}});
             boolean arrived = false;
             for (int i = 0; i < 10 && !arrived; i++) {
                 arrived = "1".equals(get("window.__tap"));
@@ -268,17 +273,60 @@ public class AppFlowTest {
 
     /** Answers the question on the screen with real taps; returns false when the round is over. */
     private boolean answer() throws Exception {
-        waitFor("a question or the end of the round", "L.q && (L.q.finished || document.querySelector('[data-option], .q-answers .pad:not(.off)'))", 40_000);
+        waitFor("a question or the end of the round", "L.q && (L.q.finished || document.querySelector('[data-option], .q-answers .pad:not(.off), .pay-tray:not(.off) .pay-piece, .pair-tray:not(.off):not(.busy) .ntile'))", 40_000);
         JSONObject q = new JSONObject(need("the question", "L.q"));
         if (q.getBoolean("finished")) return false;
         int index = q.getInt("index");
         if ("choice".equals(q.getString("kind"))) tap("[data-option=\"" + q.getInt("correct") + "\"]");
+        else if ("custom".equals(q.getString("kind")) && "money".equals(q.getString("game"))) pay(q.getString("correct"), index % 2 == 0 ? MotionEvent.TOOL_TYPE_FINGER : MotionEvent.TOOL_TYPE_STYLUS);
+        else if ("custom".equals(q.getString("kind")) && "puzzles".equals(q.getString("game"))) pair(q.getString("correct"), index % 2 == 0 ? MotionEvent.TOOL_TYPE_STYLUS : MotionEvent.TOOL_TYPE_FINGER);
         else {
             typeOnPad(String.valueOf(q.getInt("correct")));
             tap(".q-answers .pad .key.ok");
         }
         waitFor("the next question", "L.q && (L.q.finished || L.q.index!==" + index + ")", 30_000);
         return true;
+    }
+
+    private int paid() throws Exception {
+        return Integer.parseInt(need("the money put down", "document.querySelector('.pay-pile').dataset.total"));
+    }
+
+    /** Pays at the shop: taps coins and notes until the price is on the counter, then the tick. */
+    private void pay(String correct, int toolType) throws Exception {
+        int price = Integer.parseInt(correct.split(":")[1]);
+        waitFor("coins to pay with", "document.querySelector('.pay-tray:not(.off) .pay-piece')", 20_000);
+        JSONArray pieces = new JSONArray(need("the coins and notes", "JSON.stringify(Array.prototype.map.call(document.querySelectorAll('.pay-tray .pay-piece'),function(e){return Number(e.dataset.money)}).sort(function(a,b){return b-a}))"));
+        int left = price - paid();
+        int guard = 0;
+        while (left > 0) {
+            int coin = 0;
+            for (int i = 0; i < pieces.length() && coin == 0; i++) if (pieces.getInt(i) <= left) coin = pieces.getInt(i);
+            assertTrue("there is a coin for the " + left + " cents that are left", coin > 0);
+            int before = paid();
+            tap(".pay-tray .pay-piece[data-money=\"" + coin + "\"]", toolType);
+            waitFor("the coin to be on the counter", "Number(document.querySelector('.pay-pile').dataset.total)===" + (before + coin), 10_000);
+            left -= coin;
+            if (++guard > 20) fail("paying " + price + " does not end");
+        }
+        tap(".pay-ok", toolType);
+        waitFor("the payment to be right", "document.querySelector('.pay-pile.right')", 15_000);
+    }
+
+    /** The two number tiles that belong together, one after the other. */
+    private void pair(String correct, int toolType) throws Exception {
+        String[] ij = correct.split(":")[1].split(",");
+        tap(".pair-tray .ntile[data-i=\"" + ij[0] + "\"]", toolType);
+        waitFor("the first tile to be held", "document.querySelector('.ntile.on')", 10_000);
+        tap(".pair-tray .ntile[data-i=\"" + ij[1] + "\"]", toolType);
+        waitFor("the pair to be right", "document.querySelectorAll('.ntile.right').length===2", 15_000);
+    }
+
+    /** Opens a question game at a given step of difficulty. */
+    private void openAt(String game, int tier) throws Exception {
+        eval("L.tier=" + tier + ";location.hash='#/game/" + game + "';return 1;");
+        waitFor("the game " + game, "L.q && L.q.game==='" + game + "' && !L.q.finished", 30_000);
+        eval("L.tier=0;return 1;");
     }
 
     private int placed() throws Exception {
@@ -567,6 +615,81 @@ public class AppFlowTest {
                 log("wrote \"" + text + "\" with the pen; stars " + starsAtStart + " -> " + starsAtEnd);
                 assertTrue("three rounds earn at least three stars", starsAtEnd >= starsAtStart + 3);
                 assertTrue("the written word is said", "true".equals(get("L.played.indexOf('af:" + text + "')>=0")));
+                assertNull("no clip was missing: " + get("L.missing.join(' | ')"), get("L.missing.length?L.missing.join(' | '):null"));
+            } finally {
+                hush();
+            }
+        }
+    }
+
+    @Test
+    public void t06_numberIsland_aTimesTable_theShop_aClock_andANumberPuzzle() throws Exception {
+        try (ActivityScenario<MainActivity> scenario = ActivityScenario.launch(MainActivity.class)) {
+            try {
+                start();
+                eval("location.hash='#/profiles';return 1;");
+                waitScreen("profiles");
+                tap(".profile-card:nth-of-type(2)");
+                waitScreen("start");
+                tap("[data-age=\"6-8\"]");
+                tap("[data-challenge=\"normal\"]");
+                tap(".btn.play");
+                waitScreen("map");
+                tap("[data-island=\"numbers\"]");
+                waitScreen("island");
+                assertEquals("eleven games on Number Island at 6-8", "11", get("document.querySelectorAll('[data-game]').length"));
+                assertEquals("every game card has its picture", "true", get("Array.prototype.every.call(document.querySelectorAll('.game-card img'),function(i){return i.complete&&i.naturalWidth>0})"));
+                int starsAtStart = Integer.parseInt(need("the stars", "L.state.profile.stars"));
+
+                // A times table: chosen from the list, played with taps.
+                tap("[data-game=\"tables\"]");
+                waitFor("the list of tables", "document.querySelectorAll('.tile-grid.tables .tile').length===5", 20_000);
+                tap("[data-item=\"5\"]");
+                waitFor("the table of five", "L.q && L.q.game==='tables' && document.querySelector('.sum-line')", 20_000);
+                String firstSum = get("document.querySelector('.sum-line').textContent");
+                assertTrue("a sum of the table of five: " + firstSum, firstSum.matches("\\d+×5=\\?|5×\\d+=\\?"));
+                waitFor("the sum to be said", "L.played.indexOf('af:maal')>=0", 20_000);
+                int guard = 0;
+                while (answer()) if (++guard > 30) fail("the round does not end");
+                waitFor("the results", "document.querySelector('.results')", 20_000);
+                log("times table of five: round done; stars " + get("L.state.profile.stars"));
+
+                // The shop: paying with coins, with a finger and with the pen in turn.
+                openAt("money", 3);
+                waitFor("something for sale", "document.querySelector('.price-tag') && document.querySelector('.pay-tray .pay-piece')", 20_000);
+                tap(".pay-tray .pay-piece[data-money=\"100\"]", MotionEvent.TOOL_TYPE_STYLUS);
+                assertEquals("the pen put down a coin, and it is counted", "R1", get("document.querySelector('.pay-total').textContent"));
+                tap(".pay-pile .pay-piece", MotionEvent.TOOL_TYPE_FINGER);
+                assertEquals("a finger took it back", 0, paid());
+                guard = 0;
+                while (answer()) if (++guard > 30) fail("the round does not end");
+                waitFor("the results", "document.querySelector('.results')", 20_000);
+                log("the shop: round done; stars " + get("L.state.profile.stars"));
+
+                // The clock: drawn clocks, the time said when it is tapped.
+                openAt("clock", 4);
+                waitFor("four clocks", "document.querySelectorAll('.q-answers .option.drawn .clock-face').length===4", 20_000);
+                guard = 0;
+                while (answer()) if (++guard > 30) fail("the round does not end");
+                waitFor("the results", "document.querySelector('.results')", 20_000);
+                log("the clock: round done; stars " + get("L.state.profile.stars"));
+
+                // A number puzzle: which two make ten?
+                openAt("puzzles", 1);
+                waitFor("number tiles", "document.querySelectorAll('.pair-tray .ntile').length===4", 20_000);
+                guard = 0;
+                while (answer()) if (++guard > 30) fail("the round does not end");
+                waitFor("the results", "document.querySelector('.results')", 20_000);
+
+                // A word sum is read out and answered on the number keys.
+                openAt("stories", 1);
+                waitFor("a story", "document.querySelector('.story-text')", 20_000);
+                waitFor("the story to be read out", "L.played.some(function(x){return /\\?$/.test(x)})", 40_000);
+                assertTrue("the first word sum is answered", answer());
+
+                int starsAtEnd = Integer.parseInt(need("the stars", "L.state.profile.stars"));
+                log("number island; stars " + starsAtStart + " -> " + starsAtEnd);
+                assertTrue("four rounds earn at least four stars", starsAtEnd >= starsAtStart + 4);
                 assertNull("no clip was missing: " + get("L.missing.join(' | ')"), get("L.missing.length?L.missing.join(' | '):null"));
             } finally {
                 hush();

@@ -143,6 +143,28 @@ const shots = path.join(process.env.SHOTS || 'build/shots', name);
     await app.shot('count-6-8');
     await page.locator('.topbar .back').click();
     await app.waitScreen('island');
+    await app.shot('island-numbers-6-8');
+    await page.locator('[data-game="tables"]').click();
+    await page.waitForSelector('.tile-grid.tables');
+    await app.shot('tables-picker');
+    // Every step of every number game, one picture each.
+    const STEPS = { compare: 6, plus: 5, tables: 4, fractions: 8, clock: 8, money: 7, stories: 10, puzzles: 9 };
+    for (const [g, steps] of Object.entries(STEPS)) {
+      for (let step = 1; step <= steps; step++) {
+        await page.evaluate(() => { location.hash = '#/island/numbers'; });
+        await app.waitScreen('island');
+        await page.evaluate(([game, t]) => {
+          window.__leerland.tier = t;
+          location.hash = game === 'tables' ? '#/game/tables/4' : `#/game/${game}`;
+        }, [g, step]);
+        await page.waitForFunction((game) => window.__leerland.q && window.__leerland.q.game === game, g);
+        await page.evaluate(() => { window.__leerland.tier = 0; });
+        await page.waitForTimeout(350);
+        await app.shot(`${g}-step-${step}`);
+      }
+    }
+    await page.evaluate(() => { location.hash = '#/island/numbers'; });
+    await app.waitScreen('island');
     await page.locator('.topbar .back').click();
     await app.waitScreen('map');
     await app.openGame('letters', 'letters');

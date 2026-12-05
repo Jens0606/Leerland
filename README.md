@@ -52,6 +52,14 @@ After that the app opens on **"Who is playing today?"**. A child taps their anim
 | **Write numbers** (3–5, 6–8) | The numbers 0 to 9, written the same way. |
 | **Count with me** (3–5, 6–8) | How many are there? Tapping a thing counts it out loud. |
 | **Sums** (6–8, 9–11) | From 2 + 3 up to times tables, division, missing numbers and three-digit sums. The answer is tapped on big number keys. |
+| **More or less** (3–5, 6–8) | Which side has more, which has fewer? First two groups of pictures, then numbers, then the signs <, = and >. |
+| **Plus and minus** (3–5, 6–8) | The first sums, with pictures to count: 2 + 3 with two and three things, 5 − 2 with two of them gone pale. Up to 5, then 10, then 20. |
+| **Times tables** (6–8, 9–11) | The child chooses a table (2, 3, 4, 5 and 10 at 6–8; 2 to 12 and "all mixed" at 9–11). It starts in order with rows of dots to count, then in any order, then typed, then with division and missing numbers. Each table keeps its own stars. |
+| **Fractions** (6–8, 9–11) | Halves, quarters and thirds of shapes and of groups of things; later which fraction is bigger, fractions that are just as big, a fraction of a number, and adding fractions. |
+| **What time is it?** (6–8, 9–11) | A clock with hands: full hours, half hours, quarters, then to five minutes, the 24-hour clock, "what time will it be in 25 minutes?" and how many minutes pass between two times. In Afrikaans "half 4" means half past three, as it is said. |
+| **Money** (6–8, 9–11) | South African coins and notes: how much is this, pay exactly the right amount by tapping coins onto the counter, how much change, and what two things cost together. |
+| **Word sums** (6–8, 9–11) | A little story read out loud ("The monkey has 4 bananas and gets 3 more…"), answered on the number keys. From adding to ten up to stories with two steps. |
+| **Number puzzles** (6–8, 9–11) | Which two numbers make ten? Number pyramids, a machine with a secret rule, and magic squares. |
 | **Patterns** (all ages) | What comes next? Rows of pictures for the younger children, rows of numbers for the older ones. |
 | **It adapts** | Each game quietly gets harder after good rounds and easier after hard ones, within the age level that was chosen. |
 | **Gentle with mistakes** | No red crosses. A hint and a second try; then the answer is shown and the question comes back later. |
