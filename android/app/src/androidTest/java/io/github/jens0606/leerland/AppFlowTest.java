@@ -286,142 +286,173 @@ public class AppFlowTest {
         awaitFront();
     }
 
+    /**
+     * Called before a test closes the app. The emulator of the build machine has no sound card,
+     * and it stops altogether when an app is closed in the middle of a sound; so the app is
+     * asked to be quiet first.
+     */
+    private void hush() {
+        try {
+            eval("if(L&&L.hush)L.hush();return 1;");
+            Thread.sleep(800);
+            log("quiet before closing; sound output: " + get("L.audioState()"));
+        } catch (Exception e) {
+            log("could not hush: " + e);
+        }
+    }
+
     @Test
     public void t01_theVoiceIsInsideTheApp() throws Exception {
         try (ActivityScenario<MainActivity> scenario = ActivityScenario.launch(MainActivity.class)) {
-            start();
-            for (String lang : new String[] {"af", "en"}) {
-                eval("window.__v=null;fetch('voice/" + lang + ".json').then(function(r){return r.json()}).then(function(j){window.__v=Object.keys(j.clips).length+' clips, '+j.voice}).catch(function(e){window.__v='ERR '+e});return 1;");
-                String n = waitFor("the " + lang + " voice index", "window.__v", 30_000);
-                log("voice " + lang + ": " + n);
-                assertFalse("voice index: " + n, n.contains("ERR"));
-                assertTrue("clips: " + n, Integer.parseInt(n.split(" ")[0]) > 300);
+            try {
+                start();
+                for (String lang : new String[] {"af", "en"}) {
+                    eval("window.__v=null;fetch('voice/" + lang + ".json').then(function(r){return r.json()}).then(function(j){window.__v=Object.keys(j.clips).length+' clips, '+j.voice}).catch(function(e){window.__v='ERR '+e});return 1;");
+                    String n = waitFor("the " + lang + " voice index", "window.__v", 30_000);
+                    log("voice " + lang + ": " + n);
+                    assertFalse("voice index: " + n, n.contains("ERR"));
+                    assertTrue("clips: " + n, Integer.parseInt(n.split(" ")[0]) > 300);
+                }
+                String version = get("document.documentElement.lang + ' / ' + navigator.userAgent.replace(/.*Chrome\\//,'Chrome ').split(' ').slice(0,2).join(' ')");
+                log("language and WebView: " + version);
+            } finally {
+                hush();
             }
-            String version = get("document.documentElement.lang + ' / ' + navigator.userAgent.replace(/.*Chrome\\//,'Chrome ').split(' ').slice(0,2).join(' ')");
-            log("language and WebView: " + version);
         }
     }
 
     @Test
     public void t02_firstStart_aChildWritesANumberWithPenAndFinger() throws Exception {
         try (ActivityScenario<MainActivity> scenario = ActivityScenario.launch(MainActivity.class)) {
-            start();
-            waitScreen("welcome");
-            tap("[data-lang=\"af\"]");
-            tap(".welcome .btn.primary");
-            typeOnPad("2580");
-            Thread.sleep(500);
-            typeOnPad("2580");
-            waitScreen("parents");
+            try {
+                start();
+                waitScreen("welcome");
+                tap("[data-lang=\"af\"]");
+                tap(".welcome .btn.primary");
+                typeOnPad("2580");
+                Thread.sleep(500);
+                typeOnPad("2580");
+                waitScreen("parents");
 
-            // A parent adds two children (the name is typed with the tablet's keyboard; here it is filled in).
-            for (String[] child : new String[][] {{"Toets", "lion"}, {"Maatjie", "zebra"}}) {
-                tap(".add-child");
-                waitFor("the new-child form", "document.querySelector('.name-input')", 15_000);
-                eval("var i=document.querySelector('.name-input');i.value='" + child[0] + "';i.dispatchEvent(new Event('input',{bubbles:true}));return 1;");
-                tap("[data-animal=\"" + child[1] + "\"]");
-                tap(".edit-dialog .btn.primary");
-                waitFor("the child in the list", "[].some.call(document.querySelectorAll('.child-name'),function(e){return e.textContent==='" + child[0] + "'})", 15_000);
+                // A parent adds two children (the name is typed with the tablet's keyboard; here it is filled in).
+                for (String[] child : new String[][] {{"Toets", "lion"}, {"Maatjie", "zebra"}}) {
+                    tap(".add-child");
+                    waitFor("the new-child form", "document.querySelector('.name-input')", 15_000);
+                    eval("var i=document.querySelector('.name-input');i.value='" + child[0] + "';i.dispatchEvent(new Event('input',{bubbles:true}));return 1;");
+                    tap("[data-animal=\"" + child[1] + "\"]");
+                    tap(".edit-dialog .btn.primary");
+                    waitFor("the child in the list", "[].some.call(document.querySelectorAll('.child-name'),function(e){return e.textContent==='" + child[0] + "'})", 15_000);
+                }
+                tap(".topbar .back");
+                waitScreen("profiles");
+
+                tap(".profile-card:nth-of-type(1)");
+                waitScreen("start");
+                tap("[data-age=\"3-5\"]");
+                tap("[data-challenge=\"gentle\"]");
+                tap(".btn.play");
+                waitScreen("map");
+                tap("[data-island=\"numbers\"]");
+                waitScreen("island");
+                tap("[data-game=\"digits\"]");
+                waitFor("the list of numbers", "document.querySelector('.tile-grid.digits')", 15_000);
+                tap("[data-item=\"2\"]");
+                waitFor("the writing screen", "L.trace && L.trace.item==='2'", 15_000);
+                assertEquals("guided", get("L.trace.mode"));
+
+                write(MotionEvent.TOOL_TYPE_STYLUS);
+                waitFor("the second go", "L.trace && L.trace.pass===1", 20_000);
+                log("the pen wrote the number");
+                write(MotionEvent.TOOL_TYPE_FINGER);
+                waitFor("the stars", "document.querySelector('.results')", 30_000);
+                log("a finger wrote the number; stars: " + get("L.state.profile.stars"));
+                assertTrue(Integer.parseInt(get("L.state.profile.stars")) >= 1);
+
+                // After real touches the sound is on, and the voice really played its clips.
+                String played = waitFor("the voice to have played", "L.played.length>0 && L.played.join(' | ')", 20_000);
+                log("audio " + get("L.audioState()") + "; played: " + played);
+                assertEquals("running", get("L.audioState()"));
+                assertTrue(played.contains("af:2"));
+                assertNull("no clip was missing: " + get("L.missing.join(' | ')"), get("L.missing.length?L.missing.join(' | '):null"));
+                assertTrue(get("L.sfx.join(' ')").contains("win"));
+            } finally {
+                hush();
             }
-            tap(".topbar .back");
-            waitScreen("profiles");
-
-            tap(".profile-card:nth-of-type(1)");
-            waitScreen("start");
-            tap("[data-age=\"3-5\"]");
-            tap("[data-challenge=\"gentle\"]");
-            tap(".btn.play");
-            waitScreen("map");
-            tap("[data-island=\"numbers\"]");
-            waitScreen("island");
-            tap("[data-game=\"digits\"]");
-            waitFor("the list of numbers", "document.querySelector('.tile-grid.digits')", 15_000);
-            tap("[data-item=\"2\"]");
-            waitFor("the writing screen", "L.trace && L.trace.item==='2'", 15_000);
-            assertEquals("guided", get("L.trace.mode"));
-
-            write(MotionEvent.TOOL_TYPE_STYLUS);
-            waitFor("the second go", "L.trace && L.trace.pass===1", 20_000);
-            log("the pen wrote the number");
-            write(MotionEvent.TOOL_TYPE_FINGER);
-            waitFor("the stars", "document.querySelector('.results')", 30_000);
-            log("a finger wrote the number; stars: " + get("L.state.profile.stars"));
-            assertTrue(Integer.parseInt(get("L.state.profile.stars")) >= 1);
-
-            // After real touches the sound is on, and the voice really played its clips.
-            String played = waitFor("the voice to have played", "L.played.length>0 && L.played.join(' | ')", 20_000);
-            log("audio " + get("L.audioState()") + "; played: " + played);
-            assertEquals("running", get("L.audioState()"));
-            assertTrue(played.contains("af:2"));
-            assertNull("no clip was missing: " + get("L.missing.join(' | ')"), get("L.missing.length?L.missing.join(' | '):null"));
-            assertTrue(get("L.sfx.join(' ')").contains("win"));
         }
     }
 
     @Test
     public void t03_afterARestartEverythingIsKept_andCountingWorks() throws Exception {
         try (ActivityScenario<MainActivity> scenario = ActivityScenario.launch(MainActivity.class)) {
-            start();
-            waitFor("the children to be there after the restart", "L.state.profiles.length===2", 20_000);
-            String starsBefore = need("the first child's stars", "L.state.profiles.filter(function(p){return p.name==='Toets'})[0].stars");
-            log("after the restart: " + get("L.state.profiles.map(function(p){return p.name+' '+p.stars+' '+p.age+' '+p.challenge}).join(', ')"));
-            assertTrue(Integer.parseInt(starsBefore) >= 1);
-            assertNotNull("the PIN is kept", get("L.state.settings.pinHash"));
-            if (!"profiles".equals(get("document.getElementById('app').dataset.screen"))) {
-                eval("location.hash='#/profiles';return 1;");
+            try {
+                start();
+                waitFor("the children to be there after the restart", "L.state.profiles.length===2", 20_000);
+                String starsBefore = need("the first child's stars", "L.state.profiles.filter(function(p){return p.name==='Toets'})[0].stars");
+                log("after the restart: " + get("L.state.profiles.map(function(p){return p.name+' '+p.stars+' '+p.age+' '+p.challenge}).join(', ')"));
+                assertTrue(Integer.parseInt(starsBefore) >= 1);
+                assertNotNull("the PIN is kept", get("L.state.settings.pinHash"));
+                if (!"profiles".equals(get("document.getElementById('app').dataset.screen"))) {
+                    eval("location.hash='#/profiles';return 1;");
+                }
+                waitScreen("profiles");
+                tap(".profile-card:nth-of-type(1)");
+                waitScreen("start");
+                assertEquals("the level of last time is still chosen", "3-5", get("document.querySelector('.level-row.ages .on').dataset.age"));
+                tap(".btn.play");
+                waitScreen("map");
+                tap("[data-island=\"numbers\"]");
+                waitScreen("island");
+                assertTrue("the number written earlier shows its stars", Integer.parseInt(get("document.querySelector('[data-game=\"digits\"] .game-count').textContent.replace(/\\D/g,'')")) >= 1);
+                tap("[data-game=\"count\"]");
+                waitFor("things to count", "document.querySelector('.thing')", 20_000);
+                tap(".thing");
+                waitFor("the thing to be counted", "document.querySelector('.thing-number')", 10_000);
+                int guard = 0;
+                while (answer()) if (++guard > 30) fail("the round does not end");
+                waitFor("the results", "document.querySelector('.results')", 20_000);
+                String stars = get("L.state.profile.stars");
+                log("counting round done; stars " + starsBefore + " -> " + stars);
+                assertTrue(Integer.parseInt(stars) > Integer.parseInt(starsBefore));
+                // The tablet's own Back button leaves the game.
+                final MainActivity activity = current();
+                InstrumentationRegistry.getInstrumentation().runOnMainSync(() -> activity.getOnBackPressedDispatcher().onBackPressed());
+                waitScreen("island");
+                log("the Back button led back to the island");
+            } finally {
+                hush();
             }
-            waitScreen("profiles");
-            tap(".profile-card:nth-of-type(1)");
-            waitScreen("start");
-            assertEquals("the level of last time is still chosen", "3-5", get("document.querySelector('.level-row.ages .on').dataset.age"));
-            tap(".btn.play");
-            waitScreen("map");
-            tap("[data-island=\"numbers\"]");
-            waitScreen("island");
-            assertTrue("the number written earlier shows its stars", Integer.parseInt(get("document.querySelector('[data-game=\"digits\"] .game-count').textContent.replace(/\\D/g,'')")) >= 1);
-            tap("[data-game=\"count\"]");
-            waitFor("things to count", "document.querySelector('.thing')", 20_000);
-            tap(".thing");
-            waitFor("the thing to be counted", "document.querySelector('.thing-number')", 10_000);
-            int guard = 0;
-            while (answer()) if (++guard > 30) fail("the round does not end");
-            waitFor("the results", "document.querySelector('.results')", 20_000);
-            String stars = get("L.state.profile.stars");
-            log("counting round done; stars " + starsBefore + " -> " + stars);
-            assertTrue(Integer.parseInt(stars) > Integer.parseInt(starsBefore));
-            // The tablet's own Back button leaves the game.
-            final MainActivity activity = current();
-            InstrumentationRegistry.getInstrumentation().runOnMainSync(() -> activity.getOnBackPressedDispatcher().onBackPressed());
-            waitScreen("island");
-            log("the Back button led back to the island");
         }
     }
 
     @Test
     public void t04_sumsAgainstTheClock_forTheOlderChild() throws Exception {
         try (ActivityScenario<MainActivity> scenario = ActivityScenario.launch(MainActivity.class)) {
-            start();
-            eval("location.hash='#/profiles';return 1;");
-            waitScreen("profiles");
-            tap(".profile-card:nth-of-type(2)");
-            waitScreen("start");
-            tap("[data-age=\"9-11\"]");
-            tap("[data-challenge=\"hard\"]");
-            tap(".btn.play");
-            waitScreen("map");
-            tap("[data-island=\"numbers\"]");
-            waitScreen("island");
-            tap("[data-game=\"sums\"]");
-            waitFor("a sum", "document.querySelector('.sum-line') && L.q", 20_000);
-            assertEquals("true", get("L.q.timed"));
-            int guard = 0;
-            while (answer()) if (++guard > 30) fail("the round does not end");
-            waitFor("the score", "document.querySelector('.score-line [data-score]')", 20_000);
-            String score = get("document.querySelector('.score-line [data-score]').textContent");
-            log("sums against the clock: score " + score + ", stars " + get("L.state.profile.stars"));
-            assertTrue(Integer.parseInt(score) > 0);
-            // Nothing went wrong on the way.
-            assertNull("no clip was missing: " + get("L.missing.join(' | ')"), get("L.missing.length?L.missing.join(' | '):null"));
+            try {
+                start();
+                eval("location.hash='#/profiles';return 1;");
+                waitScreen("profiles");
+                tap(".profile-card:nth-of-type(2)");
+                waitScreen("start");
+                tap("[data-age=\"9-11\"]");
+                tap("[data-challenge=\"hard\"]");
+                tap(".btn.play");
+                waitScreen("map");
+                tap("[data-island=\"numbers\"]");
+                waitScreen("island");
+                tap("[data-game=\"sums\"]");
+                waitFor("a sum", "document.querySelector('.sum-line') && L.q", 20_000);
+                assertEquals("true", get("L.q.timed"));
+                int guard = 0;
+                while (answer()) if (++guard > 30) fail("the round does not end");
+                waitFor("the score", "document.querySelector('.score-line [data-score]')", 20_000);
+                String score = get("document.querySelector('.score-line [data-score]').textContent");
+                log("sums against the clock: score " + score + ", stars " + get("L.state.profile.stars"));
+                assertTrue(Integer.parseInt(score) > 0);
+                // Nothing went wrong on the way.
+                assertNull("no clip was missing: " + get("L.missing.join(' | ')"), get("L.missing.length?L.missing.join(' | '):null"));
+            } finally {
+                hush();
+            }
         }
     }
 }

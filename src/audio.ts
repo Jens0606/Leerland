@@ -21,6 +21,12 @@ export function unlockAudio(): void {
   if (c && c.state === 'suspended') void c.resume().catch(() => undefined);
 }
 
+/** Switches the sound output off (the app is put away). The next touch, or coming back, switches it on again. */
+export function quietAudio(): Promise<void> {
+  if (!ctx || ctx.state !== 'running') return Promise.resolve();
+  return ctx.suspend().catch(() => undefined);
+}
+
 export function installAudioUnlock(): void {
   const once = () => unlockAudio();
   window.addEventListener('pointerdown', once, { capture: true, passive: true });

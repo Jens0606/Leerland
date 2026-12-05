@@ -353,6 +353,33 @@ const section = (name) => console.log(`- ${name}`);
     await page.goBack();
     await page.waitForSelector('.tile-grid');
 
+    section('put away, the app is quiet');
+    await page.locator('[data-item="b"]').click();
+    await waitTraceReady();
+    await page.locator('.trace-title .speaker').click();
+    await sleep(150);
+    check('the sound is on while the voice speaks', (await app.hook('L.audioState()')) === 'running');
+    // The Home button: the page is hidden.
+    await page.evaluate(() => {
+      Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => 'hidden' });
+      document.dispatchEvent(new Event('visibilitychange'));
+    });
+    await sleep(300);
+    check('put away, the sound output is switched off', (await app.hook('L.audioState()')) === 'suspended');
+    await page.evaluate(() => {
+      Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => 'visible' });
+      document.dispatchEvent(new Event('visibilitychange'));
+    });
+    await sleep(300);
+    check('back again, the sound is on', (await app.hook('L.audioState()')) === 'running');
+    before = await spokenCount();
+    await page.locator('.trace-title .speaker').click();
+    await sleep(500);
+    const afterReturn = await app.hook('L.played');
+    check('and the voice speaks again', (await spokenSince(before)).length > 0 && afterReturn.length > 0);
+    await page.goBack();
+    await page.waitForSelector('.tile-grid');
+
     section('nothing is missing, nothing went wrong');
     const missing = await app.hook('L.missing');
     check('the voice had a clip for everything it was asked to say', missing.length === 0, missing.join(' | '));

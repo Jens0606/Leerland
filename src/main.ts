@@ -4,7 +4,7 @@ import '@fontsource/andika/latin-ext-400.css';
 import '@fontsource/andika/latin-700.css';
 import './styles.css';
 import { back, defineRoute, replace, startApp, state } from './app';
-import { audio, installAudioUnlock } from './audio';
+import { audio, installAudioUnlock, quietAudio } from './audio';
 import { hook } from './hook';
 import { registerGames } from './games/index';
 import { game } from './games/registry';
@@ -17,7 +17,7 @@ import { profilesScreen } from './ui/profiles';
 import { startScreen } from './ui/start';
 import { checkForUpdate } from './ui/update';
 import { welcomeScreen } from './ui/welcome';
-import { missingLog, playedLog, spokenLog } from './voice/player';
+import { missingLog, playedLog, spokenLog, stopVoice } from './voice/player';
 import { sfxLog } from './sfx';
 
 registerGames();
@@ -53,6 +53,16 @@ h0.sfx = sfxLog;
 h0.back = back;
 
 installAudioUnlock();
+// Put away (the Home button, another app, the screen switched off): the voice
+// does not go on talking in the background.
+const hush = () => {
+  stopVoice();
+  return quietAudio();
+};
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'hidden') void hush();
+});
+h0.hush = hush;
 // A change of screen closes any pop-up left open on the old one.
 window.addEventListener('popstate', closeDialogs);
 // Long-pressing a picture should not offer to save or share it.
