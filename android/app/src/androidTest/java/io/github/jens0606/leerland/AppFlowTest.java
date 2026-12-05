@@ -390,8 +390,10 @@ public class AppFlowTest {
             log("counting round done; stars " + starsBefore + " -> " + stars);
             assertTrue(Integer.parseInt(stars) > Integer.parseInt(starsBefore));
             // The tablet's own Back button leaves the game.
-            InstrumentationRegistry.getInstrumentation().runOnMainSync(() -> current().getOnBackPressedDispatcher().onBackPressed());
+            final MainActivity activity = current();
+            InstrumentationRegistry.getInstrumentation().runOnMainSync(() -> activity.getOnBackPressedDispatcher().onBackPressed());
             waitScreen("island");
+            log("the Back button led back to the island");
         }
     }
 
