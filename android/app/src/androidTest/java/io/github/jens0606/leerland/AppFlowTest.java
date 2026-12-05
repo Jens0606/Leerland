@@ -309,8 +309,8 @@ public class AppFlowTest {
             left -= coin;
             if (++guard > 20) fail("paying " + price + " does not end");
         }
+        // The tick; that it was right shows in the stars of the round (the mark itself is gone in a moment).
         tap(".pay-ok", toolType);
-        waitFor("the payment to be right", "document.querySelector('.pay-pile.right')", 15_000);
     }
 
     /** The two number tiles that belong together, one after the other. */
@@ -319,7 +319,6 @@ public class AppFlowTest {
         tap(".pair-tray .ntile[data-i=\"" + ij[0] + "\"]", toolType);
         waitFor("the first tile to be held", "document.querySelector('.ntile.on')", 10_000);
         tap(".pair-tray .ntile[data-i=\"" + ij[1] + "\"]", toolType);
-        waitFor("the pair to be right", "document.querySelectorAll('.ntile.right').length===2", 15_000);
     }
 
     /** Opens a question game at a given step of difficulty. */
@@ -664,6 +663,7 @@ public class AppFlowTest {
                 guard = 0;
                 while (answer()) if (++guard > 30) fail("the round does not end");
                 waitFor("the results", "document.querySelector('.results')", 20_000);
+                assertEquals("every payment was right at the first try", "3", get("document.querySelector('.results').dataset.stars"));
                 log("the shop: round done; stars " + get("L.state.profile.stars"));
 
                 // The clock: drawn clocks, the time said when it is tapped.
@@ -680,6 +680,9 @@ public class AppFlowTest {
                 guard = 0;
                 while (answer()) if (++guard > 30) fail("the round does not end");
                 waitFor("the results", "document.querySelector('.results')", 20_000);
+
+                assertEquals("every pair was right at the first try", "3", get("document.querySelector('.results').dataset.stars"));
+                log("number pairs: round done; stars " + get("L.state.profile.stars"));
 
                 // A word sum is read out and answered on the number keys.
                 openAt("stories", 1);
