@@ -136,15 +136,14 @@ public class AppFlowTest {
      * Sends one stroke through Android's input system exactly as a real S Pen or finger would.
      * Positions are in the page's own (CSS) pixels: [[x, y], [x, y], ...].
      */
-    private void stroke(int toolType, double[][] pts) throws Exception {
+    private long stroke(int toolType, double[][] pts) throws Exception {
         for (int attempt = 1; ; attempt++) {
             awaitFront();
             try {
-                strokeOnce(toolType, pts);
-                return;
+                return strokeOnce(toolType, pts);
             } catch (IllegalArgumentException | SecurityException e) {
                 // Something of the system lay over the app at that moment, so Android refused the touch.
-                log("touch refused (try " + attempt + "): " + e.getMessage());
+                log("touch refused (try " + attempt + "): " + e.getMessage() + " :: " + focus());
                 if (attempt >= 4) throw e;
                 shell("am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS");
                 shell("cmd statusbar collapse");
@@ -153,7 +152,17 @@ public class AppFlowTest {
         }
     }
 
-    private void strokeOnce(int toolType, double[][] pts) throws Exception {
+    /** Which window Android is sending the touches to (for the log, when something goes wrong). */
+    private String focus() throws Exception {
+        StringBuilder seen = new StringBuilder();
+        for (String l : shell("dumpsys window windows").split("\n")) {
+            if (l.contains("mCurrentFocus") || l.contains("mFocusedApp")) seen.append(l.trim()).append(" ; ");
+        }
+        return seen.toString();
+    }
+
+    /** One stroke: down at the first point, along the others, up at the last. Returns how long the pen or finger was down (ms). */
+    private long strokeOnce(int toolType, double[][] pts) throws Exception {
         Instrumentation inst = InstrumentationRegistry.getInstrumentation();
         MainActivity a = current();
         final int[] loc = new int[2];
@@ -189,25 +198,50 @@ public class AppFlowTest {
             } finally {
                 ev.recycle();
             }
-            Thread.sleep(pts.length > 2 ? 12 : 60);
+            if (i <= last) Thread.sleep(pts.length > 1 ? 12 : 40);
         }
+        long held = SystemClock.uptimeMillis() - down;
         Thread.sleep(150);
+        return held;
     }
 
-    /** A real tap with a finger on the middle of what the selector finds (the last one, if there are several). */
+    /**
+     * A real tap with a finger on the middle of what the selector finds (the last one, if there are several).
+     * The build machine's tablet is slow: now and then it holds a tap so long that Android takes it for a
+     * long press, which presses nothing. So the tap is checked, and made again if it did not arrive.
+     */
     private void tap(String selector) throws Exception {
         String sel = selector.replace("\\", "\\\\").replace("'", "\\'");
         String find = "var all=document.querySelectorAll('" + sel + "');var e=all[all.length-1];";
         // It must be there, be switched on, and be the thing a finger would really touch at that spot
         // (not hidden under a pop-up that is still closing, for example).
-        String at = waitFor("something to tap: " + selector, "(function(){" + find
+        String where = "(function(){" + find
             + "if(!e||e.disabled)return null;e.scrollIntoView({block:'center'});var r=e.getBoundingClientRect();if(r.width<=0)return null;"
-            + "var x=r.left+r.width/2,y=r.top+r.height/2;var top=document.elementFromPoint(x,y);"
-            + "if(!top||!(top===e||e.contains(top)))return null;return x+','+y})()", 30_000);
-        String[] q = at.split(",");
-        double x = Double.parseDouble(q[0]), y = Double.parseDouble(q[1]);
-        stroke(MotionEvent.TOOL_TYPE_FINGER, new double[][] {{x, y}, {x, y}});
-        Thread.sleep(250);
+            + "var x=Math.round(r.left+r.width/2),y=Math.round(r.top+r.height/2);var top=document.elementFromPoint(x,y);"
+            + "if(!top||!(top===e||e.contains(top)))return null;return x+','+y})()";
+        for (int attempt = 1; ; attempt++) {
+            // Wait until it stands still.
+            String at = waitFor("something to tap: " + selector, where, 30_000);
+            for (int i = 0; i < 20; i++) {
+                Thread.sleep(120);
+                String again = waitFor("something to tap: " + selector, where, 30_000);
+                if (again.equals(at)) break;
+                at = again;
+            }
+            need("watching the tap", "(function(){" + find + "window.__tap=0;if(e)e.addEventListener('click',function(){window.__tap=1},{capture:true,once:true});return 1})()");
+            String[] q = at.split(",");
+            double x = Double.parseDouble(q[0]), y = Double.parseDouble(q[1]);
+            long held = stroke(MotionEvent.TOOL_TYPE_FINGER, new double[][] {{x, y}});
+            boolean arrived = false;
+            for (int i = 0; i < 10 && !arrived; i++) {
+                arrived = "1".equals(get("window.__tap"));
+                if (!arrived) Thread.sleep(100);
+            }
+            if (arrived) break;
+            log("the tap on " + selector + " at " + at + " did not arrive (try " + attempt + "; the finger was down for " + held + " ms) :: " + focus());
+            if (attempt >= 4) fail("Tapping " + selector + " does nothing. " + page());
+        }
+        Thread.sleep(200);
     }
 
     /** Taps the keys of the number pad that is on the screen. */

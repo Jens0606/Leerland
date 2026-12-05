@@ -62,6 +62,7 @@ jobs:
           working-directory: android
           script: |
             adb logcat -c || true
+            adb shell settings put secure long_press_timeout 1500
             chmod +x gradlew
             ./gradlew :app:connectedDebugAndroidTest --no-daemon && echo TESTS_PASSED > result.txt || echo TESTS_FAILED > result.txt
             echo "===== app log lines ====="
