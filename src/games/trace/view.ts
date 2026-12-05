@@ -558,8 +558,9 @@ async function writingScreen(w: Writing): Promise<Screen> {
     busy = true;
     activeId = null;
     trail = null;
-    // A letter that had to be shown does not count as written from memory.
-    accuracies.push(mode === 'memory' && hint ? Math.min(tracer.accuracy, 0.6) : tracer.accuracy);
+    // A letter that had to be shown does not count as written from memory. (When most
+    // letters have to be shown, the next word is one step easier: the letters are back, faintly.)
+    accuracies.push(mode === 'memory' && hint ? Math.min(tracer.accuracy, 0.3) : tracer.accuracy);
     board.classList.remove('writing', 'hint');
     board.classList.add('done');
     sfx('right');

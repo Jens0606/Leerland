@@ -78,8 +78,9 @@ function buildQuestion(tier: number, rnd: Rnd, level: Level): Question {
   const w = word(task.word);
   const spoken = w[l];
   const letters = task.text.split('');
-  // The younger children hear the sound of each letter they place.
-  const sounds = level.age !== '9-11';
+  // The younger children hear the sound of each letter they place, in words where every
+  // letter says its own sound (in "cake" or "leeu" the sounds would not add up to the word).
+  const sounds = level.age !== '9-11' && task.soundOut;
   let filled = 0;
 
   const slots = letters.map((x) => h('span', { class: 'slot' }, task.model ? h('span', { class: 'slot-model' }, x) : null));
@@ -125,7 +126,7 @@ function buildQuestion(tier: number, rnd: Rnd, level: Level): Question {
         return;
       }
       row.classList.add('done');
-      const out = task.soundOut && sounds ? [...letters.map((c) => letterSoundClip(l, c)), spoken] : [spoken];
+      const out = sounds ? [...letters.map((c) => letterSoundClip(l, c)), spoken] : [spoken];
       ctl.right(out);
     };
 
