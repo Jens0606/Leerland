@@ -1417,7 +1417,7 @@ public class AppFlowTest {
 
                 // The first child pulls to the end, with the pen and a finger in turn.
                 int guard = 0;
-                while ("false".equals(get("String(!!L.duel.over)"))) {
+                while ("false".equals(get("String(!!(L.duel.over||document.querySelector('.duel.over')))"))) {
                     int mine = Integer.parseInt(need("the score", "L.duel.scores[0]"));
                     String ans = get("L.duel.answers[0]");
                     tap(".s0 .tug-option[data-value=\"" + ans + "\"]", guard % 2 == 0 ? MotionEvent.TOOL_TYPE_STYLUS : MotionEvent.TOOL_TYPE_FINGER);
@@ -1440,7 +1440,7 @@ public class AppFlowTest {
                 assertEquals("the little one needs three, the other four", "3,4", get("Array.prototype.map.call(document.querySelectorAll('.duel-need'),function(e){return e.dataset.need}).join()"));
                 assertEquals("the board is on the screen", "true", get("String(document.documentElement.scrollHeight<=window.innerHeight+1 && Array.prototype.every.call(document.querySelectorAll('.four-col'),function(e){var r=e.getBoundingClientRect();return r.bottom<=window.innerHeight+1&&r.right<=window.innerWidth+1&&r.width>=40}))"));
                 guard = 0;
-                while ("false".equals(get("String(!!L.duel.over)"))) {
+                while ("false".equals(get("String(!!(L.duel.over||document.querySelector('.duel.over')))"))) {
                     int turn = Integer.parseInt(need("whose turn", "L.duel.turn"));
                     int discs = Integer.parseInt(need("the discs", "JSON.parse(L.duel.answers[0]).reduce(function(n,c){return n+c.length},0)"));
                     // the little one (first) always plays the first column, the other the last
