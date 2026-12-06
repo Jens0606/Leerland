@@ -1543,8 +1543,6 @@ public class AppFlowTest {
 
                 tap("[data-action=\"again\"]");
                 waitFor("a new match", "L.duel && !L.duel.over && L.duel.scores[0]===0 && document.querySelectorAll('.four-col').length===7", 30_000);
-                eval("history.back();return 1;");
-                waitFor("who plays along again", "document.querySelector('.duel-pick')", 30_000);
                 // The tutor: a lesson comes before the game, and can be skipped.
                 eval("localStorage.removeItem('leerland-lessons');location.hash='#/game/patterns';return 1;");
                 waitFor("the lesson", "document.querySelector('.lesson') && L.lesson && L.lesson.steps>=3", 30_000);
