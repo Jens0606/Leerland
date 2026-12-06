@@ -598,7 +598,7 @@ describe('jobs and water: only the learning games bring them', () => {
 describe('levels and medals', () => {
   it('tells of a new level and of new medals once', () => {
     const farm = newFarm();
-    expect(news(farm)).toEqual({ level: null, medals: [{ id: 'pens-1', pic: 'house-with-garden', stat: 'pens', goal: 1 }] }); // the first pen is there from the start
+    expect(news(farm)).toEqual({ level: null, medals: [] });
     farm.xp = pointsToReach(5);
     farm.stats.harvests = 1;
     const n = news(farm);

@@ -5,7 +5,8 @@ import type { AgeBand } from '../levels';
 import { GAMES, ISLANDS, game } from '../games/registry';
 import { creditRound, fillJobs, fillOrders, mend, type Farm, type PlayContext } from './logic';
 
-const key = (profileId: string) => `farm:${profileId}`;
+// The farm was made again, bigger (version 2): it starts fresh under a new key.
+const key = (profileId: string) => `farm2:${profileId}`;
 
 export async function loadFarm(profileId: string): Promise<Farm> {
   return mend(await getValue<Partial<Farm>>(key(profileId)));

@@ -297,8 +297,8 @@ async function open({ width, height, shots, touch = false }) {
           tx.objectStore('profiles').put(p);
         }
         if (farm) {
-          const old = (await ask(tx.objectStore('kv').get(`farm:${p.id}`))) || {};
-          tx.objectStore('kv').put({ ...old, ...farm }, `farm:${p.id}`);
+          const old = (await ask(tx.objectStore('kv').get(`farm2:${p.id}`))) || {};
+          tx.objectStore('kv').put({ ...old, ...farm }, `farm2:${p.id}`);
         }
         await new Promise((res) => { tx.oncomplete = res; });
         db.close();
@@ -312,13 +312,36 @@ async function open({ width, height, shots, touch = false }) {
     async openFarm() {
       await page.locator('[data-island="farm"]').click();
       await app.waitScreen('farm');
-      await page.waitForFunction(() => window.__leerland.farm && window.__leerland.farm().tile > 0);
+      await page.waitForFunction(() => window.__leerland.farmApi && window.__leerland.farm);
+      await page.waitForTimeout(300);
     },
     farm: () => app.hook('L.farm()'),
-    /** Taps a thing on the farm, by its kind (the first one) or by its number. */
+    /** Where a tile is on the page (its middle), for a tap. */
+    async tileAt(x, y) {
+      return page.evaluate(([x, y]) => window.__leerland.farmApi.screenOf(x, y), [x, y]);
+    },
+    /** Looks at a tile from close by (so that it is on the screen), at a zoom. */
+    async look(x, y, zoom = 1) {
+      await page.evaluate(([x, y, z]) => window.__leerland.farmApi.look(x, y, z), [x, y, zoom]);
+      await page.waitForTimeout(120);
+    },
+    /** Taps a tile of the farm (a finger: down and up on the picture). */
+    async tapTile(x, y, wait = 250) {
+      const p = await app.tileAt(x, y);
+      await page.touchscreen.tap(p.x, p.y);
+      await page.waitForTimeout(wait);
+    },
+    /** Taps a thing on the farm, by its kind (the first one) or by its number; the picture is moved to show it. */
     async tapItem(which) {
-      const sel = typeof which === 'number' ? `.fitem[data-id="${which}"]` : `.fitem[data-kind="${which}"]`;
-      await page.locator(sel).first().click();
+      const f = await app.farm();
+      const item = typeof which === 'number' ? f.items.find((i) => i.id === which) : f.items.find((i) => i.kind === which);
+      const size = (await page.evaluate((k) => window.__leerland.farmApi.sizeOf(k), item.kind)) || { w: 1, h: 1 };
+      await app.look(item.x + (size.w - 1) / 2, item.y + (size.h - 1) / 2, 1.1);
+      await app.tapTile(item.x + (size.w - 1) / 2, item.y + (size.h - 1) / 2);
+    },
+    /** Lets time pass on the farm, quickly (the workers and the animals go on). */
+    async wait(seconds) {
+      await page.evaluate((s) => window.__leerland.farmApi.step(s), seconds);
     },
     async closePanel() {
       await page.locator('.farm-panel [data-action="close"]').click();

@@ -137,13 +137,14 @@ export function newFarm(seed = 1 + Math.floor(Math.random() * 1e9)): Farm {
     stats: { harvests: 0, produce: 0, orders: 0, cooked: 0, jobs: 0, rounds: 0, gathered: 0 },
     owned: {},
     seenLevel: 1,
-    seenMedals: [],
+    // the first pen is there from the start: no medal for it
+    seenMedals: ['pens-1'],
     welcomed: false,
   };
   put(farm, 'tent', 1, 1);
   put(farm, 'field', 4, 1);
-  // a small first pen, with a gate, and the first hen in it
-  for (const [x, y, gate] of [[1, 4, false], [2, 4, false], [3, 4, true], [4, 4, false], [5, 4, false], [1, 5, false], [5, 5, false], [1, 6, false], [5, 6, false], [1, 7, false], [2, 7, false], [3, 7, false], [4, 7, false], [5, 7, false]] as Array<[number, number, boolean]>) {
+  // a small first pen, with a gate at the front, and the first hen in it
+  for (const [x, y, gate] of [[1, 4, false], [2, 4, false], [3, 4, false], [4, 4, false], [5, 4, false], [1, 5, false], [5, 5, false], [1, 6, false], [5, 6, false], [1, 7, false], [2, 7, false], [3, 7, true], [4, 7, false], [5, 7, false]] as Array<[number, number, boolean]>) {
     put(farm, gate ? 'gate' : 'fence', x, y);
   }
   put(farm, 'chicken', 3, 5);

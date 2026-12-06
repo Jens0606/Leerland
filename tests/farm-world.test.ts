@@ -227,14 +227,14 @@ describe('workers', () => {
   });
   it('walk round fences and through gates, never over trees', () => {
     const farm = newFarm(1);
-    expect(walkable(farm, 3, 4, NOW)).toBe(true); // the gate
-    expect(walkable(farm, 2, 4, NOW)).toBe(false); // the fence
+    expect(walkable(farm, 3, 7, NOW)).toBe(true); // the gate
+    expect(walkable(farm, 2, 7, NOW)).toBe(false); // the fence
     expect(walkable(farm, 1, 1, NOW)).toBe(false); // the tent
     expect(walkable(farm, 4, 1, NOW)).toBe(true); // a field
-    const path = walkTo(farm, { x: 3, y: 3 }, (x, y) => x === 3 && y === 6, NOW)!;
-    expect(path.map((p) => key(p.x, p.y))).toEqual(['3,4', '3,5', '3,6']);
+    const path = walkTo(farm, { x: 3, y: 8 }, (x, y) => x === 3 && y === 5, NOW)!;
+    expect(path.map((p) => key(p.x, p.y))).toEqual(['3,7', '3,6', '3,5']);
     const shut = walkTo(farm, { x: 0, y: 0 }, (x, y) => x === 2 && y === 5, NOW)!;
-    expect(shut.some((p) => p.x === 3 && p.y === 4)).toBe(true);
+    expect(shut.some((p) => p.x === 3 && p.y === 7)).toBe(true);
   });
   it('a woodcutter walks to a tree, chops it a few strokes, and brings in wood', () => {
     const farm = newFarm(1);

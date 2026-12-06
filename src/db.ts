@@ -142,6 +142,7 @@ export async function deleteProfile(id: string): Promise<void> {
   await tx.objectStore('profiles').delete(id);
   // the child's farm, and how long they have played
   await tx.objectStore('kv').delete(`farm:${id}`);
+  await tx.objectStore('kv').delete(`farm2:${id}`);
   await tx.objectStore('kv').delete(`time:${id}`);
   for (const store of ['progress', 'rounds'] as const) {
     let cursor = await tx.objectStore(store).index('byProfile').openCursor(id);
