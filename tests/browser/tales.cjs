@@ -41,7 +41,7 @@ const TRY_AGAIN = /robeer|Amper|Kyk mooi|Try|Almost|Look/;
       nextUp: [...document.querySelectorAll('.tale-card.next-up')].map((c) => c.dataset.item),
       first: document.querySelector('.tale-card') ? document.querySelector('.tale-card').dataset.item : null,
     }));
-    check(`${where}: ${count} stories to choose from`, r.cards === count, `${r.cards}`);
+    check(`${where}: at least ${count} stories to choose from`, r.cards >= count, `${r.cards}`);
     check(`${where}: every story has its picture and its title`, r.covers && r.titles);
     check(`${where}: the list fits the width of the screen, the cards are big enough`, r.wide <= 0 && r.small === 0, `wide ${r.wide}, small ${r.small}`);
     return r;

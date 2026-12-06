@@ -938,6 +938,8 @@ public class AppFlowTest {
                 // The rounds of the test before this one brought water to this child's farm.
                 int waiting = Integer.parseInt(need("the water on the map", "document.querySelector('[data-island=\"farm\"]').dataset.water"));
                 assertTrue("the games of the last test brought water: " + waiting, waiting > 8);
+                // Building points are earned in the games; the test gives this child enough to shop with.
+                eval("var q=L.state.profile;q.pts=Object.assign({},q.pts);q.pts.building=(q.pts.building||0)+60;q.pts.animal=(q.pts.animal||0)+60;return 1;");
                 tap("[data-island=\"farm\"]");
                 waitScreen("farm");
                 waitFor("the farm to be drawn", "L.farm && L.farmApi", 30_000);

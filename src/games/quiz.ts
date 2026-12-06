@@ -119,6 +119,8 @@ export function quizScreen(spec: QuizSpec): Promise<Screen> {
     let extra = 0;
     /** the places in the round of the questions that come back at the end */
     const missed: number[] = [];
+    /** what has been asked this round, so that nothing comes twice (a missed question coming back at the end excepted) */
+    const seenBefore = new Set<string>();
     let firstTry = 0;
     let score = 0;
     let tries = 0;
@@ -197,7 +199,14 @@ export function quizScreen(spec: QuizSpec): Promise<Screen> {
     };
 
     function showQuestion() {
-      current = spec.make(Math.round(tier), rnd, lv, index >= base ? missed[index - base] : undefined);
+      const back = index >= base ? missed[index - base] : undefined;
+      let signature = '';
+      for (let tries = 0; tries < 12; tries++) {
+        current = spec.make(Math.round(tier), rnd, lv, back);
+        signature = JSON.stringify([current.say, current.answer]);
+        if (back !== undefined || !seenBefore.has(signature)) break;
+      }
+      seenBefore.add(signature);
       tries = 0;
       slipped = false;
       credit = 1;

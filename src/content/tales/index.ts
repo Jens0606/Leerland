@@ -2,13 +2,14 @@
 import type { Lang } from '../../i18n';
 import type { AgeBand } from '../../levels';
 import { HEARD } from './heard';
+import { MADE_HEARD, MADE_READ } from './made';
 import { READ_1 } from './read1';
 import { READ_2 } from './read2';
 import type { Tale, TaleOption } from './types';
 
 export type { Both, Tale, TaleOption, TalePage, TaleQuestion } from './types';
 
-export const TALES: Tale[] = [...HEARD, ...READ_1, ...READ_2];
+export const TALES: Tale[] = [...HEARD, ...MADE_HEARD, ...READ_1, ...READ_2, ...MADE_READ];
 
 const BY_ID = new Map(TALES.map((x) => [x.id, x]));
 
