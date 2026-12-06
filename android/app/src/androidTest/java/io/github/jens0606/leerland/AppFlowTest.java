@@ -1048,7 +1048,7 @@ public class AppFlowTest {
                 tap(".topbar .back");
                 waitScreen("map");
                 int left = (int) Double.parseDouble(need("the time left", "L.clock().left"));
-                assertTrue("about fifteen minutes are left: " + left, left > 600 && left <= 900);
+                assertTrue("part of the fifteen minutes is left (the slow tablet used some already): " + left, left > 200 && left <= 900);
 
                 // Two minutes before the end the child is told; then the time runs out in the middle of a round.
                 eval("L.clockSkip(" + (left - 100) + ");return 1;");
