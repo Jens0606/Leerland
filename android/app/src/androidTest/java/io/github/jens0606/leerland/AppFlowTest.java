@@ -195,6 +195,16 @@ public class AppFlowTest {
         Thread.sleep(250);
     }
 
+    /**
+     * A touch on something that reacts at once (as soon as the finger is down): there is no "click" to wait for,
+     * and the screen may change in a way that covers the thing (the end of a match).
+     */
+    private void touch(String selector, int toolType) throws Exception {
+        double[] c = centreOf(selector);
+        stroke(toolType, new double[][] {{c[0], c[1]}});
+        Thread.sleep(200);
+    }
+
     /** The middle of what the selector finds on the page (the last one), as x,y in page pixels. */
     private double[] centreOf(String selector) throws Exception {
         String sel = selector.replace("\\", "\\\\").replace("'", "\\'");
@@ -1420,7 +1430,7 @@ public class AppFlowTest {
                 while ("false".equals(get("String(!!(L.duel.over||document.querySelector('.duel.over')))"))) {
                     int mine = Integer.parseInt(need("the score", "L.duel.scores[0]"));
                     String ans = get("L.duel.answers[0]");
-                    tap(".s0 .tug-option[data-value=\"" + ans + "\"]", guard % 2 == 0 ? MotionEvent.TOOL_TYPE_STYLUS : MotionEvent.TOOL_TYPE_FINGER);
+                    touch(".s0 .tug-option[data-value=\"" + ans + "\"]", guard % 2 == 0 ? MotionEvent.TOOL_TYPE_STYLUS : MotionEvent.TOOL_TYPE_FINGER);
                     waitFor("the rope to move", "L.duel.over || L.duel.scores[0]>" + mine, 10_000);
                     if (++guard > 12) fail("the tug of war does not end");
                     Thread.sleep(500);
@@ -1444,7 +1454,7 @@ public class AppFlowTest {
                     int turn = Integer.parseInt(need("whose turn", "L.duel.turn"));
                     int discs = Integer.parseInt(need("the discs", "JSON.parse(L.duel.answers[0]).reduce(function(n,c){return n+c.length},0)"));
                     // the little one (first) always plays the first column, the other the last
-                    tap(turn == 0 ? ".four-col[data-col=\"0\"]" : ".four-col[data-col=\"6\"]", turn == 0 ? MotionEvent.TOOL_TYPE_STYLUS : MotionEvent.TOOL_TYPE_FINGER);
+                    touch(turn == 0 ? ".four-col[data-col=\"0\"]" : ".four-col[data-col=\"6\"]", turn == 0 ? MotionEvent.TOOL_TYPE_STYLUS : MotionEvent.TOOL_TYPE_FINGER);
                     waitFor("the disc to fall", "L.duel.over || JSON.parse(L.duel.answers[0]).reduce(function(n,c){return n+c.length},0)>" + discs, 10_000);
                     if (++guard > 12) fail("four in a row does not end");
                     Thread.sleep(300);
