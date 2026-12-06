@@ -34,6 +34,7 @@ export const SAY = {
   gamePatterns: { af: 'Patrone', en: 'Patterns' },
   gameSounds: { af: 'Hoor die klank', en: 'Hear the sound' },
   gameFirst: { af: 'Eerste letter', en: 'First letter' },
+  gameLast: { af: 'Laaste letter', en: 'Last letter' },
   gameBuild: { af: 'Bou die woord', en: 'Build the word' },
   gameWrite: { af: 'Skryf die woord', en: 'Write the word' },
   gameCompare: { af: 'Meer of minder', en: 'More or less' },

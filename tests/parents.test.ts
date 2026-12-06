@@ -260,7 +260,7 @@ describe('the parents\' progress view', () => {
       if (g.bands) for (const age of AGE_BANDS) expect(g.bands[age][0], `${g.id} ${age}`).toBeLessThanOrEqual(g.bands[age][1]);
     }
     const withSteps = GAMES.filter((g) => g.bands).map((g) => g.id);
-    expect(withSteps).toEqual(expect.arrayContaining(['count', 'sums', 'sounds', 'maze', 'robot', 'logic']));
+    expect(withSteps).toEqual(expect.arrayContaining(['count', 'sums', 'first', 'last', 'maze', 'robot', 'logic']));
   });
 });
 

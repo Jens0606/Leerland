@@ -1,6 +1,7 @@
 // The writing games: choose a letter (or a number), then write it with the
 // pen or a finger. The capital comes first, then the small letter. In
-// "Write the word" a whole word is written the same way, letter by letter.
+// "Write the word" the whole word stands on the page at once and is written
+// from the first letter to the last, in one go.
 //
 // Four steps of help:
 //   guided – the letter is shown thick and pale with a dotted line inside it,
@@ -24,7 +25,7 @@ import { playerChip, topBar } from '../../ui/common';
 import { level, showResults, storeRound, type Finished } from '../common';
 import { COUNTABLE } from '../count';
 import { Recent } from '../recent';
-import { glyph } from './glyphs';
+import { composeWord, glyph, type Glyph } from './glyphs';
 import { flatten, resample, type Point } from './path';
 import { Tracer, traceStars } from './tracer';
 
@@ -239,6 +240,21 @@ async function writingScreen(w: Writing): Promise<Screen> {
   const lv = level();
   const startedAt = Date.now();
 
+  /** a letter or number at a time; a word is one piece of writing */
+  const together = kind === 'write';
+  const passes = together ? [chars.join('')] : chars;
+  const letterStrokes = chars.map((c) => glyph(c).strokes.length);
+  const lettersDoneAt = (stroke: number): number => {
+    let n = 0;
+    let left = stroke;
+    for (const c of letterStrokes) {
+      if (left < c) break;
+      left -= c;
+      n++;
+    }
+    return n;
+  };
+  let sayLetters = 0;
   let passIndex = 0;
   let tracer!: Tracer;
   let pts: Point[][] = [];
@@ -248,7 +264,6 @@ async function writingScreen(w: Writing): Promise<Screen> {
   let finished = false;
   let hint = false;
   let misses = 0;
-  let saidStart = false;
   let lastActivity = performance.now();
   const accuracies: number[] = [];
   /** letters for which the way had to be shown */
@@ -262,13 +277,15 @@ async function writingScreen(w: Writing): Promise<Screen> {
   const ink = svg('g', { class: 'ink' });
   const demoLayer = svg('g', { class: 'demo-layer' });
   const bead = svg('circle', { class: 'bead', r: 4.5 });
+  const marks = svg('g', { class: 'marks' });
   const start = svg('g', { class: 'start' }, svg('circle', { class: 'start-ring', r: 9 }), svg('circle', { class: 'start-dot', r: 6.5 }));
-  const board = svg('svg', { class: 'board', preserveAspectRatio: 'xMidYMid meet' }, lines, ghost, guide, neat, ink, demoLayer, bead, start);
+  const board = svg('svg', { class: 'board', preserveAspectRatio: 'xMidYMid meet' }, lines, ghost, guide, marks, neat, ink, demoLayer, bead, start);
   board.dataset.mode = mode;
 
   const chips = h('div', { class: 'pass-chips' });
   const drawChips = () => {
-    chips.replaceChildren(...chars.map((c, i) => h('span', { class: i < passIndex ? 'pass-chip done' : i === passIndex ? 'pass-chip now' : 'pass-chip' }, w.hideAhead && i >= passIndex ? '' : c)));
+    const at = together ? (finished ? chars.length : lettersDoneAt(tracer ? tracer.stroke : 0)) : passIndex;
+    chips.replaceChildren(...chars.map((c, i) => h('span', { class: i < at ? 'pass-chip done' : i === at ? 'pass-chip now' : 'pass-chip' }, w.hideAhead && i >= at ? '' : c)));
   };
 
   const sayIt = () => void say(w.name);
@@ -305,8 +322,8 @@ async function writingScreen(w: Writing): Promise<Screen> {
     hook().trace = finished && disposed ? null : {
       kind,
       item,
-      ch: chars[Math.min(passIndex, chars.length - 1)],
-      pass: passIndex,
+      ch: chars[Math.min(together ? lettersDoneAt(tracer.stroke) : passIndex, chars.length - 1)],
+      pass: together ? lettersDoneAt(tracer.stroke) : passIndex,
       passes: chars.length,
       mode,
       /** the word being written, in "Write the word" */
@@ -327,10 +344,34 @@ async function writingScreen(w: Writing): Promise<Screen> {
     };
   };
 
+  /** The number of each stroke and a little arrow along it, so that the way of writing is clear. */
+  function drawMarks() {
+    const items: SVGElement[] = [];
+    pts.forEach((stroke, i) => {
+      if (stroke.length < 3) return;
+      const a = stroke[0];
+      const k = Math.min(stroke.length - 2, 6);
+      const dx = stroke[k + 1].x - stroke[k].x;
+      const dy = stroke[k + 1].y - stroke[k].y;
+      const angle = (Math.atan2(dy, dx) * 180) / Math.PI;
+      const m = stroke[k];
+      const arrow = svg('polygon', { points: '-5,-5 6,0 -5,5', class: 'mark-arrow', transform: `translate(${m.x.toFixed(1)} ${m.y.toFixed(1)}) rotate(${angle.toFixed(0)})` });
+      arrow.dataset.s = String(i);
+      items.push(arrow);
+      if (pts.length > 1 || together) {
+        const badge = svg('g', { class: 'mark-num', transform: `translate(${(a.x - 11).toFixed(1)} ${(a.y - 11).toFixed(1)})` }, svg('circle', { r: 8 }), svg('text', { y: 0.5 }));
+        (badge.lastChild as SVGElement).textContent = String(i + 1);
+        badge.dataset.s = String(i);
+        items.push(badge);
+      }
+    });
+    marks.replaceChildren(...items);
+  }
+
   function setupPass() {
-    const ch = chars[passIndex];
-    const g = glyph(ch);
-    pts = strokePoints(ch);
+    const ch = passes[passIndex];
+    const g: Glyph = together ? composeWord(ch) : glyph(ch);
+    pts = g.strokes.map((d) => resample(flatten(d), SPACING));
     const width = Math.max(VB_MIN_W, g.width + 2 * VB_MARGIN);
     const x0 = g.width / 2 - width / 2;
     board.setAttribute('viewBox', `${x0} ${VB_TOP} ${width} ${VB_H}`);
@@ -339,6 +380,7 @@ async function writingScreen(w: Writing): Promise<Screen> {
     ghost.replaceChildren(...g.strokes.map((d) => svg('path', { d })));
     guide.replaceChildren(...g.strokes.map((d) => svg('path', { d })));
     neat.replaceChildren(...g.strokes.map(() => svg('polyline', { points: '' })));
+    drawMarks();
     ink.replaceChildren();
     demoLayer.replaceChildren();
     board.classList.remove('done', 'hint', 'writing');
@@ -376,6 +418,8 @@ async function writingScreen(w: Writing): Promise<Screen> {
       (guide.children[s] as SVGElement).classList.toggle('written', s < tracer.stroke);
       (guide.children[s] as SVGElement).classList.toggle('now', s === tracer.stroke);
     }
+    for (const m of Array.from(marks.children) as SVGElement[]) m.classList.toggle('past', Number(m.dataset.s) < tracer.stroke);
+    if (together) drawChips();
     const target = tracer.target;
     if (target) start.setAttribute('transform', `translate(${target.x.toFixed(1)} ${target.y.toFixed(1)})`);
     start.style.display = target ? '' : 'none';
@@ -469,6 +513,13 @@ async function writingScreen(w: Writing): Promise<Screen> {
     if (tracer.stroke !== strokeBefore && !tracer.done) sfx('stroke');
     board.classList.toggle('writing', tracer.following);
     drawProgress();
+    if (together && !tracer.done) {
+      const n = lettersDoneAt(tracer.stroke);
+      if (n > sayLetters) {
+        sayLetters = n;
+        void say(w.afterPass(n - 1));
+      }
+    }
     if (tracer.done) void passDone();
   }
 
@@ -477,10 +528,8 @@ async function writingScreen(w: Writing): Promise<Screen> {
     start.classList.remove('nudge');
     void start.getBoundingClientRect();
     start.classList.add('nudge');
-    if (misses === 2 && !saidStart) {
-      saidStart = true;
-      void say(t('startAtDot'));
-    }
+    // Started in the wrong place: the dot pulses and the voice says where to begin.
+    if (misses === 1 || misses === 3) void say(t('startAtDot'));
     // Still lost: show the dotted line and the bead, whatever the step.
     if (misses >= 3 && !hint) {
       hint = true;
@@ -560,12 +609,12 @@ async function writingScreen(w: Writing): Promise<Screen> {
     trail = null;
     // A letter that had to be shown does not count as written from memory. (When most
     // letters have to be shown, the next word is one step easier: the letters are back, faintly.)
-    accuracies.push(mode === 'memory' && hint ? Math.min(tracer.accuracy, 0.3) : tracer.accuracy);
+    accuracies.push(mode === 'memory' && hint && !together ? Math.min(tracer.accuracy, 0.3) : tracer.accuracy);
     board.classList.remove('writing', 'hint');
     board.classList.add('done');
     sfx('right');
-    const last = passIndex === chars.length - 1;
-    chips.children[passIndex]?.classList.replace('now', 'done');
+    const last = passIndex === passes.length - 1;
+    if (!together) chips.children[passIndex]?.classList.replace('now', 'done');
     if (!last) void say(w.afterPass(passIndex));
     setHook();
     await wait(last ? 800 : 1300);

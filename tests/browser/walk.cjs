@@ -45,9 +45,9 @@ const shots = path.join(process.env.SHOTS || 'build/shots', name);
     await app.waitScreen('island');
     await app.shot('island-letters');
     // the sound and spelling games
-    for (const g of ['sounds', 'first', 'build']) {
+    for (const g of ['last', 'first', 'build']) {
       await page.locator(`[data-game="${g}"]`).click();
-      await page.waitForSelector(g === 'sounds' ? '.sound-card' : g === 'first' ? '.pic-card' : '.tray .ltile');
+      await page.waitForSelector(g === 'last' || g === 'first' ? '.pic-card' : '.tray .ltile');
       await page.waitForTimeout(500);
       await app.shot(g);
       if (g === 'build') {

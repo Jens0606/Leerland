@@ -1,8 +1,10 @@
 // "First letter": a picture and its word; which letter does the word start
 // with? Tapping a letter says its sound.
 //
+// Two games share this: "First letter" and "Last letter" (the last letter of
+// a short word).
 // Steps: 1 two letters · 2 three · 3 four · 4 four letters that are easily
-// mixed up (b d p, m n ...) · 5 the last letter of a short word.
+// mixed up (b d p, m n ...).
 import { lang, t, type Lang } from '../i18n';
 import { letterSoundClip } from '../content/letters';
 import { ANSWER_LETTERS, mixedUpWith, plainStartWords, soundKey, soundedOutWords } from '../content/spelling';
@@ -13,7 +15,8 @@ import { button, pic, pick, shuffle } from '../ui/dom';
 import type { Option, Question, QuizSpec, Rnd } from './quiz';
 import { Recent } from './recent';
 
-export const FIRST_BANDS: TierBands = { '3-5': [1, 3], '6-8': [2, 5], '9-11': [4, 5] };
+export const FIRST_BANDS: TierBands = { '3-5': [1, 3], '6-8': [2, 4], '9-11': [3, 4] };
+export const LAST_BANDS: TierBands = { '3-5': [1, 2], '6-8': [1, 3], '9-11': [2, 4] };
 
 export interface FirstTask {
   /** word id */
@@ -30,8 +33,7 @@ function endsPlainly(l: Lang, text: string): boolean {
   return !(l === 'af' && /[db]$/.test(text));
 }
 
-export function firstTask(l: Lang, tier: number, rnd: Rnd, avoid: readonly string[] = []): FirstTask {
-  const end = tier >= 5;
+export function firstTask(l: Lang, tier: number, rnd: Rnd, avoid: readonly string[] = [], end = false): FirstTask {
   const text = (w: Word) => w[l].toLowerCase();
   const words = end ? soundedOutWords(l).filter((w) => endsPlainly(l, text(w))) : plainStartWords(l);
   const letterOf = (w: Word) => (end ? text(w).slice(-1) : text(w)[0]);
@@ -54,11 +56,13 @@ export function firstTask(l: Lang, tier: number, rnd: Rnd, avoid: readonly strin
 }
 
 const recent = new Recent(5);
+const recentEnd = new Recent(5);
 
-function firstQuestion(tier: number, rnd: Rnd): Question {
+function firstQuestion(tier: number, rnd: Rnd, end: boolean): Question {
   const l = lang();
-  const task = firstTask(l, tier, rnd, recent.items);
-  recent.add(task.letter);
+  const seen = end ? recentEnd : recent;
+  const task = firstTask(l, tier, rnd, seen.items, end);
+  seen.add(task.letter);
   const w = word(task.word);
   const spoken = w[l];
   const options: Option[] = task.choices.map((x) => ({ text: x, say: letterSoundClip(l, x) }));
@@ -76,4 +80,5 @@ function firstQuestion(tier: number, rnd: Rnd): Question {
   };
 }
 
-export const firstQuiz: QuizSpec = { game: 'first', bands: FIRST_BANDS, make: (tier, rnd) => firstQuestion(tier, rnd) };
+export const firstQuiz: QuizSpec = { game: 'first', bands: FIRST_BANDS, make: (tier, rnd) => firstQuestion(tier, rnd, false) };
+export const lastQuiz: QuizSpec = { game: 'last', bands: LAST_BANDS, make: (tier, rnd) => firstQuestion(tier, rnd, true) };

@@ -127,12 +127,12 @@ function secondsFor(tier: number): number {
   return 45;
 }
 
-function sumQuestion(tier: number, rnd: Rnd, level: Level): Question {
+function sumQuestion(tier: number, rnd: Rnd, _level: Level): Question {
   const s = makeSum(tier, rnd);
   const result = compute(s.a, s.b, s.op);
   const speakable = s.missing === 'result' && s.a <= MAX_SPOKEN_NUMBER && s.b <= MAX_SPOKEN_NUMBER;
-  // Counters under the numbers help with the first sums at the gentle level.
-  const counters = level.challenge === 'gentle' && tier <= 2;
+  // Counters under the numbers help with the first sums.
+  const counters = tier <= 3 && s.missing === 'result' && (s.op === '+' || s.op === '−') && s.a <= 20 && s.b <= 20;
   return {
     show(host) {
       const part = (text: string, cls = '') => h('span', { class: `sum-part ${cls}`.trim() }, text);
@@ -144,12 +144,13 @@ function sumQuestion(tier: number, rnd: Rnd, level: Level): Question {
         s.missing === 'result' ? part('?', 'hole') : part(String(result)));
       host.append(line);
       if (counters) {
-        const row = (n: number, cls: string) => {
+        const row = (n: number, cls: string, crossed = 0) => {
           const r = h('div', { class: `counters ${cls}` });
-          for (let i = 0; i < n; i++) r.append(h('span', { class: 'counter' }));
+          for (let i = 0; i < n; i++) r.append(h('span', { class: i >= n - crossed ? 'counter gone' : 'counter' }));
           return r;
         };
-        host.append(h('div', { class: 'counter-rows' }, row(s.a, 'first'), s.op === '+' ? row(s.b, 'second') : h('div', { class: 'counters take' }, `− ${s.b}`)));
+        // a plus sum: two groups to join; a minus sum: all of them, and the ones that go away crossed out
+        host.append(h('div', { class: 'counter-rows' }, s.op === '+' ? row(s.a, 'first') : row(s.a, 'first', s.b), s.op === '+' ? row(s.b, 'second') : null));
       }
     },
     say: speakable ? [String(s.a), t(OP_SAY[s.op]), String(s.b)] : [t('whatAnswer')],

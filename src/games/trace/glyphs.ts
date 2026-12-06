@@ -46,7 +46,8 @@ export const GLYPHS: Glyph[] = [
   G('y', 44, 'M 0 50 L 22 100', 'M 44 50 L 4 146'),
   G('z', 40, 'M 0 50 L 40 50 L 0 100 L 40 100'),
   // ----- capital letters -----
-  G('A', 70, 'M 35 0 L 0 100', 'M 35 0 L 70 100', 'M 14 62 L 56 62'),
+  // one stroke up to the point and down again, then the bar across
+  G('A', 70, 'M 0 100 L 35 0 L 70 100', 'M 14 62 L 56 62'),
   G('B', 56, 'M 0 0 L 0 100', 'M 0 0 L 28 0 A 24 24 0 0 1 28 48 L 0 48 L 30 48 A 26 26 0 0 1 30 100 L 0 100'),
   G('C', 78, 'M 70 16 A 40 50 0 1 0 70 84'),
   G('D', 64, 'M 0 0 L 0 100', 'M 0 0 L 14 0 A 50 50 0 0 1 14 100 L 0 100'),
@@ -91,4 +92,45 @@ export function glyph(ch: string): Glyph {
   const g = GLYPH_BY_CHAR.get(ch);
   if (!g) throw new Error(`No strokes for "${ch}"`);
   return g;
+}
+
+/** Moves every point of a path to the right by `dx` (all the commands used here are absolute). */
+export function shiftPath(d: string, dx: number): string {
+  const parts = d.match(/[A-Za-z]|-?\d*\.?\d+/g) ?? [];
+  const out: string[] = [];
+  let cmd = '';
+  let i = 0;
+  let arg = 0;
+  for (const tok of parts) {
+    if (/[A-Za-z]/.test(tok)) {
+      cmd = tok;
+      arg = 0;
+      out.push(tok);
+      continue;
+    }
+    const n = Number(tok);
+    // x is every second number, except for an arc, where x is the sixth of seven
+    const isX = cmd === 'A' ? arg % 7 === 5 : arg % 2 === 0;
+    out.push(String(isX ? Math.round((n + dx) * 100) / 100 : n));
+    arg++;
+    i++;
+  }
+  return out.join(' ');
+}
+
+/** The space left between the letters of a written word. */
+export const WORD_GAP = 22;
+
+/** Letters side by side as one piece of writing (the strokes of each in its own order, one letter after the other). */
+export function composeWord(text: string): Glyph & { letters: Array<{ ch: string; strokes: number }> } {
+  let x = 0;
+  const strokes: string[] = [];
+  const letters: Array<{ ch: string; strokes: number }> = [];
+  for (const ch of text) {
+    const g = glyph(ch);
+    for (const d of g.strokes) strokes.push(shiftPath(d, x));
+    letters.push({ ch, strokes: g.strokes.length });
+    x += g.width + WORD_GAP;
+  }
+  return { ch: text, width: Math.max(0, x - WORD_GAP), strokes, letters };
 }

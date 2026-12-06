@@ -496,7 +496,11 @@ img.pic { display: block; width: 100%; height: 100%; object-fit: contain; pointe
 .plus-field .count-group.first:only-child { max-width: 30rem; }
 .plus-field .thing { width: 4rem; height: 4rem; }
 .plus-field.many .thing { width: 3rem; height: 3rem; }
-.thing.gone { opacity: 0.28; filter: grayscale(1); outline: 3px dashed var(--soft); outline-offset: -0.35rem; border-radius: 50%; }
+.thing.gone { position: relative; opacity: 0.55; }
+.thing.gone::before, .thing.gone::after { content: ''; position: absolute; left: 8%; right: 8%; top: 50%; height: 0.32rem; margin-top: -0.16rem; background: #e0483c; border-radius: 0.2rem; box-shadow: 0 0 0 2px #fff; transform: rotate(45deg); }
+.thing.gone::after { transform: rotate(-45deg); }
+.counter.gone { position: relative; opacity: 0.6; }
+.counter.gone::after { content: ''; position: absolute; left: -15%; right: -15%; top: 50%; height: 0.22rem; margin-top: -0.11rem; background: #e0483c; transform: rotate(-45deg); border-radius: 0.2rem; }
 .thing.gone:active { transform: none; }
 
 /* times tables */
@@ -768,6 +772,13 @@ img.pic { display: block; width: 100%; height: 100%; object-fit: contain; pointe
 .ink polyline { stroke: #173a86; stroke-width: 2.4; opacity: 0.45; }
 .board.done .neat polyline { stroke: var(--leaf); transition: stroke 0.3s; }
 .board.done .ink { opacity: 0; transition: opacity 0.4s; }
+.marks { pointer-events: none; }
+.mark-arrow { fill: #2fb344; opacity: 0.75; }
+.mark-num circle { fill: #2fb344; stroke: #fff; stroke-width: 1.6; }
+.mark-num text { fill: #fff; font-size: 11px; font-weight: 800; text-anchor: middle; dominant-baseline: central; }
+.marks .past { display: none; }
+.board[data-mode='free'] .marks, .board[data-mode='memory'] .marks { display: none; }
+.board.done .marks, .board.demo .marks { opacity: 0; }
 .board.done .guide, .board.done .ghost { opacity: 0; transition: opacity 0.3s; }
 .board.done .neat { animation: cheer 0.6s ease; transform-box: fill-box; transform-origin: center; }
 .start-dot { fill: #2fb344; stroke: #fff; stroke-width: 2; }

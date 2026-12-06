@@ -728,15 +728,14 @@ public class AppFlowTest {
                 assertEquals("five games on Letter Island for the youngest", "5", get("document.querySelectorAll('[data-game]').length"));
                 int starsAtStart = Integer.parseInt(need("the stars", "L.state.profile.stars"));
 
-                // Hear the sound: the big button says the sound; a round is played with taps on the pictures.
-                tap("[data-game=\"sounds\"]");
-                waitFor("a sound to listen to", "document.querySelector('.sound-card') && L.q", 20_000);
-                tap(".sound-card");
-                waitFor("the sound of the letter to be played", "L.played.some(function(x){return x.indexOf('af:[[')===0})", 15_000);
+                // Last letter: a picture, and the letters to choose from; a round is played with taps.
+                tap("[data-game=\"last\"]");
+                waitFor("a picture and letters", "document.querySelector('.pic-card') && L.q && document.querySelectorAll('[data-option]').length===2", 20_000);
+                waitFor("the question to be asked", "L.played.indexOf('af:Wat is die laaste letter van')>=0", 15_000);
                 int guard = 0;
                 while (answer()) if (++guard > 30) fail("the round does not end");
                 waitFor("the results", "document.querySelector('.results')", 20_000);
-                log("hear the sound: round done; stars " + get("L.state.profile.stars"));
+                log("last letter: round done; stars " + get("L.state.profile.stars"));
                 tap("[data-action=\"back\"]");
                 waitScreen("island");
 
@@ -760,14 +759,13 @@ public class AppFlowTest {
                 tap("[data-action=\"back\"]");
                 waitScreen("island");
 
-                // Write the word: every letter with the pen or a finger, in turn.
+                // Write the word: the whole word stands on the page; it is written in one go with the pen.
                 tap("[data-game=\"write\"]");
                 waitFor("a word to write", "L.trace && L.trace.kind==='write' && L.trace.text", 20_000);
                 String text = need("the word to write", "L.trace.text");
-                for (int i = 0; i < text.length(); i++) {
-                    waitFor("letter " + (i + 1) + " of " + text, "L.trace && L.trace.pass===" + i + " && !L.trace.finished", 40_000);
-                    write(i % 2 == 0 ? MotionEvent.TOOL_TYPE_STYLUS : MotionEvent.TOOL_TYPE_FINGER);
-                }
+                waitFor("the word to be ready for writing", "L.trace && L.trace.busy===false && !L.trace.done && L.trace.stroke===0", 40_000);
+                assertEquals("the strokes of every letter are numbered", "true", get("document.querySelectorAll('.board .mark-num').length>=" + text.length()));
+                write(MotionEvent.TOOL_TYPE_STYLUS);
                 waitFor("the results", "document.querySelector('.results')", 40_000);
                 int starsAtEnd = Integer.parseInt(need("the stars", "L.state.profile.stars"));
                 log("wrote \"" + text + "\" with the pen; stars " + starsAtStart + " -> " + starsAtEnd);

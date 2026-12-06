@@ -159,6 +159,9 @@ export function quizScreen(spec: QuizSpec): Promise<Screen> {
       for (let i = 0; i < total; i++) dots.append(h('span', { class: i < index ? 'dot done' : i === index ? 'dot now' : 'dot' }));
     };
 
+    /** The middle age group gets twice as long as the question says. */
+    const secondsOf = () => (current.seconds ?? 20) * (lv.age === '6-8' ? 2 : 1);
+
     const stopClock = () => {
       cancelAnimationFrame(clock);
       clock = 0;
@@ -204,7 +207,7 @@ export function quizScreen(spec: QuizSpec): Promise<Screen> {
       if (index === 0 && spec.intro) void say([...spec.intro, ...current.say], { after: true });
       else if (lv.age !== '9-11' || index === 0) void say(current.say, { after: index === 0 });
       else if (current.sayEach) void say(current.sayEach);
-      startClock(current.seconds ?? 20);
+      startClock(secondsOf());
     }
 
     let pad: Pad | null = null;
@@ -282,7 +285,7 @@ export function quizScreen(spec: QuizSpec): Promise<Screen> {
       if (tries === 0 && !slipped) firstTry++;
       if (timed) {
         const left = Math.max(0, deadline - Date.now());
-        const bonus = Math.round((5 * left) / ((current.seconds ?? 20) * 1000));
+        const bonus = Math.round((5 * left) / (secondsOf() * 1000));
         score += tries === 0 && !slipped ? 10 + bonus : 5;
         scoreEl.textContent = String(score);
       }

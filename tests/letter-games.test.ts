@@ -7,7 +7,7 @@ import {
 } from '../src/content/spelling';
 import { WORD_BY_ID, word } from '../src/content/words';
 import { BUILD_BANDS, BUILD_STEPS, buildPool, buildTask } from '../src/games/build';
-import { FIRST_BANDS, firstTask } from '../src/games/first';
+import { FIRST_BANDS, LAST_BANDS, firstTask } from '../src/games/first';
 import { registerGames } from '../src/games/index';
 import { ISLANDS, gamesFor } from '../src/games/registry';
 import { SOUND_BANDS, soundTask } from '../src/games/sounds';
@@ -129,18 +129,28 @@ describe('"Hear the sound"', () => {
   });
 });
 
+describe('"Last letter"', () => {
+  it('has steps for every age, and asks for the last letter of a short word', () => {
+    for (const age of ['3-5', '6-8', '9-11'] as const) expect(LAST_BANDS[age][0]).toBeLessThanOrEqual(LAST_BANDS[age][1]);
+    const rnd = seeded(77);
+    const task = firstTask('en', 2, rnd, [], true);
+    expect(task.end).toBe(true);
+    expect(word(task.word).en.toLowerCase().endsWith(task.letter)).toBe(true);
+  });
+});
+
 describe('"First letter"', () => {
   it('offers the right letter once, and no other letter with the same sound', () => {
     for (const lang of LANGS) {
       const rnd = seeded(lang === 'af' ? 31 : 32);
-      for (let tier = 1; tier <= 5; tier++) {
-        for (let i = 0; i < MANY; i++) {
-          const task = firstTask(lang, tier, rnd);
+      for (let tier = 1; tier <= 4; tier++) {
+        for (const end of [false, true]) for (let i = 0; i < MANY; i++) {
+          const task = firstTask(lang, tier, rnd, [], end);
           const text = word(task.word)[lang].toLowerCase();
           expect(task.choices).toHaveLength(tier <= 1 ? 2 : tier === 2 ? 3 : 4);
           expect(task.choices.filter((c) => c === task.letter)).toHaveLength(1);
           expect(new Set(task.choices.map((c) => soundKey(lang, c))).size, `${lang} ${text}: ${task.choices.join(' ')}`).toBe(task.choices.length);
-          expect(task.end).toBe(tier === 5);
+          expect(task.end).toBe(end);
           if (task.end) {
             expect(text.endsWith(task.letter), text).toBe(true);
             expect(isSoundedOut(lang, task.word), text).toBe(true);
@@ -238,8 +248,9 @@ describe('the islands', () => {
   it('every island has a game for every age level', () => {
     registerGames();
     for (const island of ISLANDS) for (const age of AGE_BANDS) expect(gamesFor(island.id, age).length, `${island.id} ${age}`).toBeGreaterThan(0);
-    expect(gamesFor('letters', '3-5').map((g) => g.id)).toEqual(['letters', 'sounds', 'first', 'build', 'write']);
-    expect(gamesFor('letters', '9-11').map((g) => g.id)).toEqual(['build', 'write']);
+    expect(gamesFor('letters', '3-5').map((g) => g.id)).toEqual(['letters', 'first', 'last', 'build', 'write']);
+    expect(gamesFor('letters', '9-11').map((g) => g.id)).toEqual(['last', 'build', 'write']);
+    expect(gamesFor('letters', '6-8').map((g) => g.id)).not.toContain('sounds');
   });
 });
 
@@ -247,7 +258,7 @@ describe('what the letter games say', () => {
   it('the voice has every question, every word and every letter sound', () => {
     for (const lang of LANGS) {
       const keys = new Set(phrasesFor(lang).map((p) => p.key));
-      for (const key of ['gameSounds', 'gameFirst', 'gameBuild', 'gameWrite', 'whichStartsSound', 'whichStartsLetter', 'firstLetterOf', 'lastLetterOf', 'startsWith', 'endsWith'] as const) {
+      for (const key of ['gameFirst', 'gameLast', 'gameBuild', 'gameWrite', 'whichStartsSound', 'whichStartsLetter', 'firstLetterOf', 'lastLetterOf', 'startsWith', 'endsWith'] as const) {
         expect(keys.has(SAY[key][lang]), key).toBe(true);
       }
       for (const w of [...plainStartWords(lang), ...spellWords(lang)]) expect(keys.has(w[lang]), w[lang]).toBe(true);
