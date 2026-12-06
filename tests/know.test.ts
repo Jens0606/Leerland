@@ -1,0 +1,67 @@
+import { readFileSync } from 'node:fs';
+import { describe, expect, it } from 'vitest';
+import { TOPICS, knowledgeClips } from '../src/content/knowledge';
+import { factTask, findTask } from '../src/games/know';
+import { FLAG_IDS } from '../src/ui/flags';
+import { allPhrases } from '../src/voice/phrases';
+
+const noto = JSON.parse(readFileSync('node_modules/@iconify-json/noto/icons.json', 'utf8'));
+const have = new Set<string>([...Object.keys(noto.icons), ...Object.keys(noto.aliases ?? {})]);
+let seed = 7;
+const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+
+describe('learning about the world', () => {
+  it('every picture exists in the picture set and every flag is drawn', () => {
+    for (const tp of TOPICS) {
+      for (const x of tp.things) {
+        if (x.pic) expect(have.has(x.pic), `${tp.id} ${x.id} ${x.pic}`).toBe(true);
+        if (x.flag) expect(FLAG_IDS, `${tp.id} ${x.id}`).toContain(x.flag);
+        expect(Boolean(x.pic) !== Boolean(x.flag), `${x.id}: a picture or a flag`).toBe(true);
+      }
+    }
+  });
+
+  it('has enough to ask: at least six things, ten questions, and four answers of a kind', () => {
+    for (const tp of TOPICS) {
+      expect(new Set(tp.things.map((x) => x.id)).size, tp.id).toBe(tp.things.length);
+      expect(tp.things.length, tp.id).toBeGreaterThanOrEqual(8);
+      expect(tp.facts.length, tp.id).toBeGreaterThanOrEqual(12);
+      expect(tp.facts.some((f) => f.hard), `${tp.id} has hard questions`).toBe(true);
+      expect(new Set(tp.facts.map((f) => f.q.en)).size, `${tp.id}: no question twice`).toBe(tp.facts.length);
+      for (const set of new Set(tp.facts.map((f) => f.set))) {
+        const answers = new Set(tp.facts.filter((f) => f.set === set).map((f) => f.a.en));
+        expect(answers.size, `${tp.id}/${set}`).toBeGreaterThanOrEqual(4);
+      }
+    }
+  });
+
+  it('a question has four different answers and exactly one is right', () => {
+    for (const tp of TOPICS) {
+      for (let i = 0; i < 200; i++) {
+        for (const l of ['af', 'en'] as const) {
+          const task = factTask(tp, i % 2 === 0, rnd, [], l);
+          expect(new Set(task.answers).size, task.fact.q.en).toBe(4);
+          expect(task.answers[task.correct]).toBe(task.fact.a[l]);
+        }
+      }
+    }
+  });
+
+  it('a picture question has the right thing among different wrong ones', () => {
+    for (const tp of TOPICS) {
+      for (const n of [3, 4]) {
+        const task = findTask(tp, n, rnd);
+        const all = [task.right, ...task.others];
+        expect(new Set(all.map((x) => x.id)).size).toBe(n);
+      }
+    }
+  });
+
+  it('every name, question and answer is read out loud, in both languages', () => {
+    const phrases = allPhrases();
+    for (const l of ['af', 'en'] as const) {
+      const spoken = new Set(phrases[l].map((p) => p.text));
+      for (const text of knowledgeClips(l)) expect(spoken.has(text), `${l}: ${text}`).toBe(true);
+    }
+  });
+});

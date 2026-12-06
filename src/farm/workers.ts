@@ -3,7 +3,7 @@
 // closed. The rules only; the drawing lives elsewhere.
 import { KIND, type Mat } from './catalogue';
 import { NODE_GIVES, hit, key, nodeAt, plotOrigin, tileOwned, unkey, type NodeKind } from './land';
-import { addMat, collect, feed, harvest, matCount, storeRoom, thirst, water, type Farm, type Placed, type Worker } from './logic';
+import { addMat, collect, paceOf, feed, growing, harvest, matCount, storeRoom, thirst, water, type Farm, type Placed, type Worker } from './logic';
 import { penAt, pensOf, roomOf } from './pens';
 
 export interface Spot {
@@ -42,8 +42,9 @@ export type Event =
   | { type: 'water'; at: Spot }
   | { type: 'fed'; at: Spot };
 
+/** a beginner walks and works slowly: the pace of the worker's level multiplies these */
 export const SPEED = 2.4;
-export const STROKE = 0.9;
+export const STROKE = 1.2;
 const REACH = 3200;
 
 export const newRun = (): Run => ({ work: 0, idle: 0.2, face: { x: 1, y: 1 } });
@@ -152,9 +153,10 @@ export function chooseTask(farm: Farm, w: Worker, now: number): { task?: Task; r
   // gardener: ripe things first would need two searches; one search finds the nearest of either
   const needs = farm.items.filter((i) => {
     const t = thirst(i);
+    if (growing(i, now)) return false;
     return t === 0 || (t > 0 && farm.water > 0);
   });
-  if (!needs.length) return { reason: farm.items.some((i) => thirst(i) > 0) ? 'dry' : 'nothing' };
+  if (!needs.length) return { reason: farm.items.some((i) => thirst(i) > 0 && !growing(i, now)) ? 'dry' : 'nothing' };
   const where = spots(needs);
   const task = search((x, y) => {
     for (const t of [{ x, y }, ...DIRS.map((d) => ({ x: x + d.x, y: y + d.y }))]) {
@@ -181,7 +183,7 @@ export function stepWorker(farm: Farm, w: Worker, run: Run, dt: number, now: num
   }
   const task = run.task;
   if (task.path.length) {
-    let left = SPEED * dt;
+    let left = SPEED * paceOf(w) * dt;
     while (left > 0 && task.path.length) {
       const to = task.path[0];
       const dx = to.x - w.x;
@@ -205,7 +207,7 @@ export function stepWorker(farm: Farm, w: Worker, run: Run, dt: number, now: num
   const dx = task.at.x - Math.round(w.x);
   const dy = task.at.y - Math.round(w.y);
   if (dx || dy) run.face = { x: Math.sign(dx), y: Math.sign(dy) };
-  run.work += dt;
+  run.work += dt * paceOf(w);
   if (run.work < STROKE) return events;
   run.work = 0;
   events.push({ type: 'swing', at: task.at });
@@ -225,12 +227,12 @@ export function stepWorker(farm: Farm, w: Worker, run: Run, dt: number, now: num
       break;
     }
     case 'water': {
-      if (task.itemId !== undefined && thirst(farm.items.find((i) => i.id === task.itemId)!) > 0 && water(farm, task.itemId) === 'ok') events.push({ type: 'water', at: task.at });
+      if (task.itemId !== undefined && thirst(farm.items.find((i) => i.id === task.itemId)!) > 0 && water(farm, task.itemId, now) === 'ok') events.push({ type: 'water', at: task.at });
       run.task = undefined;
       break;
     }
     case 'harvest': {
-      const gain = task.itemId === undefined ? null : harvest(farm, task.itemId);
+      const gain = task.itemId === undefined ? null : harvest(farm, task.itemId, now);
       if (gain) events.push({ type: 'good', good: gain.good, n: gain.count, at: task.at });
       run.task = undefined;
       break;
@@ -307,8 +309,9 @@ export function catchUp(farm: Farm, seconds: number, now: number): Away {
   const jobs = farm.workers.filter((w) => w.job === 'lumberjack' || w.job === 'miner');
   if (!jobs.length || time < SECONDS_PER_UNIT) return away;
   const wild = wildNear(farm, now);
-  const each = Math.floor(time / SECONDS_PER_UNIT);
   for (const w of jobs) {
+    // a slow worker brings less home
+    const each = Math.floor((time * paceOf(w)) / SECONDS_PER_UNIT);
     if (w.job === 'lumberjack') {
       const n = Math.min(each, wild.tree * NODE_GIVES);
       const got = addMat(farm, 'wood', n);

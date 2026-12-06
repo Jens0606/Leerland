@@ -25,7 +25,7 @@ async function open({ width, height, shots, touch = false }) {
       await page.goto(URL);
       await page.waitForFunction(() => window.__leerland && window.__leerland.ready === true);
       // the lessons of the tutor have their own test
-      await page.evaluate(() => { localStorage.setItem('leerland-lessons', 'off'); localStorage.setItem('leerland-unlock-all', 'yes'); });
+      await page.evaluate(() => { localStorage.setItem('leerland-lessons', 'off'); localStorage.setItem('leerland-unlock-all', 'yes'); localStorage.setItem('leerland-grow', '0'); });
     },
     async shot(name) {
       if (!shots) return;

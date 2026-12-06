@@ -33,6 +33,8 @@ export interface Finished {
   total: number;
   firstTry: number;
   score?: number;
+  /** extra points: more found than was asked */
+  extra?: number;
   startedAt: number;
 }
 
@@ -47,6 +49,7 @@ export async function storeRound(f: Finished): Promise<RoundSaved> {
     tier: f.nextTier,
     score: f.score,
     island: gameOf(f.game)?.island,
+    extra: f.extra,
     record: {
       age: p.age,
       challenge: p.challenge,
@@ -104,6 +107,7 @@ export function showResults(host: HTMLElement, f: Finished, saved: RoundSaved, a
         paid.general ? ` +${paid.general} ` : null,
         paid.general ? h('span', { class: 'star on' }, '★') : null,
         paid.bonus > 0 ? h('small', {}, ` ${ui('levelBonus', { n: paid.bonus })}`) : null,
+        paid.extra ? h('small', { class: 'extra-pts', 'data-extra': paid.extra }, ` +${paid.extra} ${ui('searchBonus')}`) : null,
         paid.factor < 1 ? h('small', { class: 'repeat-note' }, ` ${ui('repeatPaysLess')}`) : null)
     : null;
   const opened = saved.unlocked

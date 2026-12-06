@@ -264,6 +264,9 @@ const section = (name) => console.log(`- ${name}`);
     check('the stars and the wood are paid', f.stars === 140 - 4 && f.mats.wood === 30 - 17, JSON.stringify({ stars: f.stars, wood: f.mats.wood }));
     check('a second pen, with room for animals', f.pens.length === 2 && f.pens.some((q) => q.capacity >= 4 && q.used === 0), JSON.stringify(f.pens));
 
+    check('with wood and points left the pen tool stays on for the next pen', (await mode()) === 'pen');
+    await page.locator('[data-action="mode-cancel"]').click();
+    check('the cross ends it', (await mode()) === 'play');
     await choose('animals', 'cow');
     await gone();
     check('with a pen the cow can be placed', (await mode()) === 'place' && (await app.farm()).placing === 'cow');
@@ -297,6 +300,45 @@ const section = (name) => console.log(`- ${name}`);
     check('the house cannot be put away', (await page.locator('[data-action="put-away"]').count()) === 0);
     await app.closePanel();
 
+    section('moving several things together');
+    await tool('move').click();
+    check('the move button starts picking things up', (await mode()) === 'multi' && (await app.farm()).group.step === 'pick' && (await page.locator('[data-action="mode-done"]').getAttribute('data-ok')) === 'false');
+    await layout('picking things to move');
+    const hen = await item('chicken');
+    const henAt = { x: hen.x, y: hen.y };
+    await app.tapItem('chicken');
+    f = await app.farm();
+    check('tapping the chicken picks it up; the tick lights up', f.group.ids.length === 1 && (await page.locator('[data-action="mode-done"]').getAttribute('data-ok')) === 'true');
+    await app.tapItem('chicken');
+    check('tapping it again puts it down', (await app.farm()).group.ids.length === 0);
+    await app.tapItem('chicken');
+    await page.locator('[data-action="whole-pen"]').click();
+    f = await app.farm();
+    check('"the whole pen" picks the fence, the gate and the chicken', f.group.ids.length >= 10 && f.group.ids.includes(hen.id), `${f.group.ids.length}`);
+    await app.tapItem('tent');
+    check('the house cannot be picked up', !(await app.farm()).group.ids.includes((await item('tent')).id));
+    await page.locator('[data-action="mode-done"]').click();
+    check('the tick moves on to choosing the place', (await app.farm()).group.step === 'drop');
+    await app.tapItem('tent');
+    check('on top of the house it does not fit', (await app.farm()).group.ok === false && (await page.locator('[data-action="mode-done"]').getAttribute('data-ok')) === 'false');
+    let found = null;
+    outer: for (let y = 0; y < 16; y += 2) {
+      for (let x = 0; x < 16; x += 2) {
+        await app.look(x, y, 1);
+        await app.tapTile(x, y);
+        if ((await app.farm()).group.ok === true) { found = { x, y }; break outer; }
+      }
+    }
+    check('somewhere on the land the whole pen fits', found !== null);
+    if (found) {
+      await page.locator('[data-action="mode-done"]').click();
+      await sleep(300);
+      f = await app.farm();
+      const now = f.items.find((i) => i.id === hen.id);
+      check('the pen and the chicken moved together, and the chicken is still inside a pen', (await mode()) === 'play' && (now.x !== henAt.x || now.y !== henAt.y) && f.pens.some((q) => q.animals.includes(hen.id)), JSON.stringify({ henAt, now: { x: now.x, y: now.y } }));
+    } else await page.locator('[data-action="mode-cancel"]').click();
+    check('back to playing', (await mode()) === 'play');
+
     section('a worker for the farm');
     await openTool('workers');
     check('four workers can be hired; the first two now', (await page.locator('.shop-card[data-worker]').count()) === 4 && (await page.locator('.shop-card[data-worker="lumberjack"]').getAttribute('data-check')) === 'ok' && (await page.locator('.shop-card[data-worker="miner"]').getAttribute('data-check')) === 'ok');
@@ -313,6 +355,11 @@ const section = (name) => console.log(`- ${name}`);
     await app.wait(150);
     f = await app.farm();
     check('he walks to the trees, chops and brings the wood', f.mats.wood > wood1 && f.stats.gathered > 0, JSON.stringify({ wood: f.mats.wood, was: wood1, reason: f.workers[0].reason }));
+
+    await openTool('workers');
+    check('the team shows each worker with a level and a button to make them better', (await page.locator('.team-member[data-job="lumberjack"][data-lvl="1"]').count()) === 1 && (await page.locator('.team-member [data-action="upgrade"]').count()) === 1);
+    await layout('the team');
+    await app.closePanel();
 
     section('the store, the workshop and the materials');
     await reopen({ stars: 137, farm: { ...bigFarm(), orders: [{ id: 800, wants: [{ good: 'carrot', count: 2 }, { good: 'egg', count: 1 }], xp: 9 }, { id: 801, wants: [{ good: 'watermelon', count: 5 }], xp: 12 }], jobs: [] } });

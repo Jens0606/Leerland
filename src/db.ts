@@ -191,6 +191,8 @@ export interface RoundOutcome {
   score?: number;
   /** the island of the game: decides the kind of points */
   island?: string;
+  /** extra points for finding more than was asked (a word search) */
+  extra?: number;
   record: Omit<RoundRecord, 'id' | 'profileId' | 'game' | 'item' | 'stars' | 'score' | 'at'>;
 }
 
@@ -242,7 +244,7 @@ export async function saveRound(o: RoundOutcome): Promise<RoundSaved> {
   let unlocked: Challenge | undefined;
   let sticker: Award | undefined;
   if (profile) {
-    paid = payout(o.stars, o.record.challenge, o.island ?? '', recent);
+    paid = payout(o.stars, o.record.challenge, o.island ?? '', recent, o.extra ?? 0);
     credit(profile, paid);
     if (o.stars === 3) {
       const open = levelsOpen(profile.threes, profile.challenge);

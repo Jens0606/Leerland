@@ -7,6 +7,10 @@ import {
   addMat, buyPlot, buildPen, canBuy, canCook, canDeliver, claimJob, collect, cook, count, creditRound, deliver, farmLevel, feed, fillJobs, fillOrders, fits, harvest,
   lacking, newFarm, nextHouse, nextPlot, placeNew, plant, plotsForSale, priceOf, reachable, thirst, upgradeHouse, water, type Farm, type PlayContext,
 } from '../src/farm/logic';
+import { timing } from '../src/farm/logic';
+
+// these tests are about the rules: plants grow at once (the timers have their own tests)
+timing.scale = 0;
 import { pensOf, planRing } from '../src/farm/pens';
 import { key, plotOrigin } from '../src/farm/land';
 

@@ -249,7 +249,7 @@ describe('Story Island on the map', () => {
     expect(read.ages).toEqual(['6-8', '9-11']);
     expect(hear.picker && read.picker).toBe(true);
     for (const age of AGE_BANDS) {
-      const n = GAMES.filter((g) => g.island === 'story' && g.ages.includes(age)).length;
+      const n = GAMES.filter((g) => g.island === 'story' && ['hear', 'read'].includes(g.id) && g.ages.includes(age)).length;
       expect(n, age).toBe(age === '6-8' ? 2 : 1);
       // and every game that is offered has stories
       for (const g of [hear, read]) if (g.ages.includes(age)) expect(talesFor(TALE_KIND[g.id as 'hear' | 'read'], age).length, `${g.id} ${age}`).toBeGreaterThanOrEqual(6);

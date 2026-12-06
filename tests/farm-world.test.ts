@@ -1,10 +1,14 @@
 // The land, the pens and the people of "My Farm" (rules only).
 import { describe, expect, it } from 'vitest';
-import { KINDS, MATS, WORKER_TYPES, workerPrice } from '../src/farm/catalogue';
+import { KIND, KINDS, MATS, WORKER_TYPES, workerPrice } from '../src/farm/catalogue';
 import { NODE_HITS, hit, key, nodeAt, plotOrigin, strength, wildKind, REGROW_MS } from '../src/farm/land';
 import {
-  addMat, buildPen, canHire, canStore, craft, fits, hire, newFarm, placeNew, plant, storeRoom, store, thirst, move, penCost, type Farm,
+  moveGroup, wholePen, addMat, buildPen, canHire, canStore, craft, fits, hire, newFarm, placeNew, plant, storeRoom, store, thirst, move, penCost, type Farm,
 } from '../src/farm/logic';
+import { timing } from '../src/farm/logic';
+
+// these tests are about the rules: plants grow at once (the timers have their own tests)
+timing.scale = 0;
 import { animalFits, fenceCost, homeless, penAt, pensOf, planRing, ring } from '../src/farm/pens';
 import { AWAY_MAX, catchUp, chooseTask, newRun, stepWorker, wander, walkTo, walkable } from '../src/farm/workers';
 
@@ -163,6 +167,38 @@ describe('pens', () => {
     expect(pen.capacity).toBe(2);
     const hen = { id: 999, kind: 'chicken', x: o.x + 1, y: o.y + 1 };
     expect(animalFits(farm, hen, o.x + 1, o.y + 1, Date.now())).toBe(true);
+    // an animal can be moved from its pen into another closed pen
+    const own = farm.items.find((i) => i.kind === 'chicken')!;
+    expect(move(farm, own.id, o.x + 1, o.y + 1)).toBe(true);
+    expect(own.x).toBe(o.x + 1);
+    // and from there inside the same pen
+    expect(move(farm, own.id, o.x + 2, o.y + 2)).toBe(true);
+  });
+  it('move as a whole, with the animals inside, when picked up together', () => {
+    const farm = newFarm(1);
+    farm.xp = 10 ** 6;
+    farm.mats = { wood: 99 };
+    farm.plots.push('1,0');
+    const o = plotOrigin('1,0');
+    for (let x = o.x; x < o.x + 8; x++) for (let y = o.y; y < o.y + 8; y++) farm.cleared[key(x, y)] = 0;
+    expect(buildPen(farm, planRing(farm, o.x, o.y, o.x + 3, o.y + 3, Date.now()).pieces)).toBe(true);
+    const hen = placeNew(farm, KIND.get('chicken')!, o.x + 1, o.y + 1)!;
+    expect(hen).toBeTruthy();
+    const group = wholePen(farm, hen.id);
+    expect(group).toContain(hen.id);
+    expect(group.length).toBe(13); // twelve pieces of fence, and the hen
+    // a piece of fence alone cannot go while a hen is inside; the whole pen can
+    const piece = farm.items.find((i) => i.kind === 'fence')!;
+    expect(moveGroup(farm, [piece.id], 0, 4, true)).toBe(false);
+    expect(moveGroup(farm, group, 0, 3, true)).toBe(true);
+    expect(moveGroup(farm, group, 0, 3)).toBe(true);
+    expect(hen.y).toBe(o.y + 4);
+    expect(pensOf(farm, Date.now()).some((p) => p.animals.includes(hen.id))).toBe(true);
+    // off the land it cannot go
+    expect(moveGroup(farm, group, 0, 50, true)).toBe(false);
+    // dropped onto something else it cannot go
+    const tent = farm.items.find((i) => i.kind === 'tent')!;
+    expect(moveGroup(farm, group, tent.x - o.x, tent.y - o.y, true)).toBe(false);
   });
   it('make animals wander inside, and never out through the fence', () => {
     const farm = newFarm(1);
@@ -321,6 +357,10 @@ describe('while the farm is closed', () => {
     expect(catchUp(farm, 3600, NOW)).toEqual({ wood: 0, stone: 0, clay: 0 });
     hire(farm, 'lumberjack');
     hire(farm, 'miner');
+    // a beginner is slow: 600 s at a pace of 0.4 is 24 pieces of wood
+    expect(catchUp(farm, 600, NOW).wood).toBe(24);
+    farm.mats = {};
+    for (const w of farm.workers) w.lvl = 4; // pace 1
     const away = catchUp(farm, 600, NOW);
     expect(away.wood).toBe(30); // 600 s at one unit every 10 s: 60, but the storeroom holds 30
     expect(away.stone + away.clay).toBeGreaterThan(0);

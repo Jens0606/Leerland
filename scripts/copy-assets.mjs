@@ -12,7 +12,7 @@ for (const m of extra.matchAll(/'([^']+)'/g)) names.add(m[1]);
 
 // Files that name their pictures in data tables: every quoted word in them
 // that is a picture of the set is copied (the unit tests check that none is missing).
-const TABLES = [join('src', 'farm', 'catalogue.ts'), join('src', 'content', 'seek.ts'), join('src', 'levels.ts'), join('src', 'wallet.ts'), join('src', 'content', 'stickers.ts'), join('src', 'ui', 'map.ts'), join('src', 'ui', 'profile-edit.ts'), join('src', 'ui', 'stickers.ts')];
+const TABLES = [join('src', 'farm', 'catalogue.ts'), join('src', 'content', 'seek.ts'), join('src', 'content', 'knowledge.ts'), join('src', 'levels.ts'), join('src', 'wallet.ts'), join('src', 'content', 'stickers.ts'), join('src', 'ui', 'map.ts'), join('src', 'ui', 'profile-edit.ts'), join('src', 'ui', 'stickers.ts')];
 for (const file of TABLES.filter((f) => existsSync(f))) {
   for (const m of readFileSync(file, 'utf8').matchAll(/'([a-z0-9-]+)'/g)) {
     if (set.icons[m[1]] || set.aliases?.[m[1]]) names.add(m[1]);

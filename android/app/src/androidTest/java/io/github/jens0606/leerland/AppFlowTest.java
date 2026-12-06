@@ -556,7 +556,7 @@ public class AppFlowTest {
     private void start() throws Exception {
         waitFor("the app to start", "window.__leerland && window.__leerland.ready", 90_000);
         // the lessons of the tutor are tested in the browser; here they would only be in the way
-        eval("localStorage.setItem('leerland-lessons','off');localStorage.setItem('leerland-unlock-all','yes');return 1;");
+        eval("localStorage.setItem('leerland-lessons','off');localStorage.setItem('leerland-unlock-all','yes');localStorage.setItem('leerland-grow','0');return 1;");
         awaitFront();
     }
 
@@ -744,7 +744,7 @@ public class AppFlowTest {
                 waitScreen("map");
                 tap("[data-island=\"letters\"]");
                 waitScreen("island");
-                assertEquals("six games on Letter Island for the youngest", "6", get("document.querySelectorAll('[data-game]').length"));
+                assertEquals("seven games on Letter Island for the youngest", "7", get("document.querySelectorAll('[data-game]').length"));
                 int starsAtStart = Integer.parseInt(need("the stars", "L.earned()"));
 
                 // Last letter: a picture, and the letters to choose from; a round is played with taps.

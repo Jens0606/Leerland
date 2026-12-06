@@ -5,7 +5,7 @@
 import { CROP, GOOD, KIND, type Kind } from './catalogue';
 import { hash, type NodeKind } from './land';
 import type { Placed } from './logic';
-import { thirst } from './logic';
+import { growing, thirst } from './logic';
 import { P, ball, box, colours, cylinder, gable, ground, oval, poly, pyramid, shade, shadow, stand, stroke } from './paint';
 
 // ----- ground -----
@@ -189,7 +189,8 @@ export function field(ctx: CanvasRenderingContext2D, item: Placed, t: number): v
   for (const f of [0.28, 0.5, 0.72]) stroke(ctx, [P(item.x + 0.1, item.y + f), P(item.x + 0.9, item.y + f)], '#85572f', 2);
   if (!item.crop) return;
   const need = CROP.get(item.crop)!.water;
-  const left = thirst(item);
+  // a plant that has had its last water still has to finish growing before it looks ripe
+  const left = thirst(item) === 0 && growing(item) ? 0.5 : thirst(item);
   const g = left === 0 ? 1 : Math.min(1, (item.stage ?? 0) / need);
   for (const [fx, fy] of [[0.25, 0.28], [0.5, 0.28], [0.75, 0.28], [0.25, 0.5], [0.5, 0.5], [0.75, 0.5], [0.25, 0.72], [0.5, 0.72], [0.75, 0.72]]) {
     const [px, py] = P(item.x + fx, item.y + fy);
@@ -199,7 +200,8 @@ export function field(ctx: CanvasRenderingContext2D, item: Placed, t: number): v
 
 export function fruitTree(ctx: CanvasRenderingContext2D, item: Placed, k: Kind, t: number): void {
   const need = k.water ?? 3;
-  const left = thirst(item);
+  // a plant that has had its last water still has to finish growing before it looks ripe
+  const left = thirst(item) === 0 && growing(item) ? 0.5 : thirst(item);
   const g = left === 0 ? 1 : 0.55 + 0.45 * Math.min(1, (item.stage ?? 0) / need);
   const [bx, by] = P(item.x + 0.5, item.y + 0.5);
   const fruit = GOOD.get(k.fruit!)!;

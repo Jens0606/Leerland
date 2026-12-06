@@ -1963,9 +1963,13 @@ img.tale-pic:nth-child(3) { animation-delay: 0.24s; }
 .card-grid.workers { grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr)); }
 .shop-card .have-count { position: absolute; top: 0.2rem; left: 0.4rem; font-weight: 700; background: var(--leaf-pale); border-radius: 999px; padding: 0 0.45rem; }
 .team { display: flex; flex-wrap: wrap; gap: 0.5rem; padding: 0.3rem; justify-content: center; }
-.team-member { position: relative; background: #fff; border-radius: 50%; width: 3.2rem; height: 3.2rem; display: grid; place-items: center; box-shadow: 0 0.14rem 0 var(--shadow); }
-.team-member .pic { width: 2rem !important; height: 2rem !important; }
-.team-member .team-state { position: absolute; right: -0.3rem; bottom: -0.3rem; width: 1.3rem !important; height: 1.3rem !important; background: #fff; border-radius: 50%; padding: 1px; }
+.team-member { position: relative; background: #fff; border-radius: 1rem; min-width: 5.2rem; padding: 0.4rem 0.5rem; display: flex; flex-direction: column; align-items: center; gap: 0.25rem; box-shadow: 0 0.14rem 0 var(--shadow); }
+.team-level { font-weight: 800; font-size: 0.85rem; }
+.team-member .upgrade { min-height: 2.6rem; padding: 0.2rem 0.6rem; gap: 0.25rem; }
+.team-member .upgrade.farm { opacity: 0.55; }
+.team-member .upgrade .pic { width: 1.4rem !important; height: 1.4rem !important; }
+.team-member > .pic:first-child { width: 2rem !important; height: 2rem !important; }
+.team-member .team-state { position: absolute; right: 0.2rem; top: 0.2rem; width: 1.3rem !important; height: 1.3rem !important; background: #fff; border-radius: 50%; padding: 1px; }
 .farm-toast.away { background: var(--sun-pale); }
 @media (max-width: 700px), (max-height: 520px) {
   .farm-mats { padding: 0.1rem 0.3rem 0.2rem; gap: 0.3rem; }
@@ -2148,4 +2152,42 @@ img.stop-pic { width: 1.7rem; height: 1.7rem; }
 @media (orientation: landscape) and (max-height: 30rem) {
   .results { gap: 0.15rem; padding: 0.15rem; }
   .stars.huge .star { font-size: 2.1rem; }
+}
+
+/* learning about the world: a picture or a flag to look at, a question to read */
+.know-stage { display: flex; justify-content: center; align-items: center; }
+.know-stage .pic { width: 9rem; height: 9rem; }
+.flag { display: block; width: 6.4rem; height: 4.3rem; border-radius: 0.3rem; }
+.flag.big { width: 12rem; height: 8rem; }
+.q-answers.know-flags .option { padding: 0.6rem 0.8rem; min-height: 5.6rem; min-width: 8rem; }
+@media (max-height: 460px) {
+  .know-stage .pic { width: 6rem; height: 6rem; }
+  .flag.big { width: 9rem; height: 6rem; }
+  .flag { width: 5rem; height: 3.4rem; }
+  .q-answers.know-flags .option { min-height: 4.4rem; }
+}
+
+/* word search */
+.ws-wrap { display: flex; gap: 1.2rem; align-items: center; justify-content: center; flex-wrap: wrap; --side: min(24rem, 52vh, 88vw); }
+.ws-board { display: grid; grid-template-columns: repeat(var(--n), 1fr); gap: 2px; width: var(--side); height: var(--side); touch-action: none; user-select: none; -webkit-user-select: none; background: #fff; padding: 6px; border-radius: 1rem; box-shadow: 0 0.25rem 0 var(--shadow); flex: none; }
+.ws-cell { display: grid; place-items: center; font-weight: 800; font-size: calc(var(--side) / var(--n) * 0.52); text-transform: uppercase; border-radius: 0.35rem; background: #f4efe3; line-height: 1; }
+.ws-cell.pick { background: #ffe08a; }
+.ws-cell.found { color: #fff; }
+.ws-cell.ws-c0 { background: #e0614f; }
+.ws-cell.ws-c1 { background: #3f8fd9; }
+.ws-cell.ws-c2 { background: #3fae6a; }
+.ws-cell.ws-c3 { background: #a05fc9; }
+.ws-cell.ws-c4 { background: #e08f2a; }
+.ws-cell.ws-c5 { background: #2aa9a0; }
+.ws-cell.bonus { background: #ffd23f; color: #6b4a00; box-shadow: inset 0 0 0 2px #e0a800; }
+.ws-cell.shown { box-shadow: inset 0 0 0 3px #e0453a; }
+.ws-side { display: flex; flex-direction: column; gap: 0.7rem; align-items: center; max-width: 20rem; }
+.ws-list { display: flex; flex-wrap: wrap; gap: 0.45rem; justify-content: center; }
+.ws-chip { display: inline-flex; align-items: center; gap: 0.35rem; font-size: 1.15rem; font-weight: 700; padding: 0.25rem 0.8rem; min-height: 2.8rem; border-radius: 999px; background: #fff; border: 0; box-shadow: 0 0.14rem 0 var(--shadow); text-transform: lowercase; }
+.ws-chip .pic { width: 1.8rem; height: 1.8rem; }
+.ws-chip.done { text-decoration: line-through; opacity: 0.5; }
+.ws-bonus { display: inline-flex; gap: 0.5rem; align-items: center; font-weight: 800; background: #fff3c4; border-radius: 999px; padding: 0.2rem 0.9rem; }
+@media (max-height: 460px) {
+  .ws-wrap { --side: min(17rem, 68vh); gap: 0.8rem; flex-wrap: nowrap; }
+  .ws-chip { font-size: 1rem; min-height: 2.8rem; }
 }

@@ -2,10 +2,10 @@
 // what each action does to it. Everything here can be tested by itself.
 import {
   CROP, CROPS, FIELD_PRICE_MAX, FIELD_PRICE_STEP, GOOD, KIND, KINDS, MAT, MAX_LEVEL, MEDALS, ORDERS_LEVEL, RECIPE, RECIPES,
-  STORE_BASE, WORKER, WORKS, kind, plotPrice, pointsFor, workerPrice, type Cost, type Job2, type Kind, type Mat, type Medal, type StatKey,
+  STORE_BASE, WORKER, WORKER_MAX, WORKER_PACE, WORKS, kind, plotPrice, pointsFor, upgradePrice, workerCap, workerPrice, type Cost, type Job2, type Kind, type Mat, type Medal, type StatKey,
 } from './catalogue';
 import { key, nextPlot, nodeAt, plotOrigin, plotsForSale, tileOwned } from './land';
-import { animalFits, fenceCanGo, fenceCost, isFence, pensOf, type Piece } from './pens';
+import { animalFits, fenceCanGo, fenceCost, homeless, isFence, pensOf, type Piece } from './pens';
 
 export { key, nextPlot, nodeAt, plotOrigin, plotsForSale, tileOwned };
 
@@ -21,6 +21,8 @@ export interface Placed {
   stage?: number;
   /** an animal: it has something to collect */
   ready?: boolean;
+  /** a field or fruit tree that was watered: the time (ms) when it has grown enough to water again, or to harvest */
+  until?: number;
 }
 
 export interface Want {
@@ -57,6 +59,8 @@ export type Stat = 'harvests' | 'produce' | 'orders' | 'cooked' | 'jobs' | 'roun
 export interface Worker {
   id: number;
   job: Job2;
+  /** 1 to 5: higher workers work faster (missing = 1) */
+  lvl?: number;
   x: number;
   y: number;
 }
@@ -300,6 +304,96 @@ export function move(farm: Farm, id: number, x: number, y: number): boolean {
   return true;
 }
 
+/** What can be picked up and moved: everything but the house. */
+export const movable = (item: Placed): boolean => !(kind(item.kind).hidden && kind(item.kind).single);
+
+/** The tile at the top left of a group of things. */
+export function groupCorner(farm: Farm, ids: Iterable<number>): { x: number; y: number } | null {
+  let x = Infinity;
+  let y = Infinity;
+  for (const id of ids) {
+    const i = farm.items.find((q) => q.id === id);
+    if (i) {
+      x = Math.min(x, i.x);
+      y = Math.min(y, i.y);
+    }
+  }
+  return x === Infinity ? null : { x, y };
+}
+
+/** Moves several things together by the same distance, or only asks whether that can be done (`dry`). A fence goes with the animals inside it. */
+export function moveGroup(farm: Farm, ids: number[], dx: number, dy: number, dry = false, now = Date.now()): boolean {
+  const set = new Set(ids);
+  const moving = farm.items.filter((i) => set.has(i.id) && movable(i));
+  if (!moving.length || moving.length !== set.size) return false;
+  if (dx === 0 && dy === 0) return true;
+  // every tile of the others, which stay
+  const taken = new Set<string>();
+  for (const i of farm.items) {
+    if (set.has(i.id)) continue;
+    const k = kind(i.kind);
+    for (let a = 0; a < k.w; a++) for (let b = 0; b < k.h; b++) taken.add(key(i.x + a, i.y + b));
+  }
+  for (const i of moving) {
+    const k = kind(i.kind);
+    for (let a = 0; a < k.w; a++) {
+      for (let b = 0; b < k.h; b++) {
+        const x = i.x + dx + a;
+        const y = i.y + dy + b;
+        if (!tileOwned(farm, x, y) || nodeAt(farm, x, y, now) || taken.has(key(x, y))) return false;
+      }
+    }
+  }
+  const before = new Set(homeless(farm, now));
+  const after = { ...farm, items: farm.items.map((i) => (set.has(i.id) ? { ...i, x: i.x + dx, y: i.y + dy } : i)) };
+  // nobody may end up outside a pen, or in one too small, who was not before
+  if (homeless(after, now).some((id) => !before.has(id))) return false;
+  if (!dry) for (const i of moving) {
+    i.x += dx;
+    i.y += dy;
+  }
+  return true;
+}
+
+/** Everything of a pen: the fence pieces around it and the animals inside. Given one piece of fence (or an animal in a pen). */
+export function wholePen(farm: Farm, id: number, now = Date.now()): number[] {
+  const start = farm.items.find((i) => i.id === id);
+  if (!start) return [];
+  const pieces = new Map(farm.items.filter(isFence).map((i) => [key(i.x, i.y), i]));
+  let first = isFence(start) ? start : undefined;
+  if (!first) {
+    const pen = pensOf(farm, now).find((p) => p.animals.includes(id));
+    if (!pen) return [id];
+    // a fence piece next to the pen
+    first = [...pieces.values()].find((f) => pen.tiles.some((tl) => Math.abs(Number(tl.split(',')[0]) - f.x) <= 1 && Math.abs(Number(tl.split(',')[1]) - f.y) <= 1));
+    if (!first) return [id];
+  }
+  const out = new Set<number>([first.id]);
+  const todo = [first];
+  while (todo.length) {
+    const cur = todo.pop()!;
+    for (let a = -1; a <= 1; a++) {
+      for (let b = -1; b <= 1; b++) {
+        const next = pieces.get(key(cur.x + a, cur.y + b));
+        if (next && !out.has(next.id)) {
+          out.add(next.id);
+          todo.push(next);
+        }
+      }
+    }
+  }
+  // the animals in the pens that this fence closes
+  const fenceKeys = new Set([...out].map((fid) => farm.items.find((i) => i.id === fid)!).map((f) => key(f.x, f.y)));
+  for (const pen of pensOf(farm, now)) {
+    const around = pen.tiles.some((tl) => {
+      const [x, y] = tl.split(',').map(Number);
+      return [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([a, b]) => fenceKeys.has(key(x + a, y + b)));
+    });
+    if (around) for (const a of pen.animals) out.add(a);
+  }
+  return [...out];
+}
+
 /** Puts something away. A field with a crop on it, and the house, stay where they are. */
 export function canStore(item: Placed, farm?: Farm): boolean {
   const k = kind(item.kind);
@@ -383,6 +477,28 @@ export function canHire(farm: Farm, job: Job2, stars: number): HireCheck {
   return stars < workerPrice(farm.workers.length) ? 'stars' : 'ok';
 }
 
+/** How fast this worker works: the higher the level, the quicker. */
+export const paceOf = (w: Worker): number => WORKER_PACE[Math.max(1, Math.min(WORKER_MAX, w.lvl ?? 1)) - 1];
+
+export type UpgradeCheck = 'ok' | 'top' | 'farm' | 'stars';
+
+/** Can this worker be raised a level: not at the top, not above what the farm's level allows, and the points are there. */
+export function canUpgrade(farm: Farm, w: Worker, points: number): UpgradeCheck {
+  const lvl = w.lvl ?? 1;
+  if (lvl >= WORKER_MAX) return 'top';
+  if (lvl >= workerCap(farmLevel(farm))) return 'farm';
+  return points < upgradePrice(lvl) ? 'stars' : 'ok';
+}
+
+/** Raises a worker one level. The caller takes the points. */
+export function upgrade(farm: Farm, id: number): Worker | null {
+  const w = farm.workers.find((q) => q.id === id);
+  if (!w || canUpgrade(farm, w, Infinity) !== 'ok') return null;
+  w.lvl = (w.lvl ?? 1) + 1;
+  farm.xp += 6;
+  return w;
+}
+
 /** Takes on a worker, who starts beside the house. */
 export function hire(farm: Farm, job: Job2): Worker {
   const home = farm.items.find((i) => i.kind === house(farm).id);
@@ -393,6 +509,41 @@ export function hire(farm: Farm, job: Job2): Worker {
 }
 
 // ----- fields and trees -----
+
+/** How fast the plants grow: 1 = as designed; tests make it quicker (0 = at once). */
+export const timing = { scale: 1 };
+
+/** For the tests (a number in localStorage): 0 = at once, 0.01 = a hundred times quicker. Read every time. */
+function growScale(): number {
+  try {
+    const flag = typeof localStorage === 'undefined' ? null : localStorage.getItem('leerland-grow');
+    if (flag !== null && flag !== '' && Number.isFinite(Number(flag))) return Number(flag);
+  } catch {
+    /* no storage: the real speed */
+  }
+  return timing.scale;
+}
+
+/** Minutes a plant needs, all in all, from the first watering to ripe: the higher the level it unlocks at, the longer. */
+export const growMinutes = (level: number): number => 1 + 1.2 * level;
+
+/** The time (ms) a plant takes to grow after one watering. */
+function growStep(item: Placed): number {
+  const k = kind(item.kind);
+  const level = k.field ? CROP.get(item.crop!)!.level : k.level;
+  const waterings = k.field ? CROP.get(item.crop!)!.water : k.water ?? 1;
+  return Math.round((growMinutes(level) * 60_000 * growScale()) / waterings);
+}
+
+/** Milliseconds left until a watered plant has grown (0 = it has). */
+export function growing(item: Placed, now = Date.now()): number {
+  return item.until && item.until > now ? item.until - now : 0;
+}
+
+/** "3 min" or "40 s": how long a growing plant still needs */
+export function minutesLeft(ms: number): string {
+  return ms >= 60_000 ? `${Math.ceil(ms / 60_000)} min` : `${Math.max(1, Math.ceil(ms / 1000))} s`;
+}
 
 /** How many more times it must be watered; 0 = ripe; -1 = nothing is growing. */
 export function thirst(item: Placed): number {
@@ -412,15 +563,18 @@ export function plant(farm: Farm, id: number, cropId: string): boolean {
   if (!item || !crop || !kind(item.kind).field || item.crop || crop.level > farmLevel(farm)) return false;
   item.crop = cropId;
   item.stage = 0;
+  delete item.until;
   return true;
 }
 
-export function water(farm: Farm, id: number): 'ok' | 'dry' | 'no' {
+export function water(farm: Farm, id: number, now = Date.now()): 'ok' | 'dry' | 'no' | 'wait' {
   const item = farm.items.find((i) => i.id === id);
   if (!item || thirst(item) <= 0) return 'no';
+  if (growing(item, now)) return 'wait';
   if (farm.water <= 0) return 'dry';
   farm.water--;
   item.stage = (item.stage ?? 0) + 1;
+  item.until = now + growStep(item);
   return 'ok';
 }
 
@@ -430,9 +584,10 @@ export interface Gain {
   xp: number;
 }
 
-export function harvest(farm: Farm, id: number): Gain | null {
+export function harvest(farm: Farm, id: number, now = Date.now()): Gain | null {
   const item = farm.items.find((i) => i.id === id);
-  if (!item || thirst(item) !== 0) return null;
+  if (!item || thirst(item) !== 0 || growing(item, now)) return null;
+  delete item.until;
   const k = kind(item.kind);
   const bonus = has(farm, 'silo') ? 1 : 0;
   let gain: Gain;
@@ -496,13 +651,13 @@ export interface TractorWork {
 export function tractor(farm: Farm): TractorWork {
   const work: TractorWork = { harvested: [], watered: [] };
   for (const item of [...farm.items]) {
-    if (thirst(item) === 0) {
+    if (thirst(item) === 0 && !growing(item)) {
       const gain = harvest(farm, item.id);
       if (gain) work.harvested.push({ id: item.id, gain });
     }
   }
   for (const item of farm.items) {
-    if (thirst(item) > 0 && farm.water > 0 && water(farm, item.id) === 'ok') work.watered.push(item.id);
+    if (thirst(item) > 0 && !growing(item) && farm.water > 0 && water(farm, item.id) === 'ok') work.watered.push(item.id);
   }
   return work;
 }

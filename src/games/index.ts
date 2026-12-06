@@ -16,6 +16,8 @@ import { fractionsQuiz } from './fractions';
 import { clockQuiz } from './clock';
 import { moneyQuiz } from './money';
 import { storiesQuiz } from './stories';
+import { searchQuiz } from './wordsearch';
+import { bodyQuiz, carsQuiz, geoQuiz, natureQuiz, spaceQuiz } from './know';
 import { puzzlesQuiz } from './puzzles';
 import { pickerScreen, traceScreen, wordScreen } from './trace/view';
 import { findQuiz } from './thinking/find';
@@ -46,6 +48,7 @@ export function registerGames(): void {
     open: (args) => (args[0] ? traceScreen('letters', args[0]) : pickerScreen('letters')),
   });
   registerGame({ id: 'first', island: 'letters', title: 'gameFirst', pic: 'input-latin-lowercase', ages: ['3-5', '6-8'], bands: firstQuiz.bands, open: () => quizScreen(firstQuiz) });
+  registerGame({ id: 'search', island: 'letters', title: 'gameSearch', pic: 'magnifying-glass-tilted-right', ages: ['3-5', '6-8', '9-11'], bands: searchQuiz.bands, open: () => quizScreen(searchQuiz) });
   registerGame({ id: 'last', island: 'letters', title: 'gameLast', pic: 'input-latin-letters', ages: ['3-5', '6-8', '9-11'], bands: lastQuiz.bands, open: () => quizScreen(lastQuiz) });
   registerGame({ id: 'build', island: 'letters', title: 'gameBuild', pic: 'brick', ages: ['3-5', '6-8', '9-11'], bands: buildQuiz.bands, open: () => quizScreen(buildQuiz) });
   registerGame({ id: 'common', island: 'letters', title: 'gameCommon', pic: 'puzzle-piece', ages: ['3-5', '6-8', '9-11'], bands: commonQuiz.bands, open: () => quizScreen(commonQuiz) });
@@ -71,6 +74,13 @@ export function registerGames(): void {
   registerGame({ id: 'money', island: 'numbers', title: 'gameMoney', pic: 'coin', ages: ['6-8', '9-11'], bands: moneyQuiz.bands, open: () => quizScreen(moneyQuiz) });
   registerGame({ id: 'stories', island: 'numbers', title: 'gameStories', pic: 'thought-balloon', ages: ['6-8', '9-11'], bands: storiesQuiz.bands, open: () => quizScreen(storiesQuiz) });
   registerGame({ id: 'puzzles', island: 'numbers', title: 'gamePuzzles', pic: 'light-bulb', ages: ['6-8', '9-11'], bands: puzzlesQuiz.bands, open: () => quizScreen(puzzlesQuiz) });
+  for (const [spec, title, picName, ages] of [
+    [bodyQuiz, 'gameBody', 'anatomical-heart', ['3-5', '6-8', '9-11']],
+    [natureQuiz, 'gameNature', 'seedling', ['3-5', '6-8', '9-11']],
+    [spaceQuiz, 'gameSpace', 'ringed-planet', ['3-5', '6-8', '9-11']],
+    [carsQuiz, 'gameCars', 'automobile', ['3-5', '6-8', '9-11']],
+    [geoQuiz, 'gameGeo', 'globe-showing-europe-africa', ['6-8', '9-11']],
+  ] as const) registerGame({ id: spec.game, island: 'story', title, pic: picName, ages: [...ages], bands: spec.bands, open: () => quizScreen(spec) });
   registerGame({ id: 'find', island: 'thinking', title: 'gameFind', pic: 'magnifying-glass-tilted-left', ages: ['3-5', '6-8', '9-11'], bands: findQuiz.bands, open: () => quizScreen(findQuiz) });
   registerGame({ id: 'seek', island: 'thinking', title: 'gameSeek', pic: 'telescope', ages: ['3-5', '6-8', '9-11'], bands: seekQuiz.bands, open: () => quizScreen(seekQuiz) });
   registerGame({ id: 'odd', island: 'thinking', title: 'gameOdd', pic: 'thinking-face', ages: ['3-5', '6-8', '9-11'], bands: oddQuiz.bands, open: () => quizScreen(oddQuiz) });

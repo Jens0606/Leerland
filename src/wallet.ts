@@ -56,16 +56,19 @@ export interface Payout {
   general: number;
   /** points that came from the level (included in `points`) */
   bonus: number;
+  /** points for extra things found (words that were not on the list) */
+  extra?: number;
   factor: number;
 }
 
-export function payout(stars: number, challenge: Challenge, island: string, recent: number): Payout {
+export function payout(stars: number, challenge: Challenge, island: string, recent: number, extra = 0): Payout {
   const kind = kindOfIsland(island);
   if (stars <= 0) return { kind, points: 0, general: 0, bonus: 0, factor: 1 };
   const factor = repeatFactor(recent);
   const flat = Math.max(1, Math.round(stars * factor));
   const points = Math.max(1, Math.round(stars * (1 + LEVEL_BONUS[challenge]) * factor));
-  return { kind, points, general: stars >= 2 && factor >= 0.6 ? 1 : 0, bonus: points - flat, factor };
+  const more = Math.max(0, Math.min(10, Math.floor(extra)));
+  return { kind, points: points + more, general: stars >= 2 && factor >= 0.6 ? 1 : 0, bonus: points - flat, ...(more ? { extra: more } : {}), factor };
 }
 
 export const have = (p: Purse, kind: PointKind): number => (p.pts?.[kind] ?? 0) - (p.used?.[kind] ?? 0);

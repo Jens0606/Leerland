@@ -37,6 +37,8 @@ export interface AnswerCtl {
   struggled(): void;
   /** a hint was given: what is paid for this question shrinks to this share (1 = all of it; 0.7 = 30% less) */
   discount(factor: number): void;
+  /** found more than was asked: this many extra points are paid at the end of the round */
+  bonus(points: number): void;
 }
 
 export interface CustomView {
@@ -122,6 +124,7 @@ export function quizScreen(spec: QuizSpec): Promise<Screen> {
     /** what has been asked this round, so that nothing comes twice (a missed question coming back at the end excepted) */
     const seenBefore = new Set<string>();
     let firstTry = 0;
+    let bonusPoints = 0;
     let score = 0;
     let tries = 0;
     let slipped = false;
@@ -236,6 +239,9 @@ export function quizScreen(spec: QuizSpec): Promise<Screen> {
       timed,
       struggled: () => {
         slipped = true;
+      },
+      bonus: (points) => {
+        bonusPoints += Math.max(0, points);
       },
       discount: (factor) => {
         credit = Math.min(credit, factor);
@@ -385,6 +391,7 @@ export function quizScreen(spec: QuizSpec): Promise<Screen> {
         total: base,
         firstTry: result.firstTry,
         score: timed ? score : undefined,
+        extra: bonusPoints || undefined,
         startedAt,
       };
       const saved = await storeRound(f);

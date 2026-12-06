@@ -2,11 +2,11 @@
 // it drawn from the back to the front, the little signs above things that need
 // something, and the shadows and outlines that show what is chosen. Also the
 // other way round: what is under a finger.
-import { GOOD, KIND, PLOT, type Kind } from './catalogue';
+import { GOOD, GROWING_PIC, KIND, PLOT, type Kind } from './catalogue';
 import { animal, hasLook, hive, person, shadowOf, type Pose } from './creatures';
 import { fromScreen, toIso, toScreen, visible, type Cam, type Size } from './iso';
 import { key, nodeAt, plotOf, plotsForSale, strength, type NodeKind } from './land';
-import { thirst, type Farm, type Placed } from './logic';
+import { growing, minutesLeft, thirst, type Farm, type Placed } from './logic';
 import type { Piece } from './pens';
 import { P, ground, poly, shadow, sprite, stroke } from './paint';
 import { field, fence, fruitTree, groundTile, plotEdge, thing, wild } from './scenery';
@@ -61,6 +61,8 @@ export interface SceneState {
   bump: Map<string, number>;
   selected: Sel | null;
   ghost: Ghost | null;
+  /** several things picked up to move together: which, and (once chosen) where to, and whether it fits */
+  group: { ids: Set<number>; dx: number; dy: number; ok: boolean | null } | null;
   /** tiles where the held thing fits */
   valid: Set<string> | null;
   pen: { pieces: Piece[]; ok: boolean; inside: Array<[number, number]> } | null;
@@ -357,6 +359,17 @@ export function render(ctx: CanvasRenderingContext2D, s: SceneState): void {
     if (w) footprint(ctx, Math.round(m?.x ?? w.x), Math.round(m?.y ?? w.y), 1, 1, 'rgba(255,255,255,0.28)', '#ffd640', 3);
   }
 
+  // several things picked up together: where they stand, and where they would go
+  if (s.group) {
+    for (const id of s.group.ids) {
+      const i = s.farm.items.find((q) => q.id === id);
+      if (!i) continue;
+      const k = KIND.get(i.kind)!;
+      footprint(ctx, i.x, i.y, k.w, k.h, 'rgba(255,255,255,0.28)', `rgba(255,214,64,${0.8 + 0.2 * Math.sin(s.t * 6)})`, 3);
+      if (s.group.ok !== null) footprint(ctx, i.x + s.group.dx, i.y + s.group.dy, k.w, k.h, s.group.ok ? 'rgba(90,220,110,0.38)' : 'rgba(235,80,70,0.38)', s.group.ok ? '#2fb457' : '#e0453a', 2);
+    }
+  }
+
   // a pen being drawn
   if (s.pen) {
     for (const [x, y] of s.pen.inside) ground(ctx, x, y, 1, 1, s.pen.ok ? 'rgba(120,220,120,0.32)' : 'rgba(230,90,80,0.28)');
@@ -405,7 +418,8 @@ export function render(ctx: CanvasRenderingContext2D, s: SceneState): void {
       const [bx, by] = P((m ? m.x : item.x) + k.w / 2, (m ? m.y : item.y) + k.h / 2);
       if (k.field || k.fruit) {
         const need = thirst(item);
-        if (need === 0) bubble(ctx, bx, by - (k.fruit ? 66 : 38), GOOD.get(k.field ? item.crop! : k.fruit!)!.pic, s.t);
+        if (need >= 0 && growing(item)) bubble(ctx, bx, by - (k.fruit ? 66 : 38), GROWING_PIC, s.t, close ? minutesLeft(growing(item)) : undefined);
+        else if (need === 0) bubble(ctx, bx, by - (k.fruit ? 66 : 38), GOOD.get(k.field ? item.crop! : k.fruit!)!.pic, s.t);
         else if (need > 0 && close) bubble(ctx, bx, by - (k.fruit ? 66 : 38), 'droplet', s.t, String(need));
         else if (need < 0 && k.field && !s.selected && close) bubble(ctx, bx, by - 34, 'seedling', s.t);
       } else if (k.makes && item.ready) bubble(ctx, bx, by - 48, GOOD.get(k.makes)!.pic, s.t);

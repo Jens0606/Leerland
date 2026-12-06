@@ -100,6 +100,9 @@ export const CROPS: Crop[] = [
   C('pineapple', 22, 6, 2, 8),
 ];
 
+/** the picture shown on a plant that is still growing */
+export const GROWING_PIC = 'hourglass-not-done';
+
 export const CROP = new Map(CROPS.map((c) => [c.id, c]));
 
 export type Category = 'plants' | 'animals' | 'buildings' | 'fun';
@@ -403,6 +406,18 @@ export const WORKER_TYPES: WorkerType[] = [
 export const WORKER = new Map(WORKER_TYPES.map((w) => [w.id, w]));
 
 /** The price in stars of the next worker, when the farm has `hired` of them. */
+/** How fast a worker of this level works (1 = a very slow beginner, 5 = quick). */
+export const WORKER_PACE = [0.4, 0.55, 0.75, 1, 1.3];
+export const WORKER_MAX = WORKER_PACE.length;
+/** The picture on the button that makes a worker better */
+export const UPGRADE_PIC = 'up-arrow';
+
+/** What it costs (building points) to take a worker from this level to the next. */
+export const upgradePrice = (lvl: number): number => 8 * lvl * lvl;
+
+/** The best level a worker may be raised to at this farm level: the farm must have grown too. */
+export const workerCap = (farmLevel: number): number => Math.max(1, Math.min(WORKER_MAX, 1 + Math.floor(farmLevel / 6)));
+
 export function workerPrice(hired: number): number {
   return 12 + 9 * hired + Math.floor(hired * hired / 2);
 }

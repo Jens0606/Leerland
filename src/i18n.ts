@@ -41,6 +41,17 @@ export const SAY = {
   seekNot: { af: 'Dis nie dit nie. Soek verder!', en: 'That is not it. Keep looking!' },
   gameSeek2: { af: 'Soek eerste', en: 'Find it first' },
   seekRule: { af: 'Ek noem iets. Wie dit eerste in die prentjie kry en daarop raak, kry \'n punt!', en: 'I name something. Whoever finds it in the picture first and touches it gets a point!' },
+  gameBody: { af: 'My liggaam', en: 'My body' },
+  gameNature: { af: 'Die natuur', en: 'Nature' },
+  gameSpace: { af: 'Die ruimte', en: 'Space' },
+  gameCars: { af: 'Motors', en: 'Cars' },
+  gameGeo: { af: 'Lande en vlae', en: 'Countries and flags' },
+  knowTap: { af: 'Tik op die', en: 'Tap the' },
+  knowTapFlag: { af: 'Tik op die vlag van', en: 'Tap the flag of' },
+  knowWhat: { af: 'Wat is dit?', en: 'What is this?' },
+  knowWhatFlag: { af: 'Van watter land is hierdie vlag?', en: 'Which country has this flag?' },
+  gameSearch: { af: 'Woordsoektog', en: 'Word search' },
+  searchAsk: { af: 'Vind die woorde in die letters. Trek jou vinger oor die letters.', en: 'Find the words in the letters. Drag your finger over the letters.' },
   gameCommon: { af: 'Wat het hulle gemeen?', en: 'What do they share?' },
   commonAsk: { af: 'Wat het hierdie dinge gemeen? Spel die woord.', en: 'What do these things have in common? Spell the word.' },
   commonHint: { af: 'Wenk', en: 'Hint' },
@@ -167,6 +178,8 @@ export const SAY = {
   farmStore: { af: 'Stoor', en: 'Store' },
   farmAlbum: { af: 'Album', en: 'Album' },
   farmMove: { af: 'Skuif', en: 'Move' },
+  farmMoveMany: { af: 'Tik op die goed wat jy wil skuif. Tik dan op die regmerkie.', en: 'Tap the things you want to move. Then tap the tick.' },
+  farmWholePen: { af: 'Die hele kamp', en: 'The whole pen' },
   farmLevel: { af: 'Vlak', en: 'Level' },
   catPlants: { af: 'Plante', en: 'Plants' },
   catAnimals: { af: 'Diere', en: 'Animals' },
@@ -359,7 +372,7 @@ export const SAY = {
   timeSoon: { af: 'Nog twee minute, dan is die speeltyd om.', en: 'Two more minutes, then play time is over.' },
   timeOver: { af: 'Die speeltyd is verby vir vandag. Mooi gespeel! Sien jou môre.', en: 'Play time is over for today. Well played! See you tomorrow.' },
   // Story Island
-  islandStory: { af: 'Storie-eiland', en: 'Story Island' },
+  islandStory: { af: 'Verhaal- en wêreld-eiland', en: 'Story and World Island' },
   gameHear: { af: "Luister na 'n storie", en: 'Listen to a story' },
   gameRead: { af: "Lees 'n storie", en: 'Read a story' },
   chooseStory: { af: "Kies 'n storie.", en: 'Choose a story.' },
@@ -609,6 +622,7 @@ export const UI = {
   duelColumn: { af: 'Kolom {n}', en: 'Column {n}' },
   duelCard: { af: 'Kaart', en: 'Card' },
   moodFun: { af: 'saam gespeel', en: 'played together' },
+  searchBonus: { af: 'Bonus-woorde', en: 'Bonus words' },
 } satisfies Record<string, Pair>;
 
 export type UiKey = keyof typeof UI;

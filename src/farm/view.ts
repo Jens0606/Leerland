@@ -14,7 +14,7 @@ import { KIND_PIC, pay, power, totalHave, type PointKind } from '../wallet';
 import { dialog, speaker, topBar, walletBadge, type Dialog } from '../ui/common';
 import { art } from './art';
 import {
-  CATEGORIES, CROPS, GOOD, GOODS, KIND, KINDS, MAT, MATS, MEDALS, ORDERS_LEVEL, PLOT, RECIPES, WORKER, WORKER_TYPES, WORKS,
+  CATEGORIES, CROPS, GROWING_PIC, UPGRADE_PIC, upgradePrice, GOOD, GOODS, KIND, KINDS, MAT, MATS, MEDALS, ORDERS_LEVEL, PLOT, RECIPES, WORKER, WORKER_TYPES, WORKS,
   kind, workerPrice, type Category, type Cost, type Job2, type Kind, type Mat,
 } from './catalogue';
 import { clampZoom, fit, fromScreen, pan, tileAt, toScreen, zoomAt, type Cam } from './iso';
@@ -22,7 +22,7 @@ import { hit as chop, key, nodeAt, plotOf, wildKind } from './land';
 import {
   addMat, buildPen, buyPlot, canBuy, canCook, canDeliver, canHire, canStore, claimJob, collect, cook, count, craft, deliver, farmLevel, feed, fillJobs,
   fillOrders, fits, harvest, has, hire, house, itemAt, lacking, levelOf, matCount, medalsWon, move, news, nextHouse, penCost, placeNew, plant, plotCost, plotsForSale,
-  priceOf, shopList, statOf, store, storeRoom, thirst, tractor, unlockedAt, unstore, upgradeHouse, water, type Farm, type Gain, type Job, type Placed,
+  canUpgrade, groupCorner, growing, movable, moveGroup, wholePen, minutesLeft, priceOf, shopList, statOf, store, storeRoom, thirst, tractor, unlockedAt, unstore, upgrade, upgradeHouse, water, type Farm, type Gain, type Job, type Placed,
 } from './logic';
 import { planRing, pensOf, roomOf, type Pen } from './pens';
 import { pick, render, type Fx, type Hit, type Mover, type SceneState, type Sel } from './scene';
@@ -33,6 +33,7 @@ import { whenPictureLoads } from './paint';
 type Mode =
   | { type: 'play' }
   | { type: 'place'; kind: Kind; from: 'shop' | 'shed' | 'move'; id?: number }
+  | { type: 'multi'; step: 'pick' | 'drop' }
   | { type: 'pen'; a?: { x: number; y: number }; b?: { x: number; y: number } };
 
 const CAT_TITLE: Record<Category, SayKey> = { plants: 'catPlants', animals: 'catAnimals', buildings: 'catBuildings', fun: 'catFun' };
@@ -122,6 +123,7 @@ export async function farmScreen(): Promise<Screen> {
     bump: new Map<string, number>(),
     selected: null,
     ghost: null,
+    group: null,
     valid: null,
     pen: null,
     fx: [],
@@ -244,6 +246,27 @@ export async function farmScreen(): Promise<Screen> {
       yes.dataset.ok = String(ok);
       yes.setAttribute('aria-label', 'OK');
       modeBar.append(yes, cancelButton());
+    } else if (mode.type === 'multi') {
+      const g = scene.group!;
+      const count = g.ids.size;
+      const ready = mode.step === 'pick' ? count > 0 : g.ok === true;
+      modeBar.append(h('span', { class: 'mode-what' }, pic('raised-hand'), h('span', {}, mode.step === 'pick' ? `${t('farmMove')} · ${count}` : t('farmWhere'))));
+      if (mode.step === 'pick') {
+        const pen = button(`pill act whole-pen ${count ? '' : 'dim'}`.trim(), () => {
+          const first = [...g.ids][0];
+          if (first === undefined) return;
+          for (const id of wholePen(farm, first, scene.now)) if (farm.items.some((i) => i.id === id && movable(i))) g.ids.add(id);
+          sfx('tap');
+          bars();
+        }, pic('house-with-garden'), h('span', {}, t('farmWholePen')));
+        pen.dataset.action = 'whole-pen';
+        modeBar.append(pen);
+      }
+      const yes = button(`round primary mode-done ${ready ? '' : 'dim'}`.trim(), () => void commitMulti(), icon('check'));
+      yes.dataset.action = 'mode-done';
+      yes.dataset.ok = String(ready);
+      yes.setAttribute('aria-label', 'OK');
+      modeBar.append(yes, cancelButton());
     } else if (mode.type === 'pen') {
       const plan = mode.a && mode.b ? planRing(farm, mode.a.x, mode.a.y, mode.b.x, mode.b.y, scene.now) : null;
       modeBar.append(h('span', { class: 'mode-what' }, pic('house-with-garden'), h('span', {}, plan?.why === 'small' ? t('farmPenSmall') : plan && !plan.ok ? t('farmPenBlocked') : t('farmPenHint'))));
@@ -274,6 +297,7 @@ export async function farmScreen(): Promise<Screen> {
     };
     tool('shop', 'shopping-cart', 'farmShop', () => shop('plants'));
     tool('pen', 'house-with-garden', 'farmPen', () => startPen());
+    tool('move', 'raised-hand', 'farmMove', startMulti);
     tool('workers', 'construction-worker', 'farmWorkers', workersPanel);
     tool('jobs', 'clipboard', 'farmJobs', jobs, farm.jobs.filter((j) => j.done >= j.goal).length);
     if (lv.level >= ORDERS_LEVEL) tool('orders', 'package', 'farmOrders', orders, farm.orders.filter((o) => canDeliver(farm, o)).length);
@@ -295,7 +319,45 @@ export async function farmScreen(): Promise<Screen> {
     scene.ghost = null;
     scene.valid = null;
     scene.pen = null;
+    scene.group = null;
     bars();
+  }
+
+  function startMulti(): void {
+    close();
+    scene.selected = null;
+    scene.group = { ids: new Set(), dx: 0, dy: 0, ok: null };
+    mode = { type: 'multi', step: 'pick' };
+    bars();
+    void say(t('farmMoveMany'));
+  }
+
+  /** The tick while moving several things: first "these", then "there". */
+  async function commitMulti(): Promise<void> {
+    if (mode.type !== 'multi' || !scene.group) return;
+    const g = scene.group;
+    if (mode.step === 'pick') {
+      if (!g.ids.size) return void sfx('oops');
+      mode = { type: 'multi', step: 'drop' };
+      g.dx = 0;
+      g.dy = 0;
+      g.ok = moveGroup(farm, [...g.ids], 0, 0, true, scene.now);
+      bars();
+      void say(t('farmWhere'));
+      return;
+    }
+    if (g.ok !== true) {
+      sfx('oops');
+      void say(t('farmNoRoomHere'));
+      return;
+    }
+    if (!moveGroup(farm, [...g.ids], g.dx, g.dy, false, scene.now)) return void sfx('oops');
+    dirty = true;
+    await save();
+    sfx('star');
+    for (const id of g.ids) pop(id);
+    leaveMode();
+    celebrate();
   }
 
   /** The little bar by the bottom of the picture: what is chosen, and what can be done with it. */
@@ -494,7 +556,7 @@ export async function farmScreen(): Promise<Screen> {
     pop(item.id);
     const from = mode.from;
     // small things for fun can be put down one after the other
-    const more = from === 'shed' ? (farm.shed[k.id] ?? 0) > 0 : from === 'shop' && k.cat === 'fun' && k.price <= 4 && canBuy(farm, k, coins(kindOf(k))) === 'ok';
+    const more = from === 'shed' ? (farm.shed[k.id] ?? 0) > 0 : from === 'shop' && (k.fence || k.gate || (k.cat === 'fun' && k.price <= 4)) && canBuy(farm, k, coins(kindOf(k))) === 'ok';
     if (more) {
       scene.valid = validTiles(k);
       mode = { type: 'place', kind: k, from: from === 'move' ? 'shop' : from };
@@ -562,8 +624,16 @@ export async function farmScreen(): Promise<Screen> {
     sfx('win');
     void say(t('farmPenBuilt'));
     for (const pc of plan.pieces) pop(farm.items.find((i) => i.x === pc.x && i.y === pc.y)?.id ?? 0);
-    leaveMode();
     celebrate();
+    // as long as there is wood and there are points for another small pen, the pen tool stays on: build the next one at once
+    const smallest = [{ x: 0, y: 0, gate: false }, ...Array.from({ length: 7 }, (_, n) => ({ x: n + 1, y: 0, gate: n === 3 }))];
+    if (penCost(farm, smallest, coins('animal')).check === 'ok') {
+      mode = { type: 'pen' };
+      scene.pen = null;
+      bars();
+      return;
+    }
+    leaveMode();
   }
 
   // ----- the shop -----
@@ -801,7 +871,32 @@ export async function farmScreen(): Promise<Screen> {
       const wt = WORKER.get(w.job)!;
       const run = scene.runs.get(w.id);
       const state2 = run?.reason === 'full' ? 'package' : run?.reason === 'dry' ? 'droplet' : run?.reason === 'nothing' ? 'zzz' : null;
-      team.append(h('span', { class: 'team-member', 'data-job': w.job }, pic(wt.pic), state2 ? pic(state2, 'team-state') : null));
+      const lvl = w.lvl ?? 1;
+      const up = canUpgrade(farm, w, coins('building'));
+      const label = h('span', { class: 'team-level', 'data-level': lvl }, `${t('farmLevel')} ${lvl}`);
+      const better = up === 'top'
+        ? null
+        : button(`pill act upgrade ${up}`, async () => {
+          const again = canUpgrade(farm, w, coins('building'));
+          if (again === 'farm') return void say(t('farmWorkerLater'));
+          if (again === 'stars') return void say(t('farmNoStars'));
+          if (again !== 'ok') return;
+          const price = upgradePrice(w.lvl ?? 1);
+          upgrade(farm, w.id);
+          await spend(price, 'building');
+          dirty = true;
+          await save();
+          sfx('win');
+          bars();
+          floatAt(w.x, w.y, undefined, UPGRADE_PIC);
+          workersPanel();
+        }, pic(up === 'farm' ? 'locked' : UPGRADE_PIC), h('span', { class: `price ${up === 'stars' ? 'short' : ''}`.trim(), 'data-price': upgradePrice(lvl) }, up === 'farm' ? '' : String(upgradePrice(lvl))));
+      if (better) {
+        better.dataset.action = 'upgrade';
+        better.dataset.check = up;
+        better.dataset.worker = String(w.id);
+      }
+      team.append(h('span', { class: 'team-member', 'data-job': w.job, 'data-lvl': lvl }, pic(wt.pic), state2 ? pic(state2, 'team-state') : null, label, better));
     }
     panel('workers-panel', 'farmWorkers', [t('farmWorkers'), t('farmHire')], grid, farm.workers.length ? team : h('p', { class: 'panel-empty' }, t('farmHire')));
   }
@@ -928,6 +1023,13 @@ export async function farmScreen(): Promise<Screen> {
     if (k.field || k.fruit) {
       const need = thirst(item);
       if (need < 0) return seeds(item);
+      if (growing(item)) {
+        // still growing: it cannot be watered or picked yet
+        sfx('oops');
+        pop(item.id);
+        floatItem(item, minutesLeft(growing(item)), GROWING_PIC);
+        return;
+      }
       if (need === 0) {
         const gain = harvest(farm, item.id)!;
         await save();
@@ -940,12 +1042,12 @@ export async function farmScreen(): Promise<Screen> {
       }
       const result = water(farm, item.id);
       if (result === 'dry') return noWater();
+      if (result === 'wait') return;
       await save();
       sfx('stroke');
       floatItem(item, undefined, 'droplet');
       pop(item.id);
       bars();
-      if (thirst(item) === 0 && farm.stats.harvests < 2) void say(t('farmRipe'));
       return;
     }
     if (k.eats && (k.makes || k.size || k.id === 'dog' || k.id === 'cat' || k.id === 'bees')) {
@@ -980,7 +1082,7 @@ export async function farmScreen(): Promise<Screen> {
     if (k.id === 'tractor') {
       const work = tractor(farm);
       if (work.harvested.length === 0 && work.watered.length === 0) {
-        if (farm.items.some((i) => thirst(i) > 0)) return noWater();
+        if (farm.items.some((i) => thirst(i) > 0 && !growing(i))) return noWater();
         pop(item.id);
         return void say([nameOf(k), t('noteTractor')]);
       }
@@ -1011,6 +1113,29 @@ export async function farmScreen(): Promise<Screen> {
     if (mode.type === 'place') {
       const f = fromScreen(cam, size, px, py);
       return moveGhost(Math.floor(f.x), Math.floor(f.y));
+    }
+    if (mode.type === 'multi') {
+      const g = scene.group!;
+      if (mode.step === 'pick') {
+        if (hitAt.type !== 'item') return;
+        const item = farm.items.find((i) => i.id === hitAt.id);
+        if (!item || !movable(item)) return void sfx('oops');
+        if (g.ids.has(item.id)) g.ids.delete(item.id);
+        else g.ids.add(item.id);
+        sfx('tap');
+        bars();
+        return;
+      }
+      // where to: the top left of the group goes to the tile that was tapped
+      const f = fromScreen(cam, size, px, py);
+      const corner = groupCorner(farm, g.ids);
+      if (!corner) return;
+      g.dx = Math.floor(f.x) - corner.x;
+      g.dy = Math.floor(f.y) - corner.y;
+      g.ok = moveGroup(farm, [...g.ids], g.dx, g.dy, true, scene.now);
+      sfx('tap');
+      bars();
+      return;
     }
     if (mode.type === 'pen') return;
     sfx('tap');
@@ -1268,6 +1393,7 @@ export async function farmScreen(): Promise<Screen> {
   hook().farm = () => ({
     mode: mode.type,
     placing: mode.type === 'place' ? mode.kind.id : null,
+    group: scene.group ? { ids: [...scene.group.ids], dx: scene.group.dx, dy: scene.group.dy, ok: scene.group.ok, step: mode.type === 'multi' ? mode.step : null } : null,
     water: farm.water,
     xp: farm.xp,
     level: farmLevel(farm),
@@ -1277,9 +1403,9 @@ export async function farmScreen(): Promise<Screen> {
     mats: { ...farm.mats },
     room: storeRoom(farm),
     shed: { ...farm.shed },
-    items: farm.items.map((i) => ({ ...i, thirst: thirst(i) })),
+    items: farm.items.map((i) => ({ ...i, thirst: thirst(i), growing: growing(i) })),
     workers: farm.workers.map((w) => ({ ...w, reason: scene.runs.get(w.id)?.reason ?? null, busy: Boolean(scene.runs.get(w.id)?.task) })),
-    pens: pensOf(farm, Date.now()).map((q: Pen) => ({ tiles: q.tiles.length, capacity: q.capacity, used: q.used })),
+    pens: pensOf(farm, Date.now()).map((q: Pen) => ({ tiles: q.tiles.length, capacity: q.capacity, used: q.used, animals: q.animals })),
     orders: farm.orders.map((o) => ({ ...o, ready: canDeliver(farm, o) })),
     jobs: farm.jobs.map((j) => ({ ...j })),
     stats: { ...farm.stats },

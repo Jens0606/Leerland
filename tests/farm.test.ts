@@ -12,6 +12,10 @@ import {
   lacking, placeNew, plant, plotsForSale, priceOf, rain, reachable, shopList, store, thirst, tractor, unstore, upgradeHouse, water,
   type Farm, type PlayContext,
 } from '../src/farm/logic';
+import { timing } from '../src/farm/logic';
+
+// these tests are about the rules: plants grow at once (the timers have their own tests)
+timing.scale = 0;
 import { hasArt } from '../src/farm/art';
 import { farmRound, loadFarm, playContext, saveFarm } from '../src/farm/store';
 import { deleteProfile, newProfileId, resetDbForTests, saveProfile, type Profile } from '../src/db';
