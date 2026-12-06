@@ -4,13 +4,13 @@
 // Steps: 1 short words with the word shown pale in the boxes, to copy ·
 // 2 short words without it · 3 the letters of longer words, mixed up ·
 // 4 to 7 longer and longer words, with letters among them that do not belong.
-import { lang, t, type Lang } from '../i18n';
+import { lang, t, type Lang, type SayKey } from '../i18n';
 import { letterSoundClip } from '../content/letters';
 import { ANSWER_LETTERS, mixedUpWith, soundedOutWords, spellWords } from '../content/spelling';
 import { word, type Word } from '../content/words';
 import type { Level, TierBands } from '../levels';
 import { sfx } from '../sfx';
-import { say } from '../voice/player';
+import { inLang, say } from '../voice/player';
 import { button, h, pic, pick, shuffle } from '../ui/dom';
 import type { AnswerCtl, CustomView, Question, QuizSpec, Rnd } from './quiz';
 import { Recent } from './recent';
@@ -69,26 +69,32 @@ export function buildTask(l: Lang, tier: number, rnd: Rnd, avoid: readonly strin
   return { word: chosen.id, text, tiles, model: step === 1, soundOut: step <= 2 };
 }
 
-const recent = new Recent(8);
+/** The game in the child's own language (Letter Island), or always in one language (English Island). */
+interface BuildKind {
+  game: string;
+  bands: TierBands;
+  ask: SayKey;
+  /** the words are always in this language, whatever language the app is in */
+  fixed?: Lang;
+}
 
-function buildQuestion(tier: number, rnd: Rnd, level: Level): Question {
-  const l = lang();
+function buildQuestion(kind: BuildKind, recent: Recent, tier: number, rnd: Rnd, level: Level): Question {
+  const l = kind.fixed ?? lang();
+  const clip = (key: string) => (kind.fixed ? inLang(l, key) : key);
   const task = buildTask(l, tier, rnd, recent.items);
   recent.add(task.word);
   const w = word(task.word);
-  const spoken = w[l];
+  const spoken = clip(w[l]);
   const letters = task.text.split('');
   // The younger children hear the sound of each letter they place, in words where every
   // letter says its own sound (in "cake" or "leeu" the sounds would not add up to the word).
   const sounds = level.age !== '9-11' && task.soundOut;
   let filled = 0;
 
-  const slots = letters.map((x) => h('span', { class: 'slot' }, task.model ? h('span', { class: 'slot-model' }, x) : null));
-  const row = h('div', { class: 'slots' }, ...slots);
-  row.dataset.word = task.text;
-  row.style.setProperty('--n', String(letters.length));
+  // drawn when the question is shown
+  let slots: HTMLElement[] = [];
+  let row: HTMLElement;
   const markNext = () => slots.forEach((s, i) => s.classList.toggle('now', i === filled));
-  markNext();
 
   const fill = (i: number, shown: boolean) => {
     slots[i].replaceChildren(letters[i]);
@@ -122,11 +128,11 @@ function buildQuestion(tier: number, rnd: Rnd, level: Level): Question {
       markNext();
       if (filled < letters.length) {
         sfx('tap');
-        if (sounds && !ctl.timed) void say(letterSoundClip(l, x));
+        if (sounds && !ctl.timed) void say(clip(letterSoundClip(l, x)));
         return;
       }
       row.classList.add('done');
-      const out = sounds ? [...letters.map((c) => letterSoundClip(l, c)), spoken] : [spoken];
+      const out = sounds ? [...letters.map((c) => clip(letterSoundClip(l, c))), spoken] : [spoken];
       ctl.right(out);
     };
 
@@ -194,11 +200,16 @@ function buildQuestion(tier: number, rnd: Rnd, level: Level): Question {
 
   return {
     show(host) {
+      slots = letters.map((x) => h('span', { class: 'slot' }, task.model ? h('span', { class: 'slot-model' }, x) : null));
+      row = h('div', { class: 'slots' }, ...slots);
+      row.dataset.word = task.text;
+      row.style.setProperty('--n', String(letters.length));
+      markNext();
       const card = button('pic-card', () => void say(spoken), pic(w.pic));
       card.dataset.word = task.word;
       host.append(h('div', { class: 'build-stage' }, card, row));
     },
-    say: [t('gameBuild'), spoken],
+    say: [t(kind.ask), spoken],
     sayEach: [spoken],
     answer: { kind: 'custom', key: task.text, mount },
     explain: [spoken],
@@ -206,4 +217,13 @@ function buildQuestion(tier: number, rnd: Rnd, level: Level): Question {
   };
 }
 
-export const buildQuiz: QuizSpec = { game: 'build', bands: BUILD_BANDS, make: buildQuestion };
+function buildSpec(kind: BuildKind): QuizSpec {
+  const recent = new Recent(8);
+  return { game: kind.game, bands: kind.bands, make: (tier, rnd, level) => buildQuestion(kind, recent, tier, rnd, level) };
+}
+
+export const buildQuiz = buildSpec({ game: 'build', bands: BUILD_BANDS, ask: 'gameBuild' });
+
+/** English Island: the same game, always with English words. */
+export const SPELL_BANDS: TierBands = { '3-5': [1, 2], '6-8': [1, 4], '9-11': [4, 7] };
+export const spellQuiz = buildSpec({ game: 'spell', bands: SPELL_BANDS, ask: 'spellAsk', fixed: 'en' });

@@ -3,7 +3,7 @@ import type { Screen } from '../app';
 import type { SayKey } from '../i18n';
 import type { AgeBand, TierBands } from '../levels';
 
-export type IslandId = 'letters' | 'numbers' | 'thinking';
+export type IslandId = 'letters' | 'numbers' | 'thinking' | 'english';
 
 export interface Island {
   id: IslandId;
@@ -16,6 +16,7 @@ export const ISLANDS: Island[] = [
   { id: 'letters', title: 'islandLetters', pic: 'giraffe' },
   { id: 'numbers', title: 'islandNumbers', pic: 'elephant' },
   { id: 'thinking', title: 'islandThinking', pic: 'monkey' },
+  { id: 'english', title: 'islandEnglish', pic: 'parrot' },
 ];
 
 export interface Game {

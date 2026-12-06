@@ -85,8 +85,8 @@ jobs:
             grep -v -E "^INSTRUMENTATION_STATUS: (class|current|id|numtests|stream)=|^$" instrument.txt | tail -80 || true
             echo "===== app log lines ====="
             grep -E "LEERLAND|Leerland|TestRunner|Capacitor/Console" logcat.txt | grep -v -E "TestRunner: .at (org.junit|androidx.test|android.app|java.lang.reflect)" | tail -220 || true
-            if ! grep -q "^OK (9 tests)" instrument.txt; then echo "===== the last lines of the tablet's log ====="; tail -80 logcat.txt; fi
-            grep -q "^OK (9 tests)" instrument.txt
+            if ! grep -q "^OK (10 tests)" instrument.txt; then echo "===== the last lines of the tablet's log ====="; tail -80 logcat.txt; fi
+            grep -q "^OK (10 tests)" instrument.txt
       - name: Why the emulator stopped, if it did
         if: failure()
         run: |

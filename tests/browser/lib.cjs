@@ -83,7 +83,7 @@ async function open({ width, height, shots, touch = false }) {
         await app.pay(Number(String(q.correct).split(':')[1]), right);
       } else if (q.kind === 'custom' && q.game === 'puzzles') {
         await app.pair(String(q.correct).split(':')[1].split(',').map(Number), right);
-      } else if (q.kind === 'custom' && /^(sort|pairs|gone|maze|robot):/.test(String(q.correct))) {
+      } else if (q.kind === 'custom' && /^(sort|pairs|gone|maze|robot|hear|sentence|gap):/.test(String(q.correct))) {
         await app.think(String(q.correct), right);
       } else if (q.kind === 'custom') {
         // letter tiles: the whole word, or one tile that does not come next
@@ -206,6 +206,29 @@ async function open({ width, height, shots, touch = false }) {
           box = (await page.locator('.maze').boundingBox()) || box;
           await page.mouse.click(box.x + ((x + 0.5) * box.width) / w, box.y + ((y + 0.5) * box.height) / h);
         }
+      } else if (kind === 'hear') {
+        // cards with an ear: one is chosen (it says its word), the green button says "this one"
+        const count = await page.locator('.ear-card').count();
+        const i = right ? Number(rest) : (Number(rest) + 1) % count;
+        await page.locator(`.ear-card[data-i="${i}"]`).click();
+        await page.locator('.ear-ok').click();
+      } else if (kind === 'sentence') {
+        const words = rest.split('|');
+        const tile = (want, is) => page.locator('.wtile:not(.used)').evaluateAll((els, [w, same]) => els.findIndex((e) => (e.dataset.word === w) === same), [want, is]);
+        if (!right) {
+          const placed = await page.locator('.sentence-line .sword').count();
+          await page.locator('.wtile:not(.used)').nth(await tile(words[placed], false)).click();
+          return;
+        }
+        for (;;) {
+          const placed = await page.locator('.sentence-line .sword').count();
+          if (placed >= words.length) break;
+          await page.locator('.wtile:not(.used)').nth(await tile(words[placed], true)).click();
+          await page.waitForFunction((n) => document.querySelectorAll('.sentence-line .sword').length > n, placed);
+        }
+      } else if (kind === 'gap') {
+        const i = await page.locator('.gap-option').evaluateAll((els, [w, same]) => els.findIndex((e) => !e.disabled && (e.dataset.word === w) === same), [rest, right]);
+        await page.locator('.gap-option').nth(i).click();
       } else if (kind === 'robot') {
         // (the robot may still be walking back from an earlier try)
         await page.waitForFunction(() => !document.querySelector('.rb-panel.running') && !document.querySelector('.rb-robot.nope'));
@@ -223,7 +246,7 @@ async function open({ width, height, shots, touch = false }) {
     async playRound({ wrongAt = [], shotName } = {}) {
       let guard = 0;
       for (;;) {
-        await page.waitForFunction(() => window.__leerland.q && (window.__leerland.q.finished || document.querySelector('[data-option], .q-answers .pad:not(.off), .tray:not(.off) .ltile, .pay-tray:not(.off) .pay-piece, .pair-tray:not(.off):not(.busy) .ntile, .sort-item, .mem-card, .mem-eye, .maze, .rb-op')));
+        await page.waitForFunction(() => window.__leerland.q && (window.__leerland.q.finished || document.querySelector('[data-option], .q-answers .pad:not(.off), .tray:not(.off) .ltile, .pay-tray:not(.off) .pay-piece, .pair-tray:not(.off):not(.busy) .ntile, .sort-item, .mem-card, .mem-eye, .maze, .rb-op, .ear-card, .wtray:not(.off) .wtile, .gap-option')));
         const q = await app.hook('L.q');
         if (q.finished) break;
         if (shotName && q.index === 0) await app.shot(shotName);

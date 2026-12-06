@@ -6,7 +6,7 @@ import { sumsQuiz } from './sums';
 import { patternsQuiz } from './patterns';
 import { soundsQuiz } from './sounds';
 import { firstQuiz } from './first';
-import { buildQuiz } from './build';
+import { buildQuiz, spellQuiz } from './build';
 import { compareQuiz } from './compare';
 import { plusQuiz } from './plus';
 import { tablesScreen } from './tables';
@@ -24,6 +24,11 @@ import { shapesQuiz } from './thinking/shapes';
 import { mazeQuiz } from './thinking/maze';
 import { logicQuiz } from './thinking/logic';
 import { robotQuiz } from './thinking/robot';
+import { listenQuiz } from './english/listen';
+import { nameQuiz } from './english/name';
+import { vocabQuiz } from './english/vocab';
+import { sentenceQuiz } from './english/sentence';
+import { gapQuiz } from './english/gap';
 
 export function registerGames(): void {
   registerGame({
@@ -67,4 +72,10 @@ export function registerGames(): void {
   registerGame({ id: 'maze', island: 'thinking', title: 'gameMaze', pic: 'compass', ages: ['3-5', '6-8', '9-11'], bands: mazeQuiz.bands, open: () => quizScreen(mazeQuiz) });
   registerGame({ id: 'logic', island: 'thinking', title: 'gameLogic', pic: 'brain', ages: ['3-5', '6-8', '9-11'], bands: logicQuiz.bands, open: () => quizScreen(logicQuiz) });
   registerGame({ id: 'robot', island: 'thinking', title: 'gameRobot', pic: 'robot', ages: ['3-5', '6-8', '9-11'], bands: robotQuiz.bands, open: () => quizScreen(robotQuiz) });
+  registerGame({ id: 'listen', island: 'english', title: 'gameListen', pic: 'headphone', ages: ['3-5', '6-8', '9-11'], bands: listenQuiz.bands, open: () => quizScreen(listenQuiz) });
+  registerGame({ id: 'name', island: 'english', title: 'gameName', pic: 'speech-balloon', ages: ['3-5', '6-8', '9-11'], bands: nameQuiz.bands, open: () => quizScreen(nameQuiz) });
+  registerGame({ id: 'vocab', island: 'english', title: 'gameVocab', pic: 'books', ages: ['6-8', '9-11'], bands: vocabQuiz.bands, open: () => quizScreen(vocabQuiz) });
+  registerGame({ id: 'spell', island: 'english', title: 'gameSpell', pic: 'input-latin-letters', ages: ['6-8', '9-11'], bands: spellQuiz.bands, open: () => quizScreen(spellQuiz) });
+  registerGame({ id: 'sentence', island: 'english', title: 'gameSentence', pic: 'locomotive', ages: ['6-8', '9-11'], bands: sentenceQuiz.bands, open: () => quizScreen(sentenceQuiz) });
+  registerGame({ id: 'gap', island: 'english', title: 'gameGap', pic: 'red-question-mark', ages: ['6-8', '9-11'], bands: gapQuiz.bands, open: () => quizScreen(gapQuiz) });
 }

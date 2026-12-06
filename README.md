@@ -43,7 +43,7 @@ After that the app opens on **"Who is playing today?"**. A child taps their anim
 
 | | |
 |---|---|
-| **A map with islands** | Letter Island, Number Island and Thinking Island, each with games for every age level, and the child's own farm. More islands are being built. |
+| **A map with islands** | Letter Island, Number Island, Thinking Island and English Island, each with games for every age level, and the child's own farm. More islands are being built. |
 | **Write letters** (3–5, 6–8) | Every letter, capital and small: the app shows how it is written, then the child traces it with the pen or a finger, starting at the green dot. The voice says the letter's **sound** and a word that starts with it, with a picture. |
 | **Hear the sound** (3–5, 6–8) | The voice says the sound of a letter; which picture starts with it? Tapping a picture says its word. Later the letter is no longer shown, and at the last step there is only the letter, without its sound. |
 | **First letter** (3–5, 6–8) | A picture and its word; which letter does the word start with? Tapping a letter says its sound. Later come letters that are easily mixed up (b d p, m n), and the last letter of a word. |
@@ -69,6 +69,12 @@ After that the app opens on **"Who is playing today?"**. A child taps their anim
 | **Maze** (all ages) | The child's own animal has to reach the star. The way is drawn with a finger or the pen. Every maze is new; the big ones have a key to fetch first. |
 | **Brain teasers** (all ages) | Which picture is missing from the grid? Little sudokus with pictures and numbers, and scales that tell which one is the heaviest. |
 | **Program the robot** (all ages) | First steps in programming: lay out a row of arrows, press the green button, and the robot walks them. Later the robot turns left and right, arrows are done several times, and there is a key to fetch. |
+| **Listen and choose** (English Island, all ages) | The voice says something in English ("dog", "red circle", "seven") and the child taps the picture. No reading is needed: the question is asked in the child's own language, and only the answer is English. Big headphones say it again. |
+| **What is it in English?** (all ages) | A picture, and English words to choose from. For children who cannot read yet the words are only heard: each card with an ear says its word when tapped, and the green button means "this one". Later the words are written. |
+| **Word power** (6–8, 9–11) | English and Afrikaans words side by side: a picture word into English, an English word back into Afrikaans, describing and doing words, opposites, rhymes, and at the end questions that are written in English. |
+| **Spell in English** (6–8, 9–11) | Build the word, with English words: the voice says the word in English and the letter tiles are tapped or dragged into place. |
+| **Build the sentence** (6–8, 9–11) | Word tiles are tapped in the right order. First the English sentence is heard; later it is given in Afrikaans and has to be said in English; at the last step one tile does not belong. |
+| **Which word fits?** (6–8, 9–11) | An English sentence with a gap: am, is or are; a or an; one and many; he, she and it; in, on and at; yesterday (went, saw, ate); bigger and biggest; how much and how many. |
 | **It adapts** | Each game quietly gets harder after good rounds and easier after hard ones, within the age level that was chosen. |
 | **Gentle with mistakes** | No red crosses. A hint and a second try; then the answer is shown and the question comes back later. |
 | **Stars** | One to three stars for every round. Stars are only ever added, never taken away. They are the coins for the child's farm. |
@@ -139,6 +145,7 @@ node tests/browser/check.cjs 1280 800         # behaviour of the learning games
 node tests/browser/farm.cjs 1280 800          # behaviour of the farm
 node tests/browser/thinking.cjs 1280 800      # the games of Thinking Island, every step of each
 node tests/browser/parents.cjs 1280 800       # progress, play-time limits and the music
+node tests/browser/english.cjs 1280 800       # the games of English Island, every step of each
 node tests/browser/walk.cjs tablet 1280 800   # a picture of every screen, in build/shots/
 ```
 

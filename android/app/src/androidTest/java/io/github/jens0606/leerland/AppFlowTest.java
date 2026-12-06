@@ -273,14 +273,14 @@ public class AppFlowTest {
 
     /** Answers the question on the screen with real taps; returns false when the round is over. */
     private boolean answer() throws Exception {
-        waitFor("a question or the end of the round", "L.q && (L.q.finished || document.querySelector('[data-option], .q-answers .pad:not(.off), .pay-tray:not(.off) .pay-piece, .pair-tray:not(.off):not(.busy) .ntile, .sort-item, .mem-card, .mem-eye, .maze, .rb-op'))", 40_000);
+        waitFor("a question or the end of the round", "L.q && (L.q.finished || document.querySelector('[data-option], .q-answers .pad:not(.off), .pay-tray:not(.off) .pay-piece, .pair-tray:not(.off):not(.busy) .ntile, .sort-item, .mem-card, .mem-eye, .maze, .rb-op, .ear-card, .wtray:not(.off) .wtile, .gap-option'))", 40_000);
         JSONObject q = new JSONObject(need("the question", "L.q"));
         if (q.getBoolean("finished")) return false;
         int index = q.getInt("index");
         if ("choice".equals(q.getString("kind"))) tap("[data-option=\"" + q.getInt("correct") + "\"]");
         else if ("custom".equals(q.getString("kind")) && "money".equals(q.getString("game"))) pay(q.getString("correct"), index % 2 == 0 ? MotionEvent.TOOL_TYPE_FINGER : MotionEvent.TOOL_TYPE_STYLUS);
         else if ("custom".equals(q.getString("kind")) && "puzzles".equals(q.getString("game"))) pair(q.getString("correct"), index % 2 == 0 ? MotionEvent.TOOL_TYPE_STYLUS : MotionEvent.TOOL_TYPE_FINGER);
-        else if ("custom".equals(q.getString("kind")) && q.getString("correct").matches("^(sort|pairs|gone|maze|robot):.*")) think(q.getString("correct"), index % 2 == 0 ? MotionEvent.TOOL_TYPE_STYLUS : MotionEvent.TOOL_TYPE_FINGER);
+        else if ("custom".equals(q.getString("kind")) && q.getString("correct").matches("^(sort|pairs|gone|maze|robot|hear|sentence|gap):.*")) think(q.getString("correct"), index % 2 == 0 ? MotionEvent.TOOL_TYPE_STYLUS : MotionEvent.TOOL_TYPE_FINGER);
         else {
             typeOnPad(String.valueOf(q.getInt("correct")));
             tap(".q-answers .pad .key.ok");
@@ -380,6 +380,22 @@ public class AppFlowTest {
                 py = y;
             }
             stroke(toolType, pts.toArray(new double[0][]));
+        } else if ("hear".equals(kind)) {
+            // English Island, for those who cannot read: a card with an ear is chosen, the green button says "this one".
+            tap(".ear-card[data-i=\"" + rest + "\"]", toolType);
+            waitFor("the card to be chosen", "document.querySelector('.ear-card.on[data-i=\"" + rest + "\"]')", 10_000);
+            tap(".ear-ok", other);
+        } else if ("sentence".equals(kind)) {
+            String[] words = rest.split("\\|");
+            for (int i = 0; i < words.length; i++) {
+                need("the tile of the next word", "(function(){var all=document.querySelectorAll('.wtile');for(var k=0;k<all.length;k++)all[k].removeAttribute('data-next');"
+                    + "var free=document.querySelectorAll('.wtile:not(.used)');for(var j=0;j<free.length;j++)if(free[j].dataset.word===" + JSONObject.quote(words[i]) + "){free[j].setAttribute('data-next','1');return 1}return null})()");
+                tap(".wtile[data-next]", i % 2 == 0 ? toolType : other);
+                waitFor("the word to stand in the sentence", "document.querySelectorAll('.sentence-line .sword').length===" + (i + 1), 10_000);
+            }
+        } else if ("gap".equals(kind)) {
+            need("the word that fits", "(function(){var all=document.querySelectorAll('.gap-option');for(var k=0;k<all.length;k++)if(all[k].dataset.word===" + JSONObject.quote(rest) + "){all[k].setAttribute('data-next','1');return 1}return null})()");
+            tap(".gap-option[data-next]", toolType);
         } else {
             String[] program = rest.split(",");
             for (int i = 0; i < program.length; i++) {
@@ -1081,6 +1097,103 @@ public class AppFlowTest {
                 tap(".topbar .back");
                 waitScreen("map");
                 assertEquals("it plays again", "map", get("L.music().tune"));
+                assertNull("no clip was missing: " + get("L.missing.join(' | ')"), get("L.missing.length?L.missing.join(' | '):null"));
+            } finally {
+                hush();
+            }
+        }
+    }
+
+    @Test
+    public void t10_englishIsland_listening_earCards_words_aSentence_andAGap() throws Exception {
+        try (ActivityScenario<MainActivity> scenario = ActivityScenario.launch(MainActivity.class)) {
+            try {
+                start();
+                eval("location.hash='#/profiles';return 1;");
+                waitScreen("profiles");
+                tap(".profile-card:nth-of-type(2)");
+                waitScreen("start");
+                tap("[data-age=\"6-8\"]");
+                tap("[data-challenge=\"normal\"]");
+                tap(".btn.play");
+                waitScreen("map");
+                assertEquals("four islands and the farm on the map", "5", get("document.querySelectorAll('.sea .island').length"));
+                assertEquals("all on the screen, nothing sticks out", "true", get("String(Array.prototype.every.call(document.querySelectorAll('.sea .island'),function(e){var r=e.getBoundingClientRect();return r.left>=0&&r.right<=window.innerWidth+1&&r.top>=0&&r.bottom<=window.innerHeight+1}))"));
+                tap("[data-island=\"english\"]");
+                waitScreen("island");
+                assertEquals("six games on English Island", "6", get("document.querySelectorAll('[data-game]').length"));
+                assertEquals("every game card has its picture", "true", get("Array.prototype.every.call(document.querySelectorAll('.game-card img'),function(i){return i.complete&&i.naturalWidth>0})"));
+                int starsAtStart = Integer.parseInt(need("the stars", "L.state.profile.stars"));
+                assertEquals("the app is in Afrikaans", "af", get("document.documentElement.lang"));
+
+                // Listen and choose: a whole round. The English voice speaks, though the app is in Afrikaans.
+                tap("[data-game=\"listen\"]");
+                waitFor("pictures to choose from", "L.q && L.q.game==='listen' && document.querySelectorAll('[data-option]').length>=3", 30_000);
+                waitFor("an English word to be heard", "L.played.some(function(x){return x.indexOf('en:')===0})", 30_000);
+                String heard = get("L.played.filter(function(x){return x.indexOf('en:')===0}).slice(-1)[0]");
+                int before = Integer.parseInt(need("what was said so far", "L.played.length"));
+                tap(".hear-again", MotionEvent.TOOL_TYPE_STYLUS);
+                waitFor("the headphones to say it again", "L.played.slice(" + before + ").indexOf('" + heard.replace("'", "\\'") + "')>=0", 20_000);
+                int guard = 0;
+                while (answer()) if (++guard > 12) fail("the round does not end");
+                waitFor("the results", "document.querySelector('.results')", 20_000);
+                assertEquals("every picture was right at the first try", "3", get("document.querySelector('.results').dataset.stars"));
+                log("listen: round done; it began with " + heard + "; stars " + get("L.state.profile.stars"));
+
+                // What is it in English? Cards with an ear, for a child who cannot read yet.
+                openAt("name", 2);
+                waitFor("three cards with an ear", "document.querySelectorAll('.ear-card').length===3 && document.querySelector('.name-stage .pic-card img')", 20_000);
+                assertEquals("the green button waits", "true", get("String(document.querySelector('.ear-ok').disabled)"));
+                String right = new JSONObject(need("the question", "L.q")).getString("correct").split(":")[1];
+                String wrong = String.valueOf((Integer.parseInt(right) + 1) % 3);
+                before = Integer.parseInt(need("what was said so far", "L.played.length"));
+                tap(".ear-card[data-i=\"" + wrong + "\"]", MotionEvent.TOOL_TYPE_STYLUS);
+                waitFor("the card to say its English word", "L.played.slice(" + before + ").some(function(x){return x.indexOf('en:')===0})", 20_000);
+                assertEquals("listening is not answering", "0", get("document.querySelectorAll('.ear-card.wrong').length"));
+                assertTrue("the right card and the green button", answer());
+                log("ear cards: done");
+                openAt("name", 4);
+                waitFor("written English words", "document.querySelectorAll('.word-options [data-option]').length===3", 20_000);
+                assertTrue("the written word is chosen", answer());
+
+                // Word power, spelling, a sentence and a gap.
+                openAt("vocab", 1);
+                waitFor("an Afrikaans word and its picture", "document.querySelector('.vocab-word[data-lang=\"af\"]') && document.querySelector('.vocab-pic img')", 20_000);
+                assertTrue("the English word is found", answer());
+                openAt("vocab", 4);
+                assertTrue("an opposite is found", answer());
+
+                openAt("spell", 2);
+                waitFor("letter tiles", "document.querySelector('.tray:not(.off) .ltile')", 20_000);
+                String word = get("document.querySelector('.slots').dataset.word");
+                assertTrue("an English word is built with the pen", buildWord(MotionEvent.TOOL_TYPE_STYLUS));
+                assertTrue("the English voice said it: " + word, "true".equals(get("String(L.played.indexOf('en:" + word + "')>=0)")));
+                log("spelling: " + word);
+
+                openAt("sentence", 2);
+                waitFor("word tiles", "document.querySelectorAll('.wtray .wtile').length>=3", 20_000);
+                String sentence = new JSONObject(need("the question", "L.q")).getString("correct");
+                tap(".wtile:not([data-word=\"" + sentence.substring(sentence.indexOf(':') + 1).split("\\|")[0] + "\"])");
+                assertEquals("a word that does not come first stays where it is", "0", get("document.querySelectorAll('.sentence-line .sword').length"));
+                think(sentence, MotionEvent.TOOL_TYPE_STYLUS);
+                String line = get("document.querySelector('.sentence-line').textContent");
+                assertTrue("the sentence stands, with a capital and a full stop: " + line, line != null && line.matches("^[A-Z].*[.?!]$"));
+                waitFor("the next sentence", "L.q && (L.q.finished || L.q.index!==0)", 40_000);
+                log("a sentence: " + line);
+                openAt("sentence", 4);
+                waitFor("the sentence in Afrikaans", "document.querySelector('.sentence-af')", 20_000);
+                assertTrue("it is said in English", answer());
+
+                openAt("gap", 2);
+                waitFor("a sentence with a gap", "document.querySelector('.gap-text .gap-slot') && document.querySelectorAll('.gap-option').length>=2", 20_000);
+                String gap = new JSONObject(need("the question", "L.q")).getString("correct");
+                think(gap, MotionEvent.TOOL_TYPE_FINGER);
+                assertEquals("the word is in the gap", gap.substring(gap.indexOf(':') + 1), get("document.querySelector('.gap-slot.filled').textContent"));
+                waitFor("the next sentence", "L.q && (L.q.finished || L.q.index!==0)", 40_000);
+
+                int starsAtEnd = Integer.parseInt(need("the stars", "L.state.profile.stars"));
+                log("english island; stars " + starsAtStart + " -> " + starsAtEnd);
+                assertTrue("a whole round earns at least three stars", starsAtEnd >= starsAtStart + 3);
                 assertNull("no clip was missing: " + get("L.missing.join(' | ')"), get("L.missing.length?L.missing.join(' | '):null"));
             } finally {
                 hush();
