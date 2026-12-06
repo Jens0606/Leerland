@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CLOSE_PAIRS, FAR_PAIRS, GROUPS, GROUP_PICS, TRIPLES, group } from '../src/content/groups';
+import { CLOSE_PAIRS, FAR_PAIRS, GROUPS, GROUP_PICS, TRIPLES, askedAndOthers, group } from '../src/content/groups';
 import { EXTRA_PICS, WORD_BY_ID, WORDS } from '../src/content/words';
 import { FARM_PICS } from '../src/farm/catalogue';
 import { LANGS, SAY, setLang } from '../src/i18n';
@@ -84,8 +84,24 @@ describe('find it', () => {
         const mine = group(f.ask!);
         expect(allDifferent(f.choices)).toBe(true);
         expect(f.choices.filter((c) => mine.words.includes(c))).toEqual([f.answer]);
+        // a question with one answer: fruit can be eaten too, and a chicken lives on land
+        expect(['otherfood', 'land']).not.toContain(f.ask);
+        const sameQuestion = GROUPS.filter((g) => g.ask === mine.ask);
+        for (const c of f.choices) if (c !== f.answer) expect(sameQuestion.some((g) => g.words.includes(c)), `${mine.ask}: ${c}`).toBe(false);
       }
     }
+  });
+
+  it('asks either way round where that is fair, and one way where it is not', () => {
+    const rnd = seeded(77);
+    const asked = new Set<string>();
+    for (let i = 0; i < MANY; i++) {
+      asked.add(askedAndOthers(['farm', 'wild'], rnd)[0].id);
+      expect(askedAndOthers(['fruit', 'otherfood'], rnd).map((g) => g.id)).toEqual(['fruit', 'otherfood']);
+      expect(askedAndOthers(['sea', 'land'], rnd).map((g) => g.id)).toEqual(['sea', 'land']);
+      expect(askedAndOthers(['birds', 'land'], rnd).map((g) => g.id)).toEqual(['birds', 'land']);
+    }
+    expect([...asked].sort()).toEqual(['farm', 'wild']);
   });
 });
 

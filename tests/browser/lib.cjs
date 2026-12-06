@@ -190,11 +190,20 @@ async function open({ width, height, shots, touch = false }) {
         await page.locator(`.mem-options [data-option="${i}"]`).click();
       } else if (kind === 'maze') {
         if (!right) return;
-        const box = await page.locator('.maze').boundingBox();
+        // (the maze is fitted to the screen a moment after it is drawn: wait until it lies still)
+        let box = await page.locator('.maze').boundingBox();
+        for (let i = 0; i < 20; i++) {
+          await page.waitForTimeout(120);
+          const now = await page.locator('.maze').boundingBox();
+          const still = now && box && Math.abs(now.x - box.x) < 0.5 && Math.abs(now.y - box.y) < 0.5 && Math.abs(now.width - box.width) < 0.5 && Math.abs(now.height - box.height) < 0.5;
+          box = now;
+          if (still) break;
+        }
         const w = Number(await page.locator('.maze').getAttribute('data-w'));
         const h = Number(await page.locator('.maze').getAttribute('data-h'));
         for (const cell of rest.split(' ').slice(1)) {
           const [x, y] = cell.split('.').map(Number);
+          box = (await page.locator('.maze').boundingBox()) || box;
           await page.mouse.click(box.x + ((x + 0.5) * box.width) / w, box.y + ((y + 0.5) * box.height) / h);
         }
       } else if (kind === 'robot') {

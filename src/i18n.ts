@@ -201,6 +201,7 @@ export const SAY = {
   askLand: { af: 'Watter een bly op land?', en: 'Which one lives on land?' },
   groupAnimals: { af: 'diere', en: 'animals' },
   groupFood: { af: 'kos', en: 'food' },
+  groupOtherFood: { af: 'ander kos', en: 'other food' },
   groupVehicles: { af: 'voertuie', en: 'vehicles' },
   groupClothes: { af: 'klere', en: 'clothes' },
   groupBody: { af: 'die lyf', en: 'the body' },

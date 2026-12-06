@@ -1,12 +1,11 @@
 // "Find it": the voice names a thing, or asks for a kind of thing, and the
 // child finds it among the pictures. Later: whose shadow is this, and what is
 // this little piece of a picture? Six steps.
-import { CLOSE_PAIRS, FAR_PAIRS, GROUPS, group } from '../../content/groups';
+import { CLOSE_PAIRS, FAR_PAIRS, GROUPS, askedAndOthers, group } from '../../content/groups';
 import { word } from '../../content/words';
 import { lang, t } from '../../i18n';
 import type { TierBands } from '../../levels';
 import { h, pic, pick, shuffle } from '../../ui/dom';
-import { coin } from '../kit';
 import type { Option, Question, QuizSpec, Rnd } from '../quiz';
 
 export const FIND_BANDS: TierBands = { '3-5': [1, 4], '6-8': [3, 6], '9-11': [5, 6] };
@@ -36,8 +35,7 @@ export function namedThing(tier: number, rnd: Rnd): Found {
 
 /** One of a kind among things that are not: "which one is an animal?" */
 export function kindOfThing(tier: number, rnd: Rnd): Found {
-  const [a, b] = pick(tier <= 3 ? FAR_PAIRS : CLOSE_PAIRS, rnd);
-  const [mine, others] = coin(rnd) ? [group(a), group(b)] : [group(b), group(a)];
+  const [mine, others] = askedAndOthers(pick(tier <= 3 ? FAR_PAIRS : CLOSE_PAIRS, rnd), rnd);
   const answer = pick(mine.words, rnd);
   const wrong = shuffle(others.words.filter((w) => !mine.words.includes(w)), rnd).slice(0, tier <= 3 ? 2 : 3);
   return { choices: shuffle([answer, ...wrong], rnd), answer, ask: mine.id };

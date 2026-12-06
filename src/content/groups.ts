@@ -27,7 +27,7 @@ export const GROUPS: Group[] = [
   G('toys', 'groupToys', 'askToy', 'teddy-bear', 'ball balloon kite teddy yoyo drum robot'),
   // groups inside the animals and the food: for harder questions
   G('fruit', 'groupFruit', 'askFruit', 'red-apple', 'apple banana watermelon strawberry grapes orange pineapple pear lemon mango'),
-  G('otherfood', 'groupFood', 'askFood', 'fork-and-knife', 'carrot egg tomato bread cheese cake potato mushroom hamburger popcorn'),
+  G('otherfood', 'groupOtherFood', 'askFood', 'fork-and-knife', 'carrot egg tomato bread cheese cake potato mushroom hamburger popcorn'),
   G('farm', 'groupFarm', 'askFarm', 'tractor', 'horse pig goat sheep cow duck chicken'),
   G('wild', 'groupWild', 'askWild', 'deciduous-tree', 'lion elephant giraffe zebra rhino hippo leopard monkey crocodile tiger kangaroo wolf bear'),
   G('sea', 'groupSea', 'askSea', 'water-wave', 'dolphin whale shark fish octopus crab'),
@@ -53,6 +53,21 @@ export const FAR_PAIRS: Array<[string, string]> = [
 export const CLOSE_PAIRS: Array<[string, string]> = [
   ['farm', 'wild'], ['fruit', 'otherfood'], ['sea', 'land'], ['birds', 'land'], ['sea', 'farm'], ['clothes', 'body'], ['toys', 'vehicles'],
 ];
+
+/**
+ * Groups that are never the one asked for: "which one can you eat?" has no
+ * single answer among fruit, nor "which one lives on land?" among birds.
+ * (They are still what the others are: "which one is a fruit?" among other food.)
+ */
+const NEVER_ASKED: ReadonlySet<string> = new Set(['otherfood', 'land']);
+
+/** Of two groups: the one a question asks for, and the one the wrong answers come from. */
+export function askedAndOthers(pair: readonly [string, string], rnd: () => number): [Group, Group] {
+  const [a, b] = pair.map(group);
+  if (NEVER_ASKED.has(a.id)) return [b, a];
+  if (NEVER_ASKED.has(b.id)) return [a, b];
+  return rnd() < 0.5 ? [a, b] : [b, a];
+}
 
 /** Three groups for three baskets. */
 export const TRIPLES: Array<[string, string, string]> = [
