@@ -3,13 +3,16 @@
 import { refresh, replace, state } from '../app';
 import { saveRound, type RoundSaved } from '../db';
 import { farmRound } from '../farm/store';
+import { game as gameOf } from './registry';
 import { SAY_MANY, lang, t, ui, type SayManyKey } from '../i18n';
-import type { Level } from '../levels';
+import { CHALLENGE_PIC, CHALLENGE_SAY, type Level } from '../levels';
+import { KIND_PIC } from '../wallet';
+import { stickerArt, stickerDefs } from '../ui/sticker-art';
 import { clockIsUp } from '../playclock';
 import { sfx } from '../sfx';
 import { say } from '../voice/player';
 import { button, h, icon, pic, pick, stars, wait } from '../ui/dom';
-import { avatar, starBadge } from '../ui/common';
+import { avatar, walletBadge } from '../ui/common';
 
 export function level(): Level {
   const p = state.profile!;
@@ -43,6 +46,7 @@ export async function storeRound(f: Finished): Promise<RoundSaved> {
     stars: f.stars,
     tier: f.nextTier,
     score: f.score,
+    island: gameOf(f.game)?.island,
     record: {
       age: p.age,
       challenge: p.challenge,
@@ -53,7 +57,8 @@ export async function storeRound(f: Finished): Promise<RoundSaved> {
       duration: Date.now() - f.startedAt,
     },
   });
-  p.stars = saved.totalStars;
+  if (saved.profile) Object.assign(p, saved.profile);
+  else p.stars = saved.totalStars;
   // Every round brings water to the child's farm.
   saved.water = await farmRound(p.id, p.age, f.game, f.stars).catch(() => undefined);
   return saved;
@@ -69,7 +74,7 @@ export interface ResultActions {
 /** The panel at the end of a round: stars, praise, and what to do next. */
 export function showResults(host: HTMLElement, f: Finished, saved: RoundSaved, actions: ResultActions, extra?: HTMLElement): HTMLElement {
   const row = stars(0, 'huge');
-  const total = h('span', { class: 'player-chip' }, avatar(state.profile!, 'small'), starBadge(state.profile!.stars - state.profile!.spent));
+  const total = h('span', { class: 'player-chip' }, avatar(state.profile!, 'small'), walletBadge(state.profile!));
   const score = f.score !== undefined
     ? h('p', { class: 'score-line' }, `${ui('score')}: `, h('strong', { 'data-score': f.score }, String(f.score)), saved.best !== undefined ? `  ·  ${ui('best')}: ${saved.best}` : '')
     : null;
@@ -92,13 +97,29 @@ export function showResults(host: HTMLElement, f: Finished, saved: RoundSaved, a
     toFarm.dataset.action = 'farm';
     toFarm.setAttribute('aria-label', `${t('farmWaterEarned')} ${t('farmTitle')}`);
   }
+  const paid = saved.paid;
+  const earned = paid && paid.points > 0
+    ? h('p', { class: 'earned-line', 'data-kind': paid.kind, 'data-points': paid.points, 'data-bonus': paid.bonus, 'data-factor': paid.factor },
+        `+${paid.points} `, pic(KIND_PIC[paid.kind], 'wallet-pic'),
+        paid.general ? ` +${paid.general} ` : null,
+        paid.general ? h('span', { class: 'star on' }, '★') : null,
+        paid.bonus > 0 ? h('small', {}, ` ${ui('levelBonus', { n: paid.bonus })}`) : null,
+        paid.factor < 1 ? h('small', { class: 'repeat-note' }, ` ${ui('repeatPaysLess')}`) : null)
+    : null;
+  const opened = saved.unlocked
+    ? h('p', { class: 'unlocked-line', 'data-level': saved.unlocked }, pic(CHALLENGE_PIC[saved.unlocked]), ` ${ui('levelUnlocked', { name: t(CHALLENGE_SAY[saved.unlocked]) })}`)
+    : null;
+  const won = saved.sticker
+    ? h('div', { class: 'sticker-won', 'data-theme': saved.sticker.sticker.theme, 'data-tier': saved.sticker.sticker.tier, 'data-upgraded': saved.sticker.upgraded ? 1 : 0 },
+        stickerDefs(), stickerArt(saved.sticker.sticker, 'big'), h('strong', {}, ui(saved.sticker.upgraded ? 'stickerBetter' : 'stickerNew')))
+    : null;
   const panel = h('div', { class: 'results', 'data-stars': f.stars },
     h('h2', {}, t('youDidIt')),
     extra ?? null,
     row,
     saved.newBest ? h('p', { class: 'new-best' }, t('newBest')) : null,
     score,
-    h('div', { class: 'results-total' }, total, toFarm),
+    h('div', { class: 'results-total' }, total, toFarm, earned, won, opened),
     h('div', { class: 'results-actions' }, backBtn, again, next));
   host.append(panel);
   void (async () => {

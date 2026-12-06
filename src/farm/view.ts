@@ -10,7 +10,8 @@ import { ISLANDS } from '../games/registry';
 import { sfx } from '../sfx';
 import { say } from '../voice/player';
 import { button, h, icon, pic } from '../ui/dom';
-import { dialog, speaker, starBadge, topBar, type Dialog } from '../ui/common';
+import { KIND_PIC, pay, power, totalHave, type PointKind } from '../wallet';
+import { dialog, speaker, topBar, walletBadge, type Dialog } from '../ui/common';
 import { art } from './art';
 import {
   CATEGORIES, CROPS, GOOD, GOODS, KIND, KINDS, MAT, MATS, MEDALS, ORDERS_LEVEL, PLOT, RECIPES, WORKER, WORKER_TYPES, WORKS,
@@ -56,14 +57,16 @@ export async function farmScreen(): Promise<Screen> {
   let disposed = false;
   let dirty = false;
 
-  const coins = () => p.stars - p.spent;
+  /** what a child can pay for something of a kind: its points and the general stars */
+  const coins = (kind: PointKind = 'building') => power(p, kind);
+  const kindOf = (k: Kind): PointKind => (k.cat === 'plants' ? 'plant' : k.cat === 'animals' ? 'animal' : k.cat === 'fun' ? 'decor' : 'building');
   const save = async () => {
     farm.seen = Date.now();
     dirty = false;
     await saveFarm(p.id, farm);
   };
-  const spend = async (stars: number) => {
-    p.spent += stars;
+  const spend = async (stars: number, kind: PointKind = 'building') => {
+    pay(p, kind, stars);
     await saveProfile(p);
   };
   const close = () => {
@@ -193,9 +196,9 @@ export async function farmScreen(): Promise<Screen> {
 
   // ----- the bars -----
 
-  function costRow(cost: Cost | undefined, stars?: number): HTMLElement {
+  function costRow(cost: Cost | undefined, stars?: number, kind: PointKind = 'building'): HTMLElement {
     const row = h('span', { class: 'cost-row' });
-    if (stars !== undefined) row.append(h('span', { class: `price ${coins() < stars ? 'short' : ''}`.trim(), 'data-price': stars }, h('span', { class: 'star on' }, '★'), String(stars)));
+    if (stars !== undefined) row.append(h('span', { class: `price ${coins(kind) < stars ? 'short' : ''}`.trim(), 'data-price': stars, 'data-kind': kind }, pic(KIND_PIC[kind], 'wallet-pic'), String(stars)));
     for (const [m, n] of Object.entries(cost ?? {}) as Array<[Mat, number]>) {
       row.append(h('span', { class: `mat-cost ${matCount(farm, m) < n ? 'short' : ''}`.trim(), 'data-mat': m, 'data-need': n }, farmPic(MAT.get(m)!.pic), String(n)));
     }
@@ -209,8 +212,8 @@ export async function farmScreen(): Promise<Screen> {
     levelChip.dataset.level = String(lv.level);
     waterChip.replaceChildren(pic('droplet'), h('span', { class: 'chip-text' }, String(farm.water)));
     waterChip.dataset.water = String(farm.water);
-    starChip.replaceChildren(starBadge(coins()));
-    scene.stars = coins();
+    starChip.replaceChildren(walletBadge(p));
+    scene.stars = coins('building');
     scene.landPrice = plotCost(farm);
 
     const room = storeRoom(farm);
@@ -234,7 +237,7 @@ export async function farmScreen(): Promise<Screen> {
     if (mode.type === 'place') {
       const k = mode.kind;
       modeBar.append(h('span', { class: 'mode-what' }, farmPic(k.pic), h('span', {}, t('farmWhere'))));
-      if (mode.from === 'shop') modeBar.append(costRow(k.cost, priceOf(farm, k)));
+      if (mode.from === 'shop') modeBar.append(costRow(k.cost, priceOf(farm, k), kindOf(k)));
       const ok = Boolean(scene.ghost?.ok);
       const yes = button(`round primary mode-done ${ok ? '' : 'dim'}`.trim(), () => void commitPlace(), icon('check'));
       yes.dataset.action = 'mode-done';
@@ -246,9 +249,9 @@ export async function farmScreen(): Promise<Screen> {
       modeBar.append(h('span', { class: 'mode-what' }, pic('house-with-garden'), h('span', {}, plan?.why === 'small' ? t('farmPenSmall') : plan && !plan.ok ? t('farmPenBlocked') : t('farmPenHint'))));
       let ok = false;
       if (plan?.ok && plan.pieces.length) {
-        const cost = penCost(farm, plan.pieces, coins());
+        const cost = penCost(farm, plan.pieces, coins('animal'));
         ok = cost.check === 'ok';
-        modeBar.append(costRow({ wood: cost.wood }, cost.stars));
+        modeBar.append(costRow({ wood: cost.wood }, cost.stars, 'animal'));
       }
       const yes = button(`round primary mode-done ${ok ? '' : 'dim'}`.trim(), () => void commitPen(), icon('check'));
       yes.dataset.action = 'mode-done';
@@ -316,9 +319,9 @@ export async function farmScreen(): Promise<Screen> {
       }
     } else if (sel.type === 'plot') {
       const price = plotCost(farm);
-      const afford = coins() >= price;
+      const afford = coins('building') >= price;
       actions.append(h('span', { class: 'act-name' }, pic('world-map'), h('span', {}, t('farmLandPrice'))));
-      const buy = button(`pill act primary ${afford ? '' : 'dim'}`.trim(), () => void askLand(sel.plot), h('span', { class: 'star on' }, '★'), h('span', {}, String(price)));
+      const buy = button(`pill act primary ${afford ? '' : 'dim'}`.trim(), () => void askLand(sel.plot), pic(KIND_PIC.building, 'wallet-pic'), h('span', {}, String(price)));
       buy.dataset.action = 'buy-land';
       buy.dataset.price = String(price);
       actions.append(buy);
@@ -393,10 +396,10 @@ export async function farmScreen(): Promise<Screen> {
   }
 
   function priceTag(k: Kind): HTMLElement {
-    const check = canBuy(farm, k, coins());
+    const check = canBuy(farm, k, coins(kindOf(k)));
     if (check === 'have') return h('span', { class: 'price have' }, icon('check'));
     if (check === 'level') return h('span', { class: 'price locked' }, pic('locked'), `${t('farmLevel')} ${k.level}`);
-    return costRow(k.cost, priceOf(farm, k));
+    return costRow(k.cost, priceOf(farm, k), kindOf(k));
   }
 
   // ----- putting things down -----
@@ -474,7 +477,7 @@ export async function farmScreen(): Promise<Screen> {
     } else if (mode.from === 'shed') {
       item = unstore(farm, k.id, x, y);
     } else {
-      const check = canBuy(farm, k, coins());
+      const check = canBuy(farm, k, coins(kindOf(k)));
       if (check !== 'ok') {
         void say(check === 'mats' ? t('farmNoMats') : t('farmNoStars'));
         leaveMode();
@@ -482,7 +485,7 @@ export async function farmScreen(): Promise<Screen> {
       }
       const price = priceOf(farm, k);
       item = placeNew(farm, k, x, y);
-      if (item) await spend(price);
+      if (item) await spend(price, kindOf(k));
     }
     if (!item) return;
     dirty = true;
@@ -491,7 +494,7 @@ export async function farmScreen(): Promise<Screen> {
     pop(item.id);
     const from = mode.from;
     // small things for fun can be put down one after the other
-    const more = from === 'shed' ? (farm.shed[k.id] ?? 0) > 0 : from === 'shop' && k.cat === 'fun' && k.price <= 4 && canBuy(farm, k, coins()) === 'ok';
+    const more = from === 'shed' ? (farm.shed[k.id] ?? 0) > 0 : from === 'shop' && k.cat === 'fun' && k.price <= 4 && canBuy(farm, k, coins(kindOf(k))) === 'ok';
     if (more) {
       scene.valid = validTiles(k);
       mode = { type: 'place', kind: k, from: from === 'move' ? 'shop' : from };
@@ -549,11 +552,11 @@ export async function farmScreen(): Promise<Screen> {
     const plan = planRing(farm, mode.a.x, mode.a.y, mode.b.x, mode.b.y, scene.now);
     if (plan.why === 'small') return void say(t('farmPenSmall'));
     if (!plan.ok) return void say(t('farmPenBlocked'));
-    const cost = penCost(farm, plan.pieces, coins());
+    const cost = penCost(farm, plan.pieces, coins('animal'));
     if (cost.check === 'stars') return void say(t('farmNoStars'));
     if (cost.check === 'mats') return void say(t('farmNoMats'));
     if (!plan.pieces.length || !buildPen(farm, plan.pieces)) return void say(t('farmPenBlocked'));
-    await spend(cost.stars);
+    await spend(cost.stars, 'animal');
     dirty = true;
     await save();
     sfx('win');
@@ -566,7 +569,7 @@ export async function farmScreen(): Promise<Screen> {
   // ----- the shop -----
 
   function choose(k: Kind): void {
-    const check = canBuy(farm, k, coins());
+    const check = canBuy(farm, k, coins(kindOf(k)));
     if (check === 'have') void say([nameOf(k), t('farmHaveIt')]);
     else if (check === 'level') void say([nameOf(k), t('farmLater')]);
     else if (check === 'stars') void say([nameOf(k), t('farmNoStars')]);
@@ -594,9 +597,9 @@ export async function farmScreen(): Promise<Screen> {
       grid.append(card);
     }
     for (const k of shopList(cat)) {
-      const card = button(`shop-card ${canBuy(farm, k, coins())}`, () => choose(k), farmPic(k.pic), h('span', { class: 'shop-name' }, nameOf(k)), priceTag(k));
+      const card = button(`shop-card ${canBuy(farm, k, coins(kindOf(k)))}`, () => choose(k), farmPic(k.pic), h('span', { class: 'shop-name' }, nameOf(k)), priceTag(k));
       card.dataset.kind = k.id;
-      card.dataset.check = canBuy(farm, k, coins());
+      card.dataset.check = canBuy(farm, k, coins(kindOf(k)));
       if (k.note) {
         const note = k.note;
         const info = button('round info', (e) => {
@@ -617,14 +620,14 @@ export async function farmScreen(): Promise<Screen> {
     const next = nextHouse(farm);
     const body = h('div', { class: 'house-row' }, h('div', { class: 'house-now' }, farmPic(now.pic), h('span', {}, nameOf(now))));
     if (next) {
-      const check = farmLevel(farm) < next.level ? 'level' : coins() < next.price ? 'stars' : lacking(farm, next.cost).length ? 'mats' : 'ok';
+      const check = farmLevel(farm) < next.level ? 'level' : coins('building') < next.price ? 'stars' : lacking(farm, next.cost).length ? 'mats' : 'ok';
       const build = button(`shop-card ${check}`, async () => {
         if (check === 'level') return void say([nameOf(next), t('farmLater')]);
         if (check === 'stars') return void say([nameOf(next), t('farmNoStars')]);
         if (check === 'mats') return void say([nameOf(next), t('farmNoMats')]);
         const built = upgradeHouse(farm);
         if (!built) return;
-        await spend(next.price);
+        await spend(next.price, 'building');
         dirty = true;
         await save();
         close();
@@ -758,13 +761,13 @@ export async function farmScreen(): Promise<Screen> {
   function askHire(job: Job2): void {
     const wt = WORKER.get(job)!;
     const price = workerPrice(farm.workers.length);
-    const check = canHire(farm, job, coins());
+    const check = canHire(farm, job, coins('building'));
     if (check === 'level') return void say([nameOf(wt), t('farmWorkerLater')]);
     if (check === 'stars') return void say([nameOf(wt), t('farmNoStars')]);
     const yes = button('round big primary', async () => {
-      if (canHire(farm, job, coins()) !== 'ok') return;
+      if (canHire(farm, job, coins('building')) !== 'ok') return;
       const w = hire(farm, job);
-      await spend(price);
+      await spend(price, 'building');
       dirty = true;
       await save();
       close();
@@ -776,7 +779,7 @@ export async function farmScreen(): Promise<Screen> {
     }, icon('check'));
     yes.dataset.action = 'hire-yes';
     yes.setAttribute('aria-label', 'OK');
-    panel('hire-panel', 'farmWorkers', t('farmHire'), h('div', { class: 'panel-note' }, pic(wt.pic, 'note-pic'), h('p', {}, nameOf(wt)), h('span', { class: 'price' }, h('span', { class: 'star on' }, '★'), String(price))), yes);
+    panel('hire-panel', 'farmWorkers', t('farmHire'), h('div', { class: 'panel-note' }, pic(wt.pic, 'note-pic'), h('p', {}, nameOf(wt)), h('span', { class: 'price' }, pic(KIND_PIC.building, 'wallet-pic'), String(price))), yes);
     void say([nameOf(wt), t('farmHire')]);
   }
 
@@ -784,10 +787,10 @@ export async function farmScreen(): Promise<Screen> {
     const price = workerPrice(farm.workers.length);
     const grid = h('div', { class: 'card-grid workers' });
     for (const wt of WORKER_TYPES) {
-      const check = canHire(farm, wt.id, coins());
+      const check = canHire(farm, wt.id, coins('building'));
       const mine = farm.workers.filter((w) => w.job === wt.id).length;
       const card = button(`shop-card ${check}`, () => askHire(wt.id), pic(wt.pic), h('span', { class: 'shop-name' }, nameOf(wt)),
-        check === 'level' ? h('span', { class: 'price locked' }, pic('locked'), `${t('farmLevel')} ${wt.level}`) : h('span', { class: `price ${check === 'stars' ? 'short' : ''}`.trim(), 'data-price': price }, h('span', { class: 'star on' }, '★'), String(price)),
+        check === 'level' ? h('span', { class: 'price locked' }, pic('locked'), `${t('farmLevel')} ${wt.level}`) : h('span', { class: `price ${check === 'stars' ? 'short' : ''}`.trim(), 'data-price': price }, pic(KIND_PIC.building, 'wallet-pic'), String(price)),
         mine ? h('span', { class: 'have-count' }, `×${mine}`) : null);
       card.dataset.worker = wt.id;
       card.dataset.check = check;
@@ -872,10 +875,10 @@ export async function farmScreen(): Promise<Screen> {
 
   async function askLand(plot: string): Promise<void> {
     const price = plotCost(farm);
-    if (coins() < price) return void say(t('farmNoStars'));
+    if (coins('building') < price) return void say(t('farmNoStars'));
     const yes = button('round big primary', async () => {
       if (!buyPlot(farm, plot)) return;
-      await spend(price);
+      await spend(price, 'building');
       dirty = true;
       await save();
       close();
@@ -887,7 +890,7 @@ export async function farmScreen(): Promise<Screen> {
     }, icon('check'));
     yes.dataset.action = 'buy-land-yes';
     yes.setAttribute('aria-label', 'OK');
-    panel('land-panel', 'farmTitle', t('farmBuyLand'), h('div', { class: 'panel-note' }, pic('world-map', 'note-pic'), h('p', {}, t('farmBuyLand')), h('span', { class: 'price' }, h('span', { class: 'star on' }, '★'), String(price))), yes);
+    panel('land-panel', 'farmTitle', t('farmBuyLand'), h('div', { class: 'panel-note' }, pic('world-map', 'note-pic'), h('p', {}, t('farmBuyLand')), h('span', { class: 'price' }, pic(KIND_PIC.building, 'wallet-pic'), String(price))), yes);
     void say(t('farmBuyLand'));
   }
 
@@ -1268,7 +1271,7 @@ export async function farmScreen(): Promise<Screen> {
     water: farm.water,
     xp: farm.xp,
     level: farmLevel(farm),
-    stars: coins(),
+    stars: totalHave(p),
     plots: [...farm.plots],
     goods: { ...farm.goods },
     mats: { ...farm.mats },

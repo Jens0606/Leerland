@@ -3,13 +3,22 @@
 // one tap on "Play" carries on.
 import { go, state, type Screen } from '../app';
 import { saveProfile } from '../db';
-import { t } from '../i18n';
-import { AGE_BANDS, AGE_LABEL, AGE_SAY, CHALLENGES, CHALLENGE_PIC, CHALLENGE_SAY, type AgeBand, type Challenge } from '../levels';
+import { t, ui } from '../i18n';
+import { AGE_BANDS, AGE_LABEL, AGE_SAY, CHALLENGES, CHALLENGE_PIC, CHALLENGE_SAY, UNLOCK_THREES, levelsOpen, type AgeBand, type Challenge } from '../levels';
 import { say } from '../voice/player';
 import { button, h, pic } from './dom';
 import { avatar, langSwitch, speaker, topBar } from './common';
 
 const AGE_PIC: Record<AgeBand, string> = { '3-5': 'baby-chick', '6-8': 'monkey', '9-11': 'owl' };
+
+/** Switched on by tests so that every level can be chosen. */
+function unlockAll(): boolean {
+  try {
+    return localStorage.getItem('leerland-unlock-all') === 'yes';
+  } catch {
+    return false;
+  }
+}
 
 export function startScreen(): Screen {
   const p = state.profile!;
@@ -30,15 +39,24 @@ export function startScreen(): Screen {
     b.dataset.age = a;
     ages.append(b);
   }
-  for (const c of CHALLENGES) {
-    const b = button('level-card', () => {
+  // a level is earned: three stars in some rounds of the one before it (tests may open them all)
+  const open = unlockAll() ? CHALLENGES.length : levelsOpen(p.threes, p.challenge);
+  CHALLENGES.forEach((c, i) => {
+    const locked = i >= open;
+    const b = button(`level-card${locked ? ' locked' : ''}`, () => {
+      if (locked) {
+        void say(t(CHALLENGE_SAY[c]));
+        return;
+      }
       challenge = c as Challenge;
       draw();
       void say(t(CHALLENGE_SAY[c]));
-    }, pic(CHALLENGE_PIC[c]), h('span', { class: 'level-name' }, t(CHALLENGE_SAY[c])));
+    }, locked ? pic('locked') : pic(CHALLENGE_PIC[c]), h('span', { class: 'level-name' }, t(CHALLENGE_SAY[c])),
+    locked ? h('span', { class: 'level-lock' }, ui('levelLocked', { n: UNLOCK_THREES[c], name: t(CHALLENGE_SAY[CHALLENGES[i - 1]]) })) : null);
     b.dataset.challenge = c;
+    if (locked) b.dataset.locked = '1';
     challenges.append(b);
-  }
+  });
   const play = button('primary play', async () => {
     p.age = age;
     p.challenge = challenge;

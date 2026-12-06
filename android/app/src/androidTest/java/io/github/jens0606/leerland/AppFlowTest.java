@@ -556,7 +556,7 @@ public class AppFlowTest {
     private void start() throws Exception {
         waitFor("the app to start", "window.__leerland && window.__leerland.ready", 90_000);
         // the lessons of the tutor are tested in the browser; here they would only be in the way
-        eval("localStorage.setItem('leerland-lessons','off');return 1;");
+        eval("localStorage.setItem('leerland-lessons','off');localStorage.setItem('leerland-unlock-all','yes');return 1;");
         awaitFront();
     }
 
@@ -639,8 +639,8 @@ public class AppFlowTest {
                 log("the pen wrote the number");
                 write(MotionEvent.TOOL_TYPE_FINGER);
                 waitFor("the stars", "document.querySelector('.results')", 30_000);
-                log("a finger wrote the number; stars: " + get("L.state.profile.stars"));
-                assertTrue(Integer.parseInt(get("L.state.profile.stars")) >= 1);
+                log("a finger wrote the number; stars: " + get("L.earned()"));
+                assertTrue(Integer.parseInt(get("L.earned()")) >= 1);
 
                 // After real touches the sound is on, and the voice really played its clips.
                 String played = waitFor("the voice to have played", "L.played.length>0 && L.played.join(' | ')", 20_000);
@@ -661,7 +661,7 @@ public class AppFlowTest {
             try {
                 start();
                 waitFor("the children to be there after the restart", "L.state.profiles.length===2", 20_000);
-                String starsBefore = need("the first child's stars", "L.state.profiles.filter(function(p){return p.name==='Toets'})[0].stars");
+                String starsBefore = need("the first child's stars", "(function(p){return p.stars+Object.keys(p.pts||{}).reduce(function(n,k){return n+p.pts[k]},0)})(L.state.profiles.filter(function(p){return p.name==='Toets'})[0])");
                 log("after the restart: " + get("L.state.profiles.map(function(p){return p.name+' '+p.stars+' '+p.age+' '+p.challenge}).join(', ')"));
                 assertTrue(Integer.parseInt(starsBefore) >= 1);
                 assertNotNull("the PIN is kept", get("L.state.settings.pinHash"));
@@ -684,7 +684,7 @@ public class AppFlowTest {
                 int guard = 0;
                 while (answer()) if (++guard > 30) fail("the round does not end");
                 waitFor("the results", "document.querySelector('.results')", 20_000);
-                String stars = get("L.state.profile.stars");
+                String stars = get("L.earned()");
                 log("counting round done; stars " + starsBefore + " -> " + stars);
                 assertTrue(Integer.parseInt(stars) > Integer.parseInt(starsBefore));
                 // The tablet's own Back button leaves the game.
@@ -720,7 +720,7 @@ public class AppFlowTest {
                 while (answer()) if (++guard > 30) fail("the round does not end");
                 waitFor("the score", "document.querySelector('.score-line [data-score]')", 20_000);
                 String score = get("document.querySelector('.score-line [data-score]').textContent");
-                log("sums against the clock: score " + score + ", stars " + get("L.state.profile.stars"));
+                log("sums against the clock: score " + score + ", stars " + get("L.earned()"));
                 assertTrue(Integer.parseInt(score) > 0);
                 // Nothing went wrong on the way.
                 assertNull("no clip was missing: " + get("L.missing.join(' | ')"), get("L.missing.length?L.missing.join(' | '):null"));
@@ -745,7 +745,7 @@ public class AppFlowTest {
                 tap("[data-island=\"letters\"]");
                 waitScreen("island");
                 assertEquals("six games on Letter Island for the youngest", "6", get("document.querySelectorAll('[data-game]').length"));
-                int starsAtStart = Integer.parseInt(need("the stars", "L.state.profile.stars"));
+                int starsAtStart = Integer.parseInt(need("the stars", "L.earned()"));
 
                 // Last letter: a picture, and the letters to choose from; a round is played with taps.
                 tap("[data-game=\"last\"]");
@@ -754,7 +754,7 @@ public class AppFlowTest {
                 int guard = 0;
                 while (answer()) if (++guard > 30) fail("the round does not end");
                 waitFor("the results", "document.querySelector('.results')", 20_000);
-                log("last letter: round done; stars " + get("L.state.profile.stars"));
+                log("last letter: round done; stars " + get("L.earned()"));
                 tap("[data-action=\"back\"]");
                 waitScreen("island");
 
@@ -774,7 +774,7 @@ public class AppFlowTest {
                 guard = 0;
                 while (buildWord(MotionEvent.TOOL_TYPE_FINGER)) if (++guard > 30) fail("the round does not end");
                 waitFor("the results", "document.querySelector('.results')", 20_000);
-                log("build the word: round done; stars " + get("L.state.profile.stars"));
+                log("build the word: round done; stars " + get("L.earned()"));
                 tap("[data-action=\"back\"]");
                 waitScreen("island");
 
@@ -801,7 +801,7 @@ public class AppFlowTest {
                 assertEquals("the strokes of every letter are numbered", "true", get("document.querySelectorAll('.board .mark-num').length>=" + text.length()));
                 write(MotionEvent.TOOL_TYPE_STYLUS);
                 waitFor("the results", "document.querySelector('.results')", 40_000);
-                int starsAtEnd = Integer.parseInt(need("the stars", "L.state.profile.stars"));
+                int starsAtEnd = Integer.parseInt(need("the stars", "L.earned()"));
                 log("wrote \"" + text + "\" with the pen; stars " + starsAtStart + " -> " + starsAtEnd);
                 assertTrue("three rounds earn at least three stars", starsAtEnd >= starsAtStart + 3);
                 assertTrue("the written word is said", "true".equals(get("L.played.indexOf('af:" + text + "')>=0")));
@@ -829,7 +829,7 @@ public class AppFlowTest {
                 waitScreen("island");
                 assertEquals("twelve games on Number Island at 6-8", "12", get("document.querySelectorAll('[data-game]').length"));
                 assertEquals("every game card has its picture", "true", get("Array.prototype.every.call(document.querySelectorAll('.game-card img'),function(i){return i.complete&&i.naturalWidth>0})"));
-                int starsAtStart = Integer.parseInt(need("the stars", "L.state.profile.stars"));
+                int starsAtStart = Integer.parseInt(need("the stars", "L.earned()"));
 
                 // A times table: chosen from the list, played with taps.
                 tap("[data-game=\"tables\"]");
@@ -842,7 +842,7 @@ public class AppFlowTest {
                 int guard = 0;
                 while (answer()) if (++guard > 30) fail("the round does not end");
                 waitFor("the results", "document.querySelector('.results')", 20_000);
-                log("times table of five: round done; stars " + get("L.state.profile.stars"));
+                log("times table of five: round done; stars " + get("L.earned()"));
 
                 // The shop: paying with coins, with a finger and with the pen in turn.
                 openAt("money", 3);
@@ -855,7 +855,7 @@ public class AppFlowTest {
                 while (answer()) if (++guard > 30) fail("the round does not end");
                 waitFor("the results", "document.querySelector('.results')", 20_000);
                 assertEquals("every payment was right at the first try", "3", get("document.querySelector('.results').dataset.stars"));
-                log("the shop: round done; stars " + get("L.state.profile.stars"));
+                log("the shop: round done; stars " + get("L.earned()"));
 
                 // The clock: drawn clocks, the time said when it is tapped.
                 openAt("clock", 4);
@@ -863,7 +863,7 @@ public class AppFlowTest {
                 guard = 0;
                 while (answer()) if (++guard > 30) fail("the round does not end");
                 waitFor("the results", "document.querySelector('.results')", 20_000);
-                log("the clock: round done; stars " + get("L.state.profile.stars"));
+                log("the clock: round done; stars " + get("L.earned()"));
 
                 // A number puzzle: which two make ten?
                 openAt("puzzles", 1);
@@ -873,7 +873,7 @@ public class AppFlowTest {
                 waitFor("the results", "document.querySelector('.results')", 20_000);
 
                 assertEquals("every pair was right at the first try", "3", get("document.querySelector('.results').dataset.stars"));
-                log("number pairs: round done; stars " + get("L.state.profile.stars"));
+                log("number pairs: round done; stars " + get("L.earned()"));
 
                 // A word sum is read out and answered on the number keys.
                 openAt("stories", 1);
@@ -881,7 +881,7 @@ public class AppFlowTest {
                 waitFor("the story to be read out", "L.played.some(function(x){return /\\?$/.test(x)})", 40_000);
                 assertTrue("the first word sum is answered", answer());
 
-                int starsAtEnd = Integer.parseInt(need("the stars", "L.state.profile.stars"));
+                int starsAtEnd = Integer.parseInt(need("the stars", "L.earned()"));
                 log("number island; stars " + starsAtStart + " -> " + starsAtEnd);
                 assertTrue("four rounds earn at least four stars", starsAtEnd >= starsAtStart + 4);
                 // Write it yourself: the pen writes a word freehand, the tablet reads it.
@@ -1071,7 +1071,7 @@ public class AppFlowTest {
                 waitScreen("island");
                 assertEquals("nine games on Thinking Island", "9", get("document.querySelectorAll('[data-game]').length"));
                 assertEquals("every game card has its picture", "true", get("Array.prototype.every.call(document.querySelectorAll('.game-card img'),function(i){return i.complete&&i.naturalWidth>0})"));
-                int starsAtStart = Integer.parseInt(need("the stars", "L.state.profile.stars"));
+                int starsAtStart = Integer.parseInt(need("the stars", "L.earned()"));
 
                 // Sorting: a whole round, things into baskets with the pen and a finger in turn.
                 tap("[data-game=\"sort\"]");
@@ -1082,7 +1082,7 @@ public class AppFlowTest {
                 while (answer()) if (++guard > 10) fail("the round does not end");
                 waitFor("the results", "document.querySelector('.results')", 20_000);
                 assertEquals("everything went into the right basket at the first try", "3", get("document.querySelector('.results').dataset.stars"));
-                log("sorting: round done; stars " + get("L.state.profile.stars"));
+                log("sorting: round done; stars " + get("L.earned()"));
 
                 // Memory: pairs of cards, or "which one is gone?", as it comes.
                 openAt("memory", 2);
@@ -1101,7 +1101,7 @@ public class AppFlowTest {
                 assertFalse("three mazes make a round", answer());
                 waitFor("the results", "document.querySelector('.results')", 20_000);
                 assertEquals("no long way round: three stars", "3", get("document.querySelector('.results').dataset.stars"));
-                log("the maze: round done, from " + start + "; stars " + get("L.state.profile.stars"));
+                log("the maze: round done, from " + start + "; stars " + get("L.earned()"));
 
                 // The robot: arrows, the green button, and the robot walks.
                 openAt("robot", 2);
@@ -1127,7 +1127,7 @@ public class AppFlowTest {
                 openAt("odd", 3);
                 assertTrue("the odd one out is found", answer());
 
-                int starsAtEnd = Integer.parseInt(need("the stars", "L.state.profile.stars"));
+                int starsAtEnd = Integer.parseInt(need("the stars", "L.earned()"));
                 log("thinking island; stars " + starsAtStart + " -> " + starsAtEnd);
                 assertTrue("two whole rounds earn at least four stars", starsAtEnd >= starsAtStart + 4);
                 assertNull("no clip was missing: " + get("L.missing.join(' | ')"), get("L.missing.length?L.missing.join(' | '):null"));
@@ -1262,13 +1262,13 @@ public class AppFlowTest {
                 tap("[data-challenge=\"normal\"]");
                 tap(".btn.play");
                 waitScreen("map");
-                assertEquals("six islands and the farm on the map", "7", get("document.querySelectorAll('.sea .island').length"));
+                assertEquals("six islands, the farm and the sticker book on the map", "8", get("document.querySelectorAll('.sea .island').length"));
                 assertEquals("all on the screen, nothing sticks out", "true", get("String(Array.prototype.every.call(document.querySelectorAll('.sea .island'),function(e){var r=e.getBoundingClientRect();return r.left>=0&&r.right<=window.innerWidth+1&&r.top>=0&&r.bottom<=window.innerHeight+1}))"));
                 tap("[data-island=\"english\"]");
                 waitScreen("island");
                 assertEquals("six games on English Island", "6", get("document.querySelectorAll('[data-game]').length"));
                 assertEquals("every game card has its picture", "true", get("Array.prototype.every.call(document.querySelectorAll('.game-card img'),function(i){return i.complete&&i.naturalWidth>0})"));
-                int starsAtStart = Integer.parseInt(need("the stars", "L.state.profile.stars"));
+                int starsAtStart = Integer.parseInt(need("the stars", "L.earned()"));
                 assertEquals("the app is in Afrikaans", "af", get("document.documentElement.lang"));
 
                 // Listen and choose: a whole round. The English voice speaks, though the app is in Afrikaans.
@@ -1283,7 +1283,7 @@ public class AppFlowTest {
                 while (answer()) if (++guard > 12) fail("the round does not end");
                 waitFor("the results", "document.querySelector('.results')", 20_000);
                 assertEquals("every picture was right at the first try", "3", get("document.querySelector('.results').dataset.stars"));
-                log("listen: round done; it began with " + heard + "; stars " + get("L.state.profile.stars"));
+                log("listen: round done; it began with " + heard + "; stars " + get("L.earned()"));
 
                 // What is it in English? Cards with an ear, for a child who cannot read yet.
                 openAt("name", 2);
@@ -1336,7 +1336,7 @@ public class AppFlowTest {
                 assertEquals("the word is in the gap", gap.substring(gap.indexOf(':') + 1), get("document.querySelector('.gap-slot.filled').textContent"));
                 waitFor("the next sentence", "L.q && (L.q.finished || L.q.index!==0)", 40_000);
 
-                int starsAtEnd = Integer.parseInt(need("the stars", "L.state.profile.stars"));
+                int starsAtEnd = Integer.parseInt(need("the stars", "L.earned()"));
                 log("english island; stars " + starsAtStart + " -> " + starsAtEnd);
                 assertTrue("a whole round earns at least three stars", starsAtEnd >= starsAtStart + 3);
                 assertNull("no clip was missing: " + get("L.missing.join(' | ')"), get("L.missing.length?L.missing.join(' | '):null"));
@@ -1364,9 +1364,9 @@ public class AppFlowTest {
                 tap("[data-challenge=\"normal\"]");
                 tap(".btn.play");
                 waitScreen("map");
-                assertEquals("six islands and the farm on the map", "7", get("document.querySelectorAll('.sea .island').length"));
+                assertEquals("six islands, the farm and the sticker book on the map", "8", get("document.querySelectorAll('.sea .island').length"));
                 assertEquals("all on the screen, nothing sticks out", "true", get("String(Array.prototype.every.call(document.querySelectorAll('.sea .island'),function(e){var r=e.getBoundingClientRect();return r.left>=0&&r.right<=window.innerWidth+1&&r.top>=0&&r.bottom<=window.innerHeight+1}))"));
-                int starsAtStart = Integer.parseInt(need("the stars", "L.state.profile.stars"));
+                int starsAtStart = Integer.parseInt(need("the stars", "((L.state.profile.pts||{}).animal||0)"));
 
                 // For the youngest the island opens the stories straight away.
                 tap("[data-island=\"story\"]", MotionEvent.TOOL_TYPE_STYLUS);
@@ -1410,7 +1410,7 @@ public class AppFlowTest {
                 waitFor("the results", "document.querySelector('.results')", 20_000);
                 assertEquals("every answer was right at the first try", "3", get("document.querySelector('.results').dataset.stars"));
                 assertEquals("the next story is offered", "1", get("document.querySelectorAll('.results [data-action=\"next\"]').length"));
-                int starsNow = Integer.parseInt(need("the stars", "L.state.profile.stars"));
+                int starsNow = Integer.parseInt(need("the stars", "((L.state.profile.pts||{}).animal||0)"));
                 assertEquals("three stars for the story", starsAtStart + 3, starsNow);
                 log("story " + id + ": questions done; stars " + starsAtStart + " -> " + starsNow);
                 tap(".results [data-action=\"next\"]");
@@ -1477,9 +1477,9 @@ public class AppFlowTest {
                 tap("[data-challenge=\"normal\"]");
                 tap(".btn.play");
                 waitScreen("map");
-                assertEquals("six islands and the farm on the map", "7", get("document.querySelectorAll('.sea .island').length"));
+                assertEquals("six islands, the farm and the sticker book on the map", "8", get("document.querySelectorAll('.sea .island').length"));
                 assertEquals("all on the screen, nothing sticks out", "true", get("String(Array.prototype.every.call(document.querySelectorAll('.sea .island'),function(e){var r=e.getBoundingClientRect();return r.left>=0&&r.right<=window.innerWidth+1&&r.top>=0&&r.bottom<=window.innerHeight+1}))"));
-                int starsAtStart = Integer.parseInt(need("the stars", "L.state.profile.stars"));
+                int starsAtStart = Integer.parseInt(need("the stars", "((L.state.profile.pts||{}).animal||0)"));
 
                 tap("[data-island=\"together\"]", MotionEvent.TOOL_TYPE_STYLUS);
                 waitScreen("together");
@@ -1517,7 +1517,7 @@ public class AppFlowTest {
                 waitFor("the end of the match", "L.duel.over && document.querySelector('.duel-end')", 20_000);
                 assertEquals("the first child won, two stars and one star", "0|2,1", get("L.duel.over.winner+'|'+L.duel.over.stars.join()"));
                 waitFor("the winner to be announced", "L.played.some(function(x){return x.indexOf('wenner')>0})", 40_000);
-                int starsNow = Integer.parseInt(need("the stars", "L.state.profile.stars"));
+                int starsNow = Integer.parseInt(need("the stars", "((L.state.profile.pts||{}).animal||0)"));
                 assertEquals("two stars for the winner", starsAtStart + 2, starsNow);
                 log("tug of war: won; stars " + starsAtStart + " -> " + starsNow);
 

@@ -6,11 +6,12 @@ import { listProgress } from '../db';
 import { GAMES, ISLANDS, gamesFor, type IslandId } from '../games/registry';
 import { button, h, pic, svg } from './dom';
 import { langSwitch, playerChip, speaker, topBar } from './common';
+import { countOf } from '../content/stickers';
 import { loadFarm } from '../farm/store';
 import { parentsButton } from './profiles';
 
 /** The picture of an island: sand, grass, and something growing on it. */
-function islandArt(id: IslandId | 'soon' | 'farm'): SVGSVGElement {
+function islandArt(id: IslandId | 'soon' | 'farm' | 'stickers'): SVGSVGElement {
   const palette: Record<string, [string, string]> = {
     letters: ['#7cc56a', '#4f9f46'],
     numbers: ['#9bd06a', '#5fa83f'],
@@ -20,6 +21,7 @@ function islandArt(id: IslandId | 'soon' | 'farm'): SVGSVGElement {
     together: ['#a9d977', '#58a55c'],
     soon: ['#cfd8b0', '#aab58a'],
     farm: ['#b7d66a', '#c98a4a'],
+    stickers: ['#f2b8d8', '#c77dff'],
   };
   const [grass, dark] = palette[id];
   const art = svg('svg', { viewBox: '0 0 300 200', class: 'island-art', 'aria-hidden': 'true' });
@@ -38,6 +40,16 @@ function islandArt(id: IslandId | 'soon' | 'farm'): SVGSVGElement {
     );
   }
   return art;
+}
+
+function journeyButton(): HTMLElement {
+  const b = button('round journey-btn', () => {
+    void say(t('journeyTitle'));
+    go('/journey');
+  }, pic('world-map'));
+  b.setAttribute('aria-label', t('journeyTitle'));
+  b.dataset.action = 'journey';
+  return b;
 }
 
 export async function mapScreen(): Promise<Screen> {
@@ -86,11 +98,22 @@ export async function mapScreen(): Promise<Screen> {
   farmButton.dataset.island = 'farm';
   farmButton.dataset.water = String(farm.water);
   sea.append(farmButton);
+  // The sticker book beside the farm: stickers come from rounds with three stars.
+  const stickerButton = button('island island-stickers', () => {
+    void say(t('stickerBook'));
+    go('/stickers');
+  },
+    islandArt('stickers'),
+    pic('framed-picture', 'island-animal'),
+    h('span', { class: 'island-sign' }, h('span', { class: 'island-name' }, t('stickerBook')), h('span', { class: 'island-stars' }, pic('sparkles'), String(countOf(p.stickers)))),
+  );
+  stickerButton.dataset.island = 'stickers';
+  sea.append(stickerButton);
   // (the rows of the map go by how many there are)
   sea.dataset.tiles = String(sea.querySelectorAll('.island').length);
   const title: SayKey = 'chooseIsland';
   const el = h('main', { class: 'screen map' },
-    topBar({ back: () => go('/profiles'), right: [playerChip(), langSwitch(), parentsButton()] }),
+    topBar({ back: () => go('/profiles'), right: [playerChip(), journeyButton(), langSwitch(), parentsButton()] }),
     h('div', { class: 'spoken hero' }, h('h1', {}, t(title)), speaker(() => t(title))),
     sea,
   );

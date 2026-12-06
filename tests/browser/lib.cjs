@@ -25,7 +25,7 @@ async function open({ width, height, shots, touch = false }) {
       await page.goto(URL);
       await page.waitForFunction(() => window.__leerland && window.__leerland.ready === true);
       // the lessons of the tutor have their own test
-      await page.evaluate(() => localStorage.setItem('leerland-lessons', 'off'));
+      await page.evaluate(() => { localStorage.setItem('leerland-lessons', 'off'); localStorage.setItem('leerland-unlock-all', 'yes'); });
     },
     async shot(name) {
       if (!shots) return;
@@ -337,6 +337,8 @@ async function open({ width, height, shots, touch = false }) {
         const p = all.find((x) => x.name === name);
         if (stars !== undefined) {
           p.stars = p.spent + stars;
+          p.pts = {};
+          p.used = {};
           tx.objectStore('profiles').put(p);
         }
         if (farm) {

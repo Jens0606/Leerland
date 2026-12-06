@@ -5,6 +5,7 @@ import { word } from '../content/words';
 import { say } from '../voice/player';
 import { button, h, icon } from './dom';
 import { avatar, langSwitch, speaker, starBadge } from './common';
+import { totalHave } from '../wallet';
 import { askPin } from './pinpad';
 
 export async function openParents(): Promise<void> {
@@ -27,7 +28,7 @@ export function profilesScreen(): Screen {
       chooseProfile(p);
       void say(helloText(lang(), word(p.animal)[lang()]));
       go('/start');
-    }, avatar(p, 'big'), h('span', { class: 'profile-name' }, p.name), starBadge(p.stars - p.spent));
+    }, avatar(p, 'big'), h('span', { class: 'profile-name' }, p.name), starBadge(totalHave(p)));
     b.dataset.profile = p.id;
     grid.append(b);
   }

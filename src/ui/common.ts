@@ -5,6 +5,7 @@ import { LANG_NAME, lang } from '../i18n';
 import { WORD_BY_ID } from '../content/words';
 import type { Profile } from '../db';
 import { say } from '../voice/player';
+import { general, have, KIND_PIC, POINT_KINDS, type Purse } from '../wallet';
 import { button, h, icon, pic } from './dom';
 
 /** A round "read it to me" button: says the given clips. */
@@ -43,6 +44,17 @@ export function starBadge(count: number): HTMLElement {
   return h('span', { class: 'star-badge', 'data-total-stars': count }, h('span', { class: 'star on' }, '★'), String(count));
 }
 
+/** The five kinds of points a child has: general stars and plant, animal, building and decoration points. */
+export function walletBadge(p: Purse, compact = false): HTMLElement {
+  const box = h('span', { class: 'wallet', 'data-total-stars': general(p) });
+  box.append(h('span', { class: 'wallet-item general', 'data-kind': 'star', title: 'stars' }, h('span', { class: 'star on' }, '★'), String(Math.max(0, general(p)))));
+  for (const k of POINT_KINDS) {
+    if (compact && have(p, k) <= 0) continue;
+    box.append(h('span', { class: 'wallet-item', 'data-kind': k, 'data-have': Math.max(0, have(p, k)) }, pic(KIND_PIC[k], 'wallet-pic'), String(Math.max(0, have(p, k)))));
+  }
+  return box;
+}
+
 export interface TopBarOptions {
   back?: (() => void) | false;
   title?: string;
@@ -63,7 +75,7 @@ export function topBar(o: TopBarOptions): HTMLElement {
 export function playerChip(): HTMLElement | null {
   const p = state.profile;
   if (!p) return null;
-  return h('span', { class: 'player-chip' }, avatar(p, 'small'), h('span', { class: 'player-name' }, p.name), starBadge(p.stars - p.spent));
+  return h('span', { class: 'player-chip' }, avatar(p, 'small'), h('span', { class: 'player-name' }, p.name), walletBadge(p, true));
 }
 
 // ----- number pad -----

@@ -2,7 +2,9 @@
 // the children's profiles, their stars and progress, and the settings.
 import { openDB, type DBSchema, type IDBPDatabase } from 'idb';
 import type { Avatar, Lang } from './i18n';
-import type { AgeBand, Challenge } from './levels';
+import { CHALLENGES, levelsOpen, type AgeBand, type Challenge } from './levels';
+import { award, type Award, type Collection, type Gender } from './content/stickers';
+import { credit, payout, REPEAT_WINDOW_MS, type Payout, type Pts } from './wallet';
 
 export interface Profile {
   id: string;
@@ -21,6 +23,15 @@ export interface Profile {
   createdAt: number;
   /** minutes of play a day that a parent allows; none or 0 means no limit */
   limit?: number;
+  /** points earned and used, by kind (plant, animal, building, decoration) */
+  pts?: Pts;
+  used?: Pts;
+  /** rounds with three stars at each level (they unlock the next level) */
+  threes?: Partial<Record<Challenge, number>>;
+  /** used to pick sticker themes: girl, boy or other */
+  gender?: Gender;
+  /** the stickers won, by game */
+  stickers?: Collection;
 }
 
 export interface Settings {
@@ -178,6 +189,8 @@ export interface RoundOutcome {
   stars: number;
   tier?: number;
   score?: number;
+  /** the island of the game: decides the kind of points */
+  island?: string;
   record: Omit<RoundRecord, 'id' | 'profileId' | 'game' | 'item' | 'stars' | 'score' | 'at'>;
 }
 
@@ -189,6 +202,14 @@ export interface RoundSaved {
   best?: number;
   /** water the round brought to the child's farm */
   water?: number;
+  /** what the round paid */
+  paid?: Payout;
+  /** a level that opened with this round */
+  unlocked?: Challenge;
+  /** the sticker this round won (three stars only) */
+  sticker?: Award;
+  /** the child's profile as it is now (points, stickers) */
+  profile?: Profile;
 }
 
 /** Stores a finished round: the stars are added to the child's total and the progress is updated. */
@@ -211,16 +232,32 @@ export async function saveRound(o: RoundOutcome): Promise<RoundSaved> {
     best,
     updatedAt: now,
   });
+  // the same game again and again pays less
+  const before = await tx.objectStore('rounds').index('byProfile').getAll(o.profileId);
+  const recent = before.filter((r) => r.game === o.game && now - r.at < REPEAT_WINDOW_MS).length;
   await tx.objectStore('rounds').add({ ...o.record, profileId: o.profileId, game: o.game, item: o.item, stars: o.stars, score: o.score, at: now });
   const profile = await tx.objectStore('profiles').get(o.profileId);
   let totalStars = o.stars;
+  let paid: Payout | undefined;
+  let unlocked: Challenge | undefined;
+  let sticker: Award | undefined;
   if (profile) {
-    profile.stars += o.stars;
+    paid = payout(o.stars, o.record.challenge, o.island ?? '', recent);
+    credit(profile, paid);
+    if (o.stars === 3) {
+      const open = levelsOpen(profile.threes, profile.challenge);
+      profile.threes = { ...profile.threes, [o.record.challenge]: (profile.threes?.[o.record.challenge] ?? 0) + 1 };
+      if (levelsOpen(profile.threes, profile.challenge) > open) unlocked = CHALLENGES[open];
+    }
+    if (o.stars === 3) {
+      profile.stickers ??= {};
+      sticker = award(profile.stickers, o.game, o.record.challenge, o.record.age, profile.gender) ?? undefined;
+    }
     totalStars = profile.stars;
     await tx.objectStore('profiles').put(profile);
   }
   await tx.done;
-  return { totalStars, newBest, best };
+  return { totalStars, newBest, best, paid, unlocked, sticker, profile: profile ?? undefined };
 }
 
 export async function listRounds(profileId: string): Promise<RoundRecord[]> {

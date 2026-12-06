@@ -5,6 +5,7 @@ import { LANGS, LANG_NAME, lang, ui } from '../i18n';
 import { isApp } from '../platform';
 import { button, h, icon } from './dom';
 import { avatar, dialog, starBadge, topBar } from './common';
+import { totalHave } from '../wallet';
 import { pinChooser, pinGate } from './pinpad';
 import { editProfile } from './profile-edit';
 import { APK_URL, checkForUpdate, currentVersion, loadKnown, newerVersion, type Known } from './update';
@@ -55,12 +56,13 @@ export function parentsScreen(): Screen {
     const progress = button('plain', () => go(`/progress/${p.id}`), icon('chart'), h('span', {}, ui('progress')));
     progress.dataset.action = 'progress';
     progress.setAttribute('aria-label', ui('progress'));
-    const row = h('div', { class: 'child-row' }, avatar(p, 'small'), h('span', { class: 'child-name' }, p.name), starBadge(p.stars - p.spent),
-      progress,
-      button('plain', async () => {
-        await editProfile(p);
-        await refresh();
-      }, icon('pen'), h('span', {}, ui('editChild'))));
+    const edit = button('plain', async () => {
+      await editProfile(p);
+      await refresh();
+    }, icon('pen'), h('span', {}, ui('editChild')));
+    edit.dataset.action = 'edit';
+    const row = h('div', { class: 'child-row' }, avatar(p, 'small'), h('span', { class: 'child-name' }, p.name), starBadge(totalHave(p)),
+      progress, edit);
     row.dataset.profile = p.id;
     children.append(row);
   }

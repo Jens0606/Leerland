@@ -220,7 +220,7 @@ const section = (name) => console.log(`- ${name}`);
     await layout('time is up');
     await fitsHeight('time is up');
     await app.shot('timeup');
-    check('the stars of the round were kept', (await app.hook('L.state.profile.stars')) >= 4);
+    check('the stars of the round were kept', (await app.hook('Object.values(L.state.profile.pts || {}).reduce((a, b) => a + b, 0)')) >= 4);
 
     section('there is no way around it');
     await toHash('#/map');

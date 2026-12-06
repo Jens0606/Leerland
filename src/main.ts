@@ -12,6 +12,8 @@ import { h } from './ui/dom';
 import { closeDialogs } from './ui/common';
 import { farmScreen } from './farm/view';
 import { islandScreen } from './ui/island';
+import { journeyScreen } from './ui/journey';
+import { stickerScreen } from './ui/stickers';
 import { mapScreen } from './ui/map';
 import { parentsScreen } from './ui/parents';
 import { progressScreen } from './ui/progress';
@@ -38,6 +40,8 @@ defineRoute('timeup', { make: timeUpScreen, needsProfile: true, parent: () => '/
 defineRoute('start', { make: startScreen, needsProfile: true, parent: () => '/profiles' });
 defineRoute('map', { make: mapScreen, needsProfile: true, parent: () => '/start' });
 defineRoute('island', { make: islandScreen, needsProfile: true, parent: () => '/map' });
+defineRoute('journey', { make: journeyScreen, needsProfile: true, parent: () => '/map' });
+defineRoute('stickers', { make: stickerScreen, needsProfile: true, parent: () => '/map' });
 defineRoute('farm', { make: farmScreen, needsProfile: true, parent: () => '/map' });
 defineRoute('game', {
   needsProfile: true,
@@ -66,6 +70,11 @@ h0.back = back;
 h0.games = (age: string) => GAMES.filter((g) => g.ages.includes(age as never)).map((g) => g.id);
 h0.music = musicState;
 h0.clock = clockState;
+/** everything a child has earned so far: general stars and the points of all kinds (for the tests) */
+h0.earned = (): number => {
+  const p = state.profile;
+  return p ? p.stars + Object.values(p.pts ?? {}).reduce((n, x) => n + (x ?? 0), 0) : 0;
+};
 h0.clockSkip = clockSkip;
 
 installAudioUnlock();

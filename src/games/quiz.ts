@@ -6,7 +6,7 @@
 import { back, go, state, type Screen } from '../app';
 import { getProgress } from '../db';
 import { t, ui } from '../i18n';
-import { isTimed, nextTier, roundLength, roundStars, tierRange, type Level, type TierBands } from '../levels';
+import { clockFactor, isTimed, nextTier, roundLength, roundStars, tierRange, type Level, type TierBands } from '../levels';
 import { sfx } from '../sfx';
 import { say, stopVoice } from '../voice/player';
 import { button, h, pic, shuffle, wait } from '../ui/dom';
@@ -164,7 +164,7 @@ export function quizScreen(spec: QuizSpec): Promise<Screen> {
     };
 
     /** The middle age group gets twice as long as the question says. */
-    const secondsOf = () => (current.seconds ?? 20) * (lv.age === '6-8' ? 2 : 1);
+    const secondsOf = () => (current.seconds ?? 20) * (lv.age === '6-8' ? 2 : 1) * clockFactor(lv.challenge);
 
     const stopClock = () => {
       cancelAnimationFrame(clock);

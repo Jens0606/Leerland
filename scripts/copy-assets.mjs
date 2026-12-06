@@ -1,7 +1,7 @@
 // Copies the pictures the app uses out of the Noto Emoji set (Apache-2.0)
 // into public/pics/, one small SVG file per picture, so that the app never
 // needs the internet to show them.
-import { mkdirSync, readFileSync, writeFileSync, rmSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 
 const set = JSON.parse(readFileSync(join('node_modules', '@iconify-json', 'noto', 'icons.json'), 'utf8'));
@@ -12,8 +12,8 @@ for (const m of extra.matchAll(/'([^']+)'/g)) names.add(m[1]);
 
 // Files that name their pictures in data tables: every quoted word in them
 // that is a picture of the set is copied (the unit tests check that none is missing).
-const TABLES = [join('src', 'farm', 'catalogue.ts'), join('src', 'content', 'seek.ts')];
-for (const file of TABLES) {
+const TABLES = [join('src', 'farm', 'catalogue.ts'), join('src', 'content', 'seek.ts'), join('src', 'levels.ts'), join('src', 'wallet.ts'), join('src', 'content', 'stickers.ts'), join('src', 'ui', 'map.ts'), join('src', 'ui', 'profile-edit.ts'), join('src', 'ui', 'stickers.ts')];
+for (const file of TABLES.filter((f) => existsSync(f))) {
   for (const m of readFileSync(file, 'utf8').matchAll(/'([a-z0-9-]+)'/g)) {
     if (set.icons[m[1]] || set.aliases?.[m[1]]) names.add(m[1]);
   }

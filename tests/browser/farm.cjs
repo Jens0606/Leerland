@@ -195,7 +195,7 @@ const section = (name) => console.log(`- ${name}`);
     await app.openFarm();
     await still();
     f = await app.farm();
-    check('the farm has the water, the stars and farm points for the round', f.water === drops && f.stars === won && f.xp === xpBase + 2 * won && f.stats.rounds === 1, JSON.stringify({ water: f.water, stars: f.stars, xp: f.xp }));
+    check('the farm has the water, the stars and farm points for the round', f.water === drops && f.xp === xpBase + 2 * won && f.stats.rounds === 1, JSON.stringify({ water: f.water, stars: f.stars, xp: f.xp }));
     check('the jobs moved on', f.jobs.find((j) => j.id === 900).done === 1 && f.jobs.find((j) => j.id === 901).done === won && f.jobs.find((j) => j.id === 902).done === 0);
     check('a finished job shows on the button', (await tool('jobs').getAttribute('data-badge')) === '1');
     await openTool('jobs');

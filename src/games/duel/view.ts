@@ -272,9 +272,13 @@ async function endOfMatch(m: Match, winner: number, duration: number, again: () 
         game: m.game,
         item: 'match',
         stars: earned,
+        island: 'together',
         record: { age: p.age, challenge: p.challenge, lang: p.lang, tier: 1, total: 0, firstTry: 0, duration },
       }).catch(() => null);
-      if (saved && state.profile?.id === p.id) state.profile.stars = saved.totalStars;
+      if (saved && state.profile?.id === p.id) {
+        if (saved.profile) Object.assign(state.profile, saved.profile);
+        else state.profile.stars = saved.totalStars;
+      }
       if (earned > 0) await farmRound(p.id, p.age, m.game, earned).catch(() => 0);
     }
     stars.push(earned);

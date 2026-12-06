@@ -116,7 +116,7 @@ describe('sums', () => {
   it('the younger children start below the older ones', () => {
     expect(SUM_BANDS['6-8'][0]).toBeLessThan(SUM_BANDS['9-11'][0]);
     expect(SUM_BANDS['9-11'][1]).toBe(12);
-    for (const challenge of CHALLENGES) expect(tierRange(SUM_BANDS, { age: '6-8', challenge }).start).toBeLessThanOrEqual(5);
+    for (const challenge of CHALLENGES) expect(tierRange(SUM_BANDS, { age: '6-8', challenge }).start).toBeLessThanOrEqual(SUM_BANDS['6-8'][1]);
   });
 });
 

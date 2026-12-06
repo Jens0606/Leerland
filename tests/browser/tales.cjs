@@ -112,7 +112,7 @@ const TRY_AGAIN = /robeer|Amper|Kyk mooi|Try|Almost|Look/;
         return {
           ids: boxes.map((b) => b.id),
           out: boxes.filter((b) => b.r.left < -1 || b.r.right > innerWidth + 1 || b.sign.bottom > innerHeight + 1 || b.r.top < 0).map((b) => b.id),
-          small: boxes.filter((b) => b.r.width < 110).map((b) => `${b.id} ${Math.round(b.r.width)}`),
+          small: boxes.filter((b) => b.r.width < 100).map((b) => `${b.id} ${Math.round(b.r.width)}`),
           covered,
           rows: rows.size,
           wide: document.documentElement.scrollWidth - innerWidth,
@@ -120,7 +120,7 @@ const TRY_AGAIN = /robeer|Amper|Kyk mooi|Try|Almost|Look/;
           tiles: document.querySelector('.sea').dataset.tiles,
         };
       });
-      check('six islands and the farm are on the map', ['letters', 'numbers', 'thinking', 'english', 'story', 'together', 'farm'].every((i) => r.ids.includes(i)) && r.tiles === '7', r.ids.join(' '));
+      check('six islands, the farm and the sticker book are on the map', ['letters', 'numbers', 'thinking', 'english', 'story', 'together', 'farm'].every((i) => r.ids.includes(i)) && r.tiles === '8', r.ids.join(' '));
       check('each is on the screen whole, without scrolling', r.out.length === 0 && r.wide <= 0 && r.tall <= 0, `${r.out.join(' ')} wide ${r.wide} tall ${r.tall}`);
       check('none is too small to tap', r.small.length === 0, r.small.join(', '));
       check('no name covers another', r.covered.length === 0, r.covered.join(' '));

@@ -237,7 +237,7 @@ img.pic { display: block; width: 100%; height: 100%; object-fit: contain; pointe
 .start-body { flex: 1; display: grid; grid-template-columns: 1fr; gap: 1rem; align-content: center; justify-items: center; padding: 0.4rem 1rem 1.5rem; }
 .start-who { display: flex; flex-direction: column; align-items: center; gap: 0.3rem; }
 .start-levels { display: flex; flex-direction: column; align-items: center; gap: 0.9rem; }
-.level-row { display: flex; gap: 0.8rem; justify-content: center; }
+.level-row { display: flex; flex-wrap: wrap; gap: 0.8rem; justify-content: center; }
 .level-card { flex-direction: column; gap: 0.2rem; width: 8.6rem; padding: 0.7rem 0.4rem; border-radius: 1.5rem; }
 .level-card img { width: 4rem; height: 4rem; }
 .level-big { font-size: 1.7rem; font-weight: 700; line-height: 1.1; }
@@ -1549,7 +1549,7 @@ img.pic.part { transform: scale(2.6); }
   .island:nth-of-type(2n + 1) { top: -0.6rem; }
 }
 @media (orientation: landscape) and (max-height: 30rem) {
-  .sea { --most: 12rem; --gap: 1.6rem; --side: 2rem; --above: 9.2rem; row-gap: 0; padding-bottom: 0.6rem; }
+  .sea { --most: 12rem; --gap: 1.6rem; --side: 2rem; --above: 10.2rem; row-gap: 0; padding-bottom: 0.6rem; }
   .sea[data-tiles="7"], .sea[data-tiles="8"] { --gap: 2.1rem; }
   .island:nth-of-type(2n) { top: 0.3rem; }
   .island:nth-of-type(2n + 1) { top: 0; }
@@ -2057,3 +2057,95 @@ img.pic.lesson-pic { width: 4.2rem; height: 4.2rem; }
 .layout-btn { width: 2.8rem; height: 2.8rem; }
 .together-grid { display: flex; flex-wrap: wrap; gap: 0.8rem; justify-content: center; }
 .seek-duel-ask .seek-ask { min-height: 2.8rem; }
+
+/* the purse: general stars and the four kinds of points */
+.wallet { display: inline-flex; gap: 0.35rem; flex-wrap: wrap; align-items: center; }
+.wallet-item { display: inline-flex; align-items: center; gap: 0.15rem; background: var(--sun-pale); border-radius: 999px; padding: 0.05rem 0.5rem 0.05rem 0.3rem; font-weight: 700; font-size: 1rem; }
+.wallet-item .star { font-size: 1.05rem; }
+img.wallet-pic { width: 1.3rem !important; height: 1.3rem !important; }
+.earned-line { font-size: 1.5rem; font-weight: 700; display: inline-flex; align-items: center; gap: 0.2rem; flex-wrap: wrap; justify-content: center; }
+.earned-line small, .unlocked-line { font-size: 1rem; font-weight: 500; color: var(--soft); }
+.unlocked-line { font-weight: 700; color: var(--ink); display: inline-flex; align-items: center; gap: 0.3rem; }
+.unlocked-line img { width: 2.4rem; height: 2.4rem; }
+.level-card.locked { opacity: 0.55; position: relative; }
+.level-card .level-lock { font-size: 0.8rem; font-weight: 500; color: var(--soft); max-width: 7rem; }
+
+/* stickers */
+svg.sticker { width: 4rem; height: 4rem; display: block; }
+svg.sticker.big { width: 6.5rem; height: 6.5rem; }
+svg.sticker.t0 { filter: grayscale(1) opacity(0.75); }
+svg.sticker.t2 { filter: drop-shadow(0 0 3px #e0a800); }
+svg.sticker.t3 { filter: drop-shadow(0 0 5px #c77dff); }
+svg.sticker.t3 .sticker-shine { animation: sticker-shimmer 2.4s ease-in-out infinite; transform-origin: 50% 50%; }
+@keyframes sticker-shimmer { 0%, 100% { opacity: 0.15; transform: rotate(0); } 50% { opacity: 0.65; transform: rotate(25deg); } }
+.sticker-defs { position: absolute; width: 0; height: 0; }
+.sticker-won { display: inline-flex; align-items: center; gap: 0.6rem; font-size: 1.3rem; animation: pop 0.5s ease; }
+.screen.stickers { padding-bottom: 2rem; }
+.sticker-head { display: flex; gap: 1rem; align-items: center; justify-content: center; padding: 0.3rem 1rem; flex-wrap: wrap; }
+.sticker-toggle { display: inline-flex; gap: 0.4rem; }
+.sticker-total { font-weight: 700; }
+.sticker-body { padding: 0 1rem 2rem; max-width: 70rem; margin: 0 auto; width: 100%; }
+.sticker-pages { display: grid; gap: 1.2rem; }
+.sticker-page { background: var(--card); border-radius: 1.4rem; box-shadow: 0 0.2rem 0 var(--shadow); padding: 0.8rem 1rem 1rem; }
+.sticker-page header { display: flex; align-items: center; gap: 0.6rem; margin-bottom: 0.5rem; }
+.sticker-page h2 { margin: 0; font-size: 1.3rem; flex: 1; }
+img.sticker-page-pic { width: 2.2rem; height: 2.2rem; }
+.sticker-count { font-weight: 700; color: var(--soft); }
+.sticker-grid { display: grid; grid-template-columns: repeat(10, 1fr); gap: 0.35rem; }
+.sticker-slot { aspect-ratio: 1; display: grid; place-items: center; border-radius: 50%; border: 2px dashed #d3d9df; color: #b5bcc4; font-size: 0.8rem; }
+.sticker-slot.have { border: 0; }
+.sticker-slot svg.sticker { width: 100%; height: 100%; }
+.sticker-board { position: relative; aspect-ratio: 16 / 10; max-height: 52vh; width: 100%; background: var(--sun-pale) repeating-linear-gradient(45deg, transparent 0 14px, rgba(255, 255, 255, 0.35) 14px 28px); border-radius: 1.4rem; box-shadow: inset 0 0 0 3px #f0d9a6; touch-action: none; overflow: hidden; }
+.sticker-board .placed { position: absolute; width: 14%; transform: translate(-50%, -50%); cursor: grab; touch-action: none; }
+.sticker-board .placed svg.sticker { width: 100%; height: auto; }
+.sticker-tray { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0.6rem 0; max-height: 28vh; overflow-y: auto; }
+.tray-item { padding: 0.15rem; border-radius: 50%; min-width: 3.2rem; min-height: 3.2rem; background: var(--card); border: 0; }
+.tray-item svg.sticker { width: 3rem; height: 3rem; }
+@media (max-width: 520px) { .sticker-grid { grid-template-columns: repeat(5, 1fr); } }
+
+/* the journey */
+.journey { max-width: 60rem; margin: 0 auto; padding: 0 1rem 2rem; display: grid; gap: 1rem; }
+.journey-island { background: var(--card); border-radius: 1.4rem; box-shadow: 0 0.2rem 0 var(--shadow); padding: 0.6rem 1rem 0.8rem; }
+.journey-island h2 { display: flex; align-items: center; gap: 0.5rem; margin: 0 0 0.4rem; font-size: 1.3rem; }
+img.journey-pic { width: 2rem; height: 2rem; }
+.journey-row { display: grid; grid-template-columns: 2.4rem minmax(6rem, 11rem) 1fr auto; align-items: center; gap: 0.6rem; padding: 0.3rem 0; border-top: 1px solid #eef0f2; }
+img.journey-game-pic { width: 2.2rem; height: 2.2rem; }
+.journey-name { font-weight: 700; }
+.trail { display: flex; align-items: center; gap: 0; }
+.trail-line { flex: 1; height: 0.3rem; background: #dfe4e8; border-radius: 99px; min-width: 0.6rem; }
+.trail-line.done { background: var(--sun); }
+.stop { width: 2.6rem; height: 2.6rem; border-radius: 50%; display: grid; place-items: center; background: #e8ebee; filter: grayscale(1); opacity: 0.6; flex: none; }
+.stop.done { background: var(--sun); filter: none; opacity: 1; }
+.stop.next { background: #fff; filter: none; opacity: 1; box-shadow: 0 0 0 3px var(--sun); animation: pop 1.6s ease-in-out infinite; }
+img.stop-pic { width: 1.7rem; height: 1.7rem; }
+.journey-rounds { color: var(--soft); white-space: nowrap; }
+@media (max-width: 640px) { .journey-row { grid-template-columns: 2.2rem 1fr; } .trail, .journey-rounds { grid-column: 1 / -1; } }
+.journey-btn { width: 2.8rem; height: 2.8rem; }
+.player-chip .wallet { gap: 0.2rem; flex-wrap: nowrap; }
+.player-chip .wallet-item { font-size: 0.85rem; padding: 0 0.35rem 0 0.2rem; }
+.player-chip .wallet-item .star { font-size: 0.9rem; }
+.player-chip img.wallet-pic { width: 1rem !important; height: 1rem !important; }
+.results-extra { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.4rem 1.2rem; }
+@media (max-height: 520px) {
+  svg.sticker.big { width: 3.6rem; height: 3.6rem; }
+  .earned-line { font-size: 1.1rem; }
+  .sticker-won { font-size: 1rem; }
+  .unlocked-line img { width: 1.6rem; height: 1.6rem; }
+}
+@media (orientation: landscape) and (max-height: 30rem) {
+  .stars.huge .star { font-size: 2.3rem; }
+  svg.sticker.big { width: 2.8rem; height: 2.8rem; }
+  .results-total { gap: 0.3rem 0.6rem; }
+  .results-total .player-chip .avatar { display: none; }
+  .earned-line small, .unlocked-line { font-size: 0.85rem; }
+}
+@media (orientation: landscape) and (max-height: 30rem) {
+  .results h2 { font-size: 1.2rem; }
+  .results .new-best { margin: 0; }
+  .earned-line { font-size: 1rem; }
+  .results-actions .btn.round.big { width: 3.2rem; height: 3.2rem; }
+}
+@media (orientation: landscape) and (max-height: 30rem) {
+  .results { gap: 0.15rem; padding: 0.15rem; }
+  .stars.huge .star { font-size: 2.1rem; }
+}

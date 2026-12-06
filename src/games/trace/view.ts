@@ -17,7 +17,7 @@ import { LETTERS, LETTER_INFO, letterSoundClip } from '../../content/letters';
 import { isSoundedOut, soundedOutWords, spellWords } from '../../content/spelling';
 import { word, type Word } from '../../content/words';
 import { hook } from '../../hook';
-import { nextTier, tierRange, type AgeBand, type TierBands, type TierRange } from '../../levels';
+import { levelRank, nextTier, tierRange, type AgeBand, type TierBands, type TierRange } from '../../levels';
 import { sfx } from '../../sfx';
 import { say } from '../../voice/player';
 import { button, h, icon, pic, pick, stars, svg, wait } from '../../ui/dom';
@@ -68,7 +68,7 @@ export function strokePoints(ch: string): Point[][] {
 
 /** How far from the line still counts, in letter units, before the screen size is taken into account. */
 export function baseTolerance(age: string, challenge: string, mode: Mode): number {
-  const byChallenge = challenge === 'gentle' ? 15 : challenge === 'normal' ? 12 : 9.5;
+  const byChallenge = ({ gentle: 15, normal: 12, hard: 9.5, veryhard: 8.5, extreme: 7.5 } as Record<string, number>)[challenge] ?? 12;
   return (byChallenge + (age === '3-5' ? 2 : 0)) * (mode === 'free' || mode === 'memory' ? 1.4 : 1);
 }
 
@@ -387,7 +387,7 @@ async function writingScreen(w: Writing): Promise<Screen> {
     tracer = new Tracer(pts, {
       tolerance: baseTolerance(lv.age, lv.challenge, mode),
       // At the challenge level a stroke of a letter written "by yourself" has to be made in one go.
-      strict: lv.challenge === 'hard' && mode === 'free',
+      strict: levelRank(lv.challenge) >= 2 && mode === 'free',
     });
     hint = false;
     misses = 0;

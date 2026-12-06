@@ -43,7 +43,7 @@ const section = (name) => console.log(`- ${name}`);
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
   };
   const wait = (expr, arg, timeout = 15000) => page.waitForFunction(expr, arg, { timeout });
-  const profiles = () => app.hook('L.state.profiles.map(p => ({ id: p.id, name: p.name, stars: p.stars, age: p.age }))');
+  const profiles = () => app.hook('L.state.profiles.map(p => ({ id: p.id, name: p.name, stars: (p.pts && p.pts.animal) || 0, age: p.age }))');
 
   /** Everything is on the screen whole, and nothing to tap is tiny. */
   async function layout(where) {
@@ -108,7 +108,7 @@ const section = (name) => console.log(`- ${name}`);
         for (const a of boxes) for (const b of boxes) if (a !== b && overlap(a.sign, b.sign)) covered.push(`${a.id}/${b.id}`);
         return { ids: boxes.map((b) => b.id), covered, tall: document.documentElement.scrollHeight - innerHeight, wide: document.documentElement.scrollWidth - innerWidth, tiles: document.querySelector('.sea').dataset.tiles };
       });
-      check('the map has seven tiles, with the island for two', r.ids.length === 7 && r.ids.includes('together'), r.ids.join(','));
+      check('the map has eight tiles, with the island for two', r.ids.length === 8 && r.ids.includes('together'), r.ids.join(','));
       check('the map fits and no island covers another one\'s name', r.tall <= 0 && r.wide <= 0 && r.covered.length === 0, `${r.tall}/${r.wide} ${r.covered.join(' ')}`);
       await app.shot('map');
       await page.locator('[data-island="together"]').click();

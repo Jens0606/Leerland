@@ -8,7 +8,7 @@ import { AGE_LABEL, CHALLENGE_SAY } from '../levels';
 import { LIMITS, dayOf, lastDays, loadPlayTime, minutesText, secondsLeft, usedToday, type PlayTime } from '../playtime';
 import { report, type GameReport, type Mood } from '../progress';
 import { button, h, pic } from './dom';
-import { avatar, starBadge, topBar } from './common';
+import { avatar, topBar, walletBadge } from './common';
 
 const WEEKDAYS: Record<string, string[]> = {
   af: ['So', 'Ma', 'Di', 'Wo', 'Do', 'Vr', 'Sa'],
@@ -117,7 +117,7 @@ export async function progressScreen(args: string[]): Promise<Screen> {
     h('div', { class: 'child-head-text' },
       h('h2', {}, p.name),
       h('p', {}, `${AGE_LABEL[p.age]} · ${t(CHALLENGE_SAY[p.challenge])} · ${lang().toUpperCase()}`),
-      starBadge(p.stars - p.spent)));
+      walletBadge(p)));
 
   const glance = h('section', { class: 'card glance' }, h('h2', {}, ui('summary')));
   if (r.rounds === 0) glance.append(h('p', { class: 'empty' }, ui('nothingYet')));

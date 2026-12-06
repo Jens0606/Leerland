@@ -8,6 +8,18 @@ A play-and-learn app for children from about 3 to 11, in **Afrikaans and English
 
 ---
 
+## Levels, points and stickers
+
+| | |
+|---|---|
+| **Five levels** | Easy, medium, hard, very hard, extremely hard. Medium opens after 3 rounds with three stars on easy, hard after 5 on medium, very hard after 8 on hard, extremely hard after 12 on very hard. Each level pays 0, 10, 20, 30 and 40 percent more, is judged more strictly, and from hard up the clock runs (if a parent allows it; shorter at the top). |
+| **Five kinds of points** | Letter and English games pay *plant* points (fields and trees); stories and Play Together pay *animal* points (animals and pens); Number Island pays *building* points (buildings, land, workers); Thinking Island pays *decoration* points; a few general stars come with a good round and buy anything. The shop shows the kind beside every price and the top bar shows what the child has. |
+| **No grinding** | The same game again within twenty minutes pays less each time (100, 100, 80, 60, 40, 25 percent), but always at least one point. |
+| **Girl or boy** | Asked when a child is added (and changeable in the parents' area); it only picks which stickers are shown. |
+| **Stickers** | Only rounds with three stars give one. Every game has its own collection of 50; a full collection is made better by harder rounds. Four tiers: grey (easy), coloured (medium), gold (hard), shiny (very and extremely hard). Themes by age and gender: ice princesses, snowflake queens, pop idols, glowing singers, axolotls and cute animals; cars, trucks, robots, dinosaurs, rockets, heroes. All drawn in the app (`ui/sticker-art.ts`), none copied from anything. |
+| **My Sticker Book** | Beside My Farm on the map: guided pages (50 numbered slots per game) or a free board to place and drag stickers. |
+| **My Journey** | A trail of five stops for every game on the map button; a stop lights when there were three stars at that level. |
+
 ## Install the Android app (recommended)
 
 The app has its own built-in voice, so it speaks on any tablet.
@@ -37,7 +49,7 @@ The app has its own built-in voice, so it speaks on any tablet.
 2. Choose a **parent PIN** of four digits and enter it twice. It locks the parents' area. **Write it down**: it cannot be recovered. If it is forgotten, the app has to be uninstalled and installed again, and everyone starts from the beginning.
 3. Add each child: a first name, an animal and a colour. The name stays on the tablet.
 
-After that the app opens on **"Who is playing today?"**. A child taps their animal, chooses the **age level** (3–5, 6–8 or 9–11) and **how much of a challenge** (tortoise = gentle, rabbit = just right, leopard = a challenge), and taps **Play**. The choice of last time is already selected.
+After that the app opens on **"Who is playing today?"**. A child taps their animal, chooses the **age level** (3–5, 6–8 or 9–11) and **how much of a challenge** (five levels: easy, medium, hard, very hard, extremely hard; a level is earned by rounds with three stars at the one before it), and taps **Play**. The choice of last time is already selected.
 
 ## What is in it now
 
@@ -158,6 +170,7 @@ node tests/browser/thinking.cjs 1280 800      # the games of Thinking Island, ev
 node tests/browser/parents.cjs 1280 800       # progress, play-time limits and the music
 node tests/browser/english.cjs 1280 800       # the games of English Island, every step of each
 node tests/browser/tales.cjs 1280 800         # Story Island: every page and every question of every story
+node tests/browser/levels.cjs 1280 800        # five levels, points, stickers, sticker book, journey
 node tests/browser/duel.cjs 1280 800          # Play together: who plays, face to face, all five games, two touches at once, stars, the end screen
 node tests/browser/walk.cjs tablet 1280 800   # a picture of every screen, in build/shots/
 ```

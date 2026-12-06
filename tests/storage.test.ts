@@ -82,12 +82,14 @@ describe('children and their progress', () => {
   it('a finished round adds its stars to the child and remembers the best', async () => {
     const p = child('A', 1);
     await saveProfile(p);
-    expect((await round(p.id, 'count', '6-8', 2, { tier: 2.5 })).totalStars).toBe(2);
-    expect((await round(p.id, 'count', '6-8', 3, { tier: 3 })).totalStars).toBe(5);
-    expect((await round(p.id, 'count', '6-8', 1)).totalStars).toBe(6);
+    expect((await round(p.id, 'count', '6-8', 2, { tier: 2.5 })).paid).toMatchObject({ points: 2, general: 1 });
+    expect((await round(p.id, 'count', '6-8', 3, { tier: 3 })).paid).toMatchObject({ points: 3, general: 1 });
+    expect((await round(p.id, 'count', '6-8', 1)).paid).toMatchObject({ points: 1, general: 0 });
     const progress = await getProgress(p.id, 'count', '6-8');
     expect(progress).toMatchObject({ stars: 3, plays: 3, tier: 3 });
-    expect((await listProfiles())[0].stars).toBe(6);
+    const got = (await listProfiles())[0];
+    expect(got.stars).toBe(2);
+    expect(Object.values(got.pts ?? {}).reduce((a, b) => a + (b ?? 0), 0)).toBe(6);
     expect(await listRounds(p.id)).toHaveLength(3);
   });
 
@@ -96,7 +98,8 @@ describe('children and their progress', () => {
     await saveProfile(p);
     await round(p.id, 'sums', '6-8', 3);
     const after = await round(p.id, 'sums', '6-8', 1);
-    expect(after.totalStars).toBe(4);
+    expect(after.paid!.points).toBeGreaterThan(0);
+    expect((await listProfiles())[0].stars).toBe(1);
     expect((await getProgress(p.id, 'sums', '6-8'))!.stars).toBe(3);
   });
 
@@ -119,7 +122,7 @@ describe('children and their progress', () => {
     await round(b.id, 'letters', 'a', 1);
     expect((await listProgress(a.id, 'letters')).map((x) => `${x.item}${x.stars}`).sort()).toEqual(['a3', 'b2']);
     expect((await listProgress(b.id)).map((x) => `${x.item}${x.stars}`)).toEqual(['a1']);
-    expect((await listProfiles()).map((p) => p.stars)).toEqual([5, 1]);
+    expect((await listProfiles()).map((p) => Object.values(p.pts ?? {}).reduce((x, y) => x + (y ?? 0), 0))).toEqual([5, 1]);
   });
 
   it('removing a child removes everything about that child and nothing else', async () => {

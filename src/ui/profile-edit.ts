@@ -18,6 +18,7 @@ export function editProfile(existing?: Profile): Promise<Profile | null> {
       name: existing?.name ?? '',
       animal: existing?.animal ?? (AVATARS.find((a) => !used.has(a)) ?? AVATARS[0]),
       colour: existing?.colour ?? COLOURS[state.profiles.length % COLOURS.length],
+      gender: (existing?.gender ?? 'other') as NonNullable<Profile['gender']>,
     };
     const preview = h('div', { class: 'edit-preview' });
     const name = h('input', {
@@ -34,11 +35,13 @@ export function editProfile(existing?: Profile): Promise<Profile | null> {
     });
     const animals = h('div', { class: 'choice-grid animals' });
     const colours = h('div', { class: 'choice-grid colours' });
+    const genders = h('div', { class: 'choice-grid genders' });
     const save = button('primary', () => void finish(), ui('save'));
     const draw = () => {
       preview.replaceChildren(avatar(draft, 'big'));
       [...animals.children].forEach((c) => c.classList.toggle('on', (c as HTMLElement).dataset.animal === draft.animal));
       [...colours.children].forEach((c) => c.classList.toggle('on', (c as HTMLElement).dataset.colour === draft.colour));
+      [...genders.children].forEach((c) => c.classList.toggle('on', (c as HTMLElement).dataset.gender === draft.gender));
       save.disabled = draft.name.trim().length === 0;
     };
     for (const a of AVATARS) {
@@ -49,6 +52,14 @@ export function editProfile(existing?: Profile): Promise<Profile | null> {
       b.dataset.animal = a;
       b.setAttribute('aria-label', word(a)[lang()]);
       animals.append(b);
+    }
+    for (const [g, picName, label] of [['girl', 'girl', 'genderGirl'], ['boy', 'boy', 'genderBoy'], ['other', 'sparkles', 'genderOther']] as const) {
+      const b = button('choice gender', () => {
+        draft.gender = g;
+        draw();
+      }, pic(picName), h('small', {}, ui(label)));
+      b.dataset.gender = g;
+      genders.append(b);
     }
     for (const c of COLOURS) {
       const b = button('choice colour', () => {
@@ -73,7 +84,7 @@ export function editProfile(existing?: Profile): Promise<Profile | null> {
     };
     async function finish() {
       const p: Profile = existing
-        ? { ...existing, name: draft.name.trim(), animal: draft.animal as Avatar, colour: draft.colour }
+        ? { ...existing, name: draft.name.trim(), animal: draft.animal as Avatar, colour: draft.colour, gender: draft.gender }
         : {
             id: newProfileId(),
             name: draft.name.trim(),
@@ -81,7 +92,8 @@ export function editProfile(existing?: Profile): Promise<Profile | null> {
             colour: draft.colour,
             lang: lang(),
             age: '6-8',
-            challenge: 'normal',
+            gender: draft.gender,
+            challenge: 'gentle',
             stars: 0,
             spent: 0,
             createdAt: Date.now(),
@@ -111,6 +123,9 @@ export function editProfile(existing?: Profile): Promise<Profile | null> {
       animals,
       h('h3', {}, ui('chooseColour')),
       colours,
+      h('h3', {}, ui('chooseGender')),
+      genders,
+      h('small', {}, ui('genderHint')),
       h('div', { class: 'dialog-actions' }, remove, button('plain', () => close(null), ui('cancel')), save),
     );
     draw();
