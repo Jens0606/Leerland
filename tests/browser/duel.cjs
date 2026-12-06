@@ -384,6 +384,32 @@ const section = (name) => console.log(`- ${name}`);
       await app.shot('tug-9-11');
     }
 
+    section('the parents see these games as played together');
+    {
+      await toProfiles();
+      await page.locator('.parents-btn').first().click();
+      await Promise.race([app.waitScreen('parents'), page.waitForSelector('.pin-dialog .pad:not(.off)', { timeout: 20000 })]);
+      if ((await app.screen()) !== 'parents') {
+        await app.pin('1234');
+        await app.waitScreen('parents');
+      }
+      await page.locator('.child-row', { hasText: 'Maatjie' }).locator('[data-action="progress"]').click();
+      await app.waitScreen('progress');
+      const r = await page.evaluate(() => ({
+        island: !!document.querySelector('.island-report[data-island="together"]'),
+        rows: [...document.querySelectorAll('.island-report[data-island="together"] .game-row')].map((e) => `${e.dataset.game}:${e.dataset.mood}`),
+        practise: document.querySelector('.glance-line.practice') ? document.querySelector('.glance-line.practice').dataset.practise : '',
+        text: [...document.querySelectorAll('.island-report[data-island="together"] .mood')].map((e) => e.textContent),
+        wide: document.documentElement.scrollWidth - innerWidth,
+      }));
+      check('the island for two is in the report', r.island);
+      check('the games played are marked as played together, not judged', r.rows.length >= 1 && r.rows.every((x) => x.endsWith(':fun')), r.rows.join(' '));
+      check('and none of them needs practice', !/tug|eyes|pairs2|four/.test(r.practise), r.practise);
+      check('the words are "played together"', r.text.every((x) => /^(saam gespeel|played together)$/.test(x)), r.text.join());
+      check('the report fits the width', r.wide <= 0);
+      await app.shot('progress');
+    }
+
     check('no errors in the console', app.problems.length === 0, app.problems.slice(0, 3).join(' | '));
   } catch (e) {
     check('the test ran to the end', false, e.message.split('\n')[0]);
