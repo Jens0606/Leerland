@@ -133,8 +133,7 @@ const section = (name) => console.log(`- ${name}`);
       check('the sister is shown by her name', r.names.join() === 'Maatjie', r.names.join());
       check('the picker fits the width and nothing is tiny', r.wide <= 0 && r.small === 0, `${r.wide}/${r.small}`);
       await app.shot('who');
-      await sleep(600);
-      check('the question is asked out loud', (await spoken()).some((x) => /Wie speel saam/.test(x)), (await spoken()).slice(-4).join(' | '));
+      check('the question is asked out loud', await page.waitForFunction(() => window.__leerland.spoken.some((x) => /Wie speel saam/.test(x)), null, { timeout: 15000 }).then(() => true).catch(() => false), (await spoken()).slice(-4).join(' | '));
       // the profile that is playing is not offered
       check('you cannot play against yourself', !r.partners.includes(me.id));
     }
