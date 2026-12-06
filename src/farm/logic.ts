@@ -1,9 +1,13 @@
 // The rules of "My Farm", without any drawing: what a farm remembers and
 // what each action does to it. Everything here can be tested by itself.
 import {
-  CROP, CROPS, FIELD_PRICE_MAX, FIELD_PRICE_STEP, GOOD, HOME_PLOT, KIND, KINDS, MAX_LEVEL, MEDALS, ORDERS_LEVEL,
-  PLOTS_X, PLOTS_Y, PLOT_H, PLOT_STEPS, PLOT_W, RECIPE, RECIPES, kind, pointsFor, type Kind, type Medal, type StatKey,
+  CROP, CROPS, FIELD_PRICE_MAX, FIELD_PRICE_STEP, GOOD, KIND, KINDS, MAT, MAX_LEVEL, MEDALS, ORDERS_LEVEL, RECIPE, RECIPES,
+  STORE_BASE, WORKER, WORKS, kind, plotPrice, pointsFor, workerPrice, type Cost, type Job2, type Kind, type Mat, type Medal, type StatKey,
 } from './catalogue';
+import { key, nextPlot, nodeAt, plotOrigin, plotsForSale, tileOwned } from './land';
+import { animalFits, fenceCanGo, fenceCost, isFence, pensOf, type Piece } from './pens';
+
+export { key, nextPlot, nodeAt, plotOrigin, plotsForSale, tileOwned };
 
 /** Something standing on the farm. */
 export interface Placed {
@@ -47,13 +51,31 @@ export interface Job {
   xp: number;
 }
 
-export type Stat = 'harvests' | 'produce' | 'orders' | 'cooked' | 'jobs' | 'rounds';
+export type Stat = 'harvests' | 'produce' | 'orders' | 'cooked' | 'jobs' | 'rounds' | 'gathered';
+
+/** Somebody who works on the farm. Where they are is kept; what they are doing is not. */
+export interface Worker {
+  id: number;
+  job: Job2;
+  x: number;
+  y: number;
+}
 
 export interface Farm {
-  v: 1;
-  /** the plots of land that belong to the farm */
-  plots: number[];
+  v: 2;
+  /** makes the wild trees and rocks the same every time */
+  seed: number;
+  /** the plots of land that belong to the farm, as "px,py" */
+  plots: string[];
   items: Placed[];
+  /** wood, stone, clay, planks and bricks */
+  mats: Record<string, number>;
+  workers: Worker[];
+  /** wild things that have been cut down (and when), and strokes already given to the others */
+  cleared: Record<string, number>;
+  hits: Record<string, number>;
+  /** when the child last looked at the farm */
+  seen: number;
   /** things put away, by kind: they can be put back at any time */
   shed: Record<string, number>;
   nextId: number;
@@ -78,44 +100,6 @@ export type Rnd = () => number;
 const pick = <T,>(list: readonly T[], rnd: Rnd): T => list[Math.floor(rnd() * list.length)];
 const between = (rnd: Rnd, lo: number, hi: number) => lo + Math.floor(rnd() * (hi - lo + 1));
 
-// ----- land -----
-
-export function plotOrigin(plot: number): { x: number; y: number } {
-  return { x: (plot % PLOTS_X) * PLOT_W, y: Math.floor(plot / PLOTS_X) * PLOT_H };
-}
-
-export function plotAt(x: number, y: number): number {
-  return Math.floor(y / PLOT_H) * PLOTS_X + Math.floor(x / PLOT_W);
-}
-
-export function tileOwned(farm: Farm, x: number, y: number): boolean {
-  if (x < 0 || y < 0 || x >= PLOTS_X * PLOT_W || y >= PLOTS_Y * PLOT_H) return false;
-  return farm.plots.includes(plotAt(x, y));
-}
-
-/** Plots that touch the farm and could be bought next. */
-export function plotsForSale(farm: Farm): number[] {
-  const out: number[] = [];
-  for (let p = 0; p < PLOTS_X * PLOTS_Y; p++) {
-    if (farm.plots.includes(p)) continue;
-    const px = p % PLOTS_X;
-    const py = Math.floor(p / PLOTS_X);
-    const touches = farm.plots.some((q) => {
-      const qx = q % PLOTS_X;
-      const qy = Math.floor(q / PLOTS_X);
-      return Math.abs(qx - px) + Math.abs(qy - py) === 1;
-    });
-    if (touches) out.push(p);
-  }
-  return out;
-}
-
-/** What the next plot costs and the farm level it needs; null when all the land is owned. */
-export function nextPlot(farm: Farm): { price: number; level: number } | null {
-  const step = PLOT_STEPS[farm.plots.length - 1];
-  return step ? { price: step[0], level: step[1] } : null;
-}
-
 // ----- levels -----
 
 export function levelOf(xp: number): { level: number; into: number; need: number } {
@@ -132,12 +116,17 @@ export const farmLevel = (farm: Farm): number => levelOf(farm.xp).level;
 
 // ----- a new farm -----
 
-export function newFarm(): Farm {
-  const home = plotOrigin(HOME_PLOT);
+export function newFarm(seed = 1 + Math.floor(Math.random() * 1e9)): Farm {
   const farm: Farm = {
-    v: 1,
-    plots: [HOME_PLOT],
+    v: 2,
+    seed,
+    plots: ['0,0'],
     items: [],
+    mats: { wood: 8 },
+    workers: [],
+    cleared: {},
+    hits: {},
+    seen: 0,
     shed: {},
     nextId: 1,
     goods: { corn: 2 },
@@ -145,22 +134,26 @@ export function newFarm(): Farm {
     xp: 0,
     jobs: [],
     orders: [],
-    stats: { harvests: 0, produce: 0, orders: 0, cooked: 0, jobs: 0, rounds: 0 },
+    stats: { harvests: 0, produce: 0, orders: 0, cooked: 0, jobs: 0, rounds: 0, gathered: 0 },
     owned: {},
     seenLevel: 1,
     seenMedals: [],
     welcomed: false,
   };
-  put(farm, 'tent', home.x, home.y);
-  put(farm, 'field', home.x + 2, home.y);
-  put(farm, 'chicken', home.x + 2, home.y + 2);
+  put(farm, 'tent', 1, 1);
+  put(farm, 'field', 4, 1);
+  // a small first pen, with a gate, and the first hen in it
+  for (const [x, y, gate] of [[1, 4, false], [2, 4, false], [3, 4, true], [4, 4, false], [5, 4, false], [1, 5, false], [5, 5, false], [1, 6, false], [5, 6, false], [1, 7, false], [2, 7, false], [3, 7, false], [4, 7, false], [5, 7, false]] as Array<[number, number, boolean]>) {
+    put(farm, gate ? 'gate' : 'fence', x, y);
+  }
+  put(farm, 'chicken', 3, 5);
   return farm;
 }
 
 /** Makes sure a stored farm has every part (after an update of the app added one). */
 export function mend(raw: Partial<Farm> | undefined): Farm {
-  const fresh = newFarm();
-  if (!raw || raw.v !== 1 || !Array.isArray(raw.items) || !Array.isArray(raw.plots)) return fresh;
+  const fresh = newFarm(raw?.seed);
+  if (!raw || raw.v !== 2 || !Array.isArray(raw.items) || !Array.isArray(raw.plots)) return fresh;
   return {
     ...fresh,
     ...raw,
@@ -168,6 +161,10 @@ export function mend(raw: Partial<Farm> | undefined): Farm {
     items: raw.items.filter((i) => KIND.has(i.kind)),
     shed: Object.fromEntries(Object.entries(raw.shed ?? {}).filter(([k]) => KIND.has(k))),
     goods: Object.fromEntries(Object.entries(raw.goods ?? {}).filter(([g]) => GOOD.has(g))),
+    mats: Object.fromEntries(Object.entries(raw.mats ?? {}).filter(([m]) => MAT.has(m as Mat))),
+    workers: (raw.workers ?? []).filter((w) => WORKER.has(w.job)),
+    cleared: raw.cleared ?? {},
+    hits: raw.hits ?? {},
   };
 }
 
@@ -180,21 +177,29 @@ function put(farm: Farm, kindId: string, x: number, y: number): Placed {
 
 // ----- what is where -----
 
-export function itemAt(farm: Farm, x: number, y: number): Placed | undefined {
-  return farm.items.find((i) => {
+export function itemAt(farm: Farm, x: number, y: number, skipId?: number): Placed | undefined {
+  // an animal walks about, so something else may be standing where it is
+  const found = farm.items.filter((i) => {
+    if (i.id === skipId) return false;
     const k = kind(i.kind);
     return x >= i.x && x < i.x + k.w && y >= i.y && y < i.y + k.h;
   });
+  return found.find((i) => !kind(i.kind).eats) ?? found[0];
 }
 
-/** True when a thing of this size can stand here (on the farm's own land, on nothing else). */
-export function fits(farm: Farm, k: Kind, x: number, y: number, ignoreId?: number): boolean {
+/** True when a thing of this size can stand here: on the farm's own land, on nothing else, and (for an animal) in a pen. */
+export function fits(farm: Farm, k: Kind, x: number, y: number, ignoreId?: number, now = Date.now()): boolean {
   for (let dx = 0; dx < k.w; dx++) {
     for (let dy = 0; dy < k.h; dy++) {
       if (!tileOwned(farm, x + dx, y + dy)) return false;
-      const there = itemAt(farm, x + dx, y + dy);
-      if (there && there.id !== ignoreId) return false;
+      if (nodeAt(farm, x + dx, y + dy, now)) return false;
+      const there = itemAt(farm, x + dx, y + dy, ignoreId);
+      if (there) return false;
     }
+  }
+  if (k.size) {
+    const probe: Placed = { id: ignoreId ?? -1, kind: k.id, x, y };
+    return animalFits(farm, probe, x, y, now);
   }
   return true;
 }
@@ -214,6 +219,44 @@ export function house(farm: Farm): Kind {
   return mine[mine.length - 1] ?? kind('tent');
 }
 
+// ----- materials -----
+
+/** How much of each material the farm can keep. */
+export function storeRoom(farm: Farm): number {
+  return STORE_BASE + farm.items.reduce((n, i) => n + (kind(i.kind).room ?? 0), 0);
+}
+
+export const matCount = (farm: Farm, m: string): number => farm.mats[m] ?? 0;
+
+/** Adds what fits. Returns how much was added. */
+export function addMat(farm: Farm, m: Mat, n: number): number {
+  const room = Math.max(0, storeRoom(farm) - matCount(farm, m));
+  const add = Math.min(n, room);
+  if (add > 0) farm.mats[m] = matCount(farm, m) + add;
+  return add;
+}
+
+/** What is still missing of the materials something costs. */
+export function lacking(farm: Farm, cost: Cost | undefined): Array<[Mat, number]> {
+  const out: Array<[Mat, number]> = [];
+  for (const [m, n] of Object.entries(cost ?? {}) as Array<[Mat, number]>) if (matCount(farm, m) < n) out.push([m, n - matCount(farm, m)]);
+  return out;
+}
+
+export function payMats(farm: Farm, cost: Cost | undefined): void {
+  for (const [m, n] of Object.entries(cost ?? {})) farm.mats[m] = matCount(farm, m) - n;
+}
+
+/** The sawmill turns wood into planks, the kiln clay into bricks. */
+export function craft(farm: Farm, works: 'sawmill' | 'kiln'): boolean {
+  const w = WORKS[works];
+  const maker = KINDS.find((k) => k.works === works)!;
+  if (!has(farm, maker.id) || matCount(farm, w.from) < w.need || matCount(farm, w.to) >= storeRoom(farm)) return false;
+  farm.mats[w.from] -= w.need;
+  farm.mats[w.to] = matCount(farm, w.to) + w.gives;
+  return true;
+}
+
 // ----- the shop -----
 
 export function priceOf(farm: Farm, k: Kind): number {
@@ -221,12 +264,14 @@ export function priceOf(farm: Farm, k: Kind): number {
   return k.price;
 }
 
-export type BuyCheck = 'ok' | 'level' | 'stars' | 'have';
+export type BuyCheck = 'ok' | 'level' | 'stars' | 'have' | 'mats';
 
+/** Stars always come first: nothing is built with materials alone. */
 export function canBuy(farm: Farm, k: Kind, stars: number): BuyCheck {
   if (k.single && has(farm, k.id)) return 'have';
   if (farmLevel(farm) < k.level) return 'level';
   if (stars < priceOf(farm, k)) return 'stars';
+  if (lacking(farm, k.cost).length) return 'mats';
   return 'ok';
 }
 
@@ -235,9 +280,10 @@ export function shopList(cat: Kind['cat']): Kind[] {
   return KINDS.filter((k) => k.cat === cat && !k.hidden).sort((a, b) => a.level - b.level || a.price - b.price);
 }
 
-/** Puts a newly bought thing on the farm. Returns it, or null when it does not fit there. */
+/** Puts a newly bought thing on the farm and takes its materials. Returns it, or null when it does not fit there. */
 export function placeNew(farm: Farm, k: Kind, x: number, y: number): Placed | null {
-  if (!fits(farm, k, x, y)) return null;
+  if (!fits(farm, k, x, y) || lacking(farm, k.cost).length) return null;
+  payMats(farm, k.cost);
   const first = !farm.owned[k.id];
   const item = put(farm, k.id, x, y);
   if (first) farm.xp += 5;
@@ -247,20 +293,22 @@ export function placeNew(farm: Farm, k: Kind, x: number, y: number): Placed | nu
 export function move(farm: Farm, id: number, x: number, y: number): boolean {
   const item = farm.items.find((i) => i.id === id);
   if (!item || !fits(farm, kind(item.kind), x, y, id)) return false;
+  if (isFence(item) && !fenceCanGo(farm, id, Date.now())) return false;
   item.x = x;
   item.y = y;
   return true;
 }
 
 /** Puts something away. A field with a crop on it, and the house, stay where they are. */
-export function canStore(item: Placed): boolean {
+export function canStore(item: Placed, farm?: Farm): boolean {
   const k = kind(item.kind);
+  if (farm && isFence(item) && !fenceCanGo(farm, item.id, Date.now())) return false;
   return !(k.hidden && k.single) && !item.crop && !item.ready && !(k.fruit && (item.stage ?? 0) > 0);
 }
 
 export function store(farm: Farm, id: number): boolean {
   const item = farm.items.find((i) => i.id === id);
-  if (!item || !canStore(item)) return false;
+  if (!item || !canStore(item, farm)) return false;
   farm.items = farm.items.filter((i) => i.id !== id);
   farm.shed[item.kind] = (farm.shed[item.kind] ?? 0) + 1;
   return true;
@@ -285,18 +333,62 @@ export function upgradeHouse(farm: Farm): Kind | null {
   const now = house(farm);
   const next = nextHouse(farm);
   const item = farm.items.find((i) => i.kind === now.id);
-  if (!next || !item) return null;
+  if (!next || !item || lacking(farm, next.cost).length) return null;
+  payMats(farm, next.cost);
   item.kind = next.id;
   farm.owned[next.id] = 1;
   farm.xp += 10;
   return next;
 }
 
-export function buyPlot(farm: Farm, plot: number): boolean {
-  if (!plotsForSale(farm).includes(plot) || !nextPlot(farm)) return false;
+/** Buys a plot next to the land the farm has. The stars are taken off by whoever asks. */
+export function buyPlot(farm: Farm, plot: string): boolean {
+  if (!plotsForSale(farm).includes(plot)) return false;
   farm.plots.push(plot);
   farm.xp += 10;
   return true;
+}
+
+export const plotCost = (farm: Farm): number => plotPrice(farm.plots.length);
+
+// ----- pens -----
+
+/** What it takes to build these pieces of fence now, and whether the farm has it. */
+export function penCost(farm: Farm, pieces: Piece[], stars: number): { stars: number; wood: number; check: 'ok' | 'stars' | 'mats' | 'level' } {
+  const cost = fenceCost(pieces.length, pieces.filter((p) => p.gate).length);
+  const check = farmLevel(farm) < kind('fence').level ? 'level' : stars < cost.stars ? 'stars' : matCount(farm, 'wood') < cost.wood ? 'mats' : 'ok';
+  return { ...cost, check };
+}
+
+/** Puts up the fence. The stars are taken off by whoever asks. Returns false (and builds nothing) if a piece does not fit. */
+export function buildPen(farm: Farm, pieces: Piece[]): boolean {
+  if (!pieces.length || matCount(farm, 'wood') < fenceCost(pieces.length, pieces.filter((p) => p.gate).length).wood) return false;
+  const now = Date.now();
+  if (!pieces.every((p) => fits(farm, kind(p.gate ? 'gate' : 'fence'), p.x, p.y, undefined, now))) return false;
+  farm.mats.wood -= fenceCost(pieces.length, pieces.filter((p) => p.gate).length).wood;
+  for (const p of pieces) {
+    const id = p.gate ? 'gate' : 'fence';
+    put(farm, id, p.x, p.y);
+  }
+  return true;
+}
+
+// ----- people -----
+
+export type HireCheck = 'ok' | 'level' | 'stars';
+
+export function canHire(farm: Farm, job: Job2, stars: number): HireCheck {
+  if (farmLevel(farm) < WORKER.get(job)!.level) return 'level';
+  return stars < workerPrice(farm.workers.length) ? 'stars' : 'ok';
+}
+
+/** Takes on a worker, who starts beside the house. */
+export function hire(farm: Farm, job: Job2): Worker {
+  const home = farm.items.find((i) => i.kind === house(farm).id);
+  const w: Worker = { id: farm.nextId++, job, x: (home?.x ?? 1) + 2, y: (home?.y ?? 1) + 2 };
+  farm.workers.push(w);
+  farm.xp += 8;
+  return w;
 }
 
 // ----- fields and trees -----
@@ -594,6 +686,8 @@ export function statOf(farm: Farm, stat: StatKey): number {
   switch (stat) {
     case 'level': return farmLevel(farm);
     case 'plots': return farm.plots.length;
+    case 'workers': return farm.workers.length;
+    case 'pens': return pensOf(farm, Date.now()).filter((p) => p.capacity > 0).length;
     case 'animals': return KINDS.filter((k) => k.cat === 'animals').reduce((sum, k) => sum + count(farm, k.id), 0);
     case 'kinds': return Object.keys(farm.owned).length;
     default: return farm.stats[stat];

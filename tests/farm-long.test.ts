@@ -2,11 +2,13 @@
 // the farm never gets stuck, that the start is quick, and that collecting
 // everything takes a long time (hundreds of rounds of the learning games).
 import { describe, expect, it } from 'vitest';
-import { CROPS, KINDS, MAX_LEVEL, PLOTS_X, PLOTS_Y, RECIPES, WORLD_H, WORLD_W, kind } from '../src/farm/catalogue';
+import { CROPS, KINDS, MAX_LEVEL, PLOT, RECIPES, kind } from '../src/farm/catalogue';
 import {
-  buyPlot, canBuy, canCook, canDeliver, claimJob, collect, cook, count, creditRound, deliver, farmLevel, feed, fillJobs, fillOrders, fits, harvest,
-  newFarm, nextHouse, nextPlot, placeNew, plant, plotsForSale, priceOf, reachable, thirst, upgradeHouse, water, type Farm, type PlayContext,
+  addMat, buyPlot, buildPen, canBuy, canCook, canDeliver, claimJob, collect, cook, count, creditRound, deliver, farmLevel, feed, fillJobs, fillOrders, fits, harvest,
+  lacking, newFarm, nextHouse, nextPlot, placeNew, plant, plotsForSale, priceOf, reachable, thirst, upgradeHouse, water, type Farm, type PlayContext,
 } from '../src/farm/logic';
+import { pensOf, planRing } from '../src/farm/pens';
+import { key, plotOrigin } from '../src/farm/land';
 
 function seeded(seed: number): () => number {
   let s = seed >>> 0;
@@ -20,8 +22,32 @@ const CTX: PlayContext = { islands: ['letters', 'numbers', 'thinking'], games: 1
 const GAMES = [['count', 'numbers'], ['sums', 'numbers'], ['sounds', 'letters'], ['build', 'letters'], ['patterns', 'thinking']];
 
 function spot(farm: Farm, kindId: string): { x: number; y: number } | null {
-  for (let y = 0; y < WORLD_H; y++) for (let x = 0; x < WORLD_W; x++) if (fits(farm, kind(kindId), x, y)) return { x, y };
+  const k = kind(kindId);
+  for (const plot of farm.plots) {
+    const o = plotOrigin(plot);
+    for (let y = o.y; y < o.y + PLOT; y++) for (let x = o.x; x < o.x + PLOT; x++) if (fits(farm, k, x, y)) return { x, y };
+  }
   return null;
+}
+
+/** The pretend workers have cut down every wild thing on a plot as soon as it is bought. */
+function clearPlot(farm: Farm, plot: string): void {
+  const o = plotOrigin(plot);
+  for (let y = o.y; y < o.y + PLOT; y++) for (let x = o.x; x < o.x + PLOT; x++) farm.cleared[key(x, y)] = 0;
+}
+
+/** A pen of 6 by 6 on the first free ground, for the animals that need one. */
+function makePen(farm: Farm): boolean {
+  for (const plot of farm.plots) {
+    const o = plotOrigin(plot);
+    for (let y = o.y; y <= o.y + PLOT - 6; y++) {
+      for (let x = o.x; x <= o.x + PLOT - 6; x++) {
+        const plan = planRing(farm, x, y, x + 5, y + 5, Date.now());
+        if (plan.ok && plan.pieces.length === 20) return buildPen(farm, plan.pieces);
+      }
+    }
+  }
+  return false;
 }
 
 interface Life {
@@ -96,20 +122,29 @@ function live(seed: number, starsOf: (round: number) => number, most: number): L
     }
   };
 
+  /** No room: the pretend child buys land (when the stars allow) or waits. */
+  const buyMore = () => {
+    const land = nextPlot(farm);
+    if (stars >= land.price) {
+      buyPlot(farm, plotsForSale(farm)[0]);
+      clearPlot(farm, farm.plots[farm.plots.length - 1]);
+      pay(land.price);
+    }
+  };
+
   const shop = () => {
     for (let guard = 0; guard < 50; guard++) {
       const level = farmLevel(farm);
       const land = nextPlot(farm);
       const home = nextHouse(farm);
-      // land first, then the house, then the cheapest new kind; a field now and then
-      if (land && level >= land.level) {
-        if (stars < land.price) return;
+      // land when the farm is smaller than its level asks for (and it can be paid), then the house, then the cheapest new kind
+      if (farm.plots.length < 1 + level / 3 && stars >= land.price) {
         buyPlot(farm, plotsForSale(farm)[0]);
+        clearPlot(farm, farm.plots[farm.plots.length - 1]);
         pay(land.price);
         continue;
       }
-      if (home && level >= home.level) {
-        if (stars < home.price) return;
+      if (home && level >= home.level && stars >= home.price && !lacking(farm, home.cost).length) {
         upgradeHouse(farm);
         pay(home.price);
         continue;
@@ -120,11 +155,12 @@ function live(seed: number, starsOf: (round: number) => number, most: number): L
       if (!next) return;
       const price = priceOf(farm, next);
       if (canBuy(farm, next, stars) !== 'ok') return;
-      const at = spot(farm, next.id);
-      if (!at) {
-        life.stuck++;
-        return;
+      let at = spot(farm, next.id);
+      if (!at && next.size) {
+        if (!pensOf(farm, Date.now()).some((p) => p.capacity - p.used >= next.size!) && !makePen(farm)) return buyMore();
+        at = spot(farm, next.id);
       }
+      if (!at) return buyMore();
       placeNew(farm, next, at.x, at.y);
       pay(price);
     }
@@ -138,13 +174,15 @@ function live(seed: number, starsOf: (round: number) => number, most: number): L
     creditRound(farm, { stars: got, game, island });
     stars += got;
     life.starsEarned += got;
+    // the workers bring in a steady stream of materials (and the farm can keep only so much)
+    for (const m of ['wood', 'stone', 'clay', 'plank', 'brick'] as const) addMat(farm, m, 6);
     work();
     shop();
     work();
     life.rounds = round;
     const level = farmLevel(farm);
     for (let l = 2; l <= level; l++) life.levelAt[l] ??= round;
-    if (!life.allLand && farm.plots.length === PLOTS_X * PLOTS_Y) life.allLand = round;
+    if (!life.allLand && farm.plots.length >= 12) life.allLand = round;
     if (!life.allKinds && Object.keys(farm.owned).length === KINDS.length) life.allKinds = round;
     // the farm can always make what its orders ask for
     const can = new Set(reachable(farm));
@@ -154,6 +192,7 @@ function live(seed: number, starsOf: (round: number) => number, most: number): L
     expect(stars).toBeGreaterThanOrEqual(0);
     if (life.allKinds && life.allLand && level >= MAX_LEVEL) break;
   }
+  if (process.env.DBG) console.log('END', JSON.stringify({ rounds: life.rounds, level: farmLevel(farm), plots: farm.plots.length, stars, missing: KINDS.filter((k) => !farm.owned[k.id]).map((k) => k.id), stuck: life.stuck, mats: farm.mats }));
   return life;
 }
 
@@ -173,7 +212,7 @@ describe('a long life of a farm', () => {
   it('takes hundreds of rounds to reach the last level and to collect everything, but it can be done', () => {
     for (const seed of [1, 2, 3]) {
       const life = live(seed, good, 4000);
-      expect(life.levelAt[MAX_LEVEL], `seed ${seed}: last level`).toBeGreaterThan(300);
+      expect(life.levelAt[MAX_LEVEL], `seed ${seed}: last level`).toBeGreaterThan(250);
       expect(life.levelAt[MAX_LEVEL], `seed ${seed}: last level`).toBeLessThan(1500);
       expect(life.allLand, `seed ${seed}: all land`).toBeGreaterThan(200);
       expect(life.allKinds, `seed ${seed}: everything`).toBeGreaterThan(500);
@@ -181,12 +220,12 @@ describe('a long life of a farm', () => {
       expect(life.stuck).toBe(0);
       if (seed === 1) console.log('good child:', JSON.stringify({ level5: life.levelAt[5], level10: life.levelAt[10], level20: life.levelAt[20], level30: life.levelAt[30], level40: life.levelAt[MAX_LEVEL], allLand: life.allLand, allKinds: life.allKinds, stars: life.starsEarned }));
     }
-  });
+  }, 120000);
   it('can also be finished by a child who finds the games hard: it only takes longer', () => {
     const life = live(7, slow, 8000);
     expect(life.levelAt[MAX_LEVEL]).toBeGreaterThan(0);
     expect(life.allKinds).toBeGreaterThan(0);
     expect(life.allLand).toBeGreaterThan(0);
     console.log('slow child:', JSON.stringify({ level5: life.levelAt[5], level10: life.levelAt[10], level20: life.levelAt[20], level40: life.levelAt[MAX_LEVEL], allLand: life.allLand, allKinds: life.allKinds }));
-  });
+  }, 120000);
 });

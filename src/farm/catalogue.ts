@@ -139,9 +139,22 @@ export interface Kind {
   rain?: number;
   /** what it does, for the shop: said and shown */
   note?: NoteKey;
+  /** building materials it costs, besides the stars */
+  cost?: Cost;
+  /** an animal that lives in a pen: how much room it takes (1 small … 4 huge) */
+  size?: number;
+  /** a piece of a pen's fence, and the gate in it */
+  fence?: boolean;
+  gate?: boolean;
+  /** how much more of each material the farm can keep */
+  room?: number;
+  /** a workshop: turns one material into another */
+  works?: 'sawmill' | 'kiln';
 }
 
-export type NoteKey = 'noteRain' | 'noteBarn' | 'noteSilo' | 'noteOven' | 'noteTractor' | 'notePet';
+export type Cost = Partial<Record<Mat, number>>;
+
+export type NoteKey = 'noteRain' | 'noteBarn' | 'noteSilo' | 'noteOven' | 'noteTractor' | 'notePet' | 'noteRoom' | 'noteSawmill' | 'noteKiln' | 'notePen' | 'noteGate';
 
 const K = (id: string, cat: Category, pic: string, af: string, en: string, price: number, level: number, more: Partial<Kind> = {}): Kind => ({
   id, cat, pic, name: { af, en }, price, level, w: 1, h: 1, ...more,
@@ -207,9 +220,14 @@ export const KINDS: Kind[] = [
   K('windpump', 'buildings', 'art:windpump', 'windpomp', 'wind pump', 34, 13, { single: true, rain: 1, note: 'noteRain' }),
   K('silo', 'buildings', 'art:silo', 'silo', 'silo', 40, 16, { single: true, note: 'noteSilo' }),
   K('dam', 'buildings', 'art:dam', 'dam', 'dam', 49, 20, { w: 2, h: 2, single: true, rain: 1, note: 'noteRain' }),
+  K('fence', 'buildings', 'art:fence', 'heining', 'fence', 1, 1, { fence: true, note: 'notePen' }),
+  K('gate', 'buildings', 'art:gate', 'hek', 'gate', 1, 1, { gate: true, note: 'noteGate' }),
+  K('storehouse', 'buildings', 'art:storehouse', 'store', 'storehouse', 8, 2, { w: 2, h: 2, room: 40, note: 'noteRoom' }),
+  K('sawmill', 'buildings', 'art:sawmill', 'saagmeule', 'sawmill', 14, 4, { w: 2, h: 2, single: true, works: 'sawmill', note: 'noteSawmill' }),
+  K('kiln', 'buildings', 'art:kiln', 'steenoond', 'brick kiln', 16, 6, { w: 2, h: 2, single: true, works: 'kiln', note: 'noteKiln' }),
+  K('warehouse', 'buildings', 'art:warehouse', 'pakhuis', 'warehouse', 30, 12, { w: 3, h: 2, room: 100, note: 'noteRoom' }),
 
   // ----- for fun -----
-  K('fence', 'fun', 'art:fence', 'heining', 'fence', 2, 2),
   K('tulip', 'fun', 'tulip', 'tulp', 'tulip', 3, 2),
   K('tree', 'fun', 'deciduous-tree', 'boom', 'tree', 6, 2),
   K('path', 'fun', 'art:path', 'paadjie', 'path', 2, 3),
@@ -242,6 +260,44 @@ export const KINDS: Kind[] = [
   K('rainbow', 'fun', 'rainbow', 'reënboog', 'rainbow', 67, 38),
   K('rocket', 'fun', 'rocket', 'vuurpyl', 'rocket', 82, 40),
 ];
+
+/** How much room an animal takes in its pen. Pets and bees need no pen. */
+const SIZES: Record<string, number> = {
+  chicken: 1, duck: 1, rabbit: 1, turkey: 1, goose: 1, tortoise: 1, swan: 1, peacock: 1,
+  sheep: 2, goat: 2, pig: 2, llama: 2, donkey: 2,
+  cow: 3, horse: 3, zebra: 3, giraffe: 3,
+  hippo: 4, elephant: 4, rhino: 4, lion: 4,
+};
+
+/** What each thing costs in building materials (as well as stars). */
+const COSTS: Record<string, Cost> = {
+  hut: { wood: 12 },
+  house: { plank: 10, stone: 6 },
+  farmhouse: { plank: 20, brick: 12, stone: 10 },
+  castle: { brick: 40, stone: 40, plank: 30 },
+  well: { stone: 6 },
+  scarecrow: { wood: 4 },
+  tractor: { plank: 4, stone: 2 },
+  oven: { stone: 8, clay: 4 },
+  barn: { plank: 12, wood: 8 },
+  truck: { plank: 8 },
+  windpump: { plank: 8, stone: 4 },
+  silo: { brick: 10, stone: 6 },
+  dam: { stone: 20, clay: 8 },
+  fence: { wood: 1 },
+  gate: { wood: 2 },
+  storehouse: { wood: 15 },
+  sawmill: { wood: 12, stone: 4 },
+  kiln: { stone: 12, clay: 6 },
+  warehouse: { plank: 20, brick: 10 },
+};
+
+for (const k of KINDS) {
+  if (SIZES[k.id]) k.size = SIZES[k.id];
+  if (COSTS[k.id]) k.cost = COSTS[k.id];
+  // things for fun cost a little wood or stone, so that building takes work too
+  else if (k.cat === 'fun' && k.price >= 4) k.cost = k.id === 'rock' || k.id === 'fountain' ? { stone: Math.ceil(k.price / 4) } : { wood: Math.ceil(k.price / 4) };
+}
 
 export const KIND = new Map(KINDS.map((k) => [k.id, k]));
 
@@ -285,20 +341,71 @@ export const RECIPE = new Map(RECIPES.map((r) => [r.id, r]));
 
 // ----- the land -----
 
-/** The farm is made of plots; one is there from the start, the others are bought. */
-export const PLOT_W = 4;
-export const PLOT_H = 3;
-export const PLOTS_X = 5;
-export const PLOTS_Y = 3;
-export const WORLD_W = PLOT_W * PLOTS_X;
-export const WORLD_H = PLOT_H * PLOTS_Y;
-export const HOME_PLOT = 7;
+/** The farm is made of square plots; one is there from the start, the others are bought, without end. */
+export const PLOT = 8;
 
-/** The price in stars, and the farm level needed, for each plot after the first. */
-export const PLOT_STEPS: Array<[price: number, level: number]> = [
-  [11, 2], [13, 4], [16, 6], [21, 8], [25, 10], [31, 12], [37, 14],
-  [43, 17], [51, 20], [58, 23], [67, 26], [76, 29], [85, 32], [97, 35],
+/** The price in stars of the next plot, when the farm has `owned` plots: it rises faster and faster. */
+export function plotPrice(owned: number): number {
+  const n = Math.max(1, owned) - 1;
+  return 10 + 5 * n + Math.floor(0.8 * n * n);
+}
+
+// ----- materials -----
+
+export type Mat = 'wood' | 'stone' | 'clay' | 'plank' | 'brick';
+
+export interface Material {
+  id: Mat;
+  pic: string;
+  name: Name;
+}
+
+export const MATS: Material[] = [
+  { id: 'wood', pic: 'wood', name: { af: 'hout', en: 'wood' } },
+  { id: 'stone', pic: 'rock', name: { af: 'klip', en: 'stone' } },
+  { id: 'clay', pic: 'art:clay', name: { af: 'klei', en: 'clay' } },
+  { id: 'plank', pic: 'art:plank', name: { af: 'planke', en: 'planks' } },
+  { id: 'brick', pic: 'brick', name: { af: 'bakstene', en: 'bricks' } },
 ];
+
+export const MAT = new Map(MATS.map((m) => [m.id, m]));
+
+/** How much of each material fits in the farm before a storehouse is built. */
+export const STORE_BASE = 30;
+
+/** The workshops: what goes in, what comes out. */
+export const WORKS = {
+  sawmill: { from: 'wood', to: 'plank', need: 2, gives: 1 },
+  kiln: { from: 'clay', to: 'brick', need: 2, gives: 1 },
+} as const;
+
+// ----- workers -----
+
+export type Job2 = 'lumberjack' | 'miner' | 'herder' | 'gardener';
+
+export interface WorkerType {
+  id: Job2;
+  pic: string;
+  name: Name;
+  level: number;
+  /** shirt and hat colours when drawn */
+  shirt: string;
+  hat: string;
+}
+
+export const WORKER_TYPES: WorkerType[] = [
+  { id: 'lumberjack', pic: 'axe', name: { af: 'houtkapper', en: 'woodcutter' }, level: 2, shirt: '#c0392b', hat: '#7b4e2b' },
+  { id: 'miner', pic: 'pick', name: { af: 'myner', en: 'miner' }, level: 4, shirt: '#3b6fb6', hat: '#f2b63c' },
+  { id: 'herder', pic: 'cow-face', name: { af: 'veewagter', en: 'herder' }, level: 6, shirt: '#2f9e5b', hat: '#e8d9a8' },
+  { id: 'gardener', pic: 'seedling', name: { af: 'tuinier', en: 'gardener' }, level: 8, shirt: '#8e5bb5', hat: '#f4f0e0' },
+];
+
+export const WORKER = new Map(WORKER_TYPES.map((w) => [w.id, w]));
+
+/** The price in stars of the next worker, when the farm has `hired` of them. */
+export function workerPrice(hired: number): number {
+  return 12 + 9 * hired + Math.floor(hired * hired / 2);
+}
 
 // ----- levels -----
 
@@ -327,7 +434,7 @@ export interface Medal {
   goal: number;
 }
 
-export type StatKey = 'harvests' | 'produce' | 'orders' | 'cooked' | 'jobs' | 'rounds' | 'level' | 'plots' | 'animals' | 'kinds';
+export type StatKey = 'harvests' | 'produce' | 'orders' | 'cooked' | 'jobs' | 'rounds' | 'gathered' | 'level' | 'plots' | 'animals' | 'kinds' | 'workers' | 'pens';
 
 const M = (stat: StatKey, pic: string, ...goals: number[]): Medal[] => goals.map((goal) => ({ id: `${stat}-${goal}`, pic, stat, goal }));
 
@@ -339,7 +446,10 @@ export const MEDALS: Medal[] = [
   ...M('jobs', 'clipboard', 1, 10, 40, 120),
   ...M('rounds', 'droplet', 10, 50, 200, 500),
   ...M('level', 'glowing-star', 5, 10, 20, 30, 40),
-  ...M('plots', 'world-map', 3, 6, 10, 15),
+  ...M('plots', 'world-map', 3, 6, 10, 20, 40),
+  ...M('gathered', 'wood', 20, 100, 400, 1500),
+  ...M('workers', 'construction-worker', 1, 3, 6, 12),
+  ...M('pens', 'house-with-garden', 1, 3, 6, 12),
   ...M('animals', 'red-heart', 3, 8, 15, 24),
   ...M('kinds', 'open-book', 10, 25, 50, KINDS.length),
 ];
@@ -348,11 +458,12 @@ export const MEDALS: Medal[] = [
 export const FARM_PICS = [
   'droplet', 'seedling', 'herb', 'shopping-cart', 'clipboard', 'package', 'cooking', 'basket', 'open-book', 'raised-hand',
   'glowing-star', 'locked', 'red-heart', 'sparkles', 'wrapped-gift', 'world-map', 'hammer', 'check-mark-button', 'tractor', 'right-arrow', 'egg', 'carrot', 'magnifying-glass-tilted-left',
+  'wood', 'rock', 'brick', 'axe', 'pick', 'cow-face', 'construction-worker', 'hammer-and-wrench', 'house-with-garden', 'thought-balloon', 'zzz',
 ];
 
 /** The names of everything, for the voice. */
 export function farmNames(lang: Lang): string[] {
-  return [...GOODS.map((g) => g.name[lang]), ...KINDS.map((k) => k.name[lang])];
+  return [...GOODS.map((g) => g.name[lang]), ...KINDS.map((k) => k.name[lang]), ...MATS.map((m) => m.name[lang]), ...WORKER_TYPES.map((w) => w.name[lang])];
 }
 
 /** Every picture of the picture set that the farm needs. */
@@ -361,5 +472,7 @@ export function farmPics(): string[] {
   for (const g of GOODS) out.add(g.pic);
   for (const k of KINDS) if (!k.pic.startsWith('art:')) out.add(k.pic);
   for (const m of MEDALS) out.add(m.pic);
+  for (const m of MATS) if (!m.pic.startsWith('art:')) out.add(m.pic);
+  for (const w of WORKER_TYPES) out.add(w.pic);
   return [...out];
 }

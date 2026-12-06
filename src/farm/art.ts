@@ -67,6 +67,43 @@ const ART: Record<string, Draw> = {
     s.append(line('M6 44 H94 M6 68 H94', '#b98b55', 7));
     for (const x of [18, 50, 82]) s.append(p(`M${x - 8} 90 V32 L${x} 22 L${x + 8} 32 V90 Z`, '#d3a66e', { stroke: '#a67a45', 'stroke-width': 2.5 }));
   },
+  gate(s) {
+    s.append(line('M6 90 V24 M94 90 V24', '#a67a45', 9));
+    s.append(line('M14 38 H86 M14 62 H86 M14 38 L86 78 M14 78 L86 38', '#d3a66e', 6));
+    s.append(circle(78, 54, 4, '#6b4a2a'));
+  },
+  storehouse(s) {
+    s.append(rect(14, 44, 72, 46, '#c98a4a', 4), p('M6 48 L50 14 L94 48 Z', '#a8472f'));
+    s.append(rect(38, 58, 24, 32, '#7b4e2b', 3), line('M50 58 V90', '#5a3a1c', 2), circle(55, 76, 2, '#f2b63c'));
+    s.append(line('M20 54 H34 M66 54 H80', '#a8702f', 3));
+  },
+  warehouse(s) {
+    s.append(rect(6, 40, 88, 50, '#9aa6b0', 4), p('M2 44 L50 16 L98 44 Z', '#5f7d95'));
+    s.append(rect(20, 54, 26, 36, '#6b7a86', 2), rect(54, 54, 26, 36, '#6b7a86', 2));
+    s.append(line('M20 64 H46 M20 74 H46 M54 64 H80 M54 74 H80', '#8c9aa6', 2));
+  },
+  sawmill(s) {
+    s.append(rect(10, 46, 56, 44, '#b98b55', 4), p('M4 50 L38 20 L72 50 Z', '#8a5a34'));
+    s.append(rect(24, 62, 28, 28, '#5a3a1c', 2));
+    s.append(circle(82, 66, 14, '#cfd6dc', { stroke: '#8c9aa6', 'stroke-width': 3 }), circle(82, 66, 3, '#5a6670'));
+    for (const [x, y] of [[70, 86], [84, 86], [77, 78]] as const) s.append(ellipse(x, y, 8, 6, '#c98a4a', { stroke: '#8a5a34', 'stroke-width': 2 }));
+  },
+  kiln(s) {
+    s.append(p('M10 90 V52 A40 36 0 0 1 90 52 V90 Z', '#c1583c'));
+    for (const y of [60, 72, 84]) s.append(line(`M12 ${y} H88`, '#a8472f', 2));
+    s.append(p('M34 90 V68 A16 14 0 0 1 66 68 V90 Z', '#2a1d12'), p('M42 90 Q50 66 58 90 Z', '#f6a623'), p('M46 90 Q50 76 54 90 Z', '#ffe08a'));
+    s.append(rect(42, 8, 16, 22, '#8c5a4a', 2), ellipse(50, 8, 8, 3, '#d9d2c9'));
+  },
+  clay(s) {
+    s.append(ellipse(50, 74, 40, 14, '#a9552d'), p('M14 72 Q22 38 50 34 Q80 38 86 72 Z', '#c9693a'), p('M30 66 Q38 46 52 44 Q66 46 70 66 Z', '#dd8451'));
+    s.append(ellipse(42, 52, 8, 4, '#f0a074', { opacity: 0.7 }));
+  },
+  plank(s) {
+    for (const [y, c] of [[60, '#c98a4a'], [42, '#d9a05b'], [24, '#e0ae6a']] as const) {
+      s.append(rect(8, y, 84, 16, c, 3, { stroke: '#8a5a34', 'stroke-width': 2.5 }));
+      s.append(line(`M18 ${y + 8} H46 M58 ${y + 8} H80`, '#a8702f', 2));
+    }
+  },
   path(s) {
     s.append(rect(4, 4, 92, 92, '#e2cfa0', 14));
     for (const [x, y, rx, ry] of [[28, 26, 16, 11], [66, 30, 18, 12], [42, 54, 17, 12], [74, 66, 14, 11], [26, 76, 15, 10], [56, 82, 11, 8]] as const) {

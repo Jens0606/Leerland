@@ -3,13 +3,13 @@ import { IDBFactory } from 'fake-indexeddb';
 import { readFileSync } from 'node:fs';
 import { beforeEach, describe, expect, it } from 'vitest';
 import {
-  CROP, CROPS, GOOD, GOODS, HOME_PLOT, KIND, KINDS, MAX_LEVEL, MEDALS, ORDERS_LEVEL, PLOTS_X, PLOTS_Y, PLOT_STEPS, RECIPES, WORLD_H, WORLD_W,
+  CROP, CROPS, GOOD, GOODS, KIND, KINDS, MAX_LEVEL, MEDALS, ORDERS_LEVEL, RECIPES, plotPrice,
   farmNames, farmPics, kind, pointsFor,
 } from '../src/farm/catalogue';
 import {
-  JOB_SLOTS, ORDER_SLOTS, ROUND_WATER, buyPlot, canBuy, canCook, canDeliver, canStore, claimJob, collect, cook, count, creditRound, deliver,
+  JOB_SLOTS, ORDER_SLOTS, ROUND_WATER, buyPlot, canBuy, canCook, canDeliver, canStore, claimJob, collect, cook, creditRound, deliver,
   farmLevel, feed, fillJobs, fillOrders, fits, harvest, has, house, levelOf, makeOrder, medalsWon, mend, move, newFarm, news, nextHouse, nextPlot,
-  placeNew, plant, plotOrigin, plotsForSale, priceOf, rain, reachable, shopList, store, thirst, tractor, unstore, upgradeHouse, water,
+  lacking, placeNew, plant, plotsForSale, priceOf, rain, reachable, shopList, store, thirst, tractor, unstore, upgradeHouse, water,
   type Farm, type PlayContext,
 } from '../src/farm/logic';
 import { hasArt } from '../src/farm/art';
@@ -45,7 +45,7 @@ const first = (farm: Farm, kindId: string) => farm.items.find((i) => i.kind === 
 
 /** The first free place where this kind fits. */
 function spot(farm: Farm, kindId: string): { x: number; y: number } | null {
-  for (let y = 0; y < WORLD_H; y++) for (let x = 0; x < WORLD_W; x++) if (fits(farm, kind(kindId), x, y)) return { x, y };
+  for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) if (fits(farm, kind(kindId), x, y)) return { x, y };
   return null;
 }
 
@@ -101,18 +101,16 @@ describe('the catalogue of the farm', () => {
     for (const r of RECIPES) for (const [g] of r.needs) expect(levelOfGood(g), `${r.id} needs ${g}`).toBeLessThanOrEqual(r.level);
   });
   it('unlocks something new at most levels, and nothing beyond the last level', () => {
-    const levels = new Set<number>([...KINDS.map((k) => k.level), ...CROPS.map((c) => c.level), ...RECIPES.map((r) => r.level), ...PLOT_STEPS.map(([, l]) => l)]);
+    const levels = new Set<number>([...KINDS.map((k) => k.level), ...CROPS.map((c) => c.level), ...RECIPES.map((r) => r.level)]);
     for (const l of levels) expect(l).toBeLessThanOrEqual(MAX_LEVEL);
     let empty = 0;
     for (let l = 2; l <= MAX_LEVEL; l++) if (!levels.has(l)) empty++;
     expect(empty).toBe(0);
   });
-  it('sells land for every piece but the first, dearer and later each time', () => {
-    expect(PLOT_STEPS.length).toBe(PLOTS_X * PLOTS_Y - 1);
-    for (let i = 1; i < PLOT_STEPS.length; i++) {
-      expect(PLOT_STEPS[i][0]).toBeGreaterThan(PLOT_STEPS[i - 1][0]);
-      expect(PLOT_STEPS[i][1]).toBeGreaterThan(PLOT_STEPS[i - 1][1]);
-    }
+  it('sells land without end, dearer with every plot that is owned', () => {
+    for (let n = 1; n < 60; n++) expect(plotPrice(n + 1)).toBeGreaterThan(plotPrice(n));
+    expect(plotPrice(1)).toBe(10);
+    expect(plotPrice(50)).toBeGreaterThan(2000);
   });
   it('asks more farm points for every next level', () => {
     for (let l = 2; l < MAX_LEVEL; l++) expect(pointsFor(l)).toBeGreaterThan(pointsFor(l - 1));
@@ -124,16 +122,19 @@ describe('the catalogue of the farm', () => {
   });
   it('has medals that can all be won', () => {
     expect(new Set(MEDALS.map((m) => m.id)).size).toBe(MEDALS.length);
-    const most: Record<string, number> = { level: MAX_LEVEL, plots: PLOTS_X * PLOTS_Y, animals: Infinity, kinds: KINDS.length };
+    const most: Record<string, number> = { level: MAX_LEVEL, plots: Infinity, workers: Infinity, gathered: Infinity, pens: Infinity, animals: Infinity, kinds: KINDS.length };
     for (const m of MEDALS) expect(m.goal, m.id).toBeLessThanOrEqual(most[m.stat] ?? Infinity);
   });
 });
 
 describe('a new farm', () => {
-  it('starts with a tent, one field, one chicken, a little corn and a little water, on one piece of land', () => {
-    const farm = newFarm();
-    expect(farm.plots).toEqual([HOME_PLOT]);
-    expect(farm.items.map((i) => i.kind).sort()).toEqual(['chicken', 'field', 'tent']);
+  it('starts with a tent, one field, one chicken in a fenced pen, a little corn, water and wood, on one piece of land', () => {
+    const farm = newFarm(5);
+    expect(farm.plots).toEqual(['0,0']);
+    const made = farm.items.map((i) => i.kind);
+    for (const k of ['chicken', 'field', 'tent', 'gate']) expect(made).toContain(k);
+    expect(made.filter((k) => k === 'fence').length).toBeGreaterThan(8);
+    expect(farm.mats.wood).toBeGreaterThan(0);
     expect(farm.water).toBeGreaterThan(0);
     expect(farm.goods.corn).toBeGreaterThan(0);
     expect(farmLevel(farm)).toBe(1);
@@ -141,9 +142,10 @@ describe('a new farm', () => {
     for (const i of farm.items) expect(fits(farm, kind(i.kind), i.x, i.y, i.id), i.kind).toBe(true);
   });
   it('is what comes back for nothing, for nonsense and for a farm of another version', () => {
-    expect(mend(undefined)).toEqual(newFarm());
-    expect(mend({} as Partial<Farm>)).toEqual(newFarm());
-    expect(mend({ v: 2 } as unknown as Partial<Farm>)).toEqual(newFarm());
+    const same = (a: Farm) => ({ ...a, seed: 1 });
+    expect(same(mend(undefined))).toEqual(same(newFarm()));
+    expect(same(mend({} as Partial<Farm>))).toEqual(same(newFarm()));
+    expect(same(mend({ v: 1 } as unknown as Partial<Farm>))).toEqual(same(newFarm()));
   });
   it('keeps a stored farm, fills in what is missing and drops things the app no longer knows', () => {
     const farm = newFarm();
@@ -270,8 +272,12 @@ describe('the shop', () => {
     expect(canBuy(farm, kind('chicken'), kind('chicken').price)).toBe('ok');
     expect(canBuy(farm, kind('cow'), 1000)).toBe('level');
     farm.xp = pointsToReach(kind('well').level);
+    expect(canBuy(farm, kind('well'), 1000)).toBe('mats'); // stars are not enough: it needs stone as well
+    farm.mats.stone = 10;
     expect(canBuy(farm, kind('well'), 1000)).toBe('ok');
-    placeNew(farm, kind('well'), 8, 5);
+    expect(canBuy(farm, kind('well'), 1)).toBe('stars');
+    expect(placeNew(farm, kind('well'), 6, 0)).not.toBeNull();
+    expect(farm.mats.stone).toBe(10 - kind('well').cost!.stone!);
     expect(canBuy(farm, kind('well'), 1000)).toBe('have'); // there is only one well
   });
   it('lists everything that is sold once, the earliest first, and never the houses', () => {
@@ -287,32 +293,49 @@ describe('the shop', () => {
     const farm = newFarm();
     const field = kind('field');
     const one = priceOf(farm, field);
-    farm.items.push({ id: farm.nextId++, kind: 'field', x: 8, y: 5 });
+    farm.items.push({ id: farm.nextId++, kind: 'field', x: 6, y: 0 });
     expect(priceOf(farm, field)).toBeGreaterThan(one);
     for (let i = 0; i < 60; i++) farm.shed.field = (farm.shed.field ?? 0) + 1;
     expect(priceOf(farm, field)).toBeLessThanOrEqual(20);
   });
   it('puts things only on the farm\'s own land and never on top of each other', () => {
-    const farm = newFarm();
-    const home = plotOrigin(HOME_PLOT);
-    expect(fits(farm, kind('chicken'), home.x - 1, home.y)).toBe(false); // not our land
-    expect(fits(farm, kind('chicken'), home.x, home.y)).toBe(false); // the tent stands there
-    expect(fits(farm, kind('chicken'), home.x + 3, home.y + 2)).toBe(true);
-    expect(fits(farm, kind('barn'), home.x + 3, home.y + 1)).toBe(false); // two wide: sticks out
-    expect(placeNew(farm, kind('chicken'), home.x, home.y)).toBeNull();
-    const hen = placeNew(farm, kind('chicken'), home.x + 3, home.y + 2)!;
-    expect(count(farm, 'chicken')).toBe(2);
-    expect(placeNew(farm, kind('chicken'), hen.x, hen.y)).toBeNull();
+    const farm = newFarm(7);
+    expect(fits(farm, kind('tulip'), -1, 0)).toBe(false); // not our land
+    expect(fits(farm, kind('tulip'), 8, 0)).toBe(false); // the next plot
+    expect(fits(farm, kind('tulip'), 1, 1)).toBe(false); // the tent stands there
+    expect(fits(farm, kind('tulip'), 6, 6)).toBe(true);
+    expect(fits(farm, kind('barn'), 7, 0)).toBe(false); // two wide: sticks out of the land
+    farm.mats.wood = 50;
+    farm.mats.plank = 50;
+    expect(placeNew(farm, kind('tulip'), 1, 1)).toBeNull();
+    const t = placeNew(farm, kind('tulip'), 6, 6)!;
+    expect(placeNew(farm, kind('tulip'), t.x, t.y)).toBeNull();
+  });
+  it('asks for building materials as well as stars, and never lets materials alone build anything', () => {
+    const farm = newFarm(7);
+    farm.mats = {};
+    expect(canBuy(farm, kind('scarecrow'), 0)).toBe('level');
+    farm.xp = pointsToReach(kind('scarecrow').level);
+    expect(canBuy(farm, kind('scarecrow'), 0)).toBe('stars');
+    expect(canBuy(farm, kind('scarecrow'), 100)).toBe('mats');
+    expect(placeNew(farm, kind('scarecrow'), 6, 6)).toBeNull();
+    expect(lacking(farm, kind('scarecrow').cost)).toEqual([['wood', 4]]);
+    farm.mats.wood = 4;
+    expect(canBuy(farm, kind('scarecrow'), 0)).toBe('stars');
+    expect(canBuy(farm, kind('scarecrow'), 100)).toBe('ok');
+    expect(placeNew(farm, kind('scarecrow'), 6, 6)).not.toBeNull();
+    expect(farm.mats.wood).toBe(0);
   });
   it('gives farm points the first time a kind of thing is bought', () => {
-    const farm = newFarm();
-    placeNew(farm, kind('chicken'), 11, 5); // the farm had a chicken already
+    const farm = newFarm(7);
+    farm.mats.wood = 50;
+    placeNew(farm, kind('chicken'), 3, 6); // the farm had a chicken already
     expect(farm.xp).toBe(0);
     farm.xp = pointsToReach(2);
     const before = farm.xp;
-    placeNew(farm, kind('tulip'), 8, 5);
+    placeNew(farm, kind('tulip'), 6, 5);
     expect(farm.xp).toBe(before + 5);
-    placeNew(farm, kind('tulip'), 9, 5);
+    placeNew(farm, kind('tulip'), 6, 6);
     expect(farm.xp).toBe(before + 5);
   });
 });
@@ -323,9 +346,10 @@ describe('moving and putting away', () => {
     const hen = first(farm, 'chicken');
     const field = first(farm, 'field');
     expect(move(farm, hen.id, field.x, field.y)).toBe(false);
-    expect(move(farm, hen.id, 0, 0)).toBe(false);
-    expect(move(farm, hen.id, 11, 4)).toBe(true);
-    expect(hen).toMatchObject({ x: 11, y: 4 });
+    expect(move(farm, hen.id, 1, 1)).toBe(false);
+    expect(move(farm, hen.id, 2, 5)).toBe(true);
+    expect(hen).toMatchObject({ x: 2, y: 5 });
+    expect(move(farm, hen.id, 6, 6)).toBe(false); // an animal that needs a pen stays in one
     // a big thing may move one step over its own old place
     const tent = first(farm, 'tent');
     expect(move(farm, tent.id, tent.x, tent.y + 1)).toBe(true);
@@ -337,10 +361,11 @@ describe('moving and putting away', () => {
     expect(farm.items.some((i) => i.kind === 'chicken')).toBe(false);
     expect(farm.shed.chicken).toBe(1);
     expect(has(farm, 'chicken')).toBe(true);
-    expect(unstore(farm, 'chicken', 8, 3)).toBeNull(); // the tent stands there
-    expect(unstore(farm, 'chicken', 11, 5)).toMatchObject({ kind: 'chicken', x: 11, y: 5 });
+    expect(unstore(farm, 'chicken', 1, 1)).toBeNull(); // the tent stands there
+    expect(unstore(farm, 'chicken', 6, 6)).toBeNull(); // not in a pen
+    expect(unstore(farm, 'chicken', 2, 5)).toMatchObject({ kind: 'chicken', x: 2, y: 5 });
     expect(farm.shed.chicken).toBeUndefined();
-    expect(unstore(farm, 'chicken', 10, 5)).toBeNull(); // there is none left in the shed
+    expect(unstore(farm, 'chicken', 3, 5)).toBeNull(); // there is none left in the shed
   });
   it('keeps the house, a field with a crop and an animal with something ready where they are', () => {
     const farm = newFarm();
@@ -361,7 +386,11 @@ describe('the house and the land', () => {
     const farm = newFarm();
     const tent = first(farm, 'tent');
     expect(nextHouse(farm)!.id).toBe('hut');
+    farm.mats = {};
+    expect(upgradeHouse(farm)).toBeNull(); // no wood
+    farm.mats = { wood: 12, plank: 200, stone: 200, brick: 200 };
     expect(upgradeHouse(farm)!.id).toBe('hut');
+    expect(farm.mats.wood).toBe(0);
     expect(house(farm).id).toBe('hut');
     expect(farm.items.find((i) => i.id === tent.id)!.kind).toBe('hut');
     expect(has(farm, 'tent')).toBe(false);
@@ -371,17 +400,23 @@ describe('the house and the land', () => {
     expect(nextHouse(farm)).toBeNull();
     expect(upgradeHouse(farm)).toBeNull();
   });
-  it('sells only land that touches the farm, one piece at a time, until all of it is owned', () => {
-    const farm = newFarm();
-    expect(plotsForSale(farm).sort((a, b) => a - b)).toEqual([2, 6, 8, 12]);
-    expect(buyPlot(farm, 0)).toBe(false);
-    expect(nextPlot(farm)).toEqual({ price: PLOT_STEPS[0][0], level: PLOT_STEPS[0][1] });
-    expect(buyPlot(farm, 6)).toBe(true);
-    expect(nextPlot(farm)).toEqual({ price: PLOT_STEPS[1][0], level: PLOT_STEPS[1][1] });
-    expect(fits(farm, kind('chicken'), 4, 3)).toBe(true);
-    while (plotsForSale(farm).length) expect(buyPlot(farm, plotsForSale(farm)[0])).toBe(true);
-    expect(farm.plots.length).toBe(PLOTS_X * PLOTS_Y);
-    expect(nextPlot(farm)).toBeNull();
+  it('sells only land that touches the farm, one piece at a time, for ever, dearer each time', () => {
+    const farm = newFarm(7);
+    expect(plotsForSale(farm)).toEqual(['-1,0', '0,-1', '0,1', '1,0']);
+    expect(buyPlot(farm, '0,0')).toBe(false);
+    expect(buyPlot(farm, '3,3')).toBe(false); // does not touch
+    expect(nextPlot(farm)).toEqual({ price: plotPrice(1) });
+    expect(buyPlot(farm, '1,0')).toBe(true);
+    expect(nextPlot(farm)).toEqual({ price: plotPrice(2) });
+    expect(plotsForSale(farm)).toContain('2,0');
+    let last = 0;
+    for (let i = 0; i < 40; i++) {
+      const price = nextPlot(farm).price;
+      expect(price).toBeGreaterThan(last);
+      last = price;
+      expect(buyPlot(farm, plotsForSale(farm)[0])).toBe(true);
+    }
+    expect(farm.plots.length).toBe(42);
   });
 });
 
@@ -563,14 +598,14 @@ describe('jobs and water: only the learning games bring them', () => {
 describe('levels and medals', () => {
   it('tells of a new level and of new medals once', () => {
     const farm = newFarm();
-    expect(news(farm)).toEqual({ level: null, medals: [] });
+    expect(news(farm)).toEqual({ level: null, medals: [{ id: 'pens-1', pic: 'house-with-garden', stat: 'pens', goal: 1 }] }); // the first pen is there from the start
     farm.xp = pointsToReach(5);
     farm.stats.harvests = 1;
     const n = news(farm);
     expect(n.level).toBe(5);
     expect(n.medals.map((m) => m.id).sort()).toEqual(['harvests-1', 'level-5']);
     expect(news(farm)).toEqual({ level: null, medals: [] });
-    expect(medalsWon(farm).length).toBe(2);
+    expect(medalsWon(farm).length).toBe(3);
   });
 });
 
@@ -585,7 +620,7 @@ describe('where the farm is kept', () => {
     const a = child();
     const b = child();
     const farm = await loadFarm(a.id);
-    expect(farm).toEqual(newFarm());
+    expect({ ...farm, seed: 1 }).toEqual({ ...newFarm(), seed: 1 });
     farm.water = 42;
     await saveFarm(a.id, farm);
     expect((await loadFarm(a.id)).water).toBe(42);
