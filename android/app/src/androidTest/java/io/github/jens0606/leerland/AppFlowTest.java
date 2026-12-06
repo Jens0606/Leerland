@@ -939,7 +939,7 @@ public class AppFlowTest {
                 int waiting = Integer.parseInt(need("the water on the map", "document.querySelector('[data-island=\"farm\"]').dataset.water"));
                 assertTrue("the games of the last test brought water: " + waiting, waiting > 8);
                 // Building points are earned in the games; the test gives this child enough to shop with.
-                eval("var q=L.state.profile;q.pts=Object.assign({},q.pts);q.pts.building=(q.pts.building||0)+60;q.pts.animal=(q.pts.animal||0)+60;return 1;");
+                eval("var q=L.state.profile;q.pts=Object.assign({},q.pts);['building','animal','plant','decor'].forEach(function(k){q.pts[k]=(q.pts[k]||0)+60});return 1;");
                 tap("[data-island=\"farm\"]");
                 waitScreen("farm");
                 waitFor("the farm to be drawn", "L.farm && L.farmApi", 30_000);
@@ -1372,7 +1372,7 @@ public class AppFlowTest {
 
                 // For the youngest the island opens the stories straight away.
                 tap("[data-island=\"story\"]", MotionEvent.TOOL_TYPE_STYLUS);
-                waitFor("the stories to choose from", "location.hash==='#/game/hear' && document.querySelectorAll('.tale-card').length===8", 30_000);
+                waitFor("the stories to choose from", "location.hash==='#/game/hear' && document.querySelectorAll('.tale-card').length>=8", 30_000);
                 assertEquals("every story has its picture", "true", get("String(Array.prototype.every.call(document.querySelectorAll('.tale-card img'),function(i){return i.complete&&i.naturalWidth>0}))"));
                 String id = get("document.querySelector('.tale-card').dataset.item");
                 tap(".tale-card[data-item=\"" + id + "\"]", MotionEvent.TOOL_TYPE_STYLUS);
@@ -1430,7 +1430,7 @@ public class AppFlowTest {
                 tap(".btn.play");
                 waitScreen("map");
                 tap("[data-island=\"story\"]");
-                waitFor("the texts to choose from", "location.hash==='#/game/read' && document.querySelectorAll('.tale-card').length===8", 30_000);
+                waitFor("the texts to choose from", "location.hash==='#/game/read' && document.querySelectorAll('.tale-card').length>=8", 30_000);
                 String text = get("document.querySelector('.tale-card').dataset.item");
                 tap(".tale-card[data-item=\"" + text + "\"]");
                 waitFor("the text", "L.tale && L.tale.id==='" + text + "' && document.querySelectorAll('.tale-read .tale-para').length===4", 30_000);

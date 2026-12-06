@@ -65,6 +65,31 @@ export const LESSONS: Record<string, Step[]> = {
     s('Laat \'n bietjie spasie tussen die letters. Druk Klaar as jy klaar is, dan lees ek wat jy geskryf het.', 'Leave a little space between the letters. Press Done when you are finished, then I read what you wrote.', 'big:k a t'),
     s('As ek \'n letter nie kan lees nie, wys ek dit in rooi. Vee uit en probeer weer!', 'If I cannot read a letter, I show it in red. Wipe it out and try again!', 'pic:pen'),
   ],
+  search: [
+    s('Daar is woorde weggesteek tussen die letters. Die lys wys watter woorde jy moet soek.', 'Words are hidden among the letters. The list shows which words you must find.', 'big:s o n|pic:magnifying-glass-tilted-right'),
+    s('Sit jou vinger op die eerste letter van \'n woord en trek dit oor die letters tot by die laaste een. Dan streep ek die woord deur.', 'Put your finger on the first letter of a word and drag it over the letters to the last one. Then I cross the word out.', 'big:k a t|arrow'),
+    s('Woorde loop soms skuins of agteruit. Soek ook ander woorde wat nie op die lys is nie: jy kry bonuspunte daarvoor!', 'Words sometimes run slanting or backwards. Look for other words that are not on the list too: you get bonus points for them!', 'pic:glowing-star'),
+  ],
+  body: [
+    s('Ons leer van ons liggaam. Ek noem \'n deel en jy tik op die regte prentjie.', 'We learn about our body. I name a part and you tap the right picture.', 'pic:anatomical-heart|pic:lungs|pic:brain'),
+    s('Later vra ek wat \'n deel doen. Watter deel pomp die bloed? Die hart!', 'Later I ask what a part does. Which part pumps the blood? The heart!', 'pic:anatomical-heart'),
+  ],
+  nature: [
+    s('Ons leer van plante en diere. Ek noem iets en jy tik op die regte prentjie.', 'We learn about plants and animals. I name something and you tap the right picture.', 'pic:honeybee|pic:butterfly|pic:tulip'),
+    s('Later vra ek vrae. Wat maak bye? Heuning!', 'Later I ask questions. What do bees make? Honey!', 'pic:honeybee'),
+  ],
+  space: [
+    s('Ons gaan die ruimte verken. Ek noem iets en jy tik op die regte prentjie.', 'We are going to explore space. I name something and you tap the right picture.', 'pic:ringed-planet|pic:rocket|pic:full-moon'),
+    s('Later vra ek vrae oor die planete en die sterre.', 'Later I ask questions about the planets and the stars.', 'pic:star'),
+  ],
+  cars: [
+    s('Ons leer van motors. Ek noem \'n deel en jy tik op die regte prentjie.', 'We learn about cars. I name a part and you tap the right picture.', 'pic:automobile|pic:wheel|pic:fuel-pump'),
+    s('Later vra ek wat die dele doen. Waarmee keer ons die motor? Met die remme!', 'Later I ask what the parts do. What do we use to stop the car? The brakes!', 'pic:automobile'),
+  ],
+  geo: [
+    s('Elke land het sy eie vlag. Ek noem \'n land en jy tik op sy vlag.', 'Every country has its own flag. I name a country and you tap its flag.', 'pic:world-map|pic:glowing-star'),
+    s('Later vra ek vrae oor lande, vastelande en hoofstede. Op watter vasteland woon ons? Afrika!', 'Later I ask questions about countries, continents and capitals. Which continent do we live on? Africa!', 'pic:globe-showing-europe-africa'),
+  ],
   count: [
     s('Ek wys vir jou \'n paar dinge. Tel hulle saam met my. Een, twee, drie.', 'I show you some things. Count them with me. One, two, three.', APPLES(3)),
     s('Wys met jou vinger na elkeen terwyl jy tel, sodat jy niks misgaan nie.', 'Point at each one with your finger while you count, so you do not miss any.', APPLES(3)),

@@ -266,3 +266,6 @@ export function knowledgeClips(lang: Lang): string[] {
 export function knowledgePics(): string[] {
   return [...new Set(TOPICS.flatMap((tp) => tp.things.map((x) => x.pic).filter((p): p is string => Boolean(p))))];
 }
+
+/** Pictures used by the word search, kept here so that they are copied with the others. */
+export const SEARCH_PICS = ['magnifying-glass-tilted-right'];

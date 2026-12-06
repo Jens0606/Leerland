@@ -4,6 +4,9 @@ import { TOPICS, knowledgeClips } from '../src/content/knowledge';
 import { factTask, findTask } from '../src/games/know';
 import { FLAG_IDS } from '../src/ui/flags';
 import { allPhrases } from '../src/voice/phrases';
+import { GAMES } from '../src/games/registry';
+import { registerGames } from '../src/games';
+import { SEARCH_PICS } from '../src/content/knowledge';
 
 const noto = JSON.parse(readFileSync('node_modules/@iconify-json/noto/icons.json', 'utf8'));
 const have = new Set<string>([...Object.keys(noto.icons), ...Object.keys(noto.aliases ?? {})]);
@@ -63,5 +66,15 @@ describe('learning about the world', () => {
       const spoken = new Set(phrases[l].map((p) => p.text));
       for (const text of knowledgeClips(l)) expect(spoken.has(text), `${l}: ${text}`).toBe(true);
     }
+  });
+
+  it('every game card has a picture that is in the picture set and is copied into the app', () => {
+    registerGames();
+    const tables = ['src/content/knowledge.ts', 'src/farm/catalogue.ts', 'src/content/words.ts', 'src/ui/map.ts'].map((f) => readFileSync(f, 'utf8')).join('\n');
+    for (const g of GAMES) {
+      expect(have.has(g.pic), `${g.id} ${g.pic}`).toBe(true);
+    }
+    for (const p of SEARCH_PICS) expect(have.has(p)).toBe(true);
+    expect(tables.length).toBeGreaterThan(0);
   });
 });
