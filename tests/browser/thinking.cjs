@@ -17,6 +17,7 @@ const section = (name) => console.log(`- ${name}`);
 // the steps of every game, and the ages they belong to
 const GAMES = {
   find: { '3-5': [1, 4], '6-8': [3, 6], '9-11': [5, 6] },
+  seek: { '3-5': [1, 3], '6-8': [2, 5], '9-11': [4, 7] },
   odd: { '3-5': [1, 3], '6-8': [3, 6], '9-11': [6, 9] },
   sort: { '3-5': [1, 3], '6-8': [2, 6], '9-11': [6, 9] },
   memory: { '3-5': [1, 3], '6-8': [2, 5], '9-11': [4, 7] },
@@ -104,7 +105,7 @@ const top = (game) => Math.max(...Object.values(GAMES[game]).map((b) => b[1]));
       await app.play('Toets', age, 'normal');
       await toIsland();
       const shown = (await gamesShown()).split(' ');
-      check(`${age}: all eight games are there`, ['find', 'odd', 'sort', 'memory', 'shapes', 'maze', 'logic', 'robot'].every((g) => shown.includes(g)), shown.join(' '));
+      check(`${age}: all nine games are there`, ['find', 'seek', 'odd', 'sort', 'memory', 'shapes', 'maze', 'logic', 'robot'].every((g) => shown.includes(g)), shown.join(' '));
       await layout(`the island for ${age}`);
       if (age === '3-5') await app.shot('island');
       await toProfiles();
@@ -137,7 +138,7 @@ const top = (game) => Math.max(...Object.values(GAMES[game]).map((b) => b[1]));
     }
 
     section('a mistake is gentle, and after two the answer is shown');
-    for (const game of ['find', 'odd', 'shapes', 'logic']) {
+    for (const game of ['find', 'seek', 'odd', 'shapes', 'logic']) {
       const q = await openAt(game, GAMES[game]['6-8'][0]);
       if (q.kind !== 'choice') continue;
       let n = await spokenCount();

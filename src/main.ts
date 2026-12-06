@@ -23,6 +23,7 @@ import { startScreen } from './ui/start';
 import { checkForUpdate } from './ui/update';
 import { welcomeScreen } from './ui/welcome';
 import { withLesson } from './tutor';
+import { togetherScreen } from './ui/together';
 import { missingLog, playedLog, spokenLog, stopVoice } from './voice/player';
 import { sfxLog } from './sfx';
 
@@ -30,6 +31,7 @@ registerGames();
 
 defineRoute('welcome', { make: welcomeScreen, parent: () => '/profiles' });
 defineRoute('profiles', { make: profilesScreen, parent: () => '/profiles' });
+defineRoute('together', { make: togetherScreen, parent: () => '/profiles' });
 defineRoute('parents', { make: parentsScreen, parent: () => '/profiles' });
 defineRoute('progress', { make: progressScreen, parent: () => '/parents' });
 defineRoute('timeup', { make: timeUpScreen, needsProfile: true, parent: () => '/profiles' });

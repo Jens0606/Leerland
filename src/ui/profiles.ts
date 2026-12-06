@@ -32,10 +32,13 @@ export function profilesScreen(): Screen {
     grid.append(b);
   }
   if (state.profiles.length === 0) grid.append(h('p', { class: 'empty' }, ui('noChildren')));
+  const together = button('pill together-btn', () => go('/together'), icon('plus'), h('span', {}, ui('togetherButton')));
+  together.dataset.action = 'together';
   const el = h('main', { class: 'screen profiles' },
     h('header', { class: 'topbar' }, h('div', { class: 'bar-side' }, parentsButton()), h('div', { class: 'bar-mid' }), h('div', { class: 'bar-side right' }, langSwitch())),
     h('div', { class: 'spoken hero' }, h('h1', {}, t('whoPlays')), speaker(() => t('whoPlays'))),
     grid,
+    state.profiles.length > 0 ? h('div', { class: 'profiles-together' }, together) : null,
   );
   return { el };
 }

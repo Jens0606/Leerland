@@ -9,7 +9,7 @@ import type { AgeBand, Challenge, Level } from '../../levels';
 export type Rnd = () => number;
 
 /** The games for two. */
-export const DUEL_GAMES = ['tug', 'eyes', 'pairs2', 'four'] as const;
+export const DUEL_GAMES = ['tug', 'eyes', 'pairs2', 'four', 'seek2'] as const;
 export type DuelGame = (typeof DUEL_GAMES)[number];
 
 /** Who sits on a side: a child with a profile, or a friend who is visiting. */
@@ -55,6 +55,9 @@ export interface TugTask {
 
 /** Things that are easy to count. */
 export const COUNT_PICS = ['apple', 'ball', 'duck', 'fish', 'star', 'banana', 'cat', 'dog', 'car', 'egg'];
+
+/** The points to win the race to find things. */
+export const SEEK_WIN = 5;
 
 /** How far the rope has to be pulled to win, and how long a match may last (seconds). */
 export const TUG_WIN = 5;

@@ -87,6 +87,8 @@ async function open({ width, height, shots, touch = false }) {
         await app.pair(String(q.correct).split(':')[1].split(',').map(Number), right);
       } else if (q.kind === 'custom' && /^(sort|pairs|gone|maze|robot|hear|sentence|gap):/.test(String(q.correct))) {
         await app.think(String(q.correct), right);
+      } else if (q.kind === 'custom' && q.game === 'seek') {
+        await app.seekTap(right);
       } else if (q.kind === 'custom' && q.game === 'freehand') {
         await app.writeFree(right);
       } else if (q.kind === 'custom') {
@@ -103,6 +105,25 @@ async function open({ width, height, shots, touch = false }) {
         await page.locator('.q-answers .pad .key.ok').click();
       }
       return q;
+    },
+    /** Touches the thing that was asked for in the picture (or, for a wrong answer, another thing), where nothing lies over it. */
+    async seekTap(right = true) {
+      const at = await page.evaluate((wantRight) => {
+        const scene = document.querySelector('svg.seek-scene');
+        const items = [...scene.querySelectorAll('[data-id]')];
+        const pool = wantRight ? items.filter((g) => g.dataset.target === '1') : items.filter((g) => g.dataset.target !== '1');
+        for (const g of pool.reverse()) {
+          const r = g.getBoundingClientRect();
+          for (let i = 1; i <= 7; i++) for (let j = 1; j <= 7; j++) {
+            const x = r.left + (r.width * i) / 8, y = r.top + (r.height * j) / 8;
+            const hit = document.elementFromPoint(x, y);
+            if (hit && hit.closest('[data-id]') === g) return { x, y };
+          }
+        }
+        return null;
+      }, right);
+      if (!at) throw new Error('nothing to touch in the picture');
+      await page.mouse.click(at.x, at.y);
     },
     /** Writes the word of "write it yourself" on the board with the mouse (or, for a wrong answer, another word) and presses Done. */
     async writeFree(right = true) {
@@ -268,7 +289,7 @@ async function open({ width, height, shots, touch = false }) {
     async playRound({ wrongAt = [], shotName } = {}) {
       let guard = 0;
       for (;;) {
-        await page.waitForFunction(() => window.__leerland.q && (window.__leerland.q.finished || document.querySelector('[data-option], .q-answers .pad:not(.off), .tray:not(.off) .ltile, .pay-tray:not(.off) .pay-piece, .pair-tray:not(.off):not(.busy) .ntile, .sort-item, .mem-card, .mem-eye, .maze, .rb-op, .ear-card, .wtray:not(.off) .wtile, .gap-option, .free-stage')));
+        await page.waitForFunction(() => window.__leerland.q && (window.__leerland.q.finished || document.querySelector('[data-option], .q-answers .pad:not(.off), .tray:not(.off) .ltile, .pay-tray:not(.off) .pay-piece, .pair-tray:not(.off):not(.busy) .ntile, .sort-item, .mem-card, .mem-eye, .maze, .rb-op, .ear-card, .wtray:not(.off) .wtile, .gap-option, .free-stage, .seek-scene')));
         const q = await app.hook('L.q');
         if (q.finished) break;
         if (shotName && q.index === 0) await app.shot(shotName);

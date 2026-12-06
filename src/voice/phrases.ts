@@ -9,6 +9,7 @@ import { farmNames } from '../farm/catalogue';
 import { englishClips } from '../content/english';
 import { taleClips } from '../content/tales';
 import { lessonClips } from '../content/lessons';
+import { seekClips } from '../content/seek';
 
 export interface Phrase {
   /** what the app asks for */
@@ -61,6 +62,7 @@ export function phrasesFor(lang: Lang): Phrase[] {
   for (const clip of englishClips(lang)) add(clip);
   for (const clip of taleClips(lang)) add(clip);
   for (const clip of lessonClips(lang)) add(clip);
+  for (const clip of seekClips(lang)) add(clip);
   return [...out.values()];
 }
 

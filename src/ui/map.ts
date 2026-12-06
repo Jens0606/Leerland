@@ -61,7 +61,9 @@ export async function mapScreen(): Promise<Screen> {
       }
       void say(t(island.title));
       // (an island with a single game opens that game)
-      go(count === 1 ? `/game/${games[0].id}` : `/island/${island.id}`);
+      // the island for two first asks who plays together
+      if (island.id === 'together' && !state.together) go('/together');
+      else go(count === 1 ? `/game/${games[0].id}` : `/island/${island.id}`);
     },
       islandArt(count === 0 ? 'soon' : island.id),
       pic(count === 0 ? 'building-construction' : island.pic, 'island-animal'),

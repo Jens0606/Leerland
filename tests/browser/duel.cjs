@@ -32,6 +32,7 @@ const section = (name) => console.log(`- ${name}`);
     return { x: Math.round(b.x + b.width / 2), y: Math.round(b.y + b.height / 2) };
   };
   const tap = async (selector) => {
+    await page.locator(selector).first().scrollIntoViewIfNeeded().catch(() => undefined);
     const c = await centre(selector);
     await page.touchscreen.tap(c.x, c.y);
   };
@@ -111,9 +112,12 @@ const section = (name) => console.log(`- ${name}`);
       check('the map fits and no island covers another one\'s name', r.tall <= 0 && r.wide <= 0 && r.covered.length === 0, `${r.tall}/${r.wide} ${r.covered.join(' ')}`);
       await app.shot('map');
       await page.locator('[data-island="together"]').click();
+      await page.waitForSelector('.screen.together');
+      check('the island for two first asks who plays', await page.locator('.together-seat').count() === 2 && await page.locator('.together-play').isDisabled());
+      await toHash('#/island/together');
       await app.waitScreen('island');
       const games = await page.locator('[data-game]').evaluateAll((els) => els.map((e) => e.dataset.game));
-      check('four games for two', games.join(' ') === 'tug eyes pairs2 four', games.join(' '));
+      check('five games for two', games.join(' ') === 'tug eyes pairs2 four seek2', games.join(' '));
       check('the game cards have their pictures', await page.locator('.game-card img').evaluateAll((els) => els.every((i) => i.complete && i.naturalWidth > 0)));
       await app.shot('island');
     }
@@ -381,6 +385,48 @@ const section = (name) => console.log(`- ${name}`);
       check('the older one has bigger sums at the challenge level', d.players[0].age === '9-11');
       await layout('tug of war, 9-11 against 6-8');
       await app.shot('tug-9-11');
+    }
+
+    section('choosing who plays, whose turn it is, facing each other, and finding it first');
+    {
+      await toHash('#/together');
+      await page.waitForSelector('.screen.together');
+      await tap(`.together-seat[data-seat="0"] [data-profile="${me.id}"]`);
+      check('one seat alone is not enough', await page.locator('.together-play').isDisabled());
+      await page.locator('.together-seat[data-seat="1"] .together-guest-name').fill('Pieter');
+      await tap('.together-seat[data-seat="1"] [data-guest-age="9-11"]');
+      check('a profile and a visiting friend can play', !(await page.locator('.together-play').isDisabled()));
+      await tap('.together-play');
+      await app.waitScreen('island');
+      check('the pair is shown on the island', await page.locator('.together-who').count() >= 1);
+      await tap('[data-game="four"]');
+      await waitDuel('four');
+      await sleep(500);
+      let d = await duel();
+      check('the match starts at once with the chosen pair', d.players.length === 2 && d.players[1].id === null && d.players[1].age === '9-11', JSON.stringify(d.players));
+      check('the turn banner shows a name', await page.evaluate(() => /Toets|Pieter/.test(document.querySelector('.duel').dataset.turnName || '')));
+      const l0 = await page.evaluate(() => document.querySelector('.duel').dataset.layout);
+      await tap('.layout-btn');
+      const l1 = await page.evaluate(() => document.querySelector('.duel').dataset.layout);
+      check('the rotate button changes the layout', l0 === 'side' && l1 === 'face', `${l0} -> ${l1}`);
+      await toHash('#/game/seek2/together');
+      await waitDuel('seek2');
+      await sleep(800);
+      check('the layout is remembered', await page.evaluate(() => document.querySelector('.duel').dataset.layout) === 'face');
+      check('each side has its own picture to search', await page.locator('.duel-side .seek-scene').count() === 2);
+      // (facing each other needs a tall screen: on a short one the check is made side by side)
+      if (await page.evaluate(() => innerHeight < 600)) { await tap('.layout-btn'); await tap('.layout-btn'); await sleep(200); }
+      await layout('find it first');
+      await app.shot('seek2');
+      for (let i = 0; i < 6 && !(await duel()).over; i++) {
+        const before = (await duel()).scores[0];
+        await page.locator('.s0 [data-target="1"]').first().dispatchEvent('pointerdown');
+        await page.waitForFunction((b) => window.__leerland.duel.over || window.__leerland.duel.scores[0] > b, before, { timeout: 5000 });
+        await sleep(1300);
+      }
+      d = await duel();
+      check('first to five wins the find-it race', d.over && d.scores[0] === 5, JSON.stringify([d.over, d.scores]));
+      await page.evaluate(() => localStorage.removeItem('leerland-duel-layout'));
     }
 
     section('the parents see these games as played together');

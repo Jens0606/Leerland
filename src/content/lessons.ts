@@ -46,6 +46,15 @@ export const LESSONS: Record<string, Step[]> = {
     s('Die hele woord staan vaag op die skerm. Jy skryf dit oor, een letter na die ander.', 'The whole word is faint on the screen. You trace it, one letter after the other.', 'big:cat'),
     s('Volg die nommers en die pyltjies in een slag.', 'Follow the numbers and the arrows in one go.', 'big:cat|arrow'),
   ],
+  seek: [
+    s('Ek sê die naam van iets. Kyk mooi in die prentjie en raak dit met jou vinger. Dit kan \'n bal wees, of \'n skêr, of \'n bank!', 'I say the name of something. Look closely at the picture and touch it with your finger. It might be a ball, or scissors, or a bench!', 'pic:soccer-ball|pic:scissors'),
+    s('Soms is dit groot en maklik. Later is daar baie klein goed, en iets kan half agter iets anders wegkruip.', 'Sometimes it is big and easy. Later there are many small things, and something can hide half behind something else.', 'pic:magnifying-glass-tilted-left'),
+    s('As jy verkeerd raak, probeer net weer. Ek wys jou waar dit is as jy dit nie kan kry nie.', 'If you touch the wrong thing, just try again. I show you where it is if you cannot find it.', 'pic:eyes'),
+  ],
+  seek2: [
+    s('Twee kinders soek dieselfde ding, elkeen in sy eie prentjie. Wie dit eerste raak, kry die punt!', 'Two children look for the same thing, each in their own picture. Whoever touches it first gets the point!', 'pic:soccer-ball|pic:eyes'),
+    s('Raak jy verkeerd, moet jy \'n bietjie wag. Dus nie almal aanraak nie!', 'If you touch the wrong thing, you must wait a moment. So do not touch everything!', 'pic:magnifying-glass-tilted-left'),
+  ],
   common: [
     s('Hier is drie prentjies. Wat het hulle almal gemeen? Appel, lemoen en waatlemoen is almal vrugte.', 'Here are three pictures. What do they all have in common? Apple, orange and watermelon are all fruit.', 'pic:red-apple|pic:tangerine|pic:watermelon'),
     s('Spel die woord met die letterblokkies. Net sommige van die letters is nodig!', 'Spell the word with the letter blocks. Only some of the letters are needed!', 'big:f r u i t|big:q x z'),

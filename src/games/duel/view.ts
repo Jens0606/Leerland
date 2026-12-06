@@ -4,6 +4,10 @@
 // Two children touch the screen at the same moment. A "click" is only made
 // for one finger at a time, so everything here listens for the touch itself.
 import { back, go, reloadProfiles, replace, state, type Screen } from '../../app';
+import { thing } from '../../content/seek';
+import { seekTask, SEEK_PICTURE_UP_TO } from '../seek/view';
+import { sceneSvg } from '../seek/view';
+import { playerOf, playersOfSeats } from './seats';
 import { listRounds, saveRound, type Profile } from '../../db';
 import { WORD_BY_ID } from '../../content/words';
 import { farmRound } from '../../farm/store';
@@ -16,12 +20,12 @@ import { say, stopVoice } from '../../voice/player';
 import { button, h, icon, pic } from '../../ui/dom';
 import { avatar, topBar } from '../../ui/common';
 import {
-  DUEL_GAMES, EYES_WIN, TUG_SECONDS, TUG_WIN, boardFull, drop, duelStars, eyesBoard, fourRules, newBoard, pairsDeck,
+  DUEL_GAMES, EYES_WIN, SEEK_WIN, TUG_SECONDS, TUG_WIN, boardFull, drop, duelStars, eyesBoard, fourRules, newBoard, pairsDeck,
   triesATurn, tugTask, winningLine, youngest, type DuelGame, type EyesBoard, type Outcome, type Player, type TugTask,
 } from './logic';
 
-const TITLE: Record<DuelGame, SayKey> = { tug: 'gameTug', eyes: 'gameEyes', pairs2: 'gamePairs2', four: 'gameFour' };
-const RULE: Record<DuelGame, SayKey> = { tug: 'tugRule', eyes: 'eyesRule', pairs2: 'pairsRule', four: 'fourRule' };
+const TITLE: Record<DuelGame, SayKey> = { tug: 'gameTug', eyes: 'gameEyes', pairs2: 'gamePairs2', four: 'gameFour', seek2: 'gameSeek2' };
+const RULE: Record<DuelGame, SayKey> = { tug: 'tugRule', eyes: 'eyesRule', pairs2: 'pairsRule', four: 'fourRule', seek2: 'seekRule' };
 
 /** The rules as they are read out: four in a row is three in a row for the youngest. */
 function ruleClips(game: DuelGame, players: [Player, Player]): string[] {
@@ -76,8 +80,6 @@ function fitSquares(m: { cleanup: Array<() => void> }, room: HTMLElement, grid: 
   m.cleanup.push(() => watch.disconnect());
   fit();
 }
-
-const playerOf = (p: Profile): Player => ({ id: p.id, name: p.name, animal: p.animal, colour: p.colour, lang: p.lang, age: p.age, challenge: p.challenge });
 
 /** A friend who is visiting: plays along at an age level, nothing is stored. */
 function guest(age: AgeBand, me: Profile): Player {
@@ -152,6 +154,40 @@ function sideHead(p: Player, i: number): { head: HTMLElement; score: HTMLElement
   return { head, score };
 }
 
+type Layout = 'side' | 'face' | 'swap';
+const LAYOUTS: Layout[] = ['side', 'face', 'swap'];
+const LAYOUT_KEY = 'leerland-duel-layout';
+
+function savedLayout(): Layout {
+  try {
+    const v = localStorage.getItem(LAYOUT_KEY) as Layout | null;
+    return v && LAYOUTS.includes(v) ? v : 'side';
+  } catch {
+    return 'side';
+  }
+}
+
+function applyLayout(el: HTMLElement, layout: Layout): void {
+  LAYOUTS.forEach((l) => el.classList.toggle(`layout-${l}`, l === layout));
+  el.dataset.layout = layout;
+}
+
+/** Side by side, or two children facing each other across the tablet (the far one upside down). */
+function layoutButton(el: () => HTMLElement): HTMLButtonElement {
+  const b = button('round layout-btn', () => {
+    const cur = (el().dataset.layout as Layout) ?? 'side';
+    const next = LAYOUTS[(LAYOUTS.indexOf(cur) + 1) % LAYOUTS.length];
+    try {
+      localStorage.setItem(LAYOUT_KEY, next);
+    } catch {
+      /* not remembered */
+    }
+    applyLayout(el(), next);
+  }, icon('rotate'));
+  b.setAttribute('aria-label', 'layout');
+  return b;
+}
+
 function makeMatch(game: DuelGame, players: [Player, Player], turns: boolean, again: () => void): Match {
   const heads = [sideHead(players[0], 0), sideHead(players[1], 1)];
   const sides: [HTMLElement, HTMLElement] = [h('section', { class: 'duel-side s0', 'data-side': 0 }), h('section', { class: 'duel-side s1', 'data-side': 1 })];
@@ -161,7 +197,8 @@ function makeMatch(game: DuelGame, players: [Player, Player], turns: boolean, ag
     ? h('div', { class: 'duel-field turns' }, h('div', { class: 'duel-heads' }, heads[0].head, heads[1].head), board)
     : h('div', { class: 'duel-field split' }, band, h('div', { class: 'duel-sides' }, sides[0], sides[1]));
   if (!turns) sides.forEach((s, i) => s.append(heads[i].head));
-  const el = h('main', { class: `screen duel duel-${game}` }, topBar({ back, title: t(TITLE[game]), say: ruleClips(game, players) }), field);
+  const el: HTMLElement = h('main', { class: `screen duel duel-${game}` }, topBar({ back, title: t(TITLE[game]), say: ruleClips(game, players), right: [layoutButton(() => el)] }), field);
+  applyLayout(el, savedLayout());
   const startedAt = Date.now();
 
   const m: Match = {
@@ -193,13 +230,16 @@ function makeMatch(game: DuelGame, players: [Player, Player], turns: boolean, ag
       void m.scoreEls[side].offsetWidth;
       m.scoreEls[side].classList.add('bump');
     },
-    setTurn(side, note = ui('duelTurn')) {
+    setTurn(side, note) {
       m.hook.turn = side;
+      const named = ui('duelTurnOf', { name: players[side].name });
+      // both read whose turn it is (each on their own side of the table); the one whose turn it is also gets any special note
       m.heads.forEach((head, i) => {
         head.classList.toggle('turn', i === side);
-        head.querySelector('.duel-note')!.textContent = i === side ? note : '';
+        head.querySelector('.duel-note')!.textContent = i === side && note ? note : named;
       });
       el.dataset.turn = String(side);
+      el.dataset.turnName = players[side].name;
     },
     finish(winner) {
       if (m.over || m.disposed) return;
@@ -347,6 +387,75 @@ function tugGame(m: Match): void {
     m.later(250, tick);
   };
   tick();
+}
+
+// ----- find it first -----
+
+/** The step of the picture for a child of an age level: the race is played at the younger child's. */
+const SEEK_TIER: Record<AgeBand, number> = { '3-5': 2, '6-8': 3, '9-11': 5 };
+
+function seekGame(m: Match): void {
+  const tier = SEEK_TIER[youngest(m.players[0].age, m.players[1].age)];
+  const recentScenes: string[] = [];
+  const recentThings: string[] = [];
+  const areas = m.sides.map((side) => {
+    const ask = h('div', { class: 'seek-duel-ask' });
+    const stage = h('div', { class: 'seek-stage seek-duel-stage' });
+    side.append(ask, stage);
+    return { ask, stage };
+  });
+  m.band.append(h('div', { class: 'seek-duel-goal' }, ui('duelFirstTo', { n: SEEK_WIN })));
+  let round = 0;
+  let live = false;
+
+  function next() {
+    if (m.over) return;
+    round++;
+    const task = seekTask(tier, rnd, recentScenes, recentThings);
+    recentScenes.push(task.scene);
+    recentThings.push(task.target);
+    if (recentScenes.length > 2) recentScenes.shift();
+    if (recentThings.length > 8) recentThings.shift();
+    const found = thing(task.target);
+    const name = found[lang()];
+    m.hook.answers = [task.target, task.target];
+    live = true;
+    areas.forEach((area, i) => {
+      const card = h('button', { class: 'seek-ask', type: 'button' }, tier <= SEEK_PICTURE_UP_TO && found.pic ? pic(found.pic, 'seek-pic') : icon('speaker'), h('strong', {}, name));
+      press(card, () => void say([t('seekAsk'), name]));
+      area.ask.replaceChildren(card);
+      const scene = sceneSvg(task.scene, task.items);
+      area.stage.classList.remove('frozen');
+      area.stage.replaceChildren(scene);
+      scene.addEventListener('pointerdown', (e) => {
+        if (m.over || !live || area.stage.classList.contains('frozen')) return;
+        const g = (e.target as Element).closest<SVGGElement>('[data-id]');
+        if (!g) return;
+        e.preventDefault();
+        if (g.dataset.target === '1') {
+          live = false;
+          sfx('right');
+          g.classList.add('found');
+          areas.forEach((a) => a.stage.classList.add('frozen'));
+          m.setScore(i, m.scores[i] + 1);
+          if (m.scores[i] >= SEEK_WIN) {
+            m.later(700, () => m.finish(i));
+            return;
+          }
+          m.later(1100, next);
+        } else {
+          // a wrong touch costs a moment (no touching everything to find it)
+          sfx('oops');
+          g.classList.add('nope');
+          area.stage.classList.add('frozen', 'wait');
+          m.later(1300, () => area.stage.classList.remove('frozen', 'wait'));
+        }
+      });
+    });
+    void say([t('seekAsk'), name]);
+  }
+  void round;
+  next();
 }
 
 // ----- quick eyes -----
@@ -527,14 +636,14 @@ function fourGame(m: Match): void {
   m.setTurn(turn);
 }
 
-function matchScreen(game: DuelGame, me: Profile, partner: Player): Screen {
-  // The child who is playing sits on the left, the one who joins on the right.
-  const players: [Player, Player] = [playerOf(me), partner];
+function matchScreen(game: DuelGame, players: [Player, Player], again: string): Screen {
+  // (the first player sits on the left, or at the bottom when facing each other)
   const turns = game === 'pairs2' || game === 'four';
-  const m = makeMatch(game, players, turns, () => replace(`/game/${game}/${partner.id ?? `guest-${partner.age}`}`));
+  const m = makeMatch(game, players, turns, () => replace(again));
   if (game === 'tug') tugGame(m);
   else if (game === 'eyes') eyesGame(m);
   else if (game === 'pairs2') pairsGame(m);
+  else if (game === 'seek2') seekGame(m);
   else fourGame(m);
   void say(ruleClips(game, players));
   return {
@@ -549,9 +658,21 @@ function matchScreen(game: DuelGame, me: Profile, partner: Player): Screen {
   };
 }
 
-/** /game/<game> asks who plays along; /game/<game>/<profile or guest-age> is the match. */
+/** /game/<game> asks who plays along (or, when two were chosen on the first screen, starts at once); /game/<game>/<profile or guest-age> is the match. */
 export function openDuel(game: DuelGame, args: string[]): Screen {
   const me = state.profile!;
+  if (args[0] === 'together' || (!args[0] && state.together)) {
+    const players = playersOfSeats(state.together?.seats);
+    if (!players) {
+      replace('/together');
+      return { el: h('main', {}) };
+    }
+    if (!args[0]) {
+      replace(`/game/${game}/together`);
+      return { el: h('main', {}) };
+    }
+    return matchScreen(game, players, `/game/${game}/together`);
+  }
   if (!args[0]) return pickerScreen(game);
   const guestAge = /^guest-(3-5|6-8|9-11)$/.exec(args[0])?.[1] as AgeBand | undefined;
   const other = state.profiles.find((p) => p.id === args[0] && p.id !== me.id);
@@ -559,5 +680,6 @@ export function openDuel(game: DuelGame, args: string[]): Screen {
     replace(`/game/${game}`);
     return { el: h('main', {}) };
   }
-  return matchScreen(game, me, other ? playerOf(other) : guest(guestAge!, me));
+  const partner = other ? playerOf(other) : guest(guestAge!, me);
+  return matchScreen(game, [playerOf(me), partner], `/game/${game}/${partner.id ?? `guest-${partner.age}`}`);
 }

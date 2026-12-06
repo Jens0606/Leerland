@@ -1069,7 +1069,7 @@ public class AppFlowTest {
                 waitScreen("map");
                 tap("[data-island=\"thinking\"]");
                 waitScreen("island");
-                assertEquals("eight games on Thinking Island", "8", get("document.querySelectorAll('[data-game]').length"));
+                assertEquals("nine games on Thinking Island", "9", get("document.querySelectorAll('[data-game]').length"));
                 assertEquals("every game card has its picture", "true", get("Array.prototype.every.call(document.querySelectorAll('.game-card img'),function(i){return i.complete&&i.naturalWidth>0})"));
                 int starsAtStart = Integer.parseInt(need("the stars", "L.state.profile.stars"));
 
@@ -1482,13 +1482,14 @@ public class AppFlowTest {
                 int starsAtStart = Integer.parseInt(need("the stars", "L.state.profile.stars"));
 
                 tap("[data-island=\"together\"]", MotionEvent.TOOL_TYPE_STYLUS);
+                waitScreen("together");
+                tap(".together-seat[data-seat=\"0\"] .together-card:nth-of-type(1)", MotionEvent.TOOL_TYPE_STYLUS);
+                tap(".together-seat[data-seat=\"1\"] .together-card:nth-of-type(2)", MotionEvent.TOOL_TYPE_STYLUS);
+                tap(".together-play", MotionEvent.TOOL_TYPE_STYLUS);
                 waitScreen("island");
-                assertEquals("four games for two", "4", get("document.querySelectorAll('[data-game]').length"));
+                assertEquals("five games for two", "5", get("document.querySelectorAll('[data-game]').length"));
                 assertEquals("every game card has its picture", "true", get("String(Array.prototype.every.call(document.querySelectorAll('.game-card img'),function(i){return i.complete&&i.naturalWidth>0}))"));
                 tap("[data-game=\"tug\"]");
-                waitFor("who plays along", "document.querySelector('.duel-pick') && document.querySelectorAll('[data-partner]').length===4", 30_000);
-                String partner = get("document.querySelector('.duel-partner').dataset.partner");
-                tap(".duel-partner[data-partner=\"" + partner + "\"]", MotionEvent.TOOL_TYPE_STYLUS);
                 waitFor("the match", "L.duel && L.duel.game==='tug' && document.querySelectorAll('.tug-option').length===6", 30_000);
                 waitFor("the rule to be read out", "L.played.some(function(x){return x.indexOf('af:Elkeen het sy eie kant. Elke regte')===0})", 60_000);
                 assertEquals("the two play at their own levels", "3-5,6-8", get("L.duel.players.map(function(p){return p.age}).join()"));

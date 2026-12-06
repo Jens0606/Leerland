@@ -1,5 +1,6 @@
 // The games of the islands.
 import { registerGame } from './registry';
+import { seekQuiz } from './seek/view';
 import { commonQuiz } from './category';
 import { freeQuiz } from './freehand';
 import { quizScreen } from './quiz';
@@ -71,6 +72,7 @@ export function registerGames(): void {
   registerGame({ id: 'stories', island: 'numbers', title: 'gameStories', pic: 'thought-balloon', ages: ['6-8', '9-11'], bands: storiesQuiz.bands, open: () => quizScreen(storiesQuiz) });
   registerGame({ id: 'puzzles', island: 'numbers', title: 'gamePuzzles', pic: 'light-bulb', ages: ['6-8', '9-11'], bands: puzzlesQuiz.bands, open: () => quizScreen(puzzlesQuiz) });
   registerGame({ id: 'find', island: 'thinking', title: 'gameFind', pic: 'magnifying-glass-tilted-left', ages: ['3-5', '6-8', '9-11'], bands: findQuiz.bands, open: () => quizScreen(findQuiz) });
+  registerGame({ id: 'seek', island: 'thinking', title: 'gameSeek', pic: 'telescope', ages: ['3-5', '6-8', '9-11'], bands: seekQuiz.bands, open: () => quizScreen(seekQuiz) });
   registerGame({ id: 'odd', island: 'thinking', title: 'gameOdd', pic: 'thinking-face', ages: ['3-5', '6-8', '9-11'], bands: oddQuiz.bands, open: () => quizScreen(oddQuiz) });
   registerGame({ id: 'sort', island: 'thinking', title: 'gameSort', pic: 'card-file-box', ages: ['3-5', '6-8', '9-11'], bands: sortQuiz.bands, open: () => quizScreen(sortQuiz) });
   registerGame({ id: 'memory', island: 'thinking', title: 'gameMemory', pic: 'flower-playing-cards', ages: ['3-5', '6-8', '9-11'], bands: memoryQuiz.bands, open: () => quizScreen(memoryQuiz) });
@@ -86,8 +88,8 @@ export function registerGames(): void {
   registerGame({ id: 'gap', island: 'english', title: 'gameGap', pic: 'red-question-mark', ages: ['6-8', '9-11'], bands: gapQuiz.bands, open: () => quizScreen(gapQuiz) });
   registerGame({ id: 'hear', island: 'story', title: 'gameHear', pic: 'speaking-head', ages: ['3-5', '6-8'], picker: true, open: (args) => openTale('hear', args) });
   registerGame({ id: 'read', island: 'story', title: 'gameRead', pic: 'open-book', ages: ['6-8', '9-11'], picker: true, open: (args) => openTale('read', args) });
-  const duelPic: Record<DuelGame, string> = { tug: 'knot', eyes: 'eyes', pairs2: 'joker', four: 'yellow-circle' };
-  const duelTitle = { tug: 'gameTug', eyes: 'gameEyes', pairs2: 'gamePairs2', four: 'gameFour' } as const;
+  const duelPic: Record<DuelGame, string> = { tug: 'knot', eyes: 'eyes', pairs2: 'joker', four: 'yellow-circle', seek2: 'telescope' };
+  const duelTitle = { tug: 'gameTug', eyes: 'gameEyes', pairs2: 'gamePairs2', four: 'gameFour', seek2: 'gameSeek2' } as const;
   for (const id of DUEL_GAMES) {
     registerGame({ id, island: 'together', title: duelTitle[id], pic: duelPic[id], ages: ['3-5', '6-8', '9-11'], picker: true, fun: true, open: (args) => openDuel(id, args) });
   }

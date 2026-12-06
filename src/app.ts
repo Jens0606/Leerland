@@ -3,6 +3,7 @@
 // ("#/map", "#/game/letters/b") so the tablet's Back button works.
 import { DEFAULT_SETTINGS, getSettings, listProfiles, saveProfile, saveSettings, type Profile, type Settings } from './db';
 import { lang, setLang, type Lang } from './i18n';
+import type { AgeBand } from './levels';
 import { musicFor, setMusicEnabled } from './music';
 import { PLAY_SCREENS, clockFor, clockIsUp, clockScreen } from './playclock';
 import { setSfxEnabled } from './sfx';
@@ -24,12 +25,22 @@ interface RouteDef {
   parent: (args: string[]) => string;
 }
 
+/** One of the two places at a game for two: a child with a profile, or a friend who is visiting (typed name, nothing is stored). */
+export type Seat = { id: string } | { guest: string; age: AgeBand };
+
+/** Who has been chosen to play together (the first screen's "play together"). */
+export interface Together {
+  seats: [Seat, Seat];
+}
+
 export const state = {
   settings: { ...DEFAULT_SETTINGS } as Settings,
   profiles: [] as Profile[],
   profile: null as Profile | null,
   /** the parents' area stays open until this time (ms) after the PIN was entered */
   parentUntil: 0,
+  /** the two children chosen to play together; null while one child plays alone */
+  together: null as Together | null,
 };
 
 const routes = new Map<string, RouteDef>();
@@ -87,6 +98,8 @@ const PROFILE_KEY = 'leerland-profile';
 
 export function chooseProfile(p: Profile | null): void {
   state.profile = p;
+  // a child chosen on the first screen plays alone; the chooser for two sets this afterwards
+  state.together = null;
   try {
     if (p) sessionStorage.setItem(PROFILE_KEY, p.id);
     else sessionStorage.removeItem(PROFILE_KEY);

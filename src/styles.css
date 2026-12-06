@@ -2025,3 +2025,35 @@ img.pic.lesson-pic { width: 4.2rem; height: 4.2rem; }
 .common-price { font-weight: 700; color: var(--oops, #d9534f); min-width: 3.5rem; }
 .slot.hinted { background: #fff3c4; }
 @media (max-height: 520px) { .common-pics .pic-card { width: 4rem; height: 4rem; padding: 0.3rem; } }
+
+/* ----- "find it" ----- */
+.seek-ask { display: inline-flex; align-items: center; gap: 0.7rem; padding: 0.3rem 1.2rem 0.3rem 0.5rem; border-radius: 2rem; background: var(--card); box-shadow: 0 0.2rem 0 var(--shadow); font-size: 1.8rem; border: 0; cursor: pointer; }
+.seek-ask .seek-pic, .seek-ask .icon { width: 3.6rem; height: 3.6rem; }
+.seek-ask strong { font-size: 2rem; }
+.q-answers.custom .seek-stage { width: min(100%, calc(52vh * 1.6)); aspect-ratio: 16 / 10; border-radius: 1.2rem; overflow: hidden; box-shadow: 0 0.2rem 0 var(--shadow); touch-action: none; margin: 0 auto; }
+.seek-scene { width: 100%; height: 100%; display: block; touch-action: none; }
+.seek-item { cursor: pointer; }
+.seek-item.nope { animation: seek-nope 0.45s ease; transform-box: fill-box; transform-origin: center; }
+.seek-item.found { animation: seek-found 0.7s ease; transform-box: fill-box; transform-origin: center; }
+.seek-ring { fill: none; stroke: #e0483c; stroke-width: 1.6; stroke-dasharray: 4 3; animation: seek-ring 1s ease-in-out infinite; transform-box: fill-box; transform-origin: center; pointer-events: none; }
+@keyframes seek-nope { 0%, 100% { opacity: 1; } 30% { opacity: 0.35; } 60% { opacity: 1; } }
+@keyframes seek-found { 0% { filter: none; } 50% { filter: drop-shadow(0 0 3px #ffd54a) brightness(1.15); } 100% { filter: none; } }
+@keyframes seek-ring { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
+@media (max-height: 520px) { .seek-ask { font-size: 1.2rem; padding: 0.1rem 0.9rem 0.1rem 0.3rem; } .seek-ask .seek-pic, .seek-ask .icon { width: 2.2rem; height: 2.2rem; } .seek-ask strong { font-size: 1.3rem; } .q-answers.custom .seek-stage { width: min(100%, calc(62vh * 1.6)); } }
+
+/* facing each other: stacked halves, the far half (and its name) upside down */
+.duel.layout-face .duel-sides, .duel.layout-swap .duel-sides { grid-template-columns: 1fr; grid-template-rows: 1fr 1fr; }
+.duel.layout-face .duel-side.s1, .duel.layout-swap .duel-side.s0 { transform: rotate(180deg); }
+.duel.layout-face .duel-side.s1 { order: -1; }
+.duel.layout-swap .duel-side.s0 { order: -1; }
+.duel.layout-face .duel-heads .duel-head:nth-child(2), .duel.layout-swap .duel-heads .duel-head:nth-child(1) { transform: rotate(180deg); }
+.duel.layout-face .duel-heads, .duel.layout-swap .duel-heads { flex-wrap: nowrap; justify-content: space-between; }
+.duel.layout-face .duel-band, .duel.layout-swap .duel-band { display: none; }
+.seek-duel-ask { display: flex; justify-content: center; }
+.seek-duel-stage { flex: 1; min-height: 0; width: 100%; }
+.seek-duel-stage.frozen { pointer-events: none; }
+.seek-duel-stage.wait { opacity: 0.55; }
+.seek-duel-goal { text-align: center; font-weight: 700; }
+.layout-btn { width: 2.8rem; height: 2.8rem; }
+.together-grid { display: flex; flex-wrap: wrap; gap: 0.8rem; justify-content: center; }
+.seek-duel-ask .seek-ask { min-height: 2.8rem; }

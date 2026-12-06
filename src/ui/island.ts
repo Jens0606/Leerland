@@ -1,7 +1,9 @@
 // One island: its games, as big cards.
 import { go, replace, state, type Screen } from '../app';
 import { listProgress } from '../db';
-import { t } from '../i18n';
+import { t, ui } from '../i18n';
+import { playersOfSeats } from '../games/duel/seats';
+import { avatar } from './common';
 import { say } from '../voice/player';
 import { ISLANDS, gamesFor, type IslandId } from '../games/registry';
 import { button, h, pic, stars } from './dom';
@@ -31,8 +33,20 @@ export async function islandScreen(args: string[]): Promise<Screen> {
     b.dataset.game = g.id;
     cards.append(b);
   }
+  // the island for two shows who plays, and lets them change
+  const pair = island.id === 'together' ? playersOfSeats(state.together?.seats) : null;
+  const who = pair
+    ? h('div', { class: 'together-who' },
+        ...pair.flatMap((pl, i) => [i ? h('span', { class: 'together-and' }, '&') : null, h('span', { class: 'together-chip', 'data-side': i }, avatar(pl, 'small'), h('strong', {}, pl.name))]),
+        (() => {
+          const b = button('plain together-change', () => go('/together'), h('span', {}, ui('togetherChange')));
+          b.dataset.action = 'change-players';
+          return b;
+        })())
+    : null;
   const el = h('main', { class: `screen island-screen island-bg-${island.id}` },
     topBar({ title: t(island.title), say: [t(island.title), t('chooseGame')], right: [playerChip()] }),
+    who,
     h('div', { class: 'island-hero' }, pic(island.pic, 'hero-animal'), h('div', { class: 'spoken' }, h('h2', {}, t('chooseGame')), speaker(() => t('chooseGame')))),
     cards,
   );
