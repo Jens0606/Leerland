@@ -343,13 +343,15 @@ public class AppFlowTest {
             }
         } else if ("pairs".equals(kind)) {
             String[] cards = rest.split(",");
+            // (after the last pair the next question may be there already)
+            String over = "(!L.q || L.q.finished || L.q.correct!=='" + correct + "')";
             for (int id = 0; id < cards.length / 2; id++) {
                 for (int i = 0; i < cards.length; i++) {
                     if (Integer.parseInt(cards[i]) != id) continue;
                     tap(".mem-card[data-i=\"" + i + "\"]", i % 2 == 0 ? toolType : other);
-                    waitFor("the card to be turned over", "document.querySelector('.mem-card.up[data-i=\"" + i + "\"]')", 10_000);
+                    waitFor("the card to be turned over", "document.querySelector('.mem-card.up[data-i=\"" + i + "\"]') || " + over, 10_000);
                 }
-                waitFor("the pair to stay open", "document.querySelectorAll('.mem-card.matched').length>=" + (2 * (id + 1)), 10_000);
+                waitFor("the pair to stay open", "document.querySelectorAll('.mem-card.matched').length>=" + (2 * (id + 1)) + " || " + over, 10_000);
             }
         } else if ("gone".equals(kind)) {
             tap(".mem-eye", toolType);

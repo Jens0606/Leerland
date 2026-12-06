@@ -272,8 +272,10 @@ export function quizScreen(spec: QuizSpec): Promise<Screen> {
         scoreEl.textContent = String(score);
       }
       // Against the clock there is no time for a speech; the sound says it.
+      // (Without the voice - switched off, or not unlocked yet - the right answer
+      // still stays on the screen for a moment before the next question comes.)
       if (timed) await wait(450);
-      else await Promise.race([say([...clips, oneOf('praise')]), wait(1600 + 1300 * clips.length)]);
+      else await Promise.all([Promise.race([say([...clips, oneOf('praise')]), wait(1600 + 1300 * clips.length)]), wait(900)]);
       await advance();
     }
 
