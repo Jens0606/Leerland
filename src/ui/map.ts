@@ -6,15 +6,17 @@ import { listProgress } from '../db';
 import { GAMES, ISLANDS, gamesFor, type IslandId } from '../games/registry';
 import { button, h, pic, svg } from './dom';
 import { langSwitch, playerChip, speaker, topBar } from './common';
+import { loadFarm } from '../farm/store';
 import { parentsButton } from './profiles';
 
 /** The picture of an island: sand, grass, and something growing on it. */
-function islandArt(id: IslandId | 'soon'): SVGSVGElement {
+function islandArt(id: IslandId | 'soon' | 'farm'): SVGSVGElement {
   const palette: Record<string, [string, string]> = {
     letters: ['#7cc56a', '#4f9f46'],
     numbers: ['#9bd06a', '#5fa83f'],
     thinking: ['#86c98a', '#3f9a66'],
     soon: ['#cfd8b0', '#aab58a'],
+    farm: ['#b7d66a', '#c98a4a'],
   };
   const [grass, dark] = palette[id];
   const art = svg('svg', { viewBox: '0 0 300 200', class: 'island-art', 'aria-hidden': 'true' });
@@ -64,9 +66,19 @@ export async function mapScreen(): Promise<Screen> {
     b.dataset.games = String(count);
     sea.append(b);
   }
-  const soon = button('island island-soon', () => void say(t('islandSoon')), islandArt('soon'), pic('building-construction', 'island-animal'));
-  soon.dataset.island = 'soon';
-  sea.append(soon);
+  // The child's own farm, built with the stars and the water from the games.
+  const farm = await loadFarm(p.id);
+  const farmButton = button('island island-farm', () => {
+    void say(t('farmTitle'));
+    go('/farm');
+  },
+    islandArt('farm'),
+    pic('tractor', 'island-animal'),
+    h('span', { class: 'island-sign' }, h('span', { class: 'island-name' }, t('farmTitle')), h('span', { class: 'island-stars water' }, pic('droplet'), String(farm.water))),
+  );
+  farmButton.dataset.island = 'farm';
+  farmButton.dataset.water = String(farm.water);
+  sea.append(farmButton);
   const title: SayKey = 'chooseIsland';
   const el = h('main', { class: 'screen map' },
     topBar({ back: () => go('/profiles'), right: [playerChip(), langSwitch(), parentsButton()] }),

@@ -134,8 +134,10 @@ export async function saveProfile(p: Profile): Promise<void> {
 /** Removes a child and everything remembered about them. */
 export async function deleteProfile(id: string): Promise<void> {
   const d = await db();
-  const tx = d.transaction(['profiles', 'progress', 'rounds'], 'readwrite');
+  const tx = d.transaction(['profiles', 'progress', 'rounds', 'kv'], 'readwrite');
   await tx.objectStore('profiles').delete(id);
+  // the child's farm
+  await tx.objectStore('kv').delete(`farm:${id}`);
   for (const store of ['progress', 'rounds'] as const) {
     let cursor = await tx.objectStore(store).index('byProfile').openCursor(id);
     while (cursor) {
@@ -179,6 +181,8 @@ export interface RoundSaved {
   /** true when the score beat the best one so far */
   newBest: boolean;
   best?: number;
+  /** water the round brought to the child's farm */
+  water?: number;
 }
 
 /** Stores a finished round: the stars are added to the child's total and the progress is updated. */

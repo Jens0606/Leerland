@@ -5,6 +5,7 @@ import { AVATARS, LANGS, SAY, SAY_MANY, helloText, type Lang } from '../i18n';
 import { WORDS, word } from '../content/words';
 import { LETTERS, LETTER_INFO, isHeldSound, letterSoundClip } from '../content/letters';
 import { HALF_OF, NAMED, namedTimes, storyClips, timeName } from '../content/maths';
+import { farmNames } from '../farm/catalogue';
 
 export interface Phrase {
   /** what the app asks for */
@@ -52,6 +53,7 @@ export function phrasesFor(lang: Lang): Phrase[] {
   for (const name of Object.values(NAMED[lang])) add(name);
   add(HALF_OF[lang]);
   for (const piece of storyClips(lang)) add(piece);
+  for (const name of farmNames(lang)) add(name);
   return [...out.values()];
 }
 

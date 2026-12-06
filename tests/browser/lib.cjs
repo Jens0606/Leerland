@@ -171,6 +171,54 @@ async function open({ width, height, shots, touch = false }) {
         await page.mouse.up();
       }
     },
+    /**
+     * Changes what the tablet has stored for one child (the stars, the farm) and starts the app again,
+     * so that a test can look at a farm that would take weeks of playing to reach. `farm` is laid over
+     * the stored farm. Afterwards the app stands at "who is playing".
+     */
+    async seed(name, { stars, farm } = {}) {
+      await page.evaluate(async ({ name, stars, farm }) => {
+        const db = await new Promise((res, rej) => {
+          const r = indexedDB.open('leerland');
+          r.onsuccess = () => res(r.result);
+          r.onerror = () => rej(r.error);
+        });
+        const ask = (r) => new Promise((res, rej) => { r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
+        const tx = db.transaction(['profiles', 'kv'], 'readwrite');
+        const all = await ask(tx.objectStore('profiles').getAll());
+        const p = all.find((x) => x.name === name);
+        if (stars !== undefined) {
+          p.stars = p.spent + stars;
+          tx.objectStore('profiles').put(p);
+        }
+        if (farm) {
+          const old = (await ask(tx.objectStore('kv').get(`farm:${p.id}`))) || {};
+          tx.objectStore('kv').put({ ...old, ...farm }, `farm:${p.id}`);
+        }
+        await new Promise((res) => { tx.oncomplete = res; });
+        db.close();
+      }, { name, stars, farm });
+      await page.evaluate(() => { location.hash = '#/profiles'; });
+      await page.reload();
+      await page.waitForFunction(() => window.__leerland && window.__leerland.ready === true);
+      await app.waitScreen('profiles');
+    },
+    /** Opens the farm from the map and waits until it is drawn. */
+    async openFarm() {
+      await page.locator('[data-island="farm"]').click();
+      await app.waitScreen('farm');
+      await page.waitForFunction(() => window.__leerland.farm && window.__leerland.farm().tile > 0);
+    },
+    farm: () => app.hook('L.farm()'),
+    /** Taps a thing on the farm, by its kind (the first one) or by its number. */
+    async tapItem(which) {
+      const sel = typeof which === 'number' ? `.fitem[data-id="${which}"]` : `.fitem[data-kind="${which}"]`;
+      await page.locator(sel).first().click();
+    },
+    async closePanel() {
+      await page.locator('.farm-panel [data-action="close"]').click();
+      await page.waitForFunction(() => !document.querySelector('.farm-panel'));
+    },
     async close() {
       await browser.close();
     },

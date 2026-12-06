@@ -699,4 +699,123 @@ public class AppFlowTest {
             }
         }
     }
+
+    /** A number about the farm that is open on the screen. */
+    private int farm(String expr) throws Exception {
+        return Integer.parseInt(need("the farm: " + expr, "(function(){var f=L.farm();return String(" + expr + ")})()"));
+    }
+
+    @Test
+    public void t07_myFarm_plantWaterHarvest_theChicken_buyAndMove() throws Exception {
+        try (ActivityScenario<MainActivity> scenario = ActivityScenario.launch(MainActivity.class)) {
+            try {
+                start();
+                eval("location.hash='#/profiles';return 1;");
+                waitScreen("profiles");
+                tap(".profile-card:nth-of-type(2)");
+                waitScreen("start");
+                tap(".btn.play");
+                waitScreen("map");
+                // The rounds of the test before this one brought water to this child's farm.
+                int waiting = Integer.parseInt(need("the water on the map", "document.querySelector('[data-island=\"farm\"]').dataset.water"));
+                assertTrue("the games of the last test brought water: " + waiting, waiting > 8);
+                tap("[data-island=\"farm\"]");
+                waitScreen("farm");
+                waitFor("the farm to be drawn", "L.farm && L.farm().tile>0", 30_000);
+                assertEquals("every picture on the farm is there", "true", get("Array.prototype.every.call(document.querySelectorAll('.farm img.pic'),function(i){return i.complete&&i.naturalWidth>0})"));
+                assertEquals("a tent, a field and a chicken", "chicken field tent", get("L.farm().items.map(function(i){return i.kind}).sort().join(' ')"));
+                assertEquals(waiting, farm("f.water"));
+                int stars = farm("f.stars");
+                assertTrue("the stars of the games are there to spend: " + stars, stars >= 6);
+                log("the farm: water " + waiting + ", stars " + stars + ", level " + farm("f.level") + ", tile " + farm("f.tile") + " px");
+
+                // Plant a carrot with the pen, water it with pen and finger, harvest it.
+                tap(".fitem.k-field", MotionEvent.TOOL_TYPE_STYLUS);
+                waitFor("the seeds", "document.querySelector('.seeds-panel .shop-card[data-crop=\"carrot\"]')", 20_000);
+                tap(".shop-card[data-crop=\"carrot\"]");
+                waitFor("the carrot to be planted", "L.farm().items.some(function(i){return i.crop==='carrot'&&i.thirst===2})", 20_000);
+                tap(".fitem.k-field", MotionEvent.TOOL_TYPE_STYLUS);
+                waitFor("the first water", "L.farm().items.some(function(i){return i.crop==='carrot'&&i.thirst===1})", 20_000);
+                tap(".fitem.k-field", MotionEvent.TOOL_TYPE_FINGER);
+                waitFor("the carrot to be ripe", "document.querySelector('.fitem.k-field[data-state=\"ripe\"]')", 20_000);
+                assertEquals("two drops were used", waiting - 2, farm("f.water"));
+                tap(".fitem.k-field");
+                waitFor("the harvest", "L.farm().goods.carrot===2 && L.farm().stats.harvests===1", 20_000);
+                log("planted, watered and harvested a carrot");
+
+                // The chicken eats corn and gives an egg.
+                tap(".fitem.k-chicken");
+                waitFor("the chicken to have an egg ready", "document.querySelector('.fitem.k-chicken[data-state=\"ready\"] .bubble')", 20_000);
+                tap(".fitem.k-chicken", MotionEvent.TOOL_TYPE_STYLUS);
+                waitFor("the egg", "L.farm().goods.egg===1", 20_000);
+
+                // The shop: a second field, put down with the pen.
+                tap(".farm-tool[data-tool=\"shop\"]");
+                waitFor("the shop", "document.querySelector('.shop-panel .shop-card[data-kind=\"field\"]')", 20_000);
+                assertEquals("every picture in the shop is there", "true", get("Array.prototype.every.call(document.querySelectorAll('.shop-panel img.pic'),function(i){return i.complete&&i.naturalWidth>0})"));
+                assertEquals("the field can be bought", "ok", get("document.querySelector('.shop-card[data-kind=\"field\"]').dataset.check"));
+                assertEquals("the cow comes later", "level", get("(function(){document.querySelector('.tab[data-cat=\"animals\"]').click();return document.querySelector('.shop-card[data-kind=\"cow\"]').dataset.check})()"));
+                tap(".tab[data-cat=\"plants\"]");
+                tap(".shop-card[data-kind=\"field\"]");
+                waitFor("the places for the field", "L.farm().mode==='place' && document.querySelectorAll('.spot').length===6", 20_000);
+                tap(".spot", MotionEvent.TOOL_TYPE_STYLUS);
+                waitFor("the second field", "L.farm().mode==='play' && L.farm().items.filter(function(i){return i.kind==='field'}).length===2", 20_000);
+                assertEquals("the field is paid for with stars", stars - 6, farm("f.stars"));
+                log("bought a second field; stars " + stars + " -> " + farm("f.stars"));
+
+                // The jobs: the games of the last test may have finished one.
+                tap(".farm-tool[data-tool=\"jobs\"]");
+                waitFor("three jobs", "document.querySelectorAll('.row.job').length===3", 20_000);
+                if ("true".equals(get("String(L.farm().jobs.some(function(j){return j.done>=j.goal}))"))) {
+                    int water = farm("f.water");
+                    tap(".row.job.ready [data-action=\"claim\"]");
+                    waitFor("the reward for the job", "L.farm().stats.jobs===1 && L.farm().water>" + water, 20_000);
+                    log("a finished job paid " + (farm("f.water") - water) + " drops of water");
+                } else {
+                    log("no job is finished yet: " + get("JSON.stringify(L.farm().jobs)"));
+                }
+                tap(".farm-panel [data-action=\"close\"]");
+                waitFor("the pop-up to close", "!document.querySelector('.farm-panel')", 10_000);
+
+                // Moving the chicken to another place.
+                tap(".farm-tool[data-tool=\"move\"]");
+                waitFor("the moving hand", "L.farm().mode==='move'", 10_000);
+                String was = get("(function(){var c=L.farm().items.filter(function(i){return i.kind==='chicken'})[0];return c.x+','+c.y})()");
+                tap(".fitem.k-chicken");
+                waitFor("the chicken to be picked up", "document.querySelector('.fitem.k-chicken.picked') && document.querySelectorAll('.spot').length>=5", 20_000);
+                tap(".spot:not([data-x=\"" + was.split(",")[0] + "\"])");
+                waitFor("the chicken to stand somewhere else", "(function(){var c=L.farm().items.filter(function(i){return i.kind==='chicken'})[0];return (c.x+','+c.y)!=='" + was + "'})()", 20_000);
+                tap("[data-action=\"mode-done\"]");
+                waitFor("the moving to end", "L.farm().mode==='play'", 10_000);
+
+                // Near and far, and the album.
+                if ("true".equals(get("String(!document.querySelector('.farm-zoom').hidden)"))) {
+                    int near = farm("f.tile");
+                    tap(".farm-zoom");
+                    waitFor("the farm from afar", "L.farm().near===false && L.farm().tile<" + near, 10_000);
+                    tap(".farm-zoom");
+                    waitFor("the farm close by", "L.farm().near===true", 10_000);
+                }
+                tap(".level-chip");
+                waitFor("the album", "document.querySelectorAll('.album-cell.got').length>=3 && document.querySelectorAll('.album-cell.not').length>60", 20_000);
+                tap(".farm-panel [data-action=\"close\"]");
+                waitFor("the pop-up to close", "!document.querySelector('.farm-panel')", 10_000);
+
+                // The tablet's own Back button leaves the farm; the farm is kept.
+                int xp = farm("f.xp");
+                final MainActivity activity = current();
+                InstrumentationRegistry.getInstrumentation().runOnMainSync(() -> activity.getOnBackPressedDispatcher().onBackPressed());
+                waitScreen("map");
+                tap("[data-island=\"farm\"]");
+                waitScreen("farm");
+                waitFor("the farm to be drawn again", "L.farm && L.farm().tile>0", 30_000);
+                assertEquals("two fields are kept", 2, farm("f.items.filter(function(i){return i.kind==='field'}).length"));
+                assertEquals("the farm points are kept", xp, farm("f.xp"));
+                log("the farm: " + get("JSON.stringify({water:L.farm().water,xp:L.farm().xp,stars:L.farm().stars,goods:L.farm().goods})"));
+                assertNull("no clip was missing: " + get("L.missing.join(' | ')"), get("L.missing.length?L.missing.join(' | '):null"));
+            } finally {
+                hush();
+            }
+        }
+    }
 }

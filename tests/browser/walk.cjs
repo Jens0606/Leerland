@@ -1,6 +1,7 @@
 // Walks through the whole app once at a given screen size and saves a
 // picture of every screen:  node tests/browser/walk.cjs tablet 1280 800
 const { open } = require('./lib.cjs');
+const { bigFarm } = require('./farm-fixture.cjs');
 const path = require('path');
 
 const [name = 'tablet', w = '1280', h = '800'] = process.argv.slice(2);
@@ -171,6 +172,42 @@ const shots = path.join(process.env.SHOTS || 'build/shots', name);
     await page.locator('[data-item="g"]').click();
     await page.waitForFunction(() => window.__leerland.trace && window.__leerland.trace.busy === false, null, { timeout: 20000 });
     await app.shot('trace-6-8');
+
+    // --- the farm: new, and after many weeks of playing ---
+    await page.goto(page.url().replace(/#.*/, '#/map'));
+    await app.waitScreen('map');
+    await app.shot('map-with-farm');
+    await app.openFarm();
+    await page.waitForTimeout(500);
+    await app.shot('farm-new');
+    await app.tapItem('field');
+    await page.waitForSelector('.seeds-panel');
+    await app.shot('farm-seeds');
+    await app.closePanel();
+    const who = await app.hook('L.state.profile.name');
+    const level = await app.hook('[L.state.profile.age, L.state.profile.challenge]');
+    await app.seed(who, { stars: 137, farm: bigFarm() });
+    await app.play(who, level[0], level[1]);
+    await app.openFarm();
+    await page.waitForTimeout(500);
+    await app.shot('farm-big');
+    if (await page.locator('.farm-zoom').isVisible()) {
+      await page.locator('.farm-zoom').click();
+      await page.waitForTimeout(300);
+      await app.shot('farm-big-far');
+    }
+    for (const tool of ['shop', 'jobs', 'orders', 'kitchen', 'store', 'album']) {
+      await page.locator(`.farm-tool[data-tool="${tool}"]`).click();
+      await page.waitForSelector('.farm-panel');
+      await page.waitForTimeout(300);
+      await app.shot(`farm-${tool}`);
+      await app.closePanel();
+    }
+    await page.locator('.farm-tool[data-tool="move"]').click();
+    await app.tapItem('cow');
+    await page.waitForTimeout(300);
+    await app.shot('farm-moving');
+    await page.locator('[data-action="mode-done"]').click();
 
     // --- the parents' area asks for the PIN ---
     await page.goto(page.url().replace(/#.*/, '#/profiles'));

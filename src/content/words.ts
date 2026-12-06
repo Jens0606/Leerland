@@ -208,4 +208,6 @@ export const EXTRA_PICS = [
   'abacus', 'puzzle-piece', 'pencil', 'input-numbers', 'heavy-equals-sign',
   'balance-scale', 'plus', 'multiply', 'pizza', 'alarm-clock', 'coin', 'thought-balloon', 'light-bulb',
   'input-latin-lowercase', 'brick', 'memo',
+  'brain', 'flower-playing-cards', 'triangular-ruler', 'compass', 'paw-prints', 'fork-and-knife', 'water-wave', 'bird',
+  'magnifying-glass-tilted-left', 'thinking-face', 'card-file-box',
 ] as const;

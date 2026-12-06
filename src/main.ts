@@ -10,6 +10,7 @@ import { registerGames } from './games/index';
 import { game } from './games/registry';
 import { h } from './ui/dom';
 import { closeDialogs } from './ui/common';
+import { farmScreen } from './farm/view';
 import { islandScreen } from './ui/island';
 import { mapScreen } from './ui/map';
 import { parentsScreen } from './ui/parents';
@@ -28,6 +29,7 @@ defineRoute('parents', { make: parentsScreen, parent: () => '/profiles' });
 defineRoute('start', { make: startScreen, needsProfile: true, parent: () => '/profiles' });
 defineRoute('map', { make: mapScreen, needsProfile: true, parent: () => '/start' });
 defineRoute('island', { make: islandScreen, needsProfile: true, parent: () => '/map' });
+defineRoute('farm', { make: farmScreen, needsProfile: true, parent: () => '/map' });
 defineRoute('game', {
   needsProfile: true,
   // Above a letter is the list of letters; above everything else, the island.

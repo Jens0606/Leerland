@@ -43,7 +43,7 @@ After that the app opens on **"Who is playing today?"**. A child taps their anim
 
 | | |
 |---|---|
-| **A map with islands** | Letter Island, Number Island and Thinking Island, each with games for every age level. More islands are being built. |
+| **A map with islands** | Letter Island, Number Island and Thinking Island, each with games for every age level, and the child's own farm. More islands are being built. |
 | **Write letters** (3–5, 6–8) | Every letter, capital and small: the app shows how it is written, then the child traces it with the pen or a finger, starting at the green dot. The voice says the letter's **sound** and a word that starts with it, with a picture. |
 | **Hear the sound** (3–5, 6–8) | The voice says the sound of a letter; which picture starts with it? Tapping a picture says its word. Later the letter is no longer shown, and at the last step there is only the letter, without its sound. |
 | **First letter** (3–5, 6–8) | A picture and its word; which letter does the word start with? Tapping a letter says its sound. Later come letters that are easily mixed up (b d p, m n), and the last letter of a word. |
@@ -63,11 +63,26 @@ After that the app opens on **"Who is playing today?"**. A child taps their anim
 | **Patterns** (all ages) | What comes next? Rows of pictures for the younger children, rows of numbers for the older ones. |
 | **It adapts** | Each game quietly gets harder after good rounds and easier after hard ones, within the age level that was chosen. |
 | **Gentle with mistakes** | No red crosses. A hint and a second try; then the answer is shown and the question comes back later. |
-| **Stars** | One to three stars for every round. Stars are only ever added, never taken away. (They will be the coins for the animal park that is coming.) |
+| **Stars** | One to three stars for every round. Stars are only ever added, never taken away. They are the coins for the child's farm. |
+| **My Farm** | Every child has a farm of their own that grows only through the learning games (see below). |
 | **Challenge level** | At the leopard level (never for 3–5) a clock runs and there is a score to beat. A parent can switch the clock off. |
 | **Read to me** | A speaker button on every screen says what is written. |
 | **Two languages** | The AF / EN button switches between Afrikaans and English; the app remembers it for each child. |
 | **Parents' area** | Behind the PIN: add or change children, switch the voice, the sound effects and the clock on or off, change the language and the PIN, and see when a newer version is ready. |
+
+### My Farm
+
+A farm-building game inside the app. It cannot be played on its own: **everything on it is earned in the learning games.**
+
+- **Water** makes things grow, and water only comes from playing: every finished round of a game brings a few drops (more for more stars), and so do the **jobs** on the job board ("play on Number Island", "get three stars in one round", "play different games").
+- **Stars** buy things in the farm's shop: fields, fruit trees, 24 animals (from a chicken to a lion), a well, a tractor, a barn, an oven, and many things just for fun. The tent can be built up into a hut, a house, a farmhouse and at last a castle.
+- **Fields and trees** are planted, watered with a tap, and harvested. **Animals** eat what the farm grows and give eggs, milk, wool or honey; pets are simply happy. With the **oven** the harvest is cooked into bread, pie, pizza and more.
+- **Orders** ask for things the farm can make and pay in farm points. Farm points raise the farm's **level** (1 to 40); every level unlocks something new in the shop.
+- **More land** can be bought, piece by piece, up to fifteen pieces. Things can be moved around and put away (nothing is ever lost, and nothing is ever taken away).
+- The **album** shows everything there is to collect, and the medals. Collecting everything takes a long time: many hundreds of rounds of the learning games.
+- There are no timers, nothing wilts, and nothing has to be done every day. The farm waits.
+
+Each child's farm is stored on the tablet with the rest of their progress.
 
 ### Pen and finger
 
@@ -99,7 +114,8 @@ Browser tests (Playwright) go through the whole app at tablet and phone sizes:
 
 ```
 npm run build && npx vite preview --port 4173 &
-node tests/browser/check.cjs 1280 800         # behaviour
+node tests/browser/check.cjs 1280 800         # behaviour of the learning games
+node tests/browser/farm.cjs 1280 800          # behaviour of the farm
 node tests/browser/walk.cjs tablet 1280 800   # a picture of every screen, in build/shots/
 ```
 

@@ -10,6 +10,15 @@ const names = new Set([...source.matchAll(/W\('[^']+', '([^']+)'/g)].map((m) => 
 const extra = source.split('EXTRA_PICS')[1].split(']')[0];
 for (const m of extra.matchAll(/'([^']+)'/g)) names.add(m[1]);
 
+// Files that name their pictures in data tables: every quoted word in them
+// that is a picture of the set is copied (the unit tests check that none is missing).
+const TABLES = [join('src', 'farm', 'catalogue.ts')];
+for (const file of TABLES) {
+  for (const m of readFileSync(file, 'utf8').matchAll(/'([a-z0-9-]+)'/g)) {
+    if (set.icons[m[1]] || set.aliases?.[m[1]]) names.add(m[1]);
+  }
+}
+
 const out = join('public', 'pics');
 rmSync(out, { recursive: true, force: true });
 mkdirSync(out, { recursive: true });

@@ -502,9 +502,6 @@ const section = (name) => console.log(`- ${name}`);
     section('the oldest level, against the clock');
     await app.play('Maatjie', '9-11', 'hard');
     check('every island has games for the oldest too', await page.locator('.island.empty').count() === 0);
-    before = await spokenCount();
-    await page.locator('[data-island="soon"]').click();
-    check('the island that is still being built says so', await spokenHas(before, /^af:Hierdie eiland word nog gebou\.$/) && (await app.screen()) === 'map');
 
     section('spelling for the oldest (9–11, challenge)');
     await app.openGame('letters', 'build');

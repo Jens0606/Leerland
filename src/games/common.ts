@@ -1,12 +1,13 @@
 // What every game shares: who is playing at which level, saving a finished
 // round, and the "you did it" panel with the stars.
-import { state } from '../app';
+import { replace, state } from '../app';
 import { saveRound, type RoundSaved } from '../db';
+import { farmRound } from '../farm/store';
 import { SAY_MANY, lang, t, ui, type SayManyKey } from '../i18n';
 import type { Level } from '../levels';
 import { sfx } from '../sfx';
 import { say } from '../voice/player';
-import { button, h, icon, pick, stars, wait } from '../ui/dom';
+import { button, h, icon, pic, pick, stars, wait } from '../ui/dom';
 import { avatar, starBadge } from '../ui/common';
 
 export function level(): Level {
@@ -52,6 +53,8 @@ export async function storeRound(f: Finished): Promise<RoundSaved> {
     },
   });
   p.stars = saved.totalStars;
+  // Every round brings water to the child's farm.
+  saved.water = await farmRound(p.id, p.age, f.game, f.stars).catch(() => undefined);
   return saved;
 }
 
@@ -80,13 +83,21 @@ export function showResults(host: HTMLElement, f: Finished, saved: RoundSaved, a
     next.setAttribute('aria-label', t('next'));
     next.dataset.action = 'next';
   }
+  // The water this round earned for the farm; a tap goes there. The farm takes the
+  // place of the finished game, so that "back" leads to the other games.
+  const toFarm = saved.water ? button('pill water-won', () => replace('/farm'), pic('droplet'), `+${saved.water}`, pic('tractor')) : null;
+  if (toFarm) {
+    toFarm.dataset.water = String(saved.water);
+    toFarm.dataset.action = 'farm';
+    toFarm.setAttribute('aria-label', `${t('farmWaterEarned')} ${t('farmTitle')}`);
+  }
   const panel = h('div', { class: 'results', 'data-stars': f.stars },
     h('h2', {}, t('youDidIt')),
     extra ?? null,
     row,
     saved.newBest ? h('p', { class: 'new-best' }, t('newBest')) : null,
     score,
-    h('div', { class: 'results-total' }, total),
+    h('div', { class: 'results-total' }, total, toFarm),
     h('div', { class: 'results-actions' }, backBtn, again, next));
   host.append(panel);
   void (async () => {

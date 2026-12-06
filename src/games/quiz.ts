@@ -27,12 +27,14 @@ export interface Option {
 export interface AnswerCtl {
   /** the answer is right; `clips` are said before the praise */
   right(clips?: string[]): void;
-  /** a mistake: a gentle hint the first time, the answer is shown after the second */
-  wrong(): void;
+  /** a mistake: a gentle hint the first time, the answer is shown after the second; `clips` say what went wrong */
+  wrong(clips?: string[]): void;
   /** true once the question is over (answered, shown, or out of time) */
   readonly locked: boolean;
   /** true when the clock is running: no time for speeches */
   readonly timed: boolean;
+  /** the question took a lot of trying (a long way round in a maze): it no longer counts as right at the first try */
+  struggled(): void;
 }
 
 export interface CustomView {
@@ -66,6 +68,8 @@ export interface QuizSpec {
   /** what the stars and the step are kept under; without it, the age level (a times table has its own) */
   item?: string;
   bands: TierBands;
+  /** questions in a round, for games whose questions take long (a maze); otherwise it goes by age */
+  length?: (level: Level) => number;
   make(tier: number, rnd: Rnd, level: Level): Question;
 }
 
@@ -92,7 +96,7 @@ export function quizScreen(spec: QuizSpec): Promise<Screen> {
     const asked = Number(testHook().tier);
     const tier = asked > 0 ? asked : Math.min(range.max, Math.max(range.min, progress?.tier ?? range.start));
     const timed = isTimed(lv, state.settings.timers);
-    const base = roundLength(lv.age);
+    const base = spec.length ? spec.length(lv) : roundLength(lv.age);
     const startedAt = Date.now();
     const rnd: Rnd = Math.random;
 
@@ -102,6 +106,7 @@ export function quizScreen(spec: QuizSpec): Promise<Screen> {
     let firstTry = 0;
     let score = 0;
     let tries = 0;
+    let slipped = false;
     let locked = false;
     let disposed = false;
     let over = false;
@@ -173,6 +178,7 @@ export function quizScreen(spec: QuizSpec): Promise<Screen> {
     function showQuestion() {
       current = spec.make(Math.round(tier), rnd, lv);
       tries = 0;
+      slipped = false;
       locked = false;
       stage.replaceChildren();
       answers.replaceChildren();
@@ -190,11 +196,14 @@ export function quizScreen(spec: QuizSpec): Promise<Screen> {
     let custom: CustomView | null = null;
     const ctl: AnswerCtl = {
       right: (clips) => void right(clips),
-      wrong: () => void wrong(),
+      wrong: (clips) => void wrong(clips),
       get locked() {
         return locked || disposed;
       },
       timed,
+      struggled: () => {
+        slipped = true;
+      },
     };
     function drawAnswers() {
       const a = current.answer;
@@ -255,11 +264,11 @@ export function quizScreen(spec: QuizSpec): Promise<Screen> {
       locked = true;
       stopClock();
       sfx('right');
-      if (tries === 0) firstTry++;
+      if (tries === 0 && !slipped) firstTry++;
       if (timed) {
         const left = Math.max(0, deadline - Date.now());
         const bonus = Math.round((5 * left) / ((current.seconds ?? 20) * 1000));
-        score += tries === 0 ? 10 + bonus : 5;
+        score += tries === 0 && !slipped ? 10 + bonus : 5;
         scoreEl.textContent = String(score);
       }
       // Against the clock there is no time for a speech; the sound says it.
@@ -299,7 +308,7 @@ export function quizScreen(spec: QuizSpec): Promise<Screen> {
         box.classList.add('right', 'shown');
       }
       // A question that went wrong comes back once more at the end, with new numbers.
-      if (extra < 2) {
+      if (extra < (base >= 5 ? 2 : 1)) {
         extra++;
         total++;
         drawDots();
