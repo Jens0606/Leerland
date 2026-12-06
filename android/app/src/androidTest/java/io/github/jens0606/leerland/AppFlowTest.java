@@ -1131,6 +1131,8 @@ public class AppFlowTest {
                 assertEquals("every picture is there", "true", get("Array.prototype.every.call(document.querySelectorAll('.progress img.pic'),function(i){return i.complete&&i.naturalWidth>0})"));
                 log("progress: " + rounds + " rounds; " + get("document.querySelector('.time-today').textContent"));
 
+                // (the tests before this one took a long time on the slow tablet: the day starts afresh)
+                eval("L.clockSkip(-L.clock().used);return 1;");
                 // A limit of fifteen minutes a day, set with the pen.
                 tap(".limits [data-limit=\"15\"]", MotionEvent.TOOL_TYPE_STYLUS);
                 waitFor("the limit to be stored", "L.state.profiles.filter(function(p){return p.id==='" + child + "'})[0].limit===15", 10_000);

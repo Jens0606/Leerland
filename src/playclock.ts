@@ -3,7 +3,7 @@
 // shortly before a limit set by a parent, and says when the time is up.
 // The rules are in playtime.ts; this is the part that runs.
 import type { Profile } from './db';
-import { addTime, grant, loadPlayTime, newPlayTime, savePlayTime, secondsLeft, shouldWarn, timeIsUp, usedToday, warned, type PlayTime } from './playtime';
+import { addTime, dayOf, grant, loadPlayTime, newPlayTime, savePlayTime, secondsLeft, shouldWarn, timeIsUp, usedToday, warned, type PlayTime } from './playtime';
 
 /** The screens on which a child is playing. */
 export const PLAY_SCREENS: ReadonlySet<string> = new Set(['start', 'map', 'island', 'game', 'farm']);
@@ -145,8 +145,12 @@ export function clockState(): { profile: string | null; used: number; left: numb
 /** For the automatic tests: the child has played this many seconds more. */
 export async function clockSkip(seconds: number): Promise<void> {
   if (!who) return;
-  time = addTime(time, seconds, Date.now());
-  unsaved += seconds;
+  if (seconds < 0) {
+    // (a negative number takes time away again, so that a test can start the day afresh)
+    const day = dayOf(Date.now());
+    time = { ...time, days: { ...time.days, [day]: Math.max(0, (time.days[day] ?? 0) + seconds) } };
+  } else time = addTime(time, seconds, Date.now());
+  unsaved += Math.max(0, seconds);
   await save();
   check();
 }
