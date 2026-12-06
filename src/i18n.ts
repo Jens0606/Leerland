@@ -513,6 +513,8 @@ export const UI = {
   duelWins: { af: '{name} wen!', en: '{name} wins!' },
   duelJustFun: { af: 'net vir die pret', en: 'just for fun' },
   duelNeed: { af: "{n} in 'n ry", en: '{n} in a row' },
+  duelColumn: { af: 'Kolom {n}', en: 'Column {n}' },
+  duelCard: { af: 'Kaart', en: 'Card' },
   moodFun: { af: 'saam gespeel', en: 'played together' },
 } satisfies Record<string, Pair>;
 

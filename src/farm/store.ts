@@ -15,9 +15,12 @@ export async function saveFarm(profileId: string, farm: Farm): Promise<void> {
   await setValue(key(profileId), farm);
 }
 
-/** Where the child can play at this age level: jobs are only given for these. */
+/**
+ * Where the child can play at this age level: jobs are only given for these.
+ * (Not for the games for two: a job must be one the child can do alone.)
+ */
 export function playContext(age: AgeBand): PlayContext {
-  const mine = GAMES.filter((g) => g.ages.includes(age));
+  const mine = GAMES.filter((g) => g.ages.includes(age) && !g.fun);
   return {
     islands: ISLANDS.map((i) => i.id).filter((id) => mine.some((g) => g.island === id)),
     games: mine.length,

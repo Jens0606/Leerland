@@ -606,7 +606,9 @@ describe('where the farm is kept', () => {
       const ctx = playContext(age);
       expect(ctx.islands.length).toBeGreaterThan(0);
       for (const island of ctx.islands) expect(GAMES.some((g) => g.island === island && g.ages.includes(age)), `${age} ${island}`).toBe(true);
-      expect(ctx.games).toBe(GAMES.filter((g) => g.ages.includes(age)).length);
+      // (the games for two are left out: a job has to be one that a child can do alone)
+      expect(ctx.islands).not.toContain('together');
+      expect(ctx.games).toBe(GAMES.filter((g) => g.ages.includes(age) && !g.fun).length);
     }
   });
   it('is thrown away together with the child', async () => {

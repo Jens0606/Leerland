@@ -433,7 +433,7 @@ function pairsGame(m: Match): void {
   let found = 0;
   const grid = h('div', { class: `pairs-grid n${deck.length}`, 'data-cards': deck.length });
   const cards = deck.map((id, i) => {
-    const card = h('button', { class: 'btn pairs-card', type: 'button', 'data-i': i }, pic(wordPic(id)));
+    const card = h('button', { class: 'btn pairs-card', type: 'button', 'data-i': i, 'aria-label': ui('duelCard') }, pic(wordPic(id)));
     press(card, () => {
       if (m.over || busy || card.classList.contains('up')) return;
       sfx('tap');
@@ -489,7 +489,7 @@ function fourGame(m: Match): void {
   let busy = false;
   const grid = h('div', { class: 'four-grid', 'data-cols': rules.cols, 'data-rows': rules.rows });
   const cols = Array.from({ length: rules.cols }, (_, c) => {
-    const col = h('button', { class: 'four-col', type: 'button', 'data-col': c });
+    const col = h('button', { class: 'four-col', type: 'button', 'data-col': c, 'aria-label': ui('duelColumn', { n: c + 1 }) });
     for (let r = rules.rows - 1; r >= 0; r--) col.append(h('span', { class: 'four-cell', 'data-row': r }));
     press(col, () => {
       if (m.over || busy) return;
