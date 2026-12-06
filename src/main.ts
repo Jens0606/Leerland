@@ -7,7 +7,7 @@ import { back, defineRoute, refresh, replace, screenName, startApp, state } from
 import { audio, installAudioUnlock, quietAudio } from './audio';
 import { hook } from './hook';
 import { registerGames } from './games/index';
-import { game } from './games/registry';
+import { GAMES, game } from './games/registry';
 import { h } from './ui/dom';
 import { closeDialogs } from './ui/common';
 import { farmScreen } from './farm/view';
@@ -22,6 +22,7 @@ import { profilesScreen } from './ui/profiles';
 import { startScreen } from './ui/start';
 import { checkForUpdate } from './ui/update';
 import { welcomeScreen } from './ui/welcome';
+import { withLesson } from './tutor';
 import { missingLog, playedLog, spokenLog, stopVoice } from './voice/player';
 import { sfxLog } from './sfx';
 
@@ -47,7 +48,7 @@ defineRoute('game', {
       replace('/map');
       return { el: h('main', {}) };
     }
-    return g.open(args.slice(1));
+    return withLesson(g, args.slice(1));
   },
 });
 
@@ -60,6 +61,7 @@ h0.played = playedLog;
 h0.audioState = () => audio()?.state ?? 'none';
 h0.sfx = sfxLog;
 h0.back = back;
+h0.games = (age: string) => GAMES.filter((g) => g.ages.includes(age as never)).map((g) => g.id);
 h0.music = musicState;
 h0.clock = clockState;
 h0.clockSkip = clockSkip;

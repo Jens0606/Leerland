@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { WORD_BY_ID } from '../src/content/words';
 import { COUNTABLE, COUNT_BANDS, countTask, nearbyNumbers } from '../src/games/count';
-import { PATTERN_BANDS, numberRow, pictureRow } from '../src/games/patterns';
+import { PATTERN_BANDS, figureRow, numberRow, pictureRow } from '../src/games/patterns';
 import { SUM_BANDS, compute, makeSum } from '../src/games/sums';
 import { AGE_BANDS, CHALLENGES, tierRange } from '../src/levels';
 import { phrasesFor, MAX_SPOKEN_NUMBER } from '../src/voice/phrases';
@@ -121,6 +121,33 @@ describe('sums', () => {
 });
 
 describe('patterns', () => {
+  it('a turning figure: the answer is among four different poses, once', () => {
+    const rnd = seeded(21);
+    for (let tier = 2; tier <= 11; tier++) {
+      for (let i = 0; i < MANY; i++) {
+        const row = figureRow(tier, rnd);
+        const key = (p: { a: number; m: boolean }) => `${p.a}${p.m ? 'm' : ''}`;
+        expect(row.choices).toHaveLength(4);
+        expect(new Set(row.choices.map(key)).size).toBe(4);
+        expect(row.choices.filter((c) => key(c) === key(row.answer))).toHaveLength(1);
+        expect(row.shown.length).toBeGreaterThanOrEqual(4);
+        for (const p of [...row.shown, row.answer]) expect(p.a % 45).toBe(0);
+        // only the oldest see figures flipped over
+        if (tier < 10) expect([...row.shown, row.answer].every((p) => !p.m)).toBe(true);
+        // the young turn in quarters only
+        if (tier <= 5) for (const p of [...row.shown, row.answer]) if (tier <= 4) expect(p.a % 90).toBe(0);
+      }
+    }
+  });
+  it('a plain turning row goes round by the same step', () => {
+    const rnd = seeded(5);
+    for (let i = 0; i < MANY; i++) {
+      const row = figureRow(3, rnd);
+      const all = [...row.shown, row.answer];
+      const step = (all[1].a - all[0].a + 360) % 360;
+      all.forEach((p, k) => k > 0 && expect((p.a - all[k - 1].a + 360) % 360).toBe(step));
+    }
+  });
   it('picture rows follow their pattern, and the answer is among the choices once', () => {
     const rnd = seeded(8);
     for (let tier = 1; tier <= 5; tier++) {

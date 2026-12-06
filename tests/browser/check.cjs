@@ -284,7 +284,8 @@ const section = (name) => console.log(`- ${name}`);
     await app.waitScreen('map');
 
     section('patterns (3–5)');
-    await app.openGame('thinking', 'patterns');
+    await app.hook('(L.figures = 0)');
+    await app.openGame('numbers', 'patterns');
     await page.waitForSelector('.pattern-row');
     await layout('patterns');
     check('the youngest get pictures, three to choose from', (await app.hook('L.q.kind')) === 'choice' && await page.locator('[data-option] img').count() === 3);
@@ -293,6 +294,21 @@ const section = (name) => console.log(`- ${name}`);
     await page.locator('[data-action="back"]').click();
     await app.waitScreen('island');
     check('the island shows the stars of the game', await page.locator('[data-game="patterns"] .star.on').count() === 3);
+
+    section('patterns with a turning figure (3–5)');
+    await app.hook('(L.figures = 1)');
+    await page.locator('[data-game="patterns"]').click();
+    await app.waitScreen('game');
+    await page.waitForSelector('.pattern-row.figures');
+    await layout('turning figure');
+    check('the figure is shown turned, with four to choose from', await page.locator('.pattern-row.figures svg.pattern-figure').count() >= 4 && await page.locator('[data-option] svg.pattern-figure').count() === 4);
+    const figs = await page.locator('.pattern-row.figures svg.pattern-figure').evaluateAll((e) => e.map((x) => x.dataset.pose));
+    check('the poses differ from one step to the next', new Set(figs).size > 1, figs.join(' '));
+    await app.playRound();
+    check('a round of figures gives three stars', await page.locator('.results[data-stars="3"]').count() === 1);
+    await app.hook('(L.figures = undefined)');
+    await page.locator('[data-action="back"]').click();
+    await app.waitScreen('island');
 
     section('last letter (3–5, gentle)');
     await page.locator('.topbar .back').click();
@@ -427,7 +443,7 @@ const section = (name) => console.log(`- ${name}`);
 
     section('more or less (3–5, gentle)');
     await toIsland('numbers');
-    check('Number Island has four games for the youngest', (await gamesShown()) === 'digits count compare plus', await gamesShown());
+    check('Number Island has five games for the youngest', (await gamesShown()) === 'digits count compare plus patterns', await gamesShown());
     await layout('number island (3–5)');
     before = await spokenCount();
     await page.locator('[data-game="compare"]').click();
@@ -564,7 +580,8 @@ const section = (name) => console.log(`- ${name}`);
     await app.waitScreen('island');
     await page.locator('.topbar .back').click();
     await app.waitScreen('map');
-    await app.openGame('thinking', 'patterns');
+    await app.hook('(L.figures = 0)');
+    await app.openGame('numbers', 'patterns');
     await page.waitForSelector('.pattern-row');
     q = await app.hook('L.q');
     check('the oldest get rows of numbers and type the answer', q.kind === 'number' && await page.locator('.pattern-item.number').count() >= 4);
@@ -575,7 +592,7 @@ const section = (name) => console.log(`- ${name}`);
 
     section('times tables against the clock (9–11, challenge)');
     await toIsland('numbers');
-    check('Number Island has seven games for the oldest', (await gamesShown()) === 'sums tables fractions clock money stories puzzles', await gamesShown());
+    check('Number Island has eight games for the oldest', (await gamesShown()) === 'patterns sums tables fractions clock money stories puzzles', await gamesShown());
     await layout('number island (9–11)');
     await page.locator('[data-game="tables"]').click();
     await page.waitForSelector('.tile-grid.tables');
@@ -673,7 +690,7 @@ const section = (name) => console.log(`- ${name}`);
 
     section('Number Island for 6–8, in English');
     await toIsland('numbers');
-    check('Number Island has eleven games at 6–8', (await gamesShown()) === 'digits count compare plus sums tables fractions clock money stories puzzles', await gamesShown());
+    check('Number Island has twelve games at 6–8', (await gamesShown()) === 'digits count compare plus patterns sums tables fractions clock money stories puzzles', await gamesShown());
     await layout('number island (6–8)');
     check('every game card has its picture', await page.evaluate(() => [...document.querySelectorAll('.game-card img')].every((i) => i.complete && i.naturalWidth > 0)));
 

@@ -24,6 +24,8 @@ async function open({ width, height, shots, touch = false }) {
     async start() {
       await page.goto(URL);
       await page.waitForFunction(() => window.__leerland && window.__leerland.ready === true);
+      // the lessons of the tutor have their own test
+      await page.evaluate(() => localStorage.setItem('leerland-lessons', 'off'));
     },
     async shot(name) {
       if (!shots) return;

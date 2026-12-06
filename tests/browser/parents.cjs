@@ -137,7 +137,7 @@ const section = (name) => console.log(`- ${name}`);
     await seedRounds('Toets', [
       ...[5, 4, 3, 2, 1].map((d) => ({ game: 'compare', firstTry: 7, stars: 3, at: now - d * day })),
       ...[4, 3, 1].map((d) => ({ game: 'plus', firstTry: 2, stars: 1, at: now - d * day })),
-      ...[6, 2].map((d) => ({ game: 'sounds', firstTry: 5, at: now - d * day })),
+      ...[6, 2].map((d) => ({ game: 'first', firstTry: 5, at: now - d * day })),
       { game: 'maze', firstTry: 3, total: 3, stars: 3, tier: 4, at: now - 2 * day },
       { game: 'letters', item: 'a', firstTry: 1, total: 1, stars: 3, at: now - 2 * day },
       { game: 'letters', item: 'b', firstTry: 1, total: 1, stars: 2, at: now - day },
@@ -152,7 +152,7 @@ const section = (name) => console.log(`- ${name}`);
     const rows = await page.locator('.game-row').evaluateAll((els) => Object.fromEntries(els.map((e) => [e.dataset.game, { mood: e.dataset.mood, rounds: e.dataset.rounds, text: e.textContent }])));
     check('a game that goes well is marked so', rows.compare && rows.compare.mood === 'well', JSON.stringify(rows.compare));
     check('a game that is still hard is marked for practice', rows.plus && rows.plus.mood === 'practice', JSON.stringify(rows.plus));
-    check('a game in between is "coming along"', rows.sounds && rows.sounds.mood === 'steady', JSON.stringify(rows.sounds));
+    check('a game in between is "coming along"', rows.first && rows.first.mood === 'steady', JSON.stringify(rows.first));
     check('one round is too early to tell', rows.maze && rows.maze.mood === 'new' && rows.count && rows.count.mood === 'new', JSON.stringify([rows.maze, rows.count]));
     check('the step of difficulty is shown within the age level', rows.maze && /stap 4 \(3–6\)/.test(rows.maze.text), rows.maze && rows.maze.text);
     check('the letters that were written are counted', rows.letters && /2 verskillende/.test(rows.letters.text), rows.letters && rows.letters.text);

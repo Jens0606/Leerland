@@ -1,11 +1,14 @@
 // "What comes next?" Rows of pictures that repeat for the younger children
 // (red, blue, red, blue...), rows of numbers for the older ones
-// (3, 6, 12, 24...). Eleven steps of difficulty.
+// (3, 6, 12, 24...). Or, from the second step on, a figure that turns round
+// and round (and later flips over): which way does it point next?
+// Eleven steps of difficulty.
 import { lang, t } from '../i18n';
 import { word } from '../content/words';
 import type { Level, TierBands } from '../levels';
 import { MAX_SPOKEN_NUMBER } from '../voice/phrases';
-import { h, pic, pick, shuffle } from '../ui/dom';
+import { h, pic, pick, shuffle, svg } from '../ui/dom';
+import { hook } from '../hook';
 import { nearbyNumbers } from './count';
 import type { Option, Question, QuizSpec, Rnd } from './quiz';
 
@@ -131,7 +134,105 @@ function numberSequence(tier: number, rnd: Rnd): number[] {
   }
 }
 
+
+// ----- a figure that turns -----
+
+export interface Pose {
+  /** degrees clockwise, a multiple of 45 */
+  a: number;
+  /** flipped over (mirror image) */
+  m: boolean;
+}
+
+export interface FigureRow {
+  kind: 'figure';
+  shape: number;
+  colour: string;
+  shown: Pose[];
+  answer: Pose;
+  choices: Pose[];
+}
+
+/** Shapes that look different from every side (so that a turn can be seen, and a flip too). */
+const FIGURES = [
+  ['M30 6 L46 26 L36 26 L36 54 L24 54 L24 26 L14 26 Z', 'M37 30 L52 35 L37 41 Z'],
+  ['M16 8 H28 V40 H46 V52 H16 Z', 'M32 8 H44 V20 H32 Z'],
+  ['M18 8 H44 V20 H30 V26 H40 V36 H30 V52 H18 Z'],
+];
+const COLOURS = ['#e8641b', '#2f6fb0', '#3f9b4a', '#b0409b'];
+
+const norm = (a: number) => ((a % 360) + 360) % 360;
+const same = (p: Pose, q: Pose) => p.a === q.a && p.m === q.m;
+
+/** Draws the figure in a pose. */
+export function figure(shape: number, colour: string, pose: Pose): SVGSVGElement {
+  const el = svg('svg', { viewBox: '0 0 60 60', class: 'pattern-figure', 'data-pose': `${pose.a}${pose.m ? 'm' : ''}` });
+  const g = svg('g', { transform: `rotate(${pose.a} 30 30)${pose.m ? ' translate(60 0) scale(-1 1)' : ''}` });
+  FIGURES[shape % FIGURES.length].forEach((d, i) => g.append(svg('path', { d, fill: i === 0 ? colour : '#3b2a1a', stroke: '#3b2a1a', 'stroke-width': 1.5, 'stroke-linejoin': 'round' })));
+  el.append(g);
+  return el;
+}
+
+/** The poses of a row, from the first to the one that has to be found. */
+function poses(tier: number, rnd: Rnd): Pose[] {
+  const dir = rnd() < 0.5 ? 1 : -1;
+  const start = (tier <= 5 ? 90 : 45) * between(rnd, 0, tier <= 5 ? 3 : 7);
+  const by = (steps: number[], flip = false): Pose[] => {
+    const out: Pose[] = [{ a: norm(start), m: false }];
+    steps.forEach((s, i) => out.push({ a: norm(out[i].a + s * (flip && out[i].m ? -1 : 1)), m: flip ? !out[i].m : false }));
+    return out;
+  };
+  const same4 = (n: number, step: number) => by(Array(n).fill(step));
+  if (tier <= 3) return same4(4, 90 * dir);
+  if (tier === 4) return same4(5, 90 * dir);
+  if (tier === 5) return same4(4, 45 * dir);
+  if (tier === 6) return rnd() < 0.5 ? same4(5, 45 * dir) : same4(4, 135 * dir);
+  if (tier === 7) return rnd() < 0.5 ? same4(5, 180) : by([90, -45, 90, -45].map((s) => s * dir));
+  if (tier <= 9) return rnd() < 0.5 ? by([45, 90, 135, 180].map((s) => s * dir)) : by([90, -45, 90, -45, 90].map((s) => s * dir));
+  if (tier === 10) return by(Array(5).fill(90 * dir), true);
+  return rnd() < 0.5 ? by([45, 90, 135, 180].map((s) => s * dir), true) : by(Array(5).fill(135 * dir), true);
+}
+
+export function figureRow(tier: number, rnd: Rnd): FigureRow {
+  const all = poses(Math.max(2, Math.min(11, tier)), rnd);
+  const answer = all[all.length - 1];
+  const shown = all.slice(0, -1);
+  const grid = tier <= 5 ? 90 : 45;
+  const flips = tier >= 10;
+  const candidates: Pose[] = [];
+  for (let a = 0; a < 360; a += grid) for (const m of flips ? [false, true] : [false]) candidates.push({ a, m });
+  const wrong = shuffle(candidates.filter((c) => !same(c, answer)), rnd);
+  // the pose just before is the most tempting wrong answer, so it is always one of them
+  const last = shown[shown.length - 1];
+  const close = candidates.find((c) => same(c, last) && !same(c, answer));
+  const others = [...(close ? [close] : []), ...wrong.filter((c) => !close || !same(c, close))].slice(0, 3);
+  return { kind: 'figure', shape: between(rnd, 0, FIGURES.length - 1), colour: pick(COLOURS, rnd), shown, answer, choices: shuffle([answer, ...others], rnd) };
+}
+
+/** Whether a question is about figures: the test hook `L.figures` (0 or 1) decides, otherwise chance does. */
+function wantsFigure(tier: number, rnd: Rnd): boolean {
+  const forced = (hook() as { figures?: number }).figures;
+  if (tier < 2) return false;
+  if (forced !== undefined) return forced === 1;
+  return rnd() < 0.4;
+}
+
 function patternQuestion(tier: number, rnd: Rnd, level: Level): Question {
+  if (wantsFigure(tier, rnd)) {
+    const row = figureRow(tier, rnd);
+    return {
+      show(host) {
+        const line = h('div', { class: 'pattern-row figures' });
+        for (const p of row.shown) line.append(h('span', { class: 'pattern-item' }, figure(row.shape, row.colour, p)));
+        line.append(h('span', { class: 'pattern-item hole' }, '?'));
+        host.append(line);
+      },
+      say: [t('whatNext')],
+      answer: { kind: 'choice', options: row.choices.map((p) => ({ draw: () => figure(row.shape, row.colour, p) })), correct: row.choices.findIndex((p) => same(p, row.answer)), cls: 'clocks' },
+      explain: [],
+      seconds: tier <= 5 ? 25 : 35,
+    };
+  }
   if (tier <= 5) {
     const row = pictureRow(tier, rnd);
     const name = (x: string) => (row.words ? word(x).pic : x);

@@ -8,6 +8,7 @@ import { HALF_OF, NAMED, namedTimes, storyClips, timeName } from '../content/mat
 import { farmNames } from '../farm/catalogue';
 import { englishClips } from '../content/english';
 import { taleClips } from '../content/tales';
+import { lessonClips } from '../content/lessons';
 
 export interface Phrase {
   /** what the app asks for */
@@ -59,6 +60,7 @@ export function phrasesFor(lang: Lang): Phrase[] {
   for (const name of farmNames(lang)) add(name);
   for (const clip of englishClips(lang)) add(clip);
   for (const clip of taleClips(lang)) add(clip);
+  for (const clip of lessonClips(lang)) add(clip);
   return [...out.values()];
 }
 

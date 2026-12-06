@@ -538,6 +538,8 @@ public class AppFlowTest {
 
     private void start() throws Exception {
         waitFor("the app to start", "window.__leerland && window.__leerland.ready", 90_000);
+        // the lessons of the tutor are tested in the browser; here they would only be in the way
+        eval("localStorage.setItem('leerland-lessons','off');return 1;");
         awaitFront();
     }
 
@@ -793,7 +795,7 @@ public class AppFlowTest {
                 waitScreen("map");
                 tap("[data-island=\"numbers\"]");
                 waitScreen("island");
-                assertEquals("eleven games on Number Island at 6-8", "11", get("document.querySelectorAll('[data-game]').length"));
+                assertEquals("twelve games on Number Island at 6-8", "12", get("document.querySelectorAll('[data-game]').length"));
                 assertEquals("every game card has its picture", "true", get("Array.prototype.every.call(document.querySelectorAll('.game-card img'),function(i){return i.complete&&i.naturalWidth>0})"));
                 int starsAtStart = Integer.parseInt(need("the stars", "L.state.profile.stars"));
 
@@ -1022,7 +1024,7 @@ public class AppFlowTest {
                 waitScreen("map");
                 tap("[data-island=\"thinking\"]");
                 waitScreen("island");
-                assertEquals("nine games on Thinking Island", "9", get("document.querySelectorAll('[data-game]').length"));
+                assertEquals("eight games on Thinking Island", "8", get("document.querySelectorAll('[data-game]').length"));
                 assertEquals("every game card has its picture", "true", get("Array.prototype.every.call(document.querySelectorAll('.game-card img'),function(i){return i.complete&&i.naturalWidth>0})"));
                 int starsAtStart = Integer.parseInt(need("the stars", "L.state.profile.stars"));
 
@@ -1499,6 +1501,14 @@ public class AppFlowTest {
                 waitFor("a new match", "L.duel && !L.duel.over && L.duel.scores[0]===0 && document.querySelectorAll('.four-col').length===7", 30_000);
                 eval("history.back();return 1;");
                 waitFor("who plays along again", "document.querySelector('.duel-pick')", 30_000);
+                // The tutor: a lesson comes before the game, and can be skipped.
+                eval("localStorage.removeItem('leerland-lessons');location.hash='#/game/patterns';return 1;");
+                waitFor("the lesson", "document.querySelector('.lesson') && L.lesson && L.lesson.steps>=3", 30_000);
+                assertTrue("the lesson is spoken or at least shown", get("document.querySelector('.lesson-text').textContent.length").length() > 1);
+                tap("[data-action=\"skip-lesson\"]");
+                waitFor("the game after the lesson", "!document.querySelector('.lesson') && document.querySelector('.pattern-row')", 30_000);
+                eval("localStorage.setItem('leerland-lessons','off');return 1;");
+                log("the tutor: lesson shown, skipped, game opened");
                 assertNull("no clip was missing: " + get("L.missing.join(' | ')"), get("L.missing.length?L.missing.join(' | '):null"));
             } finally {
                 hush();

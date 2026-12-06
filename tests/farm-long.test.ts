@@ -19,7 +19,7 @@ function seeded(seed: number): () => number {
 }
 
 const CTX: PlayContext = { islands: ['letters', 'numbers', 'thinking'], games: 12 };
-const GAMES = [['count', 'numbers'], ['sums', 'numbers'], ['sounds', 'letters'], ['build', 'letters'], ['patterns', 'thinking']];
+const GAMES = [['count', 'numbers'], ['sums', 'numbers'], ['first', 'letters'], ['build', 'letters'], ['patterns', 'numbers']];
 
 function spot(farm: Farm, kindId: string): { x: number; y: number } | null {
   const k = kind(kindId);

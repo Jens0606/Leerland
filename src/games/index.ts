@@ -58,6 +58,7 @@ export function registerGames(): void {
   registerGame({ id: 'count', island: 'numbers', title: 'gameCount', pic: 'abacus', ages: ['3-5', '6-8'], bands: countQuiz.bands, open: () => quizScreen(countQuiz) });
   registerGame({ id: 'compare', island: 'numbers', title: 'gameCompare', pic: 'balance-scale', ages: ['3-5', '6-8'], bands: compareQuiz.bands, open: () => quizScreen(compareQuiz) });
   registerGame({ id: 'plus', island: 'numbers', title: 'gamePlus', pic: 'plus', ages: ['3-5', '6-8'], bands: plusQuiz.bands, open: () => quizScreen(plusQuiz) });
+  registerGame({ id: 'patterns', island: 'numbers', title: 'gamePatterns', pic: 'puzzle-piece', ages: ['3-5', '6-8', '9-11'], bands: patternsQuiz.bands, open: () => quizScreen(patternsQuiz) });
   registerGame({ id: 'sums', island: 'numbers', title: 'gameSums', pic: 'heavy-equals-sign', ages: ['6-8', '9-11'], bands: sumsQuiz.bands, open: () => quizScreen(sumsQuiz) });
   registerGame({ id: 'tables', island: 'numbers', title: 'gameTables', pic: 'multiply', ages: ['6-8', '9-11'], picker: true, open: (args) => tablesScreen(args[0]) });
   registerGame({ id: 'fractions', island: 'numbers', title: 'gameFractions', pic: 'pizza', ages: ['6-8', '9-11'], bands: fractionsQuiz.bands, open: () => quizScreen(fractionsQuiz) });
@@ -70,7 +71,6 @@ export function registerGames(): void {
   registerGame({ id: 'sort', island: 'thinking', title: 'gameSort', pic: 'card-file-box', ages: ['3-5', '6-8', '9-11'], bands: sortQuiz.bands, open: () => quizScreen(sortQuiz) });
   registerGame({ id: 'memory', island: 'thinking', title: 'gameMemory', pic: 'flower-playing-cards', ages: ['3-5', '6-8', '9-11'], bands: memoryQuiz.bands, open: () => quizScreen(memoryQuiz) });
   registerGame({ id: 'shapes', island: 'thinking', title: 'gameShapes', pic: 'triangular-ruler', ages: ['3-5', '6-8', '9-11'], bands: shapesQuiz.bands, open: () => quizScreen(shapesQuiz) });
-  registerGame({ id: 'patterns', island: 'thinking', title: 'gamePatterns', pic: 'puzzle-piece', ages: ['3-5', '6-8', '9-11'], bands: patternsQuiz.bands, open: () => quizScreen(patternsQuiz) });
   registerGame({ id: 'maze', island: 'thinking', title: 'gameMaze', pic: 'compass', ages: ['3-5', '6-8', '9-11'], bands: mazeQuiz.bands, open: () => quizScreen(mazeQuiz) });
   registerGame({ id: 'logic', island: 'thinking', title: 'gameLogic', pic: 'brain', ages: ['3-5', '6-8', '9-11'], bands: logicQuiz.bands, open: () => quizScreen(logicQuiz) });
   registerGame({ id: 'robot', island: 'thinking', title: 'gameRobot', pic: 'robot', ages: ['3-5', '6-8', '9-11'], bands: robotQuiz.bands, open: () => quizScreen(robotQuiz) });

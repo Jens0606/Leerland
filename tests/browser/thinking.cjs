@@ -104,7 +104,7 @@ const top = (game) => Math.max(...Object.values(GAMES[game]).map((b) => b[1]));
       await app.play('Toets', age, 'normal');
       await toIsland();
       const shown = (await gamesShown()).split(' ');
-      check(`${age}: all nine games are there`, ['find', 'odd', 'sort', 'memory', 'shapes', 'patterns', 'maze', 'logic', 'robot'].every((g) => shown.includes(g)), shown.join(' '));
+      check(`${age}: all eight games are there`, ['find', 'odd', 'sort', 'memory', 'shapes', 'maze', 'logic', 'robot'].every((g) => shown.includes(g)), shown.join(' '));
       await layout(`the island for ${age}`);
       if (age === '3-5') await app.shot('island');
       await toProfiles();
