@@ -89,6 +89,8 @@ interface Drawable {
   /** for touching: a box on the screen (unzoomed picture units) */
   box: { x0: number; y0: number; x1: number; y1: number };
   hit: Hit;
+  /** the ground it stands on (tile units): a tap on this ground means this thing */
+  foot?: { x: number; y: number; w: number; h: number };
 }
 
 export type Hit =
@@ -131,7 +133,7 @@ function collect(s: SceneState): Drawable[] {
       // animals draw from their moving place
       const m = s.movers.get(i.id) ?? { x: i.x, y: i.y, dir: 1 as const, walking: false, working: 0 };
       if (k.id === 'bees') {
-        out.push({ depth: m.x + m.y + 1, x: m.y, y: m.x, draw: (c) => hive(c, i.x, i.y, s.t), box: boxOf(i.x, i.y, 1, 1, 40), hit: hitOf });
+        out.push({ depth: m.x + m.y + 1, x: m.y, y: m.x, draw: (c) => hive(c, i.x, i.y, s.t), box: boxOf(i.x, i.y, 1, 1, 40), hit: hitOf, foot: { x: i.x, y: i.y, w: 1, h: 1 } });
         continue;
       }
       const hungry = !i.ready && Boolean(k.makes);
@@ -156,6 +158,7 @@ function collect(s: SceneState): Drawable[] {
         },
         box: boxOf(m.x, m.y, 1, 1, 14 + (roomOf(i) + 1) * 12),
         hit: hitOf,
+        foot: { x: m.x, y: m.y, w: 1, h: 1 },
       });
       continue;
     }
@@ -185,7 +188,7 @@ function collect(s: SceneState): Drawable[] {
         c.restore();
       } else draw(c);
     };
-    out.push({ depth, x: i.x, y: i.y, draw: wrapped, box: boxOf(i.x, i.y, k.w, k.h, heightOf(k)), hit: hitOf });
+    out.push({ depth, x: i.x, y: i.y, draw: wrapped, box: boxOf(i.x, i.y, k.w, k.h, heightOf(k)), hit: hitOf, foot: { x: i.x, y: i.y, w: k.w, h: k.h } });
   }
 
   // wild things
@@ -202,6 +205,7 @@ function collect(s: SceneState): Drawable[] {
         draw: (c) => wild(c, kind, x, y, s.farm.seed, left, shake),
         box: boxOf(x, y, 1, 1, kind === 'tree' ? 48 : 20),
         hit: { type: 'node', x, y, kind },
+        foot: { x, y, w: 1, h: 1 },
       });
     }
   }
@@ -223,6 +227,7 @@ function collect(s: SceneState): Drawable[] {
       },
       box: boxOf(m.x, m.y, 1, 1, 40),
       hit: { type: 'worker', id: w.id },
+      foot: { x: m.x, y: m.y, w: 1, h: 1 },
     });
   }
 
@@ -443,19 +448,40 @@ export function render(ctx: CanvasRenderingContext2D, s: SceneState): void {
 }
 
 /** What is under a finger at a screen pixel: the front-most thing whose box holds the point, or else just the tile. */
+function isFenceHit(s: SceneState, hit: Hit): boolean {
+  if (hit.type !== 'item') return false;
+  const it = s.farm.items.find((i) => i.id === hit.id);
+  const k = it ? KIND.get(it.kind) : undefined;
+  return Boolean(k?.fence || k?.gate);
+}
+
 export function pick(s: SceneState, px: number, py: number): Hit {
   const f = fromScreen(s.cam, s.size, px, py);
   const ix = (px - s.size.w / 2) / s.cam.zoom + s.cam.x;
   const iy = (py - s.size.h / 2) / s.cam.zoom + s.cam.y;
   const list = collect(s);
   let best: Drawable | null = null;
+  let bestFence: Drawable | null = null;
+  let onGround: Drawable | null = null;
   for (const d of list) {
     if (d.depth <= FLAT + 1e6 && d.depth < -500) continue; // flat things are found by their tile
     const b = d.box;
     if (ix < b.x0 || ix > b.x1 || iy < b.y0 || iy > b.y1) continue;
-    // inside the box: for a one-tile thing also be near its middle, so that a tap beside it finds the ground
+    const fence = isFenceHit(s, d.hit);
+    // a tap on the ground something stands on means that thing (even if a taller one is drawn over its corner)
+    const ft = d.foot;
+    if (ft && !fence && f.x >= ft.x - 0.1 && f.x < ft.x + ft.w + 0.1 && f.y >= ft.y - 0.1 && f.y < ft.y + ft.h + 0.1) {
+      if (!onGround || d.depth >= onGround.depth) onGround = d;
+    }
+    // fence is see-through: whatever stands behind it (an animal in its pen) is touched first
+    if (fence) {
+      if (!bestFence || d.depth >= bestFence.depth) bestFence = d;
+      continue;
+    }
     if (!best || d.depth >= best.depth) best = d;
   }
+  if (onGround) best = onGround;
+  if (!best && bestFence) best = bestFence;
   if (best) return best.hit;
   const tx = Math.floor(f.x);
   const ty = Math.floor(f.y);

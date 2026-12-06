@@ -7,7 +7,7 @@ const [w = '1280', h = '800'] = process.argv.slice(2);
   await app.start();
   await app.firstRun({ lang: 'af', children: [['Toets', 'lion']] });
   await app.page.evaluate(() => { location.hash = '#/profiles'; });
-  await app.seed('Toets', { stars: 200, farm: bigFarm() });
+  await app.seed('Toets', { stars: 200, farm: bigFarm({ workers: true }) });
   await app.play('Toets', '6-8', 'normal');
   await app.openFarm();
   const spots = [['house', 3, 3, 1.1], ['pens', 4, 11, 0.9], ['big', 11, 12, 1.3], ['sheep', -4, 4, 1.6], ['buildings', 11, 3, 1.3], ['workers', 4, 9, 1.8], ['far', 0, 4, 0.4]];

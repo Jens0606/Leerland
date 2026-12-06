@@ -1,7 +1,7 @@
 // A farm as it looks after many weeks of playing, for the browser tests: nine
 // pieces of land, every animal in its pen, the buildings, and one worker of
 // each kind. It is laid over the stored farm with `app.seed(name, { farm: bigFarm() })`.
-function bigFarm() {
+function bigFarm({ workers = false } = {}) {
   let id = 100;
   const items = [];
   const cleared = {};
@@ -35,7 +35,7 @@ function bigFarm() {
   put('field', 5, 2, { crop: 'wheat', stage: 0 });
   pen(1, 4, 5, 7);
   put('chicken', 3, 5, { ready: true });
-  put('duck', 2, 5);
+  put('duck', 2, 5, { ready: true });
   put('rabbit', 4, 6);
   put('dog', 6, 5);
   put('cat', 6, 3);
@@ -54,7 +54,7 @@ function bigFarm() {
   put('goat', -4, 4);
   put('pig', -6, 4);
   put('llama', -3, 3);
-  put('appletree', -7, 7);
+  put('appletree', -7, 7, { stage: 3 });
   put('orangetree', -5, 7);
   put('bananatree', -3, 7);
   // below: the big pens
@@ -99,12 +99,12 @@ function bigFarm() {
     cleared,
     hits: {},
     mats: { wood: 22, stone: 14, clay: 9, plank: 6, brick: 3 },
-    workers: [
+    workers: workers ? [
       { id: id++, job: 'lumberjack', x: 3, y: 9 },
       { id: id++, job: 'miner', x: 8, y: 8 },
       { id: id++, job: 'herder', x: 3, y: 8 },
       { id: id++, job: 'gardener', x: 6, y: 2 },
-    ],
+    ] : [],
     shed: { rock: 2, kite: 1 },
     nextId: id,
     goods: { carrot: 9, corn: 6, wheat: 7, tomato: 4, lettuce: 5, potato: 3, apple: 4, egg: 5, milk: 3, wool: 2, cheese: 1, bread: 1, sunflower: 2, banana: 3, grapes: 2, strawberry: 2, watermelon: 2 },

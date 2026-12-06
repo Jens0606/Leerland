@@ -1131,6 +1131,8 @@ export async function farmScreen(): Promise<Screen> {
   // ----- life on the farm -----
 
   const wanderIn = new Map<number, number>();
+  /** (for the automatic tests) animals stand still, so that they can be tapped */
+  let still = false;
   const runOf = (id: number): Run => {
     let r = scene.runs.get(id);
     if (!r) {
@@ -1166,7 +1168,7 @@ export async function farmScreen(): Promise<Screen> {
         m.x = item.x;
         m.y = item.y;
         m.walking = false;
-        const left = (wanderIn.get(item.id) ?? 1 + Math.random() * 4) - dt;
+        const left = (wanderIn.get(item.id) ?? 1 + Math.random() * 4) - (still ? 0 : dt);
         if (left <= 0) {
           const to = k.id === 'bees' ? null : wander(farm, item, scene.now, Math.random);
           if (to && Math.random() < 0.8) {
@@ -1308,6 +1310,9 @@ export async function farmScreen(): Promise<Screen> {
     itemAt: (x: number, y: number) => itemAt(farm, x, y)?.id ?? null,
     roomOf: (id: number) => roomOf(farm.items.find((i) => i.id === id)!),
     save: () => save(),
+    still: (on: boolean) => {
+      still = on;
+    },
   };
 
   return {

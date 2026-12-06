@@ -102,15 +102,18 @@ It is all worked out on the tablet from what is stored there; nothing is sent an
 
 ### My Farm
 
-A farm-building game inside the app. It cannot be played on its own: **everything on it is earned in the learning games.**
+A farm-building game inside the app, seen from an angle (like a little 3D world). It cannot be played on its own: **everything on it is earned in the learning games.** Drag with one finger to look around, pinch (or use + and −) to zoom, tap things to use them.
 
-- **Water** makes things grow, and water only comes from playing: every finished round of a game brings a few drops (more for more stars), and so do the **jobs** on the job board ("play on Number Island", "get three stars in one round", "play different games").
-- **Stars** buy things in the farm's shop: fields, fruit trees, 24 animals (from a chicken to a lion), a well, a tractor, a barn, an oven, and many things just for fun. The tent can be built up into a hut, a house, a farmhouse and at last a castle.
-- **Fields and trees** are planted, watered with a tap, and harvested. **Animals** eat what the farm grows and give eggs, milk, wool or honey; pets are simply happy. With the **oven** the harvest is cooked into bread, pie, pizza and more.
-- **Orders** ask for things the farm can make and pay in farm points. Farm points raise the farm's **level** (1 to 40); every level unlocks something new in the shop.
-- **More land** can be bought, piece by piece, up to fifteen pieces. Things can be moved around and put away (nothing is ever lost, and nothing is ever taken away).
-- The **album** shows everything there is to collect, and the medals. Collecting everything takes a long time: many hundreds of rounds of the learning games.
-- There are no timers, nothing wilts, and nothing has to be done every day. The farm waits.
+- **Water** makes things grow, and water only comes from playing: every finished round of a game brings a few drops (more for more stars), and so do the **jobs** on the job board.
+- **Stars** are always needed to build or buy: fields, fruit trees, 24 animals (from a chicken to a lion), a well, a tractor, a barn, an oven, and many things just for fun. The tent can be built up into a hut, a house, a farmhouse and at last a castle.
+- **Materials** (wood, stone, clay, and planks and bricks made from them) are needed as well. A child can chop a tree or break a rock by tapping it; **workers** do it faster and carry it home. The storehouse and warehouse make more room, the sawmill makes planks, the kiln makes bricks.
+- **Pens.** Animals need a pen: a fence with a gate. Draw it with one finger; the cost (stars and wood) is shown before it is built. A pen holds as many animals as it has room for. Pets and bees need no pen.
+- **Workers** are hired for stars: a lumberjack (wood), a miner (stone and clay), a herder (feeds the animals and collects) and a gardener (waters and harvests). They walk about the farm, and the lumberjack and miner go on working for a few hours while the app is closed.
+- **Land** has no end: the next piece can always be bought, but each piece costs more than the last. Wild trees, rocks and clay grow on land that is not bought yet.
+- **Orders** ask for things the farm can make and pay in farm points. Farm points raise the farm's **level** (1 to 40); every level unlocks something new.
+- Things can be moved around and put away (nothing is ever lost, and nothing is ever taken away; a fence that keeps an animal in cannot be removed).
+- The **album** shows everything there is to collect, and the medals. It is made for the long run: many hundreds of rounds of the learning games.
+- Nothing wilts and nothing has to be done every day. The farm waits (only the workers go on, a little).
 
 Each child's farm is stored on the tablet with the rest of their progress.
 

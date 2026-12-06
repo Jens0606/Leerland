@@ -864,8 +864,23 @@ public class AppFlowTest {
         return Integer.parseInt(need("the farm: " + expr, "(function(){var f=L.farm();return String(" + expr + ")})()"));
     }
 
+    /** A real touch on a tile of the farm (the picture is moved so that the tile is in the middle first). */
+    private void farmTap(String tileExpr, int toolType) throws Exception {
+        String at = need("where " + tileExpr + " is on the screen",
+            "(function(){var t=" + tileExpr + ";if(!t)return null;L.farmApi.look(t.x,t.y,1.1);var p=L.farmApi.screenOf(t.x,t.y);return Math.round(p.x)+','+Math.round(p.y)})()");
+        Thread.sleep(150);
+        String[] q = at.split(",");
+        stroke(toolType, new double[][] {{Double.parseDouble(q[0]), Double.parseDouble(q[1])}});
+        Thread.sleep(350);
+    }
+
+    /** The tile of the first thing of this kind. */
+    private static String tileOfKind(String kind) {
+        return "(function(){var i=L.farm().items.filter(function(i){return i.kind==='" + kind + "'})[0];return i?{x:i.x,y:i.y}:null})()";
+    }
+
     @Test
-    public void t07_myFarm_plantWaterHarvest_theChicken_buyAndMove() throws Exception {
+    public void t07_myFarm_plantWaterHarvest_theChicken_chop_buyPenAndMove() throws Exception {
         try (ActivityScenario<MainActivity> scenario = ActivityScenario.launch(MainActivity.class)) {
             try {
                 start();
@@ -880,35 +895,52 @@ public class AppFlowTest {
                 assertTrue("the games of the last test brought water: " + waiting, waiting > 8);
                 tap("[data-island=\"farm\"]");
                 waitScreen("farm");
-                waitFor("the farm to be drawn", "L.farm && L.farm().tile>0", 30_000);
-                assertEquals("every picture on the farm is there", "true", get("Array.prototype.every.call(document.querySelectorAll('.farm img.pic'),function(i){return i.complete&&i.naturalWidth>0})"));
-                assertEquals("a tent, a field and a chicken", "chicken field tent", get("L.farm().items.map(function(i){return i.kind}).sort().join(' ')"));
+                waitFor("the farm to be drawn", "L.farm && L.farmApi", 30_000);
+                eval("L.farmApi.still(true);return 1;");
+                assertEquals("every picture of the bar is there", "true", get("Array.prototype.every.call(document.querySelectorAll('.farm img.pic'),function(i){return i.complete&&i.naturalWidth>0})"));
+                assertEquals("a tent, a field, a chicken and the fence of its pen", "true", get("(function(){var k=L.farm().items.map(function(i){return i.kind});return ['tent','field','chicken','fence','gate'].every(function(x){return k.indexOf(x)>=0})})()"));
+                assertEquals("the chicken is in a pen", 1, farm("f.pens.length"));
                 assertEquals(waiting, farm("f.water"));
                 int stars = farm("f.stars");
                 assertTrue("the stars of the games are there to spend: " + stars, stars >= 6);
-                log("the farm: water " + waiting + ", stars " + stars + ", level " + farm("f.level") + ", tile " + farm("f.tile") + " px");
+                log("the farm: water " + waiting + ", stars " + stars + ", level " + farm("f.level") + ", wood " + farm("f.mats.wood"));
 
                 // Plant a carrot with the pen, water it with pen and finger, harvest it.
-                tap(".fitem.k-field", MotionEvent.TOOL_TYPE_STYLUS);
+                farmTap(tileOfKind("field"), MotionEvent.TOOL_TYPE_STYLUS);
                 waitFor("the seeds", "document.querySelector('.seeds-panel .shop-card[data-crop=\"carrot\"]')", 20_000);
                 tap(".shop-card[data-crop=\"carrot\"]");
                 waitFor("the carrot to be planted", "L.farm().items.some(function(i){return i.crop==='carrot'&&i.thirst===2})", 20_000);
-                tap(".fitem.k-field", MotionEvent.TOOL_TYPE_STYLUS);
+                farmTap(tileOfKind("field"), MotionEvent.TOOL_TYPE_STYLUS);
                 waitFor("the first water", "L.farm().items.some(function(i){return i.crop==='carrot'&&i.thirst===1})", 20_000);
-                tap(".fitem.k-field", MotionEvent.TOOL_TYPE_FINGER);
-                waitFor("the carrot to be ripe", "document.querySelector('.fitem.k-field[data-state=\"ripe\"]')", 20_000);
+                farmTap(tileOfKind("field"), MotionEvent.TOOL_TYPE_FINGER);
+                waitFor("the carrot to be ripe", "L.farm().items.some(function(i){return i.crop==='carrot'&&i.thirst===0})", 20_000);
                 assertEquals("two drops were used", waiting - 2, farm("f.water"));
-                tap(".fitem.k-field");
+                farmTap(tileOfKind("field"), MotionEvent.TOOL_TYPE_FINGER);
                 waitFor("the harvest", "L.farm().goods.carrot===2 && L.farm().stats.harvests===1", 20_000);
                 log("planted, watered and harvested a carrot");
 
-                // The chicken eats corn and gives an egg.
-                tap(".fitem.k-chicken");
-                waitFor("the chicken to have an egg ready", "document.querySelector('.fitem.k-chicken[data-state=\"ready\"] .bubble')", 20_000);
-                tap(".fitem.k-chicken", MotionEvent.TOOL_TYPE_STYLUS);
+                // The chicken (it stands behind its fence) eats corn and gives an egg.
+                farmTap(tileOfKind("chicken"), MotionEvent.TOOL_TYPE_FINGER);
+                waitFor("the chicken to have an egg ready", "L.farm().items.some(function(i){return i.kind==='chicken'&&i.ready})", 20_000);
+                farmTap(tileOfKind("chicken"), MotionEvent.TOOL_TYPE_STYLUS);
                 waitFor("the egg", "L.farm().goods.egg===1", 20_000);
 
-                // The shop: a second field, put down with the pen.
+                // Chopping a tree with a finger: three taps, two pieces of wood.
+                int wood = farm("f.mats.wood");
+                String tree = "L.farmApi.nodeNear(4,4,'tree')";
+                for (int i = 0; i < 3; i++) farmTap(tree, MotionEvent.TOOL_TYPE_FINGER);
+                waitFor("the wood", "L.farm().mats.wood===" + (wood + 2), 20_000);
+                log("a tree was chopped by hand: wood " + wood + " -> " + farm("f.mats.wood"));
+
+                // A swipe with one finger moves the land.
+                String before = need("a tile on the screen", "(function(){var p=L.farmApi.screenOf(0,0);return Math.round(p.x)+','+Math.round(p.y)})()");
+                double[] c = centreOf(".farm-canvas");
+                stroke(MotionEvent.TOOL_TYPE_FINGER, new double[][] {{c[0], c[1]}, {c[0] - 40, c[1] - 20}, {c[0] - 90, c[1] - 45}, {c[0] - 150, c[1] - 75}});
+                Thread.sleep(300);
+                String after = need("the tile again", "(function(){var p=L.farmApi.screenOf(0,0);return Math.round(p.x)+','+Math.round(p.y)})()");
+                assertTrue("the land moved with the finger: " + before + " -> " + after, Integer.parseInt(after.split(",")[0]) < Integer.parseInt(before.split(",")[0]) - 60);
+
+                // The shop: a second field, put down with the pen (tap a free tile, then the tick).
                 tap(".farm-tool[data-tool=\"shop\"]");
                 waitFor("the shop", "document.querySelector('.shop-panel .shop-card[data-kind=\"field\"]')", 20_000);
                 assertEquals("every picture in the shop is there", "true", get("Array.prototype.every.call(document.querySelectorAll('.shop-panel img.pic'),function(i){return i.complete&&i.naturalWidth>0})"));
@@ -916,8 +948,10 @@ public class AppFlowTest {
                 assertEquals("the cow comes later", "level", get("(function(){document.querySelector('.tab[data-cat=\"animals\"]').click();return document.querySelector('.shop-card[data-kind=\"cow\"]').dataset.check})()"));
                 tap(".tab[data-cat=\"plants\"]");
                 tap(".shop-card[data-kind=\"field\"]");
-                waitFor("the places for the field", "L.farm().mode==='place' && document.querySelectorAll('.spot').length===6", 20_000);
-                tap(".spot", MotionEvent.TOOL_TYPE_STYLUS);
+                waitFor("the field to be held", "L.farm().mode==='place' && L.farm().placing==='field'", 20_000);
+                farmTap("{x:5,y:2}", MotionEvent.TOOL_TYPE_STYLUS);
+                waitFor("the tick to light up", "document.querySelector('[data-action=\"mode-done\"]').dataset.ok==='true'", 10_000);
+                tap("[data-action=\"mode-done\"]");
                 waitFor("the second field", "L.farm().mode==='play' && L.farm().items.filter(function(i){return i.kind==='field'}).length===2", 20_000);
                 assertEquals("the field is paid for with stars", stars - 6, farm("f.stars"));
                 log("bought a second field; stars " + stars + " -> " + farm("f.stars"));
@@ -936,25 +970,21 @@ public class AppFlowTest {
                 tap(".farm-panel [data-action=\"close\"]");
                 waitFor("the pop-up to close", "!document.querySelector('.farm-panel')", 10_000);
 
-                // Moving the chicken to another place.
-                tap(".farm-tool[data-tool=\"move\"]");
-                waitFor("the moving hand", "L.farm().mode==='move'", 10_000);
-                String was = get("(function(){var c=L.farm().items.filter(function(i){return i.kind==='chicken'})[0];return c.x+','+c.y})()");
-                tap(".fitem.k-chicken");
-                waitFor("the chicken to be picked up", "document.querySelector('.fitem.k-chicken.picked') && document.querySelectorAll('.spot').length>=5", 20_000);
-                tap(".spot:not([data-x=\"" + was.split(",")[0] + "\"])");
-                waitFor("the chicken to stand somewhere else", "(function(){var c=L.farm().items.filter(function(i){return i.kind==='chicken'})[0];return (c.x+','+c.y)!=='" + was + "'})()", 20_000);
-                tap("[data-action=\"mode-done\"]");
-                waitFor("the moving to end", "L.farm().mode==='play'", 10_000);
+                // The workers and the pen button open their own things.
+                tap(".farm-tool[data-tool=\"workers\"]");
+                waitFor("the workers", "document.querySelectorAll('.shop-card[data-worker]').length===4", 20_000);
+                assertEquals("every picture of the workers is there", "true", get("Array.prototype.every.call(document.querySelectorAll('.farm-panel img.pic'),function(i){return i.complete&&i.naturalWidth>0})"));
+                tap(".farm-panel [data-action=\"close\"]");
+                waitFor("the pop-up to close", "!document.querySelector('.farm-panel')", 10_000);
+                tap(".farm-tool[data-tool=\"pen\"]");
+                waitFor("the pen to be drawn", "L.farm().mode==='pen'", 10_000);
+                tap("[data-action=\"mode-cancel\"]");
+                waitFor("the drawing to end", "L.farm().mode==='play'", 10_000);
 
                 // Near and far, and the album.
-                if ("true".equals(get("String(!document.querySelector('.farm-zoom').hidden)"))) {
-                    int near = farm("f.tile");
-                    tap(".farm-zoom");
-                    waitFor("the farm from afar", "L.farm().near===false && L.farm().tile<" + near, 10_000);
-                    tap(".farm-zoom");
-                    waitFor("the farm close by", "L.farm().near===true", 10_000);
-                }
+                double z = Double.parseDouble(need("the zoom", "String(L.farm().zoom)"));
+                tap("[data-action=\"zoom-out\"]");
+                waitFor("the farm from afar", "L.farm().zoom<" + z, 10_000);
                 tap(".level-chip");
                 waitFor("the album", "document.querySelectorAll('.album-cell.got').length>=3 && document.querySelectorAll('.album-cell.not').length>60", 20_000);
                 tap(".farm-panel [data-action=\"close\"]");
@@ -967,10 +997,11 @@ public class AppFlowTest {
                 waitScreen("map");
                 tap("[data-island=\"farm\"]");
                 waitScreen("farm");
-                waitFor("the farm to be drawn again", "L.farm && L.farm().tile>0", 30_000);
+                waitFor("the farm to be drawn again", "L.farm && L.farmApi", 30_000);
                 assertEquals("two fields are kept", 2, farm("f.items.filter(function(i){return i.kind==='field'}).length"));
+                assertEquals("the wood is kept", wood + 2, farm("f.mats.wood"));
                 assertEquals("the farm points are kept", xp, farm("f.xp"));
-                log("the farm: " + get("JSON.stringify({water:L.farm().water,xp:L.farm().xp,stars:L.farm().stars,goods:L.farm().goods})"));
+                log("the farm: " + get("JSON.stringify({water:L.farm().water,xp:L.farm().xp,stars:L.farm().stars,goods:L.farm().goods,mats:L.farm().mats})"));
                 assertNull("no clip was missing: " + get("L.missing.join(' | ')"), get("L.missing.length?L.missing.join(' | '):null"));
             } finally {
                 hush();
