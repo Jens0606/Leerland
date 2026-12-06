@@ -3,7 +3,7 @@ import '@fontsource/andika/latin-400.css';
 import '@fontsource/andika/latin-ext-400.css';
 import '@fontsource/andika/latin-700.css';
 import './styles.css';
-import { back, defineRoute, replace, startApp, state } from './app';
+import { back, defineRoute, refresh, replace, screenName, startApp, state } from './app';
 import { audio, installAudioUnlock, quietAudio } from './audio';
 import { hook } from './hook';
 import { registerGames } from './games/index';
@@ -14,6 +14,10 @@ import { farmScreen } from './farm/view';
 import { islandScreen } from './ui/island';
 import { mapScreen } from './ui/map';
 import { parentsScreen } from './ui/parents';
+import { progressScreen } from './ui/progress';
+import { timeSoonNotice, timeUpScreen } from './ui/timeup';
+import { clockSkip, clockState, startClock } from './playclock';
+import { musicState } from './music';
 import { profilesScreen } from './ui/profiles';
 import { startScreen } from './ui/start';
 import { checkForUpdate } from './ui/update';
@@ -26,6 +30,8 @@ registerGames();
 defineRoute('welcome', { make: welcomeScreen, parent: () => '/profiles' });
 defineRoute('profiles', { make: profilesScreen, parent: () => '/profiles' });
 defineRoute('parents', { make: parentsScreen, parent: () => '/profiles' });
+defineRoute('progress', { make: progressScreen, parent: () => '/parents' });
+defineRoute('timeup', { make: timeUpScreen, needsProfile: true, parent: () => '/profiles' });
 defineRoute('start', { make: startScreen, needsProfile: true, parent: () => '/profiles' });
 defineRoute('map', { make: mapScreen, needsProfile: true, parent: () => '/start' });
 defineRoute('island', { make: islandScreen, needsProfile: true, parent: () => '/map' });
@@ -54,8 +60,20 @@ h0.played = playedLog;
 h0.audioState = () => audio()?.state ?? 'none';
 h0.sfx = sfxLog;
 h0.back = back;
+h0.music = musicState;
+h0.clock = clockState;
+h0.clockSkip = clockSkip;
 
 installAudioUnlock();
+// The play clock. When the time a parent allows is up, the child is taken to
+// the "see you tomorrow" screen, but never out of a round that is being
+// played: there it waits until the round is over (see showResults).
+startClock({
+  warn: timeSoonNotice,
+  up: () => {
+    if (screenName() !== 'game') void refresh();
+  },
+});
 // Put away (the Home button, another app, the screen switched off): the voice
 // does not go on talking in the background.
 const hush = () => {

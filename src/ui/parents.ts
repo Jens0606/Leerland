@@ -1,6 +1,6 @@
 // The parents' area, behind the PIN: the children, sound, language, the
 // clock, the PIN itself, and the notice of a newer version.
-import { back, lockParent, parentIsUnlocked, refresh, state, switchLang, unlockParent, updateSettings, type Screen } from '../app';
+import { back, go, lockParent, parentIsUnlocked, refresh, state, switchLang, unlockParent, updateSettings, type Screen } from '../app';
 import { LANGS, LANG_NAME, lang, ui } from '../i18n';
 import { isApp } from '../platform';
 import { button, h, icon } from './dom';
@@ -9,8 +9,8 @@ import { pinChooser, pinGate } from './pinpad';
 import { editProfile } from './profile-edit';
 import { APK_URL, checkForUpdate, currentVersion, loadKnown, newerVersion, type Known } from './update';
 
-function toggle(label: string, on: boolean, onChange: (on: boolean) => void, hint?: string): HTMLElement {
-  const sw = h('button', { class: `switch ${on ? 'on' : ''}`, type: 'button', role: 'switch', 'aria-checked': String(on) }, h('span', { class: 'knob' }));
+function toggle(name: string, label: string, on: boolean, onChange: (on: boolean) => void, hint?: string): HTMLElement {
+  const sw = h('button', { class: `switch ${on ? 'on' : ''}`, type: 'button', role: 'switch', 'aria-checked': String(on), 'aria-label': label, 'data-setting': name }, h('span', { class: 'knob' }));
   sw.addEventListener('click', () => {
     on = !on;
     sw.classList.toggle('on', on);
@@ -52,7 +52,11 @@ export function parentsScreen(): Screen {
 
   const children = h('div', { class: 'child-list' });
   for (const p of state.profiles) {
+    const progress = button('plain', () => go(`/progress/${p.id}`), icon('chart'), h('span', {}, ui('progress')));
+    progress.dataset.action = 'progress';
+    progress.setAttribute('aria-label', ui('progress'));
     const row = h('div', { class: 'child-row' }, avatar(p, 'small'), h('span', { class: 'child-name' }, p.name), starBadge(p.stars - p.spent),
+      progress,
       button('plain', async () => {
         await editProfile(p);
         await refresh();
@@ -95,12 +99,13 @@ export function parentsScreen(): Screen {
       h('section', { class: 'card' }, h('h2', {}, ui('profiles')), children, add),
       h('section', { class: 'card' },
         h('h2', {}, ui('sound')),
-        toggle(ui('soundVoice'), state.settings.voice, (on) => void updateSettings({ voice: on })),
-        toggle(ui('soundEffects'), state.settings.sfx, (on) => void updateSettings({ sfx: on })),
+        toggle('voice', ui('soundVoice'), state.settings.voice, (on) => void updateSettings({ voice: on })),
+        toggle('sfx', ui('soundEffects'), state.settings.sfx, (on) => void updateSettings({ sfx: on })),
+        toggle('music', ui('soundMusic'), state.settings.music, (on) => void updateSettings({ music: on }), ui('soundMusicHint')),
         h('h2', {}, ui('language')),
         langs,
         h('small', {}, ui('languageHint')),
-        toggle(ui('timers'), state.settings.timers, (on) => void updateSettings({ timers: on }), ui('timersHint'))),
+        toggle('timers', ui('timers'), state.settings.timers, (on) => void updateSettings({ timers: on }), ui('timersHint'))),
       h('section', { class: 'card' },
         h('h2', {}, ui('about')),
         h('p', {}, ui('aboutPrivacy')),

@@ -3,6 +3,8 @@
 // ("#/map", "#/game/letters/b") so the tablet's Back button works.
 import { DEFAULT_SETTINGS, getSettings, listProfiles, saveProfile, saveSettings, type Profile, type Settings } from './db';
 import { lang, setLang, type Lang } from './i18n';
+import { musicFor, setMusicEnabled } from './music';
+import { PLAY_SCREENS, clockFor, clockIsUp, clockScreen } from './playclock';
 import { setSfxEnabled } from './sfx';
 import { setVoiceEnabled, setVoiceLang, stopVoice } from './voice/player';
 
@@ -125,6 +127,7 @@ export async function updateSettings(patch: Partial<Settings>): Promise<void> {
   state.settings = await saveSettings(patch);
   setVoiceEnabled(state.settings.voice);
   setSfxEnabled(state.settings.sfx);
+  setMusicEnabled(state.settings.music);
 }
 
 export function parentIsUnlocked(): boolean {
@@ -151,6 +154,16 @@ async function render(): Promise<void> {
     args = [];
     def = routes.get(name)!;
   }
+  // The play clock: who is playing, and whether their time for today is up.
+  // (A round that is being played is never cut off: the screen only changes
+  // when the child goes somewhere else.)
+  await clockFor(state.profile, name);
+  if (turn !== renderTurn) return;
+  if (state.profile && PLAY_SCREENS.has(name) && clockIsUp() && routes.has('timeup')) {
+    name = 'timeup';
+    args = [];
+    def = routes.get(name)!;
+  }
   const wanted = `/${[name, ...args].map(encodeURIComponent).join('/')}`;
   if (currentPath() !== wanted) history.replaceState({ i: depth() }, '', `#${wanted}`);
   // The old screen is told that it is over before the new one is made, so
@@ -165,7 +178,14 @@ async function render(): Promise<void> {
   current = next;
   root.replaceChildren(next.el);
   root.dataset.screen = name;
+  clockScreen(name);
+  musicFor(name);
   window.scrollTo(0, 0);
+}
+
+/** The name of the screen that is showing ("map", "game", ...). */
+export function screenName(): string {
+  return root?.dataset.screen ?? '';
 }
 
 /** Draws the current screen again (after a change of language or data). */
@@ -178,6 +198,7 @@ export async function startApp(el: HTMLElement): Promise<void> {
   state.settings = await getSettings();
   setVoiceEnabled(state.settings.voice);
   setSfxEnabled(state.settings.sfx);
+  setMusicEnabled(state.settings.music);
   applyLang(state.settings.lang);
   state.profiles = await listProfiles();
   let remembered: string | null = null;

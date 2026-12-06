@@ -1,10 +1,11 @@
 // What every game shares: who is playing at which level, saving a finished
 // round, and the "you did it" panel with the stars.
-import { replace, state } from '../app';
+import { refresh, replace, state } from '../app';
 import { saveRound, type RoundSaved } from '../db';
 import { farmRound } from '../farm/store';
 import { SAY_MANY, lang, t, ui, type SayManyKey } from '../i18n';
 import type { Level } from '../levels';
+import { clockIsUp } from '../playclock';
 import { sfx } from '../sfx';
 import { say } from '../voice/player';
 import { button, h, icon, pic, pick, stars, wait } from '../ui/dom';
@@ -113,6 +114,10 @@ export function showResults(host: HTMLElement, f: Finished, saved: RoundSaved, a
     if (!panel.isConnected) return;
     const count = t(f.stars === 3 ? 'stars3' : f.stars === 2 ? 'stars2' : 'stars1');
     await say(saved.newBest ? [t('newBest'), count] : [oneOf('praise'), count]);
+    // The round is over and has been praised. If the play time for today ran
+    // out meanwhile, this is the moment for "see you tomorrow".
+    await wait(1200);
+    if (panel.isConnected && clockIsUp()) void refresh();
   })();
   return panel;
 }

@@ -65,6 +65,7 @@ const ICONS: Record<string, string> = {
   eye: 'M2.5 12 Q12 3 21.5 12 Q12 21 2.5 12 Z M12 9.5 A2.5 2.5 0 1 1 11.99 9.5',
   pen: 'M4 20 L5 15 L16 4 L20 8 L9 19 Z',
   trash: 'M5 7 H19 M9 7 V4.5 H15 V7 M7 7 L8 20 H16 L17 7',
+  chart: 'M5 20 V12 M12 20 V5 M19 20 V15 M3 20 H21',
 };
 
 export function icon(name: keyof typeof ICONS | string, cls = ''): SVGSVGElement {

@@ -968,4 +968,114 @@ public class AppFlowTest {
             }
         }
     }
+
+    /** Opens the parents' area from the screen that is showing (the PIN is asked for when it is locked). */
+    private void openParents() throws Exception {
+        tap(".parents-btn");
+        waitFor("the PIN pad or the parents' area", "document.querySelector('.pin-dialog .pad:not(.off)') || document.getElementById('app').dataset.screen==='parents'", 30_000);
+        if (!"parents".equals(get("document.getElementById('app').dataset.screen"))) typeOnPad("2580");
+        waitScreen("parents");
+    }
+
+    @Test
+    public void t09_parents_progress_aPlayTimeLimit_timeIsUp_moreTime_andTheMusic() throws Exception {
+        try (ActivityScenario<MainActivity> scenario = ActivityScenario.launch(MainActivity.class)) {
+            try {
+                start();
+                eval("location.hash='#/profiles';return 1;");
+                waitScreen("profiles");
+                assertEquals("the first screen has the calm tune", "map", get("L.music().tune"));
+                tap(".profile-card:nth-of-type(2)");
+                waitScreen("start");
+                tap(".btn.play");
+                waitScreen("map");
+                assertEquals("so has the map", "map", get("L.music().tune"));
+                String child = need("the child", "L.state.profile.id");
+                assertNull("without a limit nothing runs out", get("L.clock().left"));
+
+                // The progress view of this child, who has played in the tests before this one.
+                openParents();
+                assertNull("the parents' area is quiet", get("L.music().tune"));
+                assertEquals("each child has a progress button", "2", get("document.querySelectorAll('.child-row [data-action=\"progress\"]').length"));
+                tap(".child-row[data-profile=\"" + child + "\"] [data-action=\"progress\"]");
+                waitScreen("progress");
+                int rounds = Integer.parseInt(need("the rounds played", "document.querySelector('.fact[data-fact=\"rounds\"] strong').textContent"));
+                assertTrue("the rounds of the earlier tests are counted: " + rounds, rounds >= 2);
+                assertTrue("the games are listed by island", Integer.parseInt(get("document.querySelectorAll('.island-report .game-row').length")) >= 2);
+                assertEquals("the sorting round is there", "1", get("document.querySelectorAll('.game-row[data-game=\"sort\"]').length"));
+                assertEquals("seven days are drawn", "7", get("document.querySelectorAll('.week-day').length"));
+                assertEquals("nothing sticks out sideways", "true", get("String(document.documentElement.scrollWidth<=window.innerWidth)"));
+                assertEquals("every picture is there", "true", get("Array.prototype.every.call(document.querySelectorAll('.progress img.pic'),function(i){return i.complete&&i.naturalWidth>0})"));
+                log("progress: " + rounds + " rounds; " + get("document.querySelector('.time-today').textContent"));
+
+                // A limit of fifteen minutes a day, set with the pen.
+                tap(".limits [data-limit=\"15\"]", MotionEvent.TOOL_TYPE_STYLUS);
+                waitFor("the limit to be stored", "L.state.profiles.filter(function(p){return p.id==='" + child + "'})[0].limit===15", 10_000);
+                assertEquals("the limit is drawn in the chart", "7", get("document.querySelectorAll('.week-limit').length"));
+                tap(".topbar .back");
+                waitScreen("parents");
+                tap(".topbar .back");
+                waitScreen("map");
+                int left = Integer.parseInt(need("the time left", "L.clock().left"));
+                assertTrue("about fifteen minutes are left: " + left, left > 600 && left <= 900);
+
+                // Two minutes before the end the child is told; then the time runs out in the middle of a round.
+                eval("L.clockSkip(" + (left - 100) + ");return 1;");
+                waitFor("the notice that time is nearly up", "document.querySelector('.time-soon')", 10_000);
+                waitFor("the notice to be spoken", "L.spoken.indexOf('af:Nog twee minute, dan is die speeltyd om.')>=0", 10_000);
+                openAt("count", 3);
+                assertTrue("a first question is answered", answer());
+                eval("L.clockSkip(200);return 1;");
+                waitFor("the time to be up", "L.clock().up===true", 10_000);
+                Thread.sleep(1500);
+                assertEquals("the round is not cut off", "game", get("document.getElementById('app').dataset.screen"));
+                int guard = 0;
+                while (answer()) if (++guard > 12) fail("the round does not end");
+                waitFor("the results", "document.querySelector('.results')", 20_000);
+                waitScreen("timeup");
+                waitFor("see you tomorrow, spoken", "L.spoken.indexOf('af:Die speeltyd is verby vir vandag. Mooi gespeel! Sien jou môre.')>=0", 15_000);
+                assertEquals("the sleeping animal and the moon are drawn", "true", get("Array.prototype.every.call(document.querySelectorAll('.timeup img.pic'),function(i){return i.complete&&i.naturalWidth>0})"));
+                assertNull("it is quiet there", get("L.music().tune"));
+                eval("location.hash='#/map';return 1;");
+                Thread.sleep(1200);
+                assertEquals("the map leads back to it", "timeup", get("document.getElementById('app').dataset.screen"));
+                log("time is up; " + get("JSON.stringify(L.clock())"));
+
+                // A parent allows fifteen minutes more, behind the PIN.
+                tap(".timeup [data-action=\"more-time\"]");
+                waitFor("the PIN pad", "document.querySelector('.pin-dialog .pad:not(.off)')", 20_000);
+                typeOnPad("2580");
+                waitFor("the choices", "document.querySelector('.more-time-dialog')", 15_000);
+                tap(".more-time-dialog [data-allow=\"15\"]", MotionEvent.TOOL_TYPE_STYLUS);
+                waitScreen("map");
+                left = Integer.parseInt(need("the time left", "L.clock().left"));
+                assertTrue("fifteen minutes more, from now: " + left, left > 850 && left <= 900);
+                assertEquals("the music is back", "map", get("L.music().tune"));
+
+                // The limit is taken away again, and the music switched off and on.
+                openParents();
+                tap(".child-row[data-profile=\"" + child + "\"] [data-action=\"progress\"]");
+                waitScreen("progress");
+                tap(".limits [data-limit=\"0\"]");
+                waitFor("the limit to be gone", "L.state.profiles.filter(function(p){return p.id==='" + child + "'})[0].limit===undefined", 10_000);
+                tap(".topbar .back");
+                waitScreen("parents");
+                tap("[data-setting=\"music\"]");
+                waitFor("the music to be off", "L.state.settings.music===false", 10_000);
+                tap(".topbar .back");
+                waitScreen("map");
+                assertNull("no music on the map now", get("L.music().tune"));
+                assertNull("and no limit", get("L.clock().left"));
+                openParents();
+                tap("[data-setting=\"music\"]");
+                waitFor("the music to be on", "L.state.settings.music===true", 10_000);
+                tap(".topbar .back");
+                waitScreen("map");
+                assertEquals("it plays again", "map", get("L.music().tune"));
+                assertNull("no clip was missing: " + get("L.missing.join(' | ')"), get("L.missing.length?L.missing.join(' | '):null"));
+            } finally {
+                hush();
+            }
+        }
+    }
 }

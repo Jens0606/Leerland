@@ -2,6 +2,7 @@
 // (public/voice/<lang>.bin, made by scripts/make-voice.py) with an index
 // that says where each clip is. A clip is asked for by the text it says.
 import { audio } from '../audio';
+import { duckMusic } from '../music';
 import { BASE } from '../platform';
 import type { Lang } from '../i18n';
 
@@ -71,10 +72,25 @@ function cut(): void {
   }
 }
 
+/**
+ * A clip in a language of its own, whatever language the app is in: the
+ * English island says English words to a child who plays in Afrikaans.
+ */
+export function inLang(lang: Lang, key: string): string {
+  return `@${lang}:${key}`;
+}
+
+/** Takes the language off the front of a clip that carries its own. */
+export function clipLang(key: string, fallback: Lang): { key: string; lang: Lang } {
+  const m = /^@(af|en):([\s\S]*)$/.exec(key);
+  return m ? { key: m[2], lang: m[1] as Lang } : { key, lang: fallback };
+}
+
 /** True when the voice can say this text. */
 export async function canSay(key: string, lang: Lang = currentLang): Promise<boolean> {
-  const pack = await (packs.get(lang) ?? Promise.resolve(null));
-  return Boolean(pack?.clips[key]);
+  const c = clipLang(key, lang);
+  const pack = await (packs.get(c.lang) ?? Promise.resolve(null));
+  return Boolean(pack?.clips[c.key]);
 }
 
 async function buffer(pack: Pack, key: string): Promise<AudioBuffer | null> {
@@ -106,10 +122,15 @@ function play(ctx: AudioContext, buf: AudioBuffer, myTurn: number): Promise<void
       if (finished) return;
       finished = true;
       if (playing === src) playing = null;
+      // the music comes forward again, unless the voice goes straight on
+      setTimeout(() => {
+        if (!playing) duckMusic(false);
+      }, 450);
       resolve();
     };
     src.onended = finish;
     playing = src;
+    duckMusic(true);
     src.start();
     // If the sound output is asleep, "ended" never comes: do not wait for ever.
     setTimeout(finish, buf.duration * 1000 + 400);
@@ -154,11 +175,12 @@ async function speak(keys: string | string[], options: SayOptions): Promise<void
   const myTurn = turn;
   const list = (Array.isArray(keys) ? keys : [keys]).filter(Boolean);
   if (!enabled || list.length === 0) return;
-  const lang = options.lang ?? currentLang;
-  const pack = await (packs.get(lang) ?? (packs.set(lang, load(lang)), packs.get(lang)!));
+  const usual = options.lang ?? currentLang;
   for (let i = 0; i < list.length; i++) {
     if (myTurn !== turn) return;
-    const key = list[i];
+    const { key, lang } = clipLang(list[i], usual);
+    const pack = await (packs.get(lang) ?? (packs.set(lang, load(lang)), packs.get(lang)!));
+    if (myTurn !== turn) return;
     spokenLog.push(`${lang}:${key}`);
     if (spokenLog.length > LOG_LENGTH) spokenLog.shift();
     const ctx = audio();
@@ -184,6 +206,7 @@ async function speak(keys: string | string[], options: SayOptions): Promise<void
 
 /** How long a clip lasts, in milliseconds (0 if unknown). */
 export async function clipLength(key: string, lang: Lang = currentLang): Promise<number> {
-  const pack = await (packs.get(lang) ?? Promise.resolve(null));
-  return pack?.clips[key]?.[2] ?? 0;
+  const c = clipLang(key, lang);
+  const pack = await (packs.get(c.lang) ?? Promise.resolve(null));
+  return pack?.clips[c.key]?.[2] ?? 0;
 }

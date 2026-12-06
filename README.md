@@ -76,7 +76,20 @@ After that the app opens on **"Who is playing today?"**. A child taps their anim
 | **Challenge level** | At the leopard level (never for 3–5) a clock runs and there is a score to beat. A parent can switch the clock off. |
 | **Read to me** | A speaker button on every screen says what is written. |
 | **Two languages** | The AF / EN button switches between Afrikaans and English; the app remembers it for each child. |
-| **Parents' area** | Behind the PIN: add or change children, switch the voice, the sound effects and the clock on or off, change the language and the PIN, and see when a newer version is ready. |
+| **Parents' area** | Behind the PIN: add or change children, **progress** for each child, a **play-time limit** for each child, switch the voice, the sound effects, the music and the clock on or off, change the language and the PIN, and see when a newer version is ready. |
+
+### The parents' area: progress and play time
+
+Tap **Parents** (top of the first screen or the map), enter the PIN, and tap **Progress** next to a child.
+
+- **Play time.** How long the child played today and on each of the last seven days. Time counts in the games and on the farm while the app is on the screen; it does not count in the parents' area or while the tablet sleeps.
+- **A limit per day** (none, 15, 30, 45, 60, 90 or 120 minutes; none to begin with). Two minutes before the end the child is told, in words and out loud. When the time is up, the game being played is finished first, and then a friendly "see you tomorrow" screen comes. Nothing is taken away. A parent can allow **15 or 30 minutes more**, or **no limit for today**, with the PIN. Each child has their own limit and their own clock.
+- **At a glance.** Rounds played, time in the games, days played and stars earned; which games are going well and which could do with practice.
+- **Each island and game.** How many rounds, how many times right at the first try lately, the step the child is on (out of the steps for their age), and when it was last played.
+
+It is all worked out on the tablet from what is stored there; nothing is sent anywhere.
+
+**Music.** A soft tune plays on the map and on the farm (not during the games, so the voice is easy to hear). It goes quiet while the voice speaks, and can be switched off in the parents' area.
 
 ### My Farm
 
@@ -125,6 +138,7 @@ npm run build && npx vite preview --port 4173 &
 node tests/browser/check.cjs 1280 800         # behaviour of the learning games
 node tests/browser/farm.cjs 1280 800          # behaviour of the farm
 node tests/browser/thinking.cjs 1280 800      # the games of Thinking Island, every step of each
+node tests/browser/parents.cjs 1280 800       # progress, play-time limits and the music
 node tests/browser/walk.cjs tablet 1280 800   # a picture of every screen, in build/shots/
 ```
 

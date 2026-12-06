@@ -19,6 +19,8 @@ export interface Profile {
   /** stars already spent */
   spent: number;
   createdAt: number;
+  /** minutes of play a day that a parent allows; none or 0 means no limit */
+  limit?: number;
 }
 
 export interface Settings {
@@ -27,11 +29,13 @@ export interface Settings {
   sfx: boolean;
   /** allow the clock at the challenge level */
   timers: boolean;
+  /** soft background music on the map and the farm */
+  music: boolean;
   pinHash?: string;
   pinSalt?: string;
 }
 
-export const DEFAULT_SETTINGS: Settings = { lang: 'af', voice: true, sfx: true, timers: true };
+export const DEFAULT_SETTINGS: Settings = { lang: 'af', voice: true, sfx: true, timers: true, music: true };
 
 /** What is remembered about one game (or one letter of a game) for one child. */
 export interface Progress {
@@ -136,8 +140,9 @@ export async function deleteProfile(id: string): Promise<void> {
   const d = await db();
   const tx = d.transaction(['profiles', 'progress', 'rounds', 'kv'], 'readwrite');
   await tx.objectStore('profiles').delete(id);
-  // the child's farm
+  // the child's farm, and how long they have played
   await tx.objectStore('kv').delete(`farm:${id}`);
+  await tx.objectStore('kv').delete(`time:${id}`);
   for (const store of ['progress', 'rounds'] as const) {
     let cursor = await tx.objectStore(store).index('byProfile').openCursor(id);
     while (cursor) {

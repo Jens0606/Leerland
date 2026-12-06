@@ -273,6 +273,27 @@ export const SAY = {
   robotStuck: { af: 'Oeps, die robot het vasgeloop.', en: 'Oops, the robot got stuck.' },
   robotMissed: { af: 'Die robot is nog nie by die ster nie.', en: 'The robot is not at the star yet.' },
 
+  // ----- English Island -----
+  islandEnglish: { af: 'Engels-eiland', en: 'English Island' },
+  gameListen: { af: 'Luister en kies', en: 'Listen and choose' },
+  gameName: { af: 'Wat is dit in Engels?', en: 'What is it in English?' },
+  gameVocab: { af: 'Woordeskat', en: 'Word power' },
+  gameSpell: { af: 'Spel in Engels', en: 'Spell in English' },
+  gameSentence: { af: 'Bou die sin', en: 'Build the sentence' },
+  gameGap: { af: 'Watter woord pas?', en: 'Which word fits?' },
+  enListen: { af: 'Luister mooi. Watter een is', en: 'Listen closely. Which one is' },
+  enWhatIsHear: { af: 'Wat is dit in Engels? Tik op die ore om te luister, en dan op die groen knoppie.', en: 'What is this in English? Tap the ears to listen, and then the green button.' },
+  enWhatIs: { af: 'Wat is dit in Engels?', en: 'What is this in English?' },
+  vocabToEn: { af: 'Wat is die Engelse woord vir', en: 'What is the English word for' },
+  vocabToAf: { af: 'Wat is die Afrikaanse woord vir', en: 'What is the Afrikaans word for' },
+  vocabOpposite: { af: 'Wat is die teenoorgestelde van', en: 'What is the opposite of' },
+  vocabRhyme: { af: 'Watter woord rym met', en: 'Which word rhymes with' },
+  spellAsk: { af: 'Bou die Engelse woord.', en: 'Build the English word.' },
+  sentenceAsk: { af: 'Sit die woorde in die regte volgorde.', en: 'Put the words in the right order.' },
+  sentenceSay: { af: 'Sê dit in Engels.', en: 'Say it in English.' },
+  sentenceExtra: { af: 'Een woord hoort nie in die sin nie.', en: 'One word does not belong in the sentence.' },
+  gapAsk: { af: 'Watter woord pas in die gaping?', en: 'Which word fits in the gap?' },
+
   // ----- play time -----
   timeSoon: { af: 'Nog twee minute, dan is die speeltyd om.', en: 'Two more minutes, then play time is over.' },
   timeOver: { af: 'Die speeltyd is verby vir vandag. Mooi gespeel! Sien jou môre.', en: 'Play time is over for today. Well played! See you tomorrow.' },
