@@ -30,6 +30,8 @@ import { vocabQuiz } from './english/vocab';
 import { sentenceQuiz } from './english/sentence';
 import { gapQuiz } from './english/gap';
 import { openTale } from './tales';
+import { openDuel } from './duel/view';
+import { DUEL_GAMES, type DuelGame } from './duel/logic';
 
 export function registerGames(): void {
   registerGame({
@@ -81,4 +83,9 @@ export function registerGames(): void {
   registerGame({ id: 'gap', island: 'english', title: 'gameGap', pic: 'red-question-mark', ages: ['6-8', '9-11'], bands: gapQuiz.bands, open: () => quizScreen(gapQuiz) });
   registerGame({ id: 'hear', island: 'story', title: 'gameHear', pic: 'speaking-head', ages: ['3-5', '6-8'], picker: true, open: (args) => openTale('hear', args) });
   registerGame({ id: 'read', island: 'story', title: 'gameRead', pic: 'open-book', ages: ['6-8', '9-11'], picker: true, open: (args) => openTale('read', args) });
+  const duelPic: Record<DuelGame, string> = { tug: 'knot', eyes: 'eyes', pairs2: 'joker', four: 'yellow-circle' };
+  const duelTitle = { tug: 'gameTug', eyes: 'gameEyes', pairs2: 'gamePairs2', four: 'gameFour' } as const;
+  for (const id of DUEL_GAMES) {
+    registerGame({ id, island: 'together', title: duelTitle[id], pic: duelPic[id], ages: ['3-5', '6-8', '9-11'], picker: true, fun: true, open: (args) => openDuel(id, args) });
+  }
 }

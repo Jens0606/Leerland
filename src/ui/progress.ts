@@ -15,7 +15,7 @@ const WEEKDAYS: Record<string, string[]> = {
   en: ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'],
 };
 
-const MOOD_TEXT: Record<Mood, UiKey> = { new: 'moodNew', well: 'moodWell', steady: 'moodSteady', practice: 'moodPractice' };
+const MOOD_TEXT: Record<Mood, UiKey> = { new: 'moodNew', well: 'moodWell', steady: 'moodSteady', practice: 'moodPractice', fun: 'moodFun' };
 
 function ago(ms: number, now: number): string {
   const days = Math.round((new Date(dayOf(now)).getTime() - new Date(dayOf(ms)).getTime()) / 86_400_000);
@@ -109,7 +109,7 @@ export async function progressScreen(args: string[]): Promise<Screen> {
   const now = Date.now();
   const [rounds, progress, time] = await Promise.all([listRounds(p.id), listProgress(p.id), loadPlayTime(p.id)]);
   const order = ISLANDS.flatMap((i) => GAMES.filter((g) => g.island === i.id));
-  const r = report(rounds, progress, order.map((g) => ({ id: g.id, island: g.island, picker: g.picker, bands: g.bands })));
+  const r = report(rounds, progress, order.map((g) => ({ id: g.id, island: g.island, picker: g.picker, bands: g.bands, fun: g.fun })));
   const names = (ids: string[]) => ids.map((id) => t(gameOf(id)!.title)).join(', ');
 
   const head = h('section', { class: 'card child-head' },

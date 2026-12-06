@@ -120,7 +120,7 @@ const TRY_AGAIN = /robeer|Amper|Kyk mooi|Try|Almost|Look/;
           tiles: document.querySelector('.sea').dataset.tiles,
         };
       });
-      check('five islands and the farm are on the map', ['letters', 'numbers', 'thinking', 'english', 'story', 'farm'].every((i) => r.ids.includes(i)) && r.tiles === '6', r.ids.join(' '));
+      check('six islands and the farm are on the map', ['letters', 'numbers', 'thinking', 'english', 'story', 'together', 'farm'].every((i) => r.ids.includes(i)) && r.tiles === '7', r.ids.join(' '));
       check('each is on the screen whole, without scrolling', r.out.length === 0 && r.wide <= 0 && r.tall <= 0, `${r.out.join(' ')} wide ${r.wide} tall ${r.tall}`);
       check('none is too small to tap', r.small.length === 0, r.small.join(', '));
       check('no name covers another', r.covered.length === 0, r.covered.join(' '));

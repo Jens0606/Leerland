@@ -17,6 +17,7 @@ function islandArt(id: IslandId | 'soon' | 'farm'): SVGSVGElement {
     thinking: ['#86c98a', '#3f9a66'],
     english: ['#a6d86e', '#4c9c5a'],
     story: ['#8fd08a', '#3d8f73'],
+    together: ['#a9d977', '#58a55c'],
     soon: ['#cfd8b0', '#aab58a'],
     farm: ['#b7d66a', '#c98a4a'],
   };

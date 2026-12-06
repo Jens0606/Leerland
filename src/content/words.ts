@@ -213,4 +213,5 @@ export const EXTRA_PICS = [
   'zzz', 'crescent-moon', 'hourglass-not-done', 'musical-notes',
   'headphone', 'speech-balloon', 'books', 'input-latin-letters', 'locomotive', 'red-question-mark',
   'speaking-head', 'open-book', 'droplet',
+  'handshake', 'knot', 'eyes', 'joker', 'chequered-flag', 'triangular-flag',
 ] as const;

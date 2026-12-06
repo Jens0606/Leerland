@@ -305,6 +305,41 @@ export const SAY = {
   storyRead: { af: 'Lees die storie. Tik dan op die groen knoppie.', en: 'Read the story. Then tap the green button.' },
   storyQuestions: { af: 'Nou kom die vrae.', en: 'Now for the questions.' },
   storyEnd: { af: 'Die einde.', en: 'The end.' },
+  // Playing together: games for two
+  islandTogether: { af: 'Speel saam', en: 'Play together' },
+  gameTug: { af: 'Toutrek', en: 'Tug of war' },
+  gameEyes: { af: 'Vinnige oë', en: 'Quick eyes' },
+  gamePairs2: { af: 'Geheue vir twee', en: 'Memory for two' },
+  gameFour: { af: "Vier in 'n ry", en: 'Four in a row' },
+  duelWho: { af: 'Wie speel saam met jou?', en: 'Who is playing with you?' },
+  tugRule: {
+    af: 'Elkeen het sy eie kant. Elke regte antwoord trek die tou na jou kant toe. Trek die vlag tot by jou kant om te wen.',
+    en: 'Each of you has your own side. Every right answer pulls the rope to your side. Pull the flag all the way to your side to win.',
+  },
+  eyesRule: {
+    af: 'Elkeen het sy eie kant. Soek die regte prentjie en tik daarop. Wie eerste by die vlag is, wen.',
+    en: 'Each of you has your own side. Find the right picture and tap it. The first one to reach the flag wins.',
+  },
+  pairsRule: {
+    af: "Julle speel om die beurt. Draai twee kaarte om. Is hulle dieselfde, kry jy 'n punt en speel jy weer. Wie die meeste pare kry, wen.",
+    en: 'Take turns. Turn over two cards. If they are the same, you get a point and you go again. The one with the most pairs wins.',
+  },
+  fourRule: {
+    af: "Julle speel om die beurt. Tik op 'n kolom om jou skyfie te laat val. Wie eerste vier in 'n ry het, wen.",
+    en: 'Take turns. Tap a column to drop your disc. The first one with four in a row wins.',
+  },
+  fourRuleSmall: {
+    af: "Julle speel om die beurt. Tik op 'n kolom om jou skyfie te laat val. Wie eerste drie in 'n ry het, wen.",
+    en: 'Take turns. Tap a column to drop your disc. The first one with three in a row wins.',
+  },
+  fourRuleThree: { af: "Die jongste het net drie in 'n ry nodig.", en: 'The youngest only needs three in a row.' },
+  duelWon: { af: "Ons het 'n wenner!", en: 'We have a winner!' },
+  duelDraw: { af: 'Gelykop!', en: 'It is a draw!' },
+  duelWell: { af: 'Julle het albei mooi gespeel.', en: 'You both played well.' },
+  duelNoStars: {
+    af: 'Julle het vandag al die sterre vir saamspeel verdien. Nou speel julle net vir die pret.',
+    en: 'You have earned all the stars for playing together today. Now you are playing just for fun.',
+  },
 } satisfies Record<string, Pair>;
 
 export type SayKey = keyof typeof SAY;
@@ -471,6 +506,14 @@ export const UI = {
   storyPrev: { af: 'Vorige bladsy', en: 'Previous page' },
   storyNext: { af: 'Volgende bladsy', en: 'Next page' },
   storyPageOf: { af: 'Bladsy {n} van {m}', en: 'Page {n} of {m}' },
+  duelGuest: { af: "'n Maat", en: 'A friend' },
+  duelGuestAge: { af: 'Hoe oud is jou maat?', en: 'How old is your friend?' },
+  duelTurn: { af: 'Jou beurt', en: 'Your turn' },
+  duelOneMore: { af: 'Nog een kans', en: 'One more try' },
+  duelWins: { af: '{name} wen!', en: '{name} wins!' },
+  duelJustFun: { af: 'net vir die pret', en: 'just for fun' },
+  duelNeed: { af: "{n} in 'n ry", en: '{n} in a row' },
+  moodFun: { af: 'saam gespeel', en: 'played together' },
 } satisfies Record<string, Pair>;
 
 export type UiKey = keyof typeof UI;

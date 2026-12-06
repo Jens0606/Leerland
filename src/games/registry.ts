@@ -3,7 +3,7 @@ import type { Screen } from '../app';
 import type { SayKey } from '../i18n';
 import type { AgeBand, TierBands } from '../levels';
 
-export type IslandId = 'letters' | 'numbers' | 'thinking' | 'english' | 'story';
+export type IslandId = 'letters' | 'numbers' | 'thinking' | 'english' | 'story' | 'together';
 
 export interface Island {
   id: IslandId;
@@ -18,6 +18,7 @@ export const ISLANDS: Island[] = [
   { id: 'thinking', title: 'islandThinking', pic: 'monkey' },
   { id: 'english', title: 'islandEnglish', pic: 'parrot' },
   { id: 'story', title: 'islandStory', pic: 'owl' },
+  { id: 'together', title: 'islandTogether', pic: 'handshake' },
 ];
 
 export interface Game {
@@ -29,6 +30,8 @@ export interface Game {
   ages: AgeBand[];
   /** true for the writing games, where the child picks a letter or number first */
   picker?: boolean;
+  /** a game for two, side by side: played for fun, so it is not judged in the parents' view */
+  fun?: boolean;
   /** the steps of difficulty for each age level (for the parents' progress view) */
   bands?: TierBands;
   open: (args: string[]) => Screen | Promise<Screen>;

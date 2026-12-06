@@ -152,6 +152,57 @@ public class AppFlowTest {
         }
     }
 
+    /**
+     * Two fingers on the screen at the very same moment, one on each point: down together, up together.
+     * (Two children touch their own halves of the tablet at once.)
+     */
+    private void tapTwo(double[] a, double[] b) throws Exception {
+        awaitFront();
+        Instrumentation inst = InstrumentationRegistry.getInstrumentation();
+        MainActivity act = current();
+        final int[] loc = new int[2];
+        inst.runOnMainSync(() -> act.getBridge().getWebView().getLocationOnScreen(loc));
+        float dpr = Float.parseFloat(get("String(window.devicePixelRatio)"));
+        MotionEvent.PointerProperties[] props = new MotionEvent.PointerProperties[2];
+        MotionEvent.PointerCoords[] coords = new MotionEvent.PointerCoords[2];
+        for (int i = 0; i < 2; i++) {
+            props[i] = new MotionEvent.PointerProperties();
+            props[i].id = i;
+            props[i].toolType = MotionEvent.TOOL_TYPE_FINGER;
+            coords[i] = new MotionEvent.PointerCoords();
+            coords[i].x = loc[0] + (float) (i == 0 ? a[0] : b[0]) * dpr;
+            coords[i].y = loc[1] + (float) (i == 0 ? a[1] : b[1]) * dpr;
+            coords[i].pressure = 1f;
+            coords[i].size = 1f;
+        }
+        long down = SystemClock.uptimeMillis();
+        int[] actions = {
+            MotionEvent.ACTION_DOWN,
+            MotionEvent.ACTION_POINTER_DOWN | (1 << MotionEvent.ACTION_POINTER_INDEX_SHIFT),
+            MotionEvent.ACTION_POINTER_UP | (1 << MotionEvent.ACTION_POINTER_INDEX_SHIFT),
+            MotionEvent.ACTION_UP,
+        };
+        int[] counts = {1, 2, 2, 1};
+        for (int i = 0; i < actions.length; i++) {
+            MotionEvent ev = MotionEvent.obtain(down, SystemClock.uptimeMillis(), actions[i], counts[i], props, coords, 0, 0, 1f, 1f, 0, 0, InputDevice.SOURCE_TOUCHSCREEN, 0);
+            try {
+                inst.sendPointerSync(ev);
+            } finally {
+                ev.recycle();
+            }
+            Thread.sleep(i == 1 ? 60 : 30);
+        }
+        Thread.sleep(250);
+    }
+
+    /** The middle of what the selector finds on the page (the last one), as x,y in page pixels. */
+    private double[] centreOf(String selector) throws Exception {
+        String sel = selector.replace("\\", "\\\\").replace("'", "\\'");
+        String at = waitFor("something to touch: " + selector, "(function(){var all=document.querySelectorAll('" + sel + "');var e=all[all.length-1];if(!e||e.disabled)return null;var r=e.getBoundingClientRect();if(r.width<=0)return null;return Math.round(r.left+r.width/2)+','+Math.round(r.top+r.height/2)})()", 30_000);
+        String[] q = at.split(",");
+        return new double[] {Double.parseDouble(q[0]), Double.parseDouble(q[1])};
+    }
+
     /** Which window Android is sending the touches to (for the log, when something goes wrong). */
     private String focus() throws Exception {
         StringBuilder seen = new StringBuilder();
@@ -1123,7 +1174,7 @@ public class AppFlowTest {
                 tap("[data-challenge=\"normal\"]");
                 tap(".btn.play");
                 waitScreen("map");
-                assertEquals("five islands and the farm on the map", "6", get("document.querySelectorAll('.sea .island').length"));
+                assertEquals("six islands and the farm on the map", "7", get("document.querySelectorAll('.sea .island').length"));
                 assertEquals("all on the screen, nothing sticks out", "true", get("String(Array.prototype.every.call(document.querySelectorAll('.sea .island'),function(e){var r=e.getBoundingClientRect();return r.left>=0&&r.right<=window.innerWidth+1&&r.top>=0&&r.bottom<=window.innerHeight+1}))"));
                 tap("[data-island=\"english\"]");
                 waitScreen("island");
@@ -1225,7 +1276,7 @@ public class AppFlowTest {
                 tap("[data-challenge=\"normal\"]");
                 tap(".btn.play");
                 waitScreen("map");
-                assertEquals("five islands and the farm on the map", "6", get("document.querySelectorAll('.sea .island').length"));
+                assertEquals("six islands and the farm on the map", "7", get("document.querySelectorAll('.sea .island').length"));
                 assertEquals("all on the screen, nothing sticks out", "true", get("String(Array.prototype.every.call(document.querySelectorAll('.sea .island'),function(e){var r=e.getBoundingClientRect();return r.left>=0&&r.right<=window.innerWidth+1&&r.top>=0&&r.bottom<=window.innerHeight+1}))"));
                 int starsAtStart = Integer.parseInt(need("the stars", "L.state.profile.stars"));
 
@@ -1309,6 +1360,104 @@ public class AppFlowTest {
                 waitFor("the results", "document.querySelector('.results')", 20_000);
                 assertEquals("every answer was right at the first try", "3", get("document.querySelector('.results').dataset.stars"));
                 log("text " + text + ": read and answered");
+                assertNull("no clip was missing: " + get("L.missing.join(' | ')"), get("L.missing.length?L.missing.join(' | '):null"));
+            } finally {
+                hush();
+            }
+        }
+    }
+
+    @Test
+    public void t12_playTogether_twoChildrenTouchAtOnce_tugOfWar_andFourInARow() throws Exception {
+        try (ActivityScenario<MainActivity> scenario = ActivityScenario.launch(MainActivity.class)) {
+            try {
+                start();
+                // the second child plays at six to eight, the first at three to five
+                eval("location.hash='#/profiles';return 1;");
+                waitScreen("profiles");
+                tap(".profile-card:nth-of-type(2)");
+                waitScreen("start");
+                tap("[data-age=\"6-8\"]");
+                tap("[data-challenge=\"normal\"]");
+                tap(".btn.play");
+                waitScreen("map");
+                eval("location.hash='#/profiles';return 1;");
+                waitScreen("profiles");
+                tap(".profile-card:nth-of-type(1)");
+                waitScreen("start");
+                tap("[data-age=\"3-5\"]");
+                tap("[data-challenge=\"normal\"]");
+                tap(".btn.play");
+                waitScreen("map");
+                assertEquals("six islands and the farm on the map", "7", get("document.querySelectorAll('.sea .island').length"));
+                assertEquals("all on the screen, nothing sticks out", "true", get("String(Array.prototype.every.call(document.querySelectorAll('.sea .island'),function(e){var r=e.getBoundingClientRect();return r.left>=0&&r.right<=window.innerWidth+1&&r.top>=0&&r.bottom<=window.innerHeight+1}))"));
+                int starsAtStart = Integer.parseInt(need("the stars", "L.state.profile.stars"));
+
+                tap("[data-island=\"together\"]", MotionEvent.TOOL_TYPE_STYLUS);
+                waitScreen("island");
+                assertEquals("four games for two", "4", get("document.querySelectorAll('[data-game]').length"));
+                assertEquals("every game card has its picture", "true", get("String(Array.prototype.every.call(document.querySelectorAll('.game-card img'),function(i){return i.complete&&i.naturalWidth>0}))"));
+                tap("[data-game=\"tug\"]");
+                waitFor("who plays along", "document.querySelector('.duel-pick') && document.querySelectorAll('[data-partner]').length===4", 30_000);
+                String partner = get("document.querySelector('.duel-partner').dataset.partner");
+                tap(".duel-partner[data-partner=\"" + partner + "\"]", MotionEvent.TOOL_TYPE_STYLUS);
+                waitFor("the match", "L.duel && L.duel.game==='tug' && document.querySelectorAll('.tug-option').length===6", 30_000);
+                waitFor("the rule to be read out", "L.played.some(function(x){return x.indexOf('af:Elkeen het sy eie kant. Elke regte')===0})", 60_000);
+                assertEquals("the two play at their own levels", "3-5,6-8", get("L.duel.players.map(function(p){return p.age}).join()"));
+                assertEquals("the whole match is on the screen", "true", get("String(document.documentElement.scrollHeight<=window.innerHeight+1 && Array.prototype.every.call(document.querySelectorAll('.tug-option, .duel-side'),function(e){var r=e.getBoundingClientRect();return r.bottom<=window.innerHeight+1&&r.right<=window.innerWidth+1&&r.left>=-1&&r.top>=-1}))"));
+
+                // Two fingers at the same moment, one on each side: both answers count.
+                String a0 = get("L.duel.answers[0]");
+                String a1 = get("L.duel.answers[1]");
+                int rightBefore = Integer.parseInt(need("the right sounds so far", "L.sfx.filter(function(x){return x==='right'}).length"));
+                tapTwo(centreOf(".s0 .tug-option[data-value=\"" + a0 + "\"]"), centreOf(".s1 .tug-option[data-value=\"" + a1 + "\"]"));
+                waitFor("both answers to count", "L.sfx.filter(function(x){return x==='right'}).length>=" + (rightBefore + 2), 10_000);
+                assertEquals("the rope stayed in the middle: one pull each", "0,0", get("L.duel.scores.join()"));
+                log("two fingers at once: both answers counted");
+
+                // The first child pulls to the end, with the pen and a finger in turn.
+                int guard = 0;
+                while ("false".equals(get("String(!!L.duel.over)"))) {
+                    int mine = Integer.parseInt(need("the score", "L.duel.scores[0]"));
+                    String ans = get("L.duel.answers[0]");
+                    tap(".s0 .tug-option[data-value=\"" + ans + "\"]", guard % 2 == 0 ? MotionEvent.TOOL_TYPE_STYLUS : MotionEvent.TOOL_TYPE_FINGER);
+                    waitFor("the rope to move", "L.duel.over || L.duel.scores[0]>" + mine, 10_000);
+                    if (++guard > 12) fail("the tug of war does not end");
+                    Thread.sleep(500);
+                }
+                waitFor("the end of the match", "L.duel.over && document.querySelector('.duel-end')", 20_000);
+                assertEquals("the first child won, two stars and one star", "0|2,1", get("L.duel.over.winner+'|'+L.duel.over.stars.join()"));
+                waitFor("the winner to be announced", "L.played.some(function(x){return x.indexOf('wenner')>0})", 40_000);
+                int starsNow = Integer.parseInt(need("the stars", "L.state.profile.stars"));
+                assertEquals("two stars for the winner", starsAtStart + 2, starsNow);
+                log("tug of war: won; stars " + starsAtStart + " -> " + starsNow);
+
+                // Four in a row: the little one needs three.
+                eval("location.hash='#/game/four';return 1;");
+                waitFor("who plays along", "document.querySelector('.duel-pick')", 30_000);
+                tap(".duel-partner[data-partner=\"" + partner + "\"]");
+                waitFor("the board", "L.duel && L.duel.game==='four' && document.querySelectorAll('.four-col').length===7", 30_000);
+                assertEquals("the little one needs three, the other four", "3,4", get("Array.prototype.map.call(document.querySelectorAll('.duel-need'),function(e){return e.dataset.need}).join()"));
+                assertEquals("the board is on the screen", "true", get("String(document.documentElement.scrollHeight<=window.innerHeight+1 && Array.prototype.every.call(document.querySelectorAll('.four-col'),function(e){var r=e.getBoundingClientRect();return r.bottom<=window.innerHeight+1&&r.right<=window.innerWidth+1&&r.width>=40}))"));
+                guard = 0;
+                while ("false".equals(get("String(!!L.duel.over)"))) {
+                    int turn = Integer.parseInt(need("whose turn", "L.duel.turn"));
+                    int discs = Integer.parseInt(need("the discs", "JSON.parse(L.duel.answers[0]).reduce(function(n,c){return n+c.length},0)"));
+                    // the little one (first) always plays the first column, the other the last
+                    tap(turn == 0 ? ".four-col[data-col=\"0\"]" : ".four-col[data-col=\"6\"]", turn == 0 ? MotionEvent.TOOL_TYPE_STYLUS : MotionEvent.TOOL_TYPE_FINGER);
+                    waitFor("the disc to fall", "L.duel.over || JSON.parse(L.duel.answers[0]).reduce(function(n,c){return n+c.length},0)>" + discs, 10_000);
+                    if (++guard > 12) fail("four in a row does not end");
+                    Thread.sleep(300);
+                }
+                waitFor("the end of the match", "L.duel.over && document.querySelector('.duel-end')", 20_000);
+                assertEquals("the little one won with three in a column", "0", get("String(L.duel.over.winner)"));
+                assertEquals("three discs shine", "3", get("document.querySelectorAll('.four-cell.win').length"));
+                log("four in a row: three were enough for the little one");
+
+                tap("[data-action=\"again\"]");
+                waitFor("a new match", "L.duel && !L.duel.over && L.duel.scores[0]===0 && document.querySelectorAll('.four-col').length===7", 30_000);
+                eval("history.back();return 1;");
+                waitFor("who plays along again", "document.querySelector('.duel-pick')", 30_000);
                 assertNull("no clip was missing: " + get("L.missing.join(' | ')"), get("L.missing.length?L.missing.join(' | '):null"));
             } finally {
                 hush();

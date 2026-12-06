@@ -12,10 +12,12 @@ export interface GameInfo {
   picker?: boolean;
   /** the steps of difficulty for each age level, where a game has them */
   bands?: TierBands;
+  /** a game for two: winning or losing against a brother or sister says nothing about how the learning goes */
+  fun?: boolean;
 }
 
-/** How a game goes: not played enough to tell, going well, going along, or still hard. */
-export type Mood = 'new' | 'well' | 'steady' | 'practice';
+/** How a game goes: not played enough to tell, going well, going along, or still hard. "fun" is for the games for two, which are not judged. */
+export type Mood = 'new' | 'well' | 'steady' | 'practice' | 'fun';
 
 export interface GameReport {
   game: string;
@@ -100,7 +102,7 @@ export function report(rounds: RoundRecord[], progress: Progress[], games: GameI
     const mine = byGame.get(g.id);
     if (!mine || mine.length === 0) continue;
     const last = mine[mine.length - 1];
-    const accuracy = recentScore(mine);
+    const accuracy = g.fun ? null : recentScore(mine);
     const one: GameReport = {
       game: g.id,
       island: g.island,
@@ -109,11 +111,11 @@ export function report(rounds: RoundRecord[], progress: Progress[], games: GameI
       stars: mine.reduce((sum, r) => sum + r.stars, 0),
       lastAt: last.at,
       accuracy,
-      mood: moodOf(mine.length, accuracy),
+      mood: g.fun ? 'fun' : moodOf(mine.length, accuracy),
     };
     const band = g.bands?.[last.age as AgeBand];
     if (band && !g.picker) one.step = { now: Math.min(band[1], Math.max(band[0], Math.round(last.tier))), min: band[0], max: band[1] };
-    if (g.picker) one.items = new Set([...progress.filter((p) => p.game === g.id).map((p) => p.item), ...mine.map((r) => r.item)]).size;
+    if (g.picker && !g.fun) one.items = new Set([...progress.filter((p) => p.game === g.id).map((p) => p.item), ...mine.map((r) => r.item)]).size;
     let island = islands.find((i) => i.island === g.island);
     if (!island) {
       island = { island: g.island, rounds: 0, seconds: 0, stars: 0, games: [] };

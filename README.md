@@ -43,7 +43,7 @@ After that the app opens on **"Who is playing today?"**. A child taps their anim
 
 | | |
 |---|---|
-| **A map with islands** | Letter Island, Number Island, Thinking Island, English Island and Story Island, each with something for every age level, and the child's own farm. |
+| **A map with islands** | Letter Island, Number Island, Thinking Island, English Island, Story Island and the island for two (Play together), each with something for every age level, and the child's own farm. |
 | **Write letters** (3–5, 6–8) | Every letter, capital and small: the app shows how it is written, then the child traces it with the pen or a finger, starting at the green dot. The voice says the letter's **sound** and a word that starts with it, with a picture. |
 | **Hear the sound** (3–5, 6–8) | The voice says the sound of a letter; which picture starts with it? Tapping a picture says its word. Later the letter is no longer shown, and at the last step there is only the letter, without its sound. |
 | **First letter** (3–5, 6–8) | A picture and its word; which letter does the word start with? Tapping a letter says its sound. Later come letters that are easily mixed up (b d p, m n), and the last letter of a word. |
@@ -77,6 +77,7 @@ After that the app opens on **"Who is playing today?"**. A child taps their anim
 | **Which word fits?** (6–8, 9–11) | An English sentence with a gap: am, is or are; a or an; one and many; he, she and it; in, on and at; yesterday (went, saw, ate); bigger and biggest; how much and how many. |
 | **Listen to a story** (Story Island, 3–5 and 6–8) | Eight short picture stories, written for Leerland, in Afrikaans and in English. The voice reads one page at a time, with big pictures; the child turns the pages, and the speaker reads a page again. Then four questions, answered by tapping a picture (the word is under it and is said when it is tapped). No reading is needed. |
 | **Read a story** (6–8 and 9–11) | Stories to read alone: six short ones for beginning readers (about 90 words, three written answers to choose from) and eight longer texts for good readers (stories and facts about animals and nature, about 190 words, five questions with four answers, some of them about what a word means or why something happened). A small speaker beside each paragraph reads it out if help is wanted. There is never a clock on a story. "Look at the story again" is allowed during the questions. |
+| **Play together** (all ages) | Four games for two children on one tablet, side by side (one above the other when the tablet is held upright): **tug of war** (sums on each side, every right answer pulls the flag), **quick eyes** (find the picture or word first; a race to the flag), **memory for two** and **four in a row** (one board, taking turns). Each child plays at their own level and in their own language: the little one counts pictures while the big one multiplies; in four in a row the youngest only needs three in a row; in memory the younger child gets a second try. Two fingers can touch at the same moment. A brother or sister is chosen from the profiles, or a visiting friend at an age level (nothing is stored for a friend). A match is worth two stars for the winner and one for the other (two each for a draw); after five matches a day it is just for fun. In the parents' view these games show as "played together", never as "needs practice". |
 | **It adapts** | Each game quietly gets harder after good rounds and easier after hard ones, within the age level that was chosen. |
 | **Gentle with mistakes** | No red crosses. A hint and a second try; then the answer is shown and the question comes back later. |
 | **Stars** | One to three stars for every round. Stars are only ever added, never taken away. They are the coins for the child's farm. |
@@ -149,6 +150,7 @@ node tests/browser/thinking.cjs 1280 800      # the games of Thinking Island, ev
 node tests/browser/parents.cjs 1280 800       # progress, play-time limits and the music
 node tests/browser/english.cjs 1280 800       # the games of English Island, every step of each
 node tests/browser/tales.cjs 1280 800         # Story Island: every page and every question of every story
+node tests/browser/duel.cjs 1280 800          # Play together: all four games, two touches at once, stars, the end screen
 node tests/browser/walk.cjs tablet 1280 800   # a picture of every screen, in build/shots/
 ```
 
