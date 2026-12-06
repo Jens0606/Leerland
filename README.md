@@ -61,6 +61,8 @@ After that the app opens on **"Who is playing today?"**. A child taps their anim
 | **Word sums** (6–8, 9–11) | A little story read out loud ("The monkey has 4 bananas and gets 3 more…"), answered on the number keys. From adding to ten up to stories with two steps. |
 | **Number puzzles** (6–8, 9–11) | Which two numbers make ten? Number pyramids, a machine with a secret rule, and magic squares. |
 | **Patterns** (all ages, on Number Island) | What comes next? Rows of pictures or numbers, or a figure that turns round (and later flips over): which way does it point next? |
+| **Write it yourself** (6–11, Letter Island) | The word is said and the child writes it freehand on the lines; the tablet reads the handwriting on the device (`src/games/recognize.ts`: the strokes are laid over the way each letter is taught) and marks the letters it could not read. |
+| **What do they share?** (all ages, Letter Island) | Three pictures (apple, orange, watermelon) and at least ten letter blocks to spell what they are (fruit). A hint puts the next letter in, and takes 30% off what the question pays. |
 | **The tutor** | Before every activity a short, voiced lesson with pictures (a long one for the clock) that goes on by itself; a Skip button is always there. Lessons are in `src/content/lessons.ts`. |
 | **Find it** (all ages) | The voice names a thing, or asks for a kind of thing ("which one is an animal?"), and the child finds it. Later: whose shadow is this, and what is this little piece of a picture? |
 | **Odd one out** (all ages) | Which one does not belong? Pictures and shapes for the younger children; numbers for the older ones (even and odd, times tables, primes and squares). |
@@ -150,6 +152,7 @@ Browser tests (Playwright) go through the whole app at tablet and phone sizes:
 npm run build && npx vite preview --port 4173 &
 node tests/browser/check.cjs 1280 800         # behaviour of the learning games
 node tests/browser/farm.cjs 1280 800          # behaviour of the farm
+node tests/browser/older.cjs 1280 800         # write it yourself, and what do they share
 node tests/browser/tutor.cjs 1280 800         # the tutor's lessons, for every game at every age
 node tests/browser/thinking.cjs 1280 800      # the games of Thinking Island, every step of each
 node tests/browser/parents.cjs 1280 800       # progress, play-time limits and the music

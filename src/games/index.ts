@@ -1,5 +1,7 @@
 // The games of the islands.
 import { registerGame } from './registry';
+import { commonQuiz } from './category';
+import { freeQuiz } from './freehand';
 import { quizScreen } from './quiz';
 import { countQuiz } from './count';
 import { sumsQuiz } from './sums';
@@ -45,6 +47,8 @@ export function registerGames(): void {
   registerGame({ id: 'first', island: 'letters', title: 'gameFirst', pic: 'input-latin-lowercase', ages: ['3-5', '6-8'], bands: firstQuiz.bands, open: () => quizScreen(firstQuiz) });
   registerGame({ id: 'last', island: 'letters', title: 'gameLast', pic: 'input-latin-letters', ages: ['3-5', '6-8', '9-11'], bands: lastQuiz.bands, open: () => quizScreen(lastQuiz) });
   registerGame({ id: 'build', island: 'letters', title: 'gameBuild', pic: 'brick', ages: ['3-5', '6-8', '9-11'], bands: buildQuiz.bands, open: () => quizScreen(buildQuiz) });
+  registerGame({ id: 'common', island: 'letters', title: 'gameCommon', pic: 'puzzle-piece', ages: ['3-5', '6-8', '9-11'], bands: commonQuiz.bands, open: () => quizScreen(commonQuiz) });
+  registerGame({ id: 'freehand', island: 'letters', title: 'gameFree', pic: 'pen', ages: ['6-8', '9-11'], bands: freeQuiz.bands, open: () => quizScreen(freeQuiz) });
   registerGame({ id: 'write', island: 'letters', title: 'gameWrite', pic: 'memo', ages: ['3-5', '6-8', '9-11'], open: (args) => wordScreen(args[0]) });
   registerGame({
     id: 'digits',

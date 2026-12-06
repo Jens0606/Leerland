@@ -87,6 +87,8 @@ async function open({ width, height, shots, touch = false }) {
         await app.pair(String(q.correct).split(':')[1].split(',').map(Number), right);
       } else if (q.kind === 'custom' && /^(sort|pairs|gone|maze|robot|hear|sentence|gap):/.test(String(q.correct))) {
         await app.think(String(q.correct), right);
+      } else if (q.kind === 'custom' && q.game === 'freehand') {
+        await app.writeFree(right);
       } else if (q.kind === 'custom') {
         // letter tiles: the whole word, or one tile that does not come next
         if (right) await app.buildWord();
@@ -101,6 +103,24 @@ async function open({ width, height, shots, touch = false }) {
         await page.locator('.q-answers .pad .key.ok').click();
       }
       return q;
+    },
+    /** Writes the word of "write it yourself" on the board with the mouse (or, for a wrong answer, another word) and presses Done. */
+    async writeFree(right = true) {
+      const info = await app.hook('({ word: L.freehand.word, w: L.freehand.width, h: L.freehand.height })');
+      const text = right ? info.word : info.word.split('').map((c) => (c === 'x' ? 'o' : 'x')).join('');
+      const strokes = await page.evaluate((s) => window.__leerland.freehand.sample(s), text);
+      const box = await page.locator('svg.free-board').boundingBox();
+      const k = Math.min(box.width / info.w, box.height / info.h);
+      const ox = box.x + (box.width - info.w * k) / 2;
+      const oy = box.y + (box.height - info.h * k) / 2;
+      for (const s of strokes) {
+        await page.mouse.move(ox + s[0].x * k, oy + s[0].y * k);
+        await page.mouse.down();
+        for (let i = 1; i < s.length; i += 2) await page.mouse.move(ox + s[i].x * k, oy + s[i].y * k);
+        await page.mouse.move(ox + s[s.length - 1].x * k, oy + s[s.length - 1].y * k);
+        await page.mouse.up();
+      }
+      await page.locator('[data-action="free-done"]').click();
     },
     /** At the shop: taps coins and notes that make the price (or, for a wrong answer, one coin too many) and then OK. */
     async pay(price, right = true) {
@@ -248,7 +268,7 @@ async function open({ width, height, shots, touch = false }) {
     async playRound({ wrongAt = [], shotName } = {}) {
       let guard = 0;
       for (;;) {
-        await page.waitForFunction(() => window.__leerland.q && (window.__leerland.q.finished || document.querySelector('[data-option], .q-answers .pad:not(.off), .tray:not(.off) .ltile, .pay-tray:not(.off) .pay-piece, .pair-tray:not(.off):not(.busy) .ntile, .sort-item, .mem-card, .mem-eye, .maze, .rb-op, .ear-card, .wtray:not(.off) .wtile, .gap-option')));
+        await page.waitForFunction(() => window.__leerland.q && (window.__leerland.q.finished || document.querySelector('[data-option], .q-answers .pad:not(.off), .tray:not(.off) .ltile, .pay-tray:not(.off) .pay-piece, .pair-tray:not(.off):not(.busy) .ntile, .sort-item, .mem-card, .mem-eye, .maze, .rb-op, .ear-card, .wtray:not(.off) .wtile, .gap-option, .free-stage')));
         const q = await app.hook('L.q');
         if (q.finished) break;
         if (shotName && q.index === 0) await app.shot(shotName);

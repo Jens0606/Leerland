@@ -536,6 +536,23 @@ public class AppFlowTest {
         return true;
     }
 
+    /** Writes a word freehand on the board of "write it yourself" (or another word, for a wrong try) and presses Done. */
+    private void writeFree(int toolType, boolean right) throws Exception {
+        waitFor("the board", "L.freehand && document.querySelector('svg.free-board')", 30_000);
+        String js = "(function(){var f=L.freehand;var w=f.word;if(!" + right + ")w=w.split('').map(function(c){return c==='x'?'o':'x'}).join('');"
+            + "var b=document.querySelector('svg.free-board').getBoundingClientRect();var k=Math.min(b.width/f.width,b.height/f.height);"
+            + "var ox=b.left+(b.width-f.width*k)/2,oy=b.top+(b.height-f.height*k)/2;"
+            + "return JSON.stringify(f.sample(w).map(function(s){return s.filter(function(p,i){return i%2===0||i===s.length-1}).map(function(p){return [ox+p.x*k,oy+p.y*k]})}))})()";
+        JSONArray strokes = new JSONArray(need("the strokes of the word", js));
+        for (int s = 0; s < strokes.length(); s++) {
+            JSONArray pts = strokes.getJSONArray(s);
+            double[][] list = new double[pts.length()][];
+            for (int i = 0; i < pts.length(); i++) list[i] = new double[] {pts.getJSONArray(i).getDouble(0), pts.getJSONArray(i).getDouble(1)};
+            stroke(toolType, list);
+        }
+        tap("[data-action=\"free-done\"]");
+    }
+
     private void start() throws Exception {
         waitFor("the app to start", "window.__leerland && window.__leerland.ready", 90_000);
         // the lessons of the tutor are tested in the browser; here they would only be in the way
@@ -727,7 +744,7 @@ public class AppFlowTest {
                 waitScreen("map");
                 tap("[data-island=\"letters\"]");
                 waitScreen("island");
-                assertEquals("five games on Letter Island for the youngest", "5", get("document.querySelectorAll('[data-game]').length"));
+                assertEquals("six games on Letter Island for the youngest", "6", get("document.querySelectorAll('[data-game]').length"));
                 int starsAtStart = Integer.parseInt(need("the stars", "L.state.profile.stars"));
 
                 // Last letter: a picture, and the letters to choose from; a round is played with taps.
@@ -758,6 +775,21 @@ public class AppFlowTest {
                 while (buildWord(MotionEvent.TOOL_TYPE_FINGER)) if (++guard > 30) fail("the round does not end");
                 waitFor("the results", "document.querySelector('.results')", 20_000);
                 log("build the word: round done; stars " + get("L.state.profile.stars"));
+                tap("[data-action=\"back\"]");
+                waitScreen("island");
+
+                // What do they share: three pictures and letter blocks; a hint puts a letter in and takes 30% off.
+                tap("[data-game=\"common\"]");
+                waitFor("letter blocks", "document.querySelector('.tray:not(.off) .ltile') && L.q && L.q.game==='common'", 20_000);
+                assertTrue("at least ten letter blocks", Integer.parseInt(get("document.querySelectorAll('.tray .ltile').length")) >= 10);
+                assertEquals("three pictures", "3", get("document.querySelectorAll('.common-pics .pic-card').length"));
+                tap("[data-action=\"hint\"]");
+                assertEquals("a hint takes 30% off", "0.7", get("String(L.credit)"));
+                assertEquals("the hint filled a box", "1", get("String(document.querySelectorAll('.slot.hinted').length)"));
+                guard = 0;
+                while (buildWord(MotionEvent.TOOL_TYPE_FINGER)) if (++guard > 30) fail("the round does not end");
+                waitFor("the results", "document.querySelector('.results')", 20_000);
+                log("what do they share: round done");
                 tap("[data-action=\"back\"]");
                 waitScreen("island");
 
@@ -852,6 +884,19 @@ public class AppFlowTest {
                 int starsAtEnd = Integer.parseInt(need("the stars", "L.state.profile.stars"));
                 log("number island; stars " + starsAtStart + " -> " + starsAtEnd);
                 assertTrue("four rounds earn at least four stars", starsAtEnd >= starsAtStart + 4);
+                // Write it yourself: the pen writes a word freehand, the tablet reads it.
+                eval("location.hash='#/island/letters';return 1;");
+                waitScreen("island");
+                tap("[data-game=\"freehand\"]");
+                waitFor("the board", "L.freehand && document.querySelector('svg.free-board') && L.q && L.q.game==='freehand'", 30_000);
+                writeFree(MotionEvent.TOOL_TYPE_STYLUS, false);
+                waitFor("what was read", "document.querySelector('.free-read-letter.bad')", 15_000);
+                assertEquals("a wrong word is not accepted", "false", get("String(L.freehand.judged.right)"));
+                tap("[data-action=\"free-erase\"]");
+                writeFree(MotionEvent.TOOL_TYPE_STYLUS, true);
+                waitFor("the right word to be accepted", "L.q && (L.q.finished || L.q.index!==0)", 30_000);
+                log("write it yourself: read " + get("L.freehand.judged ? L.freehand.judged.read : ''"));
+
                 assertNull("no clip was missing: " + get("L.missing.join(' | ')"), get("L.missing.length?L.missing.join(' | '):null"));
             } finally {
                 hush();

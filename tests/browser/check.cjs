@@ -330,7 +330,7 @@ const section = (name) => console.log(`- ${name}`);
     await page.locator('[data-action="back"]').click();
     await app.waitScreen('island');
     await layout('letter island');
-    check('the youngest find five games on Letter Island', await page.locator('[data-game]').count() === 5);
+    check('the youngest find six games on Letter Island', await page.locator('[data-game]').count() === 6);
 
     section('first letter (3–5)');
     before = await spokenCount();
@@ -528,7 +528,7 @@ const section = (name) => console.log(`- ${name}`);
     check('the oldest hear each new word too', (await spokenSince(before)).length > 0 || (await app.hook('L.spoken')).slice(-1)[0] === `af:${(await app.built()).word}`);
     await page.goBack();
     await app.waitScreen('island');
-    check('Letter Island has three games for the oldest', await page.locator('[data-game]').count() === 3);
+    check('Letter Island has five games for the oldest', await page.locator('[data-game]').count() === 5);
     await page.locator('[data-game="write"]').click();
     await page.waitForFunction(() => window.__leerland.trace && window.__leerland.trace.kind === 'write');
     await waitTraceReady();

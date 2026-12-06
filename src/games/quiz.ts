@@ -35,6 +35,8 @@ export interface AnswerCtl {
   readonly timed: boolean;
   /** the question took a lot of trying (a long way round in a maze): it no longer counts as right at the first try */
   struggled(): void;
+  /** a hint was given: what is paid for this question shrinks to this share (1 = all of it; 0.7 = 30% less) */
+  discount(factor: number): void;
 }
 
 export interface CustomView {
@@ -121,6 +123,8 @@ export function quizScreen(spec: QuizSpec): Promise<Screen> {
     let score = 0;
     let tries = 0;
     let slipped = false;
+    /** the share of the pay that is left for this question (hints take some away) */
+    let credit = 1;
     let locked = false;
     let disposed = false;
     let over = false;
@@ -196,6 +200,8 @@ export function quizScreen(spec: QuizSpec): Promise<Screen> {
       current = spec.make(Math.round(tier), rnd, lv, index >= base ? missed[index - base] : undefined);
       tries = 0;
       slipped = false;
+      credit = 1;
+      testHook().credit = 1;
       locked = false;
       stage.replaceChildren();
       answers.replaceChildren();
@@ -221,6 +227,11 @@ export function quizScreen(spec: QuizSpec): Promise<Screen> {
       timed,
       struggled: () => {
         slipped = true;
+      },
+      discount: (factor) => {
+        credit = Math.min(credit, factor);
+        slipped = true;
+        testHook().credit = credit;
       },
     };
     function drawAnswers() {
@@ -286,7 +297,7 @@ export function quizScreen(spec: QuizSpec): Promise<Screen> {
       if (timed) {
         const left = Math.max(0, deadline - Date.now());
         const bonus = Math.round((5 * left) / (secondsOf() * 1000));
-        score += tries === 0 && !slipped ? 10 + bonus : 5;
+        score += Math.round((tries === 0 && !slipped ? 10 + bonus : 5) * credit);
         scoreEl.textContent = String(score);
       }
       // Against the clock there is no time for a speech; the sound says it.

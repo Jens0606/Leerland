@@ -46,6 +46,16 @@ export const LESSONS: Record<string, Step[]> = {
     s('Die hele woord staan vaag op die skerm. Jy skryf dit oor, een letter na die ander.', 'The whole word is faint on the screen. You trace it, one letter after the other.', 'big:cat'),
     s('Volg die nommers en die pyltjies in een slag.', 'Follow the numbers and the arrows in one go.', 'big:cat|arrow'),
   ],
+  common: [
+    s('Hier is drie prentjies. Wat het hulle almal gemeen? Appel, lemoen en waatlemoen is almal vrugte.', 'Here are three pictures. What do they all have in common? Apple, orange and watermelon are all fruit.', 'pic:red-apple|pic:tangerine|pic:watermelon'),
+    s('Spel die woord met die letterblokkies. Net sommige van die letters is nodig!', 'Spell the word with the letter blocks. Only some of the letters are needed!', 'big:f r u i t|big:q x z'),
+    s('As jy vasval, druk Wenk. Dan sit ek die volgende letter vir jou. Maar elke wenk gee jou dertig persent minder punte.', 'If you get stuck, press Hint. Then I put the next letter in for you. But every hint gives you thirty percent fewer points.', 'big:f _ _ _ _'),
+  ],
+  freehand: [
+    s('Ek sê \'n woord. Skryf dit self op die lyntjies, een letter na die ander.', 'I say a word. Write it yourself on the lines, one letter after the other.', 'big:kat'),
+    s('Laat \'n bietjie spasie tussen die letters. Druk Klaar as jy klaar is, dan lees ek wat jy geskryf het.', 'Leave a little space between the letters. Press Done when you are finished, then I read what you wrote.', 'big:k a t'),
+    s('As ek \'n letter nie kan lees nie, wys ek dit in rooi. Vee uit en probeer weer!', 'If I cannot read a letter, I show it in red. Wipe it out and try again!', 'pic:pen'),
+  ],
   count: [
     s('Ek wys vir jou \'n paar dinge. Tel hulle saam met my. Een, twee, drie.', 'I show you some things. Count them with me. One, two, three.', APPLES(3)),
     s('Wys met jou vinger na elkeen terwyl jy tel, sodat jy niks misgaan nie.', 'Point at each one with your finger while you count, so you do not miss any.', APPLES(3)),
