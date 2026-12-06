@@ -357,6 +357,7 @@ const top = (game) => Math.max(...Object.values(GAMES[game]).map((b) => b[1]));
       await page.waitForFunction((g) => window.__leerland.q && window.__leerland.q.game === g, game);
       const q = await app.hook('L.q');
       check(`${game} at the challenge level runs against the clock`, q.timed === true && (await page.locator('.clock').isVisible()));
+      await sleep(350); // the board is fitted to the screen a moment after it appears
       await layout(`${game} with the clock`);
       const done = await app.playRound();
       check(`${game} with the clock: the round ends with a score`, done.finished && (await page.locator('.results').count()) === 1);

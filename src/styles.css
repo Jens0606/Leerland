@@ -1454,7 +1454,7 @@ img.pic.part { transform: scale(2.6); }
   .btn.round.big.mem-eye { width: 3.6rem; height: 3.6rem; }
   .quiz-logic .q-body { grid-template-rows: 1fr; grid-template-columns: 1fr auto; gap: 1.2rem; padding-right: 1.4rem; }
   .quiz-logic .q-answers.choices { display: grid; grid-template-columns: repeat(2, auto); gap: 0.6rem; }
-  .logic-grid { --cell: min(5.6rem, calc((100dvh - 6.6rem) / var(--n))); }
+  .logic-grid { --cell: min(5.6rem, calc((100dvh - 8rem) / var(--n))); }
   .scales { gap: 0.6rem 1.4rem; }
   .scale { width: 8.4rem; padding-top: 1.2rem; }
   .pan { width: 3rem; height: 3rem; }
