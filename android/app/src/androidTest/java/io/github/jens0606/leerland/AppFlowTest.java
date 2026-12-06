@@ -333,13 +333,20 @@ public class AppFlowTest {
         int other = toolType == MotionEvent.TOOL_TYPE_STYLUS ? MotionEvent.TOOL_TYPE_FINGER : MotionEvent.TOOL_TYPE_STYLUS;
         if ("sort".equals(kind)) {
             String[] baskets = rest.split(",");
+            // (after the last thing the next question may be there already, when the build machine's tablet stood still for a moment)
+            String over = "(!L.q || L.q.finished || L.q.index!==" + need("the number of the question", "L.q.index") + ")";
             for (int i = 0; i < baskets.length; i++) {
                 // every other thing with the other hand: pen and finger both sort
                 int tool = i % 2 == 0 ? toolType : other;
                 tap(".sort-tray .sort-item[data-i=\"" + i + "\"]", tool);
                 waitFor("the thing to be picked up", "document.querySelector('.sort-item.on[data-i=\"" + i + "\"]')", 10_000);
                 tap(".basket[data-basket=\"" + baskets[i] + "\"]", tool);
-                waitFor("the thing to lie in its basket", "document.querySelector('.basket[data-basket=\"" + baskets[i] + "\"] .sort-item.placed[data-i=\"" + i + "\"]')", 10_000);
+                try {
+                    waitFor("the thing to lie in its basket", "document.querySelector('.basket[data-basket=\"" + baskets[i] + "\"] .sort-item.placed[data-i=\"" + i + "\"]') || " + over, 10_000);
+                } catch (AssertionError e) {
+                    // what the app thinks is going on, for the log
+                    throw new AssertionError(e.getMessage() + " :: thing " + i + " of " + correct + " :: " + get("JSON.stringify({q:L.q,held:(document.querySelector('.sort-item.on')||{dataset:{}}).dataset.i,inTray:document.querySelectorAll('.sort-tray .sort-item').length,placed:Array.prototype.map.call(document.querySelectorAll('.sort-item.placed'),function(x){return x.dataset.i+'>'+x.closest('.basket').dataset.basket}).join(' '),sounds:L.sfx.slice(-10).join(' ')})"));
+                }
             }
         } else if ("pairs".equals(kind)) {
             String[] cards = rest.split(",");
