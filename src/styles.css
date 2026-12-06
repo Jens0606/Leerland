@@ -1696,3 +1696,143 @@ img.pic.part { transform: scale(2.6); }
   .gap-text { font-size: 2.7rem; max-width: 46rem; }
   .gap-slot { min-width: 6.5rem; }
 }
+
+/* ---------- Story Island ---------- */
+.island-bg-story { background: linear-gradient(#e2d8fa, #f1ecfd 50%, var(--bg)); }
+.picker-tales, .tale, .quiz-hear, .quiz-read { background: linear-gradient(#e6defa, var(--bg) 35%); }
+
+/* choosing a story */
+.tale-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(10.5rem, 1fr)); gap: 1rem; padding: 0.6rem 1rem 2rem; width: min(58rem, 100%); align-self: center; }
+.btn.tale-card { flex-direction: column; gap: 0.35rem; padding: 0.9rem 0.6rem 0.7rem; border-radius: 1.6rem; min-height: 10.5rem; }
+.tale-card img.tale-cover { width: 5rem; height: 5rem; }
+.tale-title { font-size: 1.2rem; font-weight: 700; line-height: 1.15; text-align: center; text-wrap: balance; }
+.btn.tale-card.next-up { box-shadow: 0 0.26rem 0 var(--sun-dark), inset 0 0 0 4px var(--sun); animation: breathe 2.6s ease-in-out infinite; }
+
+/* a story that is read to the child */
+.screen.tale { height: 100vh; height: 100dvh; }
+.tale-dots { margin-top: 0.2rem; }
+.tale-page { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.1rem; padding: 0.6rem 1.2rem; }
+.tale-pics { display: flex; gap: 1.4rem; justify-content: center; align-items: center; }
+img.tale-pic { width: min(9.5rem, 24vw, 20vh); height: min(9.5rem, 24vw, 20vh); animation: rise 0.45s ease both; filter: drop-shadow(0 0.3rem 0 rgba(59, 42, 26, 0.12)); }
+img.tale-pic:nth-child(2) { animation-delay: 0.12s; }
+img.tale-pic:nth-child(3) { animation-delay: 0.24s; }
+.tale-text { margin: 0; font-size: 1.55rem; line-height: 1.38; font-weight: 600; text-align: center; max-width: 40rem; background: var(--card); border-radius: 1.5rem; padding: 0.9rem 1.3rem; box-shadow: 0 0.22rem 0 var(--shadow); text-wrap: pretty; }
+.tale-controls { display: flex; justify-content: center; align-items: center; gap: 1.6rem; padding: 0.3rem 1rem 1.3rem; flex: none; }
+.btn.tale-prev:disabled { opacity: 0.3; }
+.btn.tale-next.ready, .btn.tale-questions.ready { animation: throb 1.2s ease-in-out infinite; }
+.btn.tale-questions { background: var(--leaf); color: #fff; box-shadow: 0 0.26rem 0 var(--leaf-dark); font-size: 1.35rem; font-weight: 700; min-height: 4.6rem; padding: 0.4rem 1.5rem; gap: 0.6rem; }
+.btn.tale-questions:active:not(:disabled) { box-shadow: 0 0.06rem 0 var(--leaf-dark); }
+.tale-questions img.pic { width: 2.6rem; height: 2.6rem; }
+.tale-questions .icon { width: 1.8rem; height: 1.8rem; }
+
+/* a story to read alone */
+.tale-scroll { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 0.4rem 0.9rem 1.6rem; display: flex; justify-content: center; align-items: flex-start; }
+.tale-sheet { width: min(44rem, 100%); background: var(--card); border-radius: 1.6rem; padding: 1.1rem 1.2rem 1.3rem; box-shadow: 0 0.22rem 0 var(--shadow); display: flex; flex-direction: column; gap: 0.9rem; }
+.tale-head { display: flex; align-items: center; gap: 0.9rem; }
+.tale-head img.tale-cover { width: 3.8rem; height: 3.8rem; flex: none; }
+.tale-head h2 { flex: 1; min-width: 0; font-size: 1.6rem; line-height: 1.15; margin: 0; }
+.tale-para { display: flex; align-items: flex-start; gap: 0.7rem; }
+.tale-para p { flex: 1; min-width: 0; margin: 0; font-size: 1.3rem; line-height: 1.5; text-wrap: pretty; -webkit-user-select: none; user-select: none; }
+.tale-read[data-age="6-8"] .tale-para p { font-size: 1.5rem; line-height: 1.55; }
+.btn.tale-para-say { width: 2.9rem; height: 2.9rem; }
+.tale-sheet-end { display: flex; justify-content: center; padding-top: 0.3rem; }
+
+/* the questions */
+.tale-q { display: flex; flex-direction: column; align-items: center; gap: 0.8rem; max-width: 44rem; }
+.tale-ask { margin: 0; font-size: 1.7rem; font-weight: 700; line-height: 1.25; text-align: center; text-wrap: balance; }
+.btn.tale-look { font-size: 1.05rem; gap: 0.5rem; min-height: 2.9rem; padding: 0.3rem 1rem; }
+.tale-look img.pic { width: 1.9rem; height: 1.9rem; }
+.q-answers.tale-answers.pictures .option { flex-direction: column; gap: 0.15rem; min-width: 8.6rem; padding: 0.6rem 0.6rem 0.5rem; font-size: 1.35rem; }
+.q-answers.tale-answers.pictures .option img { width: 5.6rem; height: 5.6rem; }
+.q-answers.tale-answers.short .option { min-width: 7rem; font-size: 2.4rem; }
+.q-answers.tale-answers.written { flex-direction: column; flex-wrap: nowrap; align-items: stretch; width: min(40rem, 100%); gap: 0.7rem; }
+.q-answers.tale-answers.written .option { min-width: 0; min-height: 3.5rem; font-size: 1.3rem; font-weight: 600; line-height: 1.25; text-align: left; justify-content: flex-start; padding: 0.55rem 1.1rem; border-radius: 1.2rem; }
+.dialog.tale-peek { width: min(44rem, 100%); padding: 1rem; }
+.tale-peek-head { display: flex; align-items: center; gap: 0.8rem; }
+.tale-peek-head h2 { flex: 1; min-width: 0; margin: 0; font-size: 1.4rem; }
+.tale-peek-pages { display: flex; flex-direction: column; gap: 0.9rem; overflow-y: auto; min-height: 0; padding: 0.2rem; }
+.tale-para-pics { display: flex; gap: 0.15rem; flex: none; }
+.tale-para-pics img.pic { width: 2.4rem; height: 2.4rem; }
+.tale-peek .tale-para p { font-size: 1.2rem; line-height: 1.4; }
+
+@media (max-width: 30rem), (orientation: landscape) and (max-height: 30rem) {
+  .tale-grid { grid-template-columns: repeat(auto-fill, minmax(8.6rem, 1fr)); gap: 0.6rem; padding: 0.4rem 0.6rem 1.6rem; }
+  .btn.tale-card { min-height: 8.4rem; padding: 0.6rem 0.4rem 0.5rem; border-radius: 1.3rem; }
+  .tale-card img.tale-cover { width: 3.6rem; height: 3.6rem; }
+  .tale-title { font-size: 1rem; }
+  .tale-text { font-size: 1.2rem; line-height: 1.32; padding: 0.7rem 0.9rem; border-radius: 1.2rem; }
+  .tale-controls { gap: 1.1rem; padding-bottom: 0.9rem; }
+  .tale-controls .btn.round.big { width: 3.8rem; height: 3.8rem; }
+  .btn.tale-questions { min-height: 3.8rem; padding: 0.3rem 1.1rem; font-size: 1.15rem; }
+  .tale-questions img.pic { width: 2.1rem; height: 2.1rem; }
+  .tale-sheet { padding: 0.9rem 0.8rem 1rem; border-radius: 1.3rem; }
+  .tale-head img.tale-cover { width: 3rem; height: 3rem; }
+  .tale-head h2 { font-size: 1.3rem; }
+  .tale-para { gap: 0.5rem; }
+  .tale-para p { font-size: 1.12rem; }
+  .tale-read[data-age="6-8"] .tale-para p { font-size: 1.25rem; }
+  .tale-ask { font-size: 1.25rem; }
+  .btn.tale-look { font-size: 0.95rem; min-height: 2.6rem; }
+  .q-answers.tale-answers.pictures { gap: 0.6rem; }
+  .q-answers.tale-answers.pictures .option { min-width: 6.2rem; min-height: 0; font-size: 1.1rem; padding: 0.4rem; }
+  .q-answers.tale-answers.pictures .option img { width: 4rem; height: 4rem; }
+  .q-answers.tale-answers.short .option { min-width: 5.4rem; min-height: 5rem; font-size: 2rem; }
+  .q-answers.tale-answers.written { gap: 0.5rem; }
+  .q-answers.tale-answers.written .option { min-height: 2.8rem; font-size: 1.05rem; padding: 0.4rem 0.8rem; border-radius: 1rem; }
+}
+@media (orientation: landscape) and (max-height: 30rem) {
+  /* a phone lying down: the pictures beside the words, the question beside its answers */
+  .tale-page { flex-direction: row; gap: 1rem; padding: 0.2rem 1rem; }
+  .tale-pics { gap: 0.6rem; flex: none; }
+  img.tale-pic { width: min(5.4rem, 11vw); height: min(5.4rem, 11vw); }
+  .tale-text { font-size: 1.1rem; min-width: 0; }
+  .tale-controls { padding: 0.1rem 1rem 0.5rem; }
+  .tale-controls .btn.round.big { width: 3.3rem; height: 3.3rem; }
+  .btn.tale-questions { min-height: 3.3rem; }
+  .quiz-hear .q-body, .quiz-read .q-body { grid-template-rows: 1fr; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 1rem; padding-top: 0.3rem; padding-bottom: 0.6rem; }
+  .quiz-hear .q-answers.tale-answers.pictures .option { min-width: 5.6rem; }
+  .q-answers.tale-answers.written .option { min-height: 2.5rem; font-size: 1rem; padding: 0.3rem 0.8rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .btn.tale-card.next-up, img.tale-pic, .btn.tale-next.ready, .btn.tale-questions.ready { animation: none; }
+}
+/* stories on a tablet: big pictures, big words */
+@media (min-width: 56rem) and (min-height: 34rem), (min-width: 40rem) and (min-height: 56rem) {
+  .tale-grid { grid-template-columns: repeat(auto-fill, minmax(12.5rem, 1fr)); gap: 1.3rem; padding-top: 1rem; }
+  .btn.tale-card { min-height: 13rem; }
+  .tale-card img.tale-cover { width: 6.6rem; height: 6.6rem; }
+  .tale-title { font-size: 1.45rem; }
+  .tale-card .stars.small .star { font-size: 1.2rem; }
+  img.tale-pic { width: min(13rem, 24vw, 24vh); height: min(13rem, 24vw, 24vh); }
+  .tale-pics { gap: 2.2rem; }
+  .tale-page { gap: 1.8rem; }
+  .tale-text { font-size: 2.3rem; max-width: 52rem; padding: 1.2rem 1.8rem; }
+  .tale-controls { gap: 2.4rem; padding-bottom: 2rem; }
+  .tale-controls .btn.round.big { width: 5.6rem; height: 5.6rem; }
+  .tale-controls .btn.round.big .icon { width: 2.6rem; height: 2.6rem; }
+  .btn.tale-questions { min-height: 5.6rem; font-size: 1.7rem; padding: 0.5rem 2.2rem; }
+  .tale-questions img.pic { width: 3.4rem; height: 3.4rem; }
+  .tale-sheet { width: min(52rem, 100%); padding: 1.8rem 2rem 2rem; gap: 1.2rem; }
+  .tale-head img.tale-cover { width: 5rem; height: 5rem; }
+  .tale-head h2 { font-size: 2.2rem; }
+  .tale-para { gap: 1rem; }
+  .tale-para p { font-size: 1.65rem; }
+  .tale-read[data-age="6-8"] .tale-para p { font-size: 1.95rem; }
+  .btn.tale-para-say { width: 3.4rem; height: 3.4rem; }
+  .tale-q { max-width: 54rem; gap: 1.1rem; }
+  .tale-ask { font-size: 2.4rem; }
+  .btn.tale-look { font-size: 1.25rem; min-height: 3.4rem; }
+  .q-answers.tale-answers.pictures { gap: 1.6rem; }
+  .q-answers.tale-answers.pictures .option { min-width: 12rem; font-size: 1.8rem; padding: 0.9rem 0.9rem 0.7rem; }
+  .q-answers.tale-answers.pictures .option img { width: 8.5rem; height: 8.5rem; }
+  .q-answers.tale-answers.short .option { min-width: 10rem; min-height: 9rem; font-size: 3.6rem; }
+  .q-answers.tale-answers.written { width: min(50rem, 100%); gap: 0.9rem; }
+  .q-answers.tale-answers.written .option { min-height: 4.4rem; font-size: 1.7rem; padding: 0.7rem 1.5rem; }
+  /* four long answers under a long question: a little smaller, so that there is air below */
+  .quiz-read .tale-ask { font-size: 2.1rem; }
+  .q-answers.tale-answers.written.n4 { gap: 0.75rem; }
+  .q-answers.tale-answers.written.n4 .option { min-height: 4rem; font-size: 1.6rem; padding: 0.55rem 1.5rem; }
+  .dialog.tale-peek { width: min(52rem, 100%); }
+  .tale-peek .tale-para p { font-size: 1.5rem; }
+  .tale-para-pics img.pic { width: 3rem; height: 3rem; }
+}

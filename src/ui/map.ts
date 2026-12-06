@@ -16,6 +16,7 @@ function islandArt(id: IslandId | 'soon' | 'farm'): SVGSVGElement {
     numbers: ['#9bd06a', '#5fa83f'],
     thinking: ['#86c98a', '#3f9a66'],
     english: ['#a6d86e', '#4c9c5a'],
+    story: ['#8fd08a', '#3d8f73'],
     soon: ['#cfd8b0', '#aab58a'],
     farm: ['#b7d66a', '#c98a4a'],
   };
@@ -49,7 +50,8 @@ export async function mapScreen(): Promise<Screen> {
   // A little life on the water.
   for (const [name, cls] of [['sailboat', 'drift-1'], ['spouting-whale', 'drift-2'], ['dolphin', 'drift-3']] as const) sea.append(pic(name, `drift ${cls}`));
   for (const island of ISLANDS) {
-    const count = gamesFor(island.id, p.age).length;
+    const games = gamesFor(island.id, p.age);
+    const count = games.length;
     // An island with nothing yet for this age level is shown, but still being built.
     const b = button(`island island-${island.id} ${count === 0 ? 'empty' : ''}`.trim(), () => {
       if (count === 0) {
@@ -57,7 +59,8 @@ export async function mapScreen(): Promise<Screen> {
         return;
       }
       void say(t(island.title));
-      go(`/island/${island.id}`);
+      // (an island with a single game opens that game)
+      go(count === 1 ? `/game/${games[0].id}` : `/island/${island.id}`);
     },
       islandArt(count === 0 ? 'soon' : island.id),
       pic(count === 0 ? 'building-construction' : island.pic, 'island-animal'),
@@ -80,6 +83,8 @@ export async function mapScreen(): Promise<Screen> {
   farmButton.dataset.island = 'farm';
   farmButton.dataset.water = String(farm.water);
   sea.append(farmButton);
+  // (the rows of the map go by how many there are)
+  sea.dataset.tiles = String(sea.querySelectorAll('.island').length);
   const title: SayKey = 'chooseIsland';
   const el = h('main', { class: 'screen map' },
     topBar({ back: () => go('/profiles'), right: [playerChip(), langSwitch(), parentsButton()] }),

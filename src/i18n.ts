@@ -297,6 +297,14 @@ export const SAY = {
   // ----- play time -----
   timeSoon: { af: 'Nog twee minute, dan is die speeltyd om.', en: 'Two more minutes, then play time is over.' },
   timeOver: { af: 'Die speeltyd is verby vir vandag. Mooi gespeel! Sien jou môre.', en: 'Play time is over for today. Well played! See you tomorrow.' },
+  // Story Island
+  islandStory: { af: 'Storie-eiland', en: 'Story Island' },
+  gameHear: { af: "Luister na 'n storie", en: 'Listen to a story' },
+  gameRead: { af: "Lees 'n storie", en: 'Read a story' },
+  chooseStory: { af: "Kies 'n storie.", en: 'Choose a story.' },
+  storyRead: { af: 'Lees die storie. Tik dan op die groen knoppie.', en: 'Read the story. Then tap the green button.' },
+  storyQuestions: { af: 'Nou kom die vrae.', en: 'Now for the questions.' },
+  storyEnd: { af: 'Die einde.', en: 'The end.' },
 } satisfies Record<string, Pair>;
 
 export type SayKey = keyof typeof SAY;
@@ -457,6 +465,12 @@ export const UI = {
     af: '“Stap” is hoe moeilik die speletjie tans is, binne die stappe van die kind se ouderdomsvlak. Die app skuif dit self op of af na elke rondte. “Gaan goed” en “oefen nog” kyk na die laaste vyf rondtes.',
     en: '“Step” is how hard the game is at the moment, within the steps of the child’s age level. The app moves it up or down by itself after every round. “Going well” and “needs practice” look at the last five rounds.',
   },
+  storyLook: { af: 'Kyk weer na die storie', en: 'Look at the story again' },
+  storyToQuestions: { af: 'Na die vrae', en: 'To the questions' },
+  storyReadAgain: { af: 'Lees weer', en: 'Read again' },
+  storyPrev: { af: 'Vorige bladsy', en: 'Previous page' },
+  storyNext: { af: 'Volgende bladsy', en: 'Next page' },
+  storyPageOf: { af: 'Bladsy {n} van {m}', en: 'Page {n} of {m}' },
 } satisfies Record<string, Pair>;
 
 export type UiKey = keyof typeof UI;

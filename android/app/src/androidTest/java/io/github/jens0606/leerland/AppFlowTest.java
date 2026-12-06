@@ -1123,7 +1123,7 @@ public class AppFlowTest {
                 tap("[data-challenge=\"normal\"]");
                 tap(".btn.play");
                 waitScreen("map");
-                assertEquals("four islands and the farm on the map", "5", get("document.querySelectorAll('.sea .island').length"));
+                assertEquals("five islands and the farm on the map", "6", get("document.querySelectorAll('.sea .island').length"));
                 assertEquals("all on the screen, nothing sticks out", "true", get("String(Array.prototype.every.call(document.querySelectorAll('.sea .island'),function(e){var r=e.getBoundingClientRect();return r.left>=0&&r.right<=window.innerWidth+1&&r.top>=0&&r.bottom<=window.innerHeight+1}))"));
                 tap("[data-island=\"english\"]");
                 waitScreen("island");
@@ -1200,6 +1200,115 @@ public class AppFlowTest {
                 int starsAtEnd = Integer.parseInt(need("the stars", "L.state.profile.stars"));
                 log("english island; stars " + starsAtStart + " -> " + starsAtEnd);
                 assertTrue("a whole round earns at least three stars", starsAtEnd >= starsAtStart + 3);
+                assertNull("no clip was missing: " + get("L.missing.join(' | ')"), get("L.missing.length?L.missing.join(' | '):null"));
+            } finally {
+                hush();
+            }
+        }
+    }
+
+    /**
+     * Story Island: a story is read to the youngest, page by page (pen and finger turn the pages), and
+     * its questions are answered with pictures; the oldest reads a text alone and answers in writing,
+     * without a clock even at the challenge level.
+     */
+    @Test
+    public void t11_storyIsland_aStoryIsReadOut_andATextIsReadAlone() throws Exception {
+        try (ActivityScenario<MainActivity> scenario = ActivityScenario.launch(MainActivity.class)) {
+            try {
+                start();
+                eval("location.hash='#/profiles';return 1;");
+                waitScreen("profiles");
+                tap(".profile-card:nth-of-type(1)");
+                waitScreen("start");
+                tap("[data-age=\"3-5\"]");
+                tap("[data-challenge=\"normal\"]");
+                tap(".btn.play");
+                waitScreen("map");
+                assertEquals("five islands and the farm on the map", "6", get("document.querySelectorAll('.sea .island').length"));
+                assertEquals("all on the screen, nothing sticks out", "true", get("String(Array.prototype.every.call(document.querySelectorAll('.sea .island'),function(e){var r=e.getBoundingClientRect();return r.left>=0&&r.right<=window.innerWidth+1&&r.top>=0&&r.bottom<=window.innerHeight+1}))"));
+                int starsAtStart = Integer.parseInt(need("the stars", "L.state.profile.stars"));
+
+                // For the youngest the island opens the stories straight away.
+                tap("[data-island=\"story\"]", MotionEvent.TOOL_TYPE_STYLUS);
+                waitFor("the stories to choose from", "location.hash==='#/game/hear' && document.querySelectorAll('.tale-card').length===8", 30_000);
+                assertEquals("every story has its picture", "true", get("String(Array.prototype.every.call(document.querySelectorAll('.tale-card img'),function(i){return i.complete&&i.naturalWidth>0}))"));
+                String id = get("document.querySelector('.tale-card').dataset.item");
+                tap(".tale-card[data-item=\"" + id + "\"]", MotionEvent.TOOL_TYPE_STYLUS);
+                waitFor("the first page", "L.tale && L.tale.id==='" + id + "' && L.tale.page===0 && document.querySelector('.tale-text')", 30_000);
+                assertEquals("five pages", "5", get("L.tale.pages"));
+                assertEquals("the pictures of the page are there", "true", get("String(document.querySelectorAll('img.tale-pic').length>=1 && Array.prototype.every.call(document.querySelectorAll('img.tale-pic'),function(i){return i.complete&&i.naturalWidth>0}))"));
+                waitFor("the title to be read", "L.played.indexOf('af:'+document.querySelector('.topbar h1').textContent)>=0", 30_000);
+                waitFor("the first page to be read", "L.played.indexOf('af:'+document.querySelector('.tale-text').textContent)>=0", 30_000);
+                waitFor("the page to be read to its end", "L.tale.heard && document.querySelector('.tale-next.ready')", 60_000);
+                assertEquals("the page fits the screen", "true", get("String(document.documentElement.scrollHeight<=window.innerHeight+1 && document.querySelector('.tale-controls').getBoundingClientRect().bottom<=window.innerHeight+1 && document.querySelector('.tale-text').getBoundingClientRect().bottom<=document.querySelector('.tale-controls').getBoundingClientRect().top+1)"));
+                log("story " + id + ": the first page was read out");
+                // the pages are turned with the pen and a finger in turn
+                for (int p = 1; p < 5; p++) {
+                    tap(".tale-next", p % 2 == 0 ? MotionEvent.TOOL_TYPE_STYLUS : MotionEvent.TOOL_TYPE_FINGER);
+                    waitFor("page " + (p + 1), "L.tale && L.tale.page===" + p, 20_000);
+                    waitFor("page " + (p + 1) + " to be read", "L.played.indexOf('af:'+document.querySelector('.tale-text').textContent)>=0", 30_000);
+                }
+                tap(".tale-prev", MotionEvent.TOOL_TYPE_STYLUS);
+                waitFor("a page back", "L.tale && L.tale.page===3", 20_000);
+                tap(".tale-next");
+                waitFor("the last page again", "L.tale && L.tale.page===4 && !document.querySelector('.tale-questions').hidden", 20_000);
+                waitFor("the end of the story", "L.tale.heard && L.played.indexOf('af:Die einde.')>=0", 90_000);
+
+                // The questions: pictures with their words.
+                tap(".tale-questions", MotionEvent.TOOL_TYPE_STYLUS);
+                waitFor("the questions", "L.q && L.q.game==='hear' && document.querySelectorAll('[data-option] img').length===3", 30_000);
+                JSONObject q = new JSONObject(need("the question", "L.q"));
+                assertEquals("four questions", 4, q.getInt("total"));
+                assertFalse("no clock", q.getBoolean("timed"));
+                waitFor("the questions to be announced", "L.played.indexOf('af:Nou kom die vrae.')>=0 && L.played.indexOf('af:'+document.querySelector('.tale-ask').textContent)>=0", 40_000);
+                tap(".tale-look");
+                waitFor("the story in its little window", "document.querySelectorAll('.tale-peek .tale-para').length===5", 20_000);
+                tap(".tale-peek-close", MotionEvent.TOOL_TYPE_STYLUS);
+                waitFor("the little window to close", "!document.querySelector('.tale-peek')", 20_000);
+                int guard = 0;
+                while (answer()) if (++guard > 8) fail("the round does not end");
+                waitFor("the results", "document.querySelector('.results')", 20_000);
+                assertEquals("every answer was right at the first try", "3", get("document.querySelector('.results').dataset.stars"));
+                assertEquals("the next story is offered", "1", get("document.querySelectorAll('.results [data-action=\"next\"]').length"));
+                int starsNow = Integer.parseInt(need("the stars", "L.state.profile.stars"));
+                assertEquals("three stars for the story", starsAtStart + 3, starsNow);
+                log("story " + id + ": questions done; stars " + starsAtStart + " -> " + starsNow);
+                tap(".results [data-action=\"next\"]");
+                waitFor("the next story", "L.tale && L.tale.id!=='" + id + "' && L.tale.page===0", 30_000);
+                eval("history.back();return 1;");
+                waitFor("the list, with the stars of the first story", "document.querySelector('.tale-card[data-item=\"" + id + "\"]') && document.querySelector('.tale-card[data-item=\"" + id + "\"]').dataset.stars==='3'", 30_000);
+
+                // The oldest child, at the challenge level: a text to read alone.
+                eval("location.hash='#/profiles';return 1;");
+                waitScreen("profiles");
+                tap(".profile-card:nth-of-type(2)");
+                waitScreen("start");
+                tap("[data-age=\"9-11\"]");
+                tap("[data-challenge=\"hard\"]");
+                tap(".btn.play");
+                waitScreen("map");
+                tap("[data-island=\"story\"]");
+                waitFor("the texts to choose from", "location.hash==='#/game/read' && document.querySelectorAll('.tale-card').length===8", 30_000);
+                String text = get("document.querySelector('.tale-card').dataset.item");
+                tap(".tale-card[data-item=\"" + text + "\"]");
+                waitFor("the text", "L.tale && L.tale.id==='" + text + "' && document.querySelectorAll('.tale-read .tale-para').length===4", 30_000);
+                waitFor("what to do", "L.played.indexOf('af:Lees die storie. Tik dan op die groen knoppie.')>=0", 30_000);
+                int before = Integer.parseInt(need("what was said so far", "L.played.length"));
+                tap(".tale-para[data-para=\"0\"] .tale-para-say", MotionEvent.TOOL_TYPE_STYLUS);
+                waitFor("the first paragraph to be read out", "L.played.slice(" + before + ").indexOf('af:'+document.querySelector('.tale-para[data-para=\"0\"] p').textContent)>=0", 30_000);
+                tap(".tale-questions");
+                waitFor("the written questions", "L.q && L.q.game==='read' && document.querySelectorAll('.tale-answers.written [data-option]').length===4", 30_000);
+                q = new JSONObject(need("the question", "L.q"));
+                assertEquals("five questions", 5, q.getInt("total"));
+                assertFalse("no clock, even at the challenge level", q.getBoolean("timed"));
+                assertEquals("no clock on the screen", "true", get("String(document.querySelector('.clock').hidden)"));
+                assertEquals("the question and its answers fit the screen", "true", get("String(document.documentElement.scrollHeight<=window.innerHeight+1 && Array.prototype.every.call(document.querySelectorAll('[data-option]'),function(e){var r=e.getBoundingClientRect();return r.bottom<=window.innerHeight+1&&r.right<=window.innerWidth+1}))"));
+                guard = 0;
+                while (answer()) if (++guard > 8) fail("the round does not end");
+                waitFor("the results", "document.querySelector('.results')", 20_000);
+                assertEquals("every answer was right at the first try", "3", get("document.querySelector('.results').dataset.stars"));
+                log("text " + text + ": read and answered");
                 assertNull("no clip was missing: " + get("L.missing.join(' | ')"), get("L.missing.length?L.missing.join(' | '):null"));
             } finally {
                 hush();

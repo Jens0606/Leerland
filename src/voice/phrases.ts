@@ -7,6 +7,7 @@ import { LETTERS, LETTER_INFO, isHeldSound, letterSoundClip } from '../content/l
 import { HALF_OF, NAMED, namedTimes, storyClips, timeName } from '../content/maths';
 import { farmNames } from '../farm/catalogue';
 import { englishClips } from '../content/english';
+import { taleClips } from '../content/tales';
 
 export interface Phrase {
   /** what the app asks for */
@@ -27,7 +28,8 @@ const PRONOUNCE: Record<Lang, Array<[RegExp, string]>> = {
 };
 
 function spoken(lang: Lang, text: string): string {
-  let out = text;
+  // (the stories are written with curled quotation marks; the engine knows the straight ones)
+  let out = text.replace(/[\u2018\u2019]/g, "'").replace(/[\u201c\u201d]/g, '"');
   for (const [from, to] of PRONOUNCE[lang]) out = out.replace(from, to);
   return out;
 }
@@ -56,6 +58,7 @@ export function phrasesFor(lang: Lang): Phrase[] {
   for (const piece of storyClips(lang)) add(piece);
   for (const name of farmNames(lang)) add(name);
   for (const clip of englishClips(lang)) add(clip);
+  for (const clip of taleClips(lang)) add(clip);
   return [...out.values()];
 }
 

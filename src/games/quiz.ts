@@ -70,7 +70,19 @@ export interface QuizSpec {
   bands: TierBands;
   /** questions in a round, for games whose questions take long (a maze); otherwise it goes by age */
   length?: (level: Level) => number;
-  make(tier: number, rnd: Rnd, level: Level): Question;
+  /** never against the clock (the questions about a story) */
+  untimed?: boolean;
+  /** clips said once, before the first question */
+  intro?: string[];
+  /** a button "on to the next one" on the panel at the end */
+  next?: () => void;
+  /** what "again" does, when it is not simply another round (a story is read again first) */
+  again?: () => void;
+  /**
+   * Makes the next question. When a question that went wrong comes back at the
+   * end of the round, `again` is the place in the round where it was asked.
+   */
+  make(tier: number, rnd: Rnd, level: Level, again?: number): Question;
 }
 
 interface Hook {
@@ -95,7 +107,7 @@ export function quizScreen(spec: QuizSpec): Promise<Screen> {
     // The automatic tests can ask for a step directly, to look at every one of them.
     const asked = Number(testHook().tier);
     const tier = asked > 0 ? asked : Math.min(range.max, Math.max(range.min, progress?.tier ?? range.start));
-    const timed = isTimed(lv, state.settings.timers);
+    const timed = !spec.untimed && isTimed(lv, state.settings.timers);
     const base = spec.length ? spec.length(lv) : roundLength(lv.age);
     const startedAt = Date.now();
     const rnd: Rnd = Math.random;
@@ -103,6 +115,8 @@ export function quizScreen(spec: QuizSpec): Promise<Screen> {
     let index = 0;
     let total = base;
     let extra = 0;
+    /** the places in the round of the questions that come back at the end */
+    const missed: number[] = [];
     let firstTry = 0;
     let score = 0;
     let tries = 0;
@@ -176,7 +190,7 @@ export function quizScreen(spec: QuizSpec): Promise<Screen> {
     };
 
     function showQuestion() {
-      current = spec.make(Math.round(tier), rnd, lv);
+      current = spec.make(Math.round(tier), rnd, lv, index >= base ? missed[index - base] : undefined);
       tries = 0;
       slipped = false;
       locked = false;
@@ -187,7 +201,8 @@ export function quizScreen(spec: QuizSpec): Promise<Screen> {
       drawDots();
       setHook(hook());
       // The youngest hear every question; older children hear the first and can tap the speaker.
-      if (lv.age !== '9-11' || index === 0) void say(current.say, { after: index === 0 });
+      if (index === 0 && spec.intro) void say([...spec.intro, ...current.say], { after: true });
+      else if (lv.age !== '9-11' || index === 0) void say(current.say, { after: index === 0 });
       else if (current.sayEach) void say(current.sayEach);
       startClock(current.seconds ?? 20);
     }
@@ -313,6 +328,7 @@ export function quizScreen(spec: QuizSpec): Promise<Screen> {
       if (extra < (base >= 5 ? 2 : 1)) {
         extra++;
         total++;
+        missed.push(index);
         drawDots();
       }
       const clips = timeUp && !saidTimeUp ? [t('timeUp'), ...(current.explain ?? [])] : (current.explain ?? []);
@@ -357,8 +373,9 @@ export function quizScreen(spec: QuizSpec): Promise<Screen> {
       over = true;
       setHook({ ...hook(), finished: true });
       showResults(stage, f, saved, {
-        again: () => go(spec.item ? `/game/${spec.game}/${spec.item}` : `/game/${spec.game}`),
+        again: spec.again ?? (() => go(spec.item ? `/game/${spec.game}/${spec.item}` : `/game/${spec.game}`)),
         back,
+        next: spec.next,
       });
     }
 
