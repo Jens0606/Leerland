@@ -1523,8 +1523,6 @@ public class AppFlowTest {
 
                 // Four in a row: the little one needs three.
                 eval("location.hash='#/game/four';return 1;");
-                waitFor("who plays along", "document.querySelector('.duel-pick')", 30_000);
-                tap(".duel-partner[data-partner=\"" + partner + "\"]");
                 waitFor("the board", "L.duel && L.duel.game==='four' && document.querySelectorAll('.four-col').length===7", 30_000);
                 assertEquals("the little one needs three, the other four", "3,4", get("Array.prototype.map.call(document.querySelectorAll('.duel-need'),function(e){return e.dataset.need}).join()"));
                 assertEquals("the board is on the screen", "true", get("String(document.documentElement.scrollHeight<=window.innerHeight+1 && Array.prototype.every.call(document.querySelectorAll('.four-col'),function(e){var r=e.getBoundingClientRect();return r.bottom<=window.innerHeight+1&&r.right<=window.innerWidth+1&&r.width>=40}))"));
