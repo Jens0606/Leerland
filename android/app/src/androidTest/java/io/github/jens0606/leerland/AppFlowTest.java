@@ -415,6 +415,12 @@ public class AppFlowTest {
 
     /** Opens a question game at a given step of difficulty. */
     private void openAt(String game, int tier) throws Exception {
+        // (setting the address the game is on already opens nothing: go by way of the map)
+        if (("#/game/" + game).equals(get("location.hash"))) {
+            eval("location.hash='#/map';return 1;");
+            waitScreen("map");
+        }
+        eval("L.q=null;return 1;");
         eval("L.tier=" + tier + ";location.hash='#/game/" + game + "';return 1;");
         waitFor("the game " + game, "L.q && L.q.game==='" + game + "' && !L.q.finished", 30_000);
         eval("L.tier=0;return 1;");
