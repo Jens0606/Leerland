@@ -1372,6 +1372,9 @@ public class AppFlowTest {
 
                 // For the youngest the island opens the stories straight away.
                 tap("[data-island=\"story\"]", MotionEvent.TOOL_TYPE_STYLUS);
+                // the island has the games about the world too: the stories are one of them
+                waitScreen("island");
+                tap("[data-game=\"hear\"]", MotionEvent.TOOL_TYPE_STYLUS);
                 waitFor("the stories to choose from", "location.hash==='#/game/hear' && document.querySelectorAll('.tale-card').length>=8", 30_000);
                 assertEquals("every story has its picture", "true", get("String(Array.prototype.every.call(document.querySelectorAll('.tale-card img'),function(i){return i.complete&&i.naturalWidth>0}))"));
                 String id = get("document.querySelector('.tale-card').dataset.item");
@@ -1430,6 +1433,8 @@ public class AppFlowTest {
                 tap(".btn.play");
                 waitScreen("map");
                 tap("[data-island=\"story\"]");
+                waitScreen("island");
+                tap("[data-game=\"read\"]");
                 waitFor("the texts to choose from", "location.hash==='#/game/read' && document.querySelectorAll('.tale-card').length>=8", 30_000);
                 String text = get("document.querySelector('.tale-card').dataset.item");
                 tap(".tale-card[data-item=\"" + text + "\"]");
