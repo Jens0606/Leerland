@@ -271,6 +271,10 @@ export const SAY = {
   robotCount: { af: "Tik op 'n pyltjie in jou program om dit meer kere te doen.", en: 'Tap an arrow in your program to do it more times.' },
   robotStuck: { af: 'Oeps, die robot het vasgeloop.', en: 'Oops, the robot got stuck.' },
   robotMissed: { af: 'Die robot is nog nie by die ster nie.', en: 'The robot is not at the star yet.' },
+
+  // ----- play time -----
+  timeSoon: { af: 'Nog twee minute, dan is die speeltyd om.', en: 'Two more minutes, then play time is over.' },
+  timeOver: { af: 'Die speeltyd is verby vir vandag. Mooi gespeel! Sien jou môre.', en: 'Play time is over for today. Well played! See you tomorrow.' },
 } satisfies Record<string, Pair>;
 
 export type SayKey = keyof typeof SAY;
@@ -384,6 +388,53 @@ export const UI = {
   close: { af: 'Maak toe', en: 'Close' },
   best: { af: 'Beste', en: 'Best' },
   score: { af: 'Telling', en: 'Score' },
+  // ----- the parents' progress view, play time and music -----
+  soundMusic: { af: 'Musiek', en: 'Music' },
+  soundMusicHint: {
+    af: 'Sagte musiek op die kaart en op die plaas. Nooit binne ’n speletjie nie.',
+    en: 'Soft music on the map and on the farm. Never inside a game.',
+  },
+  progress: { af: 'Vordering', en: 'Progress' },
+  playTime: { af: 'Speeltyd', en: 'Play time' },
+  today: { af: 'Vandag', en: 'Today' },
+  timeLeft: { af: 'nog {t} oor', en: '{t} left' },
+  timeDone: { af: 'tyd is om', en: 'time is up' },
+  last7: { af: 'Die afgelope sewe dae (minute per dag)', en: 'The last seven days (minutes a day)' },
+  limitDay: { af: 'Perk per dag', en: 'Limit per day' },
+  noLimit: { af: 'Geen', en: 'None' },
+  limitHint: {
+    af: 'Twee minute voor die einde hoor die kind dat die tyd amper om is. ’n Rondte wat reeds begin is, mag klaargemaak word. Die tyd tel in die speletjies en op die plaas, nie hier in die ouerhoekie nie.',
+    en: 'Two minutes before the end the child is told that time is nearly up. A round that has already started may be finished. Time counts in the games and on the farm, not here in the parents’ area.',
+  },
+  limitFreeToday: { af: 'Vir vandag is die perk opgehef.', en: 'The limit has been lifted for today.' },
+  limitBonusToday: { af: 'Vandag ekstra toegelaat: {t}.', en: 'Extra allowed today: {t}.' },
+  moreTime: { af: 'Meer tyd vandag?', en: 'More time today?' },
+  plusMinutes: { af: '+{n} minute', en: '+{n} minutes' },
+  freeToday: { af: 'Geen perk vandag', en: 'No limit today' },
+  summary: { af: 'In ’n neutedop', en: 'At a glance' },
+  roundsPlayed: { af: 'Rondtes gespeel', en: 'Rounds played' },
+  timeInGames: { af: 'Tyd in rondtes', en: 'Time in rounds' },
+  daysPlayed: { af: 'Dae gespeel', en: 'Days played' },
+  starsEarned: { af: 'Sterre verdien', en: 'Stars earned' },
+  goesWell: { af: 'Gaan goed', en: 'Going well' },
+  needsPractice: { af: 'Kan nog oefen', en: 'Could use practice' },
+  moodNew: { af: 'pas begin', en: 'just started' },
+  moodWell: { af: 'gaan goed', en: 'going well' },
+  moodSteady: { af: 'op dreef', en: 'coming along' },
+  moodPractice: { af: 'oefen nog', en: 'needs practice' },
+  stepNow: { af: 'stap {n} ({a}–{b})', en: 'step {n} ({a}–{b})' },
+  roundsOne: { af: '1 rondte', en: '1 round' },
+  roundsN: { af: '{n} rondtes', en: '{n} rounds' },
+  rightFirst: { af: '{n}% reg met die eerste probeerslag', en: '{n}% right at the first try' },
+  itemsDone: { af: '{n} verskillende', en: '{n} different' },
+  agoToday: { af: 'vandag', en: 'today' },
+  agoYesterday: { af: 'gister', en: 'yesterday' },
+  agoDays: { af: '{n} dae gelede', en: '{n} days ago' },
+  nothingYet: { af: 'Nog geen rondtes gespeel nie.', en: 'No rounds played yet.' },
+  progressNote: {
+    af: '“Stap” is hoe moeilik die speletjie tans is, binne die stappe van die kind se ouderdomsvlak. Die app skuif dit self op of af na elke rondte. “Gaan goed” en “oefen nog” kyk na die laaste vyf rondtes.',
+    en: '“Step” is how hard the game is at the moment, within the steps of the child’s age level. The app moves it up or down by itself after every round. “Going well” and “needs practice” look at the last five rounds.',
+  },
 } satisfies Record<string, Pair>;
 
 export type UiKey = keyof typeof UI;

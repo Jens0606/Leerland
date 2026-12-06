@@ -1,7 +1,7 @@
 // The islands and the games on them.
 import type { Screen } from '../app';
 import type { SayKey } from '../i18n';
-import type { AgeBand } from '../levels';
+import type { AgeBand, TierBands } from '../levels';
 
 export type IslandId = 'letters' | 'numbers' | 'thinking';
 
@@ -27,6 +27,8 @@ export interface Game {
   ages: AgeBand[];
   /** true for the writing games, where the child picks a letter or number first */
   picker?: boolean;
+  /** the steps of difficulty for each age level (for the parents' progress view) */
+  bands?: TierBands;
   open: (args: string[]) => Screen | Promise<Screen>;
 }
 

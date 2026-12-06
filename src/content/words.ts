@@ -210,4 +210,5 @@ export const EXTRA_PICS = [
   'input-latin-lowercase', 'brick', 'memo',
   'brain', 'flower-playing-cards', 'triangular-ruler', 'compass', 'paw-prints', 'fork-and-knife', 'water-wave', 'bird',
   'magnifying-glass-tilted-left', 'thinking-face', 'card-file-box',
+  'zzz', 'crescent-moon', 'hourglass-not-done', 'musical-notes',
 ] as const;

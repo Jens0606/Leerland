@@ -273,13 +273,14 @@ public class AppFlowTest {
 
     /** Answers the question on the screen with real taps; returns false when the round is over. */
     private boolean answer() throws Exception {
-        waitFor("a question or the end of the round", "L.q && (L.q.finished || document.querySelector('[data-option], .q-answers .pad:not(.off), .pay-tray:not(.off) .pay-piece, .pair-tray:not(.off):not(.busy) .ntile'))", 40_000);
+        waitFor("a question or the end of the round", "L.q && (L.q.finished || document.querySelector('[data-option], .q-answers .pad:not(.off), .pay-tray:not(.off) .pay-piece, .pair-tray:not(.off):not(.busy) .ntile, .sort-item, .mem-card, .mem-eye, .maze, .rb-op'))", 40_000);
         JSONObject q = new JSONObject(need("the question", "L.q"));
         if (q.getBoolean("finished")) return false;
         int index = q.getInt("index");
         if ("choice".equals(q.getString("kind"))) tap("[data-option=\"" + q.getInt("correct") + "\"]");
         else if ("custom".equals(q.getString("kind")) && "money".equals(q.getString("game"))) pay(q.getString("correct"), index % 2 == 0 ? MotionEvent.TOOL_TYPE_FINGER : MotionEvent.TOOL_TYPE_STYLUS);
         else if ("custom".equals(q.getString("kind")) && "puzzles".equals(q.getString("game"))) pair(q.getString("correct"), index % 2 == 0 ? MotionEvent.TOOL_TYPE_STYLUS : MotionEvent.TOOL_TYPE_FINGER);
+        else if ("custom".equals(q.getString("kind")) && q.getString("correct").matches("^(sort|pairs|gone|maze|robot):.*")) think(q.getString("correct"), index % 2 == 0 ? MotionEvent.TOOL_TYPE_STYLUS : MotionEvent.TOOL_TYPE_FINGER);
         else {
             typeOnPad(String.valueOf(q.getInt("correct")));
             tap(".q-answers .pad .key.ok");
@@ -319,6 +320,72 @@ public class AppFlowTest {
         tap(".pair-tray .ntile[data-i=\"" + ij[0] + "\"]", toolType);
         waitFor("the first tile to be held", "document.querySelector('.ntile.on')", 10_000);
         tap(".pair-tray .ntile[data-i=\"" + ij[1] + "\"]", toolType);
+    }
+
+    /**
+     * The thinking games that are not answered with one tap: things into baskets, pairs of cards,
+     * "which one is gone?", a way drawn through a maze, a program for the robot. `correct` is what
+     * the app says the answer is (see tests/browser/lib.cjs).
+     */
+    private void think(String correct, int toolType) throws Exception {
+        String kind = correct.substring(0, correct.indexOf(':'));
+        String rest = correct.substring(correct.indexOf(':') + 1);
+        int other = toolType == MotionEvent.TOOL_TYPE_STYLUS ? MotionEvent.TOOL_TYPE_FINGER : MotionEvent.TOOL_TYPE_STYLUS;
+        if ("sort".equals(kind)) {
+            String[] baskets = rest.split(",");
+            for (int i = 0; i < baskets.length; i++) {
+                // every other thing with the other hand: pen and finger both sort
+                int tool = i % 2 == 0 ? toolType : other;
+                tap(".sort-tray .sort-item[data-i=\"" + i + "\"]", tool);
+                waitFor("the thing to be picked up", "document.querySelector('.sort-item.on[data-i=\"" + i + "\"]')", 10_000);
+                tap(".basket[data-basket=\"" + baskets[i] + "\"]", tool);
+                waitFor("the thing to lie in its basket", "document.querySelector('.basket[data-basket=\"" + baskets[i] + "\"] .sort-item.placed[data-i=\"" + i + "\"]')", 10_000);
+            }
+        } else if ("pairs".equals(kind)) {
+            String[] cards = rest.split(",");
+            for (int id = 0; id < cards.length / 2; id++) {
+                for (int i = 0; i < cards.length; i++) {
+                    if (Integer.parseInt(cards[i]) != id) continue;
+                    tap(".mem-card[data-i=\"" + i + "\"]", i % 2 == 0 ? toolType : other);
+                    waitFor("the card to be turned over", "document.querySelector('.mem-card.up[data-i=\"" + i + "\"]')", 10_000);
+                }
+                waitFor("the pair to stay open", "document.querySelectorAll('.mem-card.matched').length>=" + (2 * (id + 1)), 10_000);
+            }
+        } else if ("gone".equals(kind)) {
+            tap(".mem-eye", toolType);
+            waitFor("the choices", "document.querySelector('.mem-options:not([hidden])') && !document.querySelector('.mem-row.hidden')", 15_000);
+            tap(".mem-options [data-option=\"" + rest + "\"]", other);
+        } else if ("maze".equals(kind)) {
+            JSONArray box = new JSONArray(need("where the maze is", "(function(){var m=document.querySelector('.maze');var r=m.getBoundingClientRect();return JSON.stringify([r.left,r.top,r.width,r.height,Number(m.dataset.w),Number(m.dataset.h)])})()"));
+            double left = box.getDouble(0), top = box.getDouble(1), cw = box.getDouble(2) / box.getInt(4), ch = box.getDouble(3) / box.getInt(5);
+            String[] cells = rest.split(" ");
+            // One long stroke through the middle of every square of the way, with a point in between.
+            java.util.List<double[]> pts = new java.util.ArrayList<>();
+            double px = 0, py = 0;
+            for (int i = 0; i < cells.length; i++) {
+                String[] xy = cells[i].split("\\.");
+                double x = left + (Integer.parseInt(xy[0]) + 0.5) * cw, y = top + (Integer.parseInt(xy[1]) + 0.5) * ch;
+                if (i > 0) pts.add(new double[] {(px + x) / 2, (py + y) / 2});
+                pts.add(new double[] {x, y});
+                px = x;
+                py = y;
+            }
+            stroke(toolType, pts.toArray(new double[0][]));
+        } else {
+            String[] program = rest.split(",");
+            for (int i = 0; i < program.length; i++) {
+                String op = program[i].replaceAll("\\d", "");
+                int times = program[i].length() > op.length() ? Integer.parseInt(program[i].substring(op.length())) : 1;
+                tap(".rb-op[data-op=\"" + op + "\"]", i % 2 == 0 ? toolType : other);
+                waitFor("the arrow in the program", "document.querySelectorAll('.rb-slot.full').length===" + (i + 1), 10_000);
+                for (int k = 1; k < times; k++) {
+                    tap(".rb-slot[data-slot=\"" + i + "\"]", toolType);
+                    waitFor("the arrow to be done " + (k + 1) + " times", "document.querySelector('.rb-program').dataset.program.split(',')[" + i + "]==='" + op + (k + 1) + "'", 10_000);
+                }
+            }
+            assertEquals("the program is the one that was tapped", rest, get("document.querySelector('.rb-program').dataset.program"));
+            tap(".rb-go", toolType);
+        }
     }
 
     /** Opens a question game at a given step of difficulty. */
@@ -812,6 +879,89 @@ public class AppFlowTest {
                 assertEquals("two fields are kept", 2, farm("f.items.filter(function(i){return i.kind==='field'}).length"));
                 assertEquals("the farm points are kept", xp, farm("f.xp"));
                 log("the farm: " + get("JSON.stringify({water:L.farm().water,xp:L.farm().xp,stars:L.farm().stars,goods:L.farm().goods})"));
+                assertNull("no clip was missing: " + get("L.missing.join(' | ')"), get("L.missing.length?L.missing.join(' | '):null"));
+            } finally {
+                hush();
+            }
+        }
+    }
+
+    @Test
+    public void t08_thinkingIsland_sorting_cards_aMaze_theRobot_andABrainTeaser() throws Exception {
+        try (ActivityScenario<MainActivity> scenario = ActivityScenario.launch(MainActivity.class)) {
+            try {
+                start();
+                eval("location.hash='#/profiles';return 1;");
+                waitScreen("profiles");
+                tap(".profile-card:nth-of-type(2)");
+                waitScreen("start");
+                tap("[data-age=\"6-8\"]");
+                tap("[data-challenge=\"normal\"]");
+                tap(".btn.play");
+                waitScreen("map");
+                tap("[data-island=\"thinking\"]");
+                waitScreen("island");
+                assertEquals("nine games on Thinking Island", "9", get("document.querySelectorAll('[data-game]').length"));
+                assertEquals("every game card has its picture", "true", get("Array.prototype.every.call(document.querySelectorAll('.game-card img'),function(i){return i.complete&&i.naturalWidth>0})"));
+                int starsAtStart = Integer.parseInt(need("the stars", "L.state.profile.stars"));
+
+                // Sorting: a whole round, things into baskets with the pen and a finger in turn.
+                tap("[data-game=\"sort\"]");
+                waitFor("things to sort and baskets", "L.q && L.q.game==='sort' && document.querySelectorAll('.sort-tray .sort-item').length>=4 && document.querySelectorAll('.basket').length>=2", 30_000);
+                waitFor("the baskets to be named", "L.played.indexOf('af:Sit elkeen in die regte mandjie.')>=0", 20_000);
+                assertEquals("the first thing is picked up already", "0", get("document.querySelector('.sort-item.on').dataset.i"));
+                int guard = 0;
+                while (answer()) if (++guard > 10) fail("the round does not end");
+                waitFor("the results", "document.querySelector('.results')", 20_000);
+                assertEquals("everything went into the right basket at the first try", "3", get("document.querySelector('.results').dataset.stars"));
+                log("sorting: round done; stars " + get("L.state.profile.stars"));
+
+                // Memory: pairs of cards, or "which one is gone?", as it comes.
+                openAt("memory", 2);
+                waitFor("cards or pictures", "document.querySelector('.mem-card, .mem-eye')", 20_000);
+                String board = new JSONObject(need("the question", "L.q")).getString("correct");
+                assertTrue("a board of memory: " + board, answer());
+                log("memory: a board done (" + board.substring(0, board.indexOf(':')) + ")");
+
+                // A maze: the way is drawn in one stroke, first with the pen, then with a finger.
+                openAt("maze", 3);
+                waitFor("the maze", "document.querySelector('.maze') && document.querySelector('.maze').getBoundingClientRect().width>100", 20_000);
+                String start = get("document.querySelector('.maze').dataset.head");
+                assertTrue("the first maze is drawn with the pen", answer());
+                assertTrue("the second maze is drawn with a finger", answer());
+                assertTrue("and the third", answer());
+                assertFalse("three mazes make a round", answer());
+                waitFor("the results", "document.querySelector('.results')", 20_000);
+                assertEquals("no long way round: three stars", "3", get("document.querySelector('.results').dataset.stars"));
+                log("the maze: round done, from " + start + "; stars " + get("L.state.profile.stars"));
+
+                // The robot: arrows, the green button, and the robot walks.
+                openAt("robot", 2);
+                waitFor("the robot and its arrows", "document.querySelector('.rb-robot') && document.querySelectorAll('.rb-op').length===4", 20_000);
+                assertEquals("the green button waits for a program", "true", get("String(document.querySelector('.rb-go').disabled)"));
+                tap(".rb-op[data-op=\"U\"]", MotionEvent.TOOL_TYPE_STYLUS);
+                assertEquals("the pen put an arrow in the program", "U", get("document.querySelector('.rb-program').dataset.program"));
+                tap(".rb-erase", MotionEvent.TOOL_TYPE_FINGER);
+                assertEquals("a finger rubbed it out", "", get("document.querySelector('.rb-program').dataset.program"));
+                assertTrue("the robot reaches the star", answer());
+                log("the robot: a program done");
+
+                // A brain teaser with drawn shapes, and a shape question.
+                openAt("logic", 3);
+                waitFor("a grid with a hole", "document.querySelectorAll('.logic-grid .logic-cell').length===9 && document.querySelector('.logic-cell.hole')", 20_000);
+                assertTrue("the missing shape is found", answer());
+                openAt("shapes", 6);
+                waitFor("a shape and four choices", "document.querySelector('.shape-stage svg') && document.querySelectorAll('.q-answers .option.drawn').length===4", 20_000);
+                assertTrue("the turned shape is found", answer());
+                openAt("find", 5);
+                waitFor("a shadow", "document.querySelector('.find-clue img.shadow')", 20_000);
+                assertTrue("the shadow is recognised", answer());
+                openAt("odd", 3);
+                assertTrue("the odd one out is found", answer());
+
+                int starsAtEnd = Integer.parseInt(need("the stars", "L.state.profile.stars"));
+                log("thinking island; stars " + starsAtStart + " -> " + starsAtEnd);
+                assertTrue("two whole rounds earn at least four stars", starsAtEnd >= starsAtStart + 4);
                 assertNull("no clip was missing: " + get("L.missing.join(' | ')"), get("L.missing.length?L.missing.join(' | '):null"));
             } finally {
                 hush();

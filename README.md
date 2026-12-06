@@ -61,6 +61,14 @@ After that the app opens on **"Who is playing today?"**. A child taps their anim
 | **Word sums** (6–8, 9–11) | A little story read out loud ("The monkey has 4 bananas and gets 3 more…"), answered on the number keys. From adding to ten up to stories with two steps. |
 | **Number puzzles** (6–8, 9–11) | Which two numbers make ten? Number pyramids, a machine with a secret rule, and magic squares. |
 | **Patterns** (all ages) | What comes next? Rows of pictures for the younger children, rows of numbers for the older ones. |
+| **Find it** (all ages) | The voice names a thing, or asks for a kind of thing ("which one is an animal?"), and the child finds it. Later: whose shadow is this, and what is this little piece of a picture? |
+| **Odd one out** (all ages) | Which one does not belong? Pictures and shapes for the younger children; numbers for the older ones (even and odd, times tables, primes and squares). |
+| **Sorting** (all ages) | Things on a tray and two or three baskets: animals and food, colours and shapes, and for the older children numbers by a rule. Tap a thing, then its basket. |
+| **Memory** (all ages) | Pairs of cards, from two pairs to twelve, and "which one is gone?": look at a row of pictures, tap the eye, and one has disappeared. |
+| **Shapes** (all ages) | Names of shapes, biggest and smallest, on and under; later turning, folding and mirroring shapes in the head, counting stacked blocks, and measuring on a grid. |
+| **Maze** (all ages) | The child's own animal has to reach the star. The way is drawn with a finger or the pen. Every maze is new; the big ones have a key to fetch first. |
+| **Brain teasers** (all ages) | Which picture is missing from the grid? Little sudokus with pictures and numbers, and scales that tell which one is the heaviest. |
+| **Program the robot** (all ages) | First steps in programming: lay out a row of arrows, press the green button, and the robot walks them. Later the robot turns left and right, arrows are done several times, and there is a key to fetch. |
 | **It adapts** | Each game quietly gets harder after good rounds and easier after hard ones, within the age level that was chosen. |
 | **Gentle with mistakes** | No red crosses. A hint and a second try; then the answer is shown and the question comes back later. |
 | **Stars** | One to three stars for every round. Stars are only ever added, never taken away. They are the coins for the child's farm. |
@@ -116,6 +124,7 @@ Browser tests (Playwright) go through the whole app at tablet and phone sizes:
 npm run build && npx vite preview --port 4173 &
 node tests/browser/check.cjs 1280 800         # behaviour of the learning games
 node tests/browser/farm.cjs 1280 800          # behaviour of the farm
+node tests/browser/thinking.cjs 1280 800      # the games of Thinking Island, every step of each
 node tests/browser/walk.cjs tablet 1280 800   # a picture of every screen, in build/shots/
 ```
 

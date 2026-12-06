@@ -83,6 +83,8 @@ async function open({ width, height, shots, touch = false }) {
         await app.pay(Number(String(q.correct).split(':')[1]), right);
       } else if (q.kind === 'custom' && q.game === 'puzzles') {
         await app.pair(String(q.correct).split(':')[1].split(',').map(Number), right);
+      } else if (q.kind === 'custom' && /^(sort|pairs|gone|maze|robot):/.test(String(q.correct))) {
+        await app.think(String(q.correct), right);
       } else if (q.kind === 'custom') {
         // letter tiles: the whole word, or one tile that does not come next
         if (right) await app.buildWord();
@@ -138,10 +140,81 @@ async function open({ width, height, shots, touch = false }) {
       await tile.click();
     },
     /** Plays a whole round of a question game. `wrongAt` lists question numbers to get wrong once first. */
+    /**
+     * The thinking games with their own way of answering. `key` is what the app says the answer is:
+     * "sort:0,1,1" (the basket of each thing), "pairs:0,1,0,1" (the picture on each card), "gone:2"
+     * (the choice that is right), "maze:0.0 1.0 ..." (the squares of the way), "robot:U,U,R" or
+     * "robot:F3,TL,F" (the program). A wrong answer is one thing in a wrong basket, a wrong choice,
+     * or a program that does not get there; cards and mazes have no wrong answer, only a long way round.
+     */
+    async think(key, right = true) {
+      const [kind, rest] = [key.slice(0, key.indexOf(':')), key.slice(key.indexOf(':') + 1)];
+      if (kind === 'sort') {
+        const baskets = rest.split(',').map(Number);
+        const count = await page.locator('.basket').count();
+        if (!right) {
+          const i = Number(await page.locator('.sort-item.on').getAttribute('data-i'));
+          await page.locator(`.basket[data-basket="${(baskets[i] + 1) % count}"]`).click();
+          return;
+        }
+        for (let i = 0; i < baskets.length; i++) {
+          const item = page.locator(`.sort-item[data-i="${i}"]`);
+          if (await item.evaluate((e) => e.classList.contains('placed'))) continue;
+          await item.click();
+          await page.locator(`.basket[data-basket="${baskets[i]}"]`).click();
+        }
+      } else if (kind === 'pairs') {
+        const cards = rest.split(',').map(Number);
+        if (!right) {
+          // two cards that are not the same: they turn back
+          const a = cards.findIndex((c, i) => i >= 0 && c === 0);
+          const b = cards.findIndex((c) => c !== 0);
+          await page.locator(`.mem-card[data-i="${a}"]`).click();
+          await page.locator(`.mem-card[data-i="${b}"]`).click();
+          await page.waitForTimeout(1100);
+          return;
+        }
+        for (const id of [...new Set(cards)]) {
+          for (const [i, c] of cards.entries()) {
+            if (c !== id) continue;
+            const card = page.locator(`.mem-card[data-i="${i}"]`);
+            if (!(await card.evaluate((e) => e.classList.contains('matched')))) await card.click();
+          }
+        }
+      } else if (kind === 'gone') {
+        const eye = page.locator('.mem-eye');
+        if (await eye.isVisible()) await eye.click();
+        await page.waitForSelector('.mem-options:not([hidden])');
+        const count = await page.locator('.mem-options [data-option]').count();
+        const i = right ? Number(rest) : (Number(rest) + 1) % count;
+        await page.locator(`.mem-options [data-option="${i}"]`).click();
+      } else if (kind === 'maze') {
+        if (!right) return;
+        const box = await page.locator('.maze').boundingBox();
+        const w = Number(await page.locator('.maze').getAttribute('data-w'));
+        const h = Number(await page.locator('.maze').getAttribute('data-h'));
+        for (const cell of rest.split(' ').slice(1)) {
+          const [x, y] = cell.split('.').map(Number);
+          await page.mouse.click(box.x + ((x + 0.5) * box.width) / w, box.y + ((y + 0.5) * box.height) / h);
+        }
+      } else if (kind === 'robot') {
+        // (the robot may still be walking back from an earlier try)
+        await page.waitForFunction(() => !document.querySelector('.rb-panel.running') && !document.querySelector('.rb-robot.nope'));
+        while (await page.locator('.rb-slot.full').count()) await page.locator('.rb-erase').click();
+        const turns = (await page.locator('.rb-op[data-op="F"]').count()) > 0;
+        const program = right ? rest.split(',') : [turns ? 'TL' : 'U'];
+        for (const [i, cmd] of program.entries()) {
+          const m = /^([A-Z]+)(\d*)$/.exec(cmd);
+          await page.locator(`.rb-op[data-op="${m[1]}"]`).click();
+          for (let k = 1; k < Number(m[2] || 1); k++) await page.locator(`.rb-slot[data-slot="${i}"]`).click();
+        }
+        await page.locator('.rb-go').click();
+      }
+    },
     async playRound({ wrongAt = [], shotName } = {}) {
       let guard = 0;
       for (;;) {
-        await page.waitForFunction(() => window.__leerland.q && (window.__leerland.q.finished || document.querySelector('[data-option], .q-answers .pad:not(.off), .tray:not(.off) .ltile, .pay-tray:not(.off) .pay-piece, .pair-tray:not(.off):not(.busy) .ntile')));
+        await page.waitForFunction(() => window.__leerland.q && (window.__leerland.q.finished || document.querySelector('[data-option], .q-answers .pad:not(.off), .tray:not(.off) .ltile, .pay-tray:not(.off) .pay-piece, .pair-tray:not(.off):not(.busy) .ntile, .sort-item, .mem-card, .mem-eye, .maze, .rb-op')));
         const q = await app.hook('L.q');
         if (q.finished) break;
         if (shotName && q.index === 0) await app.shot(shotName);
@@ -150,7 +223,7 @@ async function open({ width, height, shots, touch = false }) {
           await page.waitForTimeout(700);
         }
         await app.answer(true);
-        await page.waitForFunction((i) => window.__leerland.q && (window.__leerland.q.finished || window.__leerland.q.index !== i), q.index, { timeout: 15000 });
+        await page.waitForFunction((i) => window.__leerland.q && (window.__leerland.q.finished || window.__leerland.q.index !== i), q.index, { timeout: 25000 });
         if (++guard > 40) throw new Error('the round does not end');
       }
       await page.waitForSelector('.results');
