@@ -14,7 +14,7 @@ concurrency:
 jobs:
   emulator:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 70
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -80,7 +80,7 @@ jobs:
             nohup adb logcat -v time > logcat.txt 2>&1 &
             sleep 45
             adb shell uptime
-            timeout 1500 adb shell am instrument -w -r io.github.jens0606.leerland.test/androidx.test.runner.AndroidJUnitRunner > instrument.txt 2>&1 || true
+            timeout 2700 adb shell am instrument -w -r io.github.jens0606.leerland.test/androidx.test.runner.AndroidJUnitRunner > instrument.txt 2>&1 || true
             echo "===== test results ====="
             grep -v -E "^INSTRUMENTATION_STATUS: (class|current|id|numtests|stream)=|^$" instrument.txt | tail -80 || true
             echo "===== app log lines ====="

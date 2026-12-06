@@ -130,7 +130,7 @@ export async function farmScreen(): Promise<Screen> {
   const resize = () => {
     const r = stage.getBoundingClientRect();
     if (r.width < 10 || r.height < 10) return;
-    dpr = Math.min(2, window.devicePixelRatio || 1);
+    dpr = Math.min(1.5, window.devicePixelRatio || 1);
     size.w = r.width;
     size.h = r.height;
     canvas.width = Math.round(r.width * dpr);
@@ -1222,6 +1222,8 @@ export async function farmScreen(): Promise<Screen> {
   function loop(now: number): void {
     if (disposed) return;
     frame = requestAnimationFrame(loop);
+    // thirty pictures a second are plenty, and kinder to a slow tablet
+    if (now - last < 30) return;
     const dt = Math.min(0.1, (now - last) / 1000);
     last = now;
     if (document.hidden) return;
