@@ -1025,7 +1025,7 @@ public class AppFlowTest {
                 waitScreen("parents");
                 tap(".topbar .back");
                 waitScreen("map");
-                int left = Integer.parseInt(need("the time left", "L.clock().left"));
+                int left = (int) Double.parseDouble(need("the time left", "L.clock().left"));
                 assertTrue("about fifteen minutes are left: " + left, left > 600 && left <= 900);
 
                 // Two minutes before the end the child is told; then the time runs out in the middle of a round.
@@ -1057,7 +1057,7 @@ public class AppFlowTest {
                 waitFor("the choices", "document.querySelector('.more-time-dialog')", 15_000);
                 tap(".more-time-dialog [data-allow=\"15\"]", MotionEvent.TOOL_TYPE_STYLUS);
                 waitScreen("map");
-                left = Integer.parseInt(need("the time left", "L.clock().left"));
+                left = (int) Double.parseDouble(need("the time left", "L.clock().left"));
                 assertTrue("fifteen minutes more, from now: " + left, left > 850 && left <= 900);
                 assertEquals("the music is back", "map", get("L.music().tune"));
 
