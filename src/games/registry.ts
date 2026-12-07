@@ -3,13 +3,15 @@ import type { Screen } from '../app';
 import type { SayKey } from '../i18n';
 import type { AgeBand, TierBands } from '../levels';
 
-export type IslandId = 'letters' | 'numbers' | 'thinking' | 'english' | 'story' | 'together';
+export type IslandId = 'letters' | 'numbers' | 'thinking' | 'english' | 'story' | 'together' | 'drawing';
 
 export interface Island {
   id: IslandId;
   title: SayKey;
   /** the animal that lives there */
   pic: string;
+  /** an island of pure play: no stars, no points, nothing to judge */
+  quiet?: boolean;
 }
 
 export const ISLANDS: Island[] = [
@@ -19,6 +21,7 @@ export const ISLANDS: Island[] = [
   { id: 'english', title: 'islandEnglish', pic: 'parrot' },
   { id: 'story', title: 'islandStory', pic: 'owl' },
   { id: 'together', title: 'islandTogether', pic: 'handshake' },
+  { id: 'drawing', title: 'islandDrawing', pic: 'artist-palette', quiet: true },
 ];
 
 export interface Game {

@@ -29,7 +29,7 @@ export async function islandScreen(args: string[]): Promise<Screen> {
     const b = button('game-card', () => {
       void say(t(g.title));
       go(`/game/${g.id}`);
-    }, pic(g.pic, 'game-pic'), h('span', { class: 'game-name' }, t(g.title)), badge);
+    }, pic(g.pic, 'game-pic'), h('span', { class: 'game-name' }, t(g.title)), island.quiet ? null : badge);
     b.dataset.game = g.id;
     cards.append(b);
   }

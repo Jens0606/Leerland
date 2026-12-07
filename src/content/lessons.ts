@@ -70,6 +70,20 @@ export const LESSONS: Record<string, Step[]> = {
     s('Sit jou vinger op die eerste letter van \'n woord en trek dit oor die letters tot by die laaste een. Dan streep ek die woord deur.', 'Put your finger on the first letter of a word and drag it over the letters to the last one. Then I cross the word out.', 'big:k a t|arrow'),
     s('Woorde loop soms skuins of agteruit. Soek ook ander woorde wat nie op die lys is nie: jy kry bonuspunte daarvoor!', 'Words sometimes run slanting or backwards. Look for other words that are not on the list too: you get bonus points for them!', 'pic:glowing-star'),
   ],
+  learn: [
+    s('Hier leer jy om diere en dinge te teken. Kyk aan die linkerkant hoe dit gedoen word.', 'Here you learn to draw animals and things. Look on the left to see how it is done.', 'pic:pencil|pic:cat'),
+    s('Ek wys een stap op \'n slag. Teken dit self aan die regterkant. Daar is geen lyne om oor te trek nie!', 'I show one step at a time. Draw it yourself on the right. There are no lines to trace!', 'pic:pencil|arrow|pic:cat'),
+    s('Het jy \'n fout gemaak? Tik op die ongedaan-knoppie om die laaste lyn weg te vee.', 'Made a mistake? Tap the undo button to take back the last line.', 'pic:eraser'),
+  ],
+  colour: [
+    s('Kies \'n prent om in te kleur. Daar is honderde!', 'Choose a picture to colour in. There are hundreds!', 'pic:artist-palette|pic:unicorn|pic:racing-car'),
+    s('Kies \'n kleur en tik op \'n deel van die prent. Dan vul ek dit vir jou in.', 'Choose a colour and tap a part of the picture. Then I fill it in for you.', 'pic:artist-palette|arrow|pic:red-apple'),
+    s('Jy kan ook met die kwas verf. Die ongedaan-knoppie vee die laaste ding weg.', 'You can also paint with the brush. The undo button takes back the last thing.', 'pic:paintbrush'),
+  ],
+  sketch: [
+    s('Hier kan jy teken wat jy wil. Kies \'n kleur en sleep jou vinger.', 'Here you can draw whatever you like. Choose a colour and drag your finger.', 'pic:paintbrush|pic:artist-palette'),
+    s('Die ongedaan-knoppie vee die laaste lyn weg, en die uitveër vee uit wat jy wil.', 'The undo button takes back the last line, and the rubber rubs out what you want.', 'pic:eraser'),
+  ],
   body: [
     s('Ons leer van ons liggaam. Ek noem \'n deel en jy tik op die regte prentjie.', 'We learn about our body. I name a part and you tap the right picture.', 'pic:anatomical-heart|pic:lungs|pic:brain'),
     s('Later vra ek wat \'n deel doen. Watter deel pomp die bloed? Die hart!', 'Later I ask what a part does. Which part pumps the blood? The heart!', 'pic:anatomical-heart'),

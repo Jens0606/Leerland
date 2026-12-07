@@ -55,7 +55,7 @@ After that the app opens on **"Who is playing today?"**. A child taps their anim
 
 | | |
 |---|---|
-| **A map with islands** | Letter Island, Number Island, Thinking Island, English Island, Story Island and the island for two (Play together), each with something for every age level, and the child's own farm. |
+| **A map with islands** | Letter Island, Number Island, Thinking Island, English Island, Story Island, the Drawing and Colouring Island and the island for two (Play together), each with something for every age level, and the child's own farm. |
 | **Write letters** (3–5, 6–8) | Every letter, capital and small: the app shows how it is written, then the child traces it with the pen or a finger, starting at the green dot. The voice says the letter's **sound** and a word that starts with it, with a picture. |
 | **Hear the sound** (3–5, 6–8) | The voice says the sound of a letter; which picture starts with it? Tapping a picture says its word. Later the letter is no longer shown, and at the last step there is only the letter, without its sound. |
 | **First letter** (3–5, 6–8) | A picture and its word; which letter does the word start with? Tapping a letter says its sound. Later come letters that are easily mixed up (b d p, m n), and the last letter of a word. |
@@ -74,6 +74,7 @@ After that the app opens on **"Who is playing today?"**. A child taps their anim
 | **Money** (6–8, 9–11) | South African coins and notes: how much is this, pay exactly the right amount by tapping coins onto the counter, how much change, and what two things cost together. |
 | **Word sums** (6–8, 9–11) | A little story read out loud ("The monkey has 4 bananas and gets 3 more…"), answered on the number keys. From adding to ten up to stories with two steps. |
 | **Number puzzles** (6–8, 9–11) | Which two numbers make ten? Number pyramids, a machine with a secret rule, and magic squares. |
+| **Drawing and Colouring Island** (all ages) | No points, nothing judged. **Colour in**: over 600 pictures in 20 groups (the first groups suit a girl, a boy or neither, from the child's profile), each turned by the tablet into a colouring page (`src/draw/regions.ts` finds the areas of the picture); tap an area to fill it, or paint with a brush and rub out with the rubber; more than 130 colours plus a slider for any colour; Undo takes back one thing at a time. **Learn to draw**: 36 animals and things, an example on the left shown one step at a time, the child's own empty page on the right (no lines to trace), Undo for each line. **Draw freely**: a blank page, any colour. |
 | **Patterns** (all ages, on Number Island) | What comes next? Rows of pictures or numbers, or a figure that turns round (and later flips over): which way does it point next? |
 | **Write it yourself** (6–11, Letter Island) | The word is said and the child writes it freehand on the lines; the tablet reads the handwriting on the device (`src/games/recognize.ts`: the strokes are laid over the way each letter is taught) and marks the letters it could not read. |
 | **What do they share?** (all ages, Letter Island) | Three pictures (apple, orange, watermelon) and at least ten letter blocks to spell what they are (fruit). A hint puts the next letter in, and takes 30% off what the question pays. |
@@ -173,6 +174,7 @@ node tests/browser/thinking.cjs 1280 800      # the games of Thinking Island, ev
 node tests/browser/parents.cjs 1280 800       # progress, play-time limits and the music
 node tests/browser/english.cjs 1280 800       # the games of English Island, every step of each
 node tests/browser/tales.cjs 1280 800         # Story Island: every page and every question of every story
+node tests/browser/draw.cjs 1280 800          # the Drawing and Colouring Island (DRAW_ALL=1 opens every colouring page)
 node tests/browser/levels.cjs 1280 800        # five levels, points, stickers, sticker book, journey
 node tests/browser/duel.cjs 1280 800          # Play together: who plays, face to face, all five games, two touches at once, stars, the end screen
 node tests/browser/walk.cjs tablet 1280 800   # a picture of every screen, in build/shots/

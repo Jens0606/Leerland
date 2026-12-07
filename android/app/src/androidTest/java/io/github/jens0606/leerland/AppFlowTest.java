@@ -1264,7 +1264,7 @@ public class AppFlowTest {
                 tap("[data-challenge=\"normal\"]");
                 tap(".btn.play");
                 waitScreen("map");
-                assertEquals("six islands, the farm and the sticker book on the map", "8", get("document.querySelectorAll('.sea .island').length"));
+                assertEquals("seven islands, the farm and the sticker book on the map", "9", get("document.querySelectorAll('.sea .island').length"));
                 assertEquals("all on the screen, nothing sticks out", "true", get("String(Array.prototype.every.call(document.querySelectorAll('.sea .island'),function(e){var r=e.getBoundingClientRect();return r.left>=0&&r.right<=window.innerWidth+1&&r.top>=0&&r.bottom<=window.innerHeight+1}))"));
                 tap("[data-island=\"english\"]");
                 waitScreen("island");
@@ -1341,6 +1341,38 @@ public class AppFlowTest {
                 int starsAtEnd = Integer.parseInt(need("the stars", "L.earned()"));
                 log("english island; stars " + starsAtStart + " -> " + starsAtEnd);
                 assertTrue("a whole round earns at least three stars", starsAtEnd >= starsAtStart + 3);
+
+                // The Drawing and Colouring Island: no points, and a real finger paints and draws.
+                eval("location.hash='#/map';return 1;");
+                waitScreen("map");
+                tap("[data-island=\"drawing\"]");
+                waitScreen("island");
+                assertEquals("three games on the drawing island", "3", get("document.querySelectorAll('[data-game]').length"));
+                tap("[data-game=\"colour\"]");
+                waitFor("the pictures to choose from", "L.draw && L.draw.kind==='colour-list' && document.querySelectorAll('.colour-thumb').length>=20", 30_000);
+                tap(".colour-thumb[data-page=\"elephant\"]");
+                waitFor("a page to colour", "L.draw && L.draw.kind==='colour' && L.draw.regions>3", 30_000);
+                tap(".swatch[data-swatch=\"#e53935\"]");
+                String[] mid = need("the middle of the page", "(function(){var r=document.querySelector('.easel-stage').getBoundingClientRect();return Math.round(r.left+r.width/2)+','+Math.round(r.top+r.height/2)})()").split(",");
+                stroke(MotionEvent.TOOL_TYPE_FINGER, new double[][] {{Double.parseDouble(mid[0]), Double.parseDouble(mid[1])}});
+                waitFor("an area painted red", "L.draw.coloured===1 && L.draw.ops===1", 10_000);
+                tap("[data-action=\"undo\"]");
+                waitFor("the paint taken back", "L.draw.coloured===0 && L.draw.ops===0", 10_000);
+                eval("location.hash='#/game/sketch';return 1;");
+                waitFor("a blank page to draw on", "L.draw && L.draw.kind==='sketch'", 20_000);
+                String[] box = need("the page", "(function(){var r=document.querySelector('.easel-stage').getBoundingClientRect();return Math.round(r.left)+','+Math.round(r.top)+','+Math.round(r.width)+','+Math.round(r.height)})()").split(",");
+                double bx = Double.parseDouble(box[0]), by = Double.parseDouble(box[1]), bw = Double.parseDouble(box[2]), bh = Double.parseDouble(box[3]);
+                stroke(MotionEvent.TOOL_TYPE_FINGER, new double[][] {{bx + bw * 0.2, by + bh * 0.3}, {bx + bw * 0.4, by + bh * 0.5}, {bx + bw * 0.6, by + bh * 0.3}, {bx + bw * 0.8, by + bh * 0.5}});
+                waitFor("a line drawn by a finger", "L.draw.strokes===1", 10_000);
+                stroke(MotionEvent.TOOL_TYPE_STYLUS, new double[][] {{bx + bw * 0.2, by + bh * 0.7}, {bx + bw * 0.5, by + bh * 0.8}, {bx + bw * 0.8, by + bh * 0.7}});
+                waitFor("a line drawn by the pen", "L.draw.strokes===2", 10_000);
+                tap("[data-action=\"undo\"]");
+                waitFor("one line taken back", "L.draw.strokes===1", 10_000);
+                eval("location.hash='#/game/learn/cat';return 1;");
+                waitFor("a lesson to draw", "L.draw && L.draw.kind==='learn' && L.draw.step===0", 20_000);
+                tap("[data-action=\"step-next\"]");
+                waitFor("the second step", "L.draw.step===1", 10_000);
+                assertEquals("drawing gives no stars", String(starsAtEnd), need("the stars", "L.earned()"));
                 assertNull("no clip was missing: " + get("L.missing.join(' | ')"), get("L.missing.length?L.missing.join(' | '):null"));
             } finally {
                 hush();

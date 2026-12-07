@@ -67,6 +67,7 @@ const ICONS: Record<string, string> = {
   trash: 'M5 7 H19 M9 7 V4.5 H15 V7 M7 7 L8 20 H16 L17 7',
   rotate: 'M4 12 A8 8 0 0 1 18.5 7 M19 3 V8 H14 M20 12 A8 8 0 0 1 5.5 17 M5 21 V16 H10',
   chart: 'M5 20 V12 M12 20 V5 M19 20 V15 M3 20 H21',
+  undo: 'M9 14 L4 9 L9 4 M4 9 H14.5 A5.5 5.5 0 0 1 14.5 20 H8',
 };
 
 export function icon(name: keyof typeof ICONS | string, cls = ''): SVGSVGElement {

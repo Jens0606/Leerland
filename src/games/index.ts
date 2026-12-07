@@ -1,4 +1,5 @@
 // The games of the islands.
+import type { AgeBand } from '../levels';
 import { registerGame } from './registry';
 import { seekQuiz } from './seek/view';
 import { commonQuiz } from './category';
@@ -34,10 +35,15 @@ import { vocabQuiz } from './english/vocab';
 import { sentenceQuiz } from './english/sentence';
 import { gapQuiz } from './english/gap';
 import { openTale } from './tales';
+import { colourScreen, learnScreen, sketchScreen } from '../draw/views';
 import { openDuel } from './duel/view';
 import { DUEL_GAMES, type DuelGame } from './duel/logic';
 
 export function registerGames(): void {
+  const ALL: AgeBand[] = ['3-5', '6-8', '9-11'];
+  registerGame({ id: 'learn', island: 'drawing', title: 'gameLearn', pic: 'pencil', ages: ALL, picker: true, fun: true, open: (args) => learnScreen(args) });
+  registerGame({ id: 'colour', island: 'drawing', title: 'gameColour', pic: 'artist-palette', ages: ALL, picker: true, fun: true, open: (args) => colourScreen(args) });
+  registerGame({ id: 'sketch', island: 'drawing', title: 'gameSketch', pic: 'paintbrush', ages: ALL, fun: true, open: () => sketchScreen() });
   registerGame({
     id: 'letters',
     island: 'letters',

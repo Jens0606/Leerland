@@ -19,6 +19,7 @@ function islandArt(id: IslandId | 'soon' | 'farm' | 'stickers'): SVGSVGElement {
     english: ['#a6d86e', '#4c9c5a'],
     story: ['#8fd08a', '#3d8f73'],
     together: ['#a9d977', '#58a55c'],
+    drawing: ['#ffd27a', '#f08a4b'],
     soon: ['#cfd8b0', '#aab58a'],
     farm: ['#b7d66a', '#c98a4a'],
     stickers: ['#f2b8d8', '#c77dff'],
@@ -79,7 +80,7 @@ export async function mapScreen(): Promise<Screen> {
     },
       islandArt(count === 0 ? 'soon' : island.id),
       pic(count === 0 ? 'building-construction' : island.pic, 'island-animal'),
-      h('span', { class: 'island-sign' }, h('span', { class: 'island-name' }, t(island.title)), count === 0 ? null : h('span', { class: 'island-stars' }, h('span', { class: 'star on' }, '★'), String(starsOf(island.id)))),
+      h('span', { class: 'island-sign' }, h('span', { class: 'island-name' }, t(island.title)), count === 0 || island.quiet ? null : h('span', { class: 'island-stars' }, h('span', { class: 'star on' }, '★'), String(starsOf(island.id)))),
     );
     b.dataset.island = island.id;
     b.dataset.games = String(count);

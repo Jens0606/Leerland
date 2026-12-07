@@ -417,6 +417,11 @@ export const SAY = {
     af: 'Julle het vandag al die sterre vir saamspeel verdien. Nou speel julle net vir die pret.',
     en: 'You have earned all the stars for playing together today. Now you are playing just for fun.',
   },
+  islandDrawing: { af: 'Teken- en kleur-eiland', en: 'Drawing and Colouring Island' },
+  gameLearn: { af: 'Leer teken', en: 'Learn to draw' },
+  gameColour: { af: 'Kleur in', en: 'Colour in' },
+  gameSketch: { af: 'Teken vry', en: 'Draw freely' },
+  drawPraise: { af: "Mooi so! Wat 'n pragtige prentjie!", en: 'Well done! What a lovely picture!' },
 } satisfies Record<string, Pair>;
 
 export type SayKey = keyof typeof SAY;
@@ -623,6 +628,29 @@ export const UI = {
   duelCard: { af: 'Kaart', en: 'Card' },
   moodFun: { af: 'saam gespeel', en: 'played together' },
   searchBonus: { af: 'Bonus-woorde', en: 'Bonus words' },
+  tool_fill: { af: 'Vul in', en: 'Fill' },
+  tool_brush: { af: 'Kwas', en: 'Brush' },
+  tool_pen: { af: 'Potlood', en: 'Pencil' },
+  tool_erase: { af: 'Uitveër', en: 'Rubber' },
+  drawUndo: { af: 'Ongedaan maak', en: 'Undo' },
+  drawClear: { af: 'Maak skoon', en: 'Clear' },
+  drawNextPicture: { af: 'Volgende prent', en: 'Next picture' },
+  drawForYou: { af: 'Vir jou', en: 'For you' },
+  drawWatch: { af: 'Kyk hier', en: 'Watch' },
+  drawYours: { af: 'Teken hier', en: 'Draw here' },
+  drawStep: { af: 'Stap {n} van {m}', en: 'Step {n} of {m}' },
+  drawNextStep: { af: 'Volgende stap', en: 'Next step' },
+  drawPrevStep: { af: 'Terug', en: 'Back' },
+  drawShowAgain: { af: 'Wys weer', en: 'Show again' },
+  drawDone: { af: 'Klaar!', en: 'Done!' },
+  drawAnother: { af: 'Teken nog een', en: 'Draw another' },
+  drawSame: { af: 'Weer dieselfde een', en: 'The same again' },
+  drawModel: { af: 'Die voorbeeld', en: 'The example' },
+  drawMine: { af: 'My prentjie', en: 'My picture' },
+  drawEasy: { af: 'maklik', en: 'easy' },
+  drawMedium: { af: 'nog bietjie meer', en: 'a bit more' },
+  drawHard: { af: 'vir die beste tekenaars', en: 'for the best drawers' },
+  drawNoPoints: { af: 'Net vir die pret: hier is geen punte nie.', en: 'Just for fun: there are no points here.' },
 } satisfies Record<string, Pair>;
 
 export type UiKey = keyof typeof UI;
