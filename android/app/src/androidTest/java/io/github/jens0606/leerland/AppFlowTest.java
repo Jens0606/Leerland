@@ -1372,7 +1372,7 @@ public class AppFlowTest {
                 waitFor("a lesson to draw", "L.draw && L.draw.kind==='learn' && L.draw.step===0", 20_000);
                 tap("[data-action=\"step-next\"]");
                 waitFor("the second step", "L.draw.step===1", 10_000);
-                assertEquals("drawing gives no stars", String(starsAtEnd), need("the stars", "L.earned()"));
+                assertEquals("drawing gives no stars", String.valueOf(starsAtEnd), need("the stars", "L.earned()"));
 
                 // The map of a hundred levels: an activity opens on it, and a finger plays level 1.
                 eval("localStorage.removeItem('leerland-maps');location.hash='#/map';return 1;");
