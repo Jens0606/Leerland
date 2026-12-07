@@ -127,9 +127,11 @@ const TRY_AGAIN = /robeer|Amper|Kyk mooi|Try|Almost|Look/;
       await app.shot('map');
       const n = await spokenCount();
       await page.locator('[data-island="story"]').click();
+      await app.waitScreen('island');
+      check('the island says its name', await spokenHas(n, /Verhaal- en wêreld-eiland/));
+      await page.locator('[data-game="hear"]').click();
       await app.waitScreen('game');
-      check('the island says its name', await spokenHas(n, /Storie-eiland/));
-      check('for the youngest the island opens the stories straight away', (await page.evaluate(() => location.hash)) === '#/game/hear');
+      check('the stories to listen to are one of its games', (await page.evaluate(() => location.hash)) === '#/game/hear');
     }
 
     section('choosing a story that is read to me');
@@ -143,9 +145,9 @@ const TRY_AGAIN = /robeer|Amper|Kyk mooi|Try|Almost|Look/;
       check('the title of the list is read out', await spokenHas(n, /Kies 'n storie/));
       await app.shot('picker-heard');
       await page.locator('.topbar .btn').first().click();
-      await app.waitScreen('map');
-      check('back from the list leads to the map', true);
-      await page.locator('[data-island="story"]').click();
+      await app.waitScreen('island');
+      check('back from the list leads to the island', true);
+      await page.locator('[data-game="hear"]').click();
       await app.waitScreen('game');
     }
 
@@ -313,7 +315,8 @@ const TRY_AGAIN = /robeer|Amper|Kyk mooi|Try|Almost|Look/;
       await page.locator('[data-island="story"]').click();
       await app.waitScreen('island');
       const games = await page.locator('[data-game]').evaluateAll((els) => els.map((e) => e.dataset.game));
-      check('the island offers both games', games.join(' ') === 'hear read', games.join(' '));
+      check('the island offers both story games, and the games about the world', games.includes('hear') && games.includes('read') && games.includes('body') && games.includes('geo'), games.join(' '));
+      await page.waitForFunction(() => [...document.querySelectorAll('.game-card img')].every((i) => i.complete && i.naturalWidth > 0), null, { timeout: 8000 }).catch(() => null);
       check('the game cards have their pictures', await page.locator('.game-card img').evaluateAll((els) => els.every((i) => i.complete && i.naturalWidth > 0)));
       await app.shot('island');
       const n = await spokenCount();
@@ -407,8 +410,10 @@ const TRY_AGAIN = /robeer|Amper|Kyk mooi|Try|Almost|Look/;
     await app.play('Toets', '9-11', 'hard');
     {
       await page.locator('[data-island="story"]').click();
+      await app.waitScreen('island');
+      await page.locator('[data-game="read"]').click();
       await app.waitScreen('game');
-      check('the island opens the stories to read straight away', (await page.evaluate(() => location.hash)) === '#/game/read');
+      check('the texts to read are one of its games', (await page.evaluate(() => location.hash)) === '#/game/read');
       await pickerLooksRight('stories to read, oldest', 8);
       const oldIds = await items();
       check('they are other texts than those of the middle age', oldIds.every((i) => !youngIds.includes(i) && !heardIds.includes(i)));
@@ -451,7 +456,8 @@ const TRY_AGAIN = /robeer|Amper|Kyk mooi|Try|Almost|Look/;
     await sleep(500); // (the map is drawn again in English: wait for that before going on)
     {
       const id = heardIds[2];
-      let n = await spokenCount();
+      await page.evaluate(() => { window.__leerland.spoken.length = 0; }); // (the log is capped: start it empty)
+      let n = 0;
       await toHash(`#/game/hear/${id}`);
       await waitTale(id, 0);
       const text = await page.locator('.tale-text').textContent();
@@ -464,7 +470,8 @@ const TRY_AGAIN = /robeer|Amper|Kyk mooi|Try|Almost|Look/;
         await waitTale(id, p);
         await pageFits(`an English page ${p + 1}`);
       }
-      n = await spokenCount();
+      await page.evaluate(() => { window.__leerland.spoken.length = 0; });
+      n = 0;
       await page.locator('.tale-questions').click();
       await waitQuiz('hear');
       check('the questions are asked in English', await spokenHas(n, /^en:Now for the questions\.$/));
@@ -503,7 +510,7 @@ const TRY_AGAIN = /robeer|Amper|Kyk mooi|Try|Almost|Look/;
     check('no errors in the browser', app.problems.length === 0, app.problems.slice(0, 4).join(' | '));
   } catch (e) {
     failed++;
-    console.log(`  STOPPED at screen "${await app.screen().catch(() => '?')}": ${e.message.split('\n')[0]}`);
+    console.log(`  STOPPED at screen "${await app.screen().catch(() => "?")}": ${e.message.split("\n")[0]} | ${(e.stack || "").split("\n").filter((l) => l.includes("tales.cjs")).slice(0, 2).join(" ").trim()}`);
     await page.screenshot({ path: `build/shots/tales-stopped-${w}x${h}.png` }).catch(() => null);
   }
   await app.close();
