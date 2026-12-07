@@ -1373,6 +1373,18 @@ public class AppFlowTest {
                 tap("[data-action=\"step-next\"]");
                 waitFor("the second step", "L.draw.step===1", 10_000);
                 assertEquals("drawing gives no stars", String(starsAtEnd), need("the stars", "L.earned()"));
+
+                // The map of a hundred levels: an activity opens on it, and a finger plays level 1.
+                eval("localStorage.removeItem('leerland-maps');location.hash='#/map';return 1;");
+                waitScreen("map");
+                eval("location.hash='#/game/find';return 1;");
+                waitFor("the map of levels", "document.querySelectorAll('.level-node').length===100", 20_000);
+                assertEquals("level 1 first", "1", need("the level reached", "document.querySelector('.level-node.here').dataset.level"));
+                assertEquals("four settings still locked", "4", get("document.querySelectorAll('.level-pick.locked').length"));
+                tap(".map-play");
+                waitFor("a round at level 1", "L.q && L.q.game==='find' && L.q.index===0", 20_000);
+                eval("localStorage.setItem('leerland-maps','off');location.hash='#/map';return 1;");
+                waitScreen("map");
                 assertNull("no clip was missing: " + get("L.missing.join(' | ')"), get("L.missing.length?L.missing.join(' | '):null"));
             } finally {
                 hush();
