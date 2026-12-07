@@ -46,7 +46,7 @@ defineRoute('farm', { make: farmScreen, needsProfile: true, parent: () => '/map'
 defineRoute('game', {
   needsProfile: true,
   // Above a letter is the list of letters; above everything else, the island.
-  parent: (args) => (args.length > 1 && game(args[0])?.picker ? `/game/${args[0]}` : `/island/${game(args[0])?.island ?? 'letters'}`),
+  parent: (args) => (args[1] === 'play' ? `/game/${args[0]}` : args.length > 1 && game(args[0])?.picker ? `/game/${args[0]}` : `/island/${game(args[0])?.island ?? 'letters'}`),
   make: (args) => {
     const g = game(args[0]);
     // A game that does not exist, or is not offered at this child's age level.

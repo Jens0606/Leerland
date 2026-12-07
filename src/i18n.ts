@@ -651,6 +651,16 @@ export const UI = {
   drawMedium: { af: 'nog bietjie meer', en: 'a bit more' },
   drawHard: { af: 'vir die beste tekenaars', en: 'for the best drawers' },
   drawNoPoints: { af: 'Net vir die pret: hier is geen punte nie.', en: 'Just for fun: there are no points here.' },
+  levelPassed: { af: 'Vlak {n} is klaar! Die volgende vlak is oop.', en: 'Level {n} is done! The next level is open.' },
+  levelTryAgain: { af: 'Probeer vlak {n} weer vir meer sterre.', en: 'Try level {n} again for more stars.' },
+  levelMapTitle: { af: 'Jou kaart', en: 'Your map' },
+  levelPlay: { af: 'Speel vlak {n}', en: 'Play level {n}' },
+  levelHere: { af: 'Jy is hier', en: 'You are here' },
+  levelSetting: { af: 'Moeilikheid', en: 'Difficulty' },
+  mapLocked: { af: 'Kom verby vlak 50 om dit oop te maak', en: 'Get past level 50 to open this' },
+  levelOf: { af: 'Vlak {n} van 100', en: 'Level {n} of 100' },
+  levelSticker: { af: 'Sticker by vlak {n}', en: 'Sticker at level {n}' },
+  levelDone: { af: 'Hierdie kaart is klaar!', en: 'This map is finished!' },
 } satisfies Record<string, Pair>;
 
 export type UiKey = keyof typeof UI;

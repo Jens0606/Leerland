@@ -1,6 +1,7 @@
 // After a child taps their animal: choose the age level and how much of a
 // challenge it should be. The choice of last time is already selected, so
 // one tap on "Play" carries on.
+import { mapsOn } from '../games/levelplay';
 import { go, state, type Screen } from '../app';
 import { saveProfile } from '../db';
 import { t, ui } from '../i18n';
@@ -71,7 +72,8 @@ export function startScreen(): Screen {
       h('div', { class: 'start-levels' },
         h('div', { class: 'spoken' }, h('h1', {}, t('chooseLevel')), speaker(() => t('chooseLevel'))),
         ages,
-        challenges,
+        // with the map of levels, the difficulty is chosen on the map of each activity
+        mapsOn() ? null : challenges,
         play)),
   );
   return { el };

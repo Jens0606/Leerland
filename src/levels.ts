@@ -96,3 +96,97 @@ export function levelsOpen(threes: Partial<Record<Challenge, number>> | undefine
   while (open < CHALLENGES.length && (threes?.[CHALLENGES[open - 1]] ?? 0) >= UNLOCK_THREES[CHALLENGES[open]]) open++;
   return Math.max(open, levelRank(current) + 1);
 }
+
+// ----- The map of 100 levels -----
+//
+// Every activity has a map of levels 1 to 100 for each of the five difficulty
+// settings. Every level is a very little harder than the one before it; a new
+// setting is about a quarter harder than the one below it. Written as a sum:
+//
+//   difficulty = 1.25 ^ (the setting, 0 to 4) × (1 + 0.25 × (level − 1) / 99)
+//
+// so one level is 0.25% harder, and level 100 of one setting is as hard as
+// level 1 of the next one (the settings run on into each other).
+
+export const LEVELS = 100;
+/** How much harder a setting is than the one below it (a quarter: between a fifth and a third). */
+export const SETTING_STEP = 0.25;
+/** A level at which the next setting opens: it has to be passed. */
+export const OPEN_AFTER = 50;
+/** A sticker for every this many levels. */
+export const STICKER_EVERY = 10;
+
+export function difficulty(challenge: Challenge, level: number): number {
+  const l = Math.max(1, Math.min(LEVELS, level));
+  return Math.pow(1 + SETTING_STEP, levelRank(challenge)) * (1 + (SETTING_STEP * (l - 1)) / (LEVELS - 1));
+}
+
+/** Where a level lies on the whole climb from the easiest level (0) to the hardest (1). */
+export function climb(challenge: Challenge, level: number): number {
+  const top = difficulty('extreme', LEVELS);
+  return Math.log(difficulty(challenge, level)) / Math.log(top);
+}
+
+/** The step of difficulty of a level, as a fraction, between the lowest and highest step of the game at that age. */
+export function tierAt(bands: TierBands, age: AgeBand, challenge: Challenge, level: number): number {
+  const [min, max] = bands[age];
+  return min + (max - min) * climb(challenge, level);
+}
+
+/**
+ * A fraction of a step is made by mixing: at a step of 2.3, three questions in ten
+ * come from step 3 and the rest from step 2. So every level feels a little harder.
+ */
+export function pickTier(tier: number, rnd: () => number, max = Infinity): number {
+  const whole = Math.floor(tier);
+  return Math.min(max, whole + (rnd() < tier - whole ? 1 : 0));
+}
+
+/** The clock gets a little shorter with each level (by a seventh over a hundred levels). */
+export function levelClock(level: number): number {
+  return 1 - (0.15 * (Math.max(1, Math.min(LEVELS, level)) - 1)) / (LEVELS - 1);
+}
+
+/** The levels of one activity at one age. `reached` is the level to play next, in each setting. */
+export interface GameLevels {
+  /** the setting last played */
+  setting: Challenge;
+  reached: Partial<Record<Challenge, number>>;
+}
+
+export const newGameLevels = (): GameLevels => ({ setting: 'gentle', reached: {} });
+
+/** The level a child plays next in a setting (the first, until something is passed). */
+export const reachedIn = (g: GameLevels | undefined, c: Challenge): number => Math.max(1, Math.min(LEVELS + 1, g?.reached[c] ?? 1));
+
+/** The settings a child may choose: the first always, the next one when more than 50 levels of the one before are passed. */
+export function settingsOpen(g: GameLevels | undefined): number {
+  let open = 1;
+  while (open < CHALLENGES.length && reachedIn(g, CHALLENGES[open - 1]) > OPEN_AFTER) open++;
+  return open;
+}
+
+export interface Passed {
+  levels: GameLevels;
+  /** the level passed for the first time (not a replay of an old one) */
+  firstTime: boolean;
+  /** a sticker level was passed for the first time (10, 20, ...) */
+  milestone?: number;
+  /** a setting that opened with this level */
+  opened?: Challenge;
+}
+
+/** The stars needed to pass a level. */
+export const PASS_STARS = 2;
+
+/** A round at a level is finished: with enough stars the level is passed and the next one opens. */
+export function passLevel(before: GameLevels | undefined, challenge: Challenge, level: number, stars: number): Passed {
+  const levels: GameLevels = { setting: challenge, reached: { ...(before?.reached ?? {}) } };
+  const had = reachedIn(before, challenge);
+  if (stars < PASS_STARS || level > had) return { levels, firstTime: false };
+  const open = settingsOpen(before);
+  levels.reached[challenge] = Math.max(had, Math.min(LEVELS + 1, level + 1));
+  const firstTime = level === had;
+  const opened = settingsOpen(levels) > open ? CHALLENGES[open] : undefined;
+  return { levels, firstTime, milestone: firstTime && level % STICKER_EVERY === 0 ? level : undefined, opened };
+}

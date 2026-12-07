@@ -35,6 +35,8 @@ export interface Finished {
   score?: number;
   /** extra points: more found than was asked */
   extra?: number;
+  /** the level of the map this round was played at */
+  level?: number;
   startedAt: number;
 }
 
@@ -50,6 +52,7 @@ export async function storeRound(f: Finished): Promise<RoundSaved> {
     score: f.score,
     island: gameOf(f.game)?.island,
     extra: f.extra,
+    level: f.level,
     record: {
       age: p.age,
       challenge: p.challenge,

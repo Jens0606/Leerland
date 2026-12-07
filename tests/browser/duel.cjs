@@ -108,7 +108,7 @@ const section = (name) => console.log(`- ${name}`);
         for (const a of boxes) for (const b of boxes) if (a !== b && overlap(a.sign, b.sign)) covered.push(`${a.id}/${b.id}`);
         return { ids: boxes.map((b) => b.id), covered, tall: document.documentElement.scrollHeight - innerHeight, wide: document.documentElement.scrollWidth - innerWidth, tiles: document.querySelector('.sea').dataset.tiles };
       });
-      check('the map has eight tiles, with the island for two', r.ids.length === 8 && r.ids.includes('together'), r.ids.join(','));
+      check('the map has nine tiles, with the island for two', r.ids.length === 9 && r.ids.includes('together'), r.ids.join(','));
       check('the map fits and no island covers another one\'s name', r.tall <= 0 && r.wide <= 0 && r.covered.length === 0, `${r.tall}/${r.wide} ${r.covered.join(' ')}`);
       await app.shot('map');
       await page.locator('[data-island="together"]').click();

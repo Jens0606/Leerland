@@ -62,6 +62,8 @@ export interface Sticker {
   v: number;
   /** 0 grey, 1 coloured, 2 gold, 3 shiny */
   tier: 0 | 1 | 2 | 3;
+  /** for a sticker of the level map: the setting and level it was won at, like "hard:30" */
+  at?: string;
 }
 
 export type Collection = Record<string, Sticker[]>;
@@ -103,6 +105,22 @@ export function award(col: Collection, game: string, level: Challenge, age: AgeB
   if (mine[weakest].tier >= tier) return null;
   mine[weakest] = { ...mine[weakest], tier };
   return { game, index: weakest, sticker: mine[weakest], upgraded: true };
+}
+
+/**
+ * The sticker for passing level 10, 20, ... 100 of an activity for the first time: one for each
+ * level of each setting, so fifty in all (the size of a collection). Nothing when it was won before.
+ */
+export function awardMilestone(col: Collection, game: string, setting: Challenge, level: number, age: AgeBand, gender: Gender | undefined): Award | null {
+  const mine = (col[game] ??= []);
+  const at = `${setting}:${level}`;
+  if (mine.some((s) => s.at === at)) return null;
+  const themes = themesFor(age, gender);
+  const n = mine.length;
+  const base = hashOf(game);
+  const sticker: Sticker = { theme: themes[(n + base) % themes.length], v: (base % 7) + n * 3, tier: TIER_OF[setting], at };
+  mine.push(sticker);
+  return { game, index: n, sticker, upgraded: false };
 }
 
 export const countOf = (col: Collection | undefined): number => Object.values(col ?? {}).reduce((n, l) => n + l.length, 0);

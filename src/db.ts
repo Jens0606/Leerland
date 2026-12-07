@@ -2,8 +2,8 @@
 // the children's profiles, their stars and progress, and the settings.
 import { openDB, type DBSchema, type IDBPDatabase } from 'idb';
 import type { Avatar, Lang } from './i18n';
-import { CHALLENGES, levelsOpen, type AgeBand, type Challenge } from './levels';
-import { award, type Award, type Collection, type Gender } from './content/stickers';
+import { CHALLENGES, levelsOpen, newGameLevels, passLevel, type AgeBand, type Challenge, type GameLevels } from './levels';
+import { award, awardMilestone, type Award, type Collection, type Gender } from './content/stickers';
 import { credit, payout, REPEAT_WINDOW_MS, type Payout, type Pts } from './wallet';
 
 export interface Profile {
@@ -169,6 +169,33 @@ export function newProfileId(): string {
   return `p${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`;
 }
 
+// ----- the levels of each activity -----
+
+const levelsKey = (profileId: string) => `levels:${profileId}`;
+const levelsOf = (game: string, age: AgeBand) => `${game}:${age}`;
+
+export async function getGameLevels(profileId: string, game: string, age: AgeBand): Promise<GameLevels> {
+  const all = ((await (await db()).get('kv', levelsKey(profileId))) as Record<string, GameLevels> | undefined) ?? {};
+  return all[levelsOf(game, age)] ?? newGameLevels();
+}
+
+/** The level and setting of every activity of a child at one age (for the map of journeys). */
+export async function listGameLevels(profileId: string, age: AgeBand): Promise<Record<string, GameLevels>> {
+  const all = ((await (await db()).get('kv', levelsKey(profileId))) as Record<string, GameLevels> | undefined) ?? {};
+  const out: Record<string, GameLevels> = {};
+  for (const [k, v] of Object.entries(all)) if (k.endsWith(`:${age}`)) out[k.slice(0, -(age.length + 1))] = v;
+  return out;
+}
+
+/** Remembers the setting last used in an activity. */
+export async function chooseSetting(profileId: string, game: string, age: AgeBand, setting: Challenge): Promise<void> {
+  const d = await db();
+  const all = ((await d.get('kv', levelsKey(profileId))) as Record<string, GameLevels> | undefined) ?? {};
+  const key = levelsOf(game, age);
+  all[key] = { ...(all[key] ?? newGameLevels()), setting };
+  await d.put('kv', all, levelsKey(profileId));
+}
+
 // ----- progress -----
 
 const progressKey = (profileId: string, game: string, item: string) => `${profileId}|${game}|${item}`;
@@ -193,6 +220,8 @@ export interface RoundOutcome {
   island?: string;
   /** extra points for finding more than was asked (a word search) */
   extra?: number;
+  /** the level of the map that was played (then the setting is the challenge of the record) */
+  level?: number;
   record: Omit<RoundRecord, 'id' | 'profileId' | 'game' | 'item' | 'stars' | 'score' | 'at'>;
 }
 
@@ -212,12 +241,14 @@ export interface RoundSaved {
   sticker?: Award;
   /** the child's profile as it is now (points, stickers) */
   profile?: Profile;
+  /** the level passed for the first time, and the level to play next */
+  passed?: { level: number; next: number; firstTime: boolean };
 }
 
 /** Stores a finished round: the stars are added to the child's total and the progress is updated. */
 export async function saveRound(o: RoundOutcome): Promise<RoundSaved> {
   const d = await db();
-  const tx = d.transaction(['profiles', 'progress', 'rounds'], 'readwrite');
+  const tx = d.transaction(['profiles', 'progress', 'rounds', 'kv'], 'readwrite');
   const now = Date.now();
   const key = progressKey(o.profileId, o.game, o.item);
   const old = await tx.objectStore('progress').get(key);
@@ -243,15 +274,28 @@ export async function saveRound(o: RoundOutcome): Promise<RoundSaved> {
   let paid: Payout | undefined;
   let unlocked: Challenge | undefined;
   let sticker: Award | undefined;
+  let passed: RoundSaved['passed'];
   if (profile) {
     paid = payout(o.stars, o.record.challenge, o.island ?? '', recent, o.extra ?? 0);
     credit(profile, paid);
-    if (o.stars === 3) {
+    if (o.level !== undefined) {
+      // the map of levels: a level is passed with enough stars, a sticker comes at every tenth level
+      const store = tx.objectStore('kv');
+      const all = ((await store.get(levelsKey(o.profileId))) as Record<string, GameLevels> | undefined) ?? {};
+      const key = levelsOf(o.game, o.record.age);
+      const result = passLevel(all[key], o.record.challenge, o.level, o.stars);
+      all[key] = result.levels;
+      await store.put(all, levelsKey(o.profileId));
+      unlocked = result.opened;
+      passed = { level: o.level, next: result.levels.reached[o.record.challenge] ?? 1, firstTime: result.firstTime };
+      if (result.milestone) {
+        profile.stickers ??= {};
+        sticker = awardMilestone(profile.stickers, o.game, o.record.challenge, result.milestone, o.record.age, profile.gender) ?? undefined;
+      }
+    } else if (o.stars === 3) {
       const open = levelsOpen(profile.threes, profile.challenge);
       profile.threes = { ...profile.threes, [o.record.challenge]: (profile.threes?.[o.record.challenge] ?? 0) + 1 };
       if (levelsOpen(profile.threes, profile.challenge) > open) unlocked = CHALLENGES[open];
-    }
-    if (o.stars === 3) {
       profile.stickers ??= {};
       sticker = award(profile.stickers, o.game, o.record.challenge, o.record.age, profile.gender) ?? undefined;
     }
@@ -259,7 +303,7 @@ export async function saveRound(o: RoundOutcome): Promise<RoundSaved> {
     await tx.objectStore('profiles').put(profile);
   }
   await tx.done;
-  return { totalStars, newBest, best, paid, unlocked, sticker, profile: profile ?? undefined };
+  return { totalStars, newBest, best, paid, unlocked, sticker, passed, profile: profile ?? undefined };
 }
 
 export async function listRounds(profileId: string): Promise<RoundRecord[]> {

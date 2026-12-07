@@ -36,6 +36,10 @@ import { sentenceQuiz } from './english/sentence';
 import { gapQuiz } from './english/gap';
 import { openTale } from './tales';
 import { colourScreen, learnScreen, sketchScreen } from '../draw/views';
+import { levelMapScreen } from '../ui/levelmap';
+import { mapsOn, setPlayContext } from './levelplay';
+import { GAMES } from './registry';
+import { CHALLENGES, type Challenge } from '../levels';
 import { openDuel } from './duel/view';
 import { DUEL_GAMES, type DuelGame } from './duel/logic';
 
@@ -108,5 +112,22 @@ export function registerGames(): void {
   const duelTitle = { tug: 'gameTug', eyes: 'gameEyes', pairs2: 'gamePairs2', four: 'gameFour', seek2: 'gameSeek2' } as const;
   for (const id of DUEL_GAMES) {
     registerGame({ id, island: 'together', title: duelTitle[id], pic: duelPic[id], ages: ['3-5', '6-8', '9-11'], picker: true, fun: true, open: (args) => openDuel(id, args) });
+  }
+  // Every quiz activity opens on its map of a hundred levels; a round is played at one level of it.
+  {
+    for (const g of GAMES) {
+      if (!g.bands || g.fun || g.picker || g.island === 'drawing') continue;
+      const round = g.open;
+      g.open = (args) => {
+        // (the tests of single games switch the map off)
+        if (!mapsOn()) return round(args);
+        if (args[0] === 'play') {
+          const setting = CHALLENGES.includes(args[1] as Challenge) ? (args[1] as Challenge) : 'gentle';
+          setPlayContext({ game: g.id, setting, level: Math.max(1, Math.min(100, Number(args[2]) || 1)) });
+          return round([]);
+        }
+        return levelMapScreen(g.id);
+      };
+    }
   }
 }

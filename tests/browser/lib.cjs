@@ -21,11 +21,13 @@ async function open({ width, height, shots, touch = false }) {
   let n = 0;
   const app = {
     browser, context, page, problems,
-    async start() {
+    async start({ maps = false } = {}) {
       await page.goto(URL);
       await page.waitForFunction(() => window.__leerland && window.__leerland.ready === true);
       // the lessons of the tutor have their own test
-      await page.evaluate(() => { localStorage.setItem('leerland-lessons', 'off'); localStorage.setItem('leerland-unlock-all', 'yes'); localStorage.setItem('leerland-grow', '0'); });
+      await page.evaluate(() => { localStorage.setItem('leerland-lessons', 'off'); localStorage.setItem('leerland-unlock-all', 'yes'); localStorage.setItem('leerland-grow', '0'); }, undefined);
+      // the map of levels has its own test; the others look at one game at a time
+      await page.evaluate((m) => { if (m) localStorage.removeItem('leerland-maps'); else localStorage.setItem('leerland-maps', 'off'); }, maps);
     },
     async shot(name) {
       if (!shots) return;

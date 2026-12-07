@@ -68,7 +68,7 @@ function animateClock(holder: HTMLElement, from: { h: number; m: number }, to: {
 export function withLesson(g: Game, args: string[]): Screen | Promise<Screen> {
   const steps = LESSONS[g.id];
   // A game with a list to choose from (letters, stories, words ...) gives its lesson on the list only.
-  if (!steps || !lessonsOn() || ((g.picker || g.id === 'write') && args.length > 0)) return g.open(args);
+  if (!steps || !lessonsOn() || ((g.picker || g.id === 'write') && args.length > 0) || args[0] === 'play') return g.open(args);
 
   let index = 0;
   let over = false;

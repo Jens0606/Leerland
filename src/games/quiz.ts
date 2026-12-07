@@ -3,10 +3,11 @@
 // stars at the end, and questions that get harder or easier with how the
 // child is doing. At the challenge level a clock runs and there is a score
 // to beat.
-import { back, go, state, type Screen } from '../app';
+import { back, go, replace, state, type Screen } from '../app';
 import { getProgress } from '../db';
 import { t, ui } from '../i18n';
-import { clockFactor, isTimed, nextTier, roundLength, roundStars, tierRange, type Level, type TierBands } from '../levels';
+import { PASS_STARS, LEVELS, clockFactor, isTimed, levelClock, nextTier, pickTier, roundLength, roundStars, tierAt, tierRange, type Level, type TierBands } from '../levels';
+import { takePlayContext } from './levelplay';
 import { sfx } from '../sfx';
 import { say, stopVoice } from '../voice/player';
 import { button, h, pic, shuffle, wait } from '../ui/dom';
@@ -94,6 +95,8 @@ interface Hook {
   index: number;
   total: number;
   tier: number;
+  /** the step of difficulty with its fraction */
+  exact: number;
   kind: 'choice' | 'number' | 'custom';
   /** index of the right option, the right number, or the word to build */
   correct: number | string;
@@ -103,14 +106,16 @@ interface Hook {
 
 export function quizScreen(spec: QuizSpec): Promise<Screen> {
   return (async () => {
-    const lv = level();
+    // A round started from the map of levels has its own setting and level.
+    const mapped = takePlayContext(spec.game);
+    const lv = mapped ? { age: state.profile!.age, challenge: mapped.setting } : level();
     const p = state.profile!;
     const range = tierRange(spec.bands, lv);
     const item = spec.item ?? lv.age;
-    const progress = await getProgress(p.id, spec.game, item);
+    const progress = mapped ? undefined : await getProgress(p.id, spec.game, item);
     // The automatic tests can ask for a step directly, to look at every one of them.
     const asked = Number(testHook().tier);
-    const tier = asked > 0 ? asked : Math.min(range.max, Math.max(range.min, progress?.tier ?? range.start));
+    const tier = asked > 0 ? asked : mapped ? tierAt(spec.bands, lv.age, mapped.setting, mapped.level) : Math.min(range.max, Math.max(range.min, progress?.tier ?? range.start));
     const timed = !spec.untimed && isTimed(lv, state.settings.timers);
     const base = spec.length ? spec.length(lv) : roundLength(lv.age);
     const startedAt = Date.now();
@@ -154,6 +159,7 @@ export function quizScreen(spec: QuizSpec): Promise<Screen> {
       index,
       total,
       tier: Math.round(tier),
+      exact: tier,
       kind: current.answer.kind,
       correct: current.answer.kind === 'choice' ? current.answer.correct : current.answer.kind === 'number' ? current.answer.value : current.answer.key,
       timed,
@@ -169,7 +175,7 @@ export function quizScreen(spec: QuizSpec): Promise<Screen> {
     };
 
     /** The middle age group gets twice as long as the question says. */
-    const secondsOf = () => (current.seconds ?? 20) * (lv.age === '6-8' ? 2 : 1) * clockFactor(lv.challenge);
+    const secondsOf = () => (current.seconds ?? 20) * (lv.age === '6-8' ? 2 : 1) * clockFactor(lv.challenge) * (mapped ? levelClock(mapped.level) : 1);
 
     const stopClock = () => {
       cancelAnimationFrame(clock);
@@ -205,7 +211,7 @@ export function quizScreen(spec: QuizSpec): Promise<Screen> {
       const back = index >= base ? missed[index - base] : undefined;
       let signature = '';
       for (let tries = 0; tries < 12; tries++) {
-        current = spec.make(Math.round(tier), rnd, lv, back);
+        current = spec.make(mapped ? pickTier(tier, rnd, range.max) : Math.round(tier), rnd, lv, back);
         signature = JSON.stringify([current.say, current.answer]);
         if (back !== undefined || !seenBefore.has(signature)) break;
       }
@@ -387,7 +393,8 @@ export function quizScreen(spec: QuizSpec): Promise<Screen> {
         item,
         stars: earned,
         tier: Math.round(tier),
-        nextTier: nextTier(tier, result, range, lv.challenge),
+        nextTier: mapped ? undefined : nextTier(tier, result, range, lv.challenge),
+        level: mapped?.level,
         total: base,
         firstTry: result.firstTry,
         score: timed ? score : undefined,
@@ -402,6 +409,19 @@ export function quizScreen(spec: QuizSpec): Promise<Screen> {
       clockBar.hidden = true;
       over = true;
       setHook({ ...hook(), finished: true });
+      if (mapped) {
+        // the map of levels: with enough stars the next level opens, and the way on is "next"
+        const passedNow = earned >= PASS_STARS;
+        const nextLevel = mapped.level + 1;
+        const play = (n: number) => replace(`/game/${spec.game}/play/${mapped.setting}/${n}`);
+        showResults(stage, f, saved, {
+          again: () => play(mapped.level),
+          back,
+          next: passedNow ? () => (nextLevel > LEVELS ? replace(`/game/${spec.game}`) : play(nextLevel)) : undefined,
+        }, h('p', { class: `level-line ${passedNow ? 'passed' : 'again'}`, 'data-level': mapped.level, 'data-passed': passedNow ? 1 : 0, 'data-next': passedNow ? Math.min(nextLevel, LEVELS + 1) : mapped.level },
+          passedNow ? ui('levelPassed', { n: mapped.level }) : ui('levelTryAgain', { n: mapped.level })));
+        return;
+      }
       showResults(stage, f, saved, {
         again: spec.again ?? (() => go(spec.item ? `/game/${spec.game}/${spec.item}` : `/game/${spec.game}`)),
         back,

@@ -556,7 +556,7 @@ public class AppFlowTest {
     private void start() throws Exception {
         waitFor("the app to start", "window.__leerland && window.__leerland.ready", 90_000);
         // the lessons of the tutor are tested in the browser; here they would only be in the way
-        eval("localStorage.setItem('leerland-lessons','off');localStorage.setItem('leerland-unlock-all','yes');localStorage.setItem('leerland-grow','0');return 1;");
+        eval("localStorage.setItem('leerland-lessons','off');localStorage.setItem('leerland-unlock-all','yes');localStorage.setItem('leerland-grow','0');localStorage.setItem('leerland-maps','off');return 1;");
         awaitFront();
     }
 
