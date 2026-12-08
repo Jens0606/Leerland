@@ -14,7 +14,12 @@ export interface ToolState {
   colour: string;
   /** index in the sizes */
   size: number;
+  /** strokes of the brush and pencil stay inside the area they were started in (Pen.Up style) */
+  inside: boolean;
 }
+
+/** The choice of "stay inside the lines" is kept from one picture to the next. */
+let insideChoice = true;
 
 export interface ToolOptions {
   tools: ToolId[];
@@ -23,6 +28,8 @@ export interface ToolOptions {
   sizes?: readonly number[];
   onUndo: () => void;
   onClear: () => void;
+  /** shows the "stay inside the lines" switch */
+  insideSwitch?: boolean;
   /** called when something changed (tool, colour, size) */
   onChange?: (s: ToolState) => void;
 }
@@ -39,7 +46,7 @@ const TOOL_PIC: Record<ToolId, string> = { fill: 'droplet', brush: 'paintbrush',
 
 export function toolbox(o: ToolOptions): Toolbox {
   const sizes = o.sizes ?? SIZES;
-  const state: ToolState = { tool: o.start, colour: o.colour ?? CRAYONS[0].hex, size: 1 };
+  const state: ToolState = { tool: o.start, colour: o.colour ?? CRAYONS[0].hex, size: 1, inside: insideChoice };
   const changed = (): void => o.onChange?.(state);
 
   const toolRow = h('div', { class: 'tool-row' });
@@ -61,6 +68,15 @@ export function toolbox(o: ToolOptions): Toolbox {
   const clear = button('tool', () => o.onClear(), icon('trash'), h('span', { class: 'tool-name' }, ui('drawClear')));
   clear.dataset.action = 'clear';
   toolRow.append(undo, clear);
+
+  const inside = h('input', { type: 'checkbox', class: 'inside-box' }) as HTMLInputElement;
+  inside.checked = state.inside;
+  inside.dataset.action = 'inside';
+  inside.addEventListener('change', () => {
+    state.inside = insideChoice = inside.checked;
+    changed();
+  });
+  const insideRow = h('label', { class: 'inside-row' }, inside, h('span', { class: 'inside-track', 'aria-hidden': 'true' }), h('span', { class: 'inside-text' }, ui('drawInside')));
 
   const sizeRow = h('div', { class: 'size-row' });
   const sizeButtons: HTMLButtonElement[] = [];
@@ -121,6 +137,7 @@ export function toolbox(o: ToolOptions): Toolbox {
     for (const [id, b] of toolButtons) b.classList.toggle('on', id === state.tool);
     sizeButtons.forEach((b, i) => b.classList.toggle('on', i === state.size));
     sizeRow.classList.toggle('off', state.tool === 'fill');
+    insideRow.classList.toggle('off', state.tool === 'fill' || state.tool === 'erase');
   }
   mark();
   swatchButtons.get(state.colour)?.classList.add('on');
@@ -128,6 +145,7 @@ export function toolbox(o: ToolOptions): Toolbox {
   const el = h('aside', { class: 'toolbox' },
     toolRow,
     h('div', { class: 'size-line' }, current, sizeRow),
+    ...(o.insideSwitch ? [insideRow] : []),
     grid,
     h('div', { class: 'sliders' }, hue, light));
   return {

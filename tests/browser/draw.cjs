@@ -100,20 +100,21 @@ const section = (name) => console.log(`- ${name}`);
     await page.locator('[data-game="colour"]').click();
     await waitDraw('colour-list');
     const tabs = await page.locator('.draw-tab').evaluateAll((els) => els.map((e) => e.dataset.tab));
-    check('a tab "for you" and a tab for each group', tabs[0] === 'you' && tabs.length >= 18, tabs.join(','));
-    check('"for you" is open first', (await page.locator('.draw-tab.on').getAttribute('data-tab')) === 'you');
+    check('a tab "for you", a tab for each group, and the detailed pictures last', tabs[0].startsWith('a_') && tabs.includes('you') && tabs.includes('wild') && !tabs.includes('sport') && !tabs.includes('tools'), tabs.join(','));
+    check('the first detailed theme is open first', (await page.locator('.draw-tab.on').getAttribute('data-tab')) === tabs[0]);
+    await page.locator('.draw-tab[data-tab="you"]').click();
     const forYou = await page.locator('.colour-thumb').count();
     check('"for you" has a good number of pictures', forYou >= 20, String(forYou));
     let total = 0;
     const names = new Set();
-    for (const t of tabs.slice(1)) {
+    for (const t of tabs.filter((x) => x !== 'you' && !x.startsWith('a_'))) {
       await page.locator(`.draw-tab[data-tab="${t}"]`).click();
       const list = await page.locator('.colour-thumb').evaluateAll((els) => els.map((e) => e.dataset.page));
       total += list.length;
       list.forEach((n) => names.add(n));
       check(`group ${t}: pictures to choose`, list.length >= 20, String(list.length));
     }
-    check('hundreds of different pictures', names.size >= 500, String(names.size));
+    check('many different simple pictures as well', names.size >= 150, String(names.size));
     await page.locator('.draw-tab[data-tab="wild"]').click();
     await fits('picker');
     await app.shot('picker');
@@ -208,6 +209,102 @@ const section = (name) => console.log(`- ${name}`);
       }
     }
     check(`${sample.length} pages open, each with a good number of areas`, bad.length === 0, bad.slice(0, 8).join(' '));
+
+    section('colouring: detailed pages, "stay inside the lines", zoom');
+    await page.evaluate(() => { location.hash = '#/game/colour'; });
+    await waitDraw('colour-list');
+    const art = tabs.filter((x) => x.startsWith('a_'));
+    check('themes of detailed pictures', art.length >= 6, art.join(','));
+    let detailed = 0;
+    for (const t of art) {
+      await page.locator(`.draw-tab[data-tab="${t}"]`).click();
+      const n = await page.locator('.colour-thumb').count();
+      detailed += n;
+      check(`theme ${t}: at least four pictures`, n >= 4, String(n));
+    }
+    check('dozens of detailed pictures', detailed >= 40, String(detailed));
+    await page.locator(`.draw-tab[data-tab="${art[0]}"]`).click();
+    await fits('detailed picker');
+    await app.shot('picker-detailed');
+    await page.locator('.colour-thumb').first().click();
+    await waitDraw('colour');
+    d = await D();
+    check('the page is large (1536 px) and has many areas', d.detailed === true && d.size === 1536 && d.regions >= 25, JSON.stringify(d));
+    check('"stay inside the lines" is on to begin with', d.inside === true && (await page.locator('[data-action="inside"]').isChecked()));
+    await fits('detailed page');
+    await app.shot('colour-detailed');
+    const alphaAt = (fx, fy) => page.evaluate(([x, y]) => {
+      const c = document.querySelectorAll('.colour-page canvas')[1];
+      return c.getContext('2d').getImageData(Math.floor(c.width * x), Math.floor(c.height * y), 1, 1).data[3];
+    }, [fx, fy]);
+    await page.locator('[data-tool="brush"]').first().click();
+    await page.locator('[data-size="2"]').click();
+    await page.locator('.swatch[data-swatch="#2f5fd0"]').click();
+    await dragStage([[0.5, 0.5], [0.3, 0.3], [0.04, 0.04]]);
+    check('inside: the stroke started in the middle paints there', (await alphaAt(0.5, 0.5)) > 200);
+    check('inside: and stays out of the other area (the corner)', (await alphaAt(0.04, 0.04)) === 0, String(await alphaAt(0.04, 0.04)));
+    await page.locator('[data-action="undo"]').click();
+    await page.locator('.inside-row').click();
+    check('the switch turns off', (await D()).inside === false);
+    await dragStage([[0.5, 0.5], [0.3, 0.3], [0.04, 0.04]]);
+    check('outside the lines it paints everywhere', (await alphaAt(0.04, 0.04)) > 200 && (await alphaAt(0.5, 0.5)) > 200);
+    await page.locator('[data-action="clear"]').click();
+    await page.locator('.inside-row').click();
+    check('the switch turns on again', (await D()).inside === true);
+    await page.locator('[data-tool="fill"]').first().click();
+    check('with the fill tool the switch is greyed out', await page.locator('.inside-row.off').count() === 1);
+
+    // zoom
+    check('not zoomed', (await D()).zoom === 1 && (await page.locator('[data-action="zoom-out"]').isDisabled()));
+    await page.locator('[data-action="zoom-in"]').click();
+    await page.locator('[data-action="zoom-in"]').click();
+    check('zoom in twice', Math.abs((await D()).zoom - 2.56) < 0.05, String((await D()).zoom));
+    await page.locator('.swatch[data-swatch="#e53935"]').click();
+    await tapStage(0.5, 0.5);
+    check('a tap on a zoomed picture still lands where the finger is', hex(await pixel(0.5, 0.5)) === '#e53935');
+    check('and only paints that area', hex(await pixel(0.02, 0.02)) === '#ffffff');
+    await page.locator('[data-action="zoom-hand"]').click();
+    check('the hand is on', (await D()).hand === true);
+    const tf0 = await page.locator('.colour-page').evaluate((e) => e.style.transform);
+    const ops0 = (await D()).ops;
+    await dragStage([[0.6, 0.6], [0.4, 0.4]]);
+    const tf1 = await page.locator('.colour-page').evaluate((e) => e.style.transform);
+    check('the hand moves the picture and paints nothing', tf0 !== tf1 && (await D()).ops === ops0, `${tf0} → ${tf1}`);
+    await page.locator('[data-action="zoom-hand"]').click();
+    await page.locator('[data-action="zoom-fit"]').click();
+    check('"fit" shows the whole picture again', (await D()).zoom === 1 && (await page.locator('.colour-page').evaluate((e) => e.style.transform)) === '');
+    const sb = await stageBox();
+    await page.mouse.move(sb.x + sb.width / 2, sb.y + sb.height / 2);
+    await page.mouse.wheel(0, -400);
+    await sleep(100);
+    check('the mouse wheel zooms', (await D()).zoom >= 1.19, String((await D()).zoom));
+    await page.locator('[data-action="zoom-fit"]').click();
+    // the next detailed picture
+    const was = (await D()).page;
+    await page.locator('[data-action="next-picture"]').click();
+    await page.waitForFunction((p) => window.__leerland.draw && window.__leerland.draw.kind === 'colour' && window.__leerland.draw.page !== p, was);
+    check('"next picture" stays with detailed ones', (await D()).detailed === true);
+    // every detailed page opens, with a sensible number of areas
+    const ids = [];
+    for (const t of art) {
+      await page.evaluate(() => { location.hash = '#/game/colour'; });
+      await waitDraw('colour-list');
+      await page.locator(`.draw-tab[data-tab="${t}"]`).click();
+      ids.push(...(await page.locator('.colour-thumb').evaluateAll((els) => els.map((e) => e.dataset.page))));
+    }
+    const sampleArt = process.env.DRAW_ALL ? ids : ids.filter((_, i) => i % 4 === 0);
+    const badArt = [];
+    for (const id of sampleArt) {
+      await page.evaluate((n) => { location.hash = `#/game/colour/${n}`; }, id);
+      try {
+        await page.waitForFunction((n) => window.__leerland.draw && window.__leerland.draw.page === n, id, { timeout: 15000 });
+        const r = await D();
+        if (!(r.regions >= 20 && r.regions <= 3000)) badArt.push(`${id}:${r.regions}`);
+      } catch {
+        badArt.push(`${id}:no page`);
+      }
+    }
+    check(`${sampleArt.length} detailed pages open, each with a good number of areas`, badArt.length === 0, badArt.slice(0, 8).join(' '));
 
     section('drawing freely');
     await page.evaluate(() => { location.hash = '#/island/drawing'; });

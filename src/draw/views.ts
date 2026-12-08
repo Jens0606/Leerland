@@ -10,7 +10,9 @@ import { backButton, playerChip, speaker, topBar } from '../ui/common';
 import { BASE } from '../platform';
 import { button, h, icon, pic, svg } from '../ui/dom';
 import { say } from '../voice/player';
-import { LESSON_BY_ID, lessonSvg, lessonsFor, type Lesson } from './lessons';
+import { ART_BY_ID, LESSON_BY_ID, THEMES, detailedFirst, detailedShown, lessonsFor, simpleGroupFor } from './catalogue';
+import { lessonSvg, lineWidth, pathMarkup, type Lesson } from './lessons';
+import { zoomView } from './zoom';
 import { StrokeLayer, addPoint, trackPointer, type Stroke } from './pad';
 import { ColourPage } from './page';
 import { toolbox, type Toolbox } from './tools';
@@ -23,20 +25,33 @@ let lastTab = '';
 export function colourPicker(): Screen {
   const p = state.profile!;
   const groups = groupsFor(p.gender);
-  const tabs: Array<{ id: string; label: string; pic: string; items: string[] }> = [
+  interface Tab {
+    id: string;
+    label: string;
+    pic: string;
+    items: string[];
+  }
+  const simple: Tab[] = [
     { id: 'you', label: ui('drawForYou'), pic: 'glowing-star', items: forYou(p.gender) },
-    ...groups.map((g: Group) => ({ id: g.id, label: g[lang()], pic: g.pic, items: g.items })),
+    ...groups.filter((g) => simpleGroupFor(g.id, p.age)).map((g: Group) => ({ id: g.id, label: g[lang()], pic: g.pic, items: g.items })),
   ];
-  if (!tabs.some((x) => x.id === lastTab)) lastTab = 'you';
+  const detailed: Tab[] = detailedShown(p.age) ? THEMES.filter((t) => t.items.length).map((t) => ({ id: `a_${t.id}`, label: t[lang()], pic: t.pic, items: t.items.map((l) => l.id) })) : [];
+  const tabs = detailedFirst(p.age) ? [...detailed, ...simple] : [...simple, ...detailed];
+  if (!tabs.some((x) => x.id === lastTab)) lastTab = tabs[0].id;
   const bar = h('div', { class: 'draw-tabs', role: 'tablist' });
   const grid = h('div', { class: 'colour-grid' });
   const show = (id: string): void => {
     lastTab = id;
     const tab = tabs.find((x) => x.id === id)!;
     for (const b of bar.querySelectorAll('button')) b.classList.toggle('on', (b as HTMLElement).dataset.tab === id);
+    grid.classList.toggle('detailed', id.startsWith('a_'));
     grid.replaceChildren(
       ...tab.items.map((name) => {
-        const b = button('colour-thumb', () => go(`/game/colour/${name}`), h('img', { class: 'pic', src: `${BASE}pics/${name}.svg`, alt: '', draggable: 'false', loading: 'lazy' }));
+        const art = ART_BY_ID.get(name);
+        const thumb = art
+          ? thumbOf(art)
+          : h('img', { class: 'pic', src: `${BASE}pics/${name}.svg`, alt: '', draggable: 'false', loading: 'lazy' });
+        const b = button('colour-thumb', () => go(`/game/colour/${name}`), thumb);
         b.dataset.page = name;
         return b;
       }),
@@ -60,35 +75,54 @@ export function colourPicker(): Screen {
   return { el };
 }
 
+/** A small picture of a detailed drawing. */
+function thumbOf(l: Lesson): SVGSVGElement {
+  const box = l.size ?? 100;
+  const art = svg('svg', { viewBox: `0 0 ${box} ${box}`, class: 'pic art-thumb', 'aria-hidden': 'true' });
+  art.innerHTML = lessonSvg(l);
+  return art;
+}
+
 export async function colourScreen(args: string[]): Promise<Screen> {
   const name = args[0];
   if (!name) return colourPicker();
+  const art = ART_BY_ID.get(name);
   let box!: Toolbox;
   let page: ColourPage;
   try {
-    page = await ColourPage.load(name, () => box.state, () => box.width());
+    page = art ? await ColourPage.loadLesson(art, () => box.state, () => box.width()) : await ColourPage.load(name, () => box.state, () => box.width());
   } catch {
     replace('/game/colour');
     return { el: h('main', {}) };
   }
+  const stage = h('div', { class: 'easel-stage' }, page.el);
+  const view = zoomView(stage, page.el, { onGesture: () => page.abort(), onChange: () => publish() });
+  stage.append(view.controls);
   box = toolbox({
     tools: ['fill', 'brush', 'erase'],
     start: 'fill',
+    sizes: art ? [4, 9, 20] : undefined,
+    insideSwitch: true,
     onUndo: () => void page.undo(),
     onClear: () => page.clear(),
     onChange: () => publish(),
   });
-  const publish = (): void => {
+  function publish(): void {
+    if (!box) return;
+    page.inside = box.state.inside;
+    page.paused = view.hand();
     box.setCanUndo(page.count > 0);
-    hook().draw = { kind: 'colour', page: name, regions: page.regions.count, ops: page.count, coloured: page.coloured, colour: box.state.colour, tool: box.state.tool };
-  };
+    hook().draw = {
+      kind: 'colour', page: name, regions: page.regions.count, ops: page.count, coloured: page.coloured, colour: box.state.colour, tool: box.state.tool,
+      inside: box.state.inside, size: page.size, zoom: view.scale(), hand: view.hand(), detailed: Boolean(art),
+    };
+  }
   page.onChange = publish;
   publish();
 
   // the next picture of the same group
-  const group = groupOf(name);
+  const list = art ? (THEMES.find((x) => x.items.includes(art))?.items.map((l) => l.id) ?? []) : (groupOf(name)?.items ?? []);
   const next = (): void => {
-    const list = group?.items ?? [];
     const at = list.indexOf(name);
     replace(`/game/colour/${list[(at + 1) % list.length]}`);
   };
@@ -96,9 +130,9 @@ export async function colourScreen(args: string[]): Promise<Screen> {
   nextButton.dataset.action = 'next-picture';
   const el = h('main', { class: 'screen draw-screen' },
     topBar({ title: t('gameColour'), say: [t('gameColour')], right: [nextButton] }),
-    h('div', { class: 'easel' }, h('div', { class: 'easel-stage' }, page.el), box.el),
+    h('div', { class: 'easel' }, stage, box.el),
   );
-  return { el, dispose: () => page.dispose() };
+  return { el, dispose: () => (view.stop(), page.dispose()) };
 }
 
 // ---------- free drawing ----------
@@ -153,8 +187,7 @@ function followPen(el: HTMLElement, size: number, layer: StrokeLayer, box: () =>
     },
     up: () => {
       if (!live) return;
-      layer.strokes.push(live);
-      layer.redraw();
+      layer.add(live);
       live = null;
       done();
     },
@@ -163,13 +196,13 @@ function followPen(el: HTMLElement, size: number, layer: StrokeLayer, box: () =>
 
 // ---------- learning to draw ----------
 
-const LEVEL_TEXT = { 1: 'drawEasy', 2: 'drawMedium', 3: 'drawHard' } as const;
+const LEVEL_TEXT = { 1: 'drawEasy', 2: 'drawMedium', 3: 'drawHard', 4: 'drawExpert' } as const;
 
 export function learnPicker(): Screen {
   const p = state.profile!;
   const grid = h('div', { class: 'lesson-grid' });
-  for (const l of lessonsFor(p.gender)) {
-    const art = svg('svg', { viewBox: '0 0 100 100', class: 'lesson-thumb', 'aria-hidden': 'true' });
+  for (const l of lessonsFor(p.gender, p.age)) {
+    const art = svg('svg', { viewBox: `0 0 ${l.size ?? 100} ${l.size ?? 100}`, class: 'lesson-thumb', 'aria-hidden': 'true' });
     art.innerHTML = lessonSvg(l);
     const b = button('lesson-card', () => go(`/game/learn/${l.id}`), art, h('span', { class: 'lesson-name' }, l[lang()]), h('span', { class: `lesson-level level-${l.level}`, title: ui(LEVEL_TEXT[l.level]) }, '●'.repeat(l.level)));
     b.dataset.lesson = l.id;
@@ -181,7 +214,7 @@ export function learnPicker(): Screen {
     h('p', { class: 'draw-note' }, ui('drawNoPoints')),
     grid,
   );
-  hook().draw = { kind: 'learn-list', lessons: lessonsFor(p.gender).length };
+  hook().draw = { kind: 'learn-list', lessons: lessonsFor(p.gender, p.age).length };
   return { el };
 }
 
@@ -189,14 +222,15 @@ export function learnScreen(args: string[]): Screen {
   const found = LESSON_BY_ID.get(args[0] ?? '');
   if (!found) return learnPicker();
   const lesson: Lesson = found;
-  const SIZE = 600;
+  const SIZE = lesson.size && lesson.size > 100 ? 1200 : 600;
+  const box100 = lesson.size ?? 100;
   let index = 0;
   let over = false;
   const layer = new StrokeLayer(SIZE);
   layer.canvas.className = 'layer';
   const pad = h('div', { class: 'sketch-page lesson-pad' }, layer.canvas);
 
-  const demo = svg('svg', { viewBox: '0 0 100 100', class: 'lesson-demo', 'aria-label': ui('drawWatch') });
+  const demo = svg('svg', { viewBox: `0 0 ${box100} ${box100}`, class: 'lesson-demo', 'aria-label': ui('drawWatch') });
   const stepText = h('p', { class: 'lesson-step' });
   const dots = h('div', { class: 'lesson-dots' });
   const publish = (): void => {
@@ -207,7 +241,7 @@ export function learnScreen(args: string[]): Screen {
     tools: ['pen', 'erase'],
     start: 'pen',
     colour: '#2b2b2b',
-    sizes: [8, 14, 24],
+    sizes: SIZE > 600 ? [5, 9, 16] : [8, 14, 24],
     onUndo: () => {
       layer.undo();
       publish();
@@ -224,15 +258,18 @@ export function learnScreen(args: string[]): Screen {
   const NOW = '#e8641b';
   const paint = (): void => {
     const parts: string[] = [];
+    const defs: string[] = [];
+    const base = lineWidth(lesson);
     lesson.steps.forEach((step, i) => {
       if (i > index) return;
       const now = i === index;
       step.forEach((piece, j) => {
         const style = now ? ` style="--i:${j}"` : '';
-        parts.push(`<path class="${now ? 'now' : 'before'}${piece.dot ? ' spot' : ''}" d="${piece.d}" pathLength="1" fill="${piece.dot ? (now ? NOW : INK) : 'none'}" stroke="${now ? NOW : INK}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"${style}/>`);
+        const ink = now ? NOW : INK;
+        parts.push(pathMarkup(piece, defs, ink, base, ` class="${now ? 'now' : 'before'}${piece.dot ? ' spot' : ''}" pathLength="1"`, style));
       });
     });
-    demo.innerHTML = parts.join('');
+    demo.innerHTML = (defs.length ? `<defs>${defs.join('')}</defs>` : '') + parts.join('');
     stepText.textContent = ui('drawStep', { n: index + 1, m: lesson.steps.length });
     dots.replaceChildren(...lesson.steps.map((_, i) => h('span', { class: `dot${i === index ? ' on' : i < index ? ' past' : ''}` })));
     back.disabled = index === 0;
@@ -269,9 +306,9 @@ export function learnScreen(args: string[]): Screen {
   function finish(): void {
     over = true;
     const mine = h('img', { class: 'finish-art', alt: '', src: layer.canvas.toDataURL('image/png') });
-    const model = svg('svg', { viewBox: '0 0 100 100', class: 'finish-art model' });
+    const model = svg('svg', { viewBox: `0 0 ${box100} ${box100}`, class: 'finish-art model' });
     model.innerHTML = lessonSvg(lesson);
-    const lessons = lessonsFor(state.profile!.gender);
+    const lessons = lessonsFor(state.profile!.gender, state.profile!.age);
     const nextLesson = lessons[(lessons.findIndex((x: Lesson) => x.id === lesson.id) + 1) % lessons.length];
     const another = button('primary big', () => replace(`/game/learn/${nextLesson.id}`), icon('next'), h('span', {}, ui('drawAnother')));
     another.dataset.action = 'draw-another';

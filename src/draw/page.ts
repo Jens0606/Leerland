@@ -4,13 +4,16 @@
 // child does goes on one list, so that Undo takes back the last thing.
 import { BASE } from '../platform';
 import { h } from '../ui/dom';
-import { StrokeLayer, addPoint, trackPointer, type Dot, type Stroke } from './pad';
+import { StrokeLayer, addPoint, trackPointer, type Dot, type Mask, type Stroke } from './pad';
 import { packColour } from './palette';
-import { findRegions, outlineOf, type Regions } from './regions';
+import { LINE_ART, findRegions, labelLineArt, outlineOf, type Regions } from './regions';
+import { lessonSvg, type Lesson } from './lessons';
 import type { ToolState } from './tools';
 
-/** The pad is this many units wide and high. */
+/** The pad of a picture from the picture set is this many units wide and high. */
 export const SIZE = 480;
+/** The pad of a detailed picture (a lesson drawn as a colouring page): fine lines need many pixels. */
+export const DETAIL = 1536;
 const LINE = packColour('#2b2b2b');
 const WHITE = packColour('#ffffff');
 
@@ -19,34 +22,35 @@ type Op = { k: 'fill'; label: number; prev: number } | { k: 'stroke' };
 export class ColourPage {
   readonly el: HTMLElement;
   readonly regions: Regions;
+  /** the pad is this many units wide and high */
+  readonly size: number;
+  /** strokes stay inside the area they were started in */
+  inside = true;
+  /** while true a touch is not painting (the picture is being moved about) */
+  paused = false;
   private fills: HTMLCanvasElement;
   private fillCtx: CanvasRenderingContext2D;
-  private strokes = new StrokeLayer(SIZE);
+  private strokes: StrokeLayer;
   private cols: Uint32Array;
   private ops: Op[] = [];
   private stop: () => void;
+  private live: Stroke | null = null;
+  private boxes: Int32Array | null = null;
+  private masks = new Map<number, Mask>();
   /** called after anything changed */
   onChange: () => void = () => undefined;
 
-  private constructor(regions: Regions, private tools: () => ToolState, private width: () => number) {
+  private constructor(regions: Regions, lines: HTMLCanvasElement, private tools: () => ToolState, private width: () => number) {
     this.regions = regions;
+    this.size = regions.w;
+    this.strokes = new StrokeLayer(this.size);
     this.cols = new Uint32Array(regions.count).fill(WHITE);
     this.fills = document.createElement('canvas');
-    this.fills.width = SIZE;
-    this.fills.height = SIZE;
+    this.fills.width = this.size;
+    this.fills.height = this.size;
     this.fillCtx = this.fills.getContext('2d', { willReadFrequently: true })!;
 
-    const lines = document.createElement('canvas');
-    lines.width = SIZE;
-    lines.height = SIZE;
-    const lctx = lines.getContext('2d')!;
-    const img = lctx.createImageData(SIZE, SIZE);
-    const u32 = new Uint32Array(img.data.buffer);
-    const line = outlineOf(regions, 1);
-    for (let i = 0; i < line.length; i++) if (line[i]) u32[i] = LINE;
-    lctx.putImageData(img, 0, 0);
-
-    this.el = h('div', { class: 'colour-page', 'data-regions': regions.count });
+    this.el = h('div', { class: 'colour-page', 'data-regions': regions.count, 'data-size': this.size });
     for (const c of [this.fills, this.strokes.canvas, lines]) {
       c.className = 'layer';
       this.el.append(c);
@@ -66,7 +70,34 @@ export class ColourPage {
     const ctx = c.getContext('2d', { willReadFrequently: true })!;
     ctx.drawImage(img, 0, 0, SIZE, SIZE);
     const data = ctx.getImageData(0, 0, SIZE, SIZE);
-    return new ColourPage(findRegions(data.data, SIZE, SIZE), tools, width);
+    const regions = findRegions(data.data, SIZE, SIZE);
+    const lines = document.createElement('canvas');
+    lines.width = SIZE;
+    lines.height = SIZE;
+    const lctx = lines.getContext('2d')!;
+    const out = lctx.createImageData(SIZE, SIZE);
+    const u32 = new Uint32Array(out.data.buffer);
+    const edge = outlineOf(regions, 1);
+    for (let i = 0; i < edge.length; i++) if (edge[i]) u32[i] = LINE;
+    lctx.putImageData(out, 0, 0);
+    return new ColourPage(regions, lines, tools, width);
+  }
+
+  /** Makes a page of a detailed drawing: the lines are drawn crisp at DETAIL pixels, the areas are the shapes they close. */
+  static async loadLesson(lesson: Lesson, tools: () => ToolState, width: () => number, px = DETAIL): Promise<ColourPage> {
+    const box = lesson.size ?? 100;
+    const markup = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${box} ${box}" width="${px}" height="${px}">${lessonSvg(lesson)}</svg>`;
+    const img = new Image();
+    img.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(markup)}`;
+    await img.decode();
+    const lines = document.createElement('canvas');
+    lines.width = px;
+    lines.height = px;
+    const ctx = lines.getContext('2d', { willReadFrequently: true })!;
+    ctx.drawImage(img, 0, 0, px, px);
+    const data = ctx.getImageData(0, 0, px, px);
+    const regions = labelLineArt(data.data, px, px, { speck: Math.round(LINE_ART.speck * (px / 1536) ** 2) + 4 });
+    return new ColourPage(regions, lines, tools, width);
   }
 
   get count(): number {
@@ -82,9 +113,7 @@ export class ColourPage {
 
   /** Paints the area under a place; false when it already has that colour. */
   fillAt(p: Dot, hex: string): boolean {
-    const x = Math.max(0, Math.min(SIZE - 1, Math.floor(p.x)));
-    const y = Math.max(0, Math.min(SIZE - 1, Math.floor(p.y)));
-    const label = this.regions.label[y * SIZE + x];
+    const label = this.labelAt(p);
     const next = packColour(hex);
     if (this.cols[label] === next) return false;
     this.ops.push({ k: 'fill', label, prev: this.cols[label] });
@@ -92,6 +121,80 @@ export class ColourPage {
     this.render();
     this.onChange();
     return true;
+  }
+
+  /** The area under a place. */
+  labelAt(p: Dot): number {
+    const x = Math.max(0, Math.min(this.size - 1, Math.floor(p.x)));
+    const y = Math.max(0, Math.min(this.size - 1, Math.floor(p.y)));
+    return this.regions.label[y * this.size + x];
+  }
+
+  /** The colour of an area now (as "#rrggbb", or null when it is blank). */
+  colourOf(label: number): string | null {
+    const c = this.cols[label];
+    if (c === WHITE) return null;
+    const hex = (v: number): string => v.toString(16).padStart(2, '0');
+    return `#${hex(c & 255)}${hex((c >> 8) & 255)}${hex((c >> 16) & 255)}`;
+  }
+
+  /** The box round every area, found once: x0, y0, x1, y1 for each. */
+  private box(label: number): [number, number, number, number] {
+    if (!this.boxes) {
+      const { w, h: hh, label: l, count } = this.regions;
+      const b = new Int32Array(count * 4);
+      for (let i = 0; i < count; i++) {
+        b[i * 4] = w;
+        b[i * 4 + 1] = hh;
+        b[i * 4 + 2] = -1;
+        b[i * 4 + 3] = -1;
+      }
+      for (let y = 0; y < hh; y++) {
+        for (let x = 0; x < w; x++) {
+          const k = l[y * w + x] * 4;
+          if (x < b[k]) b[k] = x;
+          if (y < b[k + 1]) b[k + 1] = y;
+          if (x > b[k + 2]) b[k + 2] = x;
+          if (y > b[k + 3]) b[k + 3] = y;
+        }
+      }
+      this.boxes = b;
+    }
+    const k = label * 4;
+    return [this.boxes[k], this.boxes[k + 1], this.boxes[k + 2], this.boxes[k + 3]];
+  }
+
+  /** What a stroke started in this area may paint (kept for the last few areas). */
+  private maskOf(label: number): Mask {
+    const have = this.masks.get(label);
+    if (have) {
+      this.masks.delete(label);
+      this.masks.set(label, have);
+      return have;
+    }
+    const [x0, y0, x1, y1] = this.box(label);
+    const w = x1 - x0 + 1;
+    const hh = y1 - y0 + 1;
+    const canvas = document.createElement('canvas');
+    canvas.width = w;
+    canvas.height = hh;
+    const ctx = canvas.getContext('2d')!;
+    const img = ctx.createImageData(w, hh);
+    const u32 = new Uint32Array(img.data.buffer);
+    const { label: l, w: full } = this.regions;
+    for (let y = 0; y < hh; y++) for (let x = 0; x < w; x++) if (l[(y + y0) * full + x + x0] === label) u32[y * w + x] = 0xff000000;
+    ctx.putImageData(img, 0, 0);
+    const m: Mask = { x: x0, y: y0, canvas };
+    this.masks.set(label, m);
+    if (this.masks.size > 10) this.masks.delete(this.masks.keys().next().value as number);
+    return m;
+  }
+
+  /** Stops the stroke being made (a second finger has come: the picture is being zoomed). */
+  abort(): void {
+    if (!this.live) return;
+    this.live = null;
+    this.strokes.redraw();
   }
 
   undo(): boolean {
@@ -118,7 +221,7 @@ export class ColourPage {
   }
 
   private render(): void {
-    const img = this.fillCtx.createImageData(SIZE, SIZE);
+    const img = this.fillCtx.createImageData(this.size, this.size);
     const u32 = new Uint32Array(img.data.buffer);
     const { label } = this.regions;
     for (let i = 0; i < u32.length; i++) u32[i] = this.cols[label[i]];
@@ -126,28 +229,32 @@ export class ColourPage {
   }
 
   private listen(): () => void {
-    let live: Stroke | null = null;
-    return trackPointer(this.el, SIZE, {
+    const k = this.size / SIZE;
+    return trackPointer(this.el, this.size, {
       down: (p) => {
+        if (this.paused) return;
         const s = this.tools();
         if (s.tool === 'fill') {
           this.fillAt(p, s.colour);
           return;
         }
-        live = { pts: [p], colour: s.colour, size: this.width(), erase: s.tool === 'erase' };
-        this.strokes.preview(live);
+        const erase = s.tool === 'erase';
+        this.live = { pts: [p], colour: s.colour, size: this.width() * k, erase };
+        if (this.inside && !erase) this.live.mask = this.maskOf(this.labelAt(p));
+        this.strokes.preview(this.live);
       },
       move: (p) => {
+        const live = this.live;
         if (!live) return;
-        addPoint(live.pts, p);
+        addPoint(live.pts, p, 1.5 * k);
         this.strokes.preview(live);
       },
       up: () => {
+        const live = this.live;
         if (!live) return;
-        this.strokes.strokes.push(live);
-        this.strokes.redraw();
+        this.live = null;
+        this.strokes.add(live);
         this.ops.push({ k: 'stroke' });
-        live = null;
         this.onChange();
       },
     });

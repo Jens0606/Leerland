@@ -1,0 +1,37 @@
+// The detailed pictures (see owl.ts for how one is made). Each file holds the pictures of one theme.
+import type { Lesson } from '../lessons';
+import { BIRDS } from './birds';
+import { BUILDINGS } from './buildings';
+import { FANTASY } from './fantasy';
+import { FOREST } from './forest';
+import { MANDALAS } from './mandala';
+import { OWL } from './owl';
+import { PETS } from './pets';
+import { SAVANNA } from './savanna';
+import { SEA } from './sea';
+import { VEHICLES } from './vehicles';
+
+/** The themes, in the order the tabs show them; `pic` is a picture of the picture set for the tab. */
+/** A piece with nothing to draw (a pattern that fell outside its shape) is dropped, and so is a step left empty by that; a move with no line ("MZ") is taken out of a path, because a browser refuses the whole path. */
+const tidy = (d: string): string => d.replace(/M\s*Z/g, '').trim();
+const clean = (l: Lesson): Lesson => ({
+  ...l,
+  steps: l.steps
+    .map((st) => st.map((p) => (p.clip === undefined ? { ...p, d: tidy(p.d) } : { ...p, d: tidy(p.d), clip: tidy(p.clip) })).filter((p) => p.d !== '' && p.clip !== ''))
+    .filter((st) => st.length > 0),
+});
+
+export const THEMES: Array<{ id: string; af: string; en: string; pic: string; items: Lesson[] }> = [
+  { id: 'savanna', af: 'Wilde diere', en: 'Wild animals', pic: 'lion', items: SAVANNA.map(clean) },
+  { id: 'forest', af: 'Bos en berg', en: 'Forest and hills', pic: 'wolf', items: [...FOREST, OWL].map(clean) },
+  { id: 'birds', af: 'Voëls', en: 'Birds', pic: 'eagle', items: BIRDS.map(clean) },
+  { id: 'sea', af: 'Seediere', en: 'Sea animals', pic: 'dolphin', items: SEA.map(clean) },
+  { id: 'pets', af: 'Plaas en troeteldiere', en: 'Farm and pets', pic: 'horse', items: PETS.map(clean) },
+  { id: 'buildings', af: 'Geboue', en: 'Buildings', pic: 'castle', items: BUILDINGS.map(clean) },
+  { id: 'vehicles', af: 'Voertuie', en: 'Vehicles', pic: 'locomotive', items: VEHICLES.map(clean) },
+  { id: 'fantasy', af: 'Draak en dinosourus', en: 'Dragons and dinosaurs', pic: 'dragon', items: FANTASY.map(clean) },
+  { id: 'mandala', af: 'Mandalas', en: 'Mandalas', pic: 'cherry-blossom', items: MANDALAS.map(clean) },
+];
+
+export const ARTS: Lesson[] = THEMES.flatMap((t) => t.items);
+export const ART_BY_ID = new Map(ARTS.map((l) => [l.id, l]));

@@ -6,6 +6,14 @@ export interface Dot {
   y: number;
 }
 
+/** A shape that a stroke may not leave: the area it was started in (the picture's coordinates). */
+export interface Mask {
+  x: number;
+  y: number;
+  /** the same size as the area's box; opaque where the stroke may paint */
+  canvas: HTMLCanvasElement;
+}
+
 export interface Stroke {
   pts: Dot[];
   colour: string;
@@ -13,11 +21,19 @@ export interface Stroke {
   size: number;
   /** takes away what is under it instead of painting */
   erase?: boolean;
+  /** the stroke only shows inside this */
+  mask?: Mask;
 }
+
+let scratch: HTMLCanvasElement | null = null;
 
 /** Draws one stroke: a dot for a tap, otherwise a smooth line through the points. */
 export function drawStroke(ctx: CanvasRenderingContext2D, s: Stroke): void {
   if (!s.pts.length) return;
+  if (s.mask && !s.erase) {
+    drawMasked(ctx, s, s.mask);
+    return;
+  }
   ctx.save();
   ctx.lineCap = 'round';
   ctx.lineJoin = 'round';
@@ -44,27 +60,79 @@ export function drawStroke(ctx: CanvasRenderingContext2D, s: Stroke): void {
   ctx.restore();
 }
 
-/** A transparent layer of strokes. */
+/** A stroke that stays inside a mask: it is drawn on a scratch canvas the size of the part that matters, and cut to the mask. */
+function drawMasked(ctx: CanvasRenderingContext2D, s: Stroke, m: Mask): void {
+  let x0 = Infinity;
+  let y0 = Infinity;
+  let x1 = -Infinity;
+  let y1 = -Infinity;
+  for (const p of s.pts) {
+    x0 = Math.min(x0, p.x);
+    y0 = Math.min(y0, p.y);
+    x1 = Math.max(x1, p.x);
+    y1 = Math.max(y1, p.y);
+  }
+  const r = s.size / 2 + 2;
+  x0 = Math.max(m.x, Math.floor(x0 - r));
+  y0 = Math.max(m.y, Math.floor(y0 - r));
+  x1 = Math.min(m.x + m.canvas.width, Math.ceil(x1 + r));
+  y1 = Math.min(m.y + m.canvas.height, Math.ceil(y1 + r));
+  const w = x1 - x0;
+  const hh = y1 - y0;
+  if (w <= 0 || hh <= 0) return;
+  scratch ??= document.createElement('canvas');
+  if (scratch.width < w || scratch.height < hh) {
+    scratch.width = Math.max(scratch.width, w);
+    scratch.height = Math.max(scratch.height, hh);
+  }
+  const t = scratch.getContext('2d')!;
+  t.setTransform(1, 0, 0, 1, 0, 0);
+  t.globalCompositeOperation = 'source-over';
+  t.clearRect(0, 0, scratch.width, scratch.height);
+  t.translate(-x0, -y0);
+  drawStroke(t, { ...s, mask: undefined });
+  t.setTransform(1, 0, 0, 1, 0, 0);
+  t.globalCompositeOperation = 'destination-in';
+  t.drawImage(m.canvas, x0 - m.x, y0 - m.y, w, hh, 0, 0, w, hh);
+  ctx.drawImage(scratch, 0, 0, w, hh, x0, y0, w, hh);
+}
+
+/** A transparent layer of strokes. The strokes that are done are kept as a picture, so that showing the one being made is cheap. */
 export class StrokeLayer {
   readonly canvas: HTMLCanvasElement;
   readonly strokes: Stroke[] = [];
   private ctx: CanvasRenderingContext2D;
+  private base: HTMLCanvasElement;
+  private baseCtx: CanvasRenderingContext2D;
 
   constructor(readonly size: number) {
     this.canvas = document.createElement('canvas');
     this.canvas.width = size;
     this.canvas.height = size;
     this.ctx = this.canvas.getContext('2d', { willReadFrequently: true })!;
+    this.base = document.createElement('canvas');
+    this.base.width = size;
+    this.base.height = size;
+    this.baseCtx = this.base.getContext('2d')!;
   }
 
+  /** Draws everything again from the list of strokes. */
   redraw(): void {
+    this.baseCtx.clearRect(0, 0, this.size, this.size);
+    for (const s of this.strokes) drawStroke(this.baseCtx, s);
+    this.show();
+  }
+
+  private show(live?: Stroke): void {
     this.ctx.clearRect(0, 0, this.size, this.size);
-    for (const s of this.strokes) drawStroke(this.ctx, s);
+    this.ctx.drawImage(this.base, 0, 0);
+    if (live) drawStroke(this.ctx, live);
   }
 
   add(s: Stroke): void {
     this.strokes.push(s);
-    drawStroke(this.ctx, s);
+    drawStroke(this.baseCtx, s);
+    this.show();
   }
 
   /** Takes back the last stroke; false when there was none. */
@@ -81,8 +149,7 @@ export class StrokeLayer {
 
   /** Draws the stroke being made (without keeping it). */
   preview(s: Stroke): void {
-    this.redraw();
-    drawStroke(this.ctx, s);
+    this.show(s);
   }
 }
 

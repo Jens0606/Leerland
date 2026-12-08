@@ -186,3 +186,88 @@ export function outlineOf(r: Regions, thick = 1): Uint8Array {
   }
   return out;
 }
+
+export interface LineArtOptions {
+  /** a pixel darker than this (0–255, laid over white) is part of a line */
+  ink: number;
+  /** areas smaller than this many pixels are specks and join the area beside them */
+  speck: number;
+  /** lines are thickened by this many pixels before the areas are found, so that a small gap in a line does not let two areas run together */
+  close: number;
+}
+
+export const LINE_ART: LineArtOptions = { ink: 170, speck: 40, close: 1 };
+
+/**
+ * The areas of a line drawing (black lines, nothing else). Every closed shape
+ * is an area; the pixels of the lines themselves belong to the nearest area,
+ * so that a colour reaches right up to the middle of the line.
+ */
+export function labelLineArt(rgba: Uint8ClampedArray | Uint8Array, w: number, h: number, opt: Partial<LineArtOptions> = {}): Regions {
+  const { ink, speck, close } = { ...LINE_ART, ...opt };
+  const n = w * h;
+  let wall = new Uint8Array(n);
+  for (let i = 0; i < n; i++) {
+    const a = rgba[i * 4 + 3] / 255;
+    const lum = (rgba[i * 4] * 0.3 + rgba[i * 4 + 1] * 0.59 + rgba[i * 4 + 2] * 0.11) * a + 255 * (1 - a);
+    if (lum < ink) wall[i] = 1;
+  }
+  for (let r = 0; r < close; r++) {
+    const next = wall.slice();
+    for (let y = 0; y < h; y++) {
+      for (let x = 0; x < w; x++) {
+        const i = y * w + x;
+        if (wall[i]) continue;
+        if ((x > 0 && wall[i - 1]) || (x + 1 < w && wall[i + 1]) || (y > 0 && wall[i - w]) || (y + 1 < h && wall[i + w])) next[i] = 1;
+      }
+    }
+    wall = next;
+  }
+
+  // 1. flood the open areas
+  const label = new Int32Array(n).fill(-1);
+  const sizes: number[] = [];
+  const stack = new Int32Array(n);
+  for (let s = 0; s < n; s++) {
+    if (wall[s] || label[s] >= 0) continue;
+    const id = sizes.length;
+    let top = 0;
+    let size = 0;
+    stack[top++] = s;
+    label[s] = id;
+    while (top) {
+      const i = stack[--top];
+      size++;
+      const x = i % w;
+      if (x > 0 && !wall[i - 1] && label[i - 1] < 0) (label[i - 1] = id), (stack[top++] = i - 1);
+      if (x + 1 < w && !wall[i + 1] && label[i + 1] < 0) (label[i + 1] = id), (stack[top++] = i + 1);
+      if (i >= w && !wall[i - w] && label[i - w] < 0) (label[i - w] = id), (stack[top++] = i - w);
+      if (i + w < n && !wall[i + w] && label[i + w] < 0) (label[i + w] = id), (stack[top++] = i + w);
+    }
+    sizes.push(size);
+  }
+
+  // 2. specks become wall
+  const keep = new Int32Array(sizes.length).fill(-1);
+  let count = 0;
+  for (let id = 0; id < sizes.length; id++) if (sizes[id] >= speck) keep[id] = count++;
+  if (count === 0) return { w, h, label: new Int32Array(n), count: 1 };
+  for (let i = 0; i < n; i++) label[i] = label[i] >= 0 ? keep[label[i]] : -1;
+
+  // 3. the wall pixels join the nearest area, one ring at a time
+  let front: number[] = [];
+  for (let i = 0; i < n; i++) if (label[i] >= 0) front.push(i);
+  while (front.length) {
+    const next: number[] = [];
+    for (const i of front) {
+      const x = i % w;
+      const l = label[i];
+      if (x > 0 && label[i - 1] < 0) (label[i - 1] = l), next.push(i - 1);
+      if (x + 1 < w && label[i + 1] < 0) (label[i + 1] = l), next.push(i + 1);
+      if (i >= w && label[i - w] < 0) (label[i - w] = l), next.push(i - w);
+      if (i + w < n && label[i + w] < 0) (label[i + w] = l), next.push(i + w);
+    }
+    front = next;
+  }
+  return { w, h, label, count };
+}

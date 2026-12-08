@@ -6,14 +6,20 @@
 export interface Piece {
   d: string;
   dot?: boolean;
+  /** how thick the line is, compared with the usual line (1): fine hatching is 0.5 */
+  w?: number;
+  /** a path (see `d`): only what lies inside it is drawn (for patterns such as scales and feathers) */
+  clip?: string;
 }
 
 export interface Lesson {
   id: string;
   af: string;
   en: string;
-  /** 1 easy · 2 a bit more · 3 for the best drawers */
-  level: 1 | 2 | 3;
+  /** 1 easy · 2 a bit more · 3 for the best drawers · 4 detailed pictures for the older children */
+  level: 1 | 2 | 3 | 4;
+  /** the picture lies on a square of this many units (100 when it is not said): detailed pictures use 200 */
+  size?: number;
   steps: Piece[][];
 }
 
@@ -204,8 +210,26 @@ export function lessonsFor(gender: 'girl' | 'boy' | 'other' | undefined): Lesson
 /** The picture of a finished lesson, as the markup of an SVG (for the list and the "well done" page). */
 export function lessonSvg(l: Lesson, upTo = l.steps.length, ink = '#2b2b2b'): string {
   const parts: string[] = [];
+  const defs: string[] = [];
+  const base = lineWidth(l);
   l.steps.slice(0, upTo).forEach((step) => {
-    for (const p of step) parts.push(`<path d="${p.d}" fill="${p.dot ? ink : 'none'}" stroke="${ink}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>`);
+    for (const p of step) parts.push(pathMarkup(p, defs, ink, base, ''));
   });
-  return parts.join('');
+  return (defs.length ? `<defs>${defs.join('')}</defs>` : '') + parts.join('');
+}
+
+/** How thick the usual line of a lesson is: 2.6 on a square of 100, finer on the bigger squares of the detailed pictures. */
+export const lineWidth = (l: Lesson): number => ((l.size ?? 100) > 100 ? 1.25 : 2.6);
+
+let clipCount = 0;
+/** One piece as markup; a piece with a clip puts the clip in the defs. (Ids only have to differ inside one drawing.) */
+export function pathMarkup(p: Piece, defs: string[], ink: string, base: number, extra: string, style = ''): string {
+  let clip = '';
+  if (p.clip) {
+    const id = `cp${++clipCount}`;
+    defs.push(`<clipPath id="${id}"><path d="${p.clip}"/></clipPath>`);
+    clip = ` clip-path="url(#${id})"`;
+  }
+  const w = Math.round(base * (p.w ?? 1) * 100) / 100;
+  return `<path${extra} d="${p.d}" fill="${p.dot ? ink : 'none'}" stroke="${ink}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"${clip}${style}/>`;
 }
