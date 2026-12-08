@@ -2,6 +2,25 @@
 import type { Lang } from '../../i18n';
 import type { AgeBand } from '../../levels';
 import { GENESIS_1 } from './genesis1';
+import { GENESIS_2 } from './genesis2';
+import { FATHERS_1 } from './fathers1';
+import { FATHERS_2 } from './fathers2';
+import { JOSEPH } from './joseph';
+import { EXODUS_1 } from './exodus1';
+import { EXODUS_2 } from './exodus2';
+import { LAND } from './land';
+import { SAMUEL_1 } from './samuel1';
+import { SAMUEL_2 } from './samuel2';
+import { KINGS } from './kings';
+import { SONGS } from './songs';
+import { PROPHETS } from './prophets';
+import { BORN } from './born';
+import { MINISTRY_1 } from './ministry1';
+import { MINISTRY_2 } from './ministry2';
+import { MINISTRY_3 } from './ministry3';
+import { CROSS } from './cross';
+import { CHURCH } from './church';
+import { LETTERS } from './letters';
 import type { BibleQuestion, Era, Story } from './types';
 
 export type { Actor, BibleQuestion, Both, Era, Hardness, Scene, Sky, Story } from './types';
@@ -9,9 +28,28 @@ export type { Actor, BibleQuestion, Both, Era, Hardness, Scene, Sky, Story } fro
 /** The parts of the Bible, as the map shows them. */
 export const ERAS: Era[] = [
   { id: 'begin', title: { af: 'Die begin', en: 'The beginning' }, pic: 'globe-showing-europe-africa' },
+  { id: 'fathers', title: { af: 'Abraham, Isak en Jakob', en: 'Abraham, Isaac and Jacob' }, pic: 'tent' },
+  { id: 'joseph', title: { af: 'Josef', en: 'Joseph' }, pic: 'coat' },
+  { id: 'exodus', title: { af: 'Moses en Egipte', en: 'Moses and Egypt' }, pic: 'water-wave' },
+  { id: 'wilderness', title: { af: 'In die woestyn', en: 'In the desert' }, pic: 'desert' },
+  { id: 'land', title: { af: 'Die beloofde land', en: 'The promised land' }, pic: 'house-with-garden' },
+  { id: 'samuel', title: { af: 'Samuel, Saul en Dawid', en: 'Samuel, Saul and David' }, pic: 'harp' },
+  { id: 'kings', title: { af: 'Konings en profete', en: 'Kings and prophets' }, pic: 'crown' },
+  { id: 'return', title: { af: 'Terug huis toe', en: 'Coming home' }, pic: 'brick' },
+  { id: 'songs', title: { af: 'Liedere en wyse woorde', en: 'Songs and wise words' }, pic: 'musical-notes' },
+  { id: 'prophets', title: { af: 'Die profete', en: 'The prophets' }, pic: 'scroll' },
+  { id: 'born', title: { af: 'Jesus word gebore', en: 'Jesus is born' }, pic: 'glowing-star' },
+  { id: 'ministry', title: { af: 'Jesus leer en genees', en: 'Jesus teaches and heals' }, pic: 'bread' },
+  { id: 'cross', title: { af: 'Die kruis en die opstanding', en: 'The cross and the empty tomb' }, pic: 'latin-cross' },
+  { id: 'church', title: { af: 'Die eerste kerk', en: 'The first church' }, pic: 'church' },
+  { id: 'letters', title: { af: 'Briewe aan die kerke', en: 'Letters to the churches' }, pic: 'envelope' },
+  { id: 'end', title: { af: 'Die einde en \'n nuwe begin', en: 'The end and a new beginning' }, pic: 'sparkles' },
 ];
 
-export const STORIES: Story[] = [...GENESIS_1];
+export const STORIES: Story[] = [
+  ...GENESIS_1, ...GENESIS_2, ...FATHERS_1, ...FATHERS_2, ...JOSEPH, ...EXODUS_1, ...EXODUS_2, ...LAND, ...SAMUEL_1, ...SAMUEL_2, ...KINGS,
+  ...SONGS, ...PROPHETS, ...BORN, ...MINISTRY_1, ...MINISTRY_2, ...MINISTRY_3, ...CROSS, ...CHURCH, ...LETTERS,
+];
 
 const BY_ID = new Map(STORIES.map((s) => [s.id, s]));
 
