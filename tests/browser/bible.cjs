@@ -50,7 +50,7 @@ const section = (name) => console.log(`- ${name}`);
       small: [...document.querySelectorAll('.story-node')].filter((n) => n.getBoundingClientRect().width < 36).length,
     }));
     check('the first story is where the child stands', m.here === 'creation' && m.nodes >= 1, JSON.stringify(m));
-    check('the map shows the part of the Bible', m.eras[0] === 'The beginning', m.eras.join(','));
+    check('the map shows the part of the Bible', m.eras[m.eras.length - 1] === 'The beginning' && m.eras[0] === 'The end and a new beginning', m.eras.join(','));
     check('pictures load, nothing sticks out, nothing is tiny', m.pics === 0 && m.wide <= 0 && m.small === 0, JSON.stringify(m));
     await app.shot('map');
 

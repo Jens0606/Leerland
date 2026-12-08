@@ -1608,4 +1608,61 @@ public class AppFlowTest {
             }
         }
     }
+
+    @Test
+    public void t13_bibleIsland_aMapOfStories_scenesWithPictures_andQuestionsWithOneTry() throws Exception {
+        try (ActivityScenario<MainActivity> scenario = ActivityScenario.launch(MainActivity.class)) {
+            try {
+                start();
+                eval("location.hash='#/profiles';return 1;");
+                waitScreen("profiles");
+                tap(".profile-card:nth-of-type(1)");
+                waitScreen("start");
+                tap("[data-age=\"6-8\"]");
+                tap("[data-challenge=\"normal\"]");
+                tap(".btn.play");
+                waitScreen("map");
+                assertEquals("the Bible island is on the map", "1", get("document.querySelectorAll('[data-island=\"bible\"]').length"));
+                tap("[data-island=\"bible\"]", MotionEvent.TOOL_TYPE_STYLUS);
+                waitFor("the map of stories", "document.querySelectorAll('.story-node').length>=100", 30_000);
+                assertEquals("the first story is where the child stands", "creation", get("document.querySelector('.story-node.here').dataset.story"));
+                assertEquals("the pictures of the map load", "true", get("String(Array.prototype.every.call(document.querySelectorAll('.story-node img'),function(i){return i.complete&&i.naturalWidth>0}))"));
+
+                tap("[data-action=\"play-level\"]", MotionEvent.TOOL_TYPE_STYLUS);
+                waitFor("the story", "document.querySelector('.bible-scene') && L.bible && L.bible.scenes>=8", 30_000);
+                int scenes = Integer.parseInt(need("the scenes", "L.bible.scenes"));
+                waitFor("the first scene to be read out", "L.bible.heard", 90_000);
+                for (int i = 1; i < scenes; i++) {
+                    tap(".tale-next", MotionEvent.TOOL_TYPE_STYLUS);
+                    waitFor("scene " + (i + 1), "L.bible.scene===" + i, 10_000);
+                    assertEquals("pictures stand in scene " + (i + 1), "true", get("String(document.querySelectorAll('.bible-scene img.actor').length>=2)"));
+                }
+                log("the story was gone through, scene by scene: " + scenes);
+                tap(".tale-questions", MotionEvent.TOOL_TYPE_STYLUS);
+                waitFor("the first question", "document.querySelector('.tale-q') && L.q && L.q.total===8", 30_000);
+                // one try: a wrong answer shows the right one and goes on
+                String right = get("String(L.q.correct)");
+                int wrong = (Integer.parseInt(right) + 1) % 3;
+                tap("[data-option=\"" + wrong + "\"]", MotionEvent.TOOL_TYPE_STYLUS);
+                waitFor("the right answer to be shown", "document.querySelector('.option.right.shown')", 10_000);
+                waitFor("the next question", "L.q.index===1", 20_000);
+                int guard = 0;
+                while ("false".equals(get("String(!!(L.q.finished||document.querySelector('.results')))"))) {
+                    waitFor("a question", "document.querySelector('[data-option]')||document.querySelector('.results')", 30_000);
+                    if (!"false".equals(get("String(!!document.querySelector('.results'))"))) break;
+                    String idx = get("String(L.q.index)");
+                    tap("[data-option=\"" + get("String(L.q.correct)") + "\"]", MotionEvent.TOOL_TYPE_STYLUS);
+                    waitFor("the next question", "L.q.finished||document.querySelector('.results')||L.q.index!==" + idx, 30_000);
+                    if (++guard > 12) throw new AssertionError("the round does not end");
+                }
+                waitFor("the results", "document.querySelector('.results')", 30_000);
+                assertEquals("seven of eight right passes the story", "1", get("document.querySelector('.level-line').dataset.passed"));
+                assertTrue("the round brings water to the farm", Integer.parseInt(need("the water", "document.querySelector('.water-won')?document.querySelector('.water-won').dataset.water:'0'")) > 0);
+                log("the Bible: a story, eight questions, one try each, water for the farm");
+                assertNull("no clip was missing: " + get("L.missing.join(' | ')"), get("L.missing.length?L.missing.join(' | '):null"));
+            } finally {
+                hush();
+            }
+        }
+    }
 }

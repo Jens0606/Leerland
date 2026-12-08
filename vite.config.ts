@@ -43,6 +43,11 @@ export default defineConfig(({ mode }) => {
           // Pictures, fonts and the voice clips are all kept for offline use.
           globPatterns: ['**/*.{js,css,html,svg,png,webmanifest,woff2,json,bin}'],
           maximumFileSizeToCacheInBytes: 40_000_000,
+          // The voice of the Bible stories is big: it is kept only for the stories that were heard.
+          globIgnores: ['voice/bible/**'],
+          runtimeCaching: [
+            { urlPattern: ({ url }: { url: URL }) => url.pathname.includes('/voice/bible/'), handler: 'CacheFirst', options: { cacheName: 'bible-voice', expiration: { maxEntries: 400 } } },
+          ],
         },
       }),
     ],

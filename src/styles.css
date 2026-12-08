@@ -2352,7 +2352,7 @@ img.stop-pic { width: 1.7rem; height: 1.7rem; }
 .bible-progress .bseg.now { background: var(--sun); }
 .bible-page { flex: 1; display: grid; grid-template-columns: 1fr; gap: 0.9rem; align-content: start; justify-items: center; padding: 0.3rem 1rem 0.6rem; width: 100%; max-width: 62rem; margin: 0 auto; min-height: 0; }
 .bible-view { width: 100%; max-width: 44rem; }
-.bible-text { margin: 0; font-size: clamp(1.05rem, 2.2vw, 1.4rem); line-height: 1.5; font-weight: 600; background: var(--card); border-radius: 1.4rem; padding: 0.9rem 1.2rem; box-shadow: 0 0.2rem 0 var(--line); max-width: 44rem; width: 100%; max-height: calc(100dvh - 30rem); min-height: 7rem; overflow-y: auto; }
+.bible-text { margin: 0; font-size: clamp(0.98rem, 2.2vw, 1.4rem); line-height: 1.5; font-weight: 600; background: var(--card); border-radius: 1.4rem; padding: 0.9rem 1.2rem; box-shadow: 0 0.2rem 0 var(--line); max-width: 44rem; width: 100%; max-height: calc(100dvh - 25rem); min-height: 7rem; overflow-y: auto; }
 @media (orientation: landscape) and (min-width: 44rem) {
   .bible-page { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); align-items: center; justify-items: stretch; }
   .bible-view { max-width: none; }
