@@ -4,43 +4,17 @@
 // in sets, so that the wrong answers are always of the same kind.
 import type { Lang } from '../i18n';
 
-export interface Both {
-  af: string;
-  en: string;
-}
-
-export interface Thing {
-  id: string;
-  /** a picture of the picture set */
-  pic?: string;
-  /** a flag drawn by the app (see ui/flags.ts) */
-  flag?: string;
-  af: string;
-  en: string;
-}
-
-export interface Fact {
-  /** answers of the same set are the wrong answers for each other */
-  set: string;
-  q: Both;
-  a: Both;
-  /** only at the hardest step */
-  hard?: boolean;
-}
-
-export interface Topic {
-  id: 'body' | 'nature' | 'space' | 'cars' | 'geo';
-  things: Thing[];
-  facts: Fact[];
-  /** what the "tap the ..." question says: a thing, or a flag */
-  tap: 'knowTap' | 'knowTapFlag';
-  /** what the picture question asks */
-  what: 'knowWhat' | 'knowWhatFlag';
-}
-
-const T = (id: string, pic: string, af: string, en: string): Thing => ({ id, pic, af, en });
-const FL = (id: string, af: string, en: string): Thing => ({ id, flag: id, af, en });
-const F = (set: string, qaf: string, qen: string, aaf: string, aen: string, hard = false): Fact => ({ set, q: { af: qaf, en: qen }, a: { af: aaf, en: aen }, ...(hard ? { hard } : {}) });
+import { F, FL, T, type Both, type Fact, type Thing, type Topic } from './knowledge-kit';
+import { ANIMALS } from './know/animals';
+import { CULTURE } from './know/culture';
+import { EARTH } from './know/earth';
+import { HISTORY } from './know/history';
+import { LIFE } from './know/life';
+import { MUSIC } from './know/music';
+import { SA } from './know/sa';
+import { SCIENCE } from './know/science';
+export { F, FL, T };
+export type { Both, Fact, Thing, Topic };
 
 const BODY: Topic = {
   id: 'body',
@@ -245,7 +219,7 @@ const GEO: Topic = {
   ],
 };
 
-export const TOPICS: Topic[] = [BODY, NATURE, SPACE, CARS, GEO];
+export const TOPICS: Topic[] = [BODY, NATURE, SPACE, CARS, GEO, SCIENCE, SA, LIFE, ANIMALS, EARTH, HISTORY, CULTURE, MUSIC];
 
 export const topic = (id: Topic['id']): Topic => TOPICS.find((x) => x.id === id)!;
 

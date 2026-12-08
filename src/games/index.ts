@@ -18,7 +18,7 @@ import { clockQuiz } from './clock';
 import { moneyQuiz } from './money';
 import { storiesQuiz } from './stories';
 import { searchQuiz } from './wordsearch';
-import { bodyQuiz, carsQuiz, geoQuiz, natureQuiz, spaceQuiz } from './know';
+import { bodyQuiz, carsQuiz, geoQuiz, natureQuiz, spaceQuiz, knowQuiz } from './know';
 import { puzzlesQuiz } from './puzzles';
 import { pickerScreen, traceScreen, wordScreen } from './trace/view';
 import { findQuiz } from './thinking/find';
@@ -93,6 +93,20 @@ export function registerGames(): void {
     [carsQuiz, 'gameCars', 'automobile', ['3-5', '6-8', '9-11']],
     [geoQuiz, 'gameGeo', 'globe-showing-europe-africa', ['6-8', '9-11']],
   ] as const) registerGame({ id: spec.game, island: 'story', title, pic: picName, ages: [...ages], bands: spec.bands, open: () => quizScreen(spec) });
+  for (const [id, title, picName, ages] of [
+    ['science', 'gameScience', 'test-tube', ['3-5', '6-8', '9-11']],
+    ['sa', 'gameSA', 'mountain', ['6-8', '9-11']],
+    ['life', 'gameLife', 'soap', ['3-5', '6-8', '9-11']],
+    ['animals', 'gameAnimals', 'paw-prints', ['3-5', '6-8', '9-11']],
+    
+    ['earth', 'gameEarth', 'sun-behind-rain-cloud', ['3-5', '6-8', '9-11']],
+    ['history', 'gameHistory', 'classical-building', ['6-8', '9-11']],
+    ['culture', 'gameCulture', 'globe-with-meridians', ['6-8', '9-11']],
+    ['music', 'gameMusic', 'musical-note', ['3-5', '6-8', '9-11']],
+  ] as const) {
+    const spec = knowQuiz(id);
+    registerGame({ id, island: 'world', title, pic: picName, ages: [...ages], bands: spec.bands, open: () => quizScreen(spec) });
+  }
   registerGame({ id: 'find', island: 'thinking', title: 'gameFind', pic: 'magnifying-glass-tilted-left', ages: ['3-5', '6-8', '9-11'], bands: findQuiz.bands, open: () => quizScreen(findQuiz) });
   registerGame({ id: 'seek', island: 'thinking', title: 'gameSeek', pic: 'telescope', ages: ['3-5', '6-8', '9-11'], bands: seekQuiz.bands, open: () => quizScreen(seekQuiz) });
   registerGame({ id: 'odd', island: 'thinking', title: 'gameOdd', pic: 'thinking-face', ages: ['3-5', '6-8', '9-11'], bands: oddQuiz.bands, open: () => quizScreen(oddQuiz) });

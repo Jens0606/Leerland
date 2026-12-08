@@ -1537,22 +1537,25 @@ img.pic.part { transform: scale(2.6); }
   max-width: calc(var(--cols) * (var(--island) + var(--gap)) + var(--side));
 }
 .sea[data-tiles="7"], .sea[data-tiles="8"] { --rows: 4; }
-.sea[data-tiles="9"], .sea[data-tiles="10"] { --rows: 6; }
+.sea[data-tiles="9"], .sea[data-tiles="10"], .sea[data-tiles="11"], .sea[data-tiles="12"] { --rows: 6; }
 .sea .island { width: var(--island); flex: none; }
 @media (orientation: landscape) {
   .sea { --cols: 3; --rows: 2; }
   .sea[data-tiles="7"], .sea[data-tiles="8"] { --cols: 4; --rows: 2; }
   .sea[data-tiles="9"], .sea[data-tiles="10"] { --cols: 5; --rows: 2; }
+  .sea[data-tiles="11"], .sea[data-tiles="12"] { --cols: 6; --rows: 2; }
 }
 @media (orientation: landscape) and (min-width: 56rem) {
   .sea { --most: 20rem; --gap: 2.2rem; --side: 3rem; --above: 14rem; row-gap: 0.4rem; padding-bottom: 2.4rem; }
   .sea[data-tiles="7"], .sea[data-tiles="8"], .sea[data-tiles="9"], .sea[data-tiles="10"] { --gap: 1.4rem; }
+  .sea[data-tiles="11"], .sea[data-tiles="12"] { --gap: 1.2rem; }
   .island:nth-of-type(2n) { top: 1.2rem; }
   .island:nth-of-type(2n + 1) { top: -0.6rem; }
 }
 @media (orientation: landscape) and (max-height: 30rem) {
   .sea { --most: 12rem; --gap: 1.6rem; --side: 2rem; --above: 10.2rem; row-gap: 0; padding-bottom: 0.6rem; }
   .sea[data-tiles="7"], .sea[data-tiles="8"], .sea[data-tiles="9"], .sea[data-tiles="10"] { --gap: 2.1rem; }
+  .sea[data-tiles="11"], .sea[data-tiles="12"] { --gap: 1.6rem; }
   .island:nth-of-type(2n) { top: 0.3rem; }
   .island:nth-of-type(2n + 1) { top: 0; }
 }

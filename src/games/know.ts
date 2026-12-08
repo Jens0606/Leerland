@@ -11,7 +11,7 @@ import { distinct, questionText } from './kit';
 import type { Option, Question, QuizSpec, Rnd } from './quiz';
 import { Recent } from './recent';
 
-export const KNOW_BANDS: Record<Topic['id'], TierBands> = {
+export const KNOW_BANDS: Record<string, TierBands> = {
   body: { '3-5': [1, 2], '6-8': [1, 4], '9-11': [3, 5] },
   nature: { '3-5': [1, 2], '6-8': [1, 4], '9-11': [3, 5] },
   space: { '3-5': [1, 2], '6-8': [1, 4], '9-11': [3, 5] },
@@ -94,10 +94,10 @@ function question(tp: Topic, recent: Recent, tier: number, rnd: Rnd): Question {
   };
 }
 
-function knowQuiz(id: Topic['id']): QuizSpec {
+export function knowQuiz(id: string): QuizSpec {
   const tp = topic(id);
   const recent = new Recent(8);
-  return { game: id, bands: KNOW_BANDS[id], make: (tier, rnd) => question(tp, recent, tier, rnd) };
+  return { game: id, bands: KNOW_BANDS[id] ?? { '3-5': [1, 2], '6-8': [1, 4], '9-11': [2, 5] }, make: (tier, rnd) => question(tp, recent, tier, rnd) };
 }
 
 export const bodyQuiz = knowQuiz('body');

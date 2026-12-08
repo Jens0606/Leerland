@@ -1,0 +1,238 @@
+import { F, T, type Topic } from '../knowledge-kit';
+
+export const EARTH: Topic = {
+  id: 'earth',
+  tap: 'knowTap',
+  what: 'knowWhat',
+  things: [
+    T('sun', 'sun', 'son', 'sun'),
+    T('cloud', 'cloud', 'wolk', 'cloud'),
+    T('raincloud', 'cloud-with-rain', 'reënwolk', 'rain cloud'),
+    T('lightning', 'cloud-with-lightning', 'weerlig', 'lightning'),
+    T('snowflake', 'snowflake', 'sneeuvlokkie', 'snowflake'),
+    T('snowman', 'snowman', 'sneeuman', 'snowman'),
+    T('rainbow', 'rainbow', 'reënboog', 'rainbow'),
+    T('umbrella', 'umbrella-with-rain-drops', 'sambreel', 'umbrella'),
+    T('volcano', 'volcano', 'vulkaan', 'volcano'),
+    T('mountain', 'mountain', 'berg', 'mountain'),
+    T('snowmountain', 'snow-capped-mountain', 'berg met sneeu', 'snowy mountain'),
+    T('tornado', 'tornado', 'tornado', 'tornado'),
+    T('wave', 'water-wave', 'golf', 'wave'),
+    T('droplet', 'droplet', 'druppel', 'drop of water'),
+    T('thermometer', 'thermometer', 'termometer', 'thermometer'),
+    T('wind', 'wind-face', 'wind', 'wind'),
+    T('fog', 'fog', 'mis', 'fog'),
+    T('moon', 'crescent-moon', 'maan', 'moon'),
+    T('rock', 'rock', 'rots', 'rock'),
+    T('gem', 'gem-stone', 'edelsteen', 'gemstone'),
+    T('desert', 'desert', 'woestyn', 'desert'),
+    T('sunrise', 'sunrise', 'sonopkoms', 'sunrise'),
+    T('sunset', 'sunset', 'sonsondergang', 'sunset'),
+    T('nightsky', 'night-with-stars', 'naghemel', 'night sky'),
+    T('earth', 'globe-showing-europe-africa', 'die Aarde', 'the Earth'),
+    T('ice', 'ice', 'ys', 'ice'),
+    T('autumnleaf', 'fallen-leaf', 'herfsblaar', 'autumn leaf'),
+    T('island', 'desert-island', 'eiland', 'island'),
+  ],
+  facts: [
+    // layers of the Earth
+    F('earthpart', 'Wat noem ons die buitenste laag van die Aarde?', 'What do we call the outside layer of the Earth?', 'die kors', 'the crust'),
+    F('earthpart', 'Watter laag lê onder die kors en bestaan uit warm rots?', 'Which layer lies under the crust and is made of hot rock?', 'die mantel', 'the mantle'),
+    F('earthpart', 'Watter laag van die Aarde is die dikste?', 'Which layer of the Earth is the thickest?', 'die mantel', 'the mantle', true),
+    F('earthpart', 'Watter laag is vloeibare metaal en lê om die middel van die Aarde?', 'Which layer is liquid metal and lies around the middle of the Earth?', 'die buitekern', 'the outer core', true),
+    F('earthpart', 'Watter laag lê heel in die middel van die Aarde?', 'Which layer lies at the very centre of the Earth?', 'die binnekern', 'the inner core', true),
+    F('earthpart', 'Hoe noem ons die laag lug rondom die Aarde?', 'What do we call the layer of air around the Earth?', 'die atmosfeer', 'the atmosphere'),
+    F('earthpart', 'Hoe noem ons die groot sout water wat meeste van die Aarde bedek?', 'What do we call the big salty water that covers most of the Earth?', 'die oseaan', 'the ocean'),
+
+    // rocks
+    F('rocktype', 'Watter rots ontstaan as warm magma of lawa afkoel?', 'Which rock forms when hot magma or lava cools down?', 'stollingsgesteente', 'igneous rock'),
+    F('rocktype', 'Watter rots ontstaan as lae sand en modder oor baie jare saamgepers word?', 'Which rock forms when layers of sand and mud are pressed together over many years?', 'afsettingsgesteente', 'sedimentary rock'),
+    F('rocktype', 'Watter rots is deur groot hitte en druk verander?', 'Which rock has been changed by great heat and pressure?', 'metamorfe gesteente', 'metamorphic rock', true),
+    F('rocktype', 'Hoe noem ons die oorblyfsels van \'n dier of plant wat in klip verander het?', 'What do we call the remains of an animal or plant that turned to stone?', 'fossiel', 'fossil'),
+    F('rocktype', 'Hoe noem ons \'n natuurlike vaste stof in die grond, soos kwarts?', 'What do we call a natural solid material in the ground, such as quartz?', 'mineraal', 'mineral', true),
+    F('rocktype', 'Waarin groei plante en bestaan dit uit klein stukkies rots en vrot plantmateriaal?', 'What do plants grow in, made of tiny bits of rock and rotted plants?', 'grond', 'soil'),
+
+    F('rockname', 'Watter ligte rots is vol gaatjies en dryf op water?', 'Which light rock is full of holes and floats on water?', 'puimsteen', 'pumice'),
+    F('rockname', 'Watter gladde rots word vir standbeelde gebruik?', 'Which smooth rock is used for statues?', 'marmer', 'marble'),
+    F('rockname', 'Watter rots bestaan uit sandkorreltjies wat aanmekaar vasgesit het?', 'Which rock is made of grains of sand stuck together?', 'sandsteen', 'sandstone'),
+    F('rockname', 'Watter donker, swaar rots vorm as lawa afkoel?', 'Which dark, heavy rock forms when lava cools?', 'basalt', 'basalt', true),
+    F('rockname', 'Watter harde rots het klein blink kristalletjies en spikkels?', 'Which hard rock has small shiny crystals and speckles?', 'graniet', 'granite', true),
+    F('rockname', 'Watter sagte rots bestaan uit skulpe en beentjies van seediere?', 'Which soft rock is made of the shells and bones of sea animals?', 'kalksteen', 'limestone', true),
+
+    // gold, diamonds and other South African treasures
+    F('mined', 'Watter blink geel metaal word naby Johannesburg gemyn?', 'Which shiny yellow metal is mined near Johannesburg?', 'goud', 'gold'),
+    F('mined', 'Watter harde, blink edelstene is by Kimberley opgegrawe?', 'Which hard, sparkling gems were dug up at Kimberley?', 'diamante', 'diamonds'),
+    F('mined', 'Watter swart rots wat brand, word in Mpumalanga gemyn?', 'Which black rock that burns is mined in Mpumalanga?', 'steenkool', 'coal'),
+    F('mined', 'Watter blink edelsteen is die hardste natuurlike materiaal?', 'Which sparkling gem is the hardest natural material?', 'diamante', 'diamonds', true),
+    F('mined', 'Watter silwerwit metaal word in die Bosveld gemyn en in juweliersware gebruik?', 'Which silvery-white metal is mined in the Bushveld and used in jewellery?', 'platinum', 'platinum', true),
+    F('mined', 'Watter sterk metaal word tot staal gemaak?', 'Which strong metal is made into steel?', 'yster', 'iron', true),
+
+    // places in South Africa
+    F('saplace', 'Watter stad word die Goudstad genoem?', 'Which city is called the City of Gold?', 'Johannesburg', 'Johannesburg'),
+    F('saplace', 'In watter stad is die Groot Gat wat met die hand vir diamante gegrawe is?', 'In which city is the Big Hole, dug by hand to find diamonds?', 'Kimberley', 'Kimberley'),
+    F('saplace', 'Watter berg met \'n plat bopunt staan bo Kaapstad?', 'Which flat-topped mountain stands above Cape Town?', 'Tafelberg', 'Table Mountain'),
+    F('saplace', 'Watter bergreeks in die ooste het dikwels sneeu op die toppe in die winter?', 'Which mountains in the east often have snow on top in winter?', 'die Drakensberg', 'the Drakensberg'),
+    F('saplace', 'Wat is die langste rivier in Suid-Afrika?', 'What is the longest river in South Africa?', 'die Oranjerivier', 'the Orange River', true),
+    F('saplace', 'Watter rivier vloei tussen Suid-Afrika en Zimbabwe?', 'Which river flows between South Africa and Zimbabwe?', 'die Limpoporivier', 'the Limpopo River', true),
+    F('saplace', 'Watter hoë, plat streek met Johannesburg kry in die somer middae donderstorms?', 'Which high, flat region with Johannesburg gets thunderstorms on summer afternoons?', 'die Hoëveld', 'the Highveld'),
+    F('saplace', 'Watter provinsie het koel, nat winters en warm, droë somers?', 'Which province has cool, wet winters and hot, dry summers?', 'die Wes-Kaap', 'the Western Cape'),
+
+    F('desert', 'Watter woestyn lê langs die kus van Namibië?', 'Which desert lies along the coast of Namibia?', 'die Namib', 'the Namib'),
+    F('desert', 'Watter droë gebied met rooi sand bedek groot dele van Botswana?', 'Which dry area with red sand covers large parts of Botswana?', 'die Kalahari', 'the Kalahari'),
+    F('desert', 'Watter droë gebied in die middel van Suid-Afrika is bekend vir skape?', 'Which dry area in the middle of South Africa is known for sheep?', 'die Karoo', 'the Karoo'),
+    F('desert', 'Watter is die grootste warm woestyn ter wêreld, in Noord-Afrika?', 'Which is the biggest hot desert in the world, in North Africa?', 'die Sahara', 'the Sahara'),
+    F('desert', 'Watter woestyn in Suid-Amerika is een van die droogste plekke op aarde?', 'Which desert in South America is one of the driest places on Earth?', 'die Atacama', 'the Atacama', true),
+
+    // volcanoes and earthquakes
+    F('volc', 'Hoe noem ons gesmelte rots onder die grond?', 'What do we call melted rock under the ground?', 'magma', 'magma'),
+    F('volc', 'Hoe noem ons gesmelte rots wat uit \'n vulkaan vloei?', 'What do we call melted rock that flows out of a volcano?', 'lawa', 'lava'),
+    F('volc', 'Hoe noem ons die kom-vormige gat bo-op \'n vulkaan?', 'What do we call the bowl-shaped hole at the top of a volcano?', 'krater', 'crater'),
+    F('volc', 'Hoe noem ons \'n berg wat warm lawa kan uitspoeg?', 'What do we call a mountain that can spit out hot lava?', 'vulkaan', 'volcano'),
+    F('volc', 'Hoe noem ons dit as die grond skud?', 'What do we call it when the ground shakes?', 'aardbewing', 'earthquake'),
+    F('volc', 'Hoe noem ons \'n reuse seegolf wat deur \'n aardbewing onder die see ontstaan?', 'What do we call a giant sea wave started by an earthquake under the sea?', 'tsoenami', 'tsunami', true),
+    F('volc', 'Wat is die groot stukke van die Aarde se kors wat baie stadig beweeg?', 'What are the huge pieces of the Earth\'s crust that move very slowly?', 'plate', 'plates', true),
+
+    // mountains and land
+    F('landform', 'Hoe noem ons baie hoë, steil grond van rots?', 'What do we call very high, steep land made of rock?', 'berg', 'mountain'),
+    F('landform', 'Wat noem ons die boonste punt van \'n berg?', 'What do we call the very top of a mountain?', 'spits', 'peak'),
+    F('landform', 'Wat noem ons lae grond tussen twee berge?', 'What do we call low land between two mountains?', 'vallei', 'valley'),
+    F('landform', 'Wat noem ons \'n wye, plat stuk grond wat laag lê?', 'What do we call a wide, flat piece of low land?', 'vlakte', 'plain'),
+    F('landform', 'Wat noem ons grond met water rondom?', 'What do we call land with water all around it?', 'eiland', 'island'),
+    F('landform', 'Wat noem ons hoë, plat grond?', 'What do we call high, flat land?', 'plato', 'plateau', true),
+    F('landform', 'Wat noem ons \'n diep, nou vallei met steil kante wat \'n rivier uitgekerf het?', 'What do we call a deep, narrow valley with steep sides, cut by a river?', 'kloof', 'canyon', true),
+
+    // rivers, lakes and oceans
+    F('waterbody', 'Hoe noem ons water wat in \'n vaste pad na die see vloei?', 'What do we call water that flows along a path towards the sea?', 'rivier', 'river'),
+    F('waterbody', 'Hoe noem ons \'n groot natuurlike watermassa met land rondom?', 'What do we call a large natural body of water with land all around?', 'meer', 'lake'),
+    F('waterbody', 'Hoe noem ons die grootste watermassa wat sout is?', 'What do we call the biggest body of salty water?', 'oseaan', 'ocean'),
+    F('waterbody', 'Hoe noem ons water wat oor \'n hoë rotsrand val?', 'What do we call water that falls over a high edge of rock?', 'waterval', 'waterfall'),
+    F('waterbody', 'Wat bou mense met \'n muur oor \'n rivier om water te bêre?', 'What do people build with a wall across a river to store water?', 'dam', 'dam'),
+
+    F('river', 'Hoe noem ons die plek waar \'n rivier begin?', 'What do we call the place where a river begins?', 'die bron', 'the source'),
+    F('river', 'Hoe noem ons die plek waar \'n rivier in die see invloei?', 'What do we call the place where a river flows into the sea?', 'die monding', 'the mouth'),
+    F('river', 'Hoe noem ons die kante van \'n rivier?', 'What do we call the sides of a river?', 'die oewers', 'the banks'),
+    F('river', 'Hoe noem ons \'n klein rivier wat in \'n groter rivier invloei?', 'What do we call a small river that flows into a bigger river?', '\'n sytak', 'a tributary', true),
+    F('river', 'Hoe noem ons die plat land van modder en sand waar \'n rivier in die see uitkom?', 'What do we call the flat land of mud and sand where a river reaches the sea?', 'delta', 'delta', true),
+
+    F('oceanname', 'Watter oseaan lê aan die ooskus van Suid-Afrika, by Durban?', 'Which ocean lies on the east coast of South Africa, at Durban?', 'die Indiese Oseaan', 'the Indian Ocean'),
+    F('oceanname', 'Watter oseaan lê aan die weskus van Suid-Afrika, by Kaapstad?', 'Which ocean lies on the west coast of South Africa, at Cape Town?', 'die Atlantiese Oseaan', 'the Atlantic Ocean'),
+    F('oceanname', 'Watter oseaan is die grootste?', 'Which ocean is the biggest?', 'die Stille Oseaan', 'the Pacific Ocean'),
+    F('oceanname', 'Watter oseaan lê by die koue Noordpool?', 'Which ocean lies at the cold North Pole?', 'die Arktiese Oseaan', 'the Arctic Ocean', true),
+    F('oceanname', 'Watter oseaan lê rondom Antarktika?', 'Which ocean lies around Antarctica?', 'die Suidelike Oseaan', 'the Southern Ocean', true),
+    F('oceanname', 'Watter see lê tussen Afrika en Europa?', 'Which sea lies between Africa and Europe?', 'die Middellandse See', 'the Mediterranean Sea', true),
+
+    F('seaword', 'Wat rol op die strand aan en breek met wit skuim?', 'What rolls up the beach and breaks with white foam?', 'golf', 'wave'),
+    F('seaword', 'Hoe noem ons dit as die see ongeveer twee keer per dag styg en daal?', 'What do we call the sea rising and falling about twice a day?', 'getye', 'tides'),
+    F('seaword', 'Wat maak seewater sout?', 'What makes sea water salty?', 'sout', 'salt'),
+    F('seaword', 'Hoe noem ons dit as die see ver op die strand is?', 'What do we call it when the sea is far up the beach?', 'hooggety', 'high tide'),
+    F('seaword', 'Hoe noem ons dit as die see ver van die strand af is?', 'What do we call it when the sea is far back from the beach?', 'laaggety', 'low tide'),
+
+    F('cause', 'Wat veroorsaak hoofsaaklik die getye in die see?', 'What mainly causes the tides in the sea?', 'die Maan', 'the Moon', true),
+    F('cause', 'Wat veroorsaak golwe op die see?', 'What makes waves on the sea?', 'wind', 'wind'),
+    F('cause', 'Wat veroorsaak die seisoene?', 'What causes the seasons?', 'die skuinsstand van die Aarde', 'the tilt of the Earth', true),
+    F('cause', 'Wat gee ons lig en warmte gedurende die dag?', 'What gives us light and warmth during the day?', 'die Son', 'the Sun'),
+    F('cause', 'Watter krag trek reën af na die grond?', 'Which force pulls rain down to the ground?', 'swaartekrag', 'gravity', true),
+    F('cause', 'Weerlig is \'n groot vonk van wat?', 'Lightning is a giant spark of what?', 'elektrisiteit', 'electricity', true),
+
+    // day, night and seasons
+    F('skybody', 'Wat draai elke 24 uur een keer rond sodat ons dag en nag het?', 'What turns once every 24 hours to give us day and night?', 'die Aarde', 'the Earth'),
+    F('skybody', 'Wat gaan in een jaar een keer om die Son?', 'What goes once around the Sun in one year?', 'die Aarde', 'the Earth'),
+    F('skybody', 'Wat gaan ongeveer een keer per maand om die Aarde?', 'What goes around the Earth about once a month?', 'die Maan', 'the Moon'),
+    F('skybody', 'Watter planeet word die rooi planeet genoem?', 'Which planet is called the red planet?', 'Mars', 'Mars'),
+    F('skybody', 'Watter ligte in die naghemel is sonne ver weg?', 'Which lights in the night sky are suns far away?', 'die sterre', 'the stars', true),
+
+    F('season', 'In watter seisoen is dit die warmste in Suid-Afrika?', 'In which season is it the hottest in South Africa?', 'somer', 'summer'),
+    F('season', 'In watter seisoen is dit die koudste?', 'In which season is it the coldest?', 'winter', 'winter'),
+    F('season', 'In watter seisoen val die blare van baie bome af?', 'In which season do the leaves of many trees fall?', 'herfs', 'autumn'),
+    F('season', 'In watter seisoen bloei baie blomme en word jong diere gebore?', 'In which season do many flowers bloom and baby animals are born?', 'lente', 'spring'),
+    F('season', 'In watter seisoen is die dae die kortste?', 'In which season are the days the shortest?', 'winter', 'winter'),
+    F('season', 'In watter seisoen kry Kaapstad die meeste van sy reën?', 'In which season does Cape Town get most of its rain?', 'winter', 'winter', true),
+    F('season', 'In watter seisoen kry die Hoëveld sy donderstorms?', 'In which season does the Highveld get its thunderstorms?', 'somer', 'summer', true),
+    F('season', 'Watter seisoen kom ná somer?', 'Which season comes after summer?', 'herfs', 'autumn'),
+    F('season', 'Dis somer in Suid-Afrika. Watter seisoen is dit in Europa?', 'It is summer in South Africa. Which season is it in Europe?', 'winter', 'winter', true),
+
+    F('direction', 'In watter rigting kom die Son op?', 'In which direction does the Sun rise?', 'die ooste', 'the east'),
+    F('direction', 'In watter rigting gaan die Son onder?', 'In which direction does the Sun set?', 'die weste', 'the west'),
+    F('direction', 'In watter rigting vanaf Suid-Afrika lê die ewenaar?', 'In which direction from South Africa does the Equator lie?', 'die noorde', 'the north', true),
+    F('direction', 'In watter rigting vanaf Suid-Afrika lê die Suidpool?', 'In which direction from South Africa does the South Pole lie?', 'die suide', 'the south'),
+
+    F('number', 'Hoeveel kleure het \'n reënboog?', 'How many colours does a rainbow have?', '7', '7'),
+    F('number', 'Hoeveel seisoene is daar in \'n jaar?', 'How many seasons are there in a year?', '4', '4'),
+    F('number', 'Hoeveel maande is daar in \'n jaar?', 'How many months are there in a year?', '12', '12'),
+    F('number', 'Hoeveel maande duur een seisoen ongeveer?', 'About how many months does one season last?', '3', '3'),
+    F('number', 'Ongeveer hoeveel dae neem die Aarde om die Son te gaan?', 'About how many days does the Earth take to go around the Sun?', '365', '365', true),
+
+    F('colour', 'Watter kleur is aan die buitekant van \'n reënboog?', 'Which colour is on the outside of a rainbow?', 'rooi', 'red'),
+    F('colour', 'Watter kleur is aan die binnekant van \'n reënboog?', 'Which colour is on the inside of a rainbow?', 'violet', 'violet', true),
+    F('colour', 'Watter reënboogkleur kom tussen rooi en geel?', 'Which rainbow colour comes between red and yellow?', 'oranje', 'orange'),
+    F('colour', 'Watter reënboogkleur kom tussen oranje en groen?', 'Which rainbow colour comes between orange and green?', 'geel', 'yellow'),
+    F('colour', 'Watter reënboogkleur kom tussen geel en blou?', 'Which rainbow colour comes between yellow and blue?', 'groen', 'green'),
+
+    // climate zones
+    F('zone', 'Watter dele van die Aarde is warm en nat die hele jaar?', 'Which parts of the Earth are warm and wet all year?', 'die trope', 'the tropics'),
+    F('zone', 'Watter dele van die Aarde is die koudste?', 'Which parts of the Earth are the coldest?', 'die pole', 'the poles'),
+    F('zone', 'Watter sones het matige weer en vier seisoene?', 'Which zones have mild weather and four seasons?', 'die matige sones', 'the temperate zones', true),
+    F('zone', 'Hoe noem ons die denkbeeldige lyn om die middel van die Aarde?', 'What do we call the imaginary line around the middle of the Earth?', 'die ewenaar', 'the Equator'),
+    F('zone', 'Waar groei min plante omdat daar byna geen reën is nie?', 'Where do few plants grow because there is almost no rain?', 'die woestyne', 'the deserts'),
+
+    // weather, clouds and wind
+    F('weather', 'Hoe noem ons dit as water in druppels uit die wolke val?', 'What do we call it when water falls from the clouds in drops?', 'reën', 'rain'),
+    F('weather', 'Wat sien ons as die son deur reën skyn?', 'What do we see when the sun shines through rain?', 'reënboog', 'rainbow'),
+    F('weather', 'Hoe noem ons die helder flits in \'n storm?', 'What do we call the bright flash in a storm?', 'weerlig', 'lightning'),
+    F('weather', 'Hoe noem ons die harde gerommel in \'n storm?', 'What do we call the loud rumbling sound in a storm?', 'donder', 'thunder'),
+    F('weather', 'Hoe noem ons \'n storm met donder en weerlig?', 'What do we call a storm with thunder and lightning?', 'donderstorm', 'thunderstorm'),
+    F('weather', 'Hoe noem ons \'n draaiende tregter van baie sterk wind?', 'What do we call a spinning funnel of very strong wind?', 'tornado', 'tornado', true),
+    F('weather', 'Watter warm, droë wind waai in Suid-Afrika van die binneland na die kus?', 'Which hot, dry wind blows in South Africa from the inland to the coast?', 'bergwind', 'berg wind', true),
+
+    F('cloud', 'Watter wolke is hoog en dun soos vere?', 'Which clouds are high and thin like feathers?', 'sirruswolke', 'cirrus clouds', true),
+    F('cloud', 'Watter wolke is wit en pofferig soos watte?', 'Which clouds are white and fluffy like cotton wool?', 'kumuluswolke', 'cumulus clouds', true),
+    F('cloud', 'Watter wolke is plat, grys lae wat die hele lug bedek?', 'Which clouds are flat grey layers that cover the whole sky?', 'stratuswolke', 'stratus clouds', true),
+    F('cloud', 'Watter hoë, donker wolke bring donderstorms?', 'Which tall, dark clouds bring thunderstorms?', 'kumulonimbuswolke', 'cumulonimbus clouds', true),
+    F('cloud', 'Hoe noem ons \'n wolk wat die grond raak?', 'What do we call a cloud that touches the ground?', 'mis', 'fog'),
+
+    F('waterform', 'Hoe noem ons water wat gevries het?', 'What do we call water that has frozen?', 'ys', 'ice'),
+    F('waterform', 'Hoe noem ons klein druppeltjies water op gras in die oggend?', 'What do we call tiny drops of water on the grass in the morning?', 'dou', 'dew'),
+    F('waterform', 'Hoe noem ons wit ysdeeltjies op die grond op \'n baie koue oggend?', 'What do we call the white ice crystals on the ground on a very cold morning?', 'ryp', 'frost'),
+    F('waterform', 'Wat styg op uit \'n warm ketel?', 'What rises up from a hot kettle?', 'stoom', 'steam'),
+    F('waterform', 'Hoe noem ons sagte, wit vlokkies wat uit wolke val as dit baie koud is?', 'What do we call soft white flakes that fall from clouds when it is very cold?', 'sneeu', 'snow'),
+    F('waterform', 'Hoe noem ons harde bolletjies ys wat in \'n storm val?', 'What do we call hard balls of ice that fall in a storm?', 'hael', 'hail'),
+
+    F('weathertool', 'Wat gebruik ons om te meet hoe warm of koud dit is?', 'What do we use to measure how hot or cold it is?', 'termometer', 'thermometer'),
+    F('weathertool', 'Wat meet hoeveel reën geval het?', 'What measures how much rain has fallen?', 'reënmeter', 'rain gauge'),
+    F('weathertool', 'Wat wys in watter rigting die wind waai?', 'What shows which way the wind is blowing?', 'windwyser', 'weather vane'),
+    F('weathertool', 'Wat meet hoe vinnig die wind waai?', 'What measures how fast the wind blows?', 'anemometer', 'anemometer', true),
+    F('weathertool', 'Wat vertel ons hoe die weer more gaan wees?', 'What tells us what the weather will be like tomorrow?', 'weervoorspelling', 'weather forecast'),
+
+    // the water cycle, erosion
+    F('process', 'Wat laat \'n plas water op \'n warm dag verdwyn?', 'What makes a puddle disappear on a hot day?', 'verdamping', 'evaporation'),
+    F('process', 'Hoe noem ons dit as waterdamp afkoel en in klein druppeltjies verander?', 'What do we call it when water vapour cools and turns into tiny drops?', 'kondensasie', 'condensation'),
+    F('process', 'Hoe noem ons reën, sneeu en hael wat uit wolke val?', 'What do we call rain, snow and hail falling from clouds?', 'neerslag', 'precipitation', true),
+    F('process', 'Hoe noem ons water wat soos \'n onsigbare gas in die lug is?', 'What do we call water that is an invisible gas in the air?', 'waterdamp', 'water vapour'),
+    F('process', 'Hoe noem ons die eindelose reis van water tussen see, lug en land?', 'What do we call the endless journey of water between sea, sky and land?', 'die watersiklus', 'the water cycle'),
+    F('process', 'Hoe noem ons reënwater wat oor die grond na riviere vloei?', 'What do we call rainwater that flows over the ground into rivers?', 'afloopwater', 'runoff', true),
+    F('process', 'Hoe noem ons dit as wind en water grond en rots wegdra?', 'What do we call it when wind and water carry soil and rock away?', 'erosie', 'erosion', true),
+    F('process', 'Hoe noem ons dit as rots stadig deur wind, reën en ys in klein stukkies breek?', 'What do we call it when rock slowly breaks into small bits by wind, rain and ice?', 'verwering', 'weathering', true),
+
+    // soil
+    F('soilkind', 'Watter grond voel growwe en laat water vinnig deurloop?', 'Which soil feels gritty and lets water run through quickly?', 'sand', 'sand'),
+    F('soilkind', 'Watter grond is taai en klewerig as dit nat is?', 'Which soil is sticky when it is wet?', 'klei', 'clay'),
+    F('soilkind', 'Watter grond is \'n mengsel van sand, klei en vrot plante en is goed vir tuine?', 'Which soil is a mix of sand, clay and rotted plants and is good for gardens?', 'leemgrond', 'loam', true),
+    F('soilkind', 'Wat noem ons die boonste laag grond waarin plante groei?', 'What do we call the top layer of soil where plants grow?', 'bogrond', 'topsoil'),
+    F('soilkind', 'Wat noem ons die harde rots onder die grond?', 'What do we call the hard rock under the soil?', 'vasteklip', 'bedrock', true),
+
+    // saving water
+    F('savewater', 'Wat moet jy met die kraan doen as jy jou tande borsel?', 'What should you do with the tap when you brush your teeth?', 'Draai dit toe', 'Close it'),
+    F('savewater', 'Wat moet ons doen met \'n kraan wat drup?', 'What should we do about a tap that drips?', 'Laat dit regmaak', 'Get it fixed'),
+    F('savewater', 'Hoe kry ons water vir die tuin uit die reën?', 'How can we get water for the garden from the rain?', 'Vang die reënwater op', 'Collect the rainwater'),
+    F('savewater', 'Hoe kan jy skoon word en minder water as in \'n bad gebruik?', 'How can you get clean and use less water than in a bath?', 'Neem \'n kort stort', 'Take a short shower'),
+    F('savewater', 'Wanneer is die beste tyd om die tuin nat te maak?', 'When is the best time to water the garden?', 'Vroeg in die oggend of laat middag', 'Early in the morning or late afternoon'),
+    F('savewater', 'Wat kan ons met water uit die bad doen om die tuin te help?', 'What can we do with water from the bath to help the garden?', 'Gebruik dit weer vir die plante', 'Use it again on the plants', true),
+    F('savewater', 'Hoekom moet ons in Suid-Afrika water spaar?', 'Why must we save water in South Africa?', 'Dit is \'n droë land', 'It is a dry country'),
+
+    // lightning safety
+    F('safe', 'Waar is dit die veiligste as daar weerlig is?', 'Where is it the safest when there is lightning?', 'Binne-in \'n gebou', 'Inside a building'),
+    F('safe', 'Watter hoë plant moet jy nooit in \'n storm skuiling onder soek nie?', 'Which tall plant should you never shelter under in a storm?', 'Onder \'n hoë boom', 'Under a tall tree'),
+    F('safe', 'Watter nat plek is gevaarlik as dit weerlig?', 'Which wet place is dangerous when there is lightning?', 'In die water', 'In the water'),
+    F('safe', 'Hoe lank moet jy ná die laaste donderslag wag voordat jy buite gaan?', 'How long should you wait after the last thunder before going outside?', '30 minute', '30 minutes', true),
+  ],
+};
