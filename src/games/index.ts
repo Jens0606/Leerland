@@ -40,6 +40,7 @@ import { levelMapScreen } from '../ui/levelmap';
 import { mapsOn, setPlayContext } from './levelplay';
 import { GAMES } from './registry';
 import { CHALLENGES, type Challenge } from '../levels';
+import { openBible } from '../bible/view';
 import { openDuel } from './duel/view';
 import { DUEL_GAMES, type DuelGame } from './duel/logic';
 
@@ -48,6 +49,7 @@ export function registerGames(): void {
   registerGame({ id: 'learn', island: 'drawing', title: 'gameLearn', pic: 'pencil', ages: ALL, picker: true, fun: true, open: (args) => learnScreen(args) });
   registerGame({ id: 'colour', island: 'drawing', title: 'gameColour', pic: 'artist-palette', ages: ALL, picker: true, fun: true, open: (args) => colourScreen(args) });
   registerGame({ id: 'sketch', island: 'drawing', title: 'gameSketch', pic: 'paintbrush', ages: ALL, fun: true, open: () => sketchScreen() });
+  registerGame({ id: 'bible', island: 'bible', title: 'gameBible', pic: 'open-book', ages: ALL, picker: true, open: (args) => openBible(args) });
   registerGame({
     id: 'letters',
     island: 'letters',

@@ -218,6 +218,12 @@ export const LESSONS: Record<string, Step[]> = {
     s('In die sin ontbreek een woord. Dink watter woord daar pas.', 'One word is missing in the sentence. Think which word fits.', 'big:The cat ___ milk.'),
     s('Kies die woord wat die sin klaar maak.', 'Choose the word that completes the sentence.', 'big:drinks'),
   ],
+  bible: [
+    s('Hier is stories uit die Bybel, in die volgorde van die Bybel. Begin by die eerste een.', 'Here are stories from the Bible, in the order of the Bible. Start with the first one.', 'pic:open-book|pic:dove|pic:rainbow'),
+    s('Ek vertel die storie met prentjies wat verander. Luister mooi.', 'I tell the story with pictures that change. Listen well.', 'pic:speaking-head|pic:framed-picture'),
+    s('Daarna vra ek vrae. Jy kry net een kans, en as jy verkeerd is, vertel ek jou die regte antwoord.', 'Then I ask questions. You get only one try, and if you are wrong I tell you the right answer.', 'pic:red-question-mark|pic:check-mark-button'),
+    s('Met genoeg sterre gaan die volgende storie oop. Daar is \'n sticker by elke tiende storie!', 'With enough stars the next story opens. There is a sticker at every tenth story!', 'pic:glowing-star|pic:wrapped-gift'),
+  ],
   hear: [
     s('Kies \'n storie, en ek lees dit vir jou. Luister mooi.', 'Choose a story, and I read it to you. Listen well.', 'pic:speaking-head'),
     s('Daarna vra ek \'n paar vrae oor die storie.', 'Afterwards I ask a few questions about the story.', 'pic:open-book'),

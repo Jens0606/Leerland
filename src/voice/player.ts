@@ -13,6 +13,11 @@ interface Pack {
 }
 
 const packs = new Map<Lang, Promise<Pack | null>>();
+/**
+ * Extra packs of clips that are loaded only while they are needed (the voice of one
+ * Bible story is a file of its own: all of them together would be far too much to hold).
+ */
+const extras = new Map<string, Promise<Pack | null>>();
 let enabled = true;
 let currentLang: Lang = 'af';
 let playing: AudioBufferSourceNode | null = null;
@@ -41,6 +46,43 @@ async function load(lang: Lang): Promise<Pack | null> {
     console.warn(`Leerland: the ${lang} voice could not be loaded`, e);
     return null;
   }
+}
+
+async function loadExtra(name: string, lang: Lang): Promise<Pack | null> {
+  try {
+    const [index, data] = await Promise.all([
+      fetch(`${BASE}voice/${name}/${lang}.json`).then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status))))),
+      fetch(`${BASE}voice/${name}/${lang}.bin`).then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(String(r.status))))),
+    ]);
+    return { clips: (index as { clips: Pack['clips'] }).clips, data, decoded: new Map() };
+  } catch (e) {
+    console.warn(`Leerland: the ${lang} voice pack ${name} could not be loaded`, e);
+    return null;
+  }
+}
+
+/** Loads an extra pack of clips (says when it is ready; false when it could not be loaded). */
+export function openVoicePack(name: string, lang: Lang = currentLang): Promise<boolean> {
+  const id = `${lang}:${name}`;
+  if (!extras.has(id)) extras.set(id, loadExtra(name, lang));
+  return extras.get(id)!.then((p) => p !== null);
+}
+
+/** Lets go of an extra pack (a failed one is tried again next time). */
+export function closeVoicePack(name: string): void {
+  for (const id of [...extras.keys()]) if (id.endsWith(`:${name}`)) extras.delete(id);
+}
+
+/** The pack that holds a clip: the main one of the language, or an extra one that is open. */
+async function holder(lang: Lang, key: string): Promise<Pack | null> {
+  const main = await (packs.get(lang) ?? (packs.set(lang, load(lang)), packs.get(lang)!));
+  if (main?.clips[key]) return main;
+  for (const [id, loading] of extras) {
+    if (!id.startsWith(`${lang}:`)) continue;
+    const p = await loading;
+    if (p?.clips[key]) return p;
+  }
+  return main;
 }
 
 /** Starts loading a language's voice (does nothing if it is loaded already). */
@@ -89,7 +131,7 @@ export function clipLang(key: string, fallback: Lang): { key: string; lang: Lang
 /** True when the voice can say this text. */
 export async function canSay(key: string, lang: Lang = currentLang): Promise<boolean> {
   const c = clipLang(key, lang);
-  const pack = await (packs.get(c.lang) ?? Promise.resolve(null));
+  const pack = await holder(c.lang, c.key);
   return Boolean(pack?.clips[c.key]);
 }
 
@@ -179,7 +221,7 @@ async function speak(keys: string | string[], options: SayOptions): Promise<void
   for (let i = 0; i < list.length; i++) {
     if (myTurn !== turn) return;
     const { key, lang } = clipLang(list[i], usual);
-    const pack = await (packs.get(lang) ?? (packs.set(lang, load(lang)), packs.get(lang)!));
+    const pack = await holder(lang, key);
     if (myTurn !== turn) return;
     spokenLog.push(`${lang}:${key}`);
     if (spokenLog.length > LOG_LENGTH) spokenLog.shift();
@@ -207,6 +249,6 @@ async function speak(keys: string | string[], options: SayOptions): Promise<void
 /** How long a clip lasts, in milliseconds (0 if unknown). */
 export async function clipLength(key: string, lang: Lang = currentLang): Promise<number> {
   const c = clipLang(key, lang);
-  const pack = await (packs.get(c.lang) ?? Promise.resolve(null));
+  const pack = await holder(c.lang, c.key);
   return pack?.clips[c.key]?.[2] ?? 0;
 }

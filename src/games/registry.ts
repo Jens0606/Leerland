@@ -3,7 +3,7 @@ import type { Screen } from '../app';
 import type { SayKey } from '../i18n';
 import type { AgeBand, TierBands } from '../levels';
 
-export type IslandId = 'letters' | 'numbers' | 'thinking' | 'english' | 'story' | 'together' | 'drawing';
+export type IslandId = 'letters' | 'numbers' | 'thinking' | 'english' | 'story' | 'together' | 'drawing' | 'bible';
 
 export interface Island {
   id: IslandId;
@@ -22,6 +22,7 @@ export const ISLANDS: Island[] = [
   { id: 'story', title: 'islandStory', pic: 'owl' },
   { id: 'together', title: 'islandTogether', pic: 'handshake' },
   { id: 'drawing', title: 'islandDrawing', pic: 'artist-palette', quiet: true },
+  { id: 'bible', title: 'islandBible', pic: 'open-book' },
 ];
 
 export interface Game {

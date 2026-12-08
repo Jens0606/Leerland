@@ -11,6 +11,7 @@ import { taleClips } from '../content/tales';
 import { lessonClips } from '../content/lessons';
 import { seekClips } from '../content/seek';
 import { knowledgeClips } from '../content/knowledge';
+import { STORIES, packOf, bibleClips } from '../content/bible';
 
 export interface Phrase {
   /** what the app asks for */
@@ -68,6 +69,13 @@ export function phrasesFor(lang: Lang): Phrase[] {
   return [...out.values()];
 }
 
-export function allPhrases(): Record<Lang, Phrase[]> {
-  return Object.fromEntries(LANGS.map((l) => [l, phrasesFor(l)])) as Record<Lang, Phrase[]>;
+/** Everything the voice says: a pack for each language, and one for each Bible story (as "af@bible/<story>"). */
+export function allPhrases(): Record<string, Phrase[]> {
+  const out: Record<string, Phrase[]> = Object.fromEntries(LANGS.map((l) => [l, phrasesFor(l)]));
+  for (const s of STORIES) {
+    for (const lang of LANGS) {
+      out[`${lang}@${packOf(s)}`] = [...new Set(bibleClips(s, lang))].map((key) => ({ key, text: spoken(lang, key) }));
+    }
+  }
+  return out;
 }

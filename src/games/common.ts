@@ -5,7 +5,7 @@ import { saveRound, type RoundSaved } from '../db';
 import { farmRound } from '../farm/store';
 import { game as gameOf } from './registry';
 import { SAY_MANY, lang, t, ui, type SayManyKey } from '../i18n';
-import { CHALLENGE_PIC, CHALLENGE_SAY, type Level } from '../levels';
+import { CHALLENGE_PIC, CHALLENGE_SAY, type Challenge, type Level } from '../levels';
 import { KIND_PIC } from '../wallet';
 import { stickerArt, stickerDefs } from '../ui/sticker-art';
 import { clockIsUp } from '../playclock';
@@ -37,6 +37,8 @@ export interface Finished {
   extra?: number;
   /** the level of the map this round was played at */
   level?: number;
+  /** the setting it is paid as, when that is not the child's own */
+  setting?: Challenge;
   startedAt: number;
 }
 
@@ -55,7 +57,7 @@ export async function storeRound(f: Finished): Promise<RoundSaved> {
     level: f.level,
     record: {
       age: p.age,
-      challenge: p.challenge,
+      challenge: f.setting ?? p.challenge,
       lang: lang(),
       tier: f.tier,
       total: f.total,

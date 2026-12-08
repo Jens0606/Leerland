@@ -10,6 +10,7 @@ GitHub build (see .github/actions/voice); the result is kept in its cache
 until a phrase changes.
 """
 
+import hashlib
 import json
 import sys
 from pathlib import Path
@@ -31,6 +32,8 @@ SOUND_TRIES = 6
 SENTENCE_GAP = 0.22  # seconds of quiet between two sentences of one phrase
 EDGE = 0.03  # seconds of quiet kept before and after a clip
 BITRATE = 48  # kbit/s, mono
+# The Bible stories are hours of speech: a lower rate keeps the app a size that can be downloaded.
+PACK_BITRATE = 24
 
 root = Path(__file__).resolve().parent.parent
 models = root / "build" / "voices"
@@ -85,9 +88,9 @@ def speak(voice: PiperVoice, text: str, length_scale: float | None) -> tuple[np.
     return audio, rate
 
 
-def to_mp3(audio: np.ndarray, rate: int) -> bytes:
+def to_mp3(audio: np.ndarray, rate: int, bitrate: int = BITRATE) -> bytes:
     encoder = lameenc.Encoder()
-    encoder.set_bit_rate(BITRATE)
+    encoder.set_bit_rate(bitrate)
     encoder.set_in_sample_rate(rate)
     encoder.set_channels(1)
     encoder.set_quality(2)
@@ -100,9 +103,27 @@ def main() -> None:
     phrases = json.loads((root / "build" / "phrases.json").read_text(encoding="utf-8"))
     out_dir.mkdir(parents=True, exist_ok=True)
     problems = []
-    for lang, items in phrases.items():
-        voice, name = load_voice(lang)
-        print(f"{lang}: {len(items)} phrases with {name}", flush=True)
+    voices = {}
+    # "af" is the main pack of a language; "af@bible-1" a pack of its own, made into voice/bible-1/af.bin
+    for pack_id, items in phrases.items():
+        lang, _, pack = pack_id.partition("@")
+        if lang not in voices:
+            voices[lang] = load_voice(lang)
+        voice, name = voices[lang]
+        target = out_dir / pack if pack else out_dir
+        target.mkdir(parents=True, exist_ok=True)
+        bitrate = PACK_BITRATE if pack else BITRATE
+        # a pack that was made before from the same phrases and voice is kept as it is
+        digest = hashlib.sha256(json.dumps([name, bitrate, items], ensure_ascii=False, sort_keys=True).encode()).hexdigest()
+        done = target / f"{lang}.json"
+        if done.exists() and (target / f"{lang}.bin").exists():
+            try:
+                if json.loads(done.read_text(encoding="utf-8")).get("digest") == digest:
+                    print(f"{pack_id}: kept ({len(items)} phrases)", flush=True)
+                    continue
+            except ValueError:
+                pass
+        print(f"{pack_id}: {len(items)} phrases with {name}", flush=True)
         blob = bytearray()
         index = {}
         seconds = 0.0
@@ -125,18 +146,18 @@ def main() -> None:
                 print(f"  sound {item['key']}: {ms} ms at speed {scale:.2f}", flush=True)
                 if ms < 180:
                     problems.append(f"{lang}: the sound {item['key']} is too short to hear ({ms} ms)")
-            mp3 = to_mp3(audio, rate)
+            mp3 = to_mp3(audio, rate, bitrate)
             index[item["key"]] = [len(blob), len(mp3), ms]
             blob += mp3
             seconds += ms / 1000
-            if n % 100 == 99:
+            if n % 100 == 99 and not pack:
                 print(f"  {n + 1} done", flush=True)
-        (out_dir / f"{lang}.bin").write_bytes(bytes(blob))
-        (out_dir / f"{lang}.json").write_text(
-            json.dumps({"voice": name, "clips": index}, ensure_ascii=False, separators=(",", ":")),
+        (target / f"{lang}.bin").write_bytes(bytes(blob))
+        (target / f"{lang}.json").write_text(
+            json.dumps({"voice": name, "digest": digest, "clips": index}, ensure_ascii=False, separators=(",", ":")),
             encoding="utf-8",
         )
-        print(f"{lang}: {len(index)} clips, {seconds / 60:.1f} minutes, {len(blob) / 1e6:.1f} MB", flush=True)
+        print(f"{pack_id}: {len(index)} clips, {seconds / 60:.1f} minutes, {len(blob) / 1e6:.1f} MB", flush=True)
     if problems:
         print("\n".join(problems))
         sys.exit(1)

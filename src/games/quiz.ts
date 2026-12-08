@@ -6,7 +6,7 @@
 import { back, go, replace, state, type Screen } from '../app';
 import { getProgress } from '../db';
 import { t, ui } from '../i18n';
-import { PASS_STARS, LEVELS, clockFactor, isTimed, levelClock, nextTier, pickTier, roundLength, roundStars, tierAt, tierRange, type Level, type TierBands } from '../levels';
+import { PASS_STARS, LEVELS, type Challenge, clockFactor, isTimed, levelClock, nextTier, pickTier, roundLength, roundStars, tierAt, tierRange, type Level, type TierBands } from '../levels';
 import { takePlayContext } from './levelplay';
 import { sfx } from '../sfx';
 import { say, stopVoice } from '../voice/player';
@@ -77,6 +77,10 @@ export interface QuizSpec {
   length?: (level: Level) => number;
   /** never against the clock (the questions about a story) */
   untimed?: boolean;
+  /** a wrong answer is not tried again: the right one is shown (and told) and the next question comes */
+  oneTry?: boolean;
+  /** the round counts as this level of a map (and pays as this setting), outside the usual way of choosing a level */
+  level?: { n: number; setting: Challenge };
   /** clips said once, before the first question */
   intro?: string[];
   /** a button "on to the next one" on the panel at the end */
@@ -108,7 +112,7 @@ export function quizScreen(spec: QuizSpec): Promise<Screen> {
   return (async () => {
     // A round started from the map of levels has its own setting and level.
     const mapped = takePlayContext(spec.game);
-    const lv = mapped ? { age: state.profile!.age, challenge: mapped.setting } : level();
+    const lv = mapped ? { age: state.profile!.age, challenge: mapped.setting } : spec.level ? { age: state.profile!.age, challenge: spec.level.setting } : level();
     const p = state.profile!;
     const range = tierRange(spec.bands, lv);
     const item = spec.item ?? lv.age;
@@ -333,7 +337,7 @@ export function quizScreen(spec: QuizSpec): Promise<Screen> {
       if (locked) return;
       tries++;
       sfx('oops');
-      if (tries >= 2) {
+      if (tries >= 2 || spec.oneTry) {
         await reveal(false);
         return;
       }
@@ -360,7 +364,7 @@ export function quizScreen(spec: QuizSpec): Promise<Screen> {
         box.classList.add('right', 'shown');
       }
       // A question that went wrong comes back once more at the end, with new numbers.
-      if (extra < (base >= 5 ? 2 : 1)) {
+      if (!spec.oneTry && extra < (base >= 5 ? 2 : 1)) {
         extra++;
         total++;
         missed.push(index);
@@ -394,7 +398,8 @@ export function quizScreen(spec: QuizSpec): Promise<Screen> {
         stars: earned,
         tier: Math.round(tier),
         nextTier: mapped ? undefined : nextTier(tier, result, range, lv.challenge),
-        level: mapped?.level,
+        level: mapped?.level ?? spec.level?.n,
+        setting: spec.level?.setting,
         total: base,
         firstTry: result.firstTry,
         score: timed ? score : undefined,
@@ -422,11 +427,13 @@ export function quizScreen(spec: QuizSpec): Promise<Screen> {
           passedNow ? ui('levelPassed', { n: mapped.level }) : ui('levelTryAgain', { n: mapped.level })));
         return;
       }
+      // a story of the Bible map: with enough stars the next story opens
+      const storyPassed = spec.level ? earned >= PASS_STARS : true;
       showResults(stage, f, saved, {
         again: spec.again ?? (() => go(spec.item ? `/game/${spec.game}/${spec.item}` : `/game/${spec.game}`)),
         back,
-        next: spec.next,
-      });
+        next: storyPassed ? spec.next : undefined,
+      }, spec.level ? h('p', { class: `level-line ${storyPassed ? 'passed' : 'again'}`, 'data-passed': storyPassed ? 1 : 0 }, ui(storyPassed ? 'storyPassed' : 'storyAgain')) : undefined);
     }
 
     showQuestion();

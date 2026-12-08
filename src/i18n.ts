@@ -421,6 +421,9 @@ export const SAY = {
   gameLearn: { af: 'Leer teken', en: 'Learn to draw' },
   gameColour: { af: 'Kleur in', en: 'Colour in' },
   gameSketch: { af: 'Teken vry', en: 'Draw freely' },
+  islandBible: { af: 'Bybel-eiland', en: 'Bible Island' },
+  gameBible: { af: 'Bybelstories', en: 'Bible stories' },
+  bibleRightIs: { af: 'Die regte antwoord is:', en: 'The right answer is:' },
   drawPraise: { af: "Mooi so! Wat 'n pragtige prentjie!", en: 'Well done! What a lovely picture!' },
 } satisfies Record<string, Pair>;
 
@@ -651,6 +654,12 @@ export const UI = {
   drawMedium: { af: 'nog bietjie meer', en: 'a bit more' },
   drawHard: { af: 'vir die beste tekenaars', en: 'for the best drawers' },
   drawNoPoints: { af: 'Net vir die pret: hier is geen punte nie.', en: 'Just for fun: there are no points here.' },
+  bibleRead: { af: 'Lees storie {n}', en: 'Read story {n}' },
+  bibleAll: { af: 'Lees weer', en: 'Read again' },
+  bibleAllDone: { af: 'Jy het al die stories gelees!', en: 'You have read all the stories!' },
+  bibleStoryOf: { af: 'Storie {n} van {m}', en: 'Story {n} of {m}' },
+  storyPassed: { af: 'Goed so! Die volgende storie is oop.', en: 'Well done! The next story is open.' },
+  storyAgain: { af: 'Lees die storie weer vir meer sterre.', en: 'Read the story again for more stars.' },
   levelPassed: { af: 'Vlak {n} is klaar! Die volgende vlak is oop.', en: 'Level {n} is done! The next level is open.' },
   levelTryAgain: { af: 'Probeer vlak {n} weer vir meer sterre.', en: 'Try level {n} again for more stars.' },
   levelMapTitle: { af: 'Jou kaart', en: 'Your map' },

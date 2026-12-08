@@ -109,6 +109,8 @@ export function levelsOpen(threes: Partial<Record<Challenge, number>> | undefine
 // level 1 of the next one (the settings run on into each other).
 
 export const LEVELS = 100;
+/** The most a map can hold (the Bible's map has more stories than a map of levels has levels). */
+export const LEVEL_CAP = 500;
 /** How much harder a setting is than the one below it (a quarter: between a fifth and a third). */
 export const SETTING_STEP = 0.25;
 /** A level at which the next setting opens: it has to be passed. */
@@ -157,7 +159,7 @@ export interface GameLevels {
 export const newGameLevels = (): GameLevels => ({ setting: 'gentle', reached: {} });
 
 /** The level a child plays next in a setting (the first, until something is passed). */
-export const reachedIn = (g: GameLevels | undefined, c: Challenge): number => Math.max(1, Math.min(LEVELS + 1, g?.reached[c] ?? 1));
+export const reachedIn = (g: GameLevels | undefined, c: Challenge): number => Math.max(1, Math.min(LEVEL_CAP, g?.reached[c] ?? 1));
 
 /** The settings a child may choose: the first always, the next one when more than 50 levels of the one before are passed. */
 export function settingsOpen(g: GameLevels | undefined): number {
@@ -185,7 +187,7 @@ export function passLevel(before: GameLevels | undefined, challenge: Challenge, 
   const had = reachedIn(before, challenge);
   if (stars < PASS_STARS || level > had) return { levels, firstTime: false };
   const open = settingsOpen(before);
-  levels.reached[challenge] = Math.max(had, Math.min(LEVELS + 1, level + 1));
+  levels.reached[challenge] = Math.max(had, Math.min(LEVEL_CAP, level + 1));
   const firstTime = level === had;
   const opened = settingsOpen(levels) > open ? CHALLENGES[open] : undefined;
   return { levels, firstTime, milestone: firstTime && level % STICKER_EVERY === 0 ? level : undefined, opened };

@@ -20,6 +20,7 @@ function islandArt(id: IslandId | 'soon' | 'farm' | 'stickers'): SVGSVGElement {
     story: ['#8fd08a', '#3d8f73'],
     together: ['#a9d977', '#58a55c'],
     drawing: ['#ffd27a', '#f08a4b'],
+    bible: ['#ffe38a', '#d4a017'],
     soon: ['#cfd8b0', '#aab58a'],
     farm: ['#b7d66a', '#c98a4a'],
     stickers: ['#f2b8d8', '#c77dff'],
