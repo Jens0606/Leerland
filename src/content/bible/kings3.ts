@@ -106,7 +106,7 @@ export const KINGS_3: Story[] = [
     q(1, ['By wie het die manne gaan vra wat die Here sê?', 'Whom did the men go to ask what the Lord says?'], ['By die profetes Hulda', 'The prophetess Huldah'], ['By die profeet Jesaja', 'The prophet Isaiah'], ['By die koning van Assirië', 'The king of Assyria']),
     q(1, ['Wat het Josia en die mense voor die Here beloof?', 'What did Josiah and the people promise before the Lord?'], ['Om die Here te volg en sy gebooie te hou', 'To follow the Lord and keep his commands'], ['Om die tempel af te breek', 'To tear down the temple'], ['Om weg te trek', 'To move away']),
     q(2, ['In watter jaar van sy regering het Josia Safan na die tempel gestuur?', 'In which year of his reign did Josiah send Shaphan to the temple?'], ['Die agtiende jaar', 'The eighteenth year'], ['Die eerste jaar', 'The first year'], ['Die dertigste jaar', 'The thirtieth year']),
-    q(2, ['Wat het Hulda gesê oor waar Josia begrawe sal word?', 'What did Huldah say about how Josiah would be buried?'], ['In vrede', 'In peace'], ['In Egipte', 'In Egypt'], ['In die tempel', 'In the temple']),
+    q(2, ['Wat het Hulda gesê oor hoe Josia begrawe sal word?', 'What did Huldah say about how Josiah would be buried?'], ['In vrede', 'In peace'], ['In vrees', 'In fear'], ['In droefheid', 'In sorrow']),
   ]),
 
   story('daniel-food', 'kings', 'Daniel 1', ['Daniel en sy vriende in Babel', 'Daniel and his friends in Babylon'], 'broccoli', [
@@ -114,10 +114,10 @@ export const KINGS_3: Story[] = [
       'In die derde jaar van die regering van Jojakim, koning van Juda, het Nebukadnesar, die koning van Babel, na Jerusalem gekom en die stad beleër. Die Here het Jojakim in sy hand gegee.',
       'In the third year of the reign of Jehoiakim, king of Judah, Nebuchadnezzar, the king of Babylon, came to Jerusalem and besieged it. The Lord gave Jehoiakim into his hand.'),
     sc('indoor', [a('man-wearing-turban', 34, 66, 18, 'b'), a('scroll', 62, 62, 10, 'p'), a('crown', 34, 44, 8, 'p')],
-      'Die Here het Jojakim, die koning van Juda, in sy hand gegee, en ook van die voorwerpe uit die tempel van God. Nebukadnesar het dit na die tempel van sy god in Babel geneem en dit in die skatkamer van sy god gesit.',
-      'The Lord handed Jehoiakim, king of Judah, over to him, and also some of the articles from the temple of God. Nebuchadnezzar carried them off to the temple of his god in Babylon and put them in the treasure house of his god.'),
+      'Die Here het ook van die voorwerpe uit die tempel van God in sy hand gegee. Nebukadnesar het dit na die tempel van sy god in Babel, in die land Sinear, geneem en dit in die skatkamer van sy god gesit.',
+      'The Lord also gave him some of the articles from the temple of God. Nebuchadnezzar carried them off to the temple of his god in the land of Shinar and put them in the treasure house of his god.'),
     sc('indoor', [a('man-wearing-turban', 28, 66, 18, 'b'), a('man', 56, 68, 16, 'bf'), a('books', 80, 66, 11, 'p')],
-      'Die koning het vir Asjpenas, die hoof van sy hofamptenare, gesê om sommige van die Israeliete te bring, uit die koninklike familie en uit die edeles. Hulle moes jong mans wees sonder liggaamlike gebrek, mooi, slim, vinnig om te leer en goed ingelig. Hulle moes in die koning se paleis kan dien. Asjpenas moes hulle die taal en geskrifte van die Babiloniërs leer.',
+      'Die koning het vir Aspenas, die hoof van sy hofamptenare, gesê om sommige van die Israeliete te bring, uit die koninklike familie en uit die edeles. Hulle moes jong mans wees sonder liggaamlike gebrek, mooi, slim, vinnig om te leer en goed ingelig. Hulle moes in die koning se paleis kan dien. Aspenas moes hulle die taal en geskrifte van die Babiloniërs leer.',
       'The king ordered Ashpenaz, the chief of his court officials, to bring some of the Israelites, from the royal family and the nobility. They were to be young men without any physical defect, handsome, quick to learn and well informed. They were to be able to serve in the king\'s palace. Ashpenaz was to teach them the language and literature of the Babylonians.'),
     sc('indoor', [a('cut-of-meat', 24, 72, 12, 'b'), a('wine-glass', 44, 70, 10, 'b'), a('grapes', 62, 74, 10), a('man', 82, 66, 18, 'bf')],
       'Die koning het vir hulle elke dag kos en wyn van sy eie tafel gegee. Hulle moes drie jaar lank opgelei word. Daarna sou hulle in die koning se diens kom.',
@@ -209,7 +209,7 @@ export const KINGS_3: Story[] = [
     q(2, ['Op watter vlakte is die goue beeld opgerig?', 'On which plain was the golden image set up?'], ['Dura', 'Dura'], ['Jordaan', 'Jordan'], ['Sinaï', 'Sinai']),
   ]),
 
-  story('daniel-lions', 'kings', 'Daniel 6', ['Daniël in die leeuekuil', 'Daniel in the lions\' den'], 'lion', [
+  story('daniel-lions', 'kings', 'Daniel 6', ['Daniël in die leeukuil', 'Daniel in the lions\' den'], 'lion', [
     sc('city', [a('prince', 28, 66, 18, 'b'), a('crown', 28, 44, 8, 'p'), a('man', 56, 68, 14, 'bf'), a('man', 72, 70, 14, 'bf'), a('man', 88, 68, 14, 'bf')],
       'Koning Darius het honderd en twintig goewerneurs aangestel om oor die hele koninkryk te regeer. Oor hulle was daar drie hoë amptenare, en Daniël was een van hulle. Die goewerneurs moes aan hulle verantwoording doen, sodat die koning nie skade sou ly nie.',
       'King Darius appointed a hundred and twenty governors to rule throughout the kingdom. Over them were three administrators, and Daniel was one of them. The governors had to answer to them, so that the king would not suffer loss.'),

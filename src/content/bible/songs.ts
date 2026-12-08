@@ -310,7 +310,7 @@ export const SONGS: Story[] = [
       'At the end of the book the Teacher writes: "Now all has been heard. Here is the conclusion of the matter: Fear God and keep his commandments, for this is the whole duty of man."'),
   ], [
     q(0, ['Wat sê die Prediker is daar vir alles?', 'What does the Teacher say there is for everything?'], ['\'n Tyd', 'A time'], ['\'n Prys', 'A prize'], ['\'n Plek', 'A place']),
-    q(0, ['Daar is \'n tyd om te huil. Waarvoor is daar ook \'n tyd?', 'There is a time to weep. What is there also a time for?'], ['Om te lag', 'To laugh'], ['Om te slaap', 'To sleep'], ['Om te bou', 'To build']),
+    q(0, ['Daar is \'n tyd om te huil. Waarvoor is daar ook \'n tyd?', 'There is a time to weep. What is there also a time for?'], ['Om te lag', 'To laugh'], ['Om te slaap', 'To sleep'], ['Om te sing', 'To sing']),
     q(0, ['Daar is \'n tyd om te treur. Waarvoor is daar ook \'n tyd?', 'There is a time to mourn. What is there also a time for?'], ['Om te dans', 'To dance'], ['Om te swem', 'To swim'], ['Om te jag', 'To hunt']),
     q(0, ['Daar is \'n tyd vir oorlog. Waarvoor is daar ook \'n tyd?', 'There is a time for war. What is there also a time for?'], ['Vrede', 'Peace'], ['Reën', 'Rain'], ['\'n Fees', 'A feast']),
     q(0, ['Wat moet ons doen, sê die Prediker aan die einde?', 'What should we do, says the Teacher at the end?'], ['Vrees God en sy gebooie hou', 'Fear God and keep his commandments'], ['Baie geld maak', 'Make a lot of money'], ['Ver reis', 'Travel far']),

@@ -64,8 +64,8 @@ export const PROPHETS_1: Story[] = [
       'Die matrose het lootjies getrek, en die lootjie het op Jona geval. Jona het vir hulle gesê: "Ek is \'n Hebreër en ek dien die Here, die God van die hemel, wat die see en die droë land gemaak het." Hy het ook gesê: "Tel my op en gooi my in die see, dan sal dit kalm word. Dit is my skuld dat hierdie storm oor julle gekom het."',
       'The sailors cast lots, and the lot fell on Jonah. Jonah told them, "I am a Hebrew and I worship the Lord, the God of heaven, who made the sea and the land." He also said, "Pick me up and throw me into the sea, and it will become calm. It is my fault that this storm has come upon you."'),
     sc('sea', [a('man', 24, 62, 16, 'b'), a('man', 50, 66, 16, 'bf'), a('water-wave', 72, 84, 28, 's'), a('anchor', 84, 70, 8, 'p')],
-      'Toe het die matrose Jona opgetel en hom oorboord gegooi. En die woedende see het kalm geword. Maar Jona het nie in die see omgekom nie. Maar die Here was nog nie klaar nie.',
-      'Then the sailors took Jonah and threw him overboard, and the raging sea grew calm. But Jonah did not die in the sea. But the Lord was not finished.'),
+      'Toe het die matrose Jona opgetel en hom oorboord gegooi. En die woedende see het kalm geword. Jona het nie in die see omgekom nie. Die Here was nog nie klaar nie.',
+      'Then the sailors took Jonah and threw him overboard, and the raging sea grew calm. Jonah did not die in the sea. The Lord was not finished.'),
     sc('water', [a('whale', 50, 62, 32, 'b'), a('water-wave', 20, 86, 20, 's'), a('water-wave', 80, 86, 20, 's'), a('sparkles', 72, 24, 12, 'p')],
       'Die Here het \'n groot vis gestuur om Jona in te sluk. Jona was drie dae en drie nagte binne-in die vis. Daar, in die vis, het Jona nie weer weggehardloop nie. Hy het tot die Here, sy God, gebid.',
       'The Lord provided a great fish to swallow Jonah. Jonah was inside the fish three days and three nights. There, inside the fish, Jonah did not run away again. He prayed to the Lord his God.'),
@@ -149,7 +149,7 @@ export const PROPHETS_1: Story[] = [
     q(1, ['Hoe lank het dit geneem om dwarsdeur Nineve te loop?', 'How long did it take to visit the whole of Nineveh?'], ['Drie dae', 'Three days'], ['Een uur', 'One hour'], ['Veertig dae', 'Forty days']),
     q(1, ['Wat het die koning gedoen toe hy die nuus gehoor het?', 'What did the king do when he heard the news?'], ['Hy het in saktrok in die stof gaan sit', 'He sat in the dust in sackcloth'], ['Hy het Jona weggejaag', 'He sent Jonah away'], ['Hy het \'n fees gehou', 'He held a feast']),
     q(1, ['Wat het God laat groei om vir Jona skaduwee te gee?', 'What did God make grow to give Jonah shade?'], ['\'n Wingerdplant', 'A vine'], ['\'n Groot boom', 'A big tree'], ['\'n Palmboom', 'A palm tree']),
-    q(2, ['Hoekom het Jona gesê hy het na Tarsis probeer vlug?', 'Why did Jonah say he tried to flee to Tarshish?'], ['Hy het geweet God is genadig en meedoënde', 'He knew God is gracious and compassionate'], ['Hy was bang vir die see', 'He was afraid of the sea'], ['Hy wou \'n skip koop', 'He wanted to buy a ship']),
+    q(2, ['Hoekom het Jona gesê hy het na Tarsis probeer vlug?', 'Why did Jonah say he tried to flee to Tarshish?'], ['Hy het geweet God is genadig en meedoënd', 'He knew God is gracious and compassionate'], ['Hy was bang vir die see', 'He was afraid of the sea'], ['Hy wou \'n skip koop', 'He wanted to buy a ship']),
     q(2, ['Wat het die plant laat verdor?', 'What made the vine wither?'], ['\'n Wurm', 'A worm'], ['\'n Vuur', 'A fire'], ['\'n Skaap', 'A sheep']),
   ]),
 
@@ -185,8 +185,8 @@ export const PROPHETS_1: Story[] = [
       'Die Here het vir Jesaja gesê: "Gaan en sê vir hierdie volk wat Ek sê." Die volk sou hoor, maar nie verstaan nie. Hulle sou kyk, maar nie insien nie. Jesaja het gevra: "Vir hoe lank, o Here?"',
       'The Lord said to Isaiah, "Go and tell this people what I say." The people would hear, but not understand. They would look, but not see. Isaiah asked, "For how long, O Lord?"'),
     sc('dusk', [a('man', 24, 72, 18, 's'), a('houses', 62, 64, 16), a('wilted-flower', 86, 78, 9), a('sparkles', 50, 24, 10, 'p')],
-      'Die Here het geantwoord: "Totdat die stede verwoes lê en niemand daar woon nie, totdat die huise leeg is en die land in puin lê." Dit was \'n hartseer boodskap vir die volk.',
-      'The Lord answered, "Until the cities lie ruined and without inhabitant, until the houses are left deserted and the land is ruined." It was a sad message for the people.'),
+      'Die Here het geantwoord: "Totdat die stede verwoes lê en niemand daar woon nie, totdat die huise leeg is en die land in puin lê, totdat die Here almal ver weggestuur het."',
+      'The Lord answered, "Until the cities lie ruined and without inhabitant, until the houses are left deserted and the land is ruined, until the Lord has sent everyone far away."'),
     sc('field', [a('seedling', 50, 76, 14, 's'), a('deciduous-tree', 24, 64, 20, 's'), a('man', 78, 72, 16, 'b'), a('sparkles', 50, 22, 10, 'p')],
       'Maar die Here het ook gesê dat \'n stomp sou bly staan, soos wanneer \'n groot boom afgekap word en die stomp agterbly. Die heilige saad sou daardie stomp in die land wees. Dit was \'n belofte van hoop.',
       'But the Lord also said that a stump would remain, as when a great tree is cut down and the stump is left. The holy seed would be that stump in the land. It was a promise of hope.'),
@@ -203,7 +203,7 @@ export const PROPHETS_1: Story[] = [
     q(2, ['Hoe is die kool van die altaar af geneem?', 'How was the coal taken from the altar?'], ['Met \'n tang', 'With tongs'], ['Met \'n lepel', 'With a spoon'], ['Met \'n sak', 'With a bag']),
   ]),
 
-  story('isaiah-peace', 'prophets', 'Isaiah 9:2–7; 11:1–9', ['Die belofte van \'n Kind en vrede', 'The promised Child and peace'], 'baby', [
+  story('isaiah-peace', 'prophets', 'Isaiah 9:2–7; 11:1–12', ['Die belofte van \'n Kind en vrede', 'The promised Child and peace'], 'baby', [
     sc('night', [a('man', 22, 74, 14, 'w'), a('woman', 42, 76, 14, 'w'), a('old-man', 62, 74, 14, 'w'), a('glowing-star', 78, 30, 14, 'p')],
       'Die profeet Jesaja het \'n pragtige belofte van die Here gebring. Hy het gesê: "Die mense wat in die donker geloop het, het \'n groot lig gesien. Vir die mense wat in die land van diep skaduwee gewoon het, het \'n lig opgegaan."',
       'The prophet Isaiah brought a wonderful promise from the Lord. He said, "The people walking in darkness have seen a great light. On those living in the land of deep shadow a light has dawned."'),
@@ -258,7 +258,7 @@ export const PROPHETS_1: Story[] = [
 
   story('jeremiah-potter', 'prophets', 'Jeremiah 1:4–12; 18:1–6; 29:11–13', ['Jeremia en die pottebakker', 'Jeremiah and the potter'], 'amphora', [
     sc('day', [a('boy', 36, 70, 18, 'b'), a('sparkles', 70, 26, 14, 'p'), a('houses', 82, 62, 14)],
-      'Jeremia was die seun van Hilkia, \'n priester in die dorp Anatot. Die woord van die Here het na Jeremia gekom. Die Here het gesê: "Voordat Ek jou in jou ma se liggaam gevorm het, het Ek jou geken. Voordat jy gebore is, het Ek jou eenkant gesit. Ek het jou \'n profeet vir die nasies gemaak."',
+      'Jeremia was die seun van Hilkia, \'n priester in die dorp Anatot. Die woord van die Here het na Jeremia gekom. Die Here het gesê: "Voordat Ek jou in jou ma se liggaam gevorm het, het Ek jou geken. Voordat jy gebore is, het Ek jou afgesonder. Ek het jou \'n profeet vir die nasies gemaak."',
       'Jeremiah was the son of Hilkiah, a priest in the town of Anathoth. The word of the Lord came to Jeremiah. The Lord said, "Before I formed you in the womb I knew you. Before you were born I set you apart. I appointed you as a prophet to the nations."'),
     sc('indoor', [a('boy', 50, 72, 18, 's'), a('speech-balloon', 50, 42, 10, 'p'), a('sparkles', 22, 30, 10, 'p'), a('sparkles', 80, 30, 10, 'p')],
       'Jeremia het gesê: "Ag, Here my God, ek weet nie hoe om te praat nie. Ek is net \'n kind." Maar die Here het vir Jeremia gesê: "Moenie sê: Ek is net \'n kind nie. Jy moet gaan na almal na wie Ek jou stuur, en jy moet sê alles wat Ek jou beveel."',
@@ -294,7 +294,7 @@ export const PROPHETS_1: Story[] = [
       'Die Here het gesê: "Want Ek weet watter planne Ek vir julle het," sê die Here, "planne om julle voorspoedig te maak en nie om julle seer te maak nie, planne om julle hoop en \'n toekoms te gee."',
       'The Lord said, "For I know the plans I have for you," declares the Lord, "plans to prosper you and not to harm you, plans to give you hope and a future."'),
     sc('dawn', [a('man', 32, 72, 16, 'b'), a('woman', 56, 72, 16, 'b'), a('folded-hands', 44, 44, 9, 'p'), a('sun', 80, 20, 14, 'p'), a('sparkles', 20, 26, 10, 'p')],
-      'Die Here het gesê: "Dan sal julle My aanroep en kom en tot My bid, en Ek sal na julle luister. Julle sal My soek en vind wanneer julle My met jou hele hart soek. Ek sal deur julle gevind word," sê die Here.',
+      'Die Here het gesê: "Dan sal julle My aanroep en kom en tot My bid, en Ek sal na julle luister. Julle sal My soek en vind wanneer julle My met julle hele hart soek. Ek sal deur julle gevind word," sê die Here.',
       'The Lord said, "Then you will call on me and come and pray to me, and I will listen to you. You will seek me and find me when you seek me with all your heart. I will be found by you," declares the Lord.'),
   ], [
     q(0, ['Wie was die profeet in hierdie storie?', 'Who was the prophet in this story?'], ['Jeremia', 'Jeremiah'], ['Jona', 'Jonah'], ['Moses', 'Moses']),
@@ -305,7 +305,7 @@ export const PROPHETS_1: Story[] = [
     q(1, ['Wat het die Here met sy hand gedoen?', 'What did the Lord do with his hand?'], ['Hy het Jeremia se mond aangeraak', 'He touched Jeremiah\'s mouth'], ['Hy het \'n pot gemaak', 'He made a pot'], ['Hy het \'n brief geskryf', 'He wrote a letter']),
     q(1, ['Wat het die pottebakker gedoen toe die pot misluk het?', 'What did the potter do when the pot was spoiled?'], ['Hy het \'n ander pot daarvan gemaak', 'He made another pot from it'], ['Hy het weggeloop', 'He walked away'], ['Hy het die klei weggegooi', 'He threw the clay away']),
     q(1, ['Wie is soos klei in die Here se hand?', 'Who is like clay in the Lord\'s hand?'], ['Die huis van Israel', 'The house of Israel'], ['Net die pottebakker', 'Only the potter'], ['Die diere', 'The animals']),
-    q(2, ['Wat het Jeremia in sy gesig gesien wat soos \'n tak was?', 'What branch did Jeremiah see?'], ['\'n Amandelboom se tak', 'The branch of an almond tree'], ['\'n Palmtak', 'A palm branch'], ['\'n Olyftak', 'An olive branch']),
+    q(2, ['Wat het Jeremia gesien wat soos \'n tak was?', 'What branch did Jeremiah see?'], ['\'n Amandelboom se tak', 'The branch of an almond tree'], ['\'n Palmtak', 'A palm branch'], ['\'n Olyftak', 'An olive branch']),
     q(2, ['Na watter stad is die mense in die brief weggevoer?', 'Which city had the people in the letter been carried away to?'], ['Babilon', 'Babylon'], ['Egipte', 'Egypt'], ['Nineve', 'Nineveh']),
   ]),
 ];
