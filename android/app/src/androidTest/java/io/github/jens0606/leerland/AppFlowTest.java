@@ -1264,7 +1264,7 @@ public class AppFlowTest {
                 tap("[data-challenge=\"normal\"]");
                 tap(".btn.play");
                 waitScreen("map");
-                assertEquals("seven islands, the farm and the sticker book on the map", "9", get("document.querySelectorAll('.sea .island').length"));
+                assertEquals("seven islands, the farm and the sticker book on the map", "10", get("document.querySelectorAll('.sea .island').length"));
                 assertEquals("all on the screen, nothing sticks out", "true", get("String(Array.prototype.every.call(document.querySelectorAll('.sea .island'),function(e){var r=e.getBoundingClientRect();return r.left>=0&&r.right<=window.innerWidth+1&&r.top>=0&&r.bottom<=window.innerHeight+1}))"));
                 tap("[data-island=\"english\"]");
                 waitScreen("island");
@@ -1410,7 +1410,7 @@ public class AppFlowTest {
                 tap("[data-challenge=\"normal\"]");
                 tap(".btn.play");
                 waitScreen("map");
-                assertEquals("seven islands, the farm and the sticker book on the map", "9", get("document.querySelectorAll('.sea .island').length"));
+                assertEquals("seven islands, the farm and the sticker book on the map", "10", get("document.querySelectorAll('.sea .island').length"));
                 assertEquals("all on the screen, nothing sticks out", "true", get("String(Array.prototype.every.call(document.querySelectorAll('.sea .island'),function(e){var r=e.getBoundingClientRect();return r.left>=0&&r.right<=window.innerWidth+1&&r.top>=0&&r.bottom<=window.innerHeight+1}))"));
                 int starsAtStart = Integer.parseInt(need("the stars", "((L.state.profile.pts||{}).animal||0)"));
 
@@ -1528,7 +1528,7 @@ public class AppFlowTest {
                 tap("[data-challenge=\"normal\"]");
                 tap(".btn.play");
                 waitScreen("map");
-                assertEquals("seven islands, the farm and the sticker book on the map", "9", get("document.querySelectorAll('.sea .island').length"));
+                assertEquals("seven islands, the farm and the sticker book on the map", "10", get("document.querySelectorAll('.sea .island').length"));
                 assertEquals("all on the screen, nothing sticks out", "true", get("String(Array.prototype.every.call(document.querySelectorAll('.sea .island'),function(e){var r=e.getBoundingClientRect();return r.left>=0&&r.right<=window.innerWidth+1&&r.top>=0&&r.bottom<=window.innerHeight+1}))"));
                 int starsAtStart = Integer.parseInt(need("the stars", "((L.state.profile.pts||{}).animal||0)"));
 

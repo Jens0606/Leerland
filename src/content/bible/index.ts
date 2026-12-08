@@ -11,15 +11,21 @@ import { EXODUS_2 } from './exodus2';
 import { LAND } from './land';
 import { SAMUEL_1 } from './samuel1';
 import { SAMUEL_2 } from './samuel2';
-import { KINGS } from './kings';
+import { KINGS_1 } from './kings1';
+import { KINGS_2 } from './kings2';
+import { KINGS_3 } from './kings3';
+import { RETURN } from './return';
 import { SONGS } from './songs';
-import { PROPHETS } from './prophets';
+import { PROPHETS_1 } from './prophets1';
+import { PROPHETS_2 } from './prophets2';
 import { BORN } from './born';
 import { MINISTRY_1 } from './ministry1';
 import { MINISTRY_2 } from './ministry2';
 import { MINISTRY_3 } from './ministry3';
+import { MINISTRY_4 } from './ministry4';
 import { CROSS } from './cross';
-import { CHURCH } from './church';
+import { CHURCH_1 } from './church1';
+import { CHURCH_2 } from './church2';
 import { LETTERS } from './letters';
 import type { BibleQuestion, Era, Story } from './types';
 
@@ -47,8 +53,8 @@ export const ERAS: Era[] = [
 ];
 
 export const STORIES: Story[] = [
-  ...GENESIS_1, ...GENESIS_2, ...FATHERS_1, ...FATHERS_2, ...JOSEPH, ...EXODUS_1, ...EXODUS_2, ...LAND, ...SAMUEL_1, ...SAMUEL_2, ...KINGS,
-  ...SONGS, ...PROPHETS, ...BORN, ...MINISTRY_1, ...MINISTRY_2, ...MINISTRY_3, ...CROSS, ...CHURCH, ...LETTERS,
+  ...GENESIS_1, ...GENESIS_2, ...FATHERS_1, ...FATHERS_2, ...JOSEPH, ...EXODUS_1, ...EXODUS_2, ...LAND, ...SAMUEL_1, ...SAMUEL_2, ...KINGS_1, ...KINGS_2, ...KINGS_3, ...RETURN,
+  ...SONGS, ...PROPHETS_1, ...PROPHETS_2, ...BORN, ...MINISTRY_1, ...MINISTRY_2, ...MINISTRY_3, ...MINISTRY_4, ...CROSS, ...CHURCH_1, ...CHURCH_2, ...LETTERS,
 ];
 
 const BY_ID = new Map(STORIES.map((s) => [s.id, s]));

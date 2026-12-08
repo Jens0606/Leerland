@@ -1,3 +1,3 @@
 import type { Story } from './types';
 
-export const PROPHETS: Story[] = [];
+export const KINGS_3: Story[] = [];
