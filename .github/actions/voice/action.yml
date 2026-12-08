@@ -2,7 +2,13 @@ name: Voice clips
 description: >
   Makes the built-in voice (public/voice/) for every phrase the app can say.
   The clips are kept in the Actions cache and only made again when a phrase,
-  the voice or the script changes.
+  the voice or the script changes. The voice of the Bible takes a long time to
+  make, so the work has a time budget: what is made is saved, and a new run goes
+  on where the last one stopped.
+inputs:
+  budget-minutes:
+    description: How long the clips may take to make before the run saves what it has and stops.
+    default: '150'
 runs:
   using: composite
   steps:
@@ -11,24 +17,38 @@ runs:
       run: npm run voice:list
     - name: Restore the clips
       id: clips
-      uses: actions/cache@v4
+      uses: actions/cache/restore@v4
       with:
         path: public/voice
-        key: voice-v1-${{ hashFiles('build/phrases.json', 'scripts/make-voice.py') }}
-        # (a change of one story only makes that story's clips again: the rest is kept)
+        # (nothing has this exact key: the newest saved clips are found by the start of the key.
+        #  A change of one story only makes that story's clips again: the rest is kept)
+        key: voice-v2-none-${{ github.run_id }}
         restore-keys: |
-          voice-v1-
+          voice-v2-
     - name: Python for the speech engine
-      if: steps.clips.outputs.cache-hit != 'true'
       uses: actions/setup-python@v5
       with:
         python-version: '3.12'
     - name: Make the clips
-      if: steps.clips.outputs.cache-hit != 'true'
+      id: make
+      continue-on-error: true
       shell: bash
+      env:
+        VOICE_BUDGET_MIN: ${{ inputs.budget-minutes }}
       run: |
         python -m pip install --quiet piper-tts==1.9.0 lameenc==1.9.0
         python scripts/make-voice.py
+    - name: Keep the clips for the next run
+      if: always()
+      uses: actions/cache/save@v4
+      with:
+        path: public/voice
+        key: voice-v2-${{ hashFiles('build/phrases.json', 'scripts/make-voice.py') }}-${{ github.run_id }}-${{ github.run_attempt }}
     - name: Check that every phrase has a clip
       shell: bash
-      run: node scripts/check-voice.mjs
+      run: |
+        if [ "${{ steps.make.outcome }}" != "success" ]; then
+          echo "::error::The voice is not finished (see the step before). What is made has been saved: run this again to go on."
+          exit 1
+        fi
+        node scripts/check-voice.mjs

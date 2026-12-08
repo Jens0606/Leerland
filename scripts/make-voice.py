@@ -12,6 +12,8 @@ until a phrase changes.
 
 import hashlib
 import json
+import time
+import os
 import sys
 from pathlib import Path
 
@@ -100,6 +102,11 @@ def to_mp3(audio: np.ndarray, rate: int, bitrate: int = BITRATE) -> bytes:
 
 
 def main() -> None:
+    # A time budget (minutes): when it is used up, the packs that are not made yet are left for the next run
+    # (the finished ones are kept in the Actions cache). The exit code 75 tells that the work is not finished.
+    budget = float(os.environ.get('VOICE_BUDGET_MIN', '0') or 0)
+    started = time.time()
+    unfinished = 0
     phrases = json.loads((root / "build" / "phrases.json").read_text(encoding="utf-8"))
     out_dir.mkdir(parents=True, exist_ok=True)
     problems = []
@@ -123,6 +130,9 @@ def main() -> None:
                     continue
             except ValueError:
                 pass
+        if budget and time.time() - started > budget * 60:
+            unfinished += 1
+            continue
         print(f"{pack_id}: {len(items)} phrases with {name}", flush=True)
         blob = bytearray()
         index = {}
@@ -161,6 +171,9 @@ def main() -> None:
     if problems:
         print("\n".join(problems))
         sys.exit(1)
+    if unfinished:
+        print(f"The time is up: {unfinished} packs are still to be made. Run it again to go on.", flush=True)
+        sys.exit(75)
 
 
 if __name__ == "__main__":
