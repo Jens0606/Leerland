@@ -346,7 +346,12 @@ public class AppFlowTest {
             typeOnPad(String.valueOf(q.getInt("correct")));
             tap(".q-answers .pad .key.ok");
         }
-        waitFor("the next question", "L.q && (L.q.finished || L.q.index!==" + index + ")", 30_000);
+        try {
+            waitFor("the next question", "L.q && (L.q.finished || L.q.index!==" + index + ")", 30_000);
+        } catch (AssertionError e) {
+            String maze = get("(function(){var m=document.querySelector('.maze');return m?('maze head '+m.dataset.head+' moves '+m.dataset.moves+' box '+JSON.stringify(m.getBoundingClientRect())+' hash '+location.hash+' locked '+(L.q&&L.q.locked)):'no maze on screen, hash '+location.hash})()");
+            throw new AssertionError(e.getMessage() + " :: " + maze + " :: wanted " + q.getString("correct"), e);
+        }
         return true;
     }
 
@@ -426,7 +431,16 @@ public class AppFlowTest {
             waitFor("the choices", "document.querySelector('.mem-options:not([hidden])') && !document.querySelector('.mem-row.hidden')", 15_000);
             tap(".mem-options [data-option=\"" + rest + "\"]", other);
         } else if ("maze".equals(kind)) {
-            JSONArray box = new JSONArray(need("where the maze is", "(function(){var m=document.querySelector('.maze');var r=m.getBoundingClientRect();return JSON.stringify([r.left,r.top,r.width,r.height,Number(m.dataset.w),Number(m.dataset.h)])})()"));
+            // The question card may still be settling (an entrance animation): the maze is measured once it stands still.
+            String mazeBox = "(function(){var m=document.querySelector('.maze');var r=m.getBoundingClientRect();return JSON.stringify([r.left,r.top,r.width,r.height,Number(m.dataset.w),Number(m.dataset.h)])})()";
+            String before = need("where the maze is", mazeBox);
+            for (int settle = 0; settle < 20; settle++) {
+                Thread.sleep(300);
+                String after = need("where the maze is", mazeBox);
+                if (after.equals(before)) break;
+                before = after;
+            }
+            JSONArray box = new JSONArray(need("where the maze is", mazeBox));
             double left = box.getDouble(0), top = box.getDouble(1), cw = box.getDouble(2) / box.getInt(4), ch = box.getDouble(3) / box.getInt(5);
             String[] cells = rest.split(" ");
             // One long stroke through the middle of every square of the way, with a point in between.
