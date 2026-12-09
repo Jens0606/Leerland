@@ -10,6 +10,14 @@ import { PETS } from './pets';
 import { SAVANNA } from './savanna';
 import { SEA } from './sea';
 import { VEHICLES } from './vehicles';
+import { SCENES_MEADOW } from './scenes-meadow';
+import { SCENES_DINO } from './scenes-dino';
+import { SCENES_KIDS } from './scenes-kids';
+import { SCENES_FANTASY } from './scenes-fantasy';
+import { SCENES_NATURE } from './scenes-nature';
+import { SCENES_CUTE } from './scenes-cute';
+import { SCENES_REEF } from './scenes-reef';
+import { SCENES_WORLD } from './scenes-world';
 
 /** The themes, in the order the tabs show them; `pic` is a picture of the picture set for the tab. */
 /** A piece with nothing to draw (a pattern that fell outside its shape) is dropped, and so is a step left empty by that; a move with no line ("MZ") is taken out of a path, because a browser refuses the whole path. */
@@ -22,6 +30,14 @@ const clean = (l: Lesson): Lesson => ({
 });
 
 export const THEMES: Array<{ id: string; af: string; en: string; pic: string; items: Lesson[] }> = [
+  { id: 'meadow', af: 'Voëls en natuurtonele', en: 'Birds and nature scenes', pic: 'butterfly', items: SCENES_MEADOW.map(clean) },
+  { id: 'dino', af: 'Dinosourusse en draaie', en: 'Dinosaurs and dragons', pic: 't-rex', items: SCENES_DINO.map(clean) },
+  { id: 'kids', af: 'Kinders en troeteldiere', en: 'Children and pets', pic: 'girl', items: SCENES_KIDS.map(clean) },
+  { id: 'fantasy2', af: 'Towerwêreld', en: 'Fairy-tale world', pic: 'unicorn', items: SCENES_FANTASY.map(clean) },
+  { id: 'nature', af: 'Fyn natuur', en: 'Fine nature', pic: 'turtle', items: SCENES_NATURE.map(clean) },
+  { id: 'cute', af: 'Oulike diere', en: 'Cute animals', pic: 'panda', items: SCENES_CUTE.map(clean) },
+  { id: 'reef', af: 'Onder die see', en: 'Under the sea', pic: 'mermaid', items: SCENES_REEF.map(clean) },
+  { id: 'world', af: 'Wêreld en ruim', en: 'World and space', pic: 'rocket', items: SCENES_WORLD.map(clean) },
   { id: 'savanna', af: 'Wilde diere', en: 'Wild animals', pic: 'lion', items: SAVANNA.map(clean) },
   { id: 'forest', af: 'Bos en berg', en: 'Forest and hills', pic: 'wolf', items: [...FOREST, OWL].map(clean) },
   { id: 'birds', af: 'Voëls', en: 'Birds', pic: 'eagle', items: BIRDS.map(clean) },
