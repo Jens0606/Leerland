@@ -1349,7 +1349,9 @@ public class AppFlowTest {
                 waitScreen("island");
                 assertEquals("three games on the drawing island", "3", get("document.querySelectorAll('[data-game]').length"));
                 tap("[data-game=\"colour\"]");
-                waitFor("the pictures to choose from", "L.draw && L.draw.kind==='colour-list' && document.querySelectorAll('.colour-thumb').length>=20", 30_000);
+                waitFor("the pictures to choose from", "L.draw && L.draw.kind==='colour-list' && document.querySelectorAll('.draw-tab').length>=5", 30_000);
+                tap(".draw-tab[data-tab=\"wild\"]");
+                waitFor("the wild animals to choose from", "document.querySelectorAll('.colour-thumb').length>=20", 30_000);
                 tap(".colour-thumb[data-page=\"elephant\"]");
                 waitFor("a page to colour", "L.draw && L.draw.kind==='colour' && L.draw.regions>3", 30_000);
                 tap(".swatch[data-swatch=\"#e53935\"]");

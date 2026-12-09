@@ -384,7 +384,7 @@ const section = (name) => console.log(`- ${name}`);
     check('and praise is given', (await app.hook('L.spoken')).slice(n).some((s) => /drawPraise|Mooi so|lovely picture|Well done/i.test(s)), (await app.hook('L.spoken')).slice(n).join('|'));
     await app.shot('lesson-finished');
     await page.locator('[data-action="draw-another"]').click();
-    await waitDraw('learn');
+    await page.waitForFunction(() => window.__leerland.draw && window.__leerland.draw.kind === 'learn' && window.__leerland.draw.lesson !== 'cat', null, { timeout: 15000 });
     check('draw another opens another lesson', (await D()).lesson !== 'cat' && (await D()).step === 0);
 
     section('every lesson');
