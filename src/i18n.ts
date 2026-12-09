@@ -660,6 +660,7 @@ export const UI = {
   drawZoomFit: { af: 'Pas op die skerm', en: 'Fit to screen' },
   drawHand: { af: 'Skuif die prent', en: 'Move the picture' },
   drawDetailed: { af: 'Met baie detail', en: 'Lots of detail' },
+  drawOwn: { af: 'My eie prente', en: 'My own pictures' },
   drawNoPoints: { af: 'Net vir die pret: hier is geen punte nie.', en: 'Just for fun: there are no points here.' },
   bibleRead: { af: 'Lees storie {n}', en: 'Read story {n}' },
   bibleAll: { af: 'Lees weer', en: 'Read again' },

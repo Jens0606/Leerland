@@ -13,7 +13,7 @@ import type { ToolState } from './tools';
 /** The pad of a picture from the picture set is this many units wide and high. */
 export const SIZE = 480;
 /** The pad of a detailed picture (a lesson drawn as a colouring page): fine lines need many pixels. */
-export const DETAIL = 1536;
+export const DETAIL = ((navigator as { deviceMemory?: number }).deviceMemory ?? 8) >= 4 ? 2048 : 1536;
 const LINE = packColour('#2b2b2b');
 const WHITE = packColour('#ffffff');
 
@@ -95,6 +95,27 @@ export class ColourPage {
     lines.height = px;
     const ctx = lines.getContext('2d', { willReadFrequently: true })!;
     ctx.drawImage(img, 0, 0, px, px);
+    const data = ctx.getImageData(0, 0, px, px);
+    const regions = labelLineArt(data.data, px, px, { speck: Math.round(LINE_ART.speck * (px / 1536) ** 2) + 4 });
+    return new ColourPage(regions, lines, tools, width);
+  }
+
+  /** Makes a page of a picture file (a scan or a drawing someone put in the own-pictures folder): dark lines on a light ground. */
+  static async loadImage(url: string, tools: () => ToolState, width: () => number, px = DETAIL): Promise<ColourPage> {
+    const img = new Image();
+    img.src = url;
+    await img.decode();
+    const lines = document.createElement('canvas');
+    lines.width = px;
+    lines.height = px;
+    const ctx = lines.getContext('2d', { willReadFrequently: true })!;
+    ctx.fillStyle = '#fff';
+    ctx.fillRect(0, 0, px, px);
+    const k = Math.min(px / (img.naturalWidth || px), px / (img.naturalHeight || px));
+    const w = (img.naturalWidth || px) * k;
+    const hh = (img.naturalHeight || px) * k;
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(img, (px - w) / 2, (px - hh) / 2, w, hh);
     const data = ctx.getImageData(0, 0, px, px);
     const regions = labelLineArt(data.data, px, px, { speck: Math.round(LINE_ART.speck * (px / 1536) ** 2) + 4 });
     return new ColourPage(regions, lines, tools, width);

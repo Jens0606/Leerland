@@ -10,6 +10,7 @@ import { backButton, playerChip, speaker, topBar } from '../ui/common';
 import { BASE } from '../platform';
 import { button, h, icon, pic, svg } from '../ui/dom';
 import { say } from '../voice/player';
+import { OWN_BY_ID, OWN_PICTURES } from './own';
 import { ART_BY_ID, LESSON_BY_ID, THEMES, detailedFirst, detailedShown, lessonsFor, simpleGroupFor } from './catalogue';
 import { lessonSvg, lineWidth, pathMarkup, type Lesson } from './lessons';
 import { zoomView } from './zoom';
@@ -36,6 +37,7 @@ export function colourPicker(): Screen {
     ...groups.filter((g) => simpleGroupFor(g.id, p.age)).map((g: Group) => ({ id: g.id, label: g[lang()], pic: g.pic, items: g.items })),
   ];
   const detailed: Tab[] = detailedShown(p.age) ? THEMES.filter((t) => t.items.length).map((t) => ({ id: `a_${t.id}`, label: t[lang()], pic: t.pic, items: t.items.map((l) => l.id) })) : [];
+  if (OWN_PICTURES.length && detailedShown(p.age)) detailed.push({ id: 'a_own', label: ui('drawOwn'), pic: 'framed-picture', items: OWN_PICTURES.map((o) => o.id) });
   const tabs = detailedFirst(p.age) ? [...detailed, ...simple] : [...simple, ...detailed];
   if (!tabs.some((x) => x.id === lastTab)) lastTab = tabs[0].id;
   const bar = h('div', { class: 'draw-tabs', role: 'tablist' });
@@ -48,8 +50,11 @@ export function colourPicker(): Screen {
     grid.replaceChildren(
       ...tab.items.map((name) => {
         const art = ART_BY_ID.get(name);
+        const own = OWN_BY_ID.get(name);
         const thumb = art
           ? thumbOf(art)
+          : own
+          ? h('img', { class: 'pic art-thumb', src: own.url, alt: own.title, draggable: 'false', loading: 'lazy' })
           : h('img', { class: 'pic', src: `${BASE}pics/${name}.svg`, alt: '', draggable: 'false', loading: 'lazy' });
         const b = button('colour-thumb', () => go(`/game/colour/${name}`), thumb);
         b.dataset.page = name;
@@ -90,7 +95,12 @@ export async function colourScreen(args: string[]): Promise<Screen> {
   let box!: Toolbox;
   let page: ColourPage;
   try {
-    page = art ? await ColourPage.loadLesson(art, () => box.state, () => box.width()) : await ColourPage.load(name, () => box.state, () => box.width());
+    const own = OWN_BY_ID.get(name);
+    page = art
+      ? await ColourPage.loadLesson(art, () => box.state, () => box.width())
+      : own
+      ? await ColourPage.loadImage(own.url, () => box.state, () => box.width())
+      : await ColourPage.load(name, () => box.state, () => box.width());
   } catch {
     replace('/game/colour');
     return { el: h('main', {}) };
@@ -114,7 +124,7 @@ export async function colourScreen(args: string[]): Promise<Screen> {
     box.setCanUndo(page.count > 0);
     hook().draw = {
       kind: 'colour', page: name, regions: page.regions.count, ops: page.count, coloured: page.coloured, colour: box.state.colour, tool: box.state.tool,
-      inside: box.state.inside, size: page.size, zoom: view.scale(), hand: view.hand(), detailed: Boolean(art),
+      inside: box.state.inside, size: page.size, zoom: view.scale(), hand: view.hand(), detailed: Boolean(art) || OWN_BY_ID.has(name),
     };
   }
   page.onChange = publish;
