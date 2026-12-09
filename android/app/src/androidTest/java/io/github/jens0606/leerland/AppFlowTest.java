@@ -1623,6 +1623,8 @@ public class AppFlowTest {
                 tap(".btn.play");
                 waitScreen("map");
                 assertEquals("the Bible island is on the map", "1", get("document.querySelectorAll('[data-island=\"bible\"]').length"));
+                // The fixture opens every level; a new child starts at the first story.
+                eval("localStorage.removeItem('leerland-unlock-all');return 1;");
                 tap("[data-island=\"bible\"]", MotionEvent.TOOL_TYPE_STYLUS);
                 waitFor("the map of stories", "document.querySelectorAll('.story-node').length>=100", 30_000);
                 assertEquals("the first story is where the child stands", "creation", get("document.querySelector('.story-node.here').dataset.story"));
