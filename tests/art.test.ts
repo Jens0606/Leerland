@@ -49,7 +49,7 @@ describe('the detailed pictures', () => {
       expect(l.steps.length, l.id).toBeGreaterThanOrEqual(6);
       for (const step of l.steps) {
         expect(step.length, `${l.id}: an empty step`).toBeGreaterThan(0);
-        expect(step.length, `${l.id}: a step with too many lines`).toBeLessThanOrEqual(24);
+        expect(step.length, `${l.id}: a step with too many lines`).toBeLessThanOrEqual(16);
       }
     }
   });

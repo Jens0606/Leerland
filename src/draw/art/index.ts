@@ -26,7 +26,9 @@ const clean = (l: Lesson): Lesson => ({
   ...l,
   steps: l.steps
     .map((st) => st.map((p) => (p.clip === undefined ? { ...p, d: tidy(p.d) } : { ...p, d: tidy(p.d), clip: tidy(p.clip) })).filter((p) => p.d !== '' && p.clip !== ''))
-    .filter((st) => st.length > 0),
+    .filter((st) => st.length > 0)
+    // a step is something a child can copy in one go: a long one is cut into parts of at most twelve lines
+    .flatMap((st) => (st.length <= 16 ? [st] : Array.from({ length: Math.ceil(st.length / 12) }, (_, i) => st.slice(i * 12, i * 12 + 12)))),
 });
 
 export const THEMES: Array<{ id: string; af: string; en: string; pic: string; items: Lesson[] }> = [
