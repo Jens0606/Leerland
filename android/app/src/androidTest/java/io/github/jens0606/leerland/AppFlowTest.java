@@ -349,7 +349,7 @@ public class AppFlowTest {
         try {
             waitFor("the next question", "L.q && (L.q.finished || L.q.index!==" + index + ")", 30_000);
         } catch (AssertionError e) {
-            String maze = get("(function(){var m=document.querySelector('.maze');return m?('maze head '+m.dataset.head+' moves '+m.dataset.moves+' box '+JSON.stringify(m.getBoundingClientRect())+' hash '+location.hash+' locked '+(L.q&&L.q.locked)):'no maze on screen, hash '+location.hash})()");
+            String maze = get("(function(){var m=document.querySelector('.maze');return m?('maze head '+m.dataset.head+' moves '+m.dataset.moves+' trace '+m.dataset.trace+' dpr '+devicePixelRatio+' inner '+innerWidth+'x'+innerHeight+' scroll '+scrollX+','+scrollY+' vv '+(window.visualViewport?visualViewport.offsetLeft+','+visualViewport.offsetTop+','+visualViewport.scale:'')+' box '+JSON.stringify(m.getBoundingClientRect())+' hash '+location.hash+' locked '+(L.q&&L.q.locked)):'no maze on screen, hash '+location.hash})()");
             throw new AssertionError(e.getMessage() + " :: " + maze + " :: wanted " + q.getString("correct"), e);
         }
         return true;
