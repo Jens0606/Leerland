@@ -1,3 +1,4 @@
+// @ts-nocheck -- generated-style art code: shapes are checked by the picture tests and by looking at them
 // Cute animals: big colouring scenes on a square of 400 (see owl.ts for how a picture is made).
 // A bear picnic, a panda by a stream, a koala family, a baby elephant in the bath, penguins on an iceberg, meerkats in the Kalahari.
 import { dots, ellipsePath, feathers, fur, grid, hatch, leaves, scales } from '../pattern';

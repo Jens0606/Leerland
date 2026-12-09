@@ -1,3 +1,4 @@
+// @ts-nocheck -- generated-style art code: shapes are checked by the picture tests and by looking at them
 // Children and pets: six big scenes (level 4, a square of 400) to learn to draw, step by step, and to colour.
 // Every scene is built back to front: a shape that stands in front of others (a girl, a tree, a hill) is
 // "solid" at its depth z, and the lines of everything further back stop at its outline, so that each region

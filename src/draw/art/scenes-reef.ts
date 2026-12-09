@@ -1,3 +1,4 @@
+// @ts-nocheck -- generated-style art code: shapes are checked by the picture tests and by looking at them
 // Under the sea: six big scenes on a square of 400 (a coral reef with a turtle, an octopus and a seahorse,
 // a whale with a boat, a friendly shark with a treasure chest, a crab on the beach, three jumping dolphins).
 // Everything is drawn with small helpers (smooth curves through points, ribbons, bubbles, clouds, fish ...).

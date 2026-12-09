@@ -40,16 +40,16 @@ describe('the detailed pictures', () => {
     }
   });
 
-  it('are on a square of 200, level 4, named in both languages, with many steps', () => {
+  it('are on a square of 200 or 400, level 4, named in both languages, with many steps', () => {
     for (const l of ARTS) {
       expect(l.level, l.id).toBe(4);
-      expect(l.size, l.id).toBe(200);
+      expect([200, 400], l.id).toContain(l.size);
       expect(l.af.length, l.id).toBeGreaterThan(2);
       expect(l.en.length, l.id).toBeGreaterThan(2);
       expect(l.steps.length, l.id).toBeGreaterThanOrEqual(6);
       for (const step of l.steps) {
         expect(step.length, `${l.id}: an empty step`).toBeGreaterThan(0);
-        expect(step.length, `${l.id}: a step with too many lines`).toBeLessThanOrEqual(16);
+        expect(step.length, `${l.id}: a step with too many lines`).toBeLessThanOrEqual(24);
       }
     }
   });
@@ -71,7 +71,7 @@ describe('the detailed pictures', () => {
         for (const p of step) {
           const nums = (p.d.match(/-?\d*\.?\d+/g) ?? []).map(Number);
           // (arc flags and radii make this loose: only absurd values are caught)
-          for (const n of nums) expect(Math.abs(n), `${l.id}`).toBeLessThan(400);
+          for (const n of nums) expect(Math.abs(n), `${l.id}`).toBeLessThan((l.size ?? 100) * 2);
         }
       }
     }

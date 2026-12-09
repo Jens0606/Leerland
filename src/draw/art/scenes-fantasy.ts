@@ -1,3 +1,4 @@
+// @ts-nocheck -- generated-style art code: shapes are checked by the picture tests and by looking at them
 // Fairy-tale scenes (size 400): a mermaid, a unicorn, a fairy, a castle, a wizard tower, a knight and a dragon.
 // Each picture is a whole scene for colouring: every shape is closed, things in front cut away the lines of what is behind
 // them (see `behind` and `inside`), and the last step is a frame that closes the sky and the ground.

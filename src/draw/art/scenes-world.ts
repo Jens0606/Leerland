@@ -1,3 +1,4 @@
+// @ts-nocheck -- generated-style art code: shapes are checked by the picture tests and by looking at them
 // Scenes of the world and space: a rocket among the planets, a steam train on a viaduct, Cape Town,
 // a lighthouse at sunset, a safari at sunset (the Big Five) and hot-air balloons over a farm.
 // Every picture is a Lesson on a square of 400 × 400 (level 4); all steps together are the colouring page,

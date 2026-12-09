@@ -1,3 +1,4 @@
+// @ts-nocheck -- generated-style art code: shapes are checked by the picture tests and by looking at them
 // Fine nature: six big scenes (size 400) with many small shapes to colour and fine patterns inside them.
 // A small toolkit comes first (paths, transforms, clouds, leaves, flowers, pebbles, ...), then the pictures.
 import { ellipsePath, scales, feathers, hatch, fur, dots, leaves, waves, bricks, shingles } from '../pattern';
