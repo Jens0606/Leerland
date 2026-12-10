@@ -61,7 +61,12 @@ export const contentLangOf = (courseId: string): 'af' | 'en' | undefined => COUR
 /** The units of a course that a child of this age meets, in order. */
 export function unitsFor(courseId: string, age: string, courses: Course[]): Unit[] {
   const c = courses.find((x) => x.id === courseId);
-  return c ? c.units.filter((u) => (u.ages as string[]).includes(age)) : [];
+  if (!c) return [];
+  const mine = c.units.filter((u) => (u.ages as string[]).includes(age));
+  // the little ones begin with the units made only for them (Grades 1–3), then meet the units that they share with the older children
+  if (age !== '6-8') return mine;
+  const own = (u: Unit): boolean => u.ages.length === 1;
+  return [...mine.filter(own), ...mine.filter((u) => !own(u))];
 }
 
 /** The courses with at least one unit for this age (the others stay hidden). */
