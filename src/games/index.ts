@@ -124,6 +124,8 @@ export function registerGames(): void {
   registerGame({ id: 'maze', island: 'thinking', title: 'gameMaze', pic: 'compass', ages: ['3-5', '6-8', '9-11'], bands: mazeQuiz.bands, open: () => quizScreen(mazeQuiz) });
   registerGame({ id: 'logic', island: 'thinking', title: 'gameLogic', pic: 'brain', ages: ['3-5', '6-8', '9-11'], bands: logicQuiz.bands, open: () => quizScreen(logicQuiz) });
   registerGame({ id: 'robot', island: 'thinking', title: 'gameRobot', pic: 'robot', ages: ['3-5', '6-8', '9-11'], bands: robotQuiz.bands, open: () => quizScreen(robotQuiz) });
+  /** Chess is large (the engine, the bot, the puzzles): it is fetched only when it is opened. */
+  registerGame({ id: 'chess', island: 'thinking', title: 'gameChess', pic: 'chess-pawn', ages: ['6-8', '9-11'], open: async () => (await import('./chess/view')).chessScreen() });
   registerGame({ id: 'listen', island: 'english', title: 'gameListen', pic: 'headphone', ages: ['3-5', '6-8', '9-11'], bands: listenQuiz.bands, open: () => quizScreen(listenQuiz) });
   registerGame({ id: 'name', island: 'english', title: 'gameName', pic: 'speech-balloon', ages: ['3-5', '6-8', '9-11'], bands: nameQuiz.bands, open: () => quizScreen(nameQuiz) });
   registerGame({ id: 'vocab', island: 'english', title: 'gameVocab', pic: 'books', ages: ['6-8', '9-11'], bands: vocabQuiz.bands, open: () => quizScreen(vocabQuiz) });
