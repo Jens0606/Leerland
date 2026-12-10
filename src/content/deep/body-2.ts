@@ -255,3 +255,220 @@ const U7: Unit = {
     k(5, ['Teen 70 klopte per minuut: ongeveer hoeveel klopte per dag?', 'At 70 beats a minute: about how many beats in a day?'], ['Omtrent 100 000', 'About 100 000'], [['Omtrent 4 000', 'About 4 000'], ['Omtrent 10 000', 'About 10 000'], ['Omtrent 1 000 000', 'About 1 000 000']], ['70 × 60 × 24 = 100 800.', '70 × 60 × 24 = 100 800.']),
   ],
 };
+
+// ───────────────────────── Unit 8: blood ─────────────────────────
+
+const rbc = (x: number, y: number, r = 1) =>
+  `<ellipse cx="${x}" cy="${y}" rx="${30 * r}" ry="${27 * r}" fill="#e24b4b" stroke="#333" stroke-width="2.2"/><ellipse cx="${x}" cy="${y}" rx="${13 * r}" ry="${11 * r}" fill="#ef8a8a"/>`;
+const BLOOD = `
+<rect x="0" y="0" width="400" height="300" fill="#fff3c4"/>
+${[[55, 62], [130, 98], [58, 175], [150, 238], [218, 52], [335, 66], [342, 238], [262, 262]].map(([x, y]) => rbc(x, y)).join('')}
+<circle cx="268" cy="165" r="50" fill="#e4e4f6" stroke="#333" stroke-width="2.5"/>
+<path d="M240 150 C232 134 262 128 268 142 C276 134 296 142 290 158 C302 168 290 190 274 184 C266 196 242 190 246 174 C232 170 232 158 240 150Z" fill="#8e6fd1" stroke="#333" stroke-width="2"/>
+<g fill="#c9c9ec"><circle cx="232" cy="195" r="3"/><circle cx="300" cy="135" r="3"/><circle cx="305" cy="200" r="3"/><circle cx="228" cy="128" r="3"/></g>
+<g fill="#f3a8d0" stroke="#333" stroke-width="1.8"><ellipse cx="190" cy="186" rx="10" ry="6" transform="rotate(30 190 186)"/><ellipse cx="350" cy="150" rx="10" ry="6" transform="rotate(-25 350 150)"/><ellipse cx="100" cy="122" rx="9" ry="6" transform="rotate(60 100 122)"/><ellipse cx="195" cy="120" rx="9" ry="6" transform="rotate(-20 195 120)"/><ellipse cx="205" cy="268" rx="9" ry="6"/></g>`;
+
+const U8: Unit = {
+  id: 'body-blood',
+  title: B('Bloed', 'Blood'),
+  blurb: B('Vervoer, verdediging en herstel in een vloeistof – en waarom jou bloedgroep saak maak.', 'Transport, defence and repair in one liquid – and why your blood group matters.'),
+  pic: 'drop-of-blood',
+  ages: ['9-11'],
+  pages: [
+    {
+      title: B('Wat is bloed?', 'What is blood?'),
+      text: B(
+        'Bloed is ŉ weefsel wat uit vloeistof en selle bestaan. ŉ Volwassene het ongeveer 5 liter. Ongeveer 55% is plasma, ŉ strooigeel vloeistof, en 45% is selle: rooibloedselle, witbloedselle en bloedplaatjies.\n\nBloed doen drie take: dit vervoer (suurstof, kos, afval, hormone en hitte), verdedig (teen kieme) en herstel (dit stol by ŉ wond). Selle word in die beenmurg gemaak.',
+        'Blood is a tissue made of liquid and cells. An adult has about 5 litres. About 55% is plasma, a straw-coloured liquid, and 45% is cells: red blood cells, white blood cells and platelets.\n\nBlood does three jobs: it transports (oxygen, food, waste, hormones and heat), defends (against germs) and repairs (it clots at a wound). The cells are made in the bone marrow.',
+      ),
+      pic: 'drop-of-blood',
+    },
+    {
+      title: B('Die selle in bloed', 'The cells in blood'),
+      text: B(
+        'Rooibloedselle is skyfies met ŉ dun middel. Hulle bevat haemoglobien, ŉ rooi stof met yster wat suurstof vasgryp in die longe en by die selle afgee. Hulle het geen selkern nie, so daar is meer plek vir haemoglobien. In een druppeltjie van 1 mm³ is daar ongeveer 5 miljoen! Yster uit kos (vleis, boontjies, spinasie) is nodig om haemoglobien te maak.\n\nWitbloedselle is groter en minder. Bloedplaatjies is klein stukkies selle wat help stol.',
+        'Red blood cells are discs with a thin middle. They contain haemoglobin, a red substance with iron that grabs oxygen in the lungs and releases it at the cells. They have no nucleus, so there is more room for haemoglobin. In one tiny drop of 1 mm³ there are about 5 million! Iron from food (meat, beans, spinach) is needed to make haemoglobin.\n\nWhite blood cells are bigger and fewer. Platelets are small pieces of cells that help blood clot.',
+      ),
+      diagram: {
+        svg: BLOOD,
+        parts: [
+          { id: 'rbc', x: 55, y: 62, name: B('Rooibloedsel', 'Red blood cell'), info: B('Skyfie vol haemoglobien wat suurstof dra. Dit lewe omtrent 120 dae.', 'A disc full of haemoglobin that carries oxygen. It lives about 120 days.') },
+          { id: 'wbc', x: 222, y: 130, name: B('Witbloedsel', 'White blood cell'), info: B('Groter sel wat kieme verslind of antiliggaampies maak.', 'A larger cell that swallows germs or makes antibodies.') },
+          { id: 'nucleus', x: 268, y: 168, name: B('Selkern', 'Nucleus'), info: B('Witbloedselle het wel ŉ selkern; rooibloedselle nie.', 'White blood cells do have a nucleus; red blood cells do not.') },
+          { id: 'platelet', x: 190, y: 186, name: B('Bloedplaatjie', 'Platelet'), info: B('Klein selstukkie wat aan ŉ wond vassit en bloed laat stol.', 'A small cell fragment that sticks at a wound and makes blood clot.') },
+          { id: 'plasma', x: 318, y: 112, name: B('Plasma', 'Plasma'), info: B('Strooigeel vloeistof, ongeveer 90% water, wat kos, afval en hormone dra.', 'Straw-coloured liquid, about 90% water, that carries food, waste and hormones.') },
+        ],
+      },
+    },
+    {
+      title: B('Verdediging teen kieme', 'Defence against germs'),
+      text: B(
+        'Vir elke ongeveer 700 rooibloedselle is daar net een witbloedsel. Hulle is jou liggaam se leër. Sommige verslind kieme (bakterieë en virusse). Ander maak antiliggaampies, proteïene wat aan een spesifieke kiem vasklou en dit merk of onskadelik maak.\n\nOnthou die kiem: jou liggaam kan dit vinnig weer herken. Dit is hoe inentings werk: hulle oefen jou witbloedselle met ŉ onskadelike kiem of deel daarvan.',
+        'For every 700 or so red blood cells there is only one white blood cell. They are your body\'s army. Some swallow germs (bacteria and viruses). Others make antibodies, proteins that stick to one specific germ and mark it or make it harmless.\n\nYour body remembers the germ and can recognise it quickly next time. That is how vaccinations work: they train your white blood cells with a harmless germ or a piece of one.',
+      ),
+      pic: 'syringe',
+    },
+    {
+      title: B('Stolling en plasma', 'Clotting and plasma'),
+      text: B(
+        'Wanneer jy jou sny, plak bloedplaatjies aan die wond en stuur seine uit. Dan vorm drade van ŉ proteïen ŉ net waarin selle vasgevang word. Dit is ŉ klont, wat droog word en ŉ korsie (kors) maak. Mense met hemofilie het nie al die stollingsproteïene nie en bloei lank.\n\nPlasma is ongeveer 90% water. Dit dra opgeloste kos (soos glukose), koolstofdioksied, afval soos ureum, hormone en hitte. Suurstof word meestal deur die rooibloedselle gedra.',
+        'When you cut yourself, platelets stick to the wound and send out signals. Then threads of a protein form a net that traps cells. This is a clot, which dries into a scab. People with haemophilia lack some of the clotting proteins and bleed for a long time.\n\nPlasma is about 90% water. It carries dissolved food (such as glucose), carbon dioxide, wastes such as urea, hormones and heat. Oxygen is mostly carried by the red blood cells.',
+      ),
+      pic: 'adhesive-bandage',
+    },
+    {
+      title: B('Bloedgroepe', 'Blood groups'),
+      text: B(
+        'Op die rooibloedselle sit antigene, merkers. Die ABO-stelsel het vier groepe: A (merker A), B (merker B), AB (albei) en O (geen). Jou plasma het antiliggaampies teen die merkers wat jy nie het nie: groep A het anti-B, groep B het anti-A, O het albei, AB geen.\n\nAs jy verkeerde bloed ontvang, val jou antiliggaampies die vreemde selle aan en dit klont. Daarom word bloed by oortapping vooraf getoets. Die Rhesus (Rh)-merker is positief of negatief. O-negatief kan aan almal gegee word; AB-positief kan van almal ontvang. Een skenking help tot drie mense.',
+        'On the red blood cells sit antigens, markers. The ABO system has four groups: A (marker A), B (marker B), AB (both) and O (none). Your plasma has antibodies against the markers you do not have: group A has anti-B, group B has anti-A, O has both, AB none.\n\nIf you receive the wrong blood, your antibodies attack the foreign cells and they clump. That is why blood is tested before a transfusion. The Rhesus (Rh) marker is positive or negative. O-negative can be given to anyone; AB-positive can receive from anyone. One donation can help up to three people.',
+      ),
+      pic: 'o-button-blood-type',
+      fun: B('In Suid-Afrika skenk gewone mense bloed by die Suid-Afrikaanse Bloeddienste; jy moet ten minste 16 jaar oud wees en meer as 50 kg weeg.', 'In South Africa ordinary people donate blood to the South African National Blood Service; you must be at least 16 years old and weigh more than 50 kg.'),
+    },
+  ],
+  asks: [
+    k(1, ['Watter selle dra suurstof?', 'Which cells carry oxygen?'], ['Rooibloedselle', 'Red blood cells'], [['Witbloedselle', 'White blood cells'], ['Bloedplaatjies', 'Platelets'], ['Spierselle', 'Muscle cells']], ['Hulle bevat haemoglobien.', 'They contain haemoglobin.']),
+    k(1, ['Watter selle veg teen kieme?', 'Which cells fight germs?'], ['Witbloedselle', 'White blood cells'], [['Rooibloedselle', 'Red blood cells'], ['Bloedplaatjies', 'Platelets'], ['Senuwee-selle', 'Nerve cells']], ['Hulle is die liggaam se verdediging.', 'They are the body\'s defence.']),
+    k(1, ['Wat help bloed stol?', 'What helps blood clot?'], ['Bloedplaatjies', 'Platelets'], [['Plasma alleen', 'Plasma alone'], ['Rooibloedselle', 'Red blood cells'], ['Haemoglobien', 'Haemoglobin']], ['Hulle plak aan die wond.', 'They stick to the wound.'], 'adhesive-bandage'),
+    k(1, ['Hoe heet die vloeibare deel van bloed?', 'What is the liquid part of blood called?'], ['Plasma', 'Plasma'], [['Haemoglobien', 'Haemoglobin'], ['Beenmurg', 'Bone marrow'], ['Bloedplaatjies', 'Platelets']], ['Plasma is strooigeel.', 'Plasma is straw-coloured.']),
+    k(2, ['Watter stof in rooibloedselle gryp suurstof vas?', 'Which substance in red blood cells grabs oxygen?'], ['Haemoglobien', 'Haemoglobin'], [['Melanien', 'Melanin'], ['Keratien', 'Keratin'], ['Plasma', 'Plasma']], ['Haemoglobien bevat yster en is rooi.', 'Haemoglobin contains iron and is red.']),
+    k(2, ['Waar word bloedselle gemaak?', 'Where are blood cells made?'], ['In die beenmurg', 'In the bone marrow'], [['In die hart', 'In the heart'], ['In die longe', 'In the lungs'], ['In die nier', 'In the kidneys']], ['Rooi murg in bene maak bloedselle.', 'Red marrow in bones makes blood cells.']),
+    k(2, ['ŉ Rooibloedsel het geen selkern. Wat is die voordeel?', 'A red blood cell has no nucleus. What is the advantage?'], ['Meer plek vir haemoglobien', 'More room for haemoglobin'], [['Dit kan self antiliggaampies maak', 'It can make antibodies itself'], ['Dit kan homself vinniger verdeel', 'It can divide itself faster'], ['Dit kan kieme verslind', 'It can swallow germs']], ['Hoe meer haemoglobien, hoe meer suurstof.', 'The more haemoglobin, the more oxygen.']),
+    k(2, ['Plasma bestaan meestal uit ...', 'Plasma is mostly made of ...'], ['water', 'water'], [['sout', 'salt'], ['suiker', 'sugar'], ['suurstof', 'oxygen']], ['Ongeveer 90% is water.', 'About 90% is water.']),
+    k(2, ['Watter bloedgroep het geen A- of B-merkers nie?', 'Which blood group has neither A nor B markers?'], ['O', 'O'], [['A', 'A'], ['B', 'B'], ['AB', 'AB']], ['O het geen ABO-merkers nie.', 'O has no ABO markers.'], 'o-button-blood-type'),
+    k(2, ['Hoekom moet bloedgroepe by ŉ oortapping gepas word?', 'Why must blood groups be matched in a transfusion?'], ['Verkeerde bloed word deur antiliggaampies aangeval en klont', 'Wrong blood is attacked by antibodies and clumps'], [['Bloed van ander groepe is te koud', 'Blood of other groups is too cold'], ['Verskillende groepe het verskillende kleure', 'Different groups have different colours'], ['Die hart kan net een groep pomp', 'The heart can only pump one group']], ['Die antiliggaampies herken vreemde merkers.', 'The antibodies recognise foreign markers.']),
+    k(3, ['Wat is die korrekte volgorde wanneer jy jou sny?', 'What is the correct order when you cut yourself?'], ['Bloedplaatjies plak vas, proteïendrade vorm ŉ net, ŉ klont word ŉ korsie', 'Platelets stick, protein threads form a net, the clot dries to a scab'], [['Korsie vorm, dan plak plaatjies vas, dan vorm drade', 'Scab forms, then platelets stick, then threads form'], ['Drade vorm, korsie vorm, dan plak plaatjies', 'Threads form, scab forms, then platelets stick'], ['Witselle vorm ŉ korsie, plaatjies verdwyn, bloed stol', 'White cells form a scab, platelets vanish, blood sets']], ['Eers plak die plaatjies, dan die net, dan die korsie.', 'First platelets, then the net, then the scab.']),
+    k(3, ['Ongeveer hoeveel rooibloedselle is daar vir elke witbloedsel?', 'About how many red blood cells are there for each white blood cell?'], ['Ongeveer 700', 'About 700'], [['Ongeveer 2', 'About 2'], ['Ongeveer 7', 'About 7'], ['Ongeveer 70', 'About 70']], ['Rooibloedselle moet baie wees; witselle is net by infeksie nodig.', 'Red blood cells must be many; white cells are needed only for infection.']),
+    k(3, ['ŉ Persoon het baie min bloedplaatjies. Watter probleem verwag jy?', 'A person has very few platelets. What problem do you expect?'], ['Wonde bly lank bloei en blou kolle ontstaan maklik', 'Wounds bleed for a long time and bruises form easily'], [['Hy kry nie genoeg suurstof nie', 'He does not get enough oxygen'], ['Kieme maak hom nie siek nie', 'Germs do not make him ill'], ['Sy bloed word te dun van water', 'His blood becomes too watery']], ['Bloedplaatjies begin die stolling.', 'Platelets start the clotting.']),
+    k(3, ['Waarom is ŉ persoon met yster-tekort moeg en bleek?', 'Why is a person lacking iron tired and pale?'], ['Hy kan nie genoeg haemoglobien maak nie, so die spiere kry minder suurstof', 'He cannot make enough haemoglobin, so the muscles get less oxygen'], [['Yster maak die bloed te dik', 'Iron makes the blood too thick'], ['Sy hart het ŉ vyfde kamer', 'His heart has a fifth chamber'], ['Sy plasma verdwyn', 'His plasma disappears']], ['Haemoglobien het yster nodig.', 'Haemoglobin needs iron.'], 'cut-of-meat'),
+    k(3, ['Wat is antiliggaampies?', 'What are antibodies?'], ['Proteïene wat aan spesifieke kieme vasklou', 'Proteins that stick to specific germs'], [['Bloedselle met ŉ selkern', 'Blood cells with a nucleus'], ['Stolsels in ŉ wond', 'Clots in a wound'], ['Rooi stof wat suurstof dra', 'A red substance that carries oxygen']], ['Witbloedselle maak hulle.', 'White blood cells make them.']),
+    k(3, ['Wat word meestal deur plasma, nie deur rooibloedselle nie, vervoer?', 'What is mostly carried by plasma and not by red blood cells?'], ['Opgeloste glukose uit die kos', 'Dissolved glucose from food'], [['Suurstof', 'Oxygen'], ['Haemoglobien', 'Haemoglobin'], ['Yster in die selle', 'Iron in the cells']], ['Suurstof gaan met haemoglobien.', 'Oxygen travels with haemoglobin.']),
+    k(4, ['Thabo is bloedgroep A. Van watter groepe se rooibloedselle kan hy veilig ontvang?', 'Thabo is blood group A. Which groups\' red cells can he receive safely?'], ['A en O', 'A and O'], [['B en O', 'B and O'], ['A en AB', 'A and AB'], ['B en AB', 'B and AB']], ['Hy het anti-B; A- en O-selle het geen B-merker nie.', 'He has anti-B; A and O cells carry no B marker.']),
+    k(4, ['Hoekom word O-negatief die "universele skenker" genoem?', 'Why is O-negative called the "universal donor"?'], ['Sy selle het geen A-, B- of Rhesus-merkers nie', 'Its cells have no A, B or Rhesus markers'], [['Dit het die meeste bloed', 'It has the most blood'], ['Dit het alle antiliggaampies', 'It has no antibodies at all'], ['Dit is die oudste groep', 'It is the oldest group']], ['Daar is niks vir ŉ ontvanger se antiliggaampies om aan te val nie.', 'There is nothing for the receiver\'s antibodies to attack.']),
+    k(4, ['Watter groep kan rooibloedselle van alle ABO-groepe ontvang?', 'Which group can receive red cells from all ABO groups?'], ['AB', 'AB'], [['O', 'O'], ['A', 'A'], ['B', 'B']], ['AB het geen anti-A of anti-B nie.', 'AB has neither anti-A nor anti-B.']),
+    k(4, ['Bergklimmers het ná weke hoog bo die see meer rooibloedselle. Waarom help dit?', 'Climbers have more red blood cells after weeks high up. Why does that help?'], ['Die dun lug het minder suurstof; meer selle dra meer suurstof', 'The thin air has less oxygen; more cells carry more oxygen'], [['Meer selle maak die bloed warmer', 'More cells make the blood warmer'], ['Hulle kan so minder asemhaal', 'They can then breathe less'], ['Rooibloedselle verdedig teen koue', 'Red blood cells defend against the cold']], ['Die liggaam pas by laer suurstof aan.', 'The body adjusts to lower oxygen.']),
+    k(4, ['ŉ Volwassene het 5 liter bloed, ongeveer 45% selle. Hoeveel liter is plasma?', 'An adult has 5 litres of blood, about 45% cells. How many litres is plasma?'], ['2,75 liter', '2.75 litres'], [['2,25 liter', '2.25 litres'], ['4,5 liter', '4.5 litres'], ['0,55 liter', '0.55 litres']], ['45% van 5 = 2,25; 5 − 2,25 = 2,75.', '45% of 5 = 2.25; 5 − 2.25 = 2.75.']),
+    k(5, ['Mia is bloedgroep O. Hoekom kan sy net O-bloed ontvang?', 'Mia is blood group O. Why can she receive only O blood?'], ['Haar plasma het anti-A en anti-B wat A- of B-selle sou aanval', 'Her plasma has anti-A and anti-B that would attack A or B cells'], [['Haar bloed het geen plasma nie', 'Her blood has no plasma'], ['O-bloed is die enigste wat bestaan', 'O blood is the only kind there is'], ['Haar hart kan net O pomp', 'Her heart can only pump O']], ['O-bloed het geen merkers om aan te val nie.', 'O blood has no markers to attack.']),
+    k(5, ['ŉ Laboratorium meng ŉ druppel bloed met anti-A en met anti-B. Dit klont net met anti-A. Watter groep is dit?', 'A lab mixes a drop of blood with anti-A and with anti-B. It clumps only with anti-A. Which group is it?'], ['A', 'A'], [['B', 'B'], ['AB', 'AB'], ['O', 'O']], ['Klont met anti-A beteken A-merkers is teenwoordig; geen klont met anti-B: geen B nie.', 'Clumping with anti-A means A markers are present; no clump with anti-B: no B.']),
+    k(5, ['Een mm³ bloed het ongeveer 5 miljoen rooibloedselle. Ongeveer hoeveel in 1 ml (1 000 mm³)?', 'One mm³ of blood has about 5 million red blood cells. About how many in 1 ml (1 000 mm³)?'], ['5 miljard', '5 billion'], [['5 miljoen', '5 million'], ['500 miljoen', '500 million'], ['50 000', '50 000']], ['5 miljoen × 1 000 = 5 miljard.', '5 million × 1 000 = 5 billion.']),
+  ],
+};
+
+// ───────────────────────── Unit 9: lungs and breathing ─────────────────────────
+
+const rib = (d: string) => tube(d, 6, '#f6efdc');
+const ribPairs = ['M140 28 C50 40 40 170 72 250', 'M140 56 C80 68 66 160 86 232'].map((d) => rib(d) + rib(d.replace(/(-?\d+) (-?\d+)/g, (_m, x, y) => `${400 - Number(x)} ${y}`))).join('');
+const LUNGS = `
+${ribPairs}
+<path d="M186 92 C150 80 100 100 94 160 C88 210 102 240 142 242 L190 238 C194 200 194 130 186 92Z" fill="#f7b6b6" stroke="#333" stroke-width="3"/>
+<path d="M214 92 C250 80 300 100 306 160 C312 210 298 240 258 242 L214 238 C210 205 204 160 210 130 C214 116 212 104 214 92Z" fill="#f7b6b6" stroke="#333" stroke-width="3"/>
+<g stroke="#333" stroke-width="2.5" fill="none" stroke-linecap="round"><path d="M168 136 L140 158 L118 170 M140 158 L134 196 M168 136 L170 190 M140 158 L150 128"/><path d="M232 136 L260 158 L282 170 M260 158 L266 196 M232 136 L230 190 M260 158 L250 128"/></g>
+<g fill="#ffd9d9" stroke="#333" stroke-width="1.6"><circle cx="116" cy="172" r="7"/><circle cx="134" cy="200" r="7"/><circle cx="170" cy="194" r="7"/><circle cx="150" cy="122" r="6"/><circle cx="284" cy="172" r="7"/><circle cx="266" cy="200" r="7"/><circle cx="230" cy="194" r="7"/><circle cx="250" cy="122" r="6"/></g>
+${tube('M200 10 V104', 18, '#cfe8f7')}
+<g stroke="#333" stroke-width="1.6"><path d="M192 20 h16 M192 32 h16 M192 44 h16 M192 56 h16 M192 68 h16 M192 80 h16 M192 92 h16"/></g>
+${tube('M200 104 L168 136', 11, '#cfe8f7')}${tube('M200 104 L232 136', 11, '#cfe8f7')}
+<path d="M64 272 C110 232 290 232 336 272 Z" fill="#e9a76f" stroke="#333" stroke-width="3"/>`;
+
+const ALV = `
+${tube('M14 150 H206', 20, '#cfe8f7')}
+<g fill="none" stroke-width="4.5" stroke-dasharray="9 5"><g stroke="#d9453d"><circle cx="190" cy="92" r="52"/><circle cx="268" cy="82" r="48"/><circle cx="200" cy="208" r="52"/><circle cx="282" cy="196" r="48"/></g><g stroke="#4f86d9" stroke-dashoffset="7"><circle cx="190" cy="92" r="52"/><circle cx="268" cy="82" r="48"/><circle cx="200" cy="208" r="52"/><circle cx="282" cy="196" r="48"/></g></g>
+<g fill="#fde4e4" stroke="#333" stroke-width="2.5"><circle cx="190" cy="92" r="42"/><circle cx="268" cy="82" r="38"/><circle cx="200" cy="208" r="42"/><circle cx="282" cy="196" r="38"/><circle cx="232" cy="146" r="28"/></g>
+${tube('M388 40 C360 40 330 80 340 130', 9, '#7da6e8')}${tube('M340 130 C336 190 360 250 388 262', 9, '#ee8a8a')}
+<g fill="#2f9e5a"><circle cx="172" cy="84" r="3"/><circle cx="196" cy="102" r="3"/><circle cx="184" cy="76" r="3"/><circle cx="212" cy="214" r="3"/><circle cx="190" cy="200" r="3"/></g>`;
+
+const U9: Unit = {
+  id: 'body-lungs',
+  title: B('Longe en asemhaling', 'Lungs and breathing'),
+  blurb: B('Jy haal elke dag omtrent 20 000 keer asem. Wat gebeur met die lug binne-in jou?', 'You breathe about 20 000 times a day. What happens to the air inside you?'),
+  pic: 'lungs',
+  ages: ['6-8', '9-11'],
+  pages: [
+    {
+      title: B('Hoekom ons asemhaal', 'Why we breathe'),
+      text: B(
+        'Jou selle gebruik suurstof om energie uit kos vry te stel. Dit heet selrespirasie. Daardie proses maak ook koolstofdioksied, ŉ afvalgas wat jy moet uitadem.\n\nGewone lug het ongeveer 21% suurstof en net 0,04% koolstofdioksied. Die lug wat jy uitasem, het steeds ongeveer 16% suurstof, maar omtrent 4% koolstofdioksied. Jou liggaam het dus net ŉ deel van die suurstof gebruik.',
+        'Your cells use oxygen to release energy from food. This is called cellular respiration. The process also makes carbon dioxide, a waste gas that you must breathe out.\n\nOrdinary air has about 21% oxygen and only 0.04% carbon dioxide. The air you breathe out still has about 16% oxygen, but about 4% carbon dioxide. So your body used only part of the oxygen.',
+      ),
+      pic: 'wind-face',
+      fun: B('Jy haal omtrent 20 000 keer per dag asem en asem so meer as 10 000 liter lug in!', 'You breathe about 20 000 times a day and so take in more than 10 000 litres of air!'),
+    },
+    {
+      title: B('Die asemhalingstelsel', 'The breathing system'),
+      text: B(
+        'Lug gaan deur die neus (hare en slym vang stof) en die keel in die lugpyp (trachea). Rings van kraakbeen hou dit oop. Die lugpyp verdeel in twee brongusse, een na elke long. Dié vertak in al kleiner brongiole, wat by klein lugsakkies eindig.\n\nDie longe is sag en spons-agtig en het self geen spiere nie. Onder hulle lê die middelrif (diafragma), ŉ koepelvormige spier. Die ribbes beskerm die longe.',
+        'Air enters through the nose (hairs and mucus catch dust) and the throat into the windpipe (trachea). Rings of cartilage keep it open. The windpipe divides into two bronchi, one to each lung. These branch into smaller and smaller bronchioles, which end in tiny air sacs.\n\nThe lungs are soft and spongy and have no muscles themselves. Below them lies the diaphragm, a dome-shaped muscle. The ribs protect the lungs.',
+      ),
+      diagram: {
+        svg: LUNGS,
+        parts: [
+          { id: 'trachea', x: 200, y: 50, name: B('Lugpyp (trachea)', 'Windpipe (trachea)'), info: B('Buis met kraakbeenringe wat lug na die longe lei.', 'A tube with cartilage rings that leads air to the lungs.') },
+          { id: 'bronchus', x: 216, y: 120, name: B('Brongus', 'Bronchus'), info: B('Een van die twee takke van die lugpyp, een per long.', 'One of the two branches of the windpipe, one for each lung.') },
+          { id: 'bronchiole', x: 140, y: 158, name: B('Brongiool', 'Bronchiole'), info: B('Baie fyn lugbuisies wat tot by die lugsakkies strek.', 'Very fine air tubes that reach all the way to the air sacs.') },
+          { id: 'lung', x: 110, y: 214, name: B('Long', 'Lung'), info: B('Sagte, spons-agtige orgaan waar gasse uitgeruil word.', 'A soft, spongy organ where gases are exchanged.') },
+          { id: 'diaphragm', x: 200, y: 256, name: B('Middelrif (diafragma)', 'Diaphragm'), info: B('Koepelvormige spier onder die longe. Dit trek saam om jou te laat inasem.', 'A dome-shaped muscle below the lungs. It contracts to make you breathe in.') },
+          { id: 'rib', x: 54, y: 120, name: B('Ribbes', 'Ribs'), info: B('Beskerm die longe en beweeg op en uit wanneer jy inasem.', 'Protect the lungs and move up and out when you breathe in.') },
+        ],
+      },
+    },
+    {
+      title: B('Hoe jy inasem en uitasem', 'How you breathe in and out'),
+      text: B(
+        'Inasem: die middelrif trek saam en word platter (beweeg af), en spiere tussen die ribbes trek die ribbes op en uit. Die borskas word groter, die druk binne-in raak laer as buite, en lug vloei in.\n\nUitasem: die middelrif ontspan en beweeg op, die ribbes sak, die borskas word kleiner en lug word uitgedruk. In rus haal ŉ volwassene ongeveer 500 ml per asemteug in en ongeveer 12 tot 20 keer per minuut asem. Kinders asem effens vinniger.',
+        'Breathing in: the diaphragm contracts and flattens (moves down), and the muscles between the ribs pull the ribs up and out. The chest gets bigger, the pressure inside becomes lower than outside, and air flows in.\n\nBreathing out: the diaphragm relaxes and moves up, the ribs drop, the chest gets smaller and air is pushed out. At rest an adult takes in about 500 ml per breath and breathes about 12 to 20 times a minute. Children breathe slightly faster.',
+      ),
+      pic: 'person-running',
+      fun: B('ŉ Hik is ŉ skielike saamtrekking van die middelrif wat jou stembande toemaak – dis die "hik"-klank!', 'A hiccup is a sudden contraction of the diaphragm that snaps the vocal cords shut – that is the "hic" sound!'),
+    },
+    {
+      title: B('Gasuitruiling in die longblaasies', 'Gas exchange in the alveoli'),
+      text: B(
+        'Elke long het honderde miljoene klein lugsakkies, longblaasies (alveoli). Elkeen se wand is net een sel dik, vogtig en met ŉ net haarvate bedek. Suurstof beweeg uit die lug (waar daar baie is) deur die dun wand na die bloed (waar daar min is). Koolstofdioksied gaan die ander kant toe. Dit heet diffusie: stowwe beweeg van waar daar baie is na waar daar min is.\n\nDie baie klein sakkies gee ŉ reuse-oppervlak, byna soos die helfte van ŉ tennisbaan, sodat baie gas vinnig kan oorgaan.',
+        'Each lung has hundreds of millions of tiny air sacs, the alveoli. Each wall is only one cell thick, moist and covered by a net of capillaries. Oxygen moves from the air (where there is a lot) through the thin wall to the blood (where there is little). Carbon dioxide goes the other way. This is called diffusion: substances move from where there is a lot to where there is little.\n\nThe many tiny sacs give a huge surface, almost half a tennis court, so a lot of gas can cross quickly.',
+      ),
+      diagram: {
+        svg: ALV,
+        parts: [
+          { id: 'alveolus', x: 190, y: 92, name: B('Longblaasie (alveolus)', 'Alveolus'), info: B('Klein lugsakkie. Ons het honderde miljoene daarvan.', 'A tiny air sac. We have hundreds of millions of them.') },
+          { id: 'wall', x: 190, y: 50, name: B('Dun wand', 'Thin wall'), info: B('Een sel dik en vogtig, sodat gasse maklik deurgaan.', 'One cell thick and moist, so gases pass through easily.') },
+          { id: 'capillary', x: 138, y: 92, name: B('Haarvate', 'Capillaries'), info: B('Hier kry die bloed suurstof en gee koolstofdioksied af.', 'Here the blood receives oxygen and gives off carbon dioxide.') },
+          { id: 'bronchiole', x: 70, y: 150, name: B('Brongiool', 'Bronchiole'), info: B('Bring vars lug na die longblaasies.', 'Brings fresh air to the alveoli.') },
+          { id: 'vessel', x: 346, y: 100, name: B('Bloedvat', 'Blood vessel'), info: B('Die blou vat bring suurstofarm bloed aan; die rooi neem suurstofryke bloed weg.', 'The blue vessel brings oxygen-poor blood; the red one takes oxygen-rich blood away.') },
+        ],
+      },
+    },
+    {
+      title: B('Beskerm jou longe', 'Protect your lungs'),
+      text: B(
+        'Die lugweë is met slym en klein haartjies (silia) gevoer. Slym vang stof en kieme; die silia vee dit na bo, waar jy dit sluk of uithoes. Rook (tabak) beskadig die silia en laat gifstowwe (teer) in die longe agter. Rokers hoes baie, omdat die vuil slym nie meer weggevee word nie, en loop gevaar vir longkanker.\n\nBy asma word die lugweë nou en jy kry moeilik asem; ŉ asemhalingspuitjie maak hulle oop. Tuberkulose (TB) is ŉ longinfeksie deur bakterieë; dit kan met medisyne genees word. Oefening maak die asemhalingspiere sterker.',
+        'The airways are lined with mucus and tiny hairs (cilia). Mucus traps dust and germs; the cilia sweep it upwards, where you swallow or cough it out. Smoke (tobacco) damages the cilia and leaves poisons (tar) in the lungs. Smokers cough a lot because the dirty mucus is no longer swept away, and they risk lung cancer.\n\nIn asthma the airways narrow and breathing is hard; an inhaler opens them. Tuberculosis (TB) is a lung infection caused by bacteria; it can be cured with medicine. Exercise makes the breathing muscles stronger.',
+      ),
+      pic: 'lungs',
+    },
+  ],
+  asks: [
+    k(1, ['Watter gas het jou liggaam nodig om energie te maak?', 'Which gas does your body need to make energy?'], ['Suurstof', 'Oxygen'], [['Koolstofdioksied', 'Carbon dioxide'], ['Waterstof', 'Hydrogen'], ['Helium', 'Helium']], ['Selle gebruik suurstof saam met kos.', 'Cells use oxygen together with food.']),
+    k(1, ['Watter gas is in uitgeasemde lug meer as in ingeasemde lug?', 'Which gas is more plentiful in breathed-out air than in breathed-in air?'], ['Koolstofdioksied', 'Carbon dioxide'], [['Suurstof', 'Oxygen'], ['Waterstof', 'Hydrogen'], ['Helium', 'Helium']], ['Dit is die afvalgas van die selle.', 'It is the waste gas of the cells.']),
+    k(1, ['Hoe heet die buis van die keel na die longe?', 'What is the tube from the throat to the lungs called?'], ['Die lugpyp (trachea)', 'The windpipe (trachea)'], [['Die slukderm', 'The gullet'], ['ŉ Brongiool', 'A bronchiole'], ['Die aorta', 'The aorta']], ['Die slukderm is vir kos.', 'The gullet is for food.']),
+    k(1, ['Watter spier onder die longe help met asemhaling?', 'Which muscle below the lungs helps with breathing?'], ['Die middelrif (diafragma)', 'The diaphragm'], [['Die bisseps', 'The biceps'], ['Die hartspier', 'The heart muscle'], ['Die Achillessening', 'The Achilles tendon']], ['Dit is ŉ koepelvormige spier.', 'It is a dome-shaped muscle.']),
+    k(2, ['Waar word suurstof en koolstofdioksied in die longe uitgeruil?', 'Where are oxygen and carbon dioxide exchanged in the lungs?'], ['In die longblaasies', 'In the alveoli'], [['In die lugpyp', 'In the windpipe'], ['In die brongusse', 'In the bronchi'], ['In die middelrif', 'In the diaphragm']], ['Die wande daar is net een sel dik.', 'The walls there are only one cell thick.']),
+    k(2, ['Wat doen die middelrif wanneer jy inasem?', 'What does the diaphragm do when you breathe in?'], ['Dit trek saam en word platter', 'It contracts and flattens'], [['Dit ontspan en gaan op', 'It relaxes and moves up'], ['Dit maak die longe toe', 'It closes the lungs'], ['Dit hou op beweeg', 'It stops moving']], ['Dit beweeg af en maak die borskas groter.', 'It moves down and makes the chest bigger.']),
+    k(2, ['Wat doen die ribbes wanneer jy inasem?', 'What do the ribs do when you breathe in?'], ['Hulle beweeg op en uit', 'They move up and out'], [['Hulle beweeg af en in', 'They move down and in'], ['Hulle beweeg glad nie', 'They do not move at all'], ['Hulle draai om die longe', 'They rotate around the lungs']], ['Tussenribspiere trek hulle op.', 'Muscles between the ribs pull them up.']),
+    k(2, ['Waarom is die longblaasies deur haarvate omring?', 'Why are the alveoli surrounded by capillaries?'], ['Sodat gasse met die bloed kan uitruil', 'So that gases can be exchanged with the blood'], [['Sodat die lugpyp warm bly', 'So that the windpipe stays warm'], ['Sodat die ribbes sterker is', 'So that the ribs are stronger'], ['Sodat bloed in die lug kan kom', 'So that blood can get into the air']], ['Die bloed neem suurstof op en gee CO₂ af.', 'The blood takes up oxygen and gives off CO₂.']),
+    k(2, ['Wat doen die haartjies en slym in die neus?', 'What do the hairs and mucus in the nose do?'], ['Hulle vang stof en kieme', 'They trap dust and germs'], [['Hulle maak suurstof', 'They make oxygen'], ['Hulle verwarm die bloed', 'They warm the blood'], ['Hulle hou die lugpyp styf', 'They keep the windpipe stiff']], ['Dit skoon die lug voor dit die longe bereik.', 'It cleans the air before it reaches the lungs.']),
+    k(2, ['Hoekom het die lugpyp kraakbeenringe?', 'Why does the windpipe have cartilage rings?'], ['Om dit oop te hou sodat lug altyd kan vloei', 'To keep it open so that air can always flow'], [['Om lug warm te maak', 'To warm the air'], ['Om stof te vang', 'To catch dust'], ['Om die lug vinniger te maak', 'To speed up the air']], ['Rings keer dat die buis platgedruk word.', 'The rings stop the tube from being squashed flat.']),
+    k(3, ['Waarom vloei lug in as die borskas groter word?', 'Why does air flow in when the chest gets bigger?'], ['Die druk binne-in raak laer as buite', 'The pressure inside becomes lower than outside'], [['Die longe pomp self lug in', 'The lungs pump air in themselves'], ['Die hart suig lug in', 'The heart sucks air in'], ['Die lug word warm en styg', 'The air warms and rises']], ['Lug vloei van hoë na lae druk.', 'Air flows from high to low pressure.']),
+    k(3, ['Waarom het longe baie klein blaasies met dun wande?', 'Why do lungs have many tiny sacs with thin walls?'], ['Groot oppervlak en kort afstand laat gasse vinnig uitruil', 'A large surface and short distance let gases exchange quickly'], [['Dit maak die longe swaarder', 'It makes the lungs heavier'], ['Dit hou lug vir ŉ uur vas', 'It holds air for an hour'], ['Dit maak koolstofdioksied warm', 'It warms the carbon dioxide']], ['Dun = kort pad; baie = groot oppervlak.', 'Thin = short path; many = large surface.']),
+    k(3, ['Wat gebeur met suurstof en koolstofdioksied by ŉ longblaasie?', 'What happens to oxygen and carbon dioxide at an alveolus?'], ['Suurstof gaan die bloed in; koolstofdioksied gaan na die lug', 'Oxygen goes into the blood; carbon dioxide goes into the air'], [['Albei gaan die bloed in', 'Both go into the blood'], ['Suurstof gaan die lug in; koolstofdioksied die bloed in', 'Oxygen goes into the air; carbon dioxide into the blood'], ['Albei bly in die longblaasie', 'Both stay in the alveolus']], ['Elke gas beweeg na waar daar minder daarvan is.', 'Each gas moves to where there is less of it.']),
+    k(3, ['Hoekom asem jy vinniger ná hardloop?', 'Why do you breathe faster after running?'], ['Die spiere gebruik meer suurstof en maak meer koolstofdioksied', 'The muscles use more oxygen and make more carbon dioxide'], [['Die longe raak kleiner', 'The lungs get smaller'], ['Die lugpyp raak nouer', 'The windpipe gets narrower'], ['Die ribbes raak lig', 'The ribs get lighter']], ['Vinniger asemhaling bring meer suurstof in.', 'Faster breathing brings more oxygen in.']),
+    k(3, ['Wat laat lug werklik in en uit die longe beweeg?', 'What really makes air move into and out of the lungs?'], ['Die middelrif en ribspiere verander die grootte van die borskas', 'The diaphragm and rib muscles change the size of the chest'], [['Die longe trek self saam', 'The lungs squeeze themselves'], ['Die lugpyp pomp lug', 'The windpipe pumps air'], ['Die hart druk lug uit', 'The heart pushes air out']], ['Longe het self geen spiere nie.', 'Lungs have no muscles of their own.']),
+    k(3, ['Wat gebeur tydens ŉ asma-aanval?', 'What happens during an asthma attack?'], ['Die lugweë raak nouer sodat minder lug vloei', 'The airways narrow so less air flows'], [['Die longblaasies raak groter', 'The alveoli get bigger'], ['Die middelrif hou op klop', 'The diaphragm stops beating'], ['Die lugpyp word weggevreet deur suurstof', 'The windpipe is eaten away by oxygen']], ['ŉ Puffer maak die lugweë oop.', 'An inhaler opens the airways.']),
+    k(4, ['Ingeasemde lug het 0,04% CO₂, uitgeasemde omtrent 4%. Hoeveel keer meer?', 'Breathed-in air has 0.04% CO₂, breathed-out about 4%. How many times more?'], ['100 keer', '100 times'], [['10 keer', '10 times'], ['4 keer', '4 times'], ['1 000 keer', '1 000 times']], ['4 ÷ 0,04 = 100.', '4 ÷ 0.04 = 100.']),
+    k(4, ['Hoekom kan mond-tot-mond-asemhaling iemand help?', 'Why can mouth-to-mouth rescue breathing help someone?'], ['Uitgeasemde lug bevat nog omtrent 16% suurstof', 'Breathed-out air still contains about 16% oxygen'], [['Uitgeasemde lug is suiwer suurstof', 'Breathed-out air is pure oxygen'], ['Uitgeasemde lug het geen koolstofdioksied nie', 'Breathed-out air has no carbon dioxide'], ['Dit hou die hart se kleppe oop', 'It keeps the heart valves open']], ['Net ongeveer 5 van die 21 persent suurstof is gebruik.', 'Only about 5 of the 21 percent oxygen was used.']),
+    k(4, ['ŉ Roker hoes elke oggend baie. Wat is die waarskynlike rede?', 'A smoker coughs a lot every morning. What is the likely reason?'], ['Die silia is beskadig en vuil slym word nie meer weggevee nie', 'The cilia are damaged and dirty mucus is no longer swept away'], [['Sy longe het te veel suurstof', 'His lungs have too much oxygen'], ['Sy middelrif is te sterk', 'His diaphragm is too strong'], ['Sy ribbes is te kort', 'His ribs are too short']], ['Hoes verwyder wat die silia nie meer kan nie.', 'Coughing removes what the cilia no longer can.']),
+    k(4, ['ŉ Kind asem herhaaldelik in en uit in ŉ toe plastieksak. Waarom is dit gevaarlik?', 'A child breathes in and out repeatedly inside a closed plastic bag. Why is it dangerous?'], ['Die suurstof raak minder en die koolstofdioksied meer', 'The oxygen gets less and the carbon dioxide more'], [['Die sak suig die longe toe', 'The bag sucks the lungs shut'], ['Plastiek maak suurstof sleg', 'Plastic spoils oxygen'], ['Die middelrif raak vas', 'The diaphragm gets stuck']], ['Dieselfde lug word weer en weer gebruik.', 'The same air is used again and again.']),
+    k(4, ['Iemand asem 15 keer per minuut met ongeveer 500 ml per teug. Hoeveel lug per minuut?', 'Someone breathes 15 times a minute with about 500 ml per breath. How much air per minute?'], ['7,5 liter', '7.5 litres'], [['0,75 liter', '0.75 litres'], ['75 liter', '75 litres'], ['1,5 liter', '1.5 litres']], ['15 × 500 = 7 500 ml = 7,5 liter.', '15 × 500 = 7 500 ml = 7.5 litres.']),
+    k(5, ['Hoekom het ons honderde miljoene klein longblaasies en nie een groot lugsak nie?', 'Why do we have hundreds of millions of tiny alveoli and not one big air bag?'], ['Baie klein sakkies het saam ŉ veel groter oppervlak as een groot sak', 'Many tiny sacs together have a much bigger surface than one big bag'], [['Een groot sak sou te veel suurstof bevat', 'One big bag would hold too much oxygen'], ['Klein sakkies maak minder koolstofdioksied', 'Tiny sacs make less carbon dioxide'], ['Een groot sak sou nie in die borskas pas nie', 'One big bag would not fit in the chest']], ['Dieselfde verhouding as by selle: klein = baie oppervlak vir die volume.', 'The same idea as for cells: small = a lot of surface for the volume.']),
+    k(5, ['ŉ Siekte maak ŉ persoon se middelrif swak. Watter probleem verwag jy?', 'A disease weakens a person\'s diaphragm. What problem do you expect?'], ['Die borskas word te min groter en minder lug kom in', 'The chest gets too little bigger and less air comes in'], [['Die longblaasies se wande word dikker', 'The alveoli walls get thicker'], ['Die lugpyp sluit vir ewig', 'The windpipe closes for ever'], ['Die bloed hou op vloei', 'The blood stops flowing']], ['Die middelrif help om die borskas groter te maak.', 'The diaphragm helps to enlarge the chest.']),
+    k(5, ['Bloed in ŉ haarvat kom by ŉ longblaasie aan. Hoe verskil dit van bloed wat vertrek?', 'Blood in a capillary arrives at an alveolus. How does it differ from the blood that leaves?'], ['Dit het minder suurstof en meer koolstofdioksied', 'It has less oxygen and more carbon dioxide'], [['Dit het meer suurstof en meer koolstofdioksied', 'It has more oxygen and more carbon dioxide'], ['Dit het meer suurstof en minder koolstofdioksied', 'It has more oxygen and less carbon dioxide'], ['Dit is presies dieselfde', 'It is exactly the same']], ['Die uitruiling maak die bloed suurstofryk.', 'The exchange makes the blood oxygen-rich.']),
+  ],
+};
