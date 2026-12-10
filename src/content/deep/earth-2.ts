@@ -308,4 +308,232 @@ export const UNITS_EARTH2: Unit[] = [
       k(5, [`Waarom reën dit dikwels meer teen berge?`, `Why does it often rain more on mountains?`], [`Lug word opgestoot, koel af en waterdamp kondenseer.`, `Air is pushed up, cools and the vapour condenses.`], [[`Berge skep self water.`, `Mountains make water themselves.`], [`Berge is nader aan die see.`, `Mountains are closer to the sea.`], [`Lug sak by berge en word warmer.`, `Air sinks at mountains and gets warmer.`]], [`Opstygende lug word koeler, wat wolke en reën gee.`, `Rising air gets cooler, which gives clouds and rain.`]),
     ],
   },
+  {
+    id: 'earth-atmosphere',
+    title: B(`Weer en die atmosfeer`, `Weather and the atmosphere`),
+    blurb: B(`Die lugkombers om die Aarde, en wat die wind laat waai.`, `The blanket of air around the Earth, and what makes the wind blow.`),
+    pic: 'wind-face',
+    ages: ['6-8', '9-11'],
+    pages: [
+      pg(
+        [`Die lugkombers`, `The blanket of air`],
+        [
+          `Die atmosfeer is die laag gasse rondom die Aarde. Ongeveer 78 % is stikstof, 21 % suurstof en ongeveer 1 % ander gasse soos argon en 'n bietjie koolstofdioksied. Dit gee ons lug om te asemhaal, hou die Aarde warm, beskerm ons teen skadelike strale van die son en brand meeste meteore op voor hulle die grond tref.`,
+          `The atmosphere is the layer of gases around the Earth. About 78 % is nitrogen, 21 % oxygen and about 1 % other gases such as argon and a little carbon dioxide. It gives us air to breathe, keeps the Earth warm, protects us from harmful rays from the Sun and burns up most meteors before they hit the ground.`,
+        ],
+        `globe-showing-europe-africa`,
+      ),
+      pg(
+        [`Die lae van die atmosfeer`, `The layers of the atmosphere`],
+        [
+          `Die atmosfeer het lae. Die troposfeer (tot ongeveer 12 km) is waar ons woon en waar al ons weer gebeur; dit word koeler hoe hoër jy gaan, ongeveer 6 °C per kilometer. Dan kom die stratosfeer (tot 50 km) met die osoonlaag wat skadelike UV-strale uit die son absorbeer. Die mesosfeer (tot 85 km) is waar meteore brand. In die termosfeer (tot ongeveer 600 km) wentel die Internasionale Ruimtestasie en sien ons die noorderlig.`,
+          `The atmosphere has layers. The troposphere (up to about 12 km) is where we live and where all our weather happens; it gets cooler the higher you go, about 6 °C per kilometre. Then comes the stratosphere (to 50 km) with the ozone layer, which absorbs harmful UV rays from the Sun. The mesosphere (to 85 km) is where meteors burn. In the thermosphere (to about 600 km) the International Space Station orbits and we see the aurora.`,
+        ],
+        undefined,
+        undefined,
+        dg(
+          `<rect x="0" y="220" width="400" height="80" fill="#cfe8fb" stroke="#333" stroke-width="2"/>
+<rect x="0" y="150" width="400" height="70" fill="#a8cdf2" stroke="#333" stroke-width="2"/>
+<rect x="0" y="90" width="400" height="60" fill="#86aee6" stroke="#333" stroke-width="2"/>
+<rect x="0" y="25" width="400" height="65" fill="#6b8fd0" stroke="#333" stroke-width="2"/>
+<rect x="0" y="0" width="400" height="25" fill="#4a69b0" stroke="#333" stroke-width="2"/>
+<rect x="0" y="170" width="400" height="30" fill="#b8e6b8" fill-opacity="0.7"/>
+<polygon points="20,300 80,235 140,300" fill="#a39b8b" stroke="#333" stroke-width="2"/>
+<ellipse cx="270" cy="262" rx="40" ry="14" fill="#fff" stroke="#333" stroke-width="2"/>
+<ellipse cx="295" cy="256" rx="24" ry="12" fill="#fff" stroke="#333" stroke-width="2"/>
+<path d="M300 100 L340 125" stroke="#ffd54a" stroke-width="3"/><circle cx="302" cy="101" r="4" fill="#ffd54a" stroke="#333" stroke-width="1.5"/>
+<rect x="100" y="52" width="26" height="10" fill="#d9d9d9" stroke="#333" stroke-width="2"/><rect x="90" y="54" width="10" height="6" fill="#5aa0e0" stroke="#333" stroke-width="1.5"/><rect x="126" y="54" width="10" height="6" fill="#5aa0e0" stroke="#333" stroke-width="1.5"/>`,
+          [
+            [`tropo`, 200, 262, [`Troposfeer`, `Troposphere`], [`Die onderste laag (tot ongeveer 12 km). Hier is die wolke, wind en reën. Dit word koeler hoe hoër jy gaan.`, `The lowest layer (up to about 12 km). Here are the clouds, wind and rain. It gets cooler the higher you go.`]],
+            [`strato`, 90, 195, [`Stratosfeer`, `Stratosphere`], [`Tot ongeveer 50 km. Baie droë, stil lug.`, `Up to about 50 km. Very dry, calm air.`]],
+            [`ozone`, 330, 185, [`Osoonlaag`, `Ozone layer`], [`Absorbeer skadelike UV-strale van die son.`, `Absorbs harmful UV rays from the Sun.`]],
+            [`meso`, 200, 128, [`Mesosfeer`, `Mesosphere`], [`Tot ongeveer 85 km. Meteore brand hier op as "verskietende sterre".`, `Up to about 85 km. Meteors burn up here as "shooting stars".`]],
+            [`thermo`, 230, 58, [`Termosfeer`, `Thermosphere`], [`Tot ongeveer 600 km. Satelliete en die ruimtestasie wentel hier.`, `Up to about 600 km. Satellites and the space station orbit here.`]],
+            [`exo`, 200, 12, [`Eksosfeer`, `Exosphere`], [`Die buitenste rand waar die atmosfeer in die ruimte oorgaan.`, `The outer edge where the atmosphere fades into space.`]],
+          ],
+        ),
+      ),
+      pg(
+        [`Lugdruk`, `Air pressure`],
+        [
+          `Lug het gewig. Die lugdruk is die gewig van die lug bokant jou wat teen jou druk. Op seevlak is dit ongeveer 1 013 hektopascal (hPa). Hoe hoër jy klim, hoe minder lug is daar bo jou, dus is die druk laer en die lug ylerm. 'n Barometer meet lugdruk. Hoëdruk (H): lug sak, gewoonlik mooi weer. Laedruk (L): lug styg, koel af en wolke en reën vorm.`,
+          `Air has weight. Air pressure is the weight of the air above you pressing down. At sea level it is about 1 013 hectopascals (hPa). The higher you climb, the less air there is above you, so the pressure is lower and the air thinner. A barometer measures air pressure. High pressure (H): air sinks, usually fine weather. Low pressure (L): air rises, cools, and clouds and rain form.`,
+        ],
+        `thermometer`,
+        [`Op die top van Mount Everest is die lugdruk ongeveer 'n derde van die druk op seevlak.`, `At the top of Mount Everest the air pressure is about one third of that at sea level.`],
+      ),
+      pg(
+        [`Wind`, `Wind`],
+        [
+          `Wind is lug wat beweeg, van hoë na lae druk. Dit begin omdat die son die Aarde ongelyk verhit. Warm lug styg (laedruk) en koeler lug stroom in om dit te vervang. Soggens waai 'n seebries gewoonlik van die see na die land (die land warm vinniger op); snags waai 'n landbries van die land na die see. Die rigting van die wind is waar hy vandaan kom: 'n weswind waai uit die weste.`,
+          `Wind is air that moves, from high to low pressure. It starts because the Sun heats the Earth unevenly. Warm air rises (low pressure) and cooler air flows in to replace it. During the day a sea breeze usually blows from the sea to the land (the land warms up faster); at night a land breeze blows from the land to the sea. A wind's direction is where it comes from: a westerly blows from the west.`,
+        ],
+        `leaf-fluttering-in-wind`,
+      ),
+      pg(
+        [`Lugmassas en fronte`, `Air masses and fronts`],
+        [
+          `'n Lugmassa is 'n groot hoop lug met dieselfde temperatuur en vogtigheid. Waar koue en warm lugmassas ontmoet, is 'n front. By 'n koue front stoot koue lug soos 'n wig onder die warm lug: dit gee wolke, buie of donderstorms, en daarna koeler, helderder weer. Koue fronte bring winterreën na die Kaap. By 'n warm front gly warm lug stadig oor koue lug: dit gee wydverspreide wolke en lang, saggies reën.`,
+          `An air mass is a large body of air with the same temperature and moisture. Where cold and warm air masses meet, there is a front. At a cold front cold air pushes under the warm air like a wedge: it gives clouds, showers or thunderstorms, followed by cooler, clearer weather. Cold fronts bring winter rain to the Cape. At a warm front warm air slides slowly over cold air: it gives widespread cloud and long, gentle rain.`,
+        ],
+        `cloud-with-rain`,
+        undefined,
+        dg(
+          `<polygon points="20,60 380,60 380,250 200,250 130,170 20,170" fill="#fbd9ab" stroke="#333" stroke-width="2"/>
+<polygon points="20,250 20,170 130,170 200,250" fill="#a9cdf0" stroke="#333" stroke-width="2"/>
+<ellipse cx="150" cy="130" rx="38" ry="26" fill="#f4f4f4" stroke="#333" stroke-width="2"/>
+<ellipse cx="185" cy="115" rx="34" ry="24" fill="#f4f4f4" stroke="#333" stroke-width="2"/>
+<ellipse cx="165" cy="100" rx="36" ry="22" fill="#f4f4f4" stroke="#333" stroke-width="2"/>
+<path d="M200 150 L195 190 M218 150 L213 200 M236 150 L231 205" stroke="#2a7fc1" stroke-width="3"/>
+<path d="M40 215 H100" stroke="#333" stroke-width="4"/><polygon points="112,215 98,207 98,223" fill="#333"/>
+<path d="M300 215 V160" stroke="#333" stroke-width="4"/><polygon points="300,148 292,162 308,162" fill="#333"/>`,
+          [
+            [`cold`, 70, 235, [`Koue lug`, `Cold air`], [`Swaar koue lug beweeg vorentoe en stoot soos 'n wig onder die warm lug in.`, `Heavy cold air moves forward and pushes under the warm air like a wedge.`]],
+            [`warm`, 310, 105, [`Warm lug`, `Warm air`], [`Ligter warm lug word opgestoot en koel af.`, `Lighter warm air is pushed up and cools.`]],
+            [`front`, 165, 210, [`Koue front`, `Cold front`], [`Die grens waar koue lug warm lug ontmoet.`, `The boundary where cold air meets warm air.`]],
+            [`cloud`, 165, 108, [`Buiwolke`, `Storm cloud`], [`Opgestoote warm lug kondenseer tot hoë wolke.`, `Lifted warm air condenses into tall clouds.`]],
+            [`rain`, 215, 175, [`Buie`, `Showers`], [`Reën of donderstorms val by die front.`, `Rain or thunderstorms fall at the front.`]],
+          ],
+        ),
+      ),
+    ],
+    asks: [
+      k(1, [`Watter gas is die meeste in die lug?`, `Which gas makes up most of the air?`], [`Stikstof`, `Nitrogen`], [[`Suurstof`, `Oxygen`], [`Koolstofdioksied`, `Carbon dioxide`], [`Waterstof`, `Hydrogen`]], [`Ongeveer 78 % is stikstof; suurstof is 21 %.`, `About 78 % is nitrogen; oxygen is 21 %.`]),
+      k(1, [`In watter laag gebeur ons weer?`, `In which layer does our weather happen?`], [`Die troposfeer`, `The troposphere`], [[`Die stratosfeer`, `The stratosphere`], [`Die mesosfeer`, `The mesosphere`], [`Die termosfeer`, `The thermosphere`]], [`Dit is die onderste laag met wolke en wind.`, `It is the lowest layer with clouds and wind.`]),
+      k(1, [`Wat meet 'n barometer?`, `What does a barometer measure?`], [`Lugdruk`, `Air pressure`], [[`Windspoed`, `Wind speed`], [`Temperatuur`, `Temperature`], [`Reënval`, `Rainfall`]], [`Barometers wys die gewig van die lug.`, `Barometers show the weight of the air.`]),
+      k(1, [`Wat is wind?`, `What is wind?`], [`Lug wat beweeg`, `Moving air`], [[`Lug wat stilstaan`, `Air standing still`], [`Warm water`, `Warm water`], [`Wolke wat hardloop`, `Clouds running`]], [`Wind is lug wat van hoë na lae druk beweeg.`, `Wind is air moving from high to low pressure.`]),
+      k(2, [`Wat doen die osoonlaag?`, `What does the ozone layer do?`], [`Dit absorbeer skadelike UV-strale van die son.`, `It absorbs harmful UV rays from the Sun.`], [[`Dit maak reën.`, `It makes rain.`], [`Dit hou die Aarde koud.`, `It keeps the Earth cold.`], [`Dit verbrand meteore.`, `It burns up meteors.`]], [`Osoon in die stratosfeer beskerm ons vel en oë.`, `Ozone in the stratosphere protects our skin and eyes.`]),
+      k(2, [`Wat gebeur met lugdruk as jy hoër klim?`, `What happens to air pressure as you climb higher?`], [`Dit word laer.`, `It gets lower.`], [[`Dit word hoër.`, `It gets higher.`], [`Dit bly dieselfde.`, `It stays the same.`], [`Dit verdwyn dadelik.`, `It disappears at once.`]], [`Daar is minder lug bokant jou.`, `There is less air above you.`]),
+      k(2, [`Watter weer bring hoëdruk gewoonlik?`, `What weather does high pressure usually bring?`], [`Mooi, helder weer`, `Fine, clear weather`], [[`Donderstorms`, `Thunderstorms`], [`Sneeu`, `Snow`], [`Orkane`, `Hurricanes`]], [`Dalende lug maak dat wolke oplos.`, `Sinking air makes clouds dissolve.`]),
+      k(2, [`Wat laat die wind waai?`, `What makes the wind blow?`], [`Verskille in lugdruk weens ongelyke verhitting`, `Differences in air pressure due to uneven heating`], [[`Die maan se kleur`, `The Moon's colour`], [`Die Aarde wat stilstaan`, `The Earth standing still`], [`Reën wat val`, `Rain falling`]], [`Lug beweeg van hoë na lae druk.`, `Air moves from high to low pressure.`]),
+      k(2, [`Hoe waai 'n seebries gedurende die dag?`, `How does a sea breeze blow during the day?`], [`Van die see na die land`, `From the sea to the land`], [[`Van die land na die see`, `From the land to the sea`], [`Op en af`, `Up and down`], [`Daar is nie wind nie`, `There is no wind`]], [`Die land is warmer, lug styg daar en koeler seelug vervang dit.`, `The land is warmer, air rises there and cooler sea air replaces it.`]),
+      k(2, [`'n Weswind waai...`, `A westerly wind blows...`], [`Uit die weste`, `From the west`], [[`Na die weste`, `Towards the west`], [`Na die ooste`, `Towards the east`], [`Uit die ooste`, `From the east`]], [`Windrigting is waar die wind vandaan kom.`, `Wind direction is where the wind comes from.`]),
+      k(3, [`Hoekom het bergklimmers op Everest suurstof nodig?`, `Why do climbers on Everest need oxygen?`], [`Die lugdruk is laag, so elke asemteug bevat minder suurstof.`, `The air pressure is low, so each breath contains less oxygen.`], [[`Daar is geen lug nie.`, `There is no air.`], [`Suurstof verdwyn in die koue.`, `Oxygen disappears in the cold.`], [`Die lug is te swaar.`, `The air is too heavy.`]], [`Ylerm lug het minder suurstof per liter.`, `Thin air has less oxygen per litre.`]),
+      k(3, [`Hoekom vind byna alle weer in die troposfeer plaas?`, `Why does almost all weather happen in the troposphere?`], [`Dit bevat byna al die waterdamp en wolke.`, `It contains almost all the water vapour and clouds.`], [[`Dit is die warmste laag.`, `It is the warmest layer.`], [`Dit het geen wind nie.`, `It has no wind.`], [`Dit is die dikste laag.`, `It is the thickest layer.`]], [`Bo die troposfeer is die lug baie droog.`, `Above the troposphere the air is very dry.`]),
+      k(3, [`Hoekom is dit koeler op Drakensberg se pieke as by die see?`, `Why is it cooler on the Drakensberg peaks than at the sea?`], [`In die troposfeer word lug koeler hoe hoër jy gaan.`, `In the troposphere the air gets cooler the higher you go.`], [[`Berge is nader aan die son en dus kouer.`, `Mountains are closer to the Sun and so colder.`], [`Daar is geen lug op berge nie.`, `There is no air on mountains.`], [`Sneeu maak die lug koud.`, `Snow makes the air cold.`]], [`Ongeveer 6 °C per kilometer.`, `About 6 °C per kilometre.`]),
+      k(3, [`Wat bring 'n koue front gewoonlik?`, `What does a cold front usually bring?`], [`Buie of donderstorms, dan koeler weer`, `Showers or thunderstorms, then cooler weather`], [[`Vyf dae saggies reën`, `Five days of gentle rain`], [`Warmer en droër weer`, `Warmer and drier weather`], [`Net helder lug`, `Only clear skies`]], [`Die koue lug stoot die warm lug skerp op.`, `The cold air pushes the warm air sharply up.`]),
+      k(3, [`Hoekom bring laedruk dikwels wolke en reën?`, `Why does low pressure often bring clouds and rain?`], [`Lug styg, koel af en waterdamp kondenseer.`, `Air rises, cools and the water vapour condenses.`], [[`Lug sak en word warm.`, `Air sinks and warms.`], [`Daar is geen waterdamp nie.`, `There is no water vapour.`], [`Laedruk is koud.`, `Low pressure is cold.`]], [`Opstygende lug is die sleutel tot wolkvorming.`, `Rising air is the key to cloud formation.`]),
+      k(3, [`Snags is die land koeler as die see. Hoe waai die bries?`, `At night the land is cooler than the sea. How does the breeze blow?`], [`Van die land na die see`, `From the land to the sea`], [[`Van die see na die land`, `From the sea to the land`], [`Reguit op`, `Straight up`], [`Daar is geen bries nie`, `There is no breeze`]], [`Warm lug styg oor die see; koeler landlug vloei in.`, `Warm air rises over the sea; cooler land air flows in.`]),
+      k(4, [`Die lug by seevlak is 25 °C en koel 6 °C per kilometer af. Ongeveer hoe warm is dit 2 km hoër?`, `The air at sea level is 25 °C and cools 6 °C per kilometre. About how warm is it 2 km higher?`], [`13 °C`, `13 °C`], [[`19 °C`, `19 °C`], [`37 °C`, `37 °C`], [`1 °C`, `1 °C`]], [`25 − 2 × 6 = 13.`, `25 − 2 × 6 = 13.`]),
+      k(4, [`Stasie A het 1 025 hPa en stasie B 995 hPa. Watter stasie het waarskynlik mooi weer en waarheen waai die wind?`, `Station A has 1 025 hPa and station B 995 hPa. Which station probably has fine weather and which way does the wind blow?`], [`A; die wind waai van A na B`, `A; the wind blows from A to B`], [[`B; die wind waai van A na B`, `B; the wind blows from A to B`], [`A; die wind waai van B na A`, `A; the wind blows from B to A`], [`B; die wind waai van B na A`, `B; the wind blows from B to A`]], [`Hoë druk (A) gee mooi weer; wind gaan van hoog na laag.`, `High pressure (A) gives fine weather; wind goes from high to low.`]),
+      k(4, [`Ná 'n koue front verbygaan, wat gebeur gewoonlik met die temperatuur?`, `After a cold front has passed, what usually happens to the temperature?`], [`Dit daal.`, `It drops.`], [[`Dit styg skerp.`, `It rises sharply.`], [`Dit bly dieselfde.`, `It stays the same.`], [`Dit swaai heen en weer.`, `It swings back and forth.`]], [`Koue lug het die warm lug vervang.`, `Cold air has replaced the warm air.`]),
+      k(4, [`Watter front bring lank, saggies reën uit wydverspreide wolke?`, `Which front brings long, gentle rain from widespread cloud?`], [`'n Warm front`, `A warm front`], [[`'n Koue front`, `A cold front`], [`Albei ewe veel`, `Both equally`], [`Geen front nie`, `Neither front`]], [`Warm lug gly stadig oor koue lug.`, `Warm air slides slowly over cold air.`]),
+      k(4, [`Die Internasionale Ruimtestasie wentel op ongeveer 400 km. In watter laag is dit?`, `The International Space Station orbits at about 400 km. In which layer is it?`], [`Die termosfeer`, `The thermosphere`], [[`Die stratosfeer`, `The stratosphere`], [`Die troposfeer`, `The troposphere`], [`Die mesosfeer`, `The mesosphere`]], [`Die termosfeer strek tot ongeveer 600 km.`, `The thermosphere reaches up to about 600 km.`]),
+      k(5, [`'n Verseëlde pakkie skyfies word van die kus na Lesotho se hoë berge gery en swel op. Hoekom?`, `A sealed packet of chips is driven from the coast to the high mountains of Lesotho and puffs up. Why?`], [`Die lugdruk buite is laer, so die lug binne sit uit.`, `The air pressure outside is lower, so the air inside expands.`], [[`Die skyfies maak gas in die koue.`, `The chips make gas in the cold.`], [`Die lug buite is swaarder.`, `The air outside is heavier.`], [`Die berge trek die lug in.`, `The mountains pull the air in.`]], [`Die lug binne druk teen die swakker lug buite.`, `The air inside pushes against the weaker air outside.`]),
+      k(5, [`Hoekom waai 'n seebries bedags?`, `Why does a sea breeze blow by day?`], [`Die land warm vinniger op, warm lug styg en koeler seelug vloei in.`, `The land warms faster, warm air rises and cooler sea air flows in.`], [[`Die see warm vinniger op as die land.`, `The sea warms faster than the land.`], [`Die maan trek die lug.`, `The Moon pulls the air.`], [`Die land trek water aan.`, `The land attracts water.`]], [`Verskil in verhitting skep verskil in druk.`, `Differences in heating create differences in pressure.`]),
+      k(5, [`Meteore brand in die mesosfeer op, maar satelliete in die termosfeer bly heel. Wat is die waarskynlikste rede?`, `Meteors burn up in the mesosphere, but satellites in the thermosphere stay intact. What is the most likely reason?`], [`Die lug in die mesosfeer is dig genoeg vir wrywing, in die termosfeer is dit uiters ylerm.`, `The air in the mesosphere is dense enough for friction, but in the thermosphere it is extremely thin.`], [[`Satelliete is van goud.`, `Satellites are made of gold.`], [`Die mesosfeer is die warmste laag.`, `The mesosphere is the hottest layer.`], [`Meteore is warmer as satelliete.`, `Meteors are hotter than satellites.`]], [`Wrywing met lug maak meteore warm; ylerm lug gee byna geen wrywing.`, `Friction with air heats meteors; very thin air gives almost no friction.`]),
+    ],
+  },
+  {
+    id: 'earth-clouds',
+    title: B(`Wolke, reën, donder en weerlig`, `Clouds, rain, thunder and lightning`),
+    blurb: B(`Hoekom flits dit eers en dan bons dit?`, `Why does it flash first and bang afterwards?`),
+    pic: 'cloud-with-lightning',
+    ages: ['6-8', '9-11'],
+    pages: [
+      pg(
+        [`Soorte wolke`, `Kinds of clouds`],
+        [
+          `Wolke word volgens vorm en hoogte benoem. Cirrus is dun, hoog en vesagtig en bestaan uit yskristalle. Kumulus is wit en bol soos watte en bring gewoonlik mooi weer. Stratus is 'n plat, grys laag wat motreën gee. Kumulonimbus is 'n reuse hoë storm wolk met 'n plat bo-kant (aambeeld) wat donderstorms bring. "Nimbus" beteken reën-draend.`,
+          `Clouds are named by their shape and height. Cirrus is thin, high and wispy and made of ice crystals. Cumulus is white and puffy like cotton wool and usually brings fine weather. Stratus is a flat, grey layer that gives drizzle. Cumulonimbus is a giant tall storm cloud with a flat top (an anvil) that brings thunderstorms. "Nimbus" means rain-bearing.`,
+        ],
+        `cloud`,
+        undefined,
+        dg(
+          `<rect x="0" y="0" width="400" height="270" fill="#e8f4ff"/>
+<rect x="0" y="270" width="400" height="30" fill="#bfe0a8" stroke="#333" stroke-width="2"/>
+<path d="M30 50 q30 -20 70 -5 t80 -5" fill="none" stroke="#333" stroke-width="3"/>
+<path d="M60 68 q30 -15 60 -3 t70 -3" fill="none" stroke="#333" stroke-width="3"/>
+<ellipse cx="90" cy="155" rx="32" ry="20" fill="#fff" stroke="#333" stroke-width="2"/>
+<ellipse cx="125" cy="140" rx="30" ry="22" fill="#fff" stroke="#333" stroke-width="2"/>
+<ellipse cx="155" cy="157" rx="30" ry="18" fill="#fff" stroke="#333" stroke-width="2"/>
+<rect x="40" y="205" width="190" height="20" rx="10" fill="#d0d4da" stroke="#333" stroke-width="2"/>
+<rect x="90" y="232" width="170" height="20" rx="10" fill="#c3c8d0" stroke="#333" stroke-width="2"/>
+<polygon points="300,262 295,140 305,100 345,100 355,140 350,262" fill="#d6d6de" stroke="#333" stroke-width="2"/>
+<ellipse cx="325" cy="95" rx="58" ry="14" fill="#e8e8ee" stroke="#333" stroke-width="2"/>`,
+          [
+            [`cirrus`, 110, 48, [`Cirrus`, `Cirrus`], [`Hoog, dun en vesagtig, van yskristalle gemaak.`, `High, thin and wispy, made of ice crystals.`]],
+            [`cumulus`, 125, 145, [`Kumulus`, `Cumulus`], [`Wit en bol soos watte; gewoonlik mooi weer.`, `White and puffy like cotton wool; usually fine weather.`]],
+            [`stratus`, 135, 215, [`Stratus`, `Stratus`], [`Plat, grys lae wat motreën kan gee.`, `Flat, grey layers that can give drizzle.`]],
+            [`cb`, 325, 170, [`Kumulonimbus`, `Cumulonimbus`], [`Reuse storm wolk met 'n aambeeld bo-op; bring donderstorms.`, `Giant storm cloud with an anvil on top; brings thunderstorms.`]],
+          ],
+        ),
+      ),
+      pg(
+        [`Hoe reën vorm`, `How rain forms`],
+        [
+          `Wolkdruppeltjies is baie klein. Hulle bots teen mekaar en saamsmelt tot groter druppels, of yskristalle in koue wolke groei en smelt as hulle val. Wanneer die druppels te swaar is om te dryf, val hulle as reën. Reënval word met 'n reënmeter in millimeter gemeet: 1 mm reën op 1 m² is 1 liter water. Hael vorm in sterk storms waar ysbolletjies op en af gestoot word en laag vir laag groter groei.`,
+          `Cloud droplets are very tiny. They collide and merge into bigger drops, or ice crystals in cold clouds grow and melt as they fall. When the drops are too heavy to float, they fall as rain. Rainfall is measured in millimetres with a rain gauge: 1 mm of rain on 1 m² is 1 litre of water. Hail forms in strong storms where ice pellets are tossed up and down and grow layer by layer.`,
+        ],
+        `cloud-with-rain`,
+      ),
+      pg(
+        [`Donderstorms`, `Thunderstorms`],
+        [
+          `Op warm somersdae in Gauteng en op die Hoëveld styg vogtige lug vinnig op en vorm kumulonimbuswolke. Binne die wolk wrywe ysdeeltjies teen mekaar en elektriese lading skei: positief bo, negatief onder. Weerlig is 'n reuse-vonk wat die lading ontlaai. Dit kan ongeveer 30 000 °C bereik, omtrent vyf keer warmer as die son se oppervlak.`,
+          `On hot summer days in Gauteng and on the Highveld, moist air rises fast and forms cumulonimbus clouds. Inside the cloud, ice particles rub against each other and electric charge separates: positive on top, negative below. Lightning is a giant spark that discharges the charge. It can reach about 30 000 °C, about five times hotter than the Sun's surface.`,
+        ],
+        undefined,
+        [`Suid-Afrika se Hoëveld het van die meeste weerlig ter wêreld.`, `South Africa's Highveld has some of the most lightning in the world.`],
+        dg(
+          `<rect x="0" y="270" width="400" height="30" fill="#bfe0a8" stroke="#333" stroke-width="2"/>
+<polygon points="150,135 150,70 250,70 250,135" fill="#b8bcc6" stroke="#333" stroke-width="2"/>
+<ellipse cx="200" cy="58" rx="100" ry="16" fill="#c9ccd4" stroke="#333" stroke-width="2"/>
+<ellipse cx="200" cy="138" rx="60" ry="14" fill="#9fa3ae" stroke="#333" stroke-width="2"/>
+<path d="M165 150 L160 235 M185 150 L180 245 M205 150 L200 240" stroke="#2a7fc1" stroke-width="3"/>
+<polygon points="250,140 232,190 248,190 236,268 276,180 258,180 270,140" fill="#ffd54a" stroke="#333" stroke-width="2"/>
+<path d="M115 250 V170" stroke="#333" stroke-width="4"/><polygon points="115,158 107,172 123,172" fill="#333"/>`,
+          [
+            [`anvil`, 200, 58, [`Aambeeld`, `Anvil`], [`Die plat bokant van die storm wolk, waar die wolk teen 'n hoë laag stop.`, `The flat top of the storm cloud, where the cloud spreads out against a high layer.`]],
+            [`body`, 200, 105, [`Kumulonimbus`, `Cumulonimbus`], [`Tot ongeveer 12 km hoog. Ysdeeltjies wrywe en bou elektriese lading op.`, `Up to about 12 km tall. Ice particles rub and build up electric charge.`]],
+            [`up`, 115, 205, [`Opdraand van warm, vogtige lug`, `Updraft of warm, moist air`], [`Warm lug styg vinnig op en voed die storm.`, `Warm air rises fast and feeds the storm.`]],
+            [`rain`, 183, 200, [`Reën`, `Rain`], [`Swaar druppels (en soms hael) val onder die wolk.`, `Heavy drops (and sometimes hail) fall under the cloud.`]],
+            [`bolt`, 254, 190, [`Weerlig`, `Lightning`], [`'n Groot elektriese vonk tussen wolk en grond.`, `A giant electric spark between cloud and ground.`]],
+          ],
+        ),
+      ),
+      pg(
+        [`Donder en die afstand`, `Thunder and distance`],
+        [
+          `Weerlig verhit die lug skielik tot baie warm. Die lug brei ontploffend uit en dit maak die geluid wat ons donder noem. Lig beweeg baie vinniger as geluid, daarom sien ons eers die weerlig en hoor later die donder. Klank doen ongeveer 3 sekondes per kilometer. Tel die sekondes tussen die flits en die klap en deel deur 3: dit is die afstand in kilometer.`,
+          `Lightning heats the air suddenly to a very high temperature. The air expands explosively and this makes the sound we call thunder. Light travels much faster than sound, so we see the lightning first and hear the thunder later. Sound takes about 3 seconds per kilometre. Count the seconds between the flash and the bang and divide by 3: that is the distance in kilometres.`,
+        ],
+        `cloud-with-lightning`,
+      ),
+      pg(
+        [`Veilig in 'n storm`, `Safe in a storm`],
+        [
+          `Gaan binne 'n gebou of 'n motor met 'n metaaldak: die metaal lei die stroom om jou. Bly weg van oop veld, water, heinings en alleenstaande bome; weerlig slaan graag die hoogste voorwerp. Moenie 'n vaste telefoon of toestel wat ingeprop is gebruik nie. Wag 30 minute ná die laaste donder. 'n Weerligafleier op 'n gebou lei die weerlig veilig na die grond.`,
+          `Go inside a building or a car with a metal roof: the metal carries the current around you. Stay away from open fields, water, fences and lone trees; lightning likes to strike the tallest object. Do not use a landline phone or an appliance that is plugged in. Wait 30 minutes after the last thunder. A lightning conductor on a building leads the lightning safely to the ground.`,
+        ],
+        `house`,
+      ),
+    ],
+    asks: [
+      k(1, [`Watter wolk is groot, hoog en bring donderstorms?`, `Which cloud is big, tall and brings thunderstorms?`], [`Kumulonimbus`, `Cumulonimbus`], [[`Cirrus`, `Cirrus`], [`Stratus`, `Stratus`], [`Kumulus`, `Cumulus`]], [`Dit het 'n aambeeld bo-op.`, `It has an anvil on top.`]),
+      k(1, [`Watter wolk is wit en bol soos watte?`, `Which cloud is white and puffy like cotton wool?`], [`Kumulus`, `Cumulus`], [[`Stratus`, `Stratus`], [`Cirrus`, `Cirrus`], [`Kumulonimbus`, `Cumulonimbus`]], [`Kumulus beteken "hoop".`, `Cumulus means "heap".`]),
+      k(1, [`Wat is donder?`, `What is thunder?`], [`Die geluid wat deur weerlig gemaak word`, `The sound made by lightning`], [[`Die ligflits self`, `The flash of light itself`], [`Wolke wat bots`, `Clouds colliding`], [`Reën wat val`, `Rain falling`]], [`Die verhitte lug brei ontploffend uit.`, `The heated air expands explosively.`]),
+      k(1, [`Wat neem ons eerste waar, weerlig of donder?`, `What do we notice first, lightning or thunder?`], [`Weerlig`, `Lightning`], [[`Donder`, `Thunder`], [`Albei gelyktydig`, `Both at the same time`], [`Dit hang van die wind af`, `It depends on the wind`]], [`Lig beweeg baie vinniger as geluid.`, `Light travels much faster than sound.`]),
+      k(2, [`Waaruit bestaan cirruswolke?`, `What are cirrus clouds made of?`], [`Yskristalle`, `Ice crystals`], [[`Rook`, `Smoke`], [`Stof`, `Dust`], [`Warm water`, `Warm water`]], [`Dit is baie hoog waar dit baie koud is.`, `They are very high where it is very cold.`]),
+      k(2, [`Hoe lyk stratuswolke en watter weer gee dit?`, `What do stratus clouds look like and what weather do they give?`], [`Plat, grys lae; motreën`, `Flat, grey layers; drizzle`], [[`Hoë wit vesels; hael`, `High white wisps; hail`], [`Bol en wit; mooi weer`, `Puffy and white; fine weather`], [`Reuse torings; weerlig`, `Giant towers; lightning`]], [`Stratus beteken "laag" en dit is dikwels tot grondhoogte.`, `Stratus means "layer" and is often low in the sky.`]),
+      k(2, [`Wat is weerlig?`, `What is lightning?`], [`'n Reuse elektriese vonk`, `A giant electric spark`], [[`'n Vuurbal uit die ruimte`, `A fireball from space`], [`Wolke wat brand`, `Clouds on fire`], [`Sonlig deur gate in wolke`, `Sunlight through holes in clouds`]], [`Dit ontlaai elektriese lading in die storm wolk.`, `It discharges the electric charge in the storm cloud.`]),
+      k(2, [`Jy tel 6 sekondes tussen weerlig en donder. Hoe ver is die storm omtrent?`, `You count 6 seconds between lightning and thunder. About how far away is the storm?`], [`2 km`, `2 km`], [[`6 km`, `6 km`], [`18 km`, `18 km`], [`200 m`, `200 m`]], [`6 ÷ 3 = 2.`, `6 ÷ 3 = 2.`]),
+      k(2, [`Waar is dit die veiligste tydens 'n donderstorm?`, `Where is it safest during a thunderstorm?`], [`In 'n gebou`, `In a building`], [[`Onder 'n alleenstaande boom`, `Under a lone tree`], [`In oop veld`, `In an open field`], [`In 'n swembad`, `In a swimming pool`]], [`'n Gebou beskerm teen direkte treffers.`, `A building protects against direct strikes.`]),
+      k(2, [`Waarmee meet ons reënval?`, `What do we measure rainfall with?`], [`'n Reënmeter in millimeter`, `A rain gauge in millimetres`], [[`'n Barometer in hektopascal`, `A barometer in hectopascals`], [`'n Termometer in grade`, `A thermometer in degrees`], [`'n Windmeter in km/h`, `An anemometer in km/h`]], [`1 mm reën is 1 liter per vierkante meter.`, `1 mm of rain is 1 litre per square metre.`]),
+      k(3, [`Waarom hoor ons die donder na ons die weerlig sien?`, `Why do we hear the thunder after we see the lightning?`], [`Lig beweeg baie vinniger as geluid.`, `Light travels much faster than sound.`], [[`Donder gebeur later as weerlig.`, `Thunder happens later than lightning.`], [`Die wolke versteek die donder.`, `The clouds hide the thunder.`], [`Ons ore is stadiger as ons oë.`, `Our ears are slower than our eyes.`]], [`Weerlig en donder gebeur gelyktydig, maar die geluid is stadiger.`, `Lightning and thunder happen at the same time, but the sound is slower.`]),
+      k(3, [`Wat veroorsaak donder?`, `What causes thunder?`], [`Die lug word deur weerlig skielik verhit en brei ontploffend uit.`, `The air is suddenly heated by lightning and expands explosively.`], [[`Wolke wat teen mekaar skuur.`, `Clouds rubbing together.`], [`Reën wat teen die grond slaan.`, `Rain hitting the ground.`], [`Die wind in die wolke.`, `The wind in the clouds.`]], [`Die skielike uitbreiding stuur 'n drukgolf wat as klank gehoor word.`, `The sudden expansion sends a pressure wave that we hear as sound.`]),
+      k(3, [`Hoekom is donderstorms so algemeen op somermiddae op die Hoëveld?`, `Why are thunderstorms so common on summer afternoons on the Highveld?`], [`Warm, vogtige lug styg vinnig op en vorm kumulonimbuswolke.`, `Warm, moist air rises fast and forms cumulonimbus clouds.`], [[`Daar is meer berge as elders.`, `There are more mountains than elsewhere.`], [`Die see is naby.`, `The sea is close.`], [`Die wind is altyd van die ooste.`, `The wind always blows from the east.`]], [`Sterk opdraande lug is nodig vir storms.`, `Strong updrafts are needed for storms.`]),
+      k(3, [`Hoe vorm hael?`, `How does hail form?`], [`Ysbolletjies word in 'n storm op en af gestoot en groei laag vir laag.`, `Ice pellets are tossed up and down in a storm and grow layer by layer.`], [[`Reën vries net op die grond.`, `Rain freezes only on the ground.`], [`Sneeu smelt en vries weer onder die wolk.`, `Snow melts and refreezes under the cloud.`], [`Wolke bestaan uit hael.`, `Clouds are made of hail.`]], [`Sterk opdraandes hou die ysbolle in die wolk.`, `Strong updrafts keep the ice balls in the cloud.`]),
+      k(3, [`Hoe groei wolkdruppeltjies tot reëndruppels?`, `How do cloud droplets grow into raindrops?`], [`Hulle bots en saamsmelt tot groter druppels.`, `They collide and merge into larger drops.`], [[`Hulle suig sout uit die lug.`, `They absorb salt from the air.`], [`Hulle word warm en brei uit.`, `They get warm and expand.`], [`Die son trek hulle groter.`, `The Sun stretches them.`]], [`Wanneer hulle swaar genoeg is, val hulle.`, `When they are heavy enough, they fall.`]),
+      k(3, [`Wat beteken "nimbus" in wolknaam?`, `What does "nimbus" mean in a cloud name?`], [`Reën-draend`, `Rain-bearing`], [[`Baie hoog`, `Very high`], [`Dun en vesagtig`, `Thin and wispy`], [`Wit`, `White`]], [`Nimbus is Latyn vir reënwolk.`, `Nimbus is Latin for rain cloud.`]),
+      k(4, [`Jy sien 'n flits en hoor die donder 9 sekondes later. Hoe ver is die weerlig?`, `You see a flash and hear thunder 9 seconds later. How far away is the lightning?`], [`3 km`, `3 km`], [[`9 km`, `9 km`], [`27 km`, `27 km`], [`300 m`, `300 m`]], [`9 ÷ 3 = 3.`, `9 ÷ 3 = 3.`]),
+      k(4, [`Eers is die gaping tussen flits en klap 3 sekondes, dan 9, dan 15. Wat gebeur met die storm?`, `First the gap between flash and bang is 3 seconds, then 9, then 15. What is the storm doing?`], [`Dit beweeg weg.`, `It is moving away.`], [[`Dit beweeg nader.`, `It is moving closer.`], [`Dit bly op dieselfde plek.`, `It stays in the same place.`], [`Dit het opgehou.`, `It has stopped.`]], [`Groter gaping beteken groter afstand.`, `A bigger gap means a greater distance.`]),
+      k(4, [`20 mm reën val op 'n dak van 25 m². Hoeveel liter water is dit?`, `20 mm of rain falls on a roof of 25 m². How many litres of water is that?`], [`500 liter`, `500 litres`], [[`45 liter`, `45 litres`], [`5 liter`, `5 litres`], [`5 000 liter`, `5 000 litres`]], [`1 mm op 1 m² is 1 liter; 20 × 25 = 500.`, `1 mm on 1 m² is 1 litre; 20 × 25 = 500.`]),
+      k(4, [`Hoë, vesagtige cirruswolke verdik en word lae, grys lae. Wat volg waarskynlik?`, `High, wispy cirrus clouds thicken and lower into grey layers. What is likely to follow?`], [`Reën of motreën`, `Rain or drizzle`], [[`Helder, droë weer`, `Clear, dry weather`], [`'n Hittegolf`, `A heat wave`], [`Sneeu in Durban`, `Snow in Durban`]], [`Verdikkende wolke dui dikwels op 'n naderende front.`, `Thickening clouds often point to an approaching front.`]),
+      k(4, [`Weerlig is ongeveer 30 000 °C en die son se oppervlak 5 500 °C. Hoeveel keer warmer is die weerlig omtrent?`, `Lightning is about 30 000 °C and the Sun's surface 5 500 °C. About how many times hotter is lightning?`], [`Omtrent 5 keer`, `About 5 times`], [[`Omtrent 2 keer`, `About 2 times`], [`Omtrent 50 keer`, `About 50 times`], [`Omtrent dieselfde`, `About the same`]], [`30 000 ÷ 5 500 is ongeveer 5,5.`, `30 000 ÷ 5 500 is about 5.5.`]),
+      k(5, [`Hoekom is 'n motor met 'n metaaldak veilig in 'n storm?`, `Why is a car with a metal roof safe in a storm?`], [`Die metaal lei die stroom om die mense binne.`, `The metal carries the current around the people inside.`], [[`Die rubberbande isoleer die motor van die grond.`, `The rubber tyres insulate the car from the ground.`], [`Weerlig slaan nooit motors nie.`, `Lightning never strikes cars.`], [`Die glas hou die weerlig uit.`, `The glass keeps the lightning out.`]], [`Die stroom volg die metaal na die grond.`, `The current follows the metal to the ground.`]),
+      k(5, [`Hoekom slaan weerlig dikwels 'n hoë alleenstaande boom?`, `Why does lightning often strike a tall lone tree?`], [`Dit is die hoogste voorwerp en bied 'n korter pad vir die vonk.`, `It is the tallest object and gives a shorter path for the spark.`], [[`Bome trek weerlig deur hul groen kleur.`, `Trees attract lightning through their green colour.`], [`Weerlig kies altyd die oudste boom.`, `Lightning always picks the oldest tree.`], [`Bome is warmer as die grond.`, `Trees are warmer than the ground.`]], [`Daarom skuil jy nie onder 'n alleenstaande boom nie.`, `That is why you do not shelter under a lone tree.`]),
+      k(5, [`As geluid twee keer so vinnig beweeg het, hoe lank sou die gaping wees vir 'n storm 3 km weg, as dit nou 9 sekondes is?`, `If sound travelled twice as fast, how long would the gap be for a storm 3 km away, when it is 9 seconds now?`], [`4,5 sekondes`, `4.5 seconds`], [[`18 sekondes`, `18 seconds`], [`9 sekondes`, `9 seconds`], [`1,5 sekondes`, `1.5 seconds`]], [`Dubbeld so vinnig beteken die helfte van die tyd: 9 ÷ 2 = 4,5.`, `Twice as fast means half the time: 9 ÷ 2 = 4.5.`]),
+    ],
+  },
 ];
