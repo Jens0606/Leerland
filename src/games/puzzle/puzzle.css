@@ -72,7 +72,7 @@
 .btn.round.su-hint img.pic { width: 100%; height: 100%; }
 
 /* ---- number grids ---- */
-.ng { --c: min(4.2rem, calc((100vw - 3rem) / 6)); display: flex; flex-direction: column; align-items: center; gap: 0.7rem; }
+.ng { --c: min(3.8rem, calc((100vw - 3rem) / 6)); display: flex; flex-direction: column; align-items: center; gap: 0.7rem; }
 .ng-with { display: flex; align-items: center; gap: 0.8rem; }
 .ng-note { font-size: 1.5rem; font-weight: 700; background: var(--sun-pale); border-radius: 999px; padding: 0.2rem 0.8rem; color: var(--sun-dark); }
 .ng-pyramid { display: flex; flex-direction: column; align-items: center; gap: 0.3rem; }
@@ -137,8 +137,9 @@ img.pic.dd-pet { width: 2.6rem; height: 2.6rem; }
 .q-answers.dd-options .option { min-width: 4.4rem; min-height: 4.6rem; padding: 0.3rem 0.5rem; font-size: 1rem; }
 .dd-options .dd-kid img.pic { width: 2.8rem; height: 2.8rem; }
 @media (min-width: 40rem) {
-  .dd-clue { padding: 0.4rem 0.9rem; }
-  .dd-text { font-size: 1.1rem; }
+  .dd-clues { display: grid; grid-template-columns: 1fr 1fr; width: min(100%, 54rem); }
+  .dd-clue { padding: 0.3rem 0.8rem; }
+  .dd-text { font-size: 1rem; }
   .q-answers.dd-options .option { min-width: 6rem; min-height: 6rem; }
   .dd-options .dd-kid img.pic { width: 3.6rem; height: 3.6rem; }
 }
