@@ -1,0 +1,156 @@
+/* The puzzle and concentration games of Thinking Island */
+.quiz-seqmem, .quiz-mirror, .quiz-sudoku, .quiz-magic, .quiz-timeline, .quiz-deduce { background: linear-gradient(#d9eefc, var(--bg) 30%); }
+
+/* ---- pattern memory ---- */
+.sq { display: flex; flex-direction: column; align-items: center; gap: 0.8rem; }
+.sq-status { display: flex; align-items: center; gap: 0.8rem; min-height: 3.4rem; }
+.sq-mark .icon { width: 2.4rem; height: 2.4rem; color: var(--sun-dark); display: block; }
+.sq-dots { display: flex; gap: 0.35rem; flex-wrap: wrap; justify-content: center; max-width: 14rem; }
+.sq-dot { width: 0.8rem; height: 0.8rem; border-radius: 50%; background: var(--line); transition: background 0.2s; }
+.sq-dot.done { background: var(--leaf); }
+.btn.round.sq-replay { background: var(--sky); box-shadow: 0 0.2rem 0 #5fa9c9; color: #0f4a66; }
+.btn.round.sq-replay:disabled { opacity: 0.4; }
+.sq-board { --cols: 2; --rows: 2; --t: min(7.4rem, calc((100vw - 3rem - (var(--cols) - 1) * 0.7rem) / var(--cols)), calc((100dvh - 17rem) / var(--rows))); display: grid; grid-template-columns: repeat(var(--cols), var(--t)); gap: 0.7rem; justify-content: center; }
+.sq-board.n3 { --cols: 3; --rows: 1; }
+.sq-board.n6 { --cols: 3; --rows: 2; }
+.sq-board.n9 { --cols: 3; --rows: 3; }
+.sq-tile { position: relative; width: var(--t); height: var(--t); min-height: 0; padding: 14%; border: 0; border-radius: 24%; background: var(--card); box-shadow: 0 0.25rem 0 var(--shadow), inset 0 0 0 3px var(--line); touch-action: manipulation; transition: transform 0.12s, box-shadow 0.12s, opacity 0.2s; cursor: pointer; }
+.sq-tile svg { width: 100%; height: 100%; display: block; }
+.sq-board.watching .sq-tile { cursor: default; }
+.sq-board.watching .sq-tile:not(.lit) { opacity: 0.72; }
+.sq-tile.lit { transform: scale(1.1); z-index: 1; box-shadow: 0 0 0 0.35rem var(--sun), 0 0 1.6rem 0.5rem rgba(255, 182, 41, 0.75); background: #fff; }
+.sq-tile.nope { animation: shake 0.4s; }
+.sq-board.done { animation: cheer 0.6s ease; }
+.sq-badge { position: absolute; right: -0.3rem; top: -0.3rem; min-width: 1.7rem; height: 1.7rem; border-radius: 999px; background: var(--sun); color: var(--ink); font-weight: 700; font-size: 1rem; display: grid; place-items: center; box-shadow: 0 0.1rem 0 var(--sun-dark); }
+.sq-row { display: flex; flex-wrap: wrap; gap: 0.6rem; justify-content: center; max-width: 44rem; transition: opacity 0.3s; }
+.sq-row.hidden { opacity: 0; }
+.sq-cell { width: 4.8rem; height: 4.8rem; padding: 0.5rem; background: var(--card); border-radius: 1.2rem; box-shadow: 0 0.2rem 0 var(--shadow); display: grid; place-items: center; }
+.sq-cell svg { width: 100%; height: 100%; display: block; }
+.sq-cell.hole { background: transparent; box-shadow: inset 0 0 0 4px var(--sun); color: var(--sun-dark); font-size: 2.6rem; font-weight: 700; border-style: dashed; }
+.q-answers.sq-gone { flex-direction: column; align-items: center; gap: 0.6rem; }
+.sq-options[hidden] { display: none; }
+.sq-options .option svg { width: 4.2rem; height: 4.2rem; display: block; }
+
+/* ---- mirror ---- */
+.mi { display: flex; flex-direction: column; align-items: center; gap: 0.8rem; }
+.mi-board { --cell: min(4.6rem, calc((100vw - 2.6rem) / var(--w)), calc((100dvh - 17rem) / var(--h))); width: calc(var(--cell) * var(--w) + 6px); height: calc(var(--cell) * var(--h) + 6px); display: block; touch-action: none; user-select: none; background: var(--card); border-radius: 0.8rem; box-shadow: 0 0.2rem 0 var(--shadow); }
+.mi-cell { fill: #fff; stroke: #cdbd96; stroke-width: 1.5; }
+.mi-cell.nope { fill: #ffd9b0; }
+.mi-line { stroke: var(--pen); stroke-width: 3.5; stroke-dasharray: 8 6; stroke-linecap: round; pointer-events: none; }
+.mi-mark { pointer-events: none; }
+.mi-mark.mine { animation: pop 0.25s ease; transform-box: fill-box; transform-origin: center; }
+.mi-mark.shown { opacity: 0.6; }
+.mi-board.done { animation: cheer 0.6s ease; }
+.btn.round.big.mi-check { background: var(--leaf); box-shadow: 0 0.26rem 0 var(--leaf-dark); color: #fff; }
+.mi-shape-box { display: grid; place-items: center; padding: 1rem; background: var(--card); border-radius: 1.4rem; box-shadow: 0 0.2rem 0 var(--shadow); }
+.mi-shape { width: min(13rem, 55vw, 30dvh); height: min(13rem, 55vw, 30dvh); display: block; }
+.q-answers.mi-numbers .option { min-width: 5rem; min-height: 5rem; }
+
+/* ---- mini sudoku ---- */
+.su { display: flex; flex-direction: column; align-items: center; gap: 0.7rem; }
+.su-grid { --cell: min(4.8rem, calc((100vw - 2.8rem) / var(--n)), calc((100dvh - 24rem) / var(--n))); display: grid; grid-template-columns: repeat(var(--n), var(--cell)); gap: 0; padding: 4px; background: #6b5a38; border-radius: 0.9rem; overflow: hidden; }
+.su-cell { width: var(--cell); height: var(--cell); min-width: 0; min-height: 0; padding: 9%; border: 1.5px solid #b9a57c; border-radius: 0; background: var(--card); color: var(--pen); font: inherit; font-weight: 700; font-size: calc(var(--cell) * 0.56); line-height: 1; display: grid; place-items: center; box-sizing: border-box; touch-action: manipulation; cursor: pointer; }
+.su-cell.fixed { background: #f1e7cf; color: var(--ink); cursor: default; }
+.su-cell.edge-r { border-right: 4px solid #6b5a38; }
+.su-cell.edge-b { border-bottom: 4px solid #6b5a38; }
+.su-cell.on { background: var(--sun-pale); box-shadow: inset 0 0 0 4px var(--sun); }
+.su-cell.hintline { background: #e4f3fb; }
+.su-cell.hinted { background: var(--leaf-pale); box-shadow: inset 0 0 0 4px var(--leaf); animation: pop 0.3s ease; }
+.su-cell.clash { background: #ffe3c8; box-shadow: inset 0 0 0 3px var(--oops); }
+.su-cell.shown { background: var(--sun-pale); }
+.su-cell img.pic { width: 100%; height: 100%; display: block; }
+.su-num { display: block; }
+.su-grid.done { animation: cheer 0.6s ease; }
+.su-tools { display: flex; flex-direction: column; align-items: center; gap: 0.5rem; }
+.su-palette { display: flex; gap: 0.4rem; justify-content: center; }
+.su-key { width: 2.9rem; height: 3.2rem; min-width: 0; min-height: 0; padding: 0.25rem; border-radius: 0.8rem; font-size: 1.5rem; font-weight: 700; background: var(--sun); box-shadow: 0 0.2rem 0 var(--sun-dark); }
+.su-key img.pic { width: 100%; height: 100%; display: block; }
+.su-palette.n4 .su-key { width: 3.8rem; height: 3.8rem; }
+.su-row2 { display: flex; gap: 0.6rem; }
+.btn.round.su-erase, .btn.round.su-hint { width: 3rem; height: 3rem; }
+.btn.round.su-hint { background: var(--sun-pale); box-shadow: 0 0.2rem 0 var(--sun-dark); padding: 0.45rem; }
+.btn.round.su-hint img.pic { width: 100%; height: 100%; }
+
+/* ---- number grids ---- */
+.ng { --c: min(3.8rem, calc((100vw - 3rem) / 6)); display: flex; flex-direction: column; align-items: center; gap: 0.7rem; }
+.ng-with { display: flex; align-items: center; gap: 0.8rem; }
+.ng-note { font-size: 1.5rem; font-weight: 700; background: var(--sun-pale); border-radius: 999px; padding: 0.2rem 0.8rem; color: var(--sun-dark); }
+.ng-pyramid { display: flex; flex-direction: column; align-items: center; gap: 0.3rem; }
+.ng-row { display: flex; gap: 0.3rem; justify-content: center; }
+.ng-square { display: grid; grid-template-columns: repeat(var(--n), var(--c)); gap: 0.3rem; align-items: center; justify-items: center; }
+.ng-square.sums { grid-template-columns: repeat(calc(var(--n) - 1), var(--c)) auto; }
+.ng-sum { font-size: 1.15rem; font-weight: 700; color: var(--sun-dark); padding: 0 0.3rem; white-space: nowrap; }
+.ng-cell { width: var(--c); height: var(--c); min-width: 0; min-height: 0; padding: 0; border: 0; border-radius: 0.7rem; background: var(--card); box-shadow: 0 0.15rem 0 var(--shadow), inset 0 0 0 3px var(--sun); color: var(--pen); font: inherit; font-weight: 700; font-size: calc(var(--c) * 0.46); display: grid; place-items: center; touch-action: manipulation; cursor: pointer; }
+.ng-cell.fixed { background: #f1e7cf; box-shadow: 0 0.15rem 0 var(--shadow); color: var(--ink); cursor: default; }
+.ng-cell.on { background: var(--sun-pale); box-shadow: inset 0 0 0 4px var(--sun-dark); }
+.ng-cell.nope { animation: shake 0.4s; box-shadow: inset 0 0 0 3px var(--oops); }
+.ng-cell.shown { background: var(--leaf-pale); color: var(--ink); }
+.ng .done .ng-cell, .ng .done.ng-cell { animation: cheer 0.6s ease; }
+.ng-pad { --k: min(3.6rem, calc((100vw - 3rem) / 5 - 0.4rem)); display: grid; grid-template-columns: repeat(5, var(--k)); gap: 0.4rem; justify-content: center; }
+.ng-key { width: var(--k); height: calc(var(--k) * 0.92); min-width: 0; min-height: 0; padding: 0; border-radius: 0.8rem; font-size: 1.5rem; font-weight: 700; background: var(--sun); box-shadow: 0 0.2rem 0 var(--sun-dark); display: grid; place-items: center; }
+.ng-key .icon { width: 1.6rem; height: 1.6rem; }
+.ng-key.ng-erase { background: var(--card); box-shadow: 0 0.2rem 0 var(--shadow); }
+.ng-key.ng-ok { background: var(--leaf); box-shadow: 0 0.2rem 0 var(--leaf-dark); color: #fff; }
+
+/* ---- timeline ---- */
+.tl { --cols: 3; display: flex; flex-direction: column; align-items: center; gap: 0.7rem; width: min(100%, 44rem); }
+.tl.n3 { --cols: 3; }
+.tl.n4 { --cols: 4; }
+.tl-arrow { position: relative; width: 100%; height: 0.5rem; border-radius: 999px; background: var(--sun); margin: 0.2rem 0; }
+.tl-arrow::after { content: ''; position: absolute; right: -0.3rem; top: -0.55rem; border-left: 1.1rem solid var(--sun); border-top: 0.8rem solid transparent; border-bottom: 0.8rem solid transparent; }
+.tl-line, .tl-tray { display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); gap: 0.5rem; width: 100%; }
+.tl-slot { position: relative; min-height: 6.8rem; display: flex; border: 3px dashed var(--line); border-radius: 1.1rem; background: rgba(255, 255, 255, 0.55); }
+.tl-num { position: absolute; left: 0.3rem; top: 0.1rem; font-weight: 700; font-size: 1rem; color: var(--sun-dark); z-index: 1; pointer-events: none; }
+.tl-slot:has(.tl-card) { border-style: solid; border-color: var(--sun); background: var(--sun-pale); }
+.tl-tray { min-height: 7rem; padding: 0.5rem; border-radius: 1.1rem; background: rgba(255, 255, 255, 0.4); box-sizing: border-box; align-content: start; }
+.tl-card { width: 100%; min-height: 6.4rem; min-width: 0; padding: 0.4rem 0.2rem 0.3rem; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.25rem; border: 0; border-radius: 1rem; background: var(--card); box-shadow: 0 0.2rem 0 var(--shadow); font: inherit; touch-action: none; user-select: none; cursor: grab; box-sizing: border-box; }
+.tl-slot .tl-card { box-shadow: none; background: transparent; }
+.tl-card img.pic { width: 3.2rem; height: 3.2rem; pointer-events: none; }
+.tl-label { font-size: 0.9rem; font-weight: 700; line-height: 1.1; text-align: center; overflow-wrap: anywhere; hyphens: auto; pointer-events: none; }
+.tl-card.held { position: relative; z-index: 60; transition: none; background: var(--card); box-shadow: 0 0.6rem 1rem rgba(84, 56, 20, 0.35); cursor: grabbing; }
+.tl-card.good { background: var(--leaf-pale); box-shadow: inset 0 0 0 3px var(--leaf); }
+.tl-card.nope { animation: shake 0.4s; box-shadow: inset 0 0 0 3px var(--oops); }
+.tl-card.shown { background: var(--leaf-pale); }
+.tl.done .tl-slot { border-color: var(--leaf); background: var(--leaf-pale); animation: cheer 0.6s ease; }
+.tl.n5, .tl.n6 { --cols: 3; }
+@media (min-width: 40rem) {
+  .tl.n5 { --cols: 5; }
+  .tl.n6 { --cols: 6; }
+  .tl-card img.pic { width: 3.8rem; height: 3.8rem; }
+  .tl-label { font-size: 1rem; }
+}
+
+/* ---- who has what ---- */
+.dd-clues { display: flex; flex-direction: column; gap: 0.4rem; width: min(100%, 34rem); }
+.dd-clue { display: flex; align-items: center; gap: 0.6rem; background: var(--card); padding: 0.25rem 0.7rem; border-radius: 1rem; box-shadow: 0 0.15rem 0 var(--shadow); }
+.dd-pics { display: flex; align-items: center; gap: 0.3rem; flex: none; }
+.dd-kid { display: inline-flex; flex-direction: column; align-items: center; min-width: 3.4rem; }
+.dd-kid img.pic { width: 2.6rem; height: 2.6rem; }
+.dd-name { font-size: 0.75rem; font-weight: 700; line-height: 1; }
+.dd-hat { width: 2.8rem; height: 2.8rem; display: block; }
+img.pic.dd-pet { width: 2.6rem; height: 2.6rem; }
+.dd-sign { width: 1.8rem; height: 1.8rem; color: var(--ink); flex: none; }
+.dd-text { font-size: 0.95rem; line-height: 1.2; text-align: left; flex: 1; min-width: 0; }
+.dd-ask { display: flex; align-items: center; gap: 0.6rem; font-weight: 700; font-size: 1.15rem; margin-top: 0.2rem; }
+.dd-ask .dd-hat, .dd-ask img.pic.dd-pet { width: 3rem; height: 3rem; }
+.q-answers.dd-options { gap: 0.5rem; }
+.q-answers.dd-options .option { min-width: 4.4rem; min-height: 4.6rem; padding: 0.3rem 0.5rem; font-size: 1rem; }
+.dd-options .dd-kid img.pic { width: 2.8rem; height: 2.8rem; }
+@media (min-width: 40rem) {
+  .dd-clues { display: grid; grid-template-columns: 1fr 1fr; width: min(100%, 54rem); }
+  .dd-clue { padding: 0.3rem 0.8rem; }
+  .dd-text { font-size: 1rem; }
+  .q-answers.dd-options .option { min-width: 6rem; min-height: 6rem; }
+  .dd-options .dd-kid img.pic { width: 3.6rem; height: 3.6rem; }
+}
+
+/* ---- low and wide screens (a phone on its side) ---- */
+@media (orientation: landscape) and (max-height: 30rem) {
+  .su { flex-direction: row; gap: 1.2rem; }
+  .su-grid { --cell: min(3.6rem, calc((100dvh - 8rem) / var(--n))); }
+  .mi-board { --cell: min(3.6rem, calc((100dvh - 9rem) / var(--h))); }
+  .sq-board { --t: min(5rem, calc((100dvh - 12rem) / var(--rows))); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sq-tile, .mi-mark.mine, .su-cell.hinted { animation: none; transition: none; }
+}

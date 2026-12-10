@@ -12,6 +12,7 @@ import { lessonClips } from '../content/lessons';
 import { seekClips } from '../content/seek';
 import { knowledgeClips } from '../content/knowledge';
 import { STORIES, packOf, bibleClips } from '../content/bible';
+import { puzzleClips } from '../games/puzzle/content';
 
 export interface Phrase {
   /** what the app asks for */
@@ -66,6 +67,7 @@ export function phrasesFor(lang: Lang): Phrase[] {
   for (const clip of lessonClips(lang)) add(clip);
   for (const clip of seekClips(lang)) add(clip);
   for (const clip of knowledgeClips(lang)) add(clip);
+  for (const clip of puzzleClips(lang)) add(clip);
   return [...out.values()];
 }
 
