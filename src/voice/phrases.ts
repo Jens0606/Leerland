@@ -12,6 +12,7 @@ import { lessonClips } from '../content/lessons';
 import { seekClips } from '../content/seek';
 import { knowledgeClips } from '../content/knowledge';
 import { STORIES, packOf, bibleClips } from '../content/bible';
+import { ALL_UNITS, packOfUnit, unitClips } from '../content/deep';
 
 export interface Phrase {
   /** what the app asks for */
@@ -76,6 +77,10 @@ export function allPhrases(): Record<string, Phrase[]> {
     for (const lang of LANGS) {
       out[`${lang}@${packOf(s)}`] = [...new Set(bibleClips(s, lang))].map((key) => ({ key, text: spoken(lang, key) }));
     }
+  }
+  // the deep courses: one pack for each unit (the text of its pages and its questions)
+  for (const u of ALL_UNITS) {
+    for (const lang of LANGS) out[`${lang}@${packOfUnit(u)}`] = unitClips(u, lang).map((key) => ({ key, text: spoken(lang, key) }));
   }
   return out;
 }

@@ -44,9 +44,10 @@ export default defineConfig(({ mode }) => {
           globPatterns: ['**/*.{js,css,html,svg,png,webmanifest,woff2,json,bin}'],
           maximumFileSizeToCacheInBytes: 40_000_000,
           // The voice of the Bible stories is big: it is kept only for the stories that were heard.
-          globIgnores: ['voice/bible/**'],
+          globIgnores: ['voice/bible/**', 'voice/deep/**'],
           runtimeCaching: [
             { urlPattern: ({ url }: { url: URL }) => url.pathname.includes('/voice/bible/'), handler: 'CacheFirst', options: { cacheName: 'bible-voice', expiration: { maxEntries: 400 } } },
+            { urlPattern: ({ url }: { url: URL }) => url.pathname.includes('/voice/deep/'), handler: 'CacheFirst', options: { cacheName: 'deep-voice', expiration: { maxEntries: 400 } } },
           ],
         },
       }),
