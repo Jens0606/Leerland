@@ -269,4 +269,132 @@ const U34: Unit = {
   ],
 };
 
-export const UNITS_ENGLISH4: Unit[] = [U31, U32, U33, U34];
+
+// ───────────────────────── Unit 35: sound devices and interjections ─────────────────────────
+
+const POEM_LINES = `
+<rect x="20" y="20" width="360" height="260" rx="14" fill="#fffaf0" stroke="#333" stroke-width="2"/>
+<g fill="#ddd" stroke="none">
+<rect x="40" y="40" width="300" height="12" rx="6"/><rect x="40" y="70" width="270" height="12" rx="6"/><rect x="40" y="100" width="240" height="12" rx="6"/>
+<rect x="40" y="130" width="250" height="12" rx="6"/><rect x="40" y="160" width="280" height="12" rx="6"/><rect x="40" y="190" width="220" height="12" rx="6"/>
+<rect x="40" y="220" width="300" height="12" rx="6"/><rect x="40" y="250" width="260" height="12" rx="6"/></g>
+<rect x="40" y="40" width="300" height="12" rx="6" fill="#ffd9a8" stroke="#333" stroke-width="2"/>
+<rect x="40" y="70" width="150" height="12" rx="6" fill="#d9c9f6" stroke="#333" stroke-width="2"/>
+<rect x="40" y="100" width="55" height="12" rx="6" fill="#f6b8b8" stroke="#333" stroke-width="2"/>
+<rect x="40" y="130" width="180" height="12" rx="6" fill="#bfe3f7" stroke="#333" stroke-width="2"/>
+<rect x="40" y="160" width="90" height="12" rx="6" fill="#bfe3f7" stroke="#333" stroke-width="2"/>
+<rect x="150" y="160" width="130" height="12" rx="6" fill="#c9eab0" stroke="#333" stroke-width="2"/>
+<rect x="40" y="190" width="60" height="12" rx="6" fill="#f9e08a" stroke="#333" stroke-width="2"/>
+<rect x="40" y="220" width="300" height="12" rx="6" fill="#ffd9a8" stroke="#333" stroke-width="2"/>
+`;
+
+const U35: Unit = {
+  id: 'english-sound-devices',
+  title: B('Klankstyle en tussenwerpsels', 'Sound devices and interjections'),
+  blurb: B('Laat jou woorde dreun, pluk en kraak.', 'Make your words rumble, plink and crash.'),
+  pic: 'musical-note',
+  ages: ['6-8', '9-11'],
+  pages: [
+    pg('Playing with sounds', `Poets and storytellers choose words for how they sound, not only for what they mean. These are called sound devices.\n\nAlliteration is the repetition of the same starting sound: "big brown bear". It is the sound, not the letter, that counts: "knee" and "nest" alliterate, but "city" and "cat" do not.\n\nAssonance is the repetition of a vowel sound in nearby words: "The green leaves seem to dream."\n\nConsonance is the repetition of a consonant sound, often at the end or in the middle of words: "The black truck stuck in the thick muck."`),
+    pg('Words that sound like what they mean', `Onomatopoeia (say it: on-o-mat-o-PEE-a) is a word that imitates a sound: buzz, hiss, crash, splash, sizzle, plink. When you read the word, you almost hear the thing.\n\nAn interjection is a short word that shows a sudden feeling: Wow! Ouch! Yuck! Hooray! It often stands alone and is followed by an exclamation mark.\n\nThe sausages sizzled on the braai. (onomatopoeia)\nOuch! I burnt my finger. (interjection)`, { pic: 'fire' }),
+    pg('Repeating on purpose', `Repetition means using the same word or line again. A refrain is a line or group of lines repeated at regular places in a poem or song, often at the end of each verse.\n\nWhy repeat? To make the main idea stronger, to give the poem a rhythm, to build excitement, and to make it easy to remember. Think of the chorus of a song.\n\nWhen you analyse a poem, always ask: What is the effect of this device? Naming it is only half the job. Explain what it does for the reader.`),
+    pg('Storm song', `The storm is coming, the storm is coming!\nThe sky grumbles, rumbles, tumbles,\nthen CRASH! The thunder cracks.\nRain drums on the roof of tin,\nplink, plonk, plink, plack.\nWhoosh! The wind whips washing wild.\nWow! The whole street waves.\nThe storm is going, the storm is going,\nand the sun dries up the day.\n\nSee how many devices you can spot: alliteration (whips washing wild), onomatopoeia (crash, plink, whoosh), an interjection (Wow!), and a refrain (the storm is coming).`, { pic: 'cloud-with-lightning-and-rain', diagram: { svg: POEM_LINES, parts: [
+      part('refrain', 330, 46, 'Refrain', 'The first and last lines repeat "the storm is coming/going" to frame the poem and stress its main idea.'),
+      part('rumble', 205, 76, 'Rhyme and assonance', 'grumbles, rumbles, tumbles repeat the same "um" sound, like rolling thunder.'),
+      part('crash', 75, 106, 'Onomatopoeia', '"CRASH" sounds like the thunder it describes.'),
+      part('plink', 225, 136, 'Onomatopoeia', 'plink, plonk, plink, plack imitate raindrops on a tin roof.'),
+      part('whips', 290, 166, 'Alliteration', 'whips washing wild repeats the "w" sound, like the wind.'),
+      part('wow', 85, 196, 'Interjection', '"Wow!" shows the sudden feeling of the speaker.'),
+    ] } }),
+  ],
+  asks: [
+    k(1, 'Which phrase has alliteration?', 'big brown bear', ['tall green tree', 'a very old house', 'a hot sunny day'], 'The words "big brown bear" all begin with the same sound, /b/.'),
+    k(1, 'Which word is onomatopoeic?', 'buzz', ['bee', 'yellow', 'hive'], 'The word "buzz" imitates the sound of a bee.'),
+    k(1, 'Which of these is an interjection?', 'Ouch!', ['Table', 'Slowly', 'Because'], 'An interjection shows a sudden feeling, such as pain.'),
+    k(1, 'A line repeated at regular places in a poem is called a ___.', 'refrain', ['stanza', 'simile', 'interjection'], 'A refrain is repeated, like the chorus of a song.'),
+    k(2, 'Which word imitates a sound?', 'splash', ['wet', 'wave', 'ocean'], '"Splash" sounds like water hitting something.'),
+    k(2, 'Which line contains alliteration?', 'Thabo thumped the thick door.', ['The cat sat on the warm mat.', 'She opened the old gate.', 'Rain fell on the roof.'], '"Thabo thumped the thick" all start with the "th" sound.'),
+    k(2, 'What is assonance?', 'the repetition of vowel sounds in nearby words', ['the repetition of the starting sound of words', 'a word that imitates a sound', 'a line repeated in a poem'], '"The green leaves seem to dream" repeats the long "ee" vowel.'),
+    k(2, 'What is consonance?', 'the repetition of consonant sounds, often at the ends or middles of words', ['the repetition of a vowel sound', 'a word that sounds like its meaning', 'a sudden word of feeling'], 'In "black truck stuck", the final "k" sound is repeated.'),
+    k(2, 'Which sentence has an interjection?', 'Wow! That is a huge elephant.', ['That elephant is huge.', 'Is that a huge elephant?', 'Look at the huge elephant.'], '"Wow!" is the interjection: it shows surprise.'),
+    k(2, 'Which word best imitates the sound of sausages frying on a braai?', 'sizzle', ['steam', 'warm', 'delicious'], '"Sizzle" is onomatopoeic.'),
+    k(3, 'Which line repeats the same vowel sound in several words?', 'The green leaves seem to dream.', ['Big Bheki bounced the ball.', 'Crash! Bang! Boom!', 'The storm is coming, the storm is coming.'], 'The long "ee" sound appears in green, leaves, seem and dream: assonance.'),
+    k(3, 'What is the effect of onomatopoeia such as "plink, plonk" in a poem?', 'It lets the reader hear the sound.', ['It makes the poem rhyme.', 'It tells us the time of day.', 'It shows that the poem is sad.'], 'Sound words make the description more lively and real.'),
+    k(3, 'Which is the best example of consonance?', 'The black truck stuck in the thick muck.', ['Brave Bongani bounced the ball.', 'Crash! Boom! Bang!', 'The green leaves seem to dream.'], 'The final "k" sound repeats.'),
+    k(3, 'A poet repeats "The storm is coming" at the start. What is the main effect?', 'It stresses the main idea and gives the poem a rhythm.', ['It makes the poem longer without adding meaning.', 'It hides the meaning from the reader.', 'It shows that the poet ran out of ideas.'], 'A refrain stresses the main idea and helps the poem to be remembered.'),
+    k(3, 'Which word is NOT onomatopoeic?', 'slowly', ['hiss', 'crash', 'buzz'], '"Slowly" describes how something is done. It does not imitate a sound.'),
+    k(3, 'Which interjection fits? Stepping on a thorn, Thabo shouted "___!"', 'Ouch', ['Wow', 'Hooray', 'Yum'], '"Ouch" shows sudden pain.'),
+    k(4, 'Which pair of words alliterates?', 'knee, nest', ['city, cat', 'chef, chair', 'gem, goat'], '"Knee" and "nest" both start with the /n/ sound. Alliteration depends on sound, not spelling.'),
+    k(4, 'Which sentence has alliteration AND onomatopoeia?', 'Wild wasps whizz and buzz.', ['Big bears bite berries.', 'Crash! Boom! Bang!', 'The green leaves seem to dream.'], '"Wild wasps whizz" repeats the /w/ sound, and "buzz" imitates a sound.'),
+    k(4, 'Why might a poet use short, sharp words such as "crash", "crack" and "snap" in a storm poem?', 'The short, sharp sounds suit the sudden noises of a storm.', ['Short words are easier to spell.', 'All poems must have short words.', 'Because they all rhyme with "storm".'], 'Good poets choose sounds that match the mood or action.'),
+    k(4, 'Which sentence has alliteration of the "sh" sound?', 'She sells shiny shells by the shore.', ['Chip chose cheese.', 'The cat sat still.', 'Many monkeys munch mangoes.'], '"She sells shiny shells" all start with /sh/. "Many monkeys munch mangoes" alliterates, but with /m/.'),
+    k(4, 'Which statement is true?', 'Alliteration depends on the sound at the start of words, not their spelling.', ['Alliteration repeats vowel sounds inside words.', 'Alliteration only works with the letter "s".', 'Alliteration is a word that imitates a sound.'], '"Phone" and "fish" alliterate because both begin with /f/.'),
+    k(5, 'Which sentence contains an interjection, alliteration AND onomatopoeia?', 'Wow! The wild wind went whoosh.', ['The wild wind blew hard.', 'Wow! The wind blew hard.', 'Crash! The thunder cracked.'], '"Wow" is the interjection, "wild wind went" repeats the /w/ sound, and "whoosh" imitates the sound of wind.'),
+    k(5, 'Read: "Drip, drip, drip. The tap is leaking. Drip, drip, drip. I cannot sleep." Which two devices work together?', 'onomatopoeia and repetition', ['alliteration and assonance', 'simile and metaphor', 'interjection and personification'], '"Drip" imitates a sound, and repeating it shows how annoying the sound is.'),
+    k(5, 'Which statement is correct?', 'A phrase such as "buzzing bees" can use alliteration and onomatopoeia together.', ['A word can use only one device at a time.', 'Onomatopoeia is always an interjection.', 'Alliteration must contain a sound word.'], '"Buzzing bees" repeats /b/ at the start and "buzzing" imitates a sound.'),
+  ],
+};
+
+// ───────────────────────── Unit 36: homophones, homonyms, polysemes ─────────────────────────
+
+const BAT_PIC = `
+<rect x="10" y="10" width="185" height="280" rx="14" fill="#e8f0fb" stroke="#333" stroke-width="2"/>
+<rect x="205" y="10" width="185" height="280" rx="14" fill="#fdf0d5" stroke="#333" stroke-width="2"/>
+<path d="M102 130 C85 100 50 90 22 110 C40 118 45 135 50 150 C65 140 80 150 90 170 C96 152 102 145 102 130Z" fill="#8b7aa8" stroke="#333" stroke-width="2"/>
+<path d="M102 130 C119 100 154 90 182 110 C164 118 159 135 154 150 C139 140 124 150 114 170 C108 152 102 145 102 130Z" fill="#8b7aa8" stroke="#333" stroke-width="2"/>
+<ellipse cx="102" cy="165" rx="14" ry="28" fill="#6f5f8a" stroke="#333" stroke-width="2"/>
+<circle cx="102" cy="132" r="14" fill="#6f5f8a" stroke="#333" stroke-width="2"/>
+<path d="M92 122 L90 106 L100 116Z M112 122 L114 106 L104 116Z" fill="#6f5f8a" stroke="#333" stroke-width="2"/>
+<circle cx="97" cy="132" r="2.5" fill="#fff"/><circle cx="107" cy="132" r="2.5" fill="#fff"/>
+<rect x="293" y="35" width="14" height="70" rx="5" fill="#a0724a" stroke="#333" stroke-width="2"/>
+<path d="M280 105 H320 L326 250 Q300 270 274 250Z" fill="#e8c27a" stroke="#333" stroke-width="2"/>
+<path d="M300 120 V240" stroke="#c8a050" stroke-width="2"/>
+<circle cx="300" cy="285" r="0" fill="none"/>
+`;
+
+const U36: Unit = {
+  id: 'english-homophones',
+  title: B('Homofone, homonieme en poliseme', 'Homophones, homonyms and words with many meanings'),
+  blurb: B('Dieselfde klank, ander woord. Dieselfde woord, ander betekenis.', 'The same sound, a different word. The same word, a different meaning.'),
+  pic: 'ear',
+  ages: ['6-8', '9-11'],
+  pages: [
+    pg('Homophones: same sound, different spelling', `Homophones are words that sound the same but have different spellings and different meanings.\n\nthere (place), their (belonging to them), they're (they are)\nto (towards), too (also, or more than enough), two (the number 2)\nwrite (put words on paper), right (correct, or the opposite of left)\nwhole (all of it), hole (an opening)\nhear (with your ears), here (in this place)\nweather (rain, sun, wind), whether (if)\n\nOnly the context (the other words in the sentence) tells you which spelling to choose.`),
+    pg('Homonyms: same spelling, same sound', `A homonym is a word with the same spelling and the same sound as another word, but a completely different, unrelated meaning.\n\nbat: a flying animal / a stick for hitting a ball\nbark: the skin of a tree / the sound a dog makes\nbank: where you keep money / the side of a river\n\nTo choose the right meaning, look at the sentence: "The bat flew out of the cave" is about an animal. "He swung the bat" is about cricket.`, { diagram: { svg: BAT_PIC, parts: [
+      part('animal', 102, 150, 'bat: a flying animal', 'A small flying mammal that sleeps upside down in caves and roofs.'),
+      part('cricket', 300, 180, 'bat: a cricket bat', 'A flat wooden bat used to hit the ball. The word is spelt and sounds the same, but the meaning is unrelated.'),
+      part('word', 200, 150, 'One word, two meanings', 'When two unrelated meanings share the same spelling and sound they are called homonyms.'),
+    ] } }),
+    pg('Polysemes and paronyms', `A polyseme is one word with several RELATED meanings.\n\nfoot: of a person, of a mountain (the bottom), of a bed (the end where your feet go)\nmouth: of a person, of a river (the opening where it meets the sea)\n\nThe meanings are connected: they share an idea. Homonyms are different: nothing connects a bat that flies with a bat for cricket.\n\nParonyms are words that look or sound similar but have different meanings: affect (to change something) and effect (the result), accept (to take) and except (leaving out), quiet (silent) and quite (rather).`),
+    pg('Mandla\'s mixed-up note', `Mandla was in a hurry and wrote this note to his mother:\n\n"Their was a hole lot of rain, so I went too the shop right away. I want to by some bread. They're are two loaves left, and I will bring there change back."\n\nMandla made five mistakes. The note should read: "There was a whole lot of rain, so I went to the shop right away. I want to buy some bread. There are two loaves left, and I will bring their change back."`, { fun: 'Spellcheckers on computers cannot always find homophone mistakes, because each wrong word is still a real word. Careful readers still need to check.' }),
+  ],
+  asks: [
+    k(1, 'Choose the word: "I can ___ the birds singing."', 'hear', ['here', 'hair', 'ear'], '"Hear" is what we do with our ears. "Here" means in this place.'),
+    k(1, 'Choose the word: "Please ___ your name on the page."', 'write', ['right', 'rite', 'wrote'], '"Write" is to put words on paper.'),
+    k(1, 'Which word means "also"?', 'too', ['to', 'two', 'tow'], '"Too" means "also" or "more than enough".'),
+    k(1, 'Which word means "all of something"?', 'whole', ['hole', 'hall', 'hoe'], '"Whole" means all of it. A "hole" is an opening.'),
+    k(2, 'Choose the word: "___ going to the park." (They are)', 'They\'re', ['Their', 'There', 'Theyre'], '"They\'re" is short for "they are".'),
+    k(2, 'Choose the word: "The learners put ___ bags on the shelf."', 'their', ['there', 'they\'re', 'thare'], '"Their" shows that the bags belong to the learners.'),
+    k(2, 'What is a homophone?', 'a word that sounds the same as another but is spelt differently and means something different', ['a word with the same spelling as another but a different meaning', 'a word that means the same as another word', 'two words that rhyme with each other'], '"Write" and "right" sound the same but are spelt differently.'),
+    k(2, 'What is a homonym?', 'a word with the same spelling and sound as another, but a different meaning', ['a word that sounds the same but is spelt differently', 'a word that means the opposite of another word', 'a word borrowed from another language'], 'Bat (animal) and bat (cricket) are spelt and said the same way.'),
+    k(2, 'Which word is a homonym?', 'bark', ['write', 'quick', 'tall'], '"Bark" can mean the skin of a tree or the sound a dog makes.'),
+    k(2, 'Choose the word: "The ___ in Cape Town changes quickly."', 'weather', ['whether', 'wetter', 'whither'], '"Weather" is about rain, sun and wind. "Whether" means "if".'),
+    k(3, 'Which sentence uses all three words correctly?', 'They\'re putting their bags over there.', ['Their putting there bags over they\'re.', 'There putting they\'re bags over their.', 'They\'re putting there bags over their.'], '"They\'re" = they are, "their" = belonging to them, "there" = in that place.'),
+    k(3, '"He swung the bat" and "The bat flew out of the cave" show the word "bat" used as a pair of ___.', 'homonyms', ['homophones', 'paronyms', 'synonyms'], 'Same spelling and sound, unrelated meanings.'),
+    k(3, 'Which pair of words are homophones?', 'right, write', ['bat, bat', 'affect, effect', 'foot, foot'], '"Right" and "write" sound the same but are spelt differently.'),
+    k(3, 'Choose the word: "Too much sun can ___ your skin."', 'affect', ['effect', 'affects', 'effected'], '"Affect" is the verb meaning "to change or influence". "Effect" is usually the noun for the result.'),
+    k(3, 'What is a polyseme?', 'one word with several related meanings', ['two words that sound the same', 'two words with opposite meanings', 'a word with no meaning'], 'The word "foot" has related meanings: part of a body, the bottom of a mountain.'),
+    k(3, 'Which meaning of "foot" is used: "We camped at the foot of the mountain"?', 'the bottom part', ['the body part at the end of a leg', 'a unit of length', 'to pay a bill'], 'The foot of a mountain is its lowest part.'),
+    k(3, 'Which pair of words are paronyms (similar but with different meanings)?', 'quiet, quite', ['write, right', 'bat, bat', 'mouth, mouth'], '"Quiet" and "quite" look and sound a bit alike but mean different things.'),
+    k(4, 'Choose the word: "Everyone ___ Sipho came on time."', 'except', ['accept', 'expect', 'accepts'], '"Except" means "leaving out". "Accept" means "to take or agree to".'),
+    k(4, 'Which sentence uses "accept" correctly?', 'I accept your invitation with pleasure.', ['Everyone will come, accept Lebo.', 'Please accept the door.', 'I accept for the last biscuit.'], '"Accept" means to take or agree to something.'),
+    k(4, 'Which sentence has a homophone mistake?', 'I have two sisters and a brother to.', ['Our whole class went to the zoo.', 'The weather was cold.', 'Whether it rains or not, we will go.'], 'The last word should be "too" (also). The other sentences are correct.'),
+    k(4, 'The "mouth" of a river and the "mouth" of a person are connected by the idea of an opening. What is such a word called?', 'a polyseme', ['a homophone', 'a paronym', 'a homonym'], 'The meanings are related, so the word is a polyseme.'),
+    k(4, 'Which pair are homonyms?', 'bank (for money) and bank (of a river)', ['knight and night', 'foot of a person and foot of a mountain', 'quiet and quite'], 'Both "bank"s are spelt and said the same, but the meanings are unrelated.'),
+    k(5, 'Which sentence has TWO homophone errors?', 'Their going to the shop to by bread.', ['They\'re going to the shop to buy bread.', 'There going to the shop to buy bread.', 'They\'re going to the shop to by bread.'], '"Their" should be "They\'re" and "by" should be "buy".'),
+    k(5, 'Which is the correct version of "Their was a hole lot of rain, so I went to the shop right away"?', 'There was a whole lot of rain, so I went to the shop right away.', ['Their was a whole lot of rain, so I went to the shop right away.', 'There was a hole lot of rain, so I went to the shop right away.', 'They\'re was a whole lot of rain, so I went to the shop right away.'], '"There was" is correct, and "a whole lot" means "a great amount".'),
+    k(5, 'Which sentence uses both "quiet" and "quite" correctly?', 'It was quite quiet in the library.', ['It was quiet quite in the library.', 'It was quite quite in the library.', 'It was quiet quiet in the library.'], '"Quite" means rather, and "quiet" means silent.'),
+  ],
+};
+
+export const UNITS_ENGLISH4: Unit[] = [U31, U32, U33, U34, U35, U36];
