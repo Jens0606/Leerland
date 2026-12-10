@@ -514,7 +514,7 @@ Personifikasie gee aan 'n ding of dier menslike eienskappe: "Die wind fluister",
 
 Die digter se woordkeuse skep ook die stemming: dit is die gevoel van die gedig, bv. rustig, bang of bly. Woorde soos "sag" en "fluister" maak 'n rustige stemming; woorde soos "brul" en "bars" maak 'n angswekkende een.`, 'artist-palette', undefined,
       dg(POEM, [
-        ['alli', 75 + 175, 34 + 31 + 6, `Herhaling`, `Reël 2: die woorde word herhaal vir effek, soos "sterre blink, sterre blink".`],
+        ['herh', 75 + 175, 34 + 31 + 6, `Herhaling`, `Reël 2: die woorde word herhaal vir effek, soos "sterre blink, sterre blink".`],
         ['pers', 75 + 150, 34 + 93 + 6, `Personifikasie`, `Reël 4: die wind of die Karoo doen iets wat net mense kan doen.`],
         ['verg', 75 + 160, 34 + 155 + 6, `Vergelyking`, `Reël 6: twee dinge word met "soos" vergelyk.`],
         ['meta', 75 + 130, 34 + 217 + 6, `Metafoor`, `Reël 8: een ding word 'n ander ding genoem, sonder "soos".`],
@@ -639,3 +639,276 @@ Vra altyd: Wie het dit geskryf? Wie voordeel daarby? Is dit 'n feit of 'n mening
     k(5, `Watter vraag help jou die beste om 'n teks krities te lees?`, `Wie het dit geskryf en wat wil hy hê ek moet dink of doen?`, [`Hoeveel woorde het dit?`, `Is die letters groot?`, `Staan dit op die eerste bladsy?`], `Dit bring die skrywer se doel na vore.`),
   ],
 };
+
+// ───────────────────────── Unit 48: register, styl en gepastheid ─────────────────────────
+
+/** an annular sector of the gauge, from angle a0 to a1 (degrees, 180 = left, 0 = right) */
+const arc = (a0: number, a1: number, fill: string) => {
+  const p = (r: number, a: number) => `${(200 + r * Math.cos((a * Math.PI) / 180)).toFixed(1)} ${(235 - r * Math.sin((a * Math.PI) / 180)).toFixed(1)}`;
+  return `<path d="M${p(150, a0)} A150 150 0 0 1 ${p(150, a1)} L${p(85, a1)} A85 85 0 0 0 ${p(85, a0)}Z" fill="${fill}" stroke="#333" stroke-width="2"/>`;
+};
+const DIAL = `${arc(180, 120, '#ffd9a8')}${arc(120, 60, '#fff2b3')}${arc(60, 0, '#cde7ff')}
+<path d="M200 235L${(200 + 130 * Math.cos((40 * Math.PI) / 180)).toFixed(1)} ${(235 - 130 * Math.sin((40 * Math.PI) / 180)).toFixed(1)}" stroke="#333" stroke-width="6" stroke-linecap="round"/>
+<circle cx="200" cy="235" r="16" fill="#e88" stroke="#333" stroke-width="2"/>
+<rect x="60" y="255" width="280" height="12" rx="6" fill="#ddd"/>`;
+
+const U48: Unit = {
+  id: 'afrikaans-register',
+  title: B('Register, styl en gepastheid', 'Register, style and appropriateness'),
+  blurb: B(`Jy praat nie met die skoolhoof soos met jou boet nie. Leer die regte toon kies.`, `You don't talk to the headmaster like you talk to your brother. Learn to pick the right tone.`),
+  pic: 'speaking-head',
+  ages: ['9-11'],
+  pages: [
+    pg(`Wat is register?`, `Register is die soort taal wat by die gehoor, die doel en die situasie pas. Jy praat nie met jou boetie soos met die skoolhoof nie, en jy skryf nie 'n sms soos 'n amptelike brief nie.
+
+Formeel is beleef, volledig en netjies: "Goeiedag, mnr. Vosloo."
+Informeel is losser en vriendeliker: "Hallo, Vossie!"
+
+Gepastheid beteken: kies die register wat by die persoon en die geleentheid pas.`, 'speaking-head'),
+    pg(`Formeel of informeel?`, `Formele taal:
+• volledige sinne en beleefde woorde ("Ek wil graag vra ...")
+• geen slang of verkortings (ek is, nie ek's nie)
+• "u" vir 'n persoon in gesag
+• afsluiting soos "Die uwe"
+
+Informele taal:
+• kort sinne en vriendelike woorde ("Haai", "Sien jou Vrydag!")
+• verkortings soos "ek's" is aanvaarbaar
+• "jy" en "jou"
+
+Die diagram wys hoe jy die register kan verskuif, soos 'n klankknop.`, 'level-slider', undefined,
+      dg(DIAL, [
+        ['info', 90, 190, `Informeel`, `Kort sinne, vriendelike en ontspanne woorde, bv. "Haai, ek's laat!" Pas by vriende.`],
+        ['neutr', 200, 130, `Neutraal`, `Gewone, beleefde taal vir mense wat jy ken, bv. "Hallo, hoe gaan dit?"`],
+        ['form', 310, 190, `Formeel`, `Volledige, beleefde taal: "Geagte mnr. ...", "Die uwe". Pas by amptelike briewe en gesagspersone.`],
+        ['naald', 252, 152, `Die register-naald`, `Jy wys die naald na die kant wat by die gehoor pas.`],
+      ])),
+    pg(`Standaardtaal, spreektaal en vaktaal`, `Standaardtaal is die taal van handboeke, koerante en amptelike dokumente: netjies en volgens die reëls.
+
+Spreektaal en groeptaal is hoe ons met vriende en familie praat. Tieners het byvoorbeeld hul eie woorde. Dit pas by die groep, maar nie by 'n formele verslag nie.
+
+Vaktaal is woorde wat net mense in 'n beroep of stokperdjie goed ken: 'n dokter praat van 'n "diagnose"; 'n rekenaargebruiker van "RAM" en "hardeskyf". Gebruik vaktaal net as jou leser dit ook verstaan.`, 'books'),
+    pg(`Twee briewe, twee registers`, `Formeel (aan die skoolhoof):
+"Geagte mnr. Vosloo
+Ek skryf graag om te vra of my seun, Tumelo Mokoena, Donderdag verskoon kan word, aangesien hy 'n doktersafspraak het. Ek dank u vooraf vir u hulp.
+Die uwe
+Z. Mokoena"
+
+Informeel (aan 'n vriend):
+"Haai Tumi
+Ek kan nie Donderdag skool toe kom nie – ek's by die dokter! Vertel jy my wat ek misgeloop het? Sien jou Vrydag!
+Lerato"
+
+Dieselfde nuus, twee verskillende registers.`, 'envelope'),
+  ],
+  asks: [
+    k(1, `Wat is register?`, `Die soort taal wat by die gehoor en situasie pas`, [`'n Lys van name`, `Die lengte van 'n sin`, `Die spelling van 'n woord`], `Dit gaan oor hoe formeel of informeel jy praat of skryf.`),
+    k(1, `Watter groet pas by die skoolhoof?`, `Goeiedag, mnr. Vosloo.`, [`Hallo, Vossie!`, `Haai, boet!`, `Dag, ou maat!`], `Die skoolhoof is 'n gesagspersoon; gebruik die formele groet.`),
+    k(1, `Aan wie sou jy "Haai, hoe lyk dit?" sê?`, `'n Vriend`, [`Die skoolhoof`, `Die burgemeester`, `'n Nuwe klasonderwyser`], `Dis informele taal vir iemand wat jy goed ken.`),
+    k(1, `Watter afsluiting pas by 'n formele brief?`, `Die uwe`, [`Baai-baai!`, `Sien jou later!`, `Totsiens, my maat!`], `"Die uwe" is die formele afsluiting.`),
+    k(2, `Watter sin is die formeelste?`, `Ek wil graag vra of ek vroeër mag gaan.`, [`Kan ek maar vroeg pad gee?`, `Sê, mag ek vroeg trek?`, `Ek's weg, hoor!`], `Dit is volledig, beleef en sonder slang.`),
+    k(2, `Watter aanhef pas by 'n e-pos aan die burgemeester?`, `Geagte Burgemeester`, [`Haai Burgie!`, `Hallo, ou maat`, `Dag, boet`], `'n Amptelike persoon kry 'n formele aanhef.`),
+    k(2, `Watter woord maak "Haai Tumi, ek's by die dokter!" informeel?`, `Haai`, [`dokter`, `by`, `die`], `"Haai" is 'n vriendelike, losse groet (ook "ek's" is informeel).`),
+    k(2, `"Hardeskyf" en "RAM" is voorbeelde van ...`, `vaktaal`, [`eufemismes`, `verkleinwoorde`, `vergelykings`], `Dit is woorde wat rekenaargebruikers ken.`),
+    k(2, `Watter taalvorm gebruik 'n skoolhandboek gewoonlik?`, `Standaardtaal`, [`Tienertaal`, `Sms-taal`, `Slang`], `Handboeke gebruik netjiese, standaard Afrikaans.`),
+    k(2, `Wat bepaal register?`, `Die gehoor, die doel en die situasie`, [`Net die lengte van die teks`, `Die kleur van die papier`, `Hoe vinnig jy skryf`], `Jy kies die register volgens wie jou gaan lees of hoor.`),
+    k(3, `Watter sin is die formele weergawe van "Ek's jammer, ek's laat!"?`, `Ek is jammer dat ek laat is.`, [`Ek's jammer dat ek laat is.`, `Jammer, ek's laat!`, `Sorry, ek is laat!`], `Formeel skryf ons woorde voluit en sonder slang.`),
+    k(3, `Watter sin pas in 'n e-pos aan 'n meneer wat jy nie ken nie?`, `Ek sal dit waardeer as u my so gou moontlik kan antwoord.`, [`Antwoord my gou, ou maat!`, `Kry jou boel reg en sê vir my!`, `Stuur net, ja?`], `Beleefd en volledig, met "u".`),
+    k(3, `"Die dokter se diagnose was 'n verkoue." Watter woord is vaktaal uit die gesondheidsveld?`, `diagnose`, [`verkoue`, `dokter`, `gister`], `"Diagnose" is die dokter se beroepswoord.`),
+    k(3, `Wanneer gebruik jy "u" in plaas van "jy"?`, `In formele taal wanneer jy iemand met respek aanspreek`, [`Altyd by vriende`, `Net in gedigte`, `Net as jy kwaad is`], `"U" is die beleefde vorm.`),
+    k(3, `Wie is die gehoor van: "Geagte Heer/Dame, ek skryf om 'n aansoek in te dien."?`, `'n Onbekende amptenaar of firma`, [`'n Boetie`, `'n Beste maat`, `Jou ouma`], `"Geagte Heer/Dame" word gebruik as jy nie die naam ken nie.`),
+    k(3, `Hoekom is "Hallo, Vossie!" nie reg vir 'n brief aan die skoolhoof nie?`, `Dit is te informeel vir iemand in 'n gesagsposisie.`, [`Dit is te lank.`, `Dit het 'n spelfout.`, `Dit het geen werkwoord nie.`], `Die register moet by die gehoor pas.`),
+    k(4, `"Geagte mnr. Vosloo, ek skryf om te vra of Tumelo Donderdag verskoon kan word. Hy is by die dokter, ou maat! Die uwe, Z. Mokoena." Watter deel pas nie by die formele brief nie?`, `ou maat`, [`Geagte mnr. Vosloo`, `Die uwe`, `verskoon kan word`], `"Ou maat" is informeel.`),
+    k(4, `"Hoe gaan dit met jou, boet?" Watter register is dit?`, `Informeel (spreektaal)`, [`Formeel`, `Vaktaal`, `Amptelike taal`], `"Boet" en die losse toon wys dit is informeel.`),
+    k(4, `Jy skryf 'n sms aan jou maat. Watter register is gepas?`, `Informeel, met kort sinne`, [`Baie formeel, met "Die uwe"`, `Vaktaal met baie vreemde woorde`, `Die formaat van 'n amptelike brief`], `'n Sms aan 'n vriend mag losser wees.`),
+    k(4, `Watter lys gaan van mees informeel na mees formeel?`, `Haai, boet! – Hallo, Tumelo. – Goeiedag, mnr. Vosloo.`, [`Goeiedag, mnr. Vosloo. – Hallo, Tumelo. – Haai, boet!`, `Hallo, Tumelo. – Goeiedag, mnr. Vosloo. – Haai, boet!`, `Goeiedag, mnr. Vosloo. – Haai, boet! – Hallo, Tumelo.`], `Hoe losser die groet, hoe informeler.`),
+    k(4, `Hoekom is vaktaal ongepas in 'n brief aan 'n gewone leser?`, `Hy verstaan die woorde dalk nie.`, [`Vaktaal is altyd verkeerd gespel.`, `Vaktaal is altyd te kort.`, `Vaktaal is net vir gedigte.`], `Wie die woorde nie ken nie, kan nie die boodskap volg nie.`),
+    k(5, `Waarom kan "ek's" in 'n gesprek aanvaarbaar wees, maar nie in 'n formele verslag nie?`, `Verkortings pas by informele taal; formeel skryf jy die woorde voluit.`, [`"Ek's" is verkeerd gespel.`, `Formele taal gebruik net Engels.`, `Verslae mag geen werkwoorde bevat nie.`], `Dit is 'n kwessie van register, nie van reg of verkeerd nie.`),
+    k(5, `Twee tekste vertel dieselfde gebeurtenis. A: "Die klas het 'n heerlike dag by die see gehad." B: "Ons het by die see so lekker gespeel, né!" Wie skryf waarskynlik wat?`, `A: 'n Onderwyser in 'n skoolkoerant; B: 'n kind aan 'n vriend`, [`A: 'n Kind aan 'n vriend; B: 'n onderwyser in 'n skoolkoerant`, `A: 'n Vriend in 'n sms; B: die burgemeester`, `A en B: albei is amptelike verslae`], `A klink netjies en neutraal; B klink soos 'n gesprek.`),
+    k(5, `Jy skuif van 'n brief aan jou vriend na 'n brief aan die skoolhoof. Watter dinge verander gewoonlik?`, `Die aanhef, woordkeuse en afsluiting`, [`Die papiergrootte, die pen en die kleur`, `Net die datum`, `Die taal verander na Engels`], `Jy kies formeler woorde en groete.`),
+  ],
+};
+
+// ───────────────────────── Unit 49: resensies, opsommings, biografie en CV ─────────────────────────
+
+const REVIEW = `
+<rect x="40" y="10" width="320" height="42" rx="10" fill="#cde7ff" stroke="#333" stroke-width="2"/>
+<rect x="40" y="60" width="320" height="42" rx="10" fill="#d8f0cc" stroke="#333" stroke-width="2"/>
+<rect x="40" y="110" width="320" height="76" rx="10" fill="#ffe9b3" stroke="#333" stroke-width="2"/>
+<rect x="40" y="194" width="320" height="52" rx="10" fill="#ffd6d6" stroke="#333" stroke-width="2"/>
+<rect x="40" y="254" width="320" height="38" rx="10" fill="#e3d0f5" stroke="#333" stroke-width="2"/>
+<g stroke="#8a6a3a" stroke-width="4" stroke-linecap="round"><path d="M60 31h120M60 81h200M60 130h260M60 148h240M60 166h200M60 212h250M60 230h180"/></g>
+<g fill="#ffd54a" stroke="#333" stroke-width="2"><circle cx="270" cy="273" r="9"/><circle cx="295" cy="273" r="9"/><circle cx="320" cy="273" r="9"/><circle cx="345" cy="273" r="9" fill="#fff"/></g>`;
+
+const U49: Unit = {
+  id: 'afrikaans-resensie-opsomming',
+  title: B('Skryf: resensies, opsommings, biografie en CV', 'Writing: reviews, summaries, biography and CV'),
+  blurb: B(`Skryf oor boeke, mense se lewens en jouself, sonder om die einde weg te gee.`, `Write about books, people's lives and yourself, without giving away the ending.`),
+  pic: 'open-book',
+  ages: ['9-11'],
+  pages: [
+    pg(`Die boekresensie`, `'n Resensie vertel ander mense wat jy van 'n boek dink, sodat hulle kan besluit of hulle dit wil lees. Dit het drie dele:
+1. Konteks: die titel, skrywer en soort boek.
+2. Beskrywing: wie die karakters is en waaroor die storie gaan, maar gee nie die einde weg nie.
+3. Evaluering: jou oordeel, met redes, en of jy dit aanbeveel.
+
+Oordeelswoorde is woorde soos genotvol, snaaks, lagwekkend, spannend, uitstekend, vervelig.`, 'open-book', undefined,
+      dg(REVIEW, [
+        ['kop', 200, 31, `Titel en skrywer`, `Die konteks: noem die titel, die skrywer en die soort boek.`],
+        ['soort', 200, 81, `Soort boek`, `Avontuur, grap, geheimsinnig, feitelik: sê vir wie dit bedoel is.`],
+        ['besk', 200, 148, `Beskrywing`, `Wie die karakters is en waaroor die storie gaan, sonder om die einde weg te gee.`],
+        ['eval', 200, 220, `Evaluering`, `Jou oordeel met redes: wat was goed, wat nie, en vir wie?`],
+        ['sterre', 308, 273, `Aanbeveling`, `Sê of jy die boek aanbeveel, bv. met sterre.`],
+      ])),
+    pg(`'n Voorbeeldresensie`, `"Die Skatkaart" deur Anna Botha is 'n avontuurverhaal vir lesers van nege tot twaalf.
+
+Lerato en haar boetie Sipho vind 'n verbleikte kaart in hul ouma se ou kis. Die kaart lei hulle na 'n plek ver in die Karoo, waar niks is soos dit lyk nie. Hulle moet slim wees, saamwerk en nie bang word nie.
+
+Die storie is spannend en op sommige plekke baie snaaks, veral wanneer Sipho vir 'n dassie skree. Die karakters voel regtig. Die einde is darem 'n bietjie vinnig, maar ek beveel die boek aan vir almal wat van avontuur hou.`, 'compass'),
+    pg(`Die opsomming`, `'n Opsomming is 'n kort weergawe van 'n teks in jou eie woorde. Dit bevat net die hoofgedagtes.
+
+Reëls:
+• lees die teks goed en onderstreep die hoofgedagtes
+• skryf in jou eie woorde, nie oor nie
+• geen eie mening nie
+• wees kort: van 'n teks van 230 tot 280 woorde maak jy 'n opsomming van ongeveer 40 tot 70 woorde
+
+Voorbeeld: "Die kinders van Laerskool Rooibos het 'n tuin gemaak, groente geoes en dit aan 'n kinderhuis geskenk."`, 'scissors'),
+    pg(`Biografie en outobiografie`, `'n Biografie is die lewensverhaal van iemand, deur 'n ander persoon geskryf, in die derde persoon: "Hy is in 1950 in Kimberley gebore."
+
+'n Outobiografie is 'n persoon se eie lewensverhaal, in die eerste persoon: "Ek is in Kimberley gebore."
+
+In albei word die gebeure gewoonlik in tydsorde vertel: geboorte, kinderjare, skool, werk, prestasies.`, 'bust-in-silhouette'),
+    pg(`Die CV`, `'n CV (curriculum vitae) is 'n kort opsomming van wie jy is en wat jy kan doen, bv. as jy vir 'n werk aansoek doen. Dit bevat:
+• persoonlike besonderhede (naam, geboortedatum, kontakinligting)
+• opleiding (skole)
+• ervaring en prestasies (bv. "kaptein van die netbalspan")
+• stokperdjies
+• referente: mense wat jou kan aanbeveel
+
+Wees eerlik en spesifiek. "Ek is goed met kinders" is swakker as "Ek het twee jaar lank by die Sondagskool gehelp."
+
+Moenie persoonlike geheime soos wagwoorde invul nie.`, 'page-facing-up'),
+  ],
+  asks: [
+    k(1, `Wat is 'n boekresensie?`, `Jou beskrywing en oordeel oor 'n boek`, [`Die hele boek, oorgeskryf`, `'n Gedig oor die skrywer`, `'n Lys van moeilike woorde`], `Dit help ander lesers besluit of hulle die boek wil lees.`),
+    k(1, `Watter woord is 'n oordeelswoord?`, `genotvol`, [`Pieter`, `boek`, `bladsy`], `"Genotvol" gee 'n oordeel.`),
+    k(1, `Wat is 'n biografie?`, `Die lewensverhaal van iemand, deur 'n ander persoon geskryf`, [`Iemand skryf oor sy eie lewe`, `'n Gedig`, `'n Toets`], `Die woord "biografie" beteken lewensbeskrywing.`),
+    k(1, `Wat staan op 'n CV?`, `Persoonlike besonderhede, opleiding en stokperdjies`, [`Net die skrywer se mening`, `Die plot van 'n boek`, `Net 'n lys boeke`], `'n CV vertel van wie jy is en wat jy kan doen.`),
+    k(2, `Watter deel van 'n resensie noem die titel en skrywer?`, `Die konteks`, [`Die evaluering`, `Die aanbeveling`, `Die beskrywing van die karakters`], `Dit kom eerste en gee die agtergrond.`),
+    k(2, `Watter sin kom uit 'n outobiografie?`, `Ek is in Gqeberha gebore en het as kind baie gelees.`, [`Sy is in Gqeberha gebore.`, `Hy het baie boeke gelees.`, `Hulle het in Gqeberha gewoon.`], `"Ek" wys dat die skrywer self oor sy lewe skryf.`),
+    k(2, `Wat doen 'n opsomming?`, `Dit gee die hoofgedagtes in jou eie woorde, korter.`, [`Dit skryf die hele teks oor.`, `Dit voeg jou mening by.`, `Dit gee net die einde.`], `Dit is kort en objektief.`),
+    k(2, `Watter sin is 'n evaluering?`, `Die boek is spannend en ek beveel dit aan.`, [`Die storie speel in die Karoo af.`, `Lerato vind 'n kaart.`, `Die skrywer is Anna Botha.`], `Dit gee 'n oordeel.`),
+    k(2, `Wat is "referente" op 'n CV?`, `Mense wat jou kan aanbeveel en oor jou kan getuig`, [`Plekke waar jy gewoon het`, `Boeke wat jy gelees het`, `Name van jou troeteldiere`], `Referente bevestig wat jy sê.`),
+    k(2, `Watter volgorde is die beste vir 'n biografie?`, `Geboorte, skool, werk, prestasies`, [`Prestasies, werk, skool, geboorte`, `Werk, geboorte, prestasies, skool`, `Skool, prestasies, geboorte, werk`], `'n Biografie volg gewoonlik tydsorde.`),
+    k(3, `Watter sin gee die einde van die storie weg en hoort nie in 'n resensie nie?`, `Op die laaste bladsy ontdek Lerato dat die skat in haar eie tuin begrawe is.`, [`Lerato vind 'n geheimsinnige kaart in haar ouma se kis.`, `Die boek speel in die Karoo af.`, `Die karakters voel regtig.`], `'n Resensie moenie die einde verklap nie.`),
+    k(3, `"Die kinders van Laerskool Rooibos het 'n tuin gemaak. Hulle het saad gesaai, water gegee en na twee maande groente geoes. Die groente is aan 'n kinderhuis geskenk." Watter opsomming is die beste?`, `Leerlinge het 'n tuin gemaak, groente geoes en dit aan 'n kinderhuis geskenk.`, [`Die kinders van Laerskool Rooibos het 'n tuin gemaak. Hulle het saad gesaai, water gegee en groente geoes.`, `Dit was 'n wonderlike projek en almal moet dit doen.`, `Laerskool Rooibos het 'n tuin.`], `Dit bevat die hoofgedagtes, is kort en gee geen mening.`),
+    k(3, `Watter woord is NIE 'n oordeelswoord nie?`, `Dinsdag`, [`lagwekkend`, `uitstekend`, `vervelig`], `"Dinsdag" is 'n dag, nie 'n oordeel nie.`),
+    k(3, `Watter inligting hoort NIE op 'n kind se CV nie?`, `Sy bankwagwoord`, [`Sy naam`, `Haar stokperdjies`, `Haar skool`], `Persoonlike geheime soos wagwoorde moet nooit gedeel word nie.`),
+    k(3, `'n CV het: Naam, Geboortedatum, Skool, Stokperdjies. Wat ontbreek nog?`, `Kontakbesonderhede en 'n referent`, [`'n Boekresensie`, `Die opskrif van 'n koerantberig`, `Die einde van 'n storie`], `Die leser moet jou kan bereik en iemand kan vra wat van jou dink.`),
+    k(3, `Hoeveel woorde moet 'n opsomming van 'n teks van 250 woorde ongeveer wees?`, `Tussen 40 en 70`, [`Presies 250`, `Meer as 300`, `Net een woord`], `'n Opsomming is baie korter as die oorspronklike teks.`),
+    k(4, `"Hy is in 1950 in Kimberley gebore. Hy het diamantslyp geleer en later 'n winkel geopen." Wat is dit?`, `'n Biografie, want dit is in die derde persoon`, [`'n Outobiografie, want dit gee jaartalle`, `'n Resensie, want dit gee feite`, `'n CV, want dit noem 'n werk`], `"Hy" wys dat iemand anders vertel.`),
+    k(4, `'n Resensie noem net die titel en skrywer. Wat ontbreek?`, `'n Beskrywing van karakters en gebeure en die resensent se oordeel`, [`Die skrywer se foto`, `'n Lys van alle woorde in die boek`, `Die laaste bladsy van die boek`], `Konteks alleen is nie genoeg nie.`),
+    k(4, `Watter sin is die beste evaluering?`, `Die storie is spannend, maar die einde was te vinnig; ek beveel dit aan vir lesers van 9 tot 12.`, [`Die boek is nie goed nie.`, `Almal moet dit lees, want ek hou daarvan.`, `Dit was oukei.`], `Dit gee redes en 'n aanbeveling.`),
+    k(4, `Wat mag jy NIE in 'n opsomming doen nie?`, `Jou eie mening byvoeg`, [`Die hoofgedagtes kies`, `Dit in jou eie woorde skryf`, `Dit korter maak`], `'n Opsomming bevat net wat die teks sê.`),
+    k(4, `Waarom gebruik 'n outobiografie "ek" en "my"?`, `Die skrywer vertel sy eie lewensverhaal.`, [`Dit is 'n brief.`, `Dit is 'n resensie van 'n boek.`, `Dit is 'n gedig.`], `Die persoon oor wie dit gaan, is ook die skrywer.`),
+    k(5, `Waarom is "Ek vind die karakters vervelig" op sy eie 'n swak evaluering?`, `Dit gee geen rede nie; 'n goeie resensent verduidelik waarom.`, [`Dit is te lank.`, `Dit is nie in die verlede tyd nie.`, `Dit het geen werkwoord nie.`], `Redes laat die leser jou oordeel verstaan.`),
+    k(5, `'n Teks oor 'n skooltuin het 260 woorde. Watter opsomming is die beste?`, `Ongeveer 55 woorde met die hoofgedagtes in my eie woorde`, [`Twaalf woorde met net die titel`, `Dieselfde 260 woorde met 'n paar woorde verander`, `55 woorde wat my mening oor die teks gee`], `Dit is kort, bevat die hoofgedagtes en is in eie woorde.`),
+    k(5, `Waarom is "Ek was kaptein van die netbalspan" 'n sterker CV-inskrywing as "Ek is goed in alles"?`, `Dit is spesifiek en kan nagegaan word.`, [`Dit is korter.`, `Dit bevat geen werkwoord nie.`, `Dit is in die toekomende tyd.`], `Konkrete besonderhede oortuig meer as grootpraat.`),
+  ],
+};
+
+// ───────────────────────── Unit 50: stylfigure, woordspeling en vertelperspektief ─────────────────────────
+
+const JOKE = `
+<rect x="20" y="40" width="165" height="220" rx="14" fill="#fff2b3" stroke="#333" stroke-width="2.5"/>
+<rect x="215" y="40" width="165" height="220" rx="14" fill="#d8f0cc" stroke="#333" stroke-width="2.5"/>
+<path d="M70 110q0 -28 32 -28q32 0 32 26q0 18 -26 30q-6 4 -6 14v8" fill="none" stroke="#333" stroke-width="9" stroke-linecap="round"/>
+<circle cx="102" cy="190" r="7" fill="#333"/>
+<circle cx="298" cy="125" r="38" fill="#ffe27a" stroke="#333" stroke-width="2.5"/>
+<rect x="283" y="160" width="30" height="22" rx="5" fill="#bbb" stroke="#333" stroke-width="2"/>
+<path d="M285 120q13 18 26 0" fill="none" stroke="#333" stroke-width="3"/>
+<path d="M300 205l-10 20h20z" fill="#f4a6a6" stroke="#333" stroke-width="2"/>
+<g fill="none" stroke="#333" stroke-width="3"><path d="M192 150C200 110 210 110 208 150"/></g>
+<polygon points="208,150 202,138 214,138" fill="#333"/>`;
+
+const U50: Unit = {
+  id: 'afrikaans-stylfigure-woordspeling',
+  title: B('Stylfigure, woordspeling en vertelperspektief', 'Figures of speech, wordplay and narrator'),
+  blurb: B(`Ironie, grappe, raaisels en wie die storie vertel: die geheime van slim skrywers.`, `Irony, jokes, riddles and who tells the story: the secrets of clever writers.`),
+  pic: 'performing-arts',
+  ages: ['9-11'],
+  pages: [
+    pg(`Stylfigure`, `Stylfigure is slim maniere om iets te sê wat 'n sin sterker maak.
+
+• Ironie: jy sê die teenoorgestelde van wat jy bedoel. Dit reën pypestele en jy sê: "Wat 'n pragtige dag!"
+• Antitese: teenoorgestelde idees staan langs mekaar: "Hy is klein van lyf, maar groot van hart."
+• Retoriese vraag: 'n vraag waarvan die antwoord vanselfsprekend is: "Wie wil nou in die reën sit?"
+• Hiperbool en eufemisme ken jy reeds: oordrywing en versagting.
+
+Gebruik hulle om jou skryfwerk meer lewendig te maak.`, 'performing-arts'),
+    pg(`Simbole en woordspeling`, `'n Simbool is iets wat vir 'n groter idee staan: 'n wit duif simboliseer vrede; 'n gebreekte horlosie kan hartseer simboliseer, waar die tyd gestop het.
+
+Woordspeling is wanneer 'n woord twee betekenisse het en 'n grap daarop gebou word:
+
+"Waarom is die rekenaar siek? Dit het 'n virus."
+"Waarom het die onderwyser sonbrille in die klas gedra? Haar leerlinge was te helder."
+
+Anagramme is woorde met dieselfde letters: kat / tak, neus / seun.`, 'light-bulb', undefined,
+      dg(JOKE, [
+        ['vraag', 102, 100, `Die vraag`, `Die grap begin met 'n vraag wat jou laat dink aan die gewone betekenis van 'n woord.`],
+        ['pyl', 200, 128, `Die draai`, `Die kaart draai om en wys die tweede betekenis van die woord.`],
+        ['antw', 298, 110, `Die antwoord`, `Die woord het 'n tweede betekenis, bv. "helder" is lig én slim.`],
+        ['spel', 300, 215, `Die woordspeling`, `Die snaakse deel: een woord, twee betekenisse.`],
+      ])),
+    pg(`Wie vertel die storie?`, `Die vertelperspektief sê wie die storie vertel, en dit bepaal wat die leser weet.
+
+Eerstepersoonsverteller: 'n karakter vertel met "ek": "Ek het my hand na die slang uitgesteek." Ons weet net wat hy self sien en voel.
+
+Derdepersoonsverteller: 'n buitestaander vertel met "hy" en "sy": "Lerato het haar hand uitgesteek."
+
+Alwetende verteller: weet alles, ook wat elke karakter dink: "Lerato het haar hand uitgesteek, maar wat sy nie geweet het nie, was dat die slang net 'n speelding was."`, 'speaking-head'),
+    pg(`Hoe 'n storie gebou word`, `'n Storie het gewoonlik 'n dramatiese struktuur:
+1. Aanloop: ons ontmoet die karakters en die plek.
+2. Komplikasie: 'n probleem ontstaan.
+3. Klimaks: die spannendste oomblik, die keerpunt.
+4. Ontknoping: die probleem word opgelos en die storie word afgesluit.
+
+Voorbeeld: Anna se pa verloor sy werk. Sy bak koekies om te verkoop (komplikasie). Eers koop niemand. Dan wen sy 'n kompetisie en die hele dorp bestel (klimaks). Haar pa kry weer werk (ontknoping).`, 'chart-increasing'),
+    pg(`Raaisels en taalspeletjies`, `'n Raaisel is 'n vraag wat jou laat dink. Dit is dikwels gebou op woorde wat anders klink as wat hulle bedoel.
+
+"Ek is nie lewendig nie, maar ek groei; ek het nie longe nie, maar ek het lug nodig. Wat is ek?" – Vuur.
+
+Probeer self: dink aan 'n woord met twee betekenisse (bv. "bank", "ster", "pad") en bou 'n grap daarop.
+
+Hoe beter jy stylfigure ken, hoe beter verstaan jy wat skrywers regtig sê.`, 'puzzle-piece'),
+  ],
+  asks: [
+    k(1, `Wat is ironie?`, `Jy sê die teenoorgestelde van wat jy bedoel.`, [`'n Woord wat 'n klank naboots`, `Twee dinge word met "soos" vergelyk`, `'n Sagter woord vir iets onaangenaams`], `Voorbeeld: "Wat 'n pragtige dag!" in die stortreën.`),
+    k(1, `Wat is 'n retoriese vraag?`, `'n Vraag waarvan die antwoord vanselfsprekend is`, [`'n Vraag wat jy vir die onderwyser vra`, `'n Vraag sonder 'n vraagteken`, `'n Vraag oor die weer`], `Mens verwag nie regtig 'n antwoord nie.`),
+    k(1, `"Hy is klein van lyf, maar groot van hart." Watter stylfiguur is dit?`, `Antitese`, [`Ironie`, `Hiperbool`, `Simbool`], `Twee teenoorgestelde idees staan langs mekaar.`),
+    k(1, `Wat is 'n simbool?`, `Iets wat vir 'n groter idee staan`, [`'n Soort rym`, `'n Woord met 'n voorvoegsel`, `'n Afkorting`], `'n Duif simboliseer vrede.`),
+    k(2, `"Ek is so honger ek kan 'n olifant opeet." Watter stylfiguur is dit?`, `Hiperbool`, [`Ironie`, `Simbool`, `Antitese`], `Dit is 'n oordrywing.`),
+    k(2, `Tumelo staan in modder en stortreën en sê: "Wat 'n pragtige dag!" Watter stylfiguur is dit?`, `Ironie`, [`Simbool`, `Antitese`, `Retoriese vraag`], `Hy bedoel die teenoorgestelde van wat hy sê.`),
+    k(2, `Watter sin is 'n retoriese vraag?`, `Is dit nie 'n pragtige dag nie?`, [`Hoe laat begin die fliek?`, `Maak die deur toe!`, `Die fliek begin om vyf.`], `Die spreker verwag dat jy saamstem.`),
+    k(2, `'n Wit duif simboliseer gewoonlik ...`, `vrede`, [`oorlog`, `geld`, `honger`], `Dit is 'n bekende simbool.`),
+    k(2, `Waarom werk die grap "Waarom is die rekenaar siek? Dit het 'n virus"?`, `Die woord "virus" het twee betekenisse.`, [`Dit is 'n retoriese vraag.`, `Dit is 'n simbool.`, `Rekenaars word regtig siek.`], `Dit is woordspeling.`),
+    k(2, `"Ek het my skoolsak gegryp en gehardloop." Watter vertelperspektief is dit?`, `Eerstepersoon`, [`Derdepersoon`, `Alwetende verteller`, `Tweedepersoon`], `"Ek" wys dat die karakter self vertel.`),
+    k(3, `Die verteller weet wat Tumelo dink én wat Lerato dink. Watter verteller is dit?`, `Alwetende verteller`, [`Eerstepersoonsverteller`, `Die leser`, `'n Karakter in die storie`], `Net 'n alwetende verteller weet wat almal dink.`),
+    k(3, `Watter sin bevat 'n antitese?`, `Die dag was kort, maar die nag was lank.`, [`Die nag was lank.`, `Dit was 'n lang dag.`, `Wat 'n lang nag!`], `"Kort" en "lank" is teenoorgesteldes.`),
+    k(3, `Watter deel van 'n storie is die spannendste hoogtepunt?`, `Die klimaks`, [`Die aanloop`, `Die ontknoping`, `Die opskrif`], `Daar draai die storie.`),
+    k(3, `Watter volgorde van die dramatiese struktuur is reg?`, `Aanloop, komplikasie, klimaks, ontknoping`, [`Klimaks, aanloop, ontknoping, komplikasie`, `Ontknoping, klimaks, aanloop, komplikasie`, `Komplikasie, aanloop, ontknoping, klimaks`], `Eers kom ons ken die karakters, dan die probleem.`),
+    k(3, `Wat gebeur in die ontknoping?`, `Die probleem word opgelos en die storie word afgesluit.`, [`Ons ontmoet die karakters.`, `Die probleem ontstaan.`, `Die storie begin.`], `Dit is die einde van die storie.`),
+    k(3, `Watter woord is 'n anagram van "neus"?`, `seun`, [`neer`, `nuus`, `suur`], `Dieselfde letters in 'n ander volgorde.`),
+    k(4, `"Ek is nie lewendig nie, maar ek groei; ek het nie longe nie, maar ek het lug nodig." Wat is ek?`, `Vuur`, [`'n Boom`, `'n Klip`, `'n Voël`], `Vuur groei en het suurstof nodig, maar leef nie.`),
+    k(4, `Watter sin kom van 'n alwetende verteller?`, `Lerato het haar hand uitgesteek, maar wat sy nie geweet het nie, was dat die slang net 'n speelding is.`, [`Ek het my hand uitgesteek.`, `Lerato het haar hand uitgesteek.`, `Jy steek jou hand uit.`], `Die verteller weet iets wat die karakter nie weet nie.`),
+    k(4, `In 'n storie staan 'n gebreekte horlosie in Oupa se kamer, en Ouma se tyd het ook gestop. Wat is die horlosie waarskynlik?`, `'n Simbool van haar hartseer waar die tyd gestop het`, [`'n Fout van die skrywer`, `'n Grap`, `'n Gewone horlosie sonder betekenis`], `Die skrywer laat die horlosie vir 'n groter idee staan.`),
+    k(4, `'n Resensent skryf oor 'n boek wat hy haat: "Dit is nie heeltemal my smaak nie." Watter stylfiguur is dit?`, `Eufemisme`, [`Hiperbool`, `Simbool`, `Antitese`], `Hy sê dit sagter as wat hy bedoel.`),
+    k(4, `Anna se pa verloor sy werk. Sy bak koekies. Eers koop niemand. Dan wen sy 'n kompetisie en die hele dorp bestel. Haar pa kry weer werk. Watter deel is die klimaks?`, `Sy wen die kompetisie en die hele dorp bestel koekies.`, [`Anna se pa verloor sy werk.`, `Niemand wil eers koop nie.`, `Haar pa kry weer werk.`], `Dit is die keerpunt van die probleem.`),
+    k(5, `Waarom werk 'n retoriese vraag soos "Moet ons nog 'n jaar wag?" beter as "Ons moet nie nog 'n jaar wag nie"?`, `Dit betrek die leser, wat self die antwoord dink.`, [`Dit is korter.`, `Dit het 'n rym.`, `Dit is 'n feit.`], `Die leser doen self die denkwerk en stem saam.`),
+    k(5, `Een teks sê "Ek het my sak gegryp en gehardloop"; 'n ander "Tumelo het sy sak gegryp, en hy het nie geweet dat Ma dit in die kar gelos het nie." Wat is die verskil?`, `Die eerste verteller weet net wat hy self sien; die tweede weet ook wat die karakter nie weet nie.`, [`Die eerste is in die verlede tyd, die tweede nie.`, `Die eerste is 'n gedig, die tweede 'n storie.`, `Die tweede is 'n eerstepersoonsverteller.`], `Dit is die verskil tussen 'n beperkte en 'n alwetende perspektief.`),
+    k(5, `"Waarom het die onderwyser sonbrille in die klas gedra? Haar leerlinge was te helder." Watter woord is die woordspeling?`, `helder`, [`klas`, `bril`, `onderwyser`], `"Helder" beteken sowel baie lig as slim.`),
+  ],
+};
+
+export const UNITS_AFRIKAANS5: Unit[] = [U41, U42, U43, U44, U45, U46, U47, U48, U49, U50];
