@@ -121,3 +121,99 @@ const U14: Unit = {
     q(5, ['’n Leerder toets watter papierhanddoek die meeste water opsuig. Watter plan is die beste?', 'A learner tests which paper towel soaks up the most water. Which plan is best?'], ['Plan A: elke stukkie is ewe groot en word vir 10 s in dieselfde hoeveelheid water gehou', 'Plan A: every piece is the same size and is held for 10 s in the same amount of water'], [['Plan B: elke stukkie het ’n ander grootte, so die verskil is makliker om te sien', 'Plan B: every piece has a different size, so the difference is easier to see'], ['Plan C: een stukkie word ’n minuut gelaat, die ander 10 s', 'Plan C: one piece is left a minute, the others 10 s'], ['Plan D: net een soort handdoek word vir al die toetse gebruik', 'Plan D: only one kind of towel is used for all the tests']], ['Net die soort handdoek verander; grootte, tyd en water bly dieselfde.', 'Only the kind of towel changes; size, time and water stay the same.']),
   ],
 };
+
+// ---------- Unit 15: properties of materials ----------
+const matSvg =
+  `<polygon points="15,100 60,45 105,100" fill="#f2d49b" ${S}/>` + `<rect x="282" y="62" width="40" height="38" rx="6" fill="#b3e5fc" ${S}/><rect x="294" y="36" width="16" height="28" fill="#b3e5fc" ${S}/>` +
+  `<rect x="30" y="125" width="65" height="42" rx="4" fill="#bc8f5a" ${S}/><ellipse cx="30" cy="146" rx="9" ry="21" fill="#e0b985" ${S}/><ellipse cx="30" cy="146" rx="3" ry="9" fill="none" stroke="#8d6e3c" stroke-width="2"/>` +
+  `<rect x="282" y="122" width="44" height="54" fill="#fff" ${S}/><line x1="290" y1="140" x2="318" y2="140" stroke="#999" stroke-width="2"/><line x1="290" y1="152" x2="318" y2="152" stroke="#999" stroke-width="2"/><line x1="290" y1="164" x2="308" y2="164" stroke="#999" stroke-width="2"/>` +
+  `<ellipse cx="60" cy="252" rx="42" ry="26" fill="#c97b4a" ${S}/>` + `<path d="M270 228 L330 228 L324 238 Q332 262 316 276 L284 276 Q268 262 276 238 Z" fill="#e8956a" ${S} stroke-linejoin="round"/>` +
+  arrow(120, 80, 235, 80, '#90a4ae') + arrow(120, 150, 235, 150, '#90a4ae') + arrow(120, 252, 235, 252, '#90a4ae');
+
+const U15: Unit = {
+  id: 'sci-materials',
+  title: B('Eienskappe van materiale', 'Properties of materials'),
+  blurb: B('Hoekom is ’n reënjas waterdig en ’n handdoek nie?', 'Why is a raincoat waterproof and a towel not?'),
+  pic: 'brick',
+  ages: ['6-8', '9-11'],
+  pages: [
+    pg(
+      ['Eienskappe', 'Properties'],
+      [
+        'Alles om jou is van ’n materiaal gemaak: hout, glas, plastiek, staal, wol. Hoe ’n materiaal lyk en optree, noem ons sy eienskappe.\n\nHard of sag. Styf of buigbaar. Sterk of swak. Lig of swaar (vir dieselfde grootte). Waterdig (laat nie water deur nie) of absorberend (suig water op). Deursigtig (jy kan deurkyk) of ondeursigtig. Bros materiale breek maklik in stukke in plaas van te buig, soos glas.',
+        'Everything around you is made of some material: wood, glass, plastic, steel, wool. How a material looks and behaves is called its properties.\n\nHard or soft. Stiff or flexible. Strong or weak. Light or heavy (for the same size). Waterproof (does not let water through) or absorbent (soaks up water). Transparent (you can see through) or opaque. Brittle materials break into pieces instead of bending, like glass.',
+      ],
+      { pic: 'brick' },
+    ),
+    pg(
+      ['Die regte materiaal vir die werk', 'The right material for the job'],
+      [
+        'Ingenieurs en ontwerpers kies materiale volgens hul eienskappe. ’n Reënjas moet waterdig en buigbaar wees. ’n Handdoek moet absorberend wees. ’n Venster moet deursigtig wees, daarom gebruik ons glas. ’n Fietshelm se dop moet hard en sterk wees.\n\nKyk altyd na watter eienskappe die werk nodig het, en kies dan die materiaal wat die meeste daarvan het. Soms moet ’n mens ’n kompromie maak: staal is sterk, maar swaar.',
+        'Engineers and designers choose materials by their properties. A raincoat must be waterproof and flexible. A towel must be absorbent. A window must be transparent, which is why we use glass. A helmet’s shell must be hard and strong.\n\nAlways ask which properties the job needs, then choose the material that has most of them. Sometimes you must compromise: steel is strong, but heavy.',
+      ],
+      { pic: 'coat' },
+    ),
+    pg(
+      ['Van rou materiaal tot produk', 'From raw material to product'],
+      [
+        'Rou materiale kom uit die natuur: sand, klei, bome, skape se wol, steenkool en olie. Prosessering verander hulle in nuwe materiale.\n\nSand word verhit en word glas. Klei word gebak en word keramiek: kleipotte en bakstene. Hout word tot pulp gemaak en word papier. Wol word gespin en geweef tot materiaal. Olie word plastiek en verf.\n\nGeprosesseerde materiale het ander eienskappe as die rou materiaal waaruit hulle gemaak is.',
+        'Raw materials come from nature: sand, clay, trees, sheep’s wool, coal and oil. Processing changes them into new materials.\n\nSand is heated and becomes glass. Clay is baked and becomes ceramics: clay pots and bricks. Wood is made into pulp and becomes paper. Wool is spun and woven into cloth. Oil becomes plastic and paint.\n\nProcessed materials have different properties from the raw material they were made from.',
+      ],
+      {
+        diagram: {
+          svg: matSvg,
+          parts: [
+            part('sand', 60, 80, ['Sand', 'Sand'], ['Rou materiaal. Dit is bros korrels wat nie ’n vorm hou nie.', 'Raw material: loose grains that do not hold a shape.']),
+            part('glass', 302, 85, ['Glas', 'Glass'], ['Sand wat verhit is: hard, waterdig en deursigtig, maar bros.', 'Heated sand: hard, waterproof and transparent, but brittle.']),
+            part('wood', 62, 146, ['Hout', 'Wood'], ['Rou materiaal van bome.', 'Raw material from trees.']),
+            part('paper', 304, 152, ['Papier', 'Paper'], ['Hout is tot pulp gemaak en in velle gedruk: lig, buigbaar en absorberend.', 'Wood made into pulp and pressed into sheets: light, flexible and absorbent.']),
+            part('clay', 60, 252, ['Klei', 'Clay'], ['Rou materiaal: sag en nat as dit uit die grond kom.', 'Raw material: soft and wet when it comes out of the ground.']),
+            part('pot', 300, 255, ['Kleipot', 'Clay pot'], ['Gebak tot keramiek: hard en sterk, maar bros.', 'Baked into ceramic: hard and strong, but brittle.']),
+          ],
+        },
+      },
+    ),
+    pg(
+      ['Mensgemaakte materiale', 'Man-made materials'],
+      [
+        'Plastiek en verf word uit olie gemaak, en olie is ’n rou materiaal wat miljoene jare gelede ontstaan het. Nylon, ook uit olie gemaak, is sterk en lig en maak sakke en toue.\n\nLeer kom van diere se vel. Katoen kom van ’n plant en word tot hemde gespin. Elke materiaal is gekies omdat dit goed is vir ’n bepaalde gebruik.\n\nWaterdigte materiale kan van absorberende materiale gemaak word: ’n wasbedekking op katoen hou reën uit.',
+        'Plastic and paint are made from oil, and oil is a raw material that formed millions of years ago. Nylon, also made from oil, is strong and light and is used for bags and ropes.\n\nLeather comes from animal skin. Cotton comes from a plant and is spun into shirts. Each material is chosen because it is good for a particular use.\n\nWaterproof materials can be made from absorbent ones: a coating of wax on cotton keeps rain out.',
+      ],
+      { pic: 'oil-drum' },
+    ),
+    pg(
+      ['Toets materiale', 'Testing materials'],
+      [
+        'Hoe vergelyk ons materiale? Met regverdige toetse.\n\nHardheid: krap met ’n muntstuk; die een wat die minste krap, is die hardste. Waterdigtheid: laat 5 ml water op elke materiaal val en meet hoeveel deurkom. Sterkte: hang gewigte aan identiese stroke tot hulle breek.\n\nHou grootte, hoeveelhede en tyd dieselfde en verander net die materiaal.',
+        'How do we compare materials? With fair tests.\n\nHardness: scratch with a coin; the one that scratches least is the hardest. Waterproofing: drop 5 ml of water on each material and measure how much comes through. Strength: hang weights from identical strips until they break.\n\nKeep size, amounts and time the same and change only the material.',
+      ],
+      { pic: 'magnifying-glass-tilted-left', fun: ['Diamant, wat Kimberley bekend gemaak het, is die hardste natuurlike materiaal.', 'Diamond, which made Kimberley famous, is the hardest natural material.'] },
+    ),
+  ],
+  asks: [
+    q(1, ['Watter eienskap het ’n materiaal wat nie water deurlaat nie?', 'Which property does a material have that does not let water through?'], ['Waterdig', 'Waterproof'], [['Absorberend', 'Absorbent'], ['Buigbaar', 'Flexible'], ['Deursigtig', 'Transparent']], ['Waterdig beteken water kom nie deur nie.', 'Waterproof means water does not get through.']),
+    q(1, ['Watter eienskap het ’n materiaal wat maklik buig sonder om te breek?', 'Which property does a material have that bends easily without breaking?'], ['Buigbaar', 'Flexible'], [['Styf', 'Stiff'], ['Hard', 'Hard'], ['Swaar', 'Heavy']], ['Buigbaar is die teenoorgestelde van styf.', 'Flexible is the opposite of stiff.']),
+    q(1, ['Sand is die rou materiaal vir …', 'Sand is the raw material for …'], ['glas', 'glass'], [['papier', 'paper'], ['plastiek', 'plastic'], ['leer', 'leather']], ['Sand wat verhit word, word glas.', 'Sand that is heated becomes glass.'], 'hourglass-not-done'),
+    q(1, ['Watter produk word van klei gemaak?', 'Which product is made from clay?'], ['’n Baksteen', 'A brick'], [['’n Glasbottel', 'A glass bottle'], ['’n Plastieksak', 'A plastic bag'], ['’n Papierbord', 'A paper plate']], ['Klei wat gebak is, word keramiek.', 'Clay that has been baked becomes ceramic.'], 'brick'),
+    q(2, ['Hoekom is ’n reënjas van waterdigte materiaal gemaak?', 'Why is a raincoat made of waterproof material?'], ['Sodat reën nie deurkom nie', 'So that rain does not get through'], [['Sodat dit swaar is', 'So that it is heavy'], ['Sodat dit water opsuig', 'So that it soaks up water'], ['Sodat dit hard en styf is', 'So that it is hard and stiff']], ['Die jas moet jou droog hou.', 'The coat must keep you dry.']),
+    q(2, ['Hoekom is ’n handdoek van absorberende materiaal gemaak?', 'Why is a towel made of absorbent material?'], ['Dit moet water opsuig', 'It has to soak up water'], [['Dit moet reën keer', 'It has to keep rain out'], ['Dit moet deursigtig wees', 'It has to be transparent'], ['Dit moet styf bly', 'It has to stay stiff']], ['Absorberend beteken dit suig vloeistof op.', 'Absorbent means it soaks up liquid.']),
+    q(2, ['Watter een is ’n geprosesseerde materiaal?', 'Which one is a processed material?'], ['Papier', 'Paper'], [['’n Stuk hout', 'A piece of wood'], ['’n Hoop sand', 'A pile of sand'], ['’n Klont klei uit ’n rivierbedding', 'A lump of clay from a riverbed']], ['Papier word van houtpulp gemaak.', 'Paper is made from wood pulp.']),
+    q(2, ['Gelyke blokke van hout, yster, polistireen en glas: watter een is die ligste?', 'Equal-sized blocks of wood, iron, polystyrene and glass: which one is lightest?'], ['Polistireen', 'Polystyrene'], [['Yster', 'Iron'], ['Glas', 'Glass'], ['Hout', 'Wood']], ['Polistireen is bykans lug in plastiek en is baie lig.', 'Polystyrene is mostly air trapped in plastic and is very light.']),
+    q(2, ['Wol van skape word gespin en geweef tot …', 'Wool from sheep is spun and woven into …'], ['materiaal (tekstiel)', 'cloth (textile)'], [['glas', 'glass'], ['papier', 'paper'], ['plastiek', 'plastic']], ['Tekstiele is geweefde of gebreide vesels.', 'Textiles are woven or knitted fibres.']),
+    q(2, ['Hoekom word vensters van glas gemaak?', 'Why are windows made of glass?'], ['Glas is deursigtig en waterdig', 'Glass is transparent and waterproof'], [['Glas buig maklik', 'Glass bends easily'], ['Glas is baie lig', 'Glass is very light'], ['Glas suig water op', 'Glass soaks up water']], ['Jy kan deur glas kyk en reën kom nie deur nie.', 'You can see through glass and rain does not come through.']),
+    q(3, ['Watter eienskappe is die belangrikste vir ’n fietshelm se dop?', 'Which properties matter most for a bicycle helmet’s shell?'], ['Hard en sterk', 'Hard and strong'], [['Sag en absorberend', 'Soft and absorbent'], ['Buigbaar en swak', 'Flexible and weak'], ['Deursigtig en bros', 'Transparent and brittle']], ['Die dop moet die kop teen stote beskerm.', 'The shell must protect the head from knocks.']),
+    q(3, ['Hoekom is ’n papieremmer nie ’n goeie idee nie?', 'Why is a paper bucket not a good idea?'], ['Papier suig water op en word swak wanneer dit nat is', 'Paper soaks up water and becomes weak when it is wet'], [['Papier is te hard', 'Paper is too hard'], ['Papier is te swaar', 'Paper is too heavy'], ['Papier is deursigtig', 'Paper is transparent']], ['Die emmer sou deurweek en skeur.', 'The bucket would soak through and tear.']),
+    q(3, ['Watter een is beide buigbaar en waterdig?', 'Which one is both flexible and waterproof?'], ['’n Plastieksak', 'A plastic bag'], [['’n Kleibaksteen', 'A clay brick'], ['’n Katoenhanddoek', 'A cotton towel'], ['’n Glasvenster', 'A glass window']], ['Glas is waterdig, maar nie buigbaar nie; ’n handdoek is buigbaar, maar absorberend.', 'Glass is waterproof but not flexible; a towel is flexible but absorbent.']),
+    q(3, ['Watter eienskappe moet ’n visnet-tou hê?', 'Which properties must a fishing-net rope have?'], ['Sterk en buigbaar', 'Strong and flexible'], [['Bros en hard', 'Brittle and hard'], ['Styf en swaar', 'Stiff and heavy'], ['Absorberend en swak', 'Absorbent and weak']], ['Dit moet vis hou sonder om te breek, en dit moet kan knoop.', 'It must hold fish without breaking, and it must be able to be tied.']),
+    q(3, ['Watter paar is rou materiaal na produk?', 'Which pair is raw material to product?'], ['Olie → plastiek', 'Oil → plastic'], [['Sand → papier', 'Sand → paper'], ['Hout → glas', 'Wood → glass'], ['Klei → leer', 'Clay → leather']], ['Plastiek en verf word uit olie gemaak.', 'Plastic and paint are made from oil.']),
+    q(3, ['Hoekom word plastiek eerder as glas vir ’n peuter se bottel gebruik?', 'Why is plastic rather than glass used for a toddler’s bottle?'], ['Dit breek nie as dit val nie', 'It does not break when it is dropped'], [['Dit is deursigtiger as glas', 'It is more transparent than glass'], ['Dit suig die melk op', 'It soaks up the milk'], ['Dit is hardter as glas', 'It is harder than glass']], ['Glas is bros en versplinter.', 'Glass is brittle and shatters.']),
+    q(4, ['Jy krap vier materiale met ’n muntstuk. Kryt krap maklik, hout effens, plastiek ’n bietjie en glas glad nie. Watter een is die hardste?', 'You scratch four materials with a coin. Chalk scratches easily, wood slightly, plastic a little and glass not at all. Which is the hardest?'], ['Glas', 'Glass'], [['Kryt', 'Chalk'], ['Hout', 'Wood'], ['Plastiek', 'Plastic']], ['Die materiaal wat die minste krap, is die hardste.', 'The material that scratches least is the hardest.']),
+    q(4, ['Vier materiale suig dit op van 10 ml water: A 8 ml, B 1 ml, C 0 ml, D 5 ml. Watter een is die beste vir ’n teedoek?', 'Four materials soak up of 10 ml of water: A 8 ml, B 1 ml, C 0 ml, D 5 ml. Which is best for a tea towel?'], ['A', 'A'], [['B', 'B'], ['C', 'C'], ['D', 'D']], ['’n Teedoek moet die meeste water opsuig.', 'A tea towel should soak up the most water.']),
+    q(4, ['Nylon: sterk, lig, waterdig. Katoen: sterk, lig, absorberend. Staal: baie sterk, swaar. Leer: sterk, buigbaar, redelik swaar. Wat is die beste vir ’n skooltas?', 'Nylon: strong, light, waterproof. Cotton: strong, light, absorbent. Steel: very strong, heavy. Leather: strong, flexible, fairly heavy. What is best for a school bag?'], ['Nylon', 'Nylon'], [['Katoen', 'Cotton'], ['Staal', 'Steel'], ['Leer', 'Leather']], ['Dit het die meeste van die nodige eienskappe: sterk, lig en waterdig.', 'It has most of the needed properties: strong, light and waterproof.']),
+    q(4, ['P: waterdig, buigbaar, deursigtig. Q: waterdig, styf, deursigtig. R: absorberend, buigbaar, ondeursigtig. S: waterdig, buigbaar, ondeursigtig. Watter een is ’n helder plastiekvel?', 'P: waterproof, flexible, transparent. Q: waterproof, stiff, transparent. R: absorbent, flexible, opaque. S: waterproof, flexible, opaque. Which one is a clear plastic sheet?'], ['P', 'P'], [['Q', 'Q'], ['R', 'R'], ['S', 'S']], ['Dit is waterdig, buigbaar en deursigtig. Q is soos glas, R soos katoen, S soos rubber.', 'It is waterproof, flexible and transparent. Q is like glass, R like cotton, S like rubber.']),
+    q(4, ['Wat wys dat swaar nie altyd sterk beteken nie?', 'What shows that heavy does not always mean strong?'], ['’n Swaar klont nat klei kan maklik platgedruk word', 'A heavy lump of wet clay can be squashed easily'], [['’n Staalbalk is swaar en sterk', 'A steel beam is heavy and strong'], ['’n Baksteen is swaar en hard', 'A brick is heavy and hard'], ['’n Veer is lig en swak', 'A feather is light and weak']], ['Klei is swaar, maar swak en sag.', 'Clay is heavy, but weak and soft.']),
+    q(5, ['Katoen is absorberend, maar ’n katoenseil met ’n laag was hou reën uit. Wat doen die was?', 'Cotton is absorbent, but a cotton tarpaulin with a layer of wax keeps rain out. What does the wax do?'], ['Dit maak die oppervlak waterdig sodat water nie kan intrek nie', 'It makes the surface waterproof so water cannot soak in'], [['Dit maak die katoen deursigtig', 'It makes the cotton transparent'], ['Dit laat die katoen meer water opsuig', 'It makes the cotton soak up more water'], ['Dit verander die katoen in plastiek', 'It turns the cotton into plastic']], ['Die was blokkeer die gaatjies tussen die vesels.', 'The wax blocks the gaps between the fibres.']),
+    q(5, ['’n Leerder sê: “Plastiek is ’n rou materiaal, want dit is oral.” Wat is die fout?', 'A learner says: “Plastic is a raw material, because it is everywhere.” What is the mistake?'], ['Plastiek word uit olie gemaak, dus is dit geprosesseer', 'Plastic is made from oil, so it is processed'], [['Plastiek is glad nie ’n materiaal nie', 'Plastic is not a material at all'], ['Plastiek groei aan bome', 'Plastic grows on trees'], ['Plastiek is net sand wat verhit is', 'Plastic is just sand that has been heated']], ['Rou materiale kom direk uit die natuur; plastiek word gemaak.', 'Raw materials come straight from nature; plastic is made.']),
+    q(5, ['Jy gooi 50 ml water op drie materiale. X: 40 ml kom deur. Y: 0 ml kom deur en die water bly bo-op. Z: 0 ml kom deur, maar die materiaal is nat en swaarder. Watter een is die waterdigste?', 'You pour 50 ml of water on three materials. X: 40 ml comes through. Y: 0 ml comes through and the water stays on top. Z: 0 ml comes through, but the material is wet and heavier. Which is the most waterproof?'], ['Y', 'Y'], [['X', 'X'], ['Z', 'Z'], ['Y en Z is ewe waterdig', 'Y and Z are equally waterproof']], ['Z het die water opgesuig; dit is absorberend, nie waterdig nie.', 'Z soaked up the water; it is absorbent, not waterproof.']),
+  ],
+};
