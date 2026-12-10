@@ -2,10 +2,11 @@
 // level of a unit opens the lesson (which can be skipped), and every level asks questions of the unit.
 import { replace, state, type Screen } from '../app';
 import { getValue, setValue } from '../db';
-import { COURSE_META, courseById, gameOfCourse, tapPrompt, unitsFor } from '../content/deep';
+import { contentLangOf, gameOfCourse, loadDeep, loadedUnits, tapPrompt } from '../content/deep';
 import type { Ask, Unit } from '../content/deep/kit';
 import { hook as testHook } from '../hook';
-import { lang, ui, type Lang, type SayKey } from '../i18n';
+import { lang, ui, type Lang } from '../i18n';
+import { inLang } from '../voice/player';
 import type { AgeBand, Challenge, TierBands } from '../levels';
 import { setPlayContext, takePlayContext, type PlayContext } from '../games/levelplay';
 import { quizScreen, type Question, type QuizSpec, type Rnd } from '../games/quiz';
@@ -15,9 +16,6 @@ import { diagramView } from './diagram';
 import { lessonView } from './lesson';
 import { hardnessOf, itemsOf, pickItem, roundSize, spotOf, unitRanges, type Item, type Spot } from './plan';
 import { openUnitVoice } from './voice';
-
-/** The title of the game of each course (spoken, so it is one of the usual texts; from the table in content/deep/index.ts). */
-export const DEEP_TITLE: Record<string, SayKey> = Object.fromEntries(COURSE_META.map((c) => [c.id, c.say]));
 
 /** (only used for the parents' view: the questions of a level are chosen by src/deep/plan.ts) */
 export const DEEP_BANDS: TierBands = { '3-5': [1, 1], '6-8': [1, 5], '9-11': [1, 5] };
@@ -41,7 +39,7 @@ async function markLesson(profileId: string, unit: string, how: 'seen' | 'skippe
 
 /** What the map says about a level of a course: its unit, and whether it opens with the lesson. */
 export function levelInfo(courseId: string, age: AgeBand, level: number): { label: string; lesson: boolean } | undefined {
-  const units = unitsFor(courseId, age);
+  const units = loadedUnits(courseId, age);
   const spot = spotOf(units.length, level);
   if (!spot) return undefined;
   const u = units[spot.unit];
@@ -79,6 +77,8 @@ export function forgetRecent(): void {
 
 export interface DeepRound {
   unit: Unit;
+  /** the language of the text of the course (the language of the app, or the course's own) */
+  lang: Lang;
   spot: Spot;
   setting: Challenge;
   age: AgeBand;
@@ -102,7 +102,8 @@ export function deepSpec(game: string, r: DeepRound): QuizSpec {
     right && !why ? null : h('div', { class: 'deep-why' }, h('strong', {}, right ? ui('deepWhyRight') : ui('deepWhyWrong', { a: answer })), why ? h('p', {}, why) : null);
 
   function make(item: Item, rnd: Rnd): Question {
-    const l = lang();
+    const l = r.lang;
+    const clip = (text: string) => inLang(l, text);
     if (item.ask) {
       const v = askView(item.ask, l, rnd);
       const pictured = item.ask.pic;
@@ -114,7 +115,7 @@ export function deepSpec(game: string, r: DeepRound): QuizSpec {
             h('p', { class: 'deep-ask' }, v.q),
             rereadButton()));
         },
-        say: [v.q],
+        say: [clip(v.q)],
         answer: { kind: 'choice', options: v.answers.map((text) => ({ text })), correct: v.correct, cls: 'deep-options' },
         note: (right) => note(right, v.why, v.answers[v.correct]),
       };
@@ -128,7 +129,7 @@ export function deepSpec(game: string, r: DeepRound): QuizSpec {
         testHook().deepQ = { id: item.id, hard: item.hard, kind: 'tap', part: part.id };
         host.append(h('div', { class: 'deep-q tap', 'data-item': item.id, 'data-hard': item.hard }, h('p', { class: 'deep-ask' }, prompt), rereadButton()));
       },
-      say: [prompt],
+      say: [clip(prompt)],
       answer: {
         kind: 'custom',
         key: item.id,
@@ -171,16 +172,18 @@ export function deepSpec(game: string, r: DeepRound): QuizSpec {
 /** A level of a course: the lesson first (the first level of a unit, unless it was seen or skipped), then the questions. */
 export async function openDeep(courseId: string): Promise<Screen> {
   const p = state.profile!;
-  const units = unitsFor(courseId, p.age);
+  await loadDeep();
+  const units = loadedUnits(courseId, p.age);
+  const cl = contentLangOf(courseId) ?? lang();
   const gid = gameOfCourse(courseId);
   const ctx: PlayContext = takePlayContext(gid) ?? { game: gid, setting: p.challenge, level: 1 };
   const spot = spotOf(units.length, ctx.level);
-  if (!spot || !courseById(courseId)) {
+  if (!spot) {
     replace('/map');
     return { el: h('main', {}) };
   }
   const unit = units[spot.unit];
-  void openUnitVoice(unit);
+  void openUnitVoice(unit, cl);
   const status = await lessonStatus(p.id);
 
   const host = h('div', { class: 'deep-host' });
@@ -203,13 +206,13 @@ export async function openDeep(courseId: string): Promise<Screen> {
   };
   const reread = () => {
     if (overlay) return;
-    overlay = lessonView({ unit, mode: 'overlay', onDone: closeOverlay, onSkip: closeOverlay });
+    overlay = lessonView({ unit, lang: cl, mode: 'overlay', onDone: closeOverlay, onSkip: closeOverlay });
     host.append(overlay.el);
   };
   const quiz = async () => {
     setPlayContext(ctx);
     setHook('quiz');
-    const s = await quizScreen(deepSpec(gid, { unit, spot, setting: ctx.setting, age: p.age, reread }));
+    const s = await quizScreen(deepSpec(gid, { unit, lang: cl, spot, setting: ctx.setting, age: p.age, reread }));
     if (!gone) mount(s);
   };
 
@@ -217,6 +220,7 @@ export async function openDeep(courseId: string): Promise<Screen> {
     setHook('lesson');
     const lesson = lessonView({
       unit,
+      lang: cl,
       mode: 'screen',
       onDone: () => {
         void markLesson(p.id, unit.id, 'seen');

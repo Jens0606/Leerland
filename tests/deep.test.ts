@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { COURSES, COURSE_META, collectUnits, coursesFor, unitClips, unitsFor } from '../src/content/deep';
+import { COURSE_META, collectUnits, contentLangOf, coursesFor, unitClips, unitsFor } from '../src/content/deep';
+import { COURSES } from '../src/content/deep/all';
 import { B, type Unit } from '../src/content/deep/kit';
 import { hardnessOf, itemsOf, pickItem, roundSize, spotOf, unitRanges } from '../src/deep/plan';
 import { askView } from '../src/deep/view';
 import { SAY } from '../src/i18n';
-import { allPhrases } from '../src/voice/phrases';
+import { deepPhrases } from '../src/voice/deep-phrases';
 
 const unit = (id: string, ages: Unit['ages'] = ['9-11'], asks = 12): Unit => ({
   id, title: B(id, id), blurb: B('b', 'b'), pic: 'microscope', ages,
@@ -44,8 +45,14 @@ describe('the registry', () => {
     const clips = unitClips(u, 'en');
     expect(clips).toContain('b');
     expect(clips.filter((c) => c.startsWith('q')).length).toBe(12);
-    expect(allPhrases()['en@deep/vp']).toBeUndefined();
-    for (const x of COURSES.flatMap((c) => c.units)) expect(allPhrases()[`af@deep/${x.id}`].length).toBeGreaterThan(0);
+    const packs = deepPhrases();
+    for (const c of COURSES) for (const x of c.units) {
+      const cl = contentLangOf(c.id);
+      // a language course has a pack in its own language only: the same text is not made twice
+      expect(Boolean(packs[`af@deep/${x.id}`]), x.id).toBe(!cl || cl === 'af');
+      expect(Boolean(packs[`en@deep/${x.id}`]), x.id).toBe(!cl || cl === 'en');
+    }
+    expect(unitClips(u, 'af', 'en')).toEqual([]);
   });
 });
 
@@ -118,24 +125,56 @@ describe('choosing questions', () => {
 });
 
 describe('the content of the courses', () => {
+  const noun = (l: string) => l;
   for (const c of COURSES) {
-    for (const x of c.units) {
-      it(`${x.id} is well formed`, () => {
-        expect(x.pages.length).toBeGreaterThanOrEqual(3);
-        expect(new Set(c.units.map((y) => y.id)).size).toBe(c.units.length);
-        for (const a of x.asks) {
+    it(`${c.id}: every unit is well formed`, () => {
+      const bad: string[] = [];
+      const ids = new Set<string>();
+      for (const x of c.units) {
+        const at = (what: string) => bad.push(`${x.id}: ${what}`);
+        if (ids.has(x.id)) at('duplicate id');
+        ids.add(x.id);
+        if (!x.ages.length) at('no ages');
+        if (x.pages.length < 3) at(`only ${x.pages.length} pages`);
+        if (x.ages.includes('9-11') && x.asks.length < 24) at(`only ${x.asks.length} asks for 9-11`);
+        if (x.asks.length < 14) at(`only ${x.asks.length} asks`);
+        for (const f of ['title', 'blurb'] as const) for (const l of ['af', 'en'] as const) if (!x[f][l]?.trim()) at(`empty ${f} ${noun(l)}`);
+        x.pages.forEach((p, i) => {
+          for (const l of ['af', 'en'] as const) if (!p.text[l]?.trim() || !p.title[l]?.trim()) at(`page ${i} empty ${l}`);
+          for (const part of p.diagram?.parts ?? []) {
+            if (!(part.x >= 0 && part.x <= 400 && part.y >= 0 && part.y <= 300)) at(`page ${i} part ${part.id} outside 400x300`);
+          }
+          if (p.diagram && new Set(p.diagram.parts.map((q) => q.id)).size !== p.diagram.parts.length) at(`page ${i} duplicate part ids`);
+        });
+        x.asks.forEach((a, i) => {
+          if (![1, 2, 3, 4, 5].includes(a.hard)) at(`ask ${i} hardness ${a.hard}`);
+          if (a.wrong.length !== 3) at(`ask ${i} has ${a.wrong.length} wrong answers`);
           for (const l of ['af', 'en'] as const) {
             const all = [a.a[l], ...a.wrong.map((w) => w[l])];
-            expect(new Set(all).size, a.q.en).toBe(4);
-            expect(all.every((s) => s.trim().length > 0)).toBe(true);
+            if (all.some((t) => !t?.trim())) at(`ask ${i} empty answer ${l}`);
+            else if (new Set(all).size !== 4) at(`ask ${i} answers not distinct ${l}`);
+            if (!a.q[l]?.trim()) at(`ask ${i} empty question ${l}`);
           }
-        }
-        for (const p of x.pages) for (const part of p.diagram?.parts ?? []) {
-          expect(part.x).toBeGreaterThanOrEqual(0);
-          expect(part.x).toBeLessThanOrEqual(400);
-          expect(part.y).toBeLessThanOrEqual(300);
-        }
-      });
-    }
+        });
+      }
+      expect(bad.slice(0, 20)).toEqual([]);
+    });
   }
+  it('unit ids are unique over all the courses', () => {
+    const all = COURSES.flatMap((c) => c.units.map((u) => u.id));
+    expect(new Set(all).size).toBe(all.length);
+  });
+  it('language courses have their text in their own language in both fields', () => {
+    for (const m of COURSE_META.filter((c) => c.contentLang)) {
+      const c = COURSES.find((x) => x.id === m.id);
+      if (!c) continue;
+      for (const u of c.units) for (const p of u.pages) expect(p.text.af, `${u.id}`).toBe(p.text.en);
+    }
+  });
+  it('looks units up fast', () => {
+    const t = performance.now();
+    for (let i = 0; i < 2000; i++) for (const c of COURSES) unitsFor(c.id, '9-11', COURSES);
+    // (the app looks them up in a map made once: see loadedUnits)
+    expect(performance.now() - t).toBeLessThan(5000);
+  });
 });

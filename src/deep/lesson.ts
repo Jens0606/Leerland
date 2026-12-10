@@ -1,7 +1,8 @@
 // The lesson viewer: a unit shown page by page (title, picture or diagram to explore, text read out
 // loud on request, a "Did you know?" box). Nothing ever blocks the way: Next is always open, and a
 // lesson can be skipped at any time.
-import { lang, ui } from '../i18n';
+import { lang, ui, type Lang } from '../i18n';
+import { inLang } from '../voice/player';
 import { hook as testHook } from '../hook';
 import type { Unit } from '../content/deep/kit';
 import { sfx } from '../sfx';
@@ -13,6 +14,8 @@ import { diagramView } from './diagram';
 
 export interface LessonOptions {
   unit: Unit;
+  /** the language of the text (the course's own, or the language of the app) */
+  lang: Lang;
   /** 'screen' is the lesson that opens a level, 'overlay' is "read the lesson again" on top of a question */
   mode: 'screen' | 'overlay';
   /** the last page was read and "to the questions" was tapped */
@@ -24,6 +27,7 @@ export interface LessonOptions {
 }
 
 interface LessonHook {
+  lang: string;
   unit: string;
   mode: string;
   page: number;
@@ -35,11 +39,11 @@ interface LessonHook {
 
 export function lessonView(o: LessonOptions): { el: HTMLElement; dispose: () => void } {
   const { unit } = o;
-  const l = lang();
+  const l = o.lang;
   const last = unit.pages.length - 1;
   let at = 0;
   const explored = new Map<number, Set<string>>();
-  void openUnitVoice(unit);
+  void openUnitVoice(unit, l);
 
   const dotsEl = h('div', { class: 'progress-dots deep-dots', role: 'progressbar', 'aria-valuemin': 1, 'aria-valuemax': unit.pages.length });
   const page = h('div', { class: 'deep-page' });
@@ -57,12 +61,12 @@ export function lessonView(o: LessonOptions): { el: HTMLElement; dispose: () => 
     o.onSkip();
   }, h('span', {}, o.mode === 'screen' ? ui('deepSkip') : ui('deepClose')));
   skip.dataset.action = o.mode === 'screen' ? 'skip' : 'close';
-  const talk = speaker(() => unit.pages[at].text[l], 'deep-talk');
+  const talk = speaker(() => inLang(l, unit.pages[at].text[l]), 'deep-talk');
   talk.dataset.action = 'read';
 
   const setHook = () => {
     const d = unit.pages[at].diagram;
-    const v: LessonHook = { unit: unit.id, mode: o.mode, page: at, pages: unit.pages.length, parts: d?.parts.length ?? 0, explored: explored.get(at)?.size ?? 0 };
+    const v: LessonHook = { lang: l, unit: unit.id, mode: o.mode, page: at, pages: unit.pages.length, parts: d?.parts.length ?? 0, explored: explored.get(at)?.size ?? 0 };
     testHook().lesson = v;
   };
 
@@ -123,7 +127,7 @@ export function lessonView(o: LessonOptions): { el: HTMLElement; dispose: () => 
   let el: HTMLElement;
   if (o.mode === 'screen') {
     el = h('main', { class: 'screen deep-lesson', 'data-unit': unit.id },
-      topBar({ back: o.onBack, title: unit.title[l] }),
+      topBar({ back: o.onBack, title: unit.title[lang()] }),
       dotsEl, page, controls);
   } else {
     const closeX = button('round deep-close-x', () => {
@@ -133,7 +137,7 @@ export function lessonView(o: LessonOptions): { el: HTMLElement; dispose: () => 
     closeX.setAttribute('aria-label', ui('deepClose'));
     el = h('div', { class: 'deep-overlay', role: 'dialog', 'aria-modal': 'true', 'data-unit': unit.id },
       h('div', { class: 'deep-lesson overlay-card' },
-        h('div', { class: 'deep-overlay-head' }, h('h1', {}, `${ui('deepLesson')}: ${unit.title[l]}`), closeX),
+        h('div', { class: 'deep-overlay-head' }, h('h1', {}, `${ui('deepLesson')}: ${unit.title[lang()]}`), closeX),
         dotsEl, page, controls));
   }
   show(0);

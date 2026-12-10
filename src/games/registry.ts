@@ -43,6 +43,8 @@ export interface Game {
   /** the steps of difficulty for each age level (for the parents' progress view) */
   bands?: TierBands;
   /** what the map of levels says about a level (the learning island: the unit, and whether the level opens with a lesson) */
+  /** loads what the map needs before it opens (the learning island loads its lessons here) */
+  prepare?: () => Promise<void>;
   levelInfo?: (age: AgeBand, level: number) => { label: string; lesson: boolean } | undefined;
   open: (args: string[]) => Screen | Promise<Screen>;
 }
