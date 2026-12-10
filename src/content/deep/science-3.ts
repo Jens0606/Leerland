@@ -896,3 +896,101 @@ const U22: Unit = {
     q(5, ['Thabo sê alles wat blink, gelei stroom. Watter toetsuitslag bewys hy is verkeerd?', 'Thabo says everything that shines conducts current. Which test result proves he is wrong?'], ['’n Blink plastiekpakkie laat die lampie nie brand nie', 'A shiny plastic wrapper does not make the bulb light'], [['’n Blink koperdraad laat die lampie brand', 'A shiny copper wire makes the bulb light'], ['’n Staallepel laat die lampie brand', 'A steel spoon makes the bulb light'], ['’n Dowwe hout laat die lampie nie brand nie', 'A dull piece of wood does not make the bulb light']], ['Een blink ding wat nie gelei nie, is genoeg om die reël te weerlê.', 'One shiny thing that does not conduct is enough to disprove the rule.']),
   ],
 };
+
+// ---------- Unit 23: fossil fuels and power stations ----------
+const plantSvg =
+  `<rect x="0" y="250" width="400" height="50" fill="#c5e1a5" ${S}/>` +
+  `<rect x="30" y="108" width="18" height="62" fill="#b0bec5" ${S}/><rect x="10" y="170" width="78" height="80" fill="#cfd8dc" ${S}/><rect x="20" y="190" width="14" height="14" fill="#fff" ${S}/><rect x="42" y="190" width="14" height="14" fill="#fff" ${S}/>` +
+  `<path d="M100 250 Q114 210 106 168 L150 168 Q142 210 154 250 Z" fill="#eceff1" ${S}/><circle cx="118" cy="152" r="13" fill="#fff" ${S}/><circle cx="136" cy="140" r="16" fill="#fff" ${S}/>` +
+  `<ellipse cx="42" cy="96" rx="22" ry="12" fill="#90a4ae" ${S}/>` +
+  `<path d="M213 250 L230 96 L247 250" fill="none" stroke="#546e7a" stroke-width="4"/><line x1="205" y1="128" x2="255" y2="128" stroke="#546e7a" stroke-width="5"/><line x1="208" y1="160" x2="252" y2="160" stroke="#546e7a" stroke-width="5"/><line x1="220" y1="200" x2="240" y2="160" stroke="#546e7a" stroke-width="3"/><line x1="240" y1="200" x2="220" y2="160" stroke="#546e7a" stroke-width="3"/><line x1="224" y1="160" x2="236" y2="128" stroke="#546e7a" stroke-width="3"/><line x1="236" y1="160" x2="224" y2="128" stroke="#546e7a" stroke-width="3"/>` +
+  `<path d="M88 190 L205 128 M88 205 L208 160" stroke="#333" stroke-width="2.5" fill="none"/><path d="M255 128 L330 190 M252 160 L330 205" stroke="#333" stroke-width="2.5" fill="none"/>` +
+  `<rect x="330" y="195" width="62" height="55" fill="#ffe0b2" ${S}/><polygon points="320,195 361,155 402,195" fill="#ef9a9a" ${S}/><rect x="352" y="218" width="18" height="32" fill="#a1887f" ${S}/>`;
+
+const U23: Unit = {
+  id: 'sci-power-stations',
+  title: B('Fossielbrandstowwe en kragstasies', 'Fossil fuels and power stations'),
+  blurb: B('Hoe kom steenkool ver in die grond by jou muurprop uit?', 'How does coal from deep in the ground end up at your wall socket?'),
+  pic: 'electric-plug',
+  ages: ['9-11'],
+  pages: [
+    pg(
+      ['Fossielbrandstowwe', 'Fossil fuels'],
+      [
+        'Steenkool, olie en aardgas is fossielbrandstowwe. Hulle het ontstaan uit dooie plante en diere wat miljoene jare gelede onder aardlae begrawe is. Hitte en druk het hulle stadig in brandstowwe verander.\n\nSteenkool kom van plante in ou moerasse. Olie en gas kom hoofsaaklik van klein seediertjies.\n\nOmdat dit so lank neem om te vorm, is dit nie-hernubaar: ons verbruik dit veel vinniger as wat nuwe gevorm word. Suid-Afrika het baie steenkool, veral in Mpumalanga.',
+        'Coal, oil and natural gas are fossil fuels. They formed from dead plants and animals that were buried under layers of earth millions of years ago. Heat and pressure slowly changed them into fuels.\n\nCoal comes from plants in ancient swamps. Oil and gas come mainly from tiny sea creatures.\n\nBecause they take so long to form, they are non-renewable: we use them much faster than new ones form. South Africa has a lot of coal, especially in Mpumalanga.',
+      ],
+      { pic: 'rock' },
+    ),
+    pg(
+      ['Hoe ’n steenkoolkragstasie werk', 'How a coal power station works'],
+      [
+        'Eskom se steenkoolkragstasies maak die meeste van ons elektrisiteit.\n\n1. Steenkool word verbrand en verhit ’n ketel water.\n2. Die water kook en word stoom onder hoë druk.\n3. Die stoom draai die lemme van ’n turbine.\n4. Die turbine draai ’n kragopwekker (generator), wat elektrisiteit maak.\n\nDie stoom koel in die koeltorings af en word weer water.',
+        'Eskom’s coal power stations make most of our electricity.\n\n1. Coal is burned and heats a boiler of water.\n2. The water boils and becomes steam at high pressure.\n3. The steam turns the blades of a turbine.\n4. The turbine turns a generator, which makes electricity.\n\nThe steam cools in the cooling towers and turns back into water.',
+      ],
+      {
+        diagram: {
+          svg: plantSvg,
+          parts: [
+            part('building', 49, 222, ['Ketelhuis en turbine', 'Boiler house and turbine'], ['Hier brand die steenkool, word stoom gemaak en draai die turbine en kragopwekker.', 'Here the coal burns, steam is made and the turbine and generator turn.']),
+            part('tower', 127, 215, ['Koeltoring', 'Cooling tower'], ['Die stoom word hier afgekoel; die wolk is waterdamp, nie rook nie.', 'The steam is cooled here; the cloud is water vapour, not smoke.']),
+            part('wire', 160, 170, ['Kraglyn', 'Power line'], ['Hoogspanningsdrade dra die elektrisiteit oor groot afstande.', 'High-voltage wires carry electricity over long distances.']),
+            part('pylon', 230, 178, ['Kragpilaar', 'Pylon'], ['Staal pilare hou die drade hoog en weg van mense. Glas- of keramiekdele isoleer die drade.', 'Steel pylons hold the wires high and away from people. Glass or ceramic parts insulate the wires.']),
+            part('house', 361, 225, ['Huis', 'House'], ['Die elektrisiteit kom via ’n onderstasie en verspreidingskas by die huis aan.', 'The electricity reaches the house via a substation and a distribution box.']),
+          ],
+        },
+        fun: ['Koeberg naby Kaapstad is Suid-Afrika se enigste kernkragstasie.', 'Koeberg near Cape Town is South Africa’s only nuclear power station.'],
+      },
+    ),
+    pg(
+      ['Van die kragstasie na jou muurprop', 'From the power station to your wall socket'],
+      [
+        'Elektrisiteit verlaat die kragstasie teen baie hoë spanning en reis deur kraglyne aan pilare. In ’n onderstasie word die spanning laer gemaak. Dan gaan dit na verspreidingskaste en na jou huis, tot by die muurprop.\n\nAs jy ’n toestel insteek, vorm dit ’n lus: die stroom gaan van die kragstasie deur die toestel en terug. Die toestel gebruik energie; die stroom self raak nie opgebruik nie.\n\nAs jy die energie terugspoor: televisie ← kragstasie ← steenkool ← plante ← die Son.',
+        'Electricity leaves the power station at very high voltage and travels along power lines on pylons. In a substation the voltage is lowered. Then it goes to distribution boxes and to your house, as far as the wall socket.\n\nWhen you plug in an appliance, it forms a loop: the current goes from the power station through the appliance and back. The appliance uses energy; the current itself is not used up.\n\nTrace the energy back: television ← power station ← coal ← plants ← the Sun.',
+      ],
+      { pic: 'television' },
+    ),
+    pg(
+      ['Watts, kilowatt-ure en beurtkrag', 'Watts, kilowatt-hours and load-shedding'],
+      [
+        'Op ’n toestel staan sy drywing in watt (W): hoeveel energie dit elke sekonde gebruik. ’n Waterkoker is 2000 W (2 kW), ’n televisie omtrent 100 W en ’n LED-lamp omtrent 10 W. Toestelle wat verhit, gebruik die meeste.\n\nEnergie = drywing × tyd. ’n 2 kW-koker wat ’n halfuur loop, gebruik 2 × 0,5 = 1 kilowatt-uur (kWh). Dit is wat jy op jou rekening betaal.\n\nBeurtkrag gebeur wanneer die vraag na krag groter is as die aanbod; dan skakel Eskom areas om die beurt af. Om elektrisiteit te spaar: skakel ligte af en gebruik ’n deksel op die pot.',
+        'A device has its power printed on it in watts (W): how much energy it uses every second. A kettle is 2000 W (2 kW), a television about 100 W and an LED lamp about 10 W. Devices that heat use the most.\n\nEnergy = power × time. A 2 kW kettle that runs for half an hour uses 2 × 0.5 = 1 kilowatt-hour (kWh). That is what you pay for on your bill.\n\nLoad-shedding happens when the demand for power is greater than the supply; Eskom then switches off areas in turn. Save electricity: switch off lights and use a lid on the pot.',
+      ],
+      { pic: 'high-voltage', fun: ['Wind- en sonkrag is hernubaar: die wind en Son raak nie op nie.', 'Wind and solar power are renewable: the wind and Sun do not run out.'] },
+    ),
+    pg(
+      ['Veiligheid en onwettige aansluitings', 'Safety and illegal connections'],
+      [
+        'Kragtoevoer is gevaarlik. Raak nooit aan kraglyne of gebreekte drade nie. Hou vlieërs weg van kraglyne. Onwettige aansluitings oorlaai die stelsel, veroorsaak brande, kan mense doodmaak en laat dikwels kragonderbrekings in hele woonbuurte.\n\nBel jou kragmaatskappy as jy ’n probleem sien. Gebruik net toestelle wat reg gekoppel is.',
+        'The electricity supply is dangerous. Never touch power lines or broken wires. Keep kites away from power lines. Illegal connections overload the system, cause fires, can kill people and often cause power cuts for whole neighbourhoods.\n\nCall your electricity supplier if you see a problem. Use only appliances that are connected properly.',
+      ],
+      { pic: 'warning' },
+    ),
+  ],
+  asks: [
+    q(1, ['Watter een is ’n fossielbrandstof?', 'Which one is a fossil fuel?'], ['Steenkool', 'Coal'], [['Sonlig', 'Sunlight'], ['Wind', 'Wind'], ['Water', 'Water']], ['Steenkool, olie en aardgas is fossielbrandstowwe.', 'Coal, oil and natural gas are fossil fuels.']),
+    q(1, ['Waaruit het steenkool ontstaan?', 'What did coal form from?'], ['Dooie plante wat lank gelede begrawe is', 'Dead plants that were buried long ago'], [['Gesmelte klip uit vulkane', 'Melted rock from volcanoes'], ['Sand wat verhit is', 'Sand that was heated'], ['Seewater wat opgedroog het', 'Sea water that dried up']], ['Hitte en druk het die plante in steenkool verander.', 'Heat and pressure changed the plants into coal.']),
+    q(1, ['Wat beteken “nie-hernubaar”?', 'What does “non-renewable” mean?'], ['Dit word nie vinnig genoeg weer gevorm nie en sal opraak', 'It is not formed again fast enough and will run out'], [['Dit kan nie verbrand word nie', 'It cannot be burned'], ['Dit is nie bruikbaar nie', 'It is not useful'], ['Dit groei elke jaar terug', 'It grows back every year']], ['Fossielbrandstowwe neem miljoene jare om te vorm.', 'Fossil fuels take millions of years to form.']),
+    q(1, ['Watter een is NIE ’n fossielbrandstof nie?', 'Which one is NOT a fossil fuel?'], ['Sonlig', 'Sunlight'], [['Steenkool', 'Coal'], ['Olie', 'Oil'], ['Aardgas', 'Natural gas']], ['Sonlig is hernubaar.', 'Sunlight is renewable.']),
+    q(2, ['Wat word in ’n steenkoolkragstasie gedoen om water in stoom te verander?', 'What is done in a coal power station to turn water into steam?'], ['Steenkool word verbrand om dit te verhit', 'Coal is burned to heat it'], [['Dit word gevries', 'It is frozen'], ['Dit word met ’n magneet geskud', 'It is shaken with a magnet'], ['Dit word met klank bestraal', 'It is hit with sound']], ['Die hitte laat die water kook.', 'The heat makes the water boil.']),
+    q(2, ['Wat draai die turbine in ’n kragstasie?', 'What turns the turbine in a power station?'], ['Stoom onder hoë druk', 'Steam at high pressure'], [['’n Magneet', 'A magnet'], ['Sonlig', 'Sunlight'], ['Klank', 'Sound']], ['Die stoom stoot teen die lemme.', 'The steam pushes against the blades.']),
+    q(2, ['Wat maak die elektrisiteit in ’n kragstasie?', 'What makes the electricity in a power station?'], ['Die kragopwekker (generator)', 'The generator'], [['Die koeltoring', 'The cooling tower'], ['Die skoorsteen', 'The chimney'], ['Die steenkoolhoop', 'The coal heap']], ['Die turbine draai die generator.', 'The turbine turns the generator.']),
+    q(2, ['Hoe lank neem dit vir fossielbrandstowwe om te vorm?', 'How long does it take for fossil fuels to form?'], ['Miljoene jare', 'Millions of years'], [['Een week', 'One week'], ['Een jaar', 'One year'], ['Honderd jaar', 'A hundred years']], ['Dit is baie, baie stadig.', 'It is very, very slow.']),
+    q(2, ['Waarmee word die meeste van Suid-Afrika se elektrisiteit gemaak?', 'What is most of South Africa’s electricity made from?'], ['Steenkool', 'Coal'], [['Walvisolie', 'Whale oil'], ['Hout uit die Kruger', 'Wood from the Kruger'], ['Diamante', 'Diamonds']], ['Mpumalanga het baie steenkool en kragstasies.', 'Mpumalanga has a lot of coal and power stations.']),
+    q(2, ['Wat dra elektrisiteit oor lang afstande van kragstasies?', 'What carries electricity over long distances from power stations?'], ['Hoogspanningskraglyne aan pilare', 'High-voltage power lines on pylons'], [['Pype met water', 'Pipes with water'], ['Vragmotors met batterye', 'Trucks with batteries'], ['Radiogolwe alleen', 'Radio waves alone']], ['Die lyne hang aan pilare.', 'The lines hang from pylons.']),
+    q(3, ['Watter volgorde in ’n steenkoolkragstasie is korrek?', 'Which order in a coal power station is correct?'], ['Steenkool brand → water kook → stoom draai turbine → generator maak elektrisiteit', 'Coal burns → water boils → steam turns turbine → generator makes electricity'], [['Generator maak elektrisiteit → stoom → steenkool brand → water kook', 'Generator makes electricity → steam → coal burns → water boils'], ['Turbine draai → steenkool brand → generator → water kook', 'Turbine turns → coal burns → generator → water boils'], ['Water kook → steenkool brand → generator → turbine', 'Water boils → coal burns → generator → turbine']], ['Elke stap lei na die volgende.', 'Each step leads to the next.']),
+    q(3, ['Hoekom kan ons sê die energie in steenkool kom van die Son?', 'Why can we say the energy in coal comes from the Sun?'], ['Die plante waaruit dit vorm het sonlig opgevang', 'The plants it formed from captured sunlight'], [['Steenkool is gemaak in die Son', 'Coal was made in the Sun'], ['Steenkool skyn soos die Son', 'Coal shines like the Sun'], ['Die Son het niks daarmee te doen nie', 'The Sun has nothing to do with it']], ['Plante stoor sonenergie.', 'Plants store solar energy.']),
+    q(3, ['Wat gebeur in ’n onderstasie?', 'What happens in a substation?'], ['Die spanning word laer gemaak voor dit na huise gaan', 'The voltage is lowered before it goes to homes'], [['Steenkool word gebrand', 'Coal is burned'], ['Water word gekook', 'Water is boiled'], ['Die stroom word onderbreek, vir altyd', 'The current is cut off for ever']], ['Hoë spanning is te gevaarlik vir huise.', 'High voltage is too dangerous for homes.']),
+    q(3, ['Watter toestel gebruik die meeste drywing: ’n lamp van 10 W, ’n TV van 100 W, ’n koker van 2000 W of ’n selfoonlaaier van 5 W?', 'Which device uses the most power: a 10 W lamp, a 100 W TV, a 2000 W kettle or a 5 W phone charger?'], ['Die koker van 2000 W', 'The 2000 W kettle'], [['Die lamp van 10 W', 'The 10 W lamp'], ['Die TV van 100 W', 'The 100 W TV'], ['Die laaier van 5 W', 'The 5 W charger']], ['Hoe hoër die watt, hoe meer energie per sekonde.', 'The higher the watts, the more energy per second.']),
+    q(3, ['Wat is beurtkrag?', 'What is load-shedding?'], ['Areas word om die beurt afgeskakel as die vraag groter is as die aanbod', 'Areas are switched off in turn when demand is greater than supply'], [['Kragstasies word gratis gemaak', 'Power stations are made free'], ['Elektrisiteit raak goedkoper', 'Electricity gets cheaper'], ['Alle toestelle verbruik minder krag', 'All appliances use less power']], ['Daar is te min krag vir almal tegelyk.', 'There is too little power for everyone at once.']),
+    q(3, ['Hoekom is onwettige elektriese aansluitings gevaarlik?', 'Why are illegal electrical connections dangerous?'], ['Dit kan brande en elektriese skokke veroorsaak', 'They can cause fires and electric shocks'], [['Dit maak die drade ligter', 'They make the wires lighter'], ['Dit gee gratis krag veilig', 'They give free power safely'], ['Dit verander stroom in water', 'They turn current into water']], ['Die drade is nie veilig of goed geïsoleer nie.', 'The wires are not safe or well insulated.']),
+    q(4, ['’n Koker van 2 kW loop ’n halfuur lank. Hoeveel kWh gebruik dit?', 'A 2 kW kettle runs for half an hour. How many kWh does it use?'], ['1 kWh', '1 kWh'], [['0,5 kWh', '0.5 kWh'], ['2 kWh', '2 kWh'], ['4 kWh', '4 kWh']], ['2 kW × 0,5 h = 1 kWh.', '2 kW × 0.5 h = 1 kWh.']),
+    q(4, ['’n Ou gloeilamp van 100 W en ’n LED-lamp van 10 W brand elk 5 uur. Hoeveel meer energie gebruik die ou lamp?', 'An old 100 W bulb and a 10 W LED lamp each burn for 5 hours. How much more energy does the old bulb use?'], ['0,45 kWh', '0.45 kWh'], [['0,5 kWh', '0.5 kWh'], ['0,05 kWh', '0.05 kWh'], ['4,5 kWh', '4.5 kWh']], ['Ou: 0,1 kW × 5 = 0,5 kWh. LED: 0,01 × 5 = 0,05 kWh. Verskil 0,45 kWh.', 'Old: 0.1 kW × 5 = 0.5 kWh. LED: 0.01 × 5 = 0.05 kWh. Difference 0.45 kWh.']),
+    q(4, ['Watter besparing maak die grootste verskil?', 'Which saving makes the biggest difference?'], ['Die geiser se termostaat laer stel', 'Turning down the geyser’s thermostat'], [['Die selfoonlaaier uit die muur trek', 'Unplugging the phone charger'], ['Een 10 W-lamp afskakel', 'Switching off one 10 W lamp'], ['Die radio sagter draai', 'Turning the radio down']], ['Toestelle wat verhit, gebruik verreweg die meeste.', 'Devices that heat use by far the most.']),
+    q(4, ['Watter ketting wys hoe ’n TV se energie van die Son af kom?', 'Which chain shows how a TV’s energy comes from the Sun?'], ['Son → plante → steenkool → stoom → turbine → generator → TV', 'Sun → plants → coal → steam → turbine → generator → TV'], [['Son → TV → steenkool → plante', 'Sun → TV → coal → plants'], ['TV → generator → plante → Son', 'TV → generator → plants → Sun'], ['Steenkool → Son → TV → turbine', 'Coal → Sun → TV → turbine']], ['Die energie loop van die Son na plante, steenkool, stoom en uiteindelik elektrisiteit.', 'The energy flows from the Sun to plants, coal, steam and finally electricity.']),
+    q(4, ['Hoe verskil ’n windturbine van ’n steenkoolkragstasie?', 'How does a wind turbine differ from a coal power station?'], ['Die wind draai die turbine direk; geen brandstof of stoom nodig nie', 'The wind turns the turbine directly; no fuel or steam is needed'], [['Dit het geen generator nie', 'It has no generator'], ['Dit brand ook steenkool', 'It also burns coal'], ['Dit maak slegs hitte', 'It makes only heat']], ['Albei gebruik ’n turbine en generator.', 'Both use a turbine and a generator.']),
+    q(5, ['’n Steenkoolkragstasie verander omtrent ’n derde van die steenkool se energie in elektrisiteit. Waarheen gaan die res?', 'A coal power station changes about a third of the coal’s energy into electricity. Where does the rest go?'], ['Dit gaan as hitte na die omgewing, onder meer by die koeltorings', 'It goes as heat to the surroundings, including at the cooling towers'], [['Dit verdwyn', 'It disappears'], ['Dit word in die steenkool teruggesit', 'It is put back into the coal'], ['Dit word in die turbine gestoor vir altyd', 'It is stored in the turbine for ever']], ['Energie gaan nie verlore nie; die res is vermorsde hitte.', 'Energy is not lost; the rest is wasted heat.']),
+    q(5, ['’n Koker van 2 kW loop 6 minute (0,1 uur) per dag. Hoeveel kWh gebruik dit in 30 dae?', 'A 2 kW kettle runs 6 minutes (0.1 hour) a day. How many kWh does it use in 30 days?'], ['6 kWh', '6 kWh'], [['0,6 kWh', '0.6 kWh'], ['60 kWh', '60 kWh'], ['12 kWh', '12 kWh']], ['2 × 0,1 = 0,2 kWh per dag; × 30 = 6 kWh.', '2 × 0.1 = 0.2 kWh per day; × 30 = 6 kWh.']),
+    q(5, ['Watter stelling oor ’n stroombaan in jou huis is waar?', 'Which statement about a circuit in your home is true?'], ['Die toestel gebruik energie; die stroom loop in ’n lus terug', 'The appliance uses energy; the current flows back in a loop'], [['Die stroom word deur die toestel opgebruik', 'The current is used up by the appliance'], ['Die energie keer terug na die kragstasie', 'The energy returns to the power station'], ['Net die draad word warm; daar word geen energie gebruik nie', 'Only the wire gets warm; no energy is used']], ['Stroom gaan in ’n lus; die energie word oorgedra.', 'Current flows in a loop; the energy is transferred.']),
+  ],
+};
