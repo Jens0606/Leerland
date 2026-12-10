@@ -143,4 +143,130 @@ const U32: Unit = {
   ],
 };
 
-export const UNITS_ENGLISH4: Unit[] = [U31, U32];
+
+// ───────────────────────── Unit 33: pronoun types ─────────────────────────
+
+const PRO_TREE = `
+<g stroke="#333" stroke-width="2" fill="none"><path d="M200 70 L40 170M200 70 L108 170M200 70 L178 170M200 70 L250 170M200 70 L318 170M200 70 L370 170"/></g>
+<circle cx="200" cy="48" r="30" fill="#ffe9a8" stroke="#333" stroke-width="2"/>
+<circle cx="40" cy="190" r="26" fill="#cfe8f7" stroke="#333" stroke-width="2"/>
+<circle cx="108" cy="190" r="26" fill="#d5ecc2" stroke="#333" stroke-width="2"/>
+<circle cx="178" cy="190" r="26" fill="#ffd9c7" stroke="#333" stroke-width="2"/>
+<circle cx="250" cy="190" r="26" fill="#e6ddf8" stroke="#333" stroke-width="2"/>
+<circle cx="318" cy="190" r="26" fill="#f9d6e6" stroke="#333" stroke-width="2"/>
+<circle cx="370" cy="190" r="22" fill="#d2f0ee" stroke="#333" stroke-width="2"/>
+<g stroke="#333" stroke-width="2" fill="none"><path d="M185 40 q15 -14 30 0 q-15 14 -30 0"/></g>
+`;
+
+const U33: Unit = {
+  id: 'english-pronouns-types',
+  title: B('Voornaamwoorde van alle soorte', 'Relative, interrogative and indefinite pronouns'),
+  blurb: B('Who, which, whose, someone: die hele voornaamwoordfamilie.', 'Who, which, whose, someone: meet the whole pronoun family.'),
+  pic: 'busts-in-silhouette',
+  ages: ['9-11'],
+  pages: [
+    pg('The pronoun family', `A pronoun takes the place of a noun so that we do not repeat it. "Thandi lost Thandi's lunch box" sounds odd. "Thandi lost her lunch box" sounds right.\n\nYou already know personal pronouns (I, you, she, they) and possessive pronouns (mine, hers, ours). In this unit we add four more kinds: relative, interrogative, demonstrative and indefinite pronouns. Each kind does a different job in a sentence.`, { diagram: { svg: PRO_TREE, parts: [
+      part('root', 200, 48, 'Pronouns', 'Words that stand in for nouns.'),
+      part('pers', 40, 190, 'Personal', 'I, you, he, she, it, we, they, me, him, her, us, them.'),
+      part('poss', 108, 190, 'Possessive', 'mine, yours, his, hers, ours, theirs: no apostrophe!'),
+      part('rel', 178, 190, 'Relative', 'who, whom, whose, which, that, where: they join a describing part to a noun.'),
+      part('int', 250, 190, 'Interrogative', 'who, whom, whose, what, which: they ask questions.'),
+      part('dem', 318, 190, 'Demonstrative', 'this, that, these, those: they point at things.'),
+      part('ind', 370, 190, 'Indefinite', 'someone, anyone, everyone, nobody, anything: no particular person or thing.'),
+    ] } }),
+    pg('Relative pronouns', `A relative pronoun joins a describing part to a noun and avoids repeating it.\n\nwho: for people (The girl who won the race is my cousin.)\nwhich: for things and animals (The book, which is on the desk, is mine.)\nthat: for people or things (The tree that fell was old.)\nwhose: for ownership (The boy whose bike was stolen reported it.)\nwhere: for places (This is the town where my gran was born.)\n\nUse a comma before "which" when the extra detail could be left out. We do not use a comma before "that".`),
+    pg('Questions and pointing words', `Interrogative pronouns ask questions: Who took my pen? What is in the box? Which one is yours? Whose is this?\n\n"Who" asks about the subject: Who saw the thief? "Whom" asks about the object, and is common after a preposition: To whom did you give the key?\n\nDemonstrative pronouns point to things and stand alone: this and these (near), that and those (far). "I like that." (pronoun) but "I like that cake." (here "that" describes the cake, so it is not a pronoun).`),
+    pg('Someone, anyone, nobody', `Indefinite pronouns do not name a particular person or thing: someone, anyone, everyone, nobody, something, anything, everything, nothing, anywhere.\n\nThey take singular verbs: Everyone is here. Nobody has seen it.\n\nThe missing lunch box: Lwazi's blue lunch box was missing. "Anyone who was in the classroom could have taken it," said Mrs Pillay. Nobody had seen anything. Then Lwazi remembered something: he had left it on the bus.`, { pic: 'school-backpack' }),
+  ],
+  asks: [
+    k(1, 'Which word is a relative pronoun? "The girl who won the race is my cousin."', 'who', ['girl', 'race', 'cousin'], '"Who" joins the describing part "won the race" to the noun "girl".'),
+    k(1, 'Which pronoun do we use to join a describing part to a PERSON? "The man ___ fixed our roof is Mr Khoza."', 'who', ['which', 'where', 'whose'], '"Who" is for people.'),
+    k(1, 'Which of these is an indefinite pronoun?', 'someone', ['whose', 'which', 'that'], '"Someone" does not name a particular person.'),
+    k(1, 'Choose the word: "The boy ___ bicycle was stolen reported it."', 'whose', ['who', 'which', 'that'], '"Whose" shows ownership: the bicycle belongs to the boy.'),
+    k(2, 'Choose the word: "The soup, ___ was very hot, burnt my tongue."', 'which', ['who', 'whose', 'where'], '"Which" is for things, and the comma shows it is extra detail.'),
+    k(2, 'Choose the word: "This is the town ___ my gran was born."', 'where', ['who', 'whose', 'whom'], '"Where" is the relative pronoun for places.'),
+    k(2, 'Which sentence contains an interrogative pronoun?', 'What did you find under the bed?', ['I found the keys that were lost.', 'Nobody saw the thief.', 'Those are my shoes.'], '"What" asks a question. The others contain a relative, an indefinite and a demonstrative pronoun.'),
+    k(2, 'What kind of pronoun is "those" in "Those are my shoes"?', 'demonstrative', ['relative', 'interrogative', 'indefinite'], '"Those" points at things far from the speaker and stands alone.'),
+    k(2, 'Which sentence has an indefinite pronoun?', 'Someone left the gate open.', ['Whose gate is open?', 'That gate is open.', 'The man who left is gone.'], '"Someone" is indefinite. "Whose" is interrogative, "that" demonstrative and "who" relative.'),
+    k(2, 'Choose the correct verb: "Everyone ___ here."', 'is', ['are', 'were', 'have'], '"Everyone" is an indefinite pronoun and takes a singular verb.'),
+    k(3, 'Which sentence joins "The girl won a prize. The girl lives next door." correctly?', 'The girl who lives next door won a prize.', ['The girl which lives next door won a prize.', 'The girl whose lives next door won a prize.', 'The girl where lives next door won a prize.'], '"Who" is the relative pronoun for a person that does something.'),
+    k(3, 'Choose the word: "The dog ___ ears are floppy is a beagle."', 'whose', ['who', 'which', 'where'], 'The ears belong to the dog, so we need the ownership word "whose".'),
+    k(3, 'In "Whose jacket is this?" which word is the interrogative pronoun?', 'Whose', ['jacket', 'is', 'this'], '"Whose" asks who owns the jacket. ("This" is a demonstrative pronoun, and "jacket" is a noun.)'),
+    k(3, 'Which sentence contains a demonstrative pronoun standing alone?', 'I like that.', ['I like that cake.', 'I like the cake that you baked.', 'I like whoever came.'], 'In "I like that." the word "that" replaces a noun. In "that cake" it describes the noun.'),
+    k(3, 'Which sentence is correct?', 'Nobody has seen my pencil case.', ['Nobody have seen my pencil case.', 'Nobody have not seen my pencil case.', 'Nobody are seeing my pencil case.'], '"Nobody" is singular, so the verb is "has".'),
+    k(3, 'Choose the word: "Do you know ___ took my lunch box?"', 'who', ['whose', 'where', 'whom'], '"Who" asks about the person who did the action (the subject).'),
+    k(4, 'Which sentence uses "whom" correctly?', 'To whom did you give the key?', ['Whom took the key?', 'Whom is at the door?', 'The girl whom won the race is tall.'], '"Whom" is used for the object, and often follows a preposition such as "to".'),
+    k(4, 'In "The tree that fell was an old gum", what kind of pronoun is "that"?', 'relative', ['demonstrative', 'interrogative', 'indefinite'], '"That" joins "fell" to the noun "tree", so it is a relative pronoun.'),
+    k(4, 'Which sentence uses "which" correctly?', 'The car, which is red, is Dad\'s.', ['The man, which is tall, is my uncle.', 'The girl which sang is my friend.', 'The woman which owns the shop is kind.'], '"Which" is for things and animals, never for people.'),
+    k(4, 'In which sentence is "that" a RELATIVE pronoun?', 'The cake that Gran baked is gone.', ['That is a big cake.', 'I want that one.', 'Who baked that?'], 'Only in the first does "that" join "Gran baked" to the noun "cake".'),
+    k(4, 'Which sentence contains both an indefinite and a relative pronoun?', 'Everyone who came enjoyed it.', ['Whose bag is this?', 'Someone took mine.', 'The girl who won is tall.'], '"Everyone" is indefinite and "who" is relative.'),
+    k(5, 'Which sentence has no mistake?', 'Nobody knows whose bag this is.', ['Nobody know whose bag this is.', 'Nobody knows who\'s bag this is.', 'Nobody knows which bag whose this is.'], '"Nobody" takes "knows". "Whose" shows ownership; "who\'s" means "who is".'),
+    k(5, 'Read: "Anyone who was in the classroom could have taken it." Which word is the relative pronoun?', 'who', ['Anyone', 'could', 'taken'], '"Anyone" is indefinite. "Who" joins "was in the classroom" to "anyone".'),
+    k(5, 'Which statement about "who" is true?', 'It is interrogative in "Who is at the door?" and relative in "The man who is at the door is my uncle."', ['It is always interrogative.', 'It is relative in both of those sentences.', 'It is indefinite in "Who is at the door?"'], 'The same word can do different jobs: asking a question, or joining a describing part to a noun.'),
+    k(5, 'Which sentence uses the pronoun "that" correctly to join two ideas?', 'The bus that we missed was full.', ['The bus whom we missed was full.', 'The bus where we missed was full.', 'The bus whose we missed was full.'], '"That" can refer to things. "Whom" is for people, "where" for places and "whose" for ownership.'),
+  ],
+};
+
+// ───────────────────────── Unit 34: gerunds and infinitives ─────────────────────────
+
+const VERB_MACHINE = `
+<rect x="20" y="115" width="70" height="50" rx="10" fill="#ffe9a8" stroke="#333" stroke-width="2"/>
+${ARROW('M92 140 H128 M120 132 L128 140 L120 148')}
+<rect x="130" y="40" width="110" height="220" rx="16" fill="#cfe8f7" stroke="#333" stroke-width="3"/>
+<circle cx="185" cy="150" r="34" fill="#fff" stroke="#333" stroke-width="2"/>
+<path d="M170 150 L185 135 L200 150 L185 165Z" fill="#ffb15e" stroke="#333" stroke-width="2"/>
+<g stroke="#333" stroke-width="2" fill="none"><path d="M242 70 H270M242 120 H270M242 170 H270M242 220 H270"/></g>
+<rect x="272" y="50" width="115" height="40" rx="8" fill="#d5ecc2" stroke="#333" stroke-width="2"/>
+<rect x="272" y="100" width="115" height="40" rx="8" fill="#ffd9c7" stroke="#333" stroke-width="2"/>
+<rect x="272" y="150" width="115" height="40" rx="8" fill="#e6ddf8" stroke="#333" stroke-width="2"/>
+<rect x="272" y="200" width="115" height="40" rx="8" fill="#f9d6e6" stroke="#333" stroke-width="2"/>
+`;
+
+const U34: Unit = {
+  id: 'english-gerunds-infinitives',
+  title: B('Gerundium en infinitief', 'Gerunds, infinitives and finite verbs'),
+  blurb: B('Een werkwoord, baie gedaantes: speel, om te speel, speel as selfstandige naamwoord.', 'One verb, many shapes: play, to play, playing, played.'),
+  pic: 'gear',
+  ages: ['9-11'],
+  pages: [
+    pg('Finite or not?', `A finite verb is a verb that has a subject and shows tense. It changes to fit the subject and the time: Thabo plays. Thabo played. The children play.\n\nSome verb forms do not show tense or person. They are called non-finite. There are three kinds that we use all the time: the infinitive (to play), the gerund (playing, used as a noun) and the participle (playing or played, used to describe or to help make a tense).\n\nEvery full sentence needs at least one finite verb.`, { diagram: { svg: VERB_MACHINE, parts: [
+      part('in', 55, 140, 'The verb "play"', 'The plain verb goes into the machine.'),
+      part('mach', 185, 150, 'The verb machine', 'Same verb, four different shapes with four different jobs.'),
+      part('inf', 330, 70, 'Infinitive', 'to play: to + the plain verb. "I want to play."'),
+      part('ger', 330, 120, 'Gerund', 'playing used as a noun. "Playing is fun."'),
+      part('pp1', 330, 170, 'Present participle', 'playing as part of a verb or as an adjective. "She is playing." "the playing children"'),
+      part('pp2', 330, 220, 'Past participle', 'played in "have played" or as an adjective: "a played-out joke".'),
+    ] } }),
+    pg('The infinitive', `The infinitive is "to" + the plain verb: to swim, to read, to win. It names an action without saying who does it or when.\n\nShe wants to swim. (finite verb "wants", infinitive "to swim")\n\nVerbs that are followed by an infinitive: want, hope, decide, promise, refuse, plan, learn.\n\nHe decided to leave. They refused to answer. I hope to visit Kruger.\n\nThe infinitive can also be the subject: To win is not everything.`),
+    pg('The gerund', `A gerund is the -ing form of a verb used as a noun. It can be the subject: Swimming is fun. It can be an object: She enjoys swimming. It can come after a preposition: He is good at drawing.\n\nVerbs followed by a gerund: enjoy, finish, avoid, practise, mind, suggest.\n\nShe practises dancing every day. He avoids speaking in public.\n\nNotice "look forward to meeting you". Here "to" is a preposition, so a gerund follows it.`, { fun: 'A gerund looks exactly like a present participle. You can only tell them apart by their job in the sentence.' }),
+    pg('Participles', `A present participle is the -ing form used as part of a verb (She is swimming) or as an adjective (a running tap, a sleeping lion). A past participle is the form used in "have played" or "was broken", or as an adjective (broken glass, a closed door).\n\nHow do you tell a gerund from a present participle? A gerund works as a noun: Swimming is fun. A present participle describes, or helps make a verb: The swimming children laughed.\n\nA passage: Zanele enjoys swimming and hopes to join the school team. Reading is her second love, but running tires her out. She plans to train harder this year.`),
+  ],
+  asks: [
+    k(1, 'Which of these is an infinitive?', 'to swim', ['swimming', 'swims', 'swam'], 'An infinitive is "to" + the plain verb.'),
+    k(1, 'Which word is a gerund? "Reading is fun."', 'Reading', ['is', 'fun', 'There is no gerund.'], '"Reading" is an -ing form that works as a noun (the subject).'),
+    k(1, 'Which word is the finite verb in "Thabo likes to play"?', 'likes', ['to play', 'Thabo', 'to'], '"Likes" has a subject (Thabo) and shows tense. "To play" is an infinitive.'),
+    k(1, 'Choose the correct form: "She wants ___ a doctor."', 'to be', ['being', 'be', 'been'], '"Want" is followed by an infinitive.'),
+    k(2, 'Which sentence has a gerund as its subject?', 'Swimming keeps you fit.', ['She is swimming.', 'The swimming kids laughed.', 'We went to swim.'], 'In the first sentence "Swimming" is a noun doing the job of subject.'),
+    k(2, 'Choose the correct form: "He enjoys ___."', 'playing', ['to play', 'play', 'played'], '"Enjoy" is followed by a gerund.'),
+    k(2, 'Choose the correct form: "We decided ___ early."', 'to leave', ['leaving', 'left', 'leave'], '"Decide" is followed by an infinitive.'),
+    k(2, 'What is a finite verb?', 'A verb that has a subject and shows tense.', ['A verb that always ends in -ing.', 'A verb that has "to" in front of it.', 'A verb that works as a noun.'], 'Finite verbs change with the subject and the time of the action.'),
+    k(2, 'In "The running tap wasted water", which word is a present participle used as an adjective?', 'running', ['tap', 'wasted', 'water'], '"Running" describes the noun "tap".'),
+    k(2, 'In "The broken window was replaced", which word is a past participle used as an adjective?', 'broken', ['window', 'was', 'replaced'], '"Broken" describes the noun "window". (The word "replaced" is part of the verb.)'),
+    k(3, 'Choose the correct form: "Lerato is good at ___."', 'drawing', ['to draw', 'draw', 'drew'], 'After a preposition ("at") we use a gerund.'),
+    k(3, 'Which verb is followed by a gerund?', 'finish', ['want', 'hope', 'refuse'], 'We say "finish reading". The other three are followed by an infinitive.'),
+    k(3, 'Which sentence is correct?', 'She refused to answer.', ['She refused answering.', 'She refused answer.', 'She refused answered.'], '"Refuse" is followed by an infinitive.'),
+    k(3, 'In which sentence is "swimming" a gerund?', 'Swimming is good exercise.', ['She is swimming now.', 'The swimming boy waved.', 'Swimming across the river, he saw a crocodile.'], 'Only in the first is "swimming" a noun (the subject).'),
+    k(3, 'Which sentence has exactly TWO non-finite verbs?', 'She enjoys swimming and hopes to join the team.', ['She swims and runs every day.', 'The team trains every day.', 'She wants to win.'], '"Swimming" (gerund) and "to join" (infinitive) are non-finite. The finite verbs are "enjoys" and "hopes".'),
+    k(3, 'Which of these forms of "swim" is finite?', 'swims', ['swimming', 'to swim', 'swum'], '"Swims" shows present tense and agrees with a singular subject.'),
+    k(4, 'In "Playing in the sun makes me want to sleep", which two words are a gerund and an infinitive?', 'Playing, to sleep', ['makes, to sleep', 'Playing, makes', 'want, sleep'], '"Playing" works as a noun (subject) and "to sleep" is "to" + verb. "Makes" and "want" are finite.'),
+    k(4, 'In "I saw a sleeping lion", what is "sleeping"?', 'a present participle used as an adjective', ['a gerund used as a subject', 'an infinitive', 'a finite verb'], '"Sleeping" describes the lion. It does not work as a noun.'),
+    k(4, 'Which sentence is correct?', 'I look forward to meeting you.', ['I look forward to meet you.', 'I look forward meeting you.', 'I look forward to be meeting you.'], 'In "look forward to", "to" is a preposition, so it must be followed by a gerund.'),
+    k(4, 'In which sentence is a gerund the OBJECT of the verb?', 'Thabo hates cleaning his room.', ['Cleaning his room is tiring.', 'He is cleaning his room.', 'He wants to clean his room.'], 'In the first, "cleaning his room" is what Thabo hates. In the second it is the subject.'),
+    k(4, 'Which of these is NOT a non-finite form of "sing"?', 'sings', ['to sing', 'singing', 'sung'], '"Sings" is finite: it shows present tense for a singular subject.'),
+    k(5, 'Which sentence uses a gerund and an infinitive correctly?', 'Lindiwe practises dancing because she hopes to win.', ['Lindiwe practises to dance because she hopes winning.', 'Lindiwe practises dance because she hopes to winning.', 'Lindiwe practising dances because she hopes win.'], '"Practise" takes a gerund, and "hope" takes an infinitive.'),
+    k(5, 'In "Running late, Sipho grabbed his bag", what is "running"?', 'a present participle describing Sipho', ['a gerund used as the subject', 'an infinitive', 'a finite verb'], '"Running late" describes Sipho. It is not a noun, so it is not a gerund.'),
+    k(5, 'Which sentence has a mistake with the verb form?', 'He avoids to speak in public.', ['She enjoys singing in the shower.', 'They hope to visit Kruger.', 'Seeing is believing.'], '"Avoid" is followed by a gerund: "He avoids speaking in public."'),
+  ],
+};
+
+export const UNITS_ENGLISH4: Unit[] = [U31, U32, U33, U34];
