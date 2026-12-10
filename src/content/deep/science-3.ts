@@ -601,3 +601,110 @@ const U19: Unit = {
     q(5, ['’n Sonpaneel op ’n dak verskaf krag aan ’n waterkoker. Watter ketting wys wat gebeur?', 'A solar panel on a roof powers a kettle. Which chain shows what happens?'], ['Lig → elektriese energie → hitte in die water', 'Light → electrical energy → heat in the water'], [['Hitte → lig → elektriese energie', 'Heat → light → electrical energy'], ['Elektriese energie → lig → klank', 'Electrical energy → light → sound'], ['Klank → elektriese energie → water', 'Sound → electrical energy → water']], ['Die paneel verander lig in elektrisiteit, en die koker verander dit in hitte.', 'The panel changes light into electricity, and the kettle changes it into heat.']),
   ],
 };
+
+// ---------- Unit 20: fuels and fire safety ----------
+const fireSvg =
+  `<polygon points="200,28 345,255 55,255" fill="#fff3e0" stroke="none"/>` +
+  `<line x1="200" y1="28" x2="55" y2="255" stroke="#8d6e3c" stroke-width="12" stroke-linecap="round"/>` +
+  `<line x1="200" y1="28" x2="345" y2="255" stroke="#e53935" stroke-width="12" stroke-linecap="round"/>` +
+  `<line x1="55" y1="255" x2="345" y2="255" stroke="#42a5f5" stroke-width="12" stroke-linecap="round"/>` +
+  `<path d="M200 220 C165 195 175 160 195 135 C196 155 210 160 215 150 C240 175 235 205 200 220 Z" fill="#ff9800" ${S}/><path d="M200 218 C185 205 190 190 200 178 C212 192 214 207 200 218 Z" fill="#ffe082" stroke="none"/>`;
+const jarSvg =
+  `<rect x="0" y="252" width="400" height="48" fill="#d7c4a3" ${S}/>` +
+  [[70, 30, 110, 130], [200, 150, 250, 90], [335, 290, 390, 30]].map(([c, x1, x2, top]) => `<rect x="${x1}" y="${top}" width="${x2 - x1}" height="${252 - top}" fill="#e3f2fd" fill-opacity="0.7" ${S}/><rect x="${c - 5}" y="${222}" width="10" height="30" fill="#fff8e1" ${S}/><path d="M${c} 208 C${c - 7} 216 ${c - 5} 222 ${c} 222 C${c + 5} 222 ${c + 7} 216 ${c} 208 Z" fill="#ff9800" ${S}/>`).join('');
+
+const U20: Unit = {
+  id: 'sci-fuels-fire',
+  title: B('Brandstowwe en vuurveiligheid', 'Fuels and fire safety'),
+  blurb: B('Wat het ’n vuur nodig, en hoe keer jy dit?', 'What does a fire need, and how do you stop one?'),
+  pic: 'fire',
+  ages: ['6-8', '9-11'],
+  pages: [
+    pg(
+      ['Brandstowwe', 'Fuels'],
+      [
+        '’n Brandstof is ’n stof wat gestoorde energie het wat ons deur te brand kan laat los. Voorbeelde: hout, steenkool, petrol, paraffien, gas en kaarsvet. Kos is ook ’n soort brandstof vir jou liggaam.\n\nWanneer ’n brandstof brand, word die gestoorde chemiese energie hitte en lig. Verskillende brandstowwe gee verskillende hoeveelhede hitte: ’n kilogram petrol gee baie meer as ’n kilogram droë hout.\n\nSteenkool en petrol is fossielbrandstowwe en sal een dag opraak.',
+        'A fuel is a substance with stored energy that we can release by burning. Examples: wood, coal, petrol, paraffin, gas and candle wax. Food is also a kind of fuel for your body.\n\nWhen a fuel burns, the stored chemical energy becomes heat and light. Different fuels give different amounts of heat: a kilogram of petrol gives much more than a kilogram of dry wood.\n\nCoal and petrol are fossil fuels and will one day run out.',
+      ],
+      { pic: 'fire' },
+    ),
+    pg(
+      ['Die vuurdriehoek', 'The fire triangle'],
+      [
+        'Vir ’n vuur is drie dinge nodig: brandstof, hitte en suurstof (uit die lug). Dit word die vuurdriehoek genoem.\n\nHaal een weg en die vuur gaan dood. Water neem hitte weg. ’n Brandblanket of deksel hou lug weg (suurstof). ’n Brandstrook, waar plante weggeneem is, laat die vuur sonder brandstof. Skakel jy die gaskraan toe, is die brandstof weg.',
+        'A fire needs three things: fuel, heat and oxygen (from the air). This is called the fire triangle.\n\nTake one away and the fire goes out. Water takes away heat. A fire blanket or a lid keeps air (oxygen) away. A firebreak, where plants have been cleared, leaves the fire without fuel. If you turn off the gas tap, the fuel is gone.',
+      ],
+      {
+        diagram: {
+          svg: fireSvg,
+          parts: [
+            part('fuel', 125, 140, ['Brandstof', 'Fuel'], ['Hout, gas, paraffien … sonder brandstof brand niks.', 'Wood, gas, paraffin … without fuel nothing burns.']),
+            part('heat', 275, 140, ['Hitte', 'Heat'], ['’n Vonk of vlam om die brandstof warm genoeg te maak. Water neem hitte weg.', 'A spark or flame to heat the fuel enough. Water takes heat away.']),
+            part('oxygen', 200, 255, ['Suurstof', 'Oxygen'], ['Omtrent ’n vyfde van lug is suurstof. Sonder suurstof gaan ’n vuur dood.', 'About a fifth of air is oxygen. Without oxygen a fire goes out.']),
+            part('flame', 200, 185, ['Vlam', 'Flame'], ['Die vuur kan net bestaan as al drie sye daar is.', 'The fire can only exist if all three sides are present.']),
+          ],
+        },
+      },
+    ),
+    pg(
+      ['Die kers-onder-’n-pot-toets', 'The candle-under-a-jar test'],
+      [
+        'Plaas drie kerse en dek hulle met ’n klein, ’n medium en ’n groot glaspot. Hulle brand almal tot die suurstof in die pot opraak, en dan gaan hulle dood.\n\nIn een toets het die kerse 10 s, 20 s en 40 s gebrand. Hoe groter die pot, hoe meer lug en dus hoe meer suurstof, en hoe langer brand die kers.\n\nDie toets is regverdig as die kerse dieselfde grootte is en elkeen op dieselfde manier aangesteek word.',
+        'Place three candles and cover them with a small, a medium and a large glass jar. They all burn until the oxygen in the jar is used up, and then they go out.\n\nIn one test the candles burned for 10 s, 20 s and 40 s. The bigger the jar, the more air and so the more oxygen, and the longer the candle burns.\n\nThe test is fair if the candles are the same size and each is lit in the same way.',
+      ],
+      {
+        diagram: {
+          svg: jarSvg,
+          parts: [
+            part('small', 70, 150, ['Klein pot', 'Small jar'], ['Min lug, min suurstof: die kers brand omtrent 10 s.', 'Little air, little oxygen: the candle burns about 10 s.']),
+            part('medium', 200, 120, ['Medium pot', 'Medium jar'], ['Meer lug: omtrent 20 s.', 'More air: about 20 s.']),
+            part('large', 340, 100, ['Groot pot', 'Large jar'], ['Die meeste lug: omtrent 40 s.', 'The most air: about 40 s.']),
+            part('candle', 200, 238, ['Kers', 'Candle'], ['Die kersvet is die brandstof; die lont dra dit na die vlam.', 'The wax is the fuel; the wick carries it to the flame.']),
+          ],
+        },
+      },
+    ),
+    pg(
+      ['Brande in ons gemeenskappe', 'Fires in our communities'],
+      [
+        'Baie brande in huise begin met ’n onbewaakte kers, ’n omgeslane paraffienstoof of ’n verkeerd gekoppelde elektriese toestel. Te veel toestelle in een multi-prop kan drade oorverhit.\n\nVoorkom brande: laat nooit ’n brandende kers of stoof sonder toesig nie. Vul ’n paraffienstoof nie as dit nog brand of warm is nie. Bêre brandstowwe in geëtiketteerde houers waar kinders nie kan kom nie. Hou aanvang-materiaal weg van vure. Moet nooit ’n onwettige elektriese koppeling gebruik nie.',
+        'Many house fires begin with an unattended candle, a knocked-over paraffin stove or a faulty electrical appliance. Too many appliances in one multi-plug can overheat the wires.\n\nPrevent fires: never leave a burning candle or stove unattended. Do not refill a paraffin stove while it is still burning or hot. Store fuels in labelled containers where children cannot reach them. Keep flammable things away from fires. Never use an illegal electrical connection.',
+      ],
+      { pic: 'house' },
+    ),
+    pg(
+      ['As daar ’n brand is', 'If there is a fire'],
+      [
+        'Bly kalm en kom uit. Maak die deur toe as jy kan, hardloop nie terug in nie, en gaan staan op ’n veilige plek buite. Rook is warm en styg, so kruip laag onder die rook waar die lug skoner is.\n\nBel dan die brandweer: 112 vanaf ’n selfoon, of die plaaslike brandweer se nommer, wat in jou huis op ’n lys moet wees.\n\nAs jou klere aan die brand slaan: staan stil, val op die grond en rol. Gooi nooit water op ’n brandende olie- of elektriese vuur nie.',
+        'Stay calm and get out. Close the door if you can, do not run back in, and stand at a safe place outside. Smoke is hot and rises, so crawl low under the smoke where the air is cleaner.\n\nThen call the fire brigade: 112 from a cellphone, or the local fire brigade’s number, which should be on a list in your home.\n\nIf your clothes catch fire: stop, drop to the ground and roll. Never throw water on burning oil or an electrical fire.',
+      ],
+      { pic: 'fire-engine', fun: ['Veldbrande in die fynbos is deel van die natuur: sommige fynbosplante het die hitte nodig om saad te laat uitkom.', 'Veld fires in the fynbos are part of nature: some fynbos plants need the heat to make their seeds sprout.'] },
+    ),
+  ],
+  asks: [
+    q(1, ['Wat het ’n vuur nodig?', 'What does a fire need?'], ['Brandstof, hitte en suurstof', 'Fuel, heat and oxygen'], [['Water, wind en klip', 'Water, wind and stone'], ['Net hitte en brandstof', 'Only heat and fuel'], ['Skadu, hitte en rook', 'Shade, heat and smoke']], ['Dit is die vuurdriehoek.', 'This is the fire triangle.']),
+    q(1, ['Watter een is ’n brandstof?', 'Which one is a fuel?'], ['Paraffien', 'Paraffin'], [['Water', 'Water'], ['Sand', 'Sand'], ['Glas', 'Glass']], ['Paraffien stoor energie en brand.', 'Paraffin stores energy and burns.']),
+    q(1, ['Wat laat ’n brandende brandstof los?', 'What does a burning fuel release?'], ['Hitte en lig', 'Heat and light'], [['Net klank', 'Only sound'], ['Kou', 'Cold'], ['Water', 'Water']], ['Die gestoorde energie word hitte en lig.', 'The stored energy becomes heat and light.']),
+    q(1, ['Wat het ’n vuur behalwe brandstof en hitte nog nodig?', 'What does a fire need besides fuel and heat?'], ['Suurstof (lug)', 'Oxygen (air)'], [['Stikstof alleen', 'Nitrogen alone'], ['Reën', 'Rain'], ['Sonlig', 'Sunlight']], ['Sonder suurstof brand niks.', 'Without oxygen nothing burns.']),
+    q(2, ['Hoekom brand ’n kers langer onder ’n groot pot as onder ’n klein pot?', 'Why does a candle burn longer under a large jar than under a small jar?'], ['Daar is meer suurstof in die groot pot', 'There is more oxygen in the large jar'], [['Die groot pot is warmer', 'The large jar is warmer'], ['Die kers is groter', 'The candle is bigger'], ['Glas gee brandstof aan die kers', 'Glass gives fuel to the candle']], ['Meer lug beteken meer suurstof.', 'More air means more oxygen.']),
+    q(2, ['Wat veroorsaak dikwels brande in huise?', 'What often causes fires in homes?'], ['’n Onbewaakte kers of paraffienstoof', 'An unattended candle or paraffin stove'], [['’n Boek op ’n rak', 'A book on a shelf'], ['’n Glas water', 'A glass of water'], ['’n Gesluite deur', 'A closed door']], ['Vlamme kan dinge aan die brand steek.', 'Flames can set things alight.']),
+    q(2, ['Hoekom kruip jy laag in ’n kamer vol rook?', 'Why do you crawl low in a room full of smoke?'], ['Rook is warm en styg; die lug onder is skoner', 'Smoke is hot and rises; the air below is cleaner'], [['Rook sak na die vloer', 'Smoke sinks to the floor'], ['Dis makliker om te kruip as om te loop', 'It is easier to crawl than to walk'], ['Die vloer is koeler as buite', 'The floor is cooler than outside']], ['Hitte laat rook opstyg.', 'Heat makes smoke rise.']),
+    q(2, ['Wat doen jy eerste as daar ’n brand in jou huis is?', 'What do you do first if there is a fire in your home?'], ['Kom uit en gaan staan op ’n veilige plek', 'Get out and stand at a safe place'], [['Gaan weggekruip onder jou bed', 'Hide under your bed'], ['Gaan haal jou speelgoed', 'Go and fetch your toys'], ['Maak al die vensters oop en wag', 'Open all the windows and wait']], ['Veiligheid gaan voor besittings.', 'Safety comes before possessions.']),
+    q(2, ['Watter een het gestoorde chemiese energie?', 'Which one has stored chemical energy?'], ['Petrol', 'Petrol'], [['’n Koue klip', 'A cold stone'], ['Water in ’n glas', 'Water in a glass'], ['’n Spieël', 'A mirror']], ['Petrol is ’n brandstof.', 'Petrol is a fuel.']),
+    q(2, ['Watter kant van die vuurdriehoek neem water weg?', 'Which side of the fire triangle does water take away?'], ['Hitte', 'Heat'], [['Brandstof', 'Fuel'], ['Suurstof', 'Oxygen'], ['Geen een nie', 'None of them']], ['Water koel die brandstof af.', 'Water cools the fuel.']),
+    q(3, ['Brandweermanne maak ’n strook veld skoon voor ’n veldbrand. Watter deel van die driehoek verwyder hulle?', 'Firefighters clear a strip of veld in front of a veld fire. Which part of the triangle are they removing?'], ['Brandstof', 'Fuel'], [['Hitte', 'Heat'], ['Suurstof', 'Oxygen'], ['Die lug', 'The wind']], ['Geen plante, geen brandstof.', 'No plants, no fuel.']),
+    q(3, ['Jy sit ’n deksel op ’n brandende pan. Wat verwyder jy?', 'You put a lid on a burning pan. What do you remove?'], ['Suurstof', 'Oxygen'], [['Brandstof', 'Fuel'], ['Hitte', 'Heat'], ['Niks nie', 'Nothing']], ['Die deksel hou lug uit.', 'The lid keeps air out.']),
+    q(3, ['Dieselfde hoeveelheid van elke brandstof verhit 1 liter water: hout met 10 °C, steenkool met 20 °C, paraffien met 30 °C. Watter een het die meeste hitte gelaat?', 'The same amount of each fuel heats 1 litre of water: wood by 10 °C, coal by 20 °C, paraffin by 30 °C. Which gave the most heat?'], ['Paraffien', 'Paraffin'], [['Hout', 'Wood'], ['Steenkool', 'Coal'], ['Almal ewe veel', 'All the same']], ['Die meeste temperatuurstyging beteken die meeste hitte.', 'The biggest temperature rise means the most heat.']),
+    q(3, ['Wat is die veiligste ding om met ’n paraffienstoof te doen?', 'What is the safest thing to do with a paraffin stove?'], ['Dit nooit vul solank dit brand of warm is nie', 'Never refill it while it is burning or hot'], [['Dit naby die gordyne sit om warm te hou', 'Put it near the curtains to keep warm'], ['Dit vol laat brand terwyl jy slaap', 'Leave it burning while you sleep'], ['Dit met water vul', 'Fill it with water']], ['Paraffien kan aan die brand slaan.', 'Paraffin can catch fire.']),
+    q(3, ['Hoekom is dit gevaarlik om baie toestelle in een multi-prop te steek?', 'Why is it dangerous to plug many appliances into one multi-plug?'], ['Te veel stroom kan die drade oorverhit en ’n brand begin', 'Too much current can overheat the wires and start a fire'], [['Die toestelle raak koud', 'The appliances get cold'], ['Dit gebruik minder krag', 'It uses less power'], ['Dit maak die toestelle ligter', 'It makes the appliances lighter']], ['Oorverhitte drade is ’n brandgevaar.', 'Overheated wires are a fire hazard.']),
+    q(3, ['Jy het uit ’n brandende huis gekom en onthou die kat is nog binne. Wat doen jy?', 'You have got out of a burning house and remember the cat is still inside. What do you do?'], ['Sê dit vir die brandweer; gaan nie terug in nie', 'Tell the firefighters; do not go back in'], [['Hardloop terug in om hom te haal', 'Run back in to fetch it'], ['Wag tot die rook weg is en gaan dan in', 'Wait until the smoke clears and go in'], ['Sê niemand nie', 'Tell nobody']], ['Terugkeer in ’n brand is baie gevaarlik.', 'Going back into a fire is very dangerous.']),
+    q(4, ['Kerse onder ’n klein, medium en groot pot brand 10 s, 20 s en 40 s. Wat is die verband?', 'Candles under a small, medium and large jar burn for 10 s, 20 s and 40 s. What is the relationship?'], ['Meer lug beteken ’n langer brandtyd', 'More air means a longer burning time'], [['Groter potte maak kerse vinniger dood', 'Bigger jars put candles out sooner'], ['Die grootte van die pot maak nie ’n verskil nie', 'The size of the jar makes no difference'], ['Die kers brand altyd 40 s', 'The candle always burns for 40 s']], ['Met meer suurstof brand dit langer.', 'With more oxygen it burns longer.']),
+    q(4, ['Pas by: ’n brandblanket, water, die gaskraan toedraai. Watter drie dinge verwyder hulle (in dieselfde volgorde)?', 'Match: a fire blanket, water, turning off the gas tap. Which three things do they remove (in the same order)?'], ['Suurstof, hitte, brandstof', 'Oxygen, heat, fuel'], [['Hitte, suurstof, brandstof', 'Heat, oxygen, fuel'], ['Brandstof, hitte, suurstof', 'Fuel, heat, oxygen'], ['Suurstof, brandstof, hitte', 'Oxygen, fuel, heat']], ['Blanket: lug; water: hitte; kraan: gas (brandstof).', 'Blanket: air; water: heat; tap: gas (fuel).']),
+    q(4, ['Olie in ’n pan brand. Hoekom moet jy nie water daarop gooi nie?', 'Oil in a pan is burning. Why should you not pour water on it?'], ['Die brandende olie spat en versprei die vuur; gebruik ’n deksel', 'The burning oil splashes and spreads the fire; use a lid'], [['Water maak olie ’n beter brandstof', 'Water makes oil a better fuel'], ['Water verander in olie', 'Water turns into oil'], ['Water het geen uitwerking nie', 'Water has no effect']], ['Die pan se deksel neem suurstof weg sonder om die olie te laat spat.', 'The pan’s lid takes away oxygen without making the oil splash.']),
+    q(4, ['Hoekom brand droë gras vinniger as ’n dik stomp?', 'Why does dry grass burn faster than a thick log?'], ['Dun, droë dele warm gou op en het meer oppervlak in aanraking met lug', 'Thin, dry parts heat up quickly and have more surface in contact with air'], [['Gras het meer brandstof as ’n stomp', 'Grass has more fuel than a log'], ['Gras het geen suurstof nodig nie', 'Grass needs no oxygen'], ['Stompe brand nooit nie', 'Logs never burn']], ['Hitte en suurstof bereik dun gras makliker.', 'Heat and oxygen reach thin grass more easily.']),
+    q(4, ['’n Koolstofdioksied-blusser bedek vlamme met swaar gas wat lug wegdruk. Watter kant van die driehoek verwyder dit?', 'A carbon dioxide extinguisher covers flames with a heavy gas that pushes air away. Which side of the triangle does it remove?'], ['Suurstof', 'Oxygen'], [['Brandstof', 'Fuel'], ['Hitte', 'Heat'], ['Al drie', 'All three']], ['Die gas verdring die lug rondom die vlamme.', 'The gas pushes away the air around the flames.']),
+    q(5, ['Kerse brand 8 s onder ’n 250 ml-pot, 16 s onder 500 ml en 32 s onder 1000 ml. Wat sal jy vir ’n 750 ml-pot voorspel?', 'Candles burn for 8 s under a 250 ml jar, 16 s under 500 ml and 32 s under 1000 ml. What would you predict for a 750 ml jar?'], ['Omtrent 24 s', 'About 24 s'], [['Omtrent 12 s', 'About 12 s'], ['Omtrent 48 s', 'About 48 s'], ['Omtrent 16 s', 'About 16 s']], ['Elke 250 ml gee omtrent 8 s: 3 × 8 = 24 s.', 'Each 250 ml gives about 8 s: 3 × 8 = 24 s.']),
+    q(5, ['’n Kers gaan dood in ’n toe pot, al is daar nog lug binne. Hoekom?', 'A candle goes out in a closed jar, even though there is still air inside. Why?'], ['Net omtrent ’n vyfde van lug is suurstof, en dit is opgebruik', 'Only about a fifth of air is oxygen, and it has been used up'], [['Die lug word verander in brandstof', 'The air turns into fuel'], ['Daar is nog suurstof, maar dit is te koud', 'There is still oxygen, but it is too cold'], ['Die pot het alle lug verloor', 'The jar has lost all its air']], ['Die res van die lug (veral stikstof) laat nie ’n vuur brand nie.', 'The rest of the air (mainly nitrogen) does not make a fire burn.']),
+    q(5, ['Hoekom gebruik mens klein droë stokkies voordat jy groot houtblokke op ’n kampvuur sit?', 'Why do you use small dry sticks before putting big logs on a campfire?'], ['’n Vuurhoutjie se hitte kan klein stokkies gou aan die brand sit; hulle hitte steek dan die blokke aan', 'A match’s heat can quickly light small sticks; their heat then lights the logs'], [['Klein stokkies is ligter as blokke', 'Small sticks are lighter than logs'], ['Blokke brand sonder hitte', 'Logs burn without heat'], ['Klein stokkies hou suurstof weg', 'Small sticks keep oxygen away']], ['Die hitte word stap vir stap groter.', 'The heat builds up step by step.']),
+  ],
+};
