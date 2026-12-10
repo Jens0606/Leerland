@@ -565,7 +565,7 @@ const U35: Unit = {
     k(1, ['ŉ Hoek kleiner as 90° is ŉ …', 'An angle smaller than 90° is an …'], ['skerphoek', 'acute angle'], [['stomphoek', 'obtuse angle'], ['inspringende hoek', 'reflex angle'], ['gestrekte hoek', 'straight angle']], ['Skerp beteken kleiner as ŉ regte hoek.', 'Acute means smaller than a right angle.']),
     k(2, ['ŉ Hoek van 210° is ŉ …', 'An angle of 210° is a …'], ['inspringende hoek', 'reflex angle'], [['stomphoek', 'obtuse angle'], ['gestrekte hoek', 'straight angle'], ['skerphoek', 'acute angle']], ['Dit lê tussen 180° en 360°.', 'It lies between 180° and 360°.']),
     kn(2, ['Hoeveel regte hoeke is in 3/4 van ŉ draai?', 'How many right angles are in 3/4 of a turn?'], '3', ['2', '4', '6'], ['Elke kwart draai is ŉ regte hoek, en 3/4 = 3 kwarte.', 'Each quarter turn is a right angle, and 3/4 = 3 quarters.']),
-    kn(2, ['Deur hoeveel grade draai die minuutwyser van 12 na 4?', 'Through how many degrees does the minute hand turn from 12 to 4?'], '120°', ['90°', '240°', '60°'], ['4 uur-strepe × 30° = 120°.', '4 hour marks × 30° = 120°.'], 'twelve-o-clock'),
+    kn(2, ['Deur hoeveel grade draai die minuutwyser van 12 na 4?', 'Through how many degrees does the minute hand turn from 12 to 4?'], '120°', ['90°', '240°', '60°'], ['4 uur-strepe × 30° = 120°.', '4 hour marks × 30° = 120°.'], 'twelve-oclock'),
     kn(2, ['Hoeveel regte hoeke het ŉ reghoek?', 'How many right angles does a rectangle have?'], '4', ['2', '0', '1'], ['Al vier hoeke van ŉ reghoek is 90°.', 'All four angles of a rectangle are 90°.']),
     k(2, ['ŉ Parallelogram wat nie ŉ reghoek is nie, het …', 'A parallelogram that is not a rectangle has …'], ['twee skerp en twee stomp hoeke', 'two acute and two obtuse angles'], [['vier regte hoeke', 'four right angles'], ['vier skerp hoeke', 'four acute angles'], ['drie stomp en een skerp hoek', 'three obtuse angles and one acute angle']], ['Teenoorstaande hoeke is gelyk; langs mekaar tel hulle op tot 180°.', 'Opposite angles are equal; next to each other they add up to 180°.']),
     k(2, ['ŉ Hoek van presies 180° is ŉ …', 'An angle of exactly 180° is a …'], ['gestrekte hoek', 'straight angle'], [['inspringende hoek', 'reflex angle'], ['regte hoek', 'right angle'], ['stomphoek', 'obtuse angle']], ['Die twee arms vorm ŉ reguit lyn.', 'The two arms form a straight line.']),
@@ -577,7 +577,7 @@ const U35: Unit = {
     kn(3, ['Deur hoeveel grade draai die minuutwyser van 12 na 9 (kloksgewys)?', 'Through how many degrees does the minute hand turn from 12 to 9 (clockwise)?'], '270°', ['90°', '180°', '300°'], ['9 × 30° = 270°.', '9 × 30° = 270°.']),
     kn(4, ['Twee reguit lyne kruis. Een hoek is 40°. Hoe groot is die hoek langs dit?', 'Two straight lines cross. One angle is 40°. How big is the angle next to it?'], '140°', ['40°', '50°', '320°'], ['Hoeke langs mekaar vorm ŉ reguit lyn: 180° − 40° = 140°.', 'Angles next to each other make a straight line: 180° − 40° = 140°.']),
     k(4, ['Wanneer twee reguit lyne kruis, watter stelling is altyd waar?', 'When two straight lines cross, which statement is always true?'], ['Teenoorstaande hoeke is gelyk.', 'Opposite angles are equal.'], [['Al vier hoeke is gelyk.', 'All four angles are equal.'], ['Hoeke langs mekaar is gelyk.', 'Angles next to each other are equal.'], ['Teenoorstaande hoeke tel op tot 180°.', 'Opposite angles add up to 180°.']], ['Al vier is net gelyk as die lyne reghoekig kruis.', 'All four are equal only if the lines cross at right angles.']),
-    kn(4, ['Dit is 5 uur. Wat is die kleinste hoek tussen die wysers?', 'It is 5 o’clock. What is the smaller angle between the hands?'], '150°', ['120°', '180°', '210°'], ['5 × 30° = 150°. (Die ander kant is 210°.)', '5 × 30° = 150°. (The other way round is 210°.)'], 'five-o-clock'),
+    kn(4, ['Dit is 5 uur. Wat is die kleinste hoek tussen die wysers?', 'It is 5 o’clock. What is the smaller angle between the hands?'], '150°', ['120°', '180°', '210°'], ['5 × 30° = 150°. (Die ander kant is 210°.)', '5 × 30° = 150°. (The other way round is 210°.)'], 'five-oclock'),
     k(4, ['Amy sê ŉ hoek van 100° is skerp omdat dit naby 90° is. Is sy reg?', 'Amy says an angle of 100° is acute because it is close to 90°. Is she right?'], ['Nee: skerp is kleiner as 90°, so 100° is ŉ stomphoek.', 'No: acute is smaller than 90°, so 100° is an obtuse angle.'], [['Ja: dit is naby genoeg.', 'Yes: it is close enough.'], ['Nee: 100° is ŉ regte hoek.', 'No: 100° is a right angle.'], ['Nee: 100° is ŉ inspringende hoek.', 'No: 100° is a reflex angle.']], ['Die reël is streng: kleiner as 90° is skerp.', 'The rule is strict: smaller than 90° is acute.']),
     kn(4, ['ŉ Parallelogram het ŉ hoek van 60°. Hoe groot is die hoek langs dit?', 'A parallelogram has an angle of 60°. How big is the angle next to it?'], '120°', ['60°', '30°', '90°'], ['Hoeke langs mekaar tel op tot 180°: 180° − 60° = 120°.', 'Angles next to each other add up to 180°: 180° − 60° = 120°.']),
     kn(5, ['Dit is 3:30. Hoe groot is die kleinste hoek tussen die wysers? (Die uurwyser het ook ŉ halwe uur gedraai.)', 'It is 3:30. How big is the smaller angle between the hands? (The hour hand has also moved half an hour.)'], '75°', ['90°', '60°', '105°'], ['Minuutwyser by 180°; uurwyser by 3 × 30° + 15° = 105°. 180° − 105° = 75°.', 'The minute hand is at 180°; the hour hand at 3 × 30° + 15° = 105°. 180° − 105° = 75°.']),
@@ -800,7 +800,7 @@ const U37: Unit = {
         'Skoenmaats in ŉ groep: 4, 4, 5, 5, 5, 6, 12. Een groot waarde (12) trek die gemiddelde op: 41 ÷ 7 ≈ 5,9. Maar die modus en mediaan is albei 5, wat beter wys wat tipies is.\n\nGebruik die mediaan of modus wanneer daar ŉ vreemde groot of klein waarde is. Gebruik die gemiddelde wanneer die waardes ongeveer ewe verspreid is, soos toetspunte.',
         'Shoe sizes in a group: 4, 4, 5, 5, 5, 6, 12. One big value (12) pulls the mean up: 41 ÷ 7 ≈ 5,9. But the mode and median are both 5, which shows better what is typical.\n\nUse the median or mode when there is an odd big or small value. Use the mean when values are fairly evenly spread, like test marks.',
       ),
-      pic: 'athletic-shoe',
+      pic: 'running-shoe',
     },
     {
       title: B('Gemiddelde van groepe en tabelle', 'Averages of groups and tables'),
@@ -828,7 +828,7 @@ const U37: Unit = {
     k(3, ['Skoengroottes: 4, 4, 5, 5, 5, 6, 12. Watter gemiddelde word die meeste deur die 12 opgetrek?', 'Shoe sizes: 4, 4, 5, 5, 5, 6, 12. Which average is pulled up most by the 12?'], ['Die gemiddelde (≈ 5,9)', 'The mean (≈ 5,9)'], [['Die mediaan (5)', 'The median (5)'], ['Die modus (5)', 'The mode (5)'], ['Geen een nie', 'None of them']], ['Mediaan en modus bly 5; die gemiddelde styg tot ongeveer 5,9.', 'Median and mode stay 5; the mean rises to about 5,9.']),
     kn(3, ['Wat is die gemiddelde van 6, 8, 10, 12?', 'What is the mean of 6, 8, 10, 12?'], '9', ['10', '8', '36'], ['6 + 8 + 10 + 12 = 36; 36 ÷ 4 = 9.', '6 + 8 + 10 + 12 = 36; 36 ÷ 4 = 9.']),
     kn(3, ['Die gemiddelde van 5 getalle is 8. Wat is hul totaal?', 'The mean of 5 numbers is 8. What is their total?'], '40', ['13', '8', '5'], ['Totaal = gemiddelde × aantal = 8 × 5 = 40.', 'Total = mean × number = 8 × 5 = 40.']),
-    kn(3, ['Temperature van Maandag tot Vrydag: 18, 21, 19, 24, 23 °C. Wat is die mediaan?', 'Temperatures Monday to Friday: 18, 21, 19, 24, 23 °C. What is the median?'], '21 °C', ['19 °C', '23 °C', '24 °C'], ['Orden: 18, 19, 21, 23, 24. Die middelste is 21.', 'Order: 18, 19, 21, 23, 24. The middle one is 21.']),
+    kn(3, ['Temperatuur van Maandag tot Vrydag: 18, 21, 19, 24, 23 °C. Wat is die mediaan?', 'Temperatures Monday to Friday: 18, 21, 19, 24, 23 °C. What is the median?'], '21 °C', ['19 °C', '23 °C', '24 °C'], ['Orden: 18, 19, 21, 23, 24. Die middelste is 21.', 'Order: 18, 19, 21, 23, 24. The middle one is 21.']),
     kn(4, ['Thandi se gemiddelde na 4 toetse is 70. Na ŉ vyfde toets is dit 72. Wat het sy in die vyfde toets gekry?', 'Thandi’s mean after 4 tests is 70. After a fifth test it is 72. What did she score in the fifth test?'], '80', ['72', '70', '82'], ['Totaal eers: 4 × 70 = 280. Daarna: 5 × 72 = 360. 360 − 280 = 80.', 'Total at first: 4 × 70 = 280. Afterwards: 5 × 72 = 360. 360 − 280 = 80.']),
     kn(4, ['Die gemiddelde van drie getalle is 10. Twee van hulle is 7 en 9. Wat is die derde?', 'The mean of three numbers is 10. Two of them are 7 and 9. What is the third?'], '14', ['10', '12', '16'], ['Totaal = 30; 30 − 7 − 9 = 14.', 'Total = 30; 30 − 7 − 9 = 14.']),
     k(4, ['Klas A se punte: 5, 6, 6, 7, 8. Klas B se punte: 3, 6, 7, 8, 9. Watter stelling is waar?', 'Class A’s marks: 5, 6, 6, 7, 8. Class B’s marks: 3, 6, 7, 8, 9. Which statement is true?'], ['Klas B het die hoër gemiddelde en die hoër mediaan.', 'Class B has the higher mean and the higher median.'], [['Klas A het die hoër gemiddelde.', 'Class A has the higher mean.'], ['Albei klasse het dieselfde mediaan.', 'Both classes have the same median.'], ['Klas A het die hoër mediaan.', 'Class A has the higher median.']], ['A: gemiddelde 6,4, mediaan 6. B: gemiddelde 6,6, mediaan 7.', 'A: mean 6,4, median 6. B: mean 6,6, median 7.']),
@@ -836,6 +836,331 @@ const U37: Unit = {
     k(4, ['Stel A (9, 10, 11) en stel B (5, 10, 15) het albei ŉ gemiddelde van 10. Watter stelling is waar?', 'Set A (9, 10, 11) and set B (5, 10, 15) both have a mean of 10. Which statement is true?'], ['B het die groter omvang: sy waardes is meer verspreid.', 'B has the bigger range: its values are more spread out.'], [['A het die groter omvang.', 'A has the bigger range.'], ['Hulle het dieselfde omvang.', 'They have the same range.'], ['B het ŉ groter gemiddelde.', 'B has a bigger mean.']], ['Omvang A: 2. Omvang B: 10.', 'Range of A: 2. Range of B: 10.']),
     kn(5, ['Die gemiddelde van vyf getalle is 20. Een getal, 50, word verwyder. Wat is die gemiddelde van die oorblywende vier?', 'The mean of five numbers is 20. One number, 50, is removed. What is the mean of the remaining four?'], '12,5', ['10', '15', '30'], ['Totaal 100; 100 − 50 = 50; 50 ÷ 4 = 12,5.', 'Total 100; 100 − 50 = 50; 50 ÷ 4 = 12,5.']),
     k(5, ['In die dubbele staafgrafiek: seuns 12, 9, 15 en dogters 10, 14, 11 vir sokker, netbal en atletiek. In watter sport is die verskil tussen seuns en dogters die grootste?', 'In the double bar graph: boys 12, 9, 15 and girls 10, 14, 11 for soccer, netball and athletics. In which sport is the difference between boys and girls the biggest?'], ['Netbal (verskil 5)', 'Netball (difference 5)'], [['Sokker (verskil 2)', 'Soccer (difference 2)'], ['Atletiek (verskil 4)', 'Athletics (difference 4)'], ['Almal het dieselfde verskil.', 'All have the same difference.']], ['Verskille: 2, 5 en 4.', 'Differences: 2, 5 and 4.']),
-    kn(5, ['ŉ Winkel verkoop skoene: grootte 4 (2 pare), 5 (6 pare), 6 (9 pare), 7 (3 pare). Wat is die gemiddelde grootte?', 'A shop sells shoes: size 4 (2 pairs), 5 (6 pairs), 6 (9 pairs), 7 (3 pairs). What is the mean size?'], '5,65', ['5,5', '6', '5,95'], ['Totaal: 8 + 30 + 54 + 21 = 113; pare: 20. 113 ÷ 20 = 5,65.', 'Total: 8 + 30 + 54 + 21 = 113; pairs: 20. 113 ÷ 20 = 5,65.'], 'athletic-shoe'),
+    kn(5, ['ŉ Winkel verkoop skoene: grootte 4 (2 pare), 5 (6 pare), 6 (9 pare), 7 (3 pare). Wat is die gemiddelde grootte?', 'A shop sells shoes: size 4 (2 pairs), 5 (6 pairs), 6 (9 pairs), 7 (3 pairs). What is the mean size?'], '5,65', ['5,5', '6', '5,95'], ['Totaal: 8 + 30 + 54 + 21 = 113; pare: 20. 113 ÷ 20 = 5,65.', 'Total: 8 + 30 + 54 + 21 = 113; pairs: 20. 113 ÷ 20 = 5,65.'], 'running-shoe'),
   ],
 };
+
+// ───────────────────────── Unit 38: temperature ─────────────────────────
+
+const THERMOMETER = (() => {
+  let s = `<rect x="190" y="30" width="20" height="230" rx="10" fill="#fff" ${STROKE}/>`;
+  s += `<circle cx="200" cy="264" r="22" fill="#e85a5a" ${STROKE}/>`;
+  s += `<rect x="194" y="${(250 - 37 * 2.2).toFixed(1)}" width="12" height="${(37 * 2.2 + 14).toFixed(1)}" fill="#e85a5a"/>`;
+  for (let t = 0; t <= 100; t += 10) {
+    const y = 250 - t * 2.2;
+    s += `<path d="M${t % 50 === 0 ? 160 : 172} ${y} H188" stroke="#333" stroke-width="${t % 50 === 0 ? 3 : 2}"/>`;
+  }
+  s += `<path d="M230 ${250 - 100 * 2.2} H300 M230 250 H300" stroke="#9aa7b2" stroke-width="2" stroke-dasharray="6 5"/>`;
+  return s;
+})();
+const tY = (t: number) => Math.round(250 - t * 2.2);
+
+const U38: Unit = {
+  id: 'maths-temperature',
+  title: B('Temperatuur', 'Temperature'),
+  blurb: B('Lees termometers, vergelyk warm en koud, en reken hoeveel die temperatuur styg of daal.', 'Read thermometers, compare hot and cold, and work out how much the temperature rises or falls.'),
+  pic: 'thermometer',
+  ages: ['6-8', '9-11'],
+  pages: [
+    {
+      title: B('Hoe warm is dit?', 'How hot is it?'),
+      text: B(
+        'Temperatuur vertel hoe warm of koud iets is. Ons meet dit met ŉ termometer, in grade Celsius (°C). Die vloeistof in die buis styg as dit warmer word en daal as dit koeler word.\n\nOnthou drie getalle: water vries by 0 °C, kook by 100 °C en jou liggaam is gewoonlik ongeveer 37 °C. Tik die kolle op die termometer.',
+        'Temperature tells how hot or cold something is. We measure it with a thermometer, in degrees Celsius (°C). The liquid in the tube rises when it gets warmer and falls when it gets cooler.\n\nRemember three numbers: water freezes at 0 °C, boils at 100 °C, and your body is usually about 37 °C. Tap the dots on the thermometer.',
+      ),
+      diagram: {
+        svg: THERMOMETER,
+        parts: [
+          { id: 'boil', x: 140, y: tY(100), name: B('100 °C: water kook', '100 °C: water boils'), info: B('By seevlak kook water by 100 °C.', 'At sea level water boils at 100 °C.') },
+          { id: 'hot', x: 140, y: tY(30), name: B('30 °C: ŉ warm dag', '30 °C: a hot day'), info: B('ŉ Gewone warm somersdag in Pretoria of Durban.', 'A typical hot summer day in Pretoria or Durban.') },
+          { id: 'body', x: 200, y: tY(37), name: B('37 °C: jou liggaam', '37 °C: your body'), info: B('Gesonde liggaamstemperatuur is ongeveer 37 °C.', 'A healthy body temperature is about 37 °C.') },
+          { id: 'room', x: 140, y: tY(20), name: B('20 °C: ŉ koel kamer', '20 °C: a cool room'), info: B('Aangename kamertemperatuur.', 'A pleasant room temperature.') },
+          { id: 'ice', x: 140, y: tY(0), name: B('0 °C: ys', '0 °C: ice'), info: B('Water vries by 0 °C.', 'Water freezes at 0 °C.') },
+          { id: 'bulb', x: 200, y: 268, name: B('Die bol', 'The bulb'), info: B('Die vloeistof in die bol sit uit as dit warm word en styg in die buis.', 'The liquid in the bulb expands when warmed and rises up the tube.') },
+        ],
+      },
+    },
+    {
+      title: B('Lees die skaal', 'Reading the scale'),
+      text: B(
+        'Kyk eers hoeveel grade tussen twee strepies is. Soms is dit 1 °C, soms 2 °C of 5 °C. Kyk dan waar die vloeistof eindig.\n\nAs die strepies 2 °C uitmekaar is en die vloeistof is twee strepies bo 20 °C, is die temperatuur 24 °C.\n\nŉ Digitale termometer wys dikwels desimale: 36,8 °C. Dit is naby 37 °C, dus normaal.',
+        'First see how many degrees lie between two marks. Sometimes it is 1 °C, sometimes 2 °C or 5 °C. Then look where the liquid ends.\n\nIf the marks are 2 °C apart and the liquid is two marks above 20 °C, the temperature is 24 °C.\n\nA digital thermometer often shows decimals: 36,8 °C. That is close to 37 °C, so normal.',
+      ),
+      pic: 'thermometer',
+    },
+    {
+      title: B('Warmer en kouer: verskille', 'Warmer and colder: differences'),
+      text: B(
+        'Om te sien hoeveel die temperatuur verander het, trek die kleiner van die groter af. Dit het van 14 °C in die oggend na 31 °C middag gestyg: 31 − 14 = 17 °C hoër.\n\nAs dit van 25 °C na 9 °C daal, is die verskil 25 − 9 = 16 °C laer.\n\nTemperatuur van Maandag tot Vrydag: 18, 21, 19, 24, 23. Die verskil tussen die warmste en koelste dag is 24 − 18 = 6 °C.',
+        'To see how much the temperature changed, subtract the smaller from the bigger. It rose from 14 °C in the morning to 31 °C at midday: 31 − 14 = 17 °C higher.\n\nIf it falls from 25 °C to 9 °C, the difference is 25 − 9 = 16 °C lower.\n\nTemperatures Monday to Friday: 18, 21, 19, 24, 23. The difference between the warmest and coolest day is 24 − 18 = 6 °C.',
+      ),
+      pic: 'sun',
+    },
+    {
+      title: B('Gemiddelde temperatuur en sinvolle skattings', 'Average temperature and sensible estimates'),
+      text: B(
+        'Die gemiddelde van 18, 21, 19, 24 en 23 is (18 + 21 + 19 + 24 + 23) ÷ 5 = 105 ÷ 5 = 21 °C.\n\nSkat sinvol: ŉ yskas hou kos by ongeveer 4 °C; ŉ koue Johannesburg-wintersoggend kan naby 0 °C wees; in die Karoo kan ŉ somersmiddag oor 40 °C wees. Is 5 °C of 80 °C ŉ gewone warm dag in Pretoria? Nee: dit is ongeveer 30 °C.',
+        'The mean of 18, 21, 19, 24 and 23 is (18 + 21 + 19 + 24 + 23) ÷ 5 = 105 ÷ 5 = 21 °C.\n\nEstimate sensibly: a fridge keeps food at about 4 °C; a cold Johannesburg winter morning can be close to 0 °C; in the Karoo a summer afternoon can be over 40 °C. Is 5 °C or 80 °C a normal hot day in Pretoria? No: it is about 30 °C.',
+      ),
+      pic: 'snowflake',
+      fun: B('Anders Celsius het sy skaal oorspronklik omgekeer: 0 was kookpunt en 100 was vriespunt. Ander het dit later omgeruil.', 'Anders Celsius originally made his scale the other way round: 0 was boiling and 100 was freezing. Others swapped it later.'),
+    },
+  ],
+  asks: [
+    kn(1, ['By watter temperatuur vries water?', 'At which temperature does water freeze?'], '0 °C', ['10 °C', '37 °C', '100 °C'], ['Water vries by 0 °C.', 'Water freezes at 0 °C.']),
+    kn(1, ['Wat is ŉ gesonde liggaamstemperatuur?', 'What is a healthy body temperature?'], '37 °C', ['20 °C', '50 °C', '100 °C'], ['Dit is ongeveer 37 °C.', 'It is about 37 °C.']),
+    kn(1, ['By watter temperatuur kook water (by seevlak)?', 'At which temperature does water boil (at sea level)?'], '100 °C', ['0 °C', '50 °C', '37 °C'], ['Water kook by 100 °C.', 'Water boils at 100 °C.']),
+    k(1, ['Waarmee meet ons temperatuur?', 'What do we use to measure temperature?'], ['ŉ Termometer', 'A thermometer'], [['ŉ Liniaal', 'A ruler'], ['ŉ Meetbeker', 'A measuring jug'], ['ŉ Skaal', 'A scale']], ['ŉ Termometer meet in grade Celsius.', 'A thermometer measures in degrees Celsius.']),
+    kn(2, ['Die temperatuur het van 14 °C in die oggend tot 31 °C middag gestyg. Met hoeveel het dit gestyg?', 'The temperature rose from 14 °C in the morning to 31 °C at midday. By how much did it rise?'], '17 °C', ['15 °C', '45 °C', '7 °C'], ['31 − 14 = 17.', '31 − 14 = 17.']),
+    kn(2, ['Wat is ŉ gewone warm somersdag in Pretoria?', 'What is a typical hot summer day in Pretoria?'], '30 °C', ['5 °C', '80 °C', '100 °C'], ['30 °C is warm; 80 °C en 100 °C sou ons verbrand.', '30 °C is warm; 80 °C and 100 °C would burn us.']),
+    k(2, ['ŉ Digitale termometer wys 36,8 °C. Is dit ŉ normale liggaamstemperatuur?', 'A digital thermometer shows 36,8 °C. Is this a normal body temperature?'], ['Ja, dit is baie naby aan 37 °C.', 'Yes, it is very close to 37 °C.'], [['Nee, dit is ŉ hoë koors.', 'No, it is a high fever.'], ['Nee, normaal is 40 °C.', 'No, normal is 40 °C.'], ['Nee, dit is te koud om lewend te wees.', 'No, it is too cold to be alive.']], ['36,8 is net 0,2 onder 37.', '36,8 is only 0,2 below 37.']),
+    kn(2, ['Temperatuur van Maandag tot Vrydag: 18, 21, 19, 24, 23 °C. Wat is die verskil tussen die warmste en koelste dag?', 'Temperatures Monday to Friday: 18, 21, 19, 24, 23 °C. What is the difference between the warmest and coolest day?'], '6 °C', ['5 °C', '7 °C', '3 °C'], ['Warmste 24, koelste 18; 24 − 18 = 6.', 'Warmest 24, coolest 18; 24 − 18 = 6.']),
+    k(2, ['Watter volgorde gaan van koudste na warmste? 12 °C, 21 °C, 9 °C, 30 °C', 'Which order goes from coldest to warmest? 12 °C, 21 °C, 9 °C, 30 °C'], ['9, 12, 21, 30', '9, 12, 21, 30'], [['30, 21, 12, 9', '30, 21, 12, 9'], ['9, 21, 12, 30', '9, 21, 12, 30'], ['12, 9, 21, 30', '12, 9, 21, 30']], ['Orden van die kleinste na die grootste getal.', 'Order from the smallest to the biggest number.']),
+    kn(2, ['Die strepies op ŉ termometer is 2 °C uitmekaar. Die vloeistof is twee strepies bo 20 °C. Wat is die temperatuur?', 'The marks on a thermometer are 2 °C apart. The liquid is two marks above 20 °C. What is the temperature?'], '24 °C', ['22 °C', '26 °C', '21 °C'], ['2 strepies × 2 °C = 4 °C; 20 + 4 = 24.', '2 marks × 2 °C = 4 °C; 20 + 4 = 24.']),
+    kn(3, ['Die temperatuur het van 25 °C na 9 °C gedaal. Met hoeveel het dit gedaal?', 'The temperature fell from 25 °C to 9 °C. By how much did it fall?'], '16 °C', ['34 °C', '14 °C', '15 °C'], ['25 − 9 = 16.', '25 − 9 = 16.']),
+    kn(3, ['Water kook by 100 °C. Dit is 18 °C in Kaapstad. Hoeveel grade koeler is Kaapstad?', 'Water boils at 100 °C. It is 18 °C in Cape Town. How many degrees cooler is Cape Town?'], '82 °C', ['118 °C', '72 °C', '92 °C'], ['100 − 18 = 82.', '100 − 18 = 82.']),
+    kn(3, ['Wat is die gemiddelde van 18, 21, 19, 24 en 23 °C?', 'What is the mean of 18, 21, 19, 24 and 23 °C?'], '21 °C', ['20 °C', '22 °C', '24 °C'], ['105 ÷ 5 = 21.', '105 ÷ 5 = 21.']),
+    kn(3, ['ŉ Nag in die Karoo is dit 3 °C en die volgende middag 38 °C. Wat is die verskil?', 'A night in the Karoo is 3 °C and the next afternoon 38 °C. What is the difference?'], '35 °C', ['41 °C', '36 °C', '31 °C'], ['38 − 3 = 35.', '38 − 3 = 35.']),
+    kn(3, ['Teen watter temperatuur hou ŉ yskas kos ongeveer koud?', 'At about which temperature does a fridge keep food cold?'], '4 °C', ['15 °C', '25 °C', '40 °C'], ['ŉ Yskas is net bo vriespunt.', 'A fridge is just above freezing.']),
+    kn(3, ['ŉ Kind het koors van 38,5 °C. Hoeveel is dit bo 37 °C?', 'A child has a fever of 38,5 °C. How much is that above 37 °C?'], '1,5 °C', ['0,5 °C', '15 °C', '2,5 °C'], ['38,5 − 37 = 1,5.', '38,5 − 37 = 1,5.']),
+    kn(4, ['Om 06:00 is dit 8 °C. Die temperatuur styg 3 °C elke uur. Hoe warm is dit om 11:00?', 'At 06:00 it is 8 °C. The temperature rises 3 °C every hour. How warm is it at 11:00?'], '23 °C', ['15 °C', '26 °C', '11 °C'], ['Vyf ure × 3 = 15; 8 + 15 = 23.', 'Five hours × 3 = 15; 8 + 15 = 23.']),
+    kn(4, ['Die gemiddelde temperatuur van Maandag tot Donderdag was 20 °C. Vrydag is 25 °C. Wat is die gemiddelde van al vyf dae?', 'The mean temperature from Monday to Thursday was 20 °C. Friday is 25 °C. What is the mean of all five days?'], '21 °C', ['22,5 °C', '20 °C', '23 °C'], ['Totaal: 4 × 20 + 25 = 105; 105 ÷ 5 = 21.', 'Total: 4 × 20 + 25 = 105; 105 ÷ 5 = 21.']),
+    k(4, ['Lee sê 40 °C is twee keer so warm soos 20 °C. Waarom is dit nie reg nie?', 'Lee says 40 °C is twice as hot as 20 °C. Why is that not correct?'], ['0 °C is nie "geen hitte" nie; dit is net waar water vries, so verdubbeling van die getal is nie verdubbeling van warmte nie.', '0 °C is not "no heat"; it is just where water freezes, so doubling the number does not double the heat.'], [['Want 40 − 20 = 10.', 'Because 40 − 20 = 10.'], ['Want water kook by 40 °C.', 'Because water boils at 40 °C.'], ['Want 40 °C is koeler as 20 °C.', 'Because 40 °C is cooler than 20 °C.']], ['Die Celsius-nul is ŉ gekose punt, nie die laagste moontlike temperatuur nie.', 'Celsius zero is a chosen point, not the lowest possible temperature.']),
+    kn(4, ['Water van 20 °C word 5 °C elke minuut verhit tot dit kook. Na hoeveel minute kook dit?', 'Water at 20 °C is heated by 5 °C every minute until it boils. After how many minutes does it boil?'], '16', ['20', '100', '15'], ['100 − 20 = 80; 80 ÷ 5 = 16.', '100 − 20 = 80; 80 ÷ 5 = 16.']),
+    k(4, ['ŉ Tabel wys Kaapstad: Januarie 26 °C, Julie 18 °C; Pretoria: Januarie 29 °C, Julie 19 °C. In watter stad is die verskil tussen Januarie en Julie groter?', 'A table shows Cape Town: January 26 °C, July 18 °C; Pretoria: January 29 °C, July 19 °C. In which city is the difference between January and July bigger?'], ['Pretoria (10 °C teenoor 8 °C)', 'Pretoria (10 °C versus 8 °C)'], [['Kaapstad', 'Cape Town'], ['Albei dieselfde', 'Both the same'], ['Mens kan nie sê nie', 'You cannot tell']], ['Pretoria: 29 − 19 = 10. Kaapstad: 26 − 18 = 8.', 'Pretoria: 29 − 19 = 10. Cape Town: 26 − 18 = 8.']),
+    kn(5, ['Om 06:00 is dit 6 °C en om 15:00 is dit 27 °C. Die temperatuur styg eweredig. Hoe warm is dit om 10:30?', 'At 06:00 it is 6 °C and at 15:00 it is 27 °C. The temperature rises steadily. How warm is it at 10:30?'], '16,5 °C', ['15 °C', '18,5 °C', '14,5 °C'], ['Styg 21 °C in 9 uur. 4,5 uur is die helfte: 10,5 °C. 6 + 10,5 = 16,5.', 'It rises 21 °C in 9 hours. 4,5 hours is half: 10,5 °C. 6 + 10,5 = 16,5.']),
+    k(5, ['Een liter water van 20 °C word met een liter van 60 °C gemeng (geen hitte gaan verlore nie). Wat is die temperatuur ongeveer?', 'One litre of water at 20 °C is mixed with one litre at 60 °C (no heat is lost). About what temperature is the mixture?'], ['40 °C', '40 °C'], [['80 °C', '80 °C'], ['20 °C', '20 °C'], ['30 °C', '30 °C']], ['Gelyke hoeveelhede: die middelpunt (20 + 60) ÷ 2 = 40.', 'Equal amounts: the midpoint (20 + 60) ÷ 2 = 40.']),
+    kn(5, ['Die gemiddelde maksimum van ŉ week was 24 °C. Die eerste ses dae was 22, 25, 23, 26, 24 en 21 °C. Wat was die sewende dag?', 'The mean maximum of a week was 24 °C. The first six days were 22, 25, 23, 26, 24 and 21 °C. What was the seventh day?'], '27 °C', ['24 °C', '26 °C', '28 °C'], ['Totaal: 7 × 24 = 168; ses dae: 141; 168 − 141 = 27.', 'Total: 7 × 24 = 168; six days: 141; 168 − 141 = 27.']),
+  ],
+};
+
+// ───────────────────────── Unit 39: volume ─────────────────────────
+
+const ISO = { dx: 29, dy: 17, s: 34, ox: 190, oy: 105 };
+const iso = (x: number, y: number, z: number): [number, number] => [ISO.ox + (x - y) * ISO.dx, ISO.oy + (x + y) * ISO.dy - z * ISO.s];
+const pts = (a: Array<[number, number]>) => a.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(' ');
+const isoCubes = (L: number, W: number, H: number) => {
+  let s = '';
+  const order: Array<[number, number, number]> = [];
+  for (let i = 0; i < L; i++) for (let j = 0; j < W; j++) for (let k2 = 0; k2 < H; k2++) order.push([i, j, k2]);
+  order.sort((a, b) => a[0] + a[1] - (b[0] + b[1]) || a[2] - b[2]);
+  for (const [i, j, k2] of order) {
+    s += `<polygon points="${pts([iso(i, j, k2 + 1), iso(i + 1, j, k2 + 1), iso(i + 1, j + 1, k2 + 1), iso(i, j + 1, k2 + 1)])}" fill="#d9efc7" stroke="#333" stroke-width="1.5"/>`;
+    s += `<polygon points="${pts([iso(i, j + 1, k2), iso(i + 1, j + 1, k2), iso(i + 1, j + 1, k2 + 1), iso(i, j + 1, k2 + 1)])}" fill="#8ec1ea" stroke="#333" stroke-width="1.5"/>`;
+    s += `<polygon points="${pts([iso(i + 1, j, k2), iso(i + 1, j + 1, k2), iso(i + 1, j + 1, k2 + 1), iso(i + 1, j, k2 + 1)])}" fill="#f4b183" stroke="#333" stroke-width="1.5"/>`;
+  }
+  return s;
+};
+const isoPart = (x: number, y: number, z: number): { x: number; y: number } => {
+  const [px, py] = iso(x, y, z);
+  return { x: Math.round(px), y: Math.round(py) };
+};
+
+const U39: Unit = {
+  id: 'maths-volume',
+  title: B('Volume', 'Volume'),
+  blurb: B('Tel blokkies in lae, ontdek die reël lengte × breedte × hoogte en vergelyk die oppervlak van bokse.', 'Count cubes in layers, discover the rule length × breadth × height and compare the surfaces of boxes.'),
+  pic: 'package',
+  ages: ['9-11'],
+  pages: [
+    {
+      title: B('Hoeveel ruimte binne?', 'How much space inside?'),
+      text: B(
+        'Volume is die ruimte wat ŉ 3-D voorwerp inneem. Ons meet dit in kubieke eenhede. ŉ Eenheidskubus het sye van 1 cm en sy volume is 1 kubieke sentimeter (1 cm³).\n\nOm die volume van ŉ blok te kry, tel hoeveel eenheidskubusse daarin pas. Hierdie blok is 4 kubusse lank, 3 breed en 2 hoog. Tik die kolle.',
+        'Volume is the space a 3-D object takes up. We measure it in cubic units. A unit cube has sides of 1 cm and its volume is 1 cubic centimetre (1 cm³).\n\nTo find the volume of a block, count how many unit cubes fit in it. This block is 4 cubes long, 3 wide and 2 high. Tap the dots.',
+      ),
+      diagram: {
+        svg: isoCubes(4, 3, 2),
+        parts: [
+          { id: 'cube', x: isoPart(3.5, 2.5, 2).x, y: isoPart(3.5, 2.5, 2).y, name: B('Een eenheidskubus', 'One unit cube'), info: B('Een kubus = 1 cm³.', 'One cube = 1 cm³.') },
+          { id: 'len', x: isoPart(2, 3, 0).x, y: isoPart(2, 3, 0).y, name: B('Lengte: 4 kubusse', 'Length: 4 cubes'), info: B('Vier kubusse langs die lang kant.', 'Four cubes along the long side.') },
+          { id: 'wid', x: isoPart(4, 1.5, 0).x, y: isoPart(4, 1.5, 0).y, name: B('Breedte: 3 kubusse', 'Breadth: 3 cubes'), info: B('Drie kubusse langs die kort kant.', 'Three cubes along the short side.') },
+          { id: 'hei', x: isoPart(4, 0, 1).x, y: isoPart(4, 0, 1).y, name: B('Hoogte: 2 kubusse', 'Height: 2 cubes'), info: B('Twee lae bo-op mekaar.', 'Two layers on top of each other.') },
+          { id: 'top', x: isoPart(1.5, 1.5, 2).x, y: isoPart(1.5, 1.5, 2).y, name: B('Boonste laag: 12 kubusse', 'Top layer: 12 cubes'), info: B('4 × 3 = 12 kubusse in een laag.', '4 × 3 = 12 cubes in one layer.') },
+        ],
+      },
+    },
+    {
+      title: B('Lae tel', 'Counting layers'),
+      text: B(
+        'ŉ Blok van 5 kubusse lank, 4 breed en 3 hoog: elke laag het 5 × 4 = 20 kubusse. Daar is 3 lae, so 20 × 3 = 60 kubusse. Die volume is 60 kubieke eenhede.\n\nDit is die reël: volume = lengte × breedte × hoogte. Jy vermenigvuldig die oppervlakte van die basis met die hoogte.\n\nŉ Boks van 10 cm × 8 cm × 5 cm het ŉ volume van 10 × 8 × 5 = 400 cm³.',
+        'A block 5 cubes long, 4 wide and 3 high: each layer has 5 × 4 = 20 cubes. There are 3 layers, so 20 × 3 = 60 cubes. The volume is 60 cubic units.\n\nThis is the rule: volume = length × breadth × height. You multiply the area of the base by the height.\n\nA box of 10 cm × 8 cm × 5 cm has a volume of 10 × 8 × 5 = 400 cm³.',
+      ),
+      pic: 'package',
+    },
+    {
+      title: B('Hoeveel pas daarin?', 'How many fit inside?'),
+      text: B(
+        'Hoeveel kubusse met sye van 2 cm pas in ŉ boks van 6 cm × 4 cm × 4 cm? Kyk in elke rigting:\n6 ÷ 2 = 3 langs die lengte, 4 ÷ 2 = 2 oor die breedte, 4 ÷ 2 = 2 in die hoogte.\n3 × 2 × 2 = 12 kubusse.\n\nDeel nie net die volumes nie, as die kubusse nie presies pas nie. Kyk eers wat in elke rigting pas.',
+        'How many cubes with sides of 2 cm fit into a box of 6 cm × 4 cm × 4 cm? Look in each direction:\n6 ÷ 2 = 3 along the length, 4 ÷ 2 = 2 across the breadth, 4 ÷ 2 = 2 in the height.\n3 × 2 × 2 = 12 cubes.\n\nDo not just divide the volumes if the cubes do not fit exactly. First see what fits in each direction.',
+      ),
+      pic: 'red-square',
+    },
+    {
+      title: B('Buite-oppervlak', 'Surface area'),
+      text: B(
+        'Die totale buite-oppervlak van ŉ boks is die oppervlakte van al sy ses sye saam, in cm². ŉ Boks van 2 × 3 × 4 cm het drie pare gelyke sye:\n• 2 × 3 = 6 (twee van hulle)\n• 2 × 4 = 8 (twee)\n• 3 × 4 = 12 (twee)\nTotaal: 2 × (6 + 8 + 12) = 52 cm².\n\nTwee bokse met dieselfde volume kan verskillende buite-oppervlaktes hê.',
+        'The total surface area of a box is the area of all its six faces together, in cm². A box of 2 × 3 × 4 cm has three pairs of equal faces:\n• 2 × 3 = 6 (two of them)\n• 2 × 4 = 8 (two)\n• 3 × 4 = 12 (two)\nTotal: 2 × (6 + 8 + 12) = 52 cm².\n\nTwo boxes with the same volume can have different surface areas.',
+      ),
+      pic: 'wrapped-gift',
+    },
+    {
+      title: B('Volume en kapasiteit', 'Volume and capacity'),
+      text: B(
+        'Volume en kapasiteit is familie. 1 cm³ hou 1 ml. ŉ Kubus van 10 cm × 10 cm × 10 cm het ŉ volume van 1 000 cm³ en hou 1 liter. Dus: 1 000 cm³ = 1 l.\n\nŉ Visbak van 50 cm × 30 cm × 40 cm het ŉ volume van 60 000 cm³ en hou 60 l water.\n\nŉ Groter blok: 1 m × 1 m × 1 m = 1 m³ = 1 000 l = 1 kl.',
+        'Volume and capacity are relatives. 1 cm³ holds 1 ml. A cube of 10 cm × 10 cm × 10 cm has a volume of 1 000 cm³ and holds 1 litre. So: 1 000 cm³ = 1 l.\n\nA fish tank of 50 cm × 30 cm × 40 cm has a volume of 60 000 cm³ and holds 60 l of water.\n\nA bigger block: 1 m × 1 m × 1 m = 1 m³ = 1 000 l = 1 kl.',
+      ),
+      pic: 'fish',
+      fun: B('ŉ Olimpiese swembad hou ongeveer 2 500 000 liter (2 500 kl) water.', 'An Olympic swimming pool holds about 2 500 000 litres (2 500 kl) of water.'),
+    },
+  ],
+  asks: [
+    kn(1, ['ŉ Blok is 5 kubusse lank, 4 breed en 3 hoog. Uit hoeveel kubusse bestaan dit?', 'A block is 5 cubes long, 4 wide and 3 high. How many cubes is it made of?'], '60', ['12', '20', '24'], ['5 × 4 × 3 = 60.', '5 × 4 × 3 = 60.']),
+    k(1, ['Wat is die volume van een eenheidskubus met sye van 1 cm?', 'What is the volume of one unit cube with sides of 1 cm?'], ['1 cm³', '1 cm³'], [['1 cm', '1 cm'], ['1 cm²', '1 cm²'], ['6 cm²', '6 cm²']], ['Volume word in kubieke eenhede gemeet.', 'Volume is measured in cubic units.']),
+    k(1, ['In watter eenheid meet ons volume?', 'In which unit do we measure volume?'], ['cm³ (kubieke sentimeter)', 'cm³ (cubic centimetre)'], [['cm', 'cm'], ['cm²', 'cm²'], ['°C', '°C']], ['Volume vul ruimte in drie rigtings.', 'Volume fills space in three directions.']),
+    kn(1, ['Elke laag van ŉ blok van 5 × 4 × 3 het hoeveel kubusse?', 'How many cubes are in each layer of a 5 × 4 × 3 block?'], '20', ['12', '60', '9'], ['5 × 4 = 20.', '5 × 4 = 20.']),
+    kn(2, ['Wat is die volume van ŉ boks van 10 cm × 8 cm × 5 cm?', 'What is the volume of a box of 10 cm × 8 cm × 5 cm?'], '400 cm³', ['80 cm³', '40 cm³', N(4000) + ' cm³'], ['10 × 8 = 80; 80 × 5 = 400.', '10 × 8 = 80; 80 × 5 = 400.']),
+    kn(2, ['Hoeveel kubusse met sye van 2 cm pas in ŉ boks van 6 cm × 4 cm × 4 cm?', 'How many 2 cm cubes fit into a box of 6 cm × 4 cm × 4 cm?'], '12', ['96', '48', '24'], ['3 × 2 × 2 = 12.', '3 × 2 × 2 = 12.']),
+    kn(2, ['Wat is die totale buite-oppervlak van ŉ boks van 2 × 3 × 4 cm?', 'What is the total surface area of a box of 2 × 3 × 4 cm?'], '52 cm²', ['24 cm²', '26 cm²', '72 cm²'], ['2 × (6 + 8 + 12) = 52.', '2 × (6 + 8 + 12) = 52.']),
+    kn(2, ['Wat is die volume van ŉ kubus met sye van 3 cm?', 'What is the volume of a cube with sides of 3 cm?'], '27 cm³', ['9 cm³', '18 cm³', '81 cm³'], ['3 × 3 × 3 = 27.', '3 × 3 × 3 = 27.']),
+    k(2, ['1 000 cm³ is gelyk aan …', '1 000 cm³ is equal to …'], ['1 liter', '1 litre'], [['1 milliliter', '1 millilitre'], ['10 liter', '10 litres'], ['100 milliliter', '100 millilitres']], ['ŉ Kubus van 10 cm hou 1 liter.', 'A 10 cm cube holds 1 litre.']),
+    kn(2, ['Wat is die volume van ŉ boks van 6 cm × 5 cm × 2 cm?', 'What is the volume of a box of 6 cm × 5 cm × 2 cm?'], '60 cm³', ['13 cm³', '30 cm³', '600 cm³'], ['6 × 5 = 30; 30 × 2 = 60.', '6 × 5 = 30; 30 × 2 = 60.']),
+    k(3, ['ŉ Visbak is 50 cm × 30 cm × 40 cm. Hoeveel liter water hou dit as dit vol is?', 'A fish tank is 50 cm × 30 cm × 40 cm. How many litres of water does it hold when full?'], ['60 l', '60 l'], [['6 l', '6 l'], ['600 l', '600 l'], [N(60000) + ' l', N(60000) + ' l']], ['50 × 30 × 40 = 60 000 cm³ en 1 000 cm³ = 1 l.', '50 × 30 × 40 = 60 000 cm³ and 1 000 cm³ = 1 l.'], 'fish'),
+    kn(3, ['ŉ Prisma het volume 72 cm³ en ŉ basis-oppervlakte van 12 cm². Hoe hoog is dit?', 'A prism has volume 72 cm³ and a base area of 12 cm². How high is it?'], '6 cm', ['60 cm', '84 cm', '864 cm'], ['Volume = basis × hoogte, dus 72 ÷ 12 = 6.', 'Volume = base × height, so 72 ÷ 12 = 6.']),
+    k(3, ['Twee bokse hou albei 36 kubusse: 6 × 3 × 2 en 4 × 3 × 3. Watter een het die groter buite-oppervlak?', 'Two boxes both hold 36 cubes: 6 × 3 × 2 and 4 × 3 × 3. Which has the greater surface area?'], ['6 × 3 × 2 (72)', '6 × 3 × 2 (72)'], [['4 × 3 × 3 (66)', '4 × 3 × 3 (66)'], ['Hulle is gelyk, want die volume is dieselfde.', 'They are equal, because the volume is the same.'], ['Mens kan nie sê nie.', 'You cannot tell.']], ['6 × 3 × 2: 2 × (18 + 12 + 6) = 72. 4 × 3 × 3: 2 × (12 + 12 + 9) = 66.', '6 × 3 × 2: 2 × (18 + 12 + 6) = 72. 4 × 3 × 3: 2 × (12 + 12 + 9) = 66.']),
+    kn(3, ['Hoeveel kubusse met sye van 1 cm pas in ŉ kubus van 10 cm × 10 cm × 10 cm?', 'How many cubes with sides of 1 cm fit into a cube of 10 cm × 10 cm × 10 cm?'], N(1000), ['100', '30', N(10000)], ['10 × 10 × 10 = 1 000.', '10 × 10 × 10 = 1 000.']),
+    kn(3, ['ŉ Boks is 20 cm lank, 10 cm breed en 5 cm hoog. Wat is die oppervlakte van sy basis?', 'A box is 20 cm long, 10 cm wide and 5 cm high. What is the area of its base?'], '200 cm²', ['35 cm²', '100 cm²', N(1000) + ' cm²'], ['Basis = 20 × 10 = 200.', 'Base = 20 × 10 = 200.']),
+    kn(3, ['ŉ Blok het 3 lae van 24 kubusse elk. Wat is sy volume?', 'A block has 3 layers of 24 cubes each. What is its volume?'], '72', ['27', '21', '8'], ['3 × 24 = 72.', '3 × 24 = 72.']),
+    kn(4, ['Wat is die totale buite-oppervlak van ŉ kubus met sye van 5 cm?', 'What is the total surface area of a cube with sides of 5 cm?'], '150 cm²', ['125 cm²', '100 cm²', '30 cm²'], ['Ses sye van 5 × 5 = 25 elk: 6 × 25 = 150.', 'Six faces of 5 × 5 = 25 each: 6 × 25 = 150.']),
+    kn(4, ['ŉ Tenk is 2 m lank, 1 m breed en 1 m hoog. Hoeveel liter hou dit?', 'A tank is 2 m long, 1 m wide and 1 m high. How many litres does it hold?'], N(2000) + ' l', ['2 l', '200 l', N(20000) + ' l'], ['2 × 1 × 1 = 2 m³ en 1 m³ = 1 000 l.', '2 × 1 × 1 = 2 m³ and 1 m³ = 1 000 l.']),
+    k(4, ['Boks A is 12 cm × 9 cm × 8 cm en boks B is 10 cm × 10 cm × 9 cm. Watter een het die groter volume?', 'Box A is 12 cm × 9 cm × 8 cm and box B is 10 cm × 10 cm × 9 cm. Which has the greater volume?'], ['Boks B (900 cm³ teenoor 864 cm³)', 'Box B (900 cm³ versus 864 cm³)'], [['Boks A', 'Box A'], ['Hulle is gelyk.', 'They are equal.'], ['Mens kan nie sê sonder ŉ prent nie.', 'You cannot tell without a drawing.']], ['A: 12 × 9 × 8 = 864. B: 10 × 10 × 9 = 900.', 'A: 12 × 9 × 8 = 864. B: 10 × 10 × 9 = 900.']),
+    k(4, ['Sam sê die volume van ŉ 5 × 4 × 3 boks is 5 + 4 + 3 = 12 cm³. Wat is verkeerd?', 'Sam says the volume of a 5 × 4 × 3 box is 5 + 4 + 3 = 12 cm³. What is wrong?'], ['Hy het opgetel in plaas van vermenigvuldig; dit is 5 × 4 × 3 = 60 cm³.', 'He added instead of multiplied; it is 5 × 4 × 3 = 60 cm³.'], [['Hy moes met 2 vermenigvuldig: 24 cm³.', 'He should have multiplied by 2: 24 cm³.'], ['Niks; 12 is reg.', 'Nothing; 12 is correct.'], ['Hy moes aftrek: 5 − 4 − 3 = −2.', 'He should have subtracted: 5 − 4 − 3 = −2.']], ['Elke laag het 5 × 4 = 20 kubusse en daar is 3 lae.', 'Each layer has 5 × 4 = 20 cubes and there are 3 layers.']),
+    kn(4, ['ŉ Boks is 4 cm × 3 cm × 2 cm. Sy hoogte word verdubbel tot 4 cm. Wat is die nuwe volume?', 'A box is 4 cm × 3 cm × 2 cm. Its height is doubled to 4 cm. What is the new volume?'], '48 cm³', ['28 cm³', '96 cm³', '24 cm³'], ['4 × 3 × 4 = 48, dubbel van 24.', '4 × 3 × 4 = 48, double 24.']),
+    kn(5, ['Elke rand van ŉ kubus word verdubbel. Hoeveel keer groter word die volume?', 'Every edge of a cube is doubled. How many times bigger does the volume become?'], '8', ['2', '4', '6'], ['2 × 2 × 2 = 8.', '2 × 2 × 2 = 8.']),
+    kn(5, ['ŉ Groot kubus van 4 × 4 × 4 klein kubusse word van buite geverf. Hoeveel klein kubusse het GEEN verf nie?', 'A big cube of 4 × 4 × 4 small cubes is painted on the outside. How many small cubes have NO paint?'], '8', ['16', '24', '4'], ['Binne is ŉ kern van 2 × 2 × 2 = 8 kubusse.', 'Inside is a core of 2 × 2 × 2 = 8 cubes.']),
+    k(5, ['Elk van hierdie bokse hou 24 kubusse. Watter een het die kleinste buite-oppervlak?', 'Each of these boxes holds 24 cubes. Which has the smallest surface area?'], ['4 × 3 × 2', '4 × 3 × 2'], [['6 × 2 × 2', '6 × 2 × 2'], ['12 × 2 × 1', '12 × 2 × 1'], ['24 × 1 × 1', '24 × 1 × 1']], ['52, 56, 76 en 98 cm². Hoe nader aan ŉ kubus, hoe kleiner die buite-oppervlak.', '52, 56, 76 and 98 cm². The closer to a cube, the smaller the surface area.']),
+  ],
+};
+
+// ───────────────────────── Unit 40: decimal fractions ─────────────────────────
+
+const HUNDRED_GRID = (() => {
+  let s = '';
+  for (let r = 0; r < 10; r++) {
+    for (let c = 0; c < 10; c++) {
+      const idx = c * 10 + r; // fill column by column
+      const fill = idx < 47 ? (c < 4 ? '#8ec1ea' : '#f4b183') : '#fff';
+      s += rect(100 + c * 20, 50 + r * 20, 20, 20, fill, 'stroke-width="1.2"');
+    }
+  }
+  s += `<rect x="100" y="50" width="200" height="200" fill="none" stroke="#333" stroke-width="3"/>`;
+  return s;
+})();
+
+const NUMBER_LINE = (() => {
+  let s = `<path d="M40 150 H360" ${STROKE}/>`;
+  for (let i = 0; i <= 10; i++) s += `<path d="M${40 + i * 32} ${i % 5 === 0 ? 132 : 140} V160" stroke="#333" stroke-width="${i % 5 === 0 ? 3 : 2}"/>`;
+  s += `<path d="M${40 + 0.7 * 320} 150 H${40 + 0.8 * 320}" stroke="#d94b4b" stroke-width="7"/>`;
+  s += `<path d="M${40 + 0.7 * 320} 158 L40 218 M${40 + 0.8 * 320} 158 L360 218" stroke="#d94b4b" stroke-width="1.5" stroke-dasharray="5 4"/>`;
+  s += `<path d="M40 225 H360" ${STROKE}/>`;
+  for (let i = 0; i <= 10; i++) s += `<path d="M${40 + i * 32} ${i % 5 === 0 ? 213 : 218} V235" stroke="#333" stroke-width="2"/>`;
+  return s;
+})();
+
+const U40: Unit = {
+  id: 'maths-decimals-meaning',
+  title: B('Desimale breuke: betekenis en ordening', 'Decimal fractions: meaning and ordering'),
+  blurb: B('Tiendes en honderdstes na die komma: lees, vergelyk en orden desimale breuke en skakel hulle na gewone breuke.', 'Tenths and hundredths after the comma: read, compare and order decimal fractions and change them to common fractions.'),
+  pic: 'input-numbers',
+  ages: ['9-11'],
+  pages: [
+    {
+      title: B('Tiendes en honderdstes', 'Tenths and hundredths'),
+      text: B(
+        'ŉ Desimale breuk is ŉ breuk met 10, 100 … as noemer, geskryf met ŉ desimale komma. Een tiende (1/10) is 0,1. Drie tiendes (3/10) is 0,3.\n\nVerdeel die hele rooster in 100 blokkies: een blokkie is een honderdste (1/100 = 0,01). Hier is 47 blokkies gekleur: 4 volle kolomme (4 tiendes) en 7 blokkies (7 honderdstes). 47/100 = 0,47.',
+        'A decimal fraction is a fraction with 10, 100 … as denominator, written with a decimal comma. One tenth (1/10) is 0,1. Three tenths (3/10) is 0,3.\n\nSplit the whole grid into 100 squares: one square is one hundredth (1/100 = 0,01). Here 47 squares are coloured: 4 full columns (4 tenths) and 7 squares (7 hundredths). 47/100 = 0,47.',
+      ),
+      diagram: {
+        svg: HUNDRED_GRID,
+        parts: [
+          { id: 'whole', x: 200, y: 38, name: B('Die geheel: 1', 'The whole: 1'), info: B('Die hele rooster is 1 = 100/100.', 'The whole grid is 1 = 100/100.') },
+          { id: 'tenths', x: 140, y: 150, name: B('4 tiendes = 0,4', '4 tenths = 0,4'), info: B('Vier volle kolomme van 10 blokkies is 40/100 = 4/10.', 'Four full columns of 10 squares are 40/100 = 4/10.') },
+          { id: 'hundredths', x: 190, y: 125, name: B('7 honderdstes = 0,07', '7 hundredths = 0,07'), info: B('Sewe blokkies in die vyfde kolom.', 'Seven squares in the fifth column.') },
+          { id: 'one', x: 190, y: 60, name: B('Een honderdste = 0,01', 'One hundredth = 0,01'), info: B('ŉ Enkele blokkie is 1/100.', 'A single square is 1/100.') },
+          { id: 'total', x: 280, y: 150, name: B('Altesaam 0,47', 'Altogether 0,47'), info: B('0,4 + 0,07 = 0,47 = 47/100.', '0,4 + 0,07 = 0,47 = 47/100.') },
+        ],
+      },
+    },
+    {
+      title: B('Plekwaarde na die komma', 'Place value after the comma'),
+      text: B(
+        'In 3,62 is die 3 drie ene, die 6 is ses tiendes (0,6) en die 2 is twee honderdstes (0,02). Elke plek is 10 keer kleiner as die een links van dit.\n\nOns lees 0,25 as "nul komma twee vyf", nie "nul komma vyf-en-twintig" nie.\n\nSkryf 0,5 en 0,50 is dieselfde getal: 5 tiendes = 50 honderdstes. ŉ Nul aan die einde na die komma verander niks nie.',
+        'In 3,62 the 3 is three ones, the 6 is six tenths (0,6) and the 2 is two hundredths (0,02). Each place is 10 times smaller than the one to its left.\n\nWe read 0,25 as "nought comma two five", not "nought comma twenty-five".\n\nWriting 0,5 and 0,50 gives the same number: 5 tenths = 50 hundredths. A zero at the end after the comma changes nothing.',
+      ),
+      pic: 'input-numbers',
+    },
+    {
+      title: B('Desimale breuke op ŉ getallelyn', 'Decimals on a number line'),
+      text: B(
+        'Verdeel die lyn van 0 tot 1 in 10 gelyke dele: elke streep is een tiende. Die middelpunt is 0,5 = 1/2.\n\nOm tussen 0,7 en 0,8 te kyk, verdeel jy daardie stukkie weer in 10 gelyke dele: nou is elke streep een honderdste. 0,75 lê halfpad: 3/4 = 0,75.\n\nTik die kolle op die getallelyn.',
+        'Divide the line from 0 to 1 into 10 equal parts: each mark is one tenth. The midpoint is 0,5 = 1/2.\n\nTo look between 0,7 and 0,8, split that piece again into 10 equal parts: now each mark is one hundredth. 0,75 lies halfway: 3/4 = 0,75.\n\nTap the dots on the number line.',
+      ),
+      diagram: {
+        svg: NUMBER_LINE,
+        parts: [
+          { id: 'zero', x: 40, y: 125, name: B('0', '0'), info: B('Die begin van die getallelyn.', 'The start of the number line.') },
+          { id: 'three', x: 40 + 0.3 * 320, y: 125, name: B('0,3 = 3/10', '0,3 = 3/10'), info: B('Drie strepe van nul af.', 'Three marks from zero.') },
+          { id: 'half', x: 40 + 0.5 * 320, y: 125, name: B('0,5 = 1/2', '0,5 = 1/2'), info: B('Die helfte; ook 0,50.', 'One half; also 0,50.') },
+          { id: 'zoom', x: 40 + 0.75 * 320, y: 150, name: B('Die rooi stuk: 0,7 tot 0,8', 'The red piece: 0,7 to 0,8'), info: B('Dit is een tiende wyd en word onder uitgebrei.', 'It is one tenth wide and is magnified below.') },
+          { id: 'sevenfive', x: 200, y: 225, name: B('0,75 = 3/4', '0,75 = 3/4'), info: B('Halfpad tussen 0,7 en 0,8.', 'Halfway between 0,7 and 0,8.') },
+          { id: 'one', x: 360, y: 125, name: B('1', '1'), info: B('Die einde: 10/10 = 1.', 'The end: 10/10 = 1.') },
+        ],
+      },
+    },
+    {
+      title: B('Vergelyk en orden', 'Compare and order'),
+      text: B(
+        'Vergelyk plek vir plek, van links na regs. 0,7 teenoor 0,07: 7 tiendes is meer as 7 honderdstes, dus 0,7 > 0,07.\n\nWees versigtig! 0,45 is NIE groter as 0,5 nie. Skryf 0,5 as 0,50: 45 honderdstes < 50 honderdstes.\n\nOrden 0,5; 0,45; 0,4: skryf almal met twee desimale (0,50; 0,45; 0,40). Van klein na groot: 0,4; 0,45; 0,5.',
+        'Compare place by place, from left to right. 0,7 against 0,07: 7 tenths is more than 7 hundredths, so 0,7 > 0,07.\n\nBe careful! 0,45 is NOT bigger than 0,5. Write 0,5 as 0,50: 45 hundredths < 50 hundredths.\n\nOrder 0,5; 0,45; 0,4: write all with two decimals (0,50; 0,45; 0,40). From small to big: 0,4; 0,45; 0,5.',
+      ),
+      pic: 'balance-scale',
+    },
+    {
+      title: B('Gelykwaardige breuke en geld', 'Equivalent fractions and money'),
+      text: B(
+        '1/2 = 0,5 = 0,50\n1/4 = 0,25\n3/4 = 0,75\n1/5 = 0,2\n3/5 = 0,6\n1/10 = 0,1\n\nOm ŉ desimaal as gewone breuk te skryf, gebruik die plekwaarde: 0,6 = 6/10 = 3/5. En 0,08 = 8/100 = 2/25.\n\nGeld is desimaal: R12,50 is 12 rand en 50 sent, 1 250 sent. R0,05 is 5 sent. Tel in 0,25: 0,25; 0,5; 0,75; 1.',
+        '1/2 = 0,5 = 0,50\n1/4 = 0,25\n3/4 = 0,75\n1/5 = 0,2\n3/5 = 0,6\n1/10 = 0,1\n\nTo write a decimal as a common fraction, use the place value: 0,6 = 6/10 = 3/5. And 0,08 = 8/100 = 2/25.\n\nMoney is decimal: R12,50 is 12 rand and 50 cents, 1 250 cents. R0,05 is 5 cents. Count in 0,25: 0,25; 0,5; 0,75; 1.',
+      ),
+      pic: 'coin',
+      fun: B('Die Suid-Afrikaanse rand is in 100 sent verdeel: dit is waarom geldbedrae twee desimale het.', 'The South African rand is divided into 100 cents: that is why money amounts have two decimals.'),
+    },
+  ],
+  asks: [
+    kn(1, ['Skryf 3/10 as ŉ desimaal.', 'Write 3/10 as a decimal.'], '0,3', ['0,03', '3,1', '0,13'], ['3 tiendes = 0,3.', '3 tenths = 0,3.']),
+    kn(1, ['Skryf 47/100 as ŉ desimaal.', 'Write 47/100 as a decimal.'], '0,47', ['4,7', '0,047', '0,407'], ['47 honderdstes = 0,47.', '47 hundredths = 0,47.']),
+    k(1, ['Watter is groter: 0,7 of 0,07?', 'Which is bigger: 0,7 or 0,07?'], ['0,7', '0,7'], [['0,07', '0,07'], ['Hulle is gelyk.', 'They are equal.'], ['Mens kan nie sê nie.', 'You cannot tell.']], ['7 tiendes is meer as 7 honderdstes.', '7 tenths is more than 7 hundredths.']),
+    k(1, ['Wat is die waarde van die 6 in 3,62?', 'What is the value of the 6 in 3,62?'], ['6 tiendes (0,6)', '6 tenths (0,6)'], [['6 ene', '6 ones'], ['6 honderdstes (0,06)', '6 hundredths (0,06)'], ['6 tiene', '6 tens']], ['Die eerste syfer na die komma is die tiendes.', 'The first digit after the comma is the tenths.']),
+    k(2, ['Skryf 0,6 as ŉ gewone breuk in sy eenvoudigste vorm.', 'Write 0,6 as a common fraction in simplest form.'], ['3/5', '3/5'], [['6/100', '6/100'], ['1/6', '1/6'], ['2/3', '2/3']], ['0,6 = 6/10 = 3/5.', '0,6 = 6/10 = 3/5.']),
+    k(2, ['Watter volgorde gaan van kleinste na grootste? 0,5; 0,45; 0,4', 'Which order goes from smallest to biggest? 0,5; 0,45; 0,4'], ['0,4; 0,45; 0,5', '0,4; 0,45; 0,5'], [['0,5; 0,45; 0,4', '0,5; 0,45; 0,4'], ['0,45; 0,4; 0,5', '0,45; 0,4; 0,5'], ['0,4; 0,5; 0,45', '0,4; 0,5; 0,45']], ['0,40 < 0,45 < 0,50.', '0,40 < 0,45 < 0,50.']),
+    k(2, ['Watter getal kom volgende? 0,25; 0,5; 0,75; …', 'Which number comes next? 0,25; 0,5; 0,75; …'], ['1', '1'], [['0,100', '0,100'], ['0,85', '0,85'], ['1,25', '1,25']], ['Tel in 0,25: 0,75 + 0,25 = 1.', 'Counting in 0,25: 0,75 + 0,25 = 1.']),
+    kn(2, ['Skryf 1/2 as ŉ desimaal.', 'Write 1/2 as a decimal.'], '0,5', ['0,2', '1,2', '0,05'], ['1/2 = 5/10 = 0,5.', '1/2 = 5/10 = 0,5.']),
+    kn(2, ['Hoeveel sent is R12,50?', 'How many cents is R12,50?'], N(1250), ['125', N(12050), '150'], ['R12,50 = 12 × 100 + 50 = 1 250 sent.', 'R12,50 = 12 × 100 + 50 = 1 250 cents.'], 'coin'),
+    kn(2, ['Watter breuk is gelyk aan 0,08?', 'Which fraction equals 0,08?'], '8/100', ['8/10', '8/1000', '1/8'], ['Twee desimale plekke: honderdstes.', 'Two decimal places: hundredths.']),
+    kn(3, ['Watter getal is die grootste?', 'Which number is the biggest?'], '0,3', ['0,29', '0,03', '0,09'], ['0,3 = 0,30 en dit is groter as 0,29.', '0,3 = 0,30 and this is bigger than 0,29.']),
+    kn(3, ['Skryf 3/4 as ŉ desimaal.', 'Write 3/4 as a decimal.'], '0,75', ['0,34', '3,4', '0,43'], ['3/4 = 75/100 = 0,75.', '3/4 = 75/100 = 0,75.']),
+    kn(3, ['Watter getal het 5 tiendes en 4 honderdstes?', 'Which number has 5 tenths and 4 hundredths?'], '0,54', ['5,4', '0,45', '0,054'], ['5 tiendes = 0,5 en 4 honderdstes = 0,04: saam 0,54.', '5 tenths = 0,5 and 4 hundredths = 0,04: together 0,54.']),
+    kn(3, ['Watter desimaal lê halfpad tussen 0,4 en 0,5?', 'Which decimal lies halfway between 0,4 and 0,5?'], '0,45', ['0,41', '0,55', '0,405'], ['(0,40 + 0,50) ÷ 2 = 0,45.', '(0,40 + 0,50) ÷ 2 = 0,45.']),
+    kn(3, ['Watter getal is NIE gelyk aan 0,5 nie?', 'Which number is NOT equal to 0,5?'], '0,05', ['0,50', '1/2', '5/10'], ['0,05 is net 5 honderdstes.', '0,05 is only 5 hundredths.']),
+    kn(3, ['Tel agteruit in 0,25: 2; 1,75; 1,5; …', 'Count back in 0,25: 2; 1,75; 1,5; …'], '1,25', ['1,35', '1,2', '1,0'], ['1,5 − 0,25 = 1,25.', '1,5 − 0,25 = 1,25.']),
+    k(4, ['Watter is groter: 3/5 of 0,55?', 'Which is bigger: 3/5 or 0,55?'], ['3/5, want 3/5 = 0,6', '3/5, because 3/5 = 0,6'], [['0,55, want 55 > 3', '0,55, because 55 > 3'], ['Hulle is gelyk.', 'They are equal.'], ['Mens kan nie sê nie.', 'You cannot tell.']], ['3/5 = 6/10 = 0,60 > 0,55.', '3/5 = 6/10 = 0,60 > 0,55.']),
+    k(4, ['ŉ Leerder sê 0,45 > 0,5 omdat 45 > 5. Wat is verkeerd?', 'A learner says 0,45 > 0,5 because 45 > 5. What is wrong?'], ['Desimale word plek vir plek vergelyk: 0,5 = 0,50 en 50 honderdstes > 45 honderdstes.', 'Decimals are compared place by place: 0,5 = 0,50 and 50 hundredths > 45 hundredths.'], [['Niks; 45 is groter as 5.', 'Nothing; 45 is bigger than 5.'], ['0,5 en 0,45 is gelyk.', '0,5 and 0,45 are equal.'], ['Hy moes 0,45 as 4,5 lees.', 'He should have read 0,45 as 4,5.']], ['Die aantal syfers bepaal nie hoe groot ŉ desimaal is nie.', 'The number of digits does not decide how big a decimal is.']),
+    k(4, ['Anele hardloop 0,75 km en Bongani 7/10 km. Wie hardloop verder?', 'Anele runs 0,75 km and Bongani 7/10 km. Who runs further?'], ['Anele (0,75 > 0,70)', 'Anele (0,75 > 0,70)'], [['Bongani', 'Bongani'], ['Hulle hardloop ewe ver.', 'They run equally far.'], ['Mens kan nie sê nie.', 'You cannot tell.']], ['7/10 = 0,70 en 0,75 is groter.', '7/10 = 0,70 and 0,75 is bigger.'], 'person-running'),
+    kn(4, ['ŉ Getal het 2 ene, 4 tiendes en 9 honderdstes. Watter getal is dit?', 'A number has 2 ones, 4 tenths and 9 hundredths. Which number is it?'], '2,49', ['2,94', '4,29', '9,42'], ['2 + 0,4 + 0,09 = 2,49.', '2 + 0,4 + 0,09 = 2,49.']),
+    kn(4, ['Watter desimaal is die naaste aan 1/2?', 'Which decimal is closest to 1/2?'], '0,49', ['0,4', '0,6', '0,55'], ['1/2 = 0,50. 0,49 is net 0,01 daarvandaan.', '1/2 = 0,50. 0,49 is only 0,01 away.']),
+    kn(5, ['0,3 is gelyk aan hoeveel honderdstes?', '0,3 is equal to how many hundredths?'], '30', ['3', '300', '33'], ['0,3 = 3/10 = 30/100.', '0,3 = 3/10 = 30/100.']),
+    kn(5, ['Hoeveel keer moet jy 0,01 optel om by 0,5 uit te kom?', 'How many times must you add 0,01 to reach 0,5?'], '50', ['5', '500', '10'], ['0,5 = 50 honderdstes.', '0,5 = 50 hundredths.']),
+    k(5, ['Watter lys is van klein na groot georden?', 'Which list is in order from small to big?'], ['0,07; 7/10; 0,71; 1', '0,07; 7/10; 0,71; 1'], [['7/10; 0,07; 0,71; 1', '7/10; 0,07; 0,71; 1'], ['0,07; 0,71; 7/10; 1', '0,07; 0,71; 7/10; 1'], ['0,71; 7/10; 0,07; 1', '0,71; 7/10; 0,07; 1']], ['Skryf almal met honderdstes: 0,07; 0,70; 0,71; 1,00.', 'Write all as hundredths: 0,07; 0,70; 0,71; 1,00.']),
+  ],
+};
+
+export const UNITS_MATHS4: Unit[] = [U31, U32, U33, U34, U35, U36, U37, U38, U39, U40];
