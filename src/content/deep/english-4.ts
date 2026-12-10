@@ -155,7 +155,6 @@ const PRO_TREE = `
 <circle cx="250" cy="190" r="26" fill="#e6ddf8" stroke="#333" stroke-width="2"/>
 <circle cx="318" cy="190" r="26" fill="#f9d6e6" stroke="#333" stroke-width="2"/>
 <circle cx="370" cy="190" r="22" fill="#d2f0ee" stroke="#333" stroke-width="2"/>
-<g stroke="#333" stroke-width="2" fill="none"><path d="M185 40 q15 -14 30 0 q-15 14 -30 0"/></g>
 `;
 
 const U33: Unit = {
@@ -176,7 +175,7 @@ const U33: Unit = {
     ] } }),
     pg('Relative pronouns', `A relative pronoun joins a describing part to a noun and avoids repeating it.\n\nwho: for people (The girl who won the race is my cousin.)\nwhich: for things and animals (The book, which is on the desk, is mine.)\nthat: for people or things (The tree that fell was old.)\nwhose: for ownership (The boy whose bike was stolen reported it.)\nwhere: for places (This is the town where my gran was born.)\n\nUse a comma before "which" when the extra detail could be left out. We do not use a comma before "that".`),
     pg('Questions and pointing words', `Interrogative pronouns ask questions: Who took my pen? What is in the box? Which one is yours? Whose is this?\n\n"Who" asks about the subject: Who saw the thief? "Whom" asks about the object, and is common after a preposition: To whom did you give the key?\n\nDemonstrative pronouns point to things and stand alone: this and these (near), that and those (far). "I like that." (pronoun) but "I like that cake." (here "that" describes the cake, so it is not a pronoun).`),
-    pg('Someone, anyone, nobody', `Indefinite pronouns do not name a particular person or thing: someone, anyone, everyone, nobody, something, anything, everything, nothing, anywhere.\n\nThey take singular verbs: Everyone is here. Nobody has seen it.\n\nThe missing lunch box: Lwazi's blue lunch box was missing. "Anyone who was in the classroom could have taken it," said Mrs Pillay. Nobody had seen anything. Then Lwazi remembered something: he had left it on the bus.`, { pic: 'school-backpack' }),
+    pg('Someone, anyone, nobody', `Indefinite pronouns do not name a particular person or thing: someone, anyone, everyone, nobody, something, anything, everything, nothing, anywhere.\n\nThey take singular verbs: Everyone is here. Nobody has seen it.\n\nThe missing lunch box: Lwazi's blue lunch box was missing. "Anyone who was in the classroom could have taken it," said Mrs Pillay. Nobody had seen anything. Then Lwazi remembered something: he had left it on the bus.`, { pic: 'backpack' }),
   ],
   asks: [
     k(1, 'Which word is a relative pronoun? "The girl who won the race is my cousin."', 'who', ['girl', 'race', 'cousin'], '"Who" joins the describing part "won the race" to the noun "girl".'),
@@ -300,10 +299,10 @@ const U35: Unit = {
     pg('Repeating on purpose', `Repetition means using the same word or line again. A refrain is a line or group of lines repeated at regular places in a poem or song, often at the end of each verse.\n\nWhy repeat? To make the main idea stronger, to give the poem a rhythm, to build excitement, and to make it easy to remember. Think of the chorus of a song.\n\nWhen you analyse a poem, always ask: What is the effect of this device? Naming it is only half the job. Explain what it does for the reader.`),
     pg('Storm song', `The storm is coming, the storm is coming!\nThe sky grumbles, rumbles, tumbles,\nthen CRASH! The thunder cracks.\nRain drums on the roof of tin,\nplink, plonk, plink, plack.\nWhoosh! The wind whips washing wild.\nWow! The whole street waves.\nThe storm is going, the storm is going,\nand the sun dries up the day.\n\nSee how many devices you can spot: alliteration (whips washing wild), onomatopoeia (crash, plink, whoosh), an interjection (Wow!), and a refrain (the storm is coming).`, { pic: 'cloud-with-lightning-and-rain', diagram: { svg: POEM_LINES, parts: [
       part('refrain', 330, 46, 'Refrain', 'The first and last lines repeat "the storm is coming/going" to frame the poem and stress its main idea.'),
-      part('rumble', 205, 76, 'Rhyme and assonance', 'grumbles, rumbles, tumbles repeat the same "um" sound, like rolling thunder.'),
+      part('rumble', 120, 76, 'Rhyme and assonance', 'grumbles, rumbles, tumbles repeat the same "um" sound, like rolling thunder.'),
       part('crash', 75, 106, 'Onomatopoeia', '"CRASH" sounds like the thunder it describes.'),
-      part('plink', 225, 136, 'Onomatopoeia', 'plink, plonk, plink, plack imitate raindrops on a tin roof.'),
-      part('whips', 290, 166, 'Alliteration', 'whips washing wild repeats the "w" sound, like the wind.'),
+      part('plink', 150, 136, 'Onomatopoeia', 'plink, plonk, plink, plack imitate raindrops on a tin roof.'),
+      part('whips', 215, 166, 'Alliteration', 'whips washing wild repeats the "w" sound, like the wind.'),
       part('wow', 85, 196, 'Interjection', '"Wow!" shows the sudden feeling of the speaker.'),
     ] } }),
   ],
@@ -417,7 +416,7 @@ const U37: Unit = {
   id: 'english-phrases-sentences',
   title: B('Frases en sinstipes', 'Phrases and sentence types: simple, compound, complex'),
   blurb: B('Bou sinne soos met boublokkies.', 'Build sentences like a tower of bricks.'),
-  pic: 'bricks',
+  pic: 'brick',
   ages: ['9-11'],
   pages: [
     pg('Phrase or clause?', `A phrase is a group of words that works together but does not have its own subject and verb: in the garden, the old red bus, after school.\n\nA clause is a group of words that has its own subject and its own verb: the bus waited, because it rained.\n\nA main clause can stand alone as a sentence: "The bus waited." A dependent clause cannot: "because it rained". It leaves us waiting for the rest.`),
@@ -515,4 +514,147 @@ const U38: Unit = {
   ],
 };
 
-export const UNITS_ENGLISH4: Unit[] = [U31, U32, U33, U34, U35, U36, U37, U38];
+
+// ───────────────────────── Unit 39: visual texts ─────────────────────────
+
+const BAR_GRAPH = `
+<rect x="10" y="10" width="380" height="280" rx="10" fill="#fff" stroke="#333" stroke-width="2"/>
+<g stroke="#ddd" stroke-width="1.5"><path d="M40 60 H380 M40 110 H380 M40 160 H380 M40 210 H380"/></g>
+<path d="M40 40 V260 H380" fill="none" stroke="#333" stroke-width="2"/>
+<rect x="55" y="60" width="50" height="200" fill="#9ecbf0" stroke="#333" stroke-width="2"/>
+<rect x="125" y="110" width="50" height="150" fill="#f6b8c6" stroke="#333" stroke-width="2"/>
+<rect x="195" y="135" width="50" height="125" fill="#c9eab0" stroke="#333" stroke-width="2"/>
+<rect x="265" y="160" width="50" height="100" fill="#ffe08a" stroke="#333" stroke-width="2"/>
+<rect x="335" y="210" width="40" height="50" fill="#d9c9f6" stroke="#333" stroke-width="2"/>
+`;
+
+const COMIC = `
+<rect x="10" y="10" width="185" height="135" fill="#fffaf0" stroke="#333" stroke-width="3"/>
+<rect x="205" y="10" width="185" height="135" fill="#fffaf0" stroke="#333" stroke-width="3"/>
+<rect x="10" y="155" width="185" height="135" fill="#fffaf0" stroke="#333" stroke-width="3"/>
+<rect x="205" y="155" width="185" height="135" fill="#fffaf0" stroke="#333" stroke-width="3"/>
+<g stroke="#333" stroke-width="2">
+<circle cx="50" cy="95" r="14" fill="#c68642"/><path d="M50 109 V130" fill="none"/><circle cx="145" cy="95" r="14" fill="#f1c27d"/><path d="M145 109 V130" fill="none"/>
+<rect x="62" y="108" width="24" height="18" fill="#ffd54f"/>
+<circle cx="245" cy="95" r="14" fill="#c68642"/><path d="M245 109 V130" fill="none"/><circle cx="345" cy="95" r="14" fill="#f1c27d"/><path d="M345 109 V130" fill="none"/>
+<circle cx="50" cy="240" r="14" fill="#f1c27d"/><path d="M50 254 V280" fill="none"/><circle cx="130" cy="240" r="14" fill="#8d5524"/><path d="M130 254 V280" fill="none"/><circle cx="150" cy="268" r="8" fill="#e53935"/>
+<circle cx="310" cy="245" r="14" fill="#c68642"/><path d="M310 259 V285" fill="none"/>
+</g>
+<ellipse cx="100" cy="40" rx="52" ry="20" fill="#fff" stroke="#333" stroke-width="2"/><path d="M80 58 L70 78 L96 58Z" fill="#fff" stroke="#333" stroke-width="2"/>
+<g fill="#fff" stroke="#333" stroke-width="2"><circle cx="252" cy="66" r="4"/><circle cx="248" cy="78" r="3"/></g>
+<ellipse cx="265" cy="36" rx="46" ry="20" fill="#fff" stroke="#333" stroke-width="2"/>
+<ellipse cx="320" cy="190" rx="48" ry="22" fill="#fff" stroke="#333" stroke-width="2"/>
+<g fill="#fff" stroke="#333" stroke-width="2"><circle cx="318" cy="222" r="4"/><circle cx="314" cy="236" r="3"/></g>
+`;
+
+const U39: Unit = {
+  id: 'english-visual-texts',
+  title: B('Visuele tekste: grafieke, kaarte en spotprente', 'Visual texts: graphs, maps, mind maps and cartoons'),
+  blurb: B('Lees prentjies en syfers so goed soos woorde.', 'Read pictures and numbers as carefully as words.'),
+  pic: 'bar-chart',
+  ages: ['6-8', '9-11'],
+  pages: [
+    pg('Reading a bar graph', `A graph turns numbers into a picture. Always read it in this order:\n\n1. Title: what is the graph about?\n2. Labels: what do the axes show? The label along the bottom names the bars, the one on the side names what is counted.\n3. Scale: the numbers on the side. Look at where it starts and the size of each step.\n4. Bars: read each bar's height against the scale.\n\nThis graph shows the favourite sport of 125 learners at Rietfontein Primary: football 40, netball 30, rugby 25, cricket 20 and athletics 10.`, { pic: 'bar-chart', diagram: { svg: BAR_GRAPH, parts: [
+      part('foot', 80, 70, 'Football: 40', 'The tallest bar: 40 learners chose football.'),
+      part('net', 150, 120, 'Netball: 30', '30 learners. The bar is three times as tall as the athletics bar.'),
+      part('rug', 220, 145, 'Rugby: 25', '25 learners.'),
+      part('cri', 290, 170, 'Cricket: 20', '20 learners: football has 20 more than cricket.'),
+      part('ath', 355, 220, 'Athletics: 10', 'The shortest bar: 10 learners.'),
+      part('axis', 40, 150, 'The scale', 'The numbers on the side axis tell you how many learners each bar stands for: every gridline is 10 more.'),
+    ] } }),
+    pg('Tables, maps and mind maps', `A table puts information in rows and columns. Read across a row to find one item, and down a column to compare. A temperature table might show Monday 18 degrees, Tuesday 21 degrees, Wednesday 17 degrees.\n\nA map has a key (or legend) that explains the symbols, a compass rose that shows north, south, east and west, and a scale. A scale of "1 cm = 10 km" means that 3 cm on the map is 30 km in real life.\n\nA mind map puts the main idea in the centre. Branches lead out to sub-topics, and smaller branches to details. A caption is a short text under a picture that explains it.`),
+    pg('Cartoons and comic strips', `A comic strip tells a story in a row or grid of panels. Look for these features:\n\nSpeech bubbles hold the words a character says. A tail points to the speaker.\nThought bubbles are cloud-shaped, with small circles leading to the character. They show what someone thinks but does not say.\nSound words (BANG! SPLASH!) are written big and bold.\nExaggeration: cartoonists make things bigger, funnier or sillier than real life on purpose, to make a point.\n\nAlways ask: What is the message? What does the creator want me to think or feel?`),
+    pg('Four panels about sharing', `Panel 1: Thabo has a bag of chips. Lindi looks at it hungrily.\nPanel 2: Thabo hides the chips behind his back. A thought bubble says "Mine!"\nPanel 3: Lindi shares her apple with a new boy, who smiles.\nPanel 4: Thabo sits alone. His thought bubble says "Maybe sharing is better."\n\nThe words are few, but the pictures do much of the work. The story is told by what the characters do and how they look.`, { diagram: { svg: COMIC, parts: [
+      part('p1', 100, 60, 'Panel 1: speech bubble', 'A speech bubble with a tail points to the speaker. It shows what the character says aloud.'),
+      part('p2', 265, 36, 'Panel 2: thought bubble', 'The small circles show it is a thought: "Mine!"'),
+      part('p3', 100, 262, 'Panel 3: a kind action', 'Lindi shares. The picture shows the message without a single word.'),
+      part('p4', 320, 190, 'Panel 4: the change', 'Thabo is alone and thinks about it: the message of the comic.'),
+    ] } }),
+  ],
+  asks: [
+    k(1, 'A bar graph shows football 40, netball 30, rugby 25, cricket 20, athletics 10. Which sport is the most popular?', 'football', ['netball', 'rugby', 'cricket'], 'The tallest bar (40) is football.'),
+    k(1, 'What does the title of a graph tell you?', 'what the graph is about', ['the colours of the bars', 'the highest value', 'who drew it'], 'The title says what is being shown.'),
+    k(1, 'On a map, what does the key (legend) show?', 'what the symbols and colours mean', ['how old the map is', 'how big the map is on paper', 'who made the map'], 'The key explains the symbols used on the map.'),
+    k(1, 'In a comic strip, the words a character says go in a ___.', 'speech bubble', ['thought bubble', 'caption', 'panel'], 'Speech bubbles have a tail pointing to the speaker.'),
+    k(2, 'Graph: football 40, netball 30, rugby 25, cricket 20, athletics 10. How many more learners chose football than cricket?', '20', ['10', '15', '40'], '40 − 20 = 20.'),
+    k(2, 'Graph: football 40, netball 30, rugby 25, cricket 20, athletics 10. How many learners were asked altogether?', '125', ['100', '115', '150'], '40 + 30 + 25 + 20 + 10 = 125.'),
+    k(2, 'What does the compass rose on a map show?', 'the directions north, south, east and west', ['the height of the mountains', 'the scale of the map', 'the names of towns'], 'It shows which way is north and so the other directions.'),
+    k(2, 'Where is the main idea placed in a mind map?', 'in the centre', ['at the bottom', 'at the end of a branch', 'in the caption'], 'The branches lead out from the central idea.'),
+    k(2, 'What does a thought bubble usually look like?', 'a cloud with small circles leading to the character', ['a spiky star', 'a plain rectangle', 'a thick arrow'], 'It shows what a character thinks but does not say.'),
+    k(2, 'What is a caption?', 'a short text under a picture that explains it', ['the biggest word in a cartoon', 'the thickest bar in a graph', 'the key of a map'], 'Captions explain pictures and photographs.'),
+    k(3, 'Table: Mon 18°C, Tue 21°C, Wed 17°C, Thu 24°C, Fri 22°C. Between which two neighbouring days did the temperature change the most?', 'Wednesday and Thursday', ['Monday and Tuesday', 'Tuesday and Wednesday', 'Thursday and Friday'], 'The changes are 3, 4, 7 and 2 degrees. The biggest is from 17 to 24.'),
+    k(3, 'What is the scale of a graph?', 'the numbers along the side that show the values', ['the title at the top', 'the colours of the bars', 'the picture next to it'], 'We read the height of each bar against the scale.'),
+    k(3, 'In a graph, the netball bar (30) is how many times as tall as the athletics bar (10)?', 'three times', ['two times', 'four times', 'thirty times'], '30 ÷ 10 = 3.'),
+    k(3, 'A map scale says 1 cm = 10 km. Two towns are 4 cm apart on the map. How far apart are they in real life?', '40 km', ['4 km', '14 km', '400 km'], '4 × 10 km = 40 km.'),
+    k(3, 'In a comic, a word such as BANG! is written big and bold with jagged edges. Why?', 'to show a loud sound', ['to show that a character is whispering', 'to show the name of the cartoonist', 'to show a thought'], 'Sound words are made to look the way they sound.'),
+    k(3, 'Why do cartoonists exaggerate on purpose?', 'to make a point funny and clear', ['because they cannot draw well', 'to give wrong information', 'to save space on the page'], 'Exaggeration helps the reader notice the message.'),
+    k(4, 'A pie chart shows how 100 learners travel to school: half walk, a quarter come by taxi and the rest by bus. How many come by bus?', '25', ['50', '75', '10'], 'Half is 50, a quarter is 25, so 100 − 50 − 25 = 25.'),
+    k(4, 'A bar graph\'s scale starts at 20 instead of 0. Why can this be misleading?', 'Bars that are almost equal can look very different in height.', ['The graph will have no title.', 'The numbers will be wrong.', 'The bars will be too wide.'], 'The visible heights are measured from 20, not from 0, so small differences look big.'),
+    k(4, 'Comic: Thabo hides his chips from Lindi. Lindi shares her apple with a new boy. Thabo ends up alone and thinks "Maybe sharing is better." What is the cartoonist\'s message?', 'Sharing makes people happier than keeping things to yourself.', ['Chips taste better than apples.', 'New boys are lucky.', 'Lindi is always hungry.'], 'The story contrasts a child who keeps things with one who shares.'),
+    k(4, 'In the comic, Thabo hides the chips and the thought bubble says "Mine!". What does the thought bubble tell us?', 'what Thabo is thinking but not saying', ['what Thabo shouts at Lindi', 'a loud sound', 'the name of the chips'], 'A cloud-shaped bubble shows an unspoken thought.'),
+    k(4, 'A line graph shows a plant\'s height: week 1: 2 cm, week 2: 5 cm, week 3: 9 cm, week 4: 14 cm. Between which weeks did it grow the most?', 'week 3 and week 4', ['week 1 and week 2', 'week 2 and week 3', 'It grew the same amount each week.'], 'The growth was 3 cm, 4 cm and 5 cm.'),
+    k(5, 'Taxi rank passengers: Mon 120, Tue 150, Wed 90, Thu 150, Fri 200. Which statement is supported by the table?', 'Friday had the most passengers and Wednesday the fewest.', ['The numbers rose every day.', 'Tuesday and Thursday were the busiest.', 'Monday and Wednesday had equal numbers.'], 'The largest number is 200 (Friday) and the smallest 90 (Wednesday).'),
+    k(5, 'Graph: football 40, netball 30, rugby 25, cricket 20, athletics 10 (125 learners). Did more than half the learners choose football or netball?', 'Yes, because 40 + 30 = 70, which is more than half of 125.', ['No, because 70 is less than half of 125.', 'Yes, because football is the tallest bar.', 'No, because 40 is less than half of 125.'], 'Half of 125 is 62,5 and 70 is more than that.'),
+    k(5, 'A graph shows that football is the most popular sport. A learner says "So football is the best sport." What is wrong?', 'Popular and best are not the same; "best" is an opinion that the graph does not prove.', ['Nothing, the graph proves it.', 'The graph has no title.', 'Football has fewer learners than cricket.'], 'A graph shows how many people chose something, not whether it is really better.'),
+  ],
+};
+
+// ───────────────────────── Unit 40: summarising ─────────────────────────
+
+const NOTES_DIAGRAM = `
+<rect x="15" y="20" width="230" height="260" rx="12" fill="#fffaf0" stroke="#333" stroke-width="2"/>
+<g fill="#ddd"><rect x="30" y="40" width="200" height="10" rx="5"/><rect x="30" y="68" width="190" height="10" rx="5"/><rect x="30" y="96" width="200" height="10" rx="5"/><rect x="30" y="124" width="180" height="10" rx="5"/><rect x="30" y="152" width="200" height="10" rx="5"/><rect x="30" y="180" width="190" height="10" rx="5"/><rect x="30" y="208" width="200" height="10" rx="5"/><rect x="30" y="236" width="150" height="10" rx="5"/></g>
+<rect x="30" y="40" width="130" height="10" rx="5" fill="#ffe27a"/><rect x="30" y="96" width="100" height="10" rx="5" fill="#ffe27a"/><rect x="30" y="152" width="120" height="10" rx="5" fill="#ffe27a"/><rect x="30" y="208" width="100" height="10" rx="5" fill="#ffe27a"/>
+${ARROW('M250 150 H280 M272 142 L280 150 L272 158')}
+<rect x="285" y="60" width="105" height="180" rx="12" fill="#e8f4d9" stroke="#333" stroke-width="2"/>
+<g fill="#9fcf7a"><circle cx="302" cy="95" r="5"/><circle cx="302" cy="130" r="5"/><circle cx="302" cy="165" r="5"/><circle cx="302" cy="200" r="5"/></g>
+<g fill="#ccc"><rect x="315" y="91" width="65" height="8" rx="4"/><rect x="315" y="126" width="60" height="8" rx="4"/><rect x="315" y="161" width="65" height="8" rx="4"/><rect x="315" y="196" width="50" height="8" rx="4"/></g>
+`;
+
+const U40: Unit = {
+  id: 'english-summarising',
+  title: B('Opsommings maak', 'Summarising'),
+  blurb: B('Sê alles wat saak maak in net ŉ paar woorde.', 'Say everything that matters in just a few words.'),
+  pic: 'memo',
+  ages: ['9-11'],
+  pages: [
+    pg('Main idea and details', `A summary is a short version of a text that keeps only the most important ideas. To write one, first find the main idea: the one big point of the whole text. Everything else is supporting details: examples, extra facts and descriptions that explain or prove the main idea.\n\nRead this: "The Karoo looks empty, but it is full of life. Springbok graze on tough shrubs. Meerkats stand guard at the entrances to their burrows. After rare rains the dry ground fills with flowers within days. Many Karoo animals have learned to survive on little water."\n\nMain idea: the Karoo is dry, but full of life that has adapted. The springbok and meerkats are details.`),
+    pg('Key words and notes', `Key words are the words that carry the meaning, such as nouns, verbs and numbers. Small words (the, is, of, but) can be dropped.\n\nMaking point-form notes helps. Do not write full sentences. Write only what you will need:\n\nKaroo: dry, but full of life\nspringbok: eat shrubs\nmeerkats: guard burrows\nrain: flowers\nanimals: survive on little water\n\nThen join the notes in your own words. Notes keep your summary short and make you think, instead of just copying.`),
+    pg('From passage to notes', `How honey is made\n\nHoney begins in a flower. A worker bee drinks nectar, a sweet liquid, and stores it in her honey stomach. Back at the hive she passes the nectar to another bee, and that bee passes it on again. As it is passed from bee to bee, the nectar is mixed with substances from the bees' bodies. Then the bees spread it in the wax cells of the honeycomb and fan it with their wings. The fanning dries the nectar and makes it thick. When the nectar has become honey, the bees seal each cell with a lid of wax. The honey is the food that the colony eats in winter, when there are few flowers.`, { pic: 'honeybee', diagram: { svg: NOTES_DIAGRAM, parts: [
+      part('l1', 100, 45, 'Key sentence: nectar collected', 'A bee drinks nectar and stores it in her honey stomach.'),
+      part('l2', 100, 101, 'Key sentence: passed on', 'Nectar is passed from bee to bee at the hive.'),
+      part('l3', 100, 157, 'Key sentence: dried', 'Bees fan the nectar until it is thick honey.'),
+      part('l4', 100, 213, 'Key sentence: sealed', 'Cells are sealed with wax. Honey is winter food.'),
+      part('notes', 337, 150, 'Your notes', 'The key ideas go into point-form notes, in the original order.'),
+    ] } }),
+    pg('The rules of a good summary', `1. Keep the main idea and the most important details only.\n2. Leave out examples, repetition, descriptions and extra facts.\n3. Use your own words. Do not copy whole sentences.\n4. Keep the ideas in the same order as the original.\n5. Do not add your own opinion.\n6. Be short: roughly a quarter of the length of the original. A 200-word text becomes about 50 words.\n\nA good test: could someone who has not read the text understand what it was about from your summary alone?\n\nExample summary of the honey passage: "Bees turn flower nectar into honey by passing it between them in the hive, drying it with their wings and sealing it in wax. It is their winter food."`, { fun: 'A summary of a long book is often called a "précis" or an "abstract". Scientists write an abstract of about 150 words at the top of every article they publish.' }),
+  ],
+  asks: [
+    k(1, 'What is the main idea of a text?', 'the most important point of the whole text', ['the first word', 'a small example', 'the longest sentence'], 'The main idea is the one big point. Everything else supports it.'),
+    k(1, 'A summary should be ___ than the original text.', 'shorter', ['longer', 'exactly the same length', 'sillier'], 'A summary is a short version.'),
+    k(1, 'Which of these should usually be left OUT of a summary?', 'a small detailed example', ['the main idea', 'an important fact', 'the key point'], 'Examples and small details are not needed in a summary.'),
+    k(1, 'What are key words?', 'the words that carry the most meaning', ['words that are spelt wrongly', 'words that rhyme', 'words in the first line only'], 'Nouns, verbs and numbers often carry the meaning.'),
+    k(2, '"The Karoo looks empty, but it is full of life. Springbok graze on tough shrubs. Meerkats guard their burrows. Many Karoo animals survive on little water." What is the main idea?', 'The Karoo looks empty but is full of life.', ['Springbok graze on shrubs.', 'Meerkats live in burrows.', 'It rains rarely in the Karoo.'], 'The other sentences are details that support the main idea.'),
+    k(2, 'In the Karoo text, which sentence is a supporting detail?', 'Meerkats stand guard at the entrances to their burrows.', ['The Karoo looks empty, but it is full of life.', 'Many Karoo animals have learned to survive on little water.', 'The Karoo is a place of life.'], 'The meerkats give an example of the life in the Karoo.'),
+    k(2, 'Which is better for a summary?', 'your own words', ['copying whole sentences', 'adding your own opinions', 'writing as much as you can'], 'Using your own words shows you understood.'),
+    k(2, 'Roughly how long should a summary be?', 'about a quarter of the original', ['twice the original', 'as long as the original', 'just one word'], 'A 200-word text becomes about 50 words.'),
+    k(2, 'Why should a summary keep the ideas in the same order as the text?', 'so that the logic, such as steps in a process, is not lost', ['so that it looks longer', 'because the teacher said so', 'so the first idea can be left out'], 'The order often matters, as in steps of a process.'),
+    k(2, 'Which is a good point-form note?', 'bees: nectar, honey stomach', ['The bees, which are insects, collect nectar and keep it in their honey stomachs.', 'I think bees are wonderful.', 'Bees are amazing animals that live in hives.'], 'Notes are short and keep only key words.'),
+    k(3, 'Text: "A worker bee drinks nectar and stores it in her honey stomach. At the hive she passes it to other bees, who pass it on again. Then it is spread in wax cells and fanned until it is thick honey." Which is the best summary?', 'Bees turn nectar into honey by passing it between them and drying it in the hive.', ['A worker bee drinks nectar and stores it in her honey stomach, then passes it to other bees.', 'Bees are insects that live in hives.', 'Honey is sweet and I like it on toast.'], 'The best summary is short, in new words, and keeps the main process.'),
+    k(3, 'Which is the best summary of the Karoo text ("The Karoo looks empty, but it is full of life. Springbok graze on tough shrubs. Meerkats guard their burrows. Many Karoo animals survive on little water.")?', 'The Karoo seems empty, but many animals live there and survive on little water.', ['Springbok graze on shrubs.', 'The Karoo is the best place in South Africa.', 'It rains in the Karoo.'], 'It states the main idea and the key supporting point.'),
+    k(3, 'Why is copying whole sentences a poor summary?', 'It is too long and does not show that you understood.', ['It is too short.', 'It always contains mistakes.', 'It is against the law of grammar.'], 'A summary uses your own words and is short.'),
+    k(3, 'A text has 200 words. What is the best length for a summary?', 'about 50 words', ['about 190 words', 'about 5 words', 'about 400 words'], 'A quarter of 200 is 50.'),
+    k(3, 'Which words are the key words in "The Karoo looks empty, but it is full of life"?', 'Karoo, empty, full of life', ['The, it, is', 'looks, but, of', 'The, but, life'], 'Key words carry the meaning. Small words are dropped.'),
+    k(3, 'Which sentence does NOT belong in a summary of a fact text about bees?', 'I love honey on toast.', ['Bees make honey from nectar.', 'The honey feeds the bees in winter.', 'Bees fan the nectar to dry it.'], 'A summary leaves out your own opinions and feelings.'),
+    k(4, 'Put the ideas in the right order for a summary of how honey is made: (1) bees fan the nectar, (2) a bee collects nectar, (3) bees seal the cells with wax, (4) nectar is passed from bee to bee.', '2, 4, 1, 3', ['2, 1, 4, 3', '4, 2, 1, 3', '2, 4, 3, 1'], 'Collect, pass on, dry (fan), then seal.'),
+    k(4, 'Text: "Fynbos is a kind of plant life found in the Western Cape. Its plants have small, tough leaves that save water in hot, dry summers. Many of them need fire: the seeds of some plants only open after a veld fire. So fire, which looks like a disaster, helps fynbos to renew itself." Which is the best summary?', 'Fynbos is adapted to dry summers and even needs fire to renew itself.', ['Fynbos is found in the Western Cape. Its plants have small, tough leaves.', 'Fynbos is nice and fire is bad.', 'Fynbos plants have small leaves.'], 'It says the main point in new words, without copying or adding opinion.'),
+    k(4, 'What is the main idea of the fynbos text above?', 'Fynbos plants are well adapted to dry summers and fire.', ['Fire is dangerous.', 'Fynbos grows in the Western Cape.', 'Leaves can be small.'], 'It covers both adaptations that the text describes.'),
+    k(4, 'A summary of a 160-word text has 90 words. What is wrong with it?', 'It is too long: it should be about 40 words.', ['It is too short.', 'It must be exactly 160 words.', 'Nothing is wrong.'], 'A quarter of 160 is 40.'),
+    k(4, 'A learner leaves out the step "sealing with wax" from a summary of how honey is made. What is the problem?', 'An important step is missing, so the process is incomplete.', ['Nothing: any step can be left out.', 'The summary is too short, so she must add her opinion.', 'She must put the last step first.'], 'A summary of a process needs all the main steps.'),
+    k(5, 'Which summary of the fynbos text says something the text does NOT say?', 'Fynbos grows only because it rains all year.', ['Many fynbos plants need fire for their seeds to open.', 'Fynbos plants save water with small, tough leaves.', 'Fire helps fynbos renew itself.'], 'The text says the summers are hot and dry, and nothing about all-year rain.'),
+    k(5, 'Which is the best summary of this text? "The N2 was closed on Tuesday morning after a lorry was overturned by strong winds. Traffic was diverted through the town and two lanes reopened at noon."', 'Strong winds overturned a lorry and closed the N2 for part of Tuesday.', ['Traffic was diverted through the town and two lanes reopened at noon.', 'Strong winds are dangerous for lorries.', 'Lorries should not drive on the N2.'], 'It gives the cause, the main event and the time.'),
+    k(5, 'Which statement about summaries is correct?', 'A good summary can be understood by someone who has not read the original.', ['A good summary uses as many of the original sentences as possible.', 'A good summary includes your opinion about the text.', 'A good summary keeps all the examples.'], 'A summary must stand on its own and give the main points.'),
+  ],
+};
+
+export const UNITS_ENGLISH4: Unit[] = [U31, U32, U33, U34, U35, U36, U37, U38, U39, U40];
