@@ -41,4 +41,16 @@
          built-in pages. The only thing ever fetched from the internet is the number of the
          newest release (see src/ui/update.ts). -->
     <uses-permission android:name="android.permission.INTERNET" />
+
+    <!-- "Read to me" listens while a child reads out loud. The sound is turned into words by the
+         tablet itself (Android's on-device recogniser): nothing is recorded, kept or sent anywhere.
+         The app explains this to the parent before Android asks (see src/games/english/readaloud.ts). -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-feature android:name="android.hardware.microphone" android:required="false" />
+
+    <queries>
+        <intent>
+            <action android:name="android.speech.RecognitionService" />
+        </intent>
+    </queries>
 </manifest>

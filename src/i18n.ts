@@ -515,6 +515,13 @@ export const SAY = {
   grLeast: { af: 'Watter een kies die minste leerders?', en: 'Which one do the fewest learners choose?' },
   grTotal: { af: 'Hoeveel leerders is daar altesaam?', en: 'How many learners are there altogether?' },
   bibleRightIs: { af: 'Die regte antwoord is:', en: 'The right answer is:' },
+  gameReadAloud: { af: 'Lees vir my', en: 'Read to me' },
+  readAsk: { af: 'Tik die mikrofoon en lees hardop.', en: 'Tap the microphone and read out loud.' },
+  readAskNoMic: { af: "Lees hardop. Tik dan 'Ek het gelees'.", en: "Read out loud. Then tap 'I read it'." },
+  readTryWord: { af: 'Probeer daardie woord weer.', en: 'Try that word again.' },
+  readDone: { af: 'Ek het gelees', en: 'I read it' },
+  readListening: { af: 'Ek luister...', en: 'I am listening...' },
+  readHearIt: { af: 'Luister hoe dit lui.', en: 'Listen to how it sounds.' },
   drawPraise: { af: "Mooi so! Wat 'n pragtige prentjie!", en: 'Well done! What a lovely picture!' },
 } satisfies Record<string, Pair>;
 
@@ -693,6 +700,18 @@ export const UI = {
   chooseGender: { af: 'Ek is \'n …', en: 'I am a …' },
   genderGirl: { af: 'Meisie', en: 'Girl' },
   genderBoy: { af: 'Seun', en: 'Boy' },
+  micTitle: { af: 'Lees vir my: die mikrofoon', en: 'Read to me: the microphone' },
+  micText: {
+    af: "Hierdie speletjie kan na jou kind luister terwyl hy of sy hardop lees. Niks word opgeneem of gestoor nie, en niks word oor die internet gestuur nie: die tablet verstaan die woorde self, sonder internet. Slegs 'n spraakpakket wat reeds op die tablet is, word gebruik.",
+    en: 'This game can listen while your child reads out loud. Nothing is recorded or saved, and nothing is sent over the internet: the tablet works out the words by itself, without internet. Only a speech pack that is already on the tablet is used.',
+  },
+  micAllow: { af: 'Laat die mikrofoon toe', en: 'Allow the microphone' },
+  micNo: { af: 'Nee dankie, ons lees net', en: 'No thanks, we will just read' },
+  micNoPack: {
+    af: "Hierdie tablet kan nie sonder internet luister nie (daar is geen spraakpakket nie). Die kind lees hardop en tik dan 'Ek het gelees'. In Instellings, Taal en invoer, kan 'n ouer 'n Engelse aflyn-spraakpakket aflaai.",
+    en: "This tablet cannot listen without internet (no speech pack is installed). The child reads out loud and then taps 'I read it'. In Settings, Language and input, a parent can download an English offline speech pack.",
+  },
+  micAgain: { af: 'Gebruik die mikrofoon', en: 'Use the microphone' },
   genderOther: { af: 'Sê nie', en: 'Rather not say' },
   genderHint: { af: 'Dit kies net watter stickers gewys word. Dit kan enige tyd verander word.', en: 'This only picks which stickers are shown. It can be changed at any time.' },
   stickerGuided: { af: 'Bladsye', en: 'Pages' },

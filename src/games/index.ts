@@ -45,6 +45,7 @@ import { nameQuiz } from './english/name';
 import { vocabQuiz } from './english/vocab';
 import { sentenceQuiz } from './english/sentence';
 import { gapQuiz } from './english/gap';
+import { openReadAloud, readAloudQuiz } from './english/readaloud';
 import { openTale } from './tales';
 /** The drawing code (with all its pictures) is large: it is fetched only when the drawing island is opened. */
 const drawing = (): Promise<typeof import('../draw/views')> => import('../draw/views');
@@ -150,6 +151,7 @@ export function registerGames(): void {
   registerGame({ id: 'vocab', island: 'english', title: 'gameVocab', pic: 'books', ages: ['6-8', '9-11'], bands: vocabQuiz.bands, open: () => quizScreen(vocabQuiz) });
   registerGame({ id: 'spell', island: 'english', title: 'gameSpell', pic: 'input-latin-letters', ages: ['6-8', '9-11'], bands: spellQuiz.bands, open: () => quizScreen(spellQuiz) });
   registerGame({ id: 'sentence', island: 'english', title: 'gameSentence', pic: 'locomotive', ages: ['6-8', '9-11'], bands: sentenceQuiz.bands, open: () => quizScreen(sentenceQuiz) });
+  registerGame({ id: 'readaloud', island: 'english', title: 'gameReadAloud', pic: 'studio-microphone', ages: ['3-5', '6-8', '9-11'], bands: readAloudQuiz.bands, open: () => openReadAloud() });
   registerGame({ id: 'gap', island: 'english', title: 'gameGap', pic: 'red-question-mark', ages: ['6-8', '9-11'], bands: gapQuiz.bands, open: () => quizScreen(gapQuiz) });
   registerGame({ id: 'hear', island: 'story', title: 'gameHear', pic: 'speaking-head', ages: ['3-5', '6-8'], picker: true, open: (args) => openTale('hear', args) });
   registerGame({ id: 'read', island: 'story', title: 'gameRead', pic: 'open-book', ages: ['6-8', '9-11'], picker: true, open: (args) => openTale('read', args) });
