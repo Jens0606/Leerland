@@ -261,8 +261,8 @@ const U3: Unit = {
     {
       title: B('In volgorde plaas', 'Putting in order'),
       text: B(
-        'Om getalle van klein na groot te orden (stygende volgorde) vergelyk jy hulle een plek op ŉ slag.\n\n3 099, 3 909, 3 090, 3 990: almal het 3 duisende. Kyk na die honderde: 0, 9, 0, 9. Die twee met 0 is kleiner, en daarvan het 3 090 minder tiene as 3 099. Volgorde: 3 090; 3 099; 3 909; 3 990.\n\nVan groot na klein heet dalende volgorde.',
-        'To order numbers from small to big (ascending order) you compare them one place at a time.\n\n3 099, 3 909, 3 090, 3 990: all have 3 thousands. Look at the hundreds: 0, 9, 0, 9. The two with 0 are smaller, and of those 3 090 has fewer tens than 3 099. Order: 3 090; 3 099; 3 909; 3 990.\n\nFrom big to small is called descending order.',
+        'Om getalle van klein na groot te orden (stygende volgorde) vergelyk jy hulle een plek op ŉ slag.\n\n3 099, 3 909, 3 090, 3 990: almal het 3 duisende. Kyk na die honderde: 0, 9, 0, 9. Die twee met 0 is kleiner, en daarvan het 3 090 minder ene as 3 099. Volgorde: 3 090; 3 099; 3 909; 3 990.\n\nVan groot na klein heet dalende volgorde.',
+        'To order numbers from small to big (ascending order) you compare them one place at a time.\n\n3 099, 3 909, 3 090, 3 990: all have 3 thousands. Look at the hundreds: 0, 9, 0, 9. The two with 0 are smaller, and of those 3 090 has fewer ones than 3 099. Order: 3 090; 3 099; 3 909; 3 990.\n\nFrom big to small is called descending order.',
       ),
       pic: 'input-numbers',
     },
@@ -307,7 +307,7 @@ const U3: Unit = {
     k(1, ['Watter getal lê halfpad tussen 340 en 350?', 'Which number is halfway between 340 and 350?'], S('345'), [S('344'), S('346'), S('335')], ['(340 + 350) ÷ 2 = 345.', '(340 + 350) ÷ 2 = 345.']),
     k(2, ['Rond 2 450 af na die naaste 1 000.', 'Round 2 450 to the nearest 1 000.'], S('2 000'), [S('3 000'), S('2 500'), S('2 400')], ['Die honderde-syfer is 4: rond af.', 'The hundreds digit is 4: round down.']),
     k(2, ['Rond 84 af na die naaste 5.', 'Round 84 to the nearest 5.'], S('85'), [S('80'), S('90'), S('75')], ['84 lê tussen 80 en 85, en is 1 van 85 af maar 4 van 80 af.', '84 lies between 80 and 85, and is 1 from 85 but 4 from 80.']),
-    k(2, ['Orden van kleinste na grootste: 3 099, 3 909, 3 090, 3 990.', 'Order from smallest to biggest: 3 099, 3 909, 3 090, 3 990.'], S('3 090; 3 099; 3 909; 3 990'), [S('3 099; 3 090; 3 909; 3 990'), S('3 990; 3 909; 3 099; 3 090'), S('3 090; 3 909; 3 099; 3 990')], ['Vergelyk eers die honderde (0 of 9) en dan die tiene.', 'Compare the hundreds first (0 or 9) and then the tens.']),
+    k(2, ['Orden van kleinste na grootste: 3 099, 3 909, 3 090, 3 990.', 'Order from smallest to biggest: 3 099, 3 909, 3 090, 3 990.'], S('3 090; 3 099; 3 909; 3 990'), [S('3 099; 3 090; 3 909; 3 990'), S('3 990; 3 909; 3 099; 3 090'), S('3 090; 3 909; 3 099; 3 990')], ['Vergelyk eers die honderde (0 of 9), dan die tiene en die ene.', 'Compare the hundreds first (0 or 9), then the tens and the ones.']),
     k(2, ['Rond 6 351 af na die naaste 10.', 'Round 6 351 to the nearest 10.'], S('6 350'), [S('6 360'), S('6 400'), S('6 300')], ['Die ene-syfer is 1, wat minder as 5 is: rond af.', 'The ones digit is 1, which is less than 5: round down.']),
     k(2, ['Watter getal is die kleinste?', 'Which number is the smallest?'], S('4 021'), [S('4 210'), S('4 120'), S('4 201')], ['Al vier het 4 duisende; 4 021 het 0 honderde.', 'All four have 4 thousands; 4 021 has 0 hundreds.']),
     k(2, ['Rond 975 af na die naaste 10.', 'Round 975 to the nearest 10.'], S('980'), [S('970'), S('1 000'), S('900')], ['Ene-syfer 5: rond op. 975 → 980.', 'Ones digit 5: round up. 975 → 980.']),
@@ -555,7 +555,7 @@ const U6: Unit = {
         'What is 3 + 4 × 5? Everybody must get the same answer, so there is a rule: brackets first, then × and ÷ (left to right), then + and −.\n\n3 + 4 × 5 = 3 + 20 = 23.\n(3 + 4) × 5 = 7 × 5 = 35.\n20 − 12 ÷ 4 + 2 = 20 − 3 + 2 = 19.',
       ),
       pic: 'input-numbers',
-      fun: B('Sakrekenaars volg dieselfde reël. Die meeste eenvoudige sakrekenaars tel egter alles van links na regs!', 'Scientific calculators follow this rule. Many very simple calculators, however, just work from left to right!'),
+      fun: B('Wetenskaplike sakrekenaars volg dieselfde reël. Baie eenvoudige sakrekenaars tel egter alles van links na regs!', 'Scientific calculators follow this rule. Many very simple calculators, however, just work from left to right!'),
     },
     {
       title: B('Skryf ŉ storie as getallesin', 'Write a story as a number sentence'),
@@ -731,8 +731,8 @@ const U8: Unit = {
     {
       title: B('Kolomme en kortpaaie', 'Columns and shortcuts'),
       text: B(
-        'In kolomme skryf jy 34 × 26 so: eers 34 × 6 = 204, dan 34 × 20 = 680 (skuif een plek; nul in die ene-plek), en tel op: 884.\n\nKortpaaie: 99 × 12 = 100 × 12 − 12 = 1 188. 25 × 16 = 100 × 4 = 400. 15 × 24 = 10 × 24 + 5 × 24 = 240 + 120 = 360.\n\nBy ŉ foutkontrole: as jy ŉ plek-nul vergeet, kry jy ŉ antwoord wat tien keer te klein is.',
-        'In columns you write 34 × 26 like this: first 34 × 6 = 204, then 34 × 20 = 680 (shift one place; a zero in the ones place), and add: 884.\n\nShortcuts: 99 × 12 = 100 × 12 − 12 = 1 188. 25 × 16 = 100 × 4 = 400. 15 × 24 = 10 × 24 + 5 × 24 = 240 + 120 = 360.\n\nWhen checking for mistakes: if you forget the place-holder zero, you get an answer that is ten times too small.',
+        'In kolomme skryf jy 34 × 26 so: eers 34 × 6 = 204, dan 34 × 20 = 680 (skuif een plek; nul in die ene-plek), en tel op: 884.\n\nKortpaaie: 99 × 12 = 100 × 12 − 12 = 1 188. 25 × 16 = 100 × 4 = 400. 15 × 24 = 10 × 24 + 5 × 24 = 240 + 120 = 360.\n\nBy ŉ foutkontrole: as jy ŉ plek-nul vergeet, is daardie deelantwoord tien keer te klein (68 in plaas van 680).',
+        'In columns you write 34 × 26 like this: first 34 × 6 = 204, then 34 × 20 = 680 (shift one place; a zero in the ones place), and add: 884.\n\nShortcuts: 99 × 12 = 100 × 12 − 12 = 1 188. 25 × 16 = 100 × 4 = 400. 15 × 24 = 10 × 24 + 5 × 24 = 240 + 120 = 360.\n\nWhen checking for mistakes: if you forget the place-holder zero, that partial answer is ten times too small (68 instead of 680).',
       ),
       pic: 'abacus',
     },
@@ -822,7 +822,7 @@ const U9: Unit = {
     {
       title: B('Kontroleer met maal', 'Check with multiplying'),
       text: B(
-        'Deling en vermenigvuldiging is teenoorgesteld. As jy 47 × 9 + 5 = 428 weet, dan is 428 ÷ 9 = 47, rest 5.\n\nOm ŉ deling te kontroleer: vermenigvuldig die antwoord met die deler en tel die rest by. 90 × 8 + 5 = 725 ✓\n\nQuick-toetse: ŉ getal is deelbaar deur 2 as dit ewe is, deur 5 as dit op 0 of 5 eindig, en deur 10 as dit op 0 eindig.',
+        'Deling en vermenigvuldiging is teenoorgesteld. As jy 47 × 9 + 5 = 428 weet, dan is 428 ÷ 9 = 47, rest 5.\n\nOm ŉ deling te kontroleer: vermenigvuldig die antwoord met die deler en tel die rest by. 90 × 8 + 5 = 725 ✓\n\nVinnige toetse: ŉ getal is deelbaar deur 2 as dit ewe is, deur 5 as dit op 0 of 5 eindig, en deur 10 as dit op 0 eindig.',
         'Division and multiplication are opposites. If you know 47 × 9 + 5 = 428, then 428 ÷ 9 = 47, remainder 5.\n\nTo check a division: multiply the answer by the divisor and add the remainder. 90 × 8 + 5 = 725 ✓\n\nQuick tests: a number is divisible by 2 if it is even, by 5 if it ends in 0 or 5, and by 10 if it ends in 0.',
       ),
       pic: 'check-mark-button',
@@ -947,7 +947,7 @@ const U10: Unit = {
     k(2, ['Lerato het 12 albasters. Sam het 4 keer soveel. Hoeveel het Sam?', 'Lerato has 12 marbles. Sam has 4 times as many. How many does Sam have?'], S('48'), [S('16'), S('8'), S('124')], ['4 × 12 = 48.', '4 × 12 = 48.']),
     k(2, ['ŉ Tou van 90 m word in stukke van 6 m gesny. Hoeveel stukke?', 'A rope of 90 m is cut into pieces of 6 m. How many pieces?'], S('15'), [S('84'), S('96'), S('540')], ['90 ÷ 6 = 15.', '90 ÷ 6 = 15.']),
     k(2, ['Zinzi koop 3 brode teen R14 elk en betaal R50. Hoeveel wisselgeld kry sy?', 'Zinzi buys 3 loaves at R14 each and pays R50. How much change does she get?'], S('R8'), [S('R36'), S('R42'), S('R12')], ['3 × 14 = 42; 50 − 42 = 8.', '3 × 14 = 42; 50 − 42 = 8.']),
-    k(2, ['Sipho weeg 36 kg en sy pa 72 kg. Hoeveel keer so swaar is sy pa?', 'Sipho weighs 36 kg and his father 72 kg. How many times as heavy is his father?'], S('2 keer'), [S('4 keer'), S('36 keer'), S('108 keer')], ['72 ÷ 36 = 2.', '72 ÷ 36 = 2.']),
+    k(2, ['Sipho weeg 36 kg en sy pa 72 kg. Hoeveel keer so swaar is sy pa?', 'Sipho weighs 36 kg and his father 72 kg. How many times as heavy is his father?'], ['2 keer', '2 times'], [['4 keer', '4 times'], ['36 keer', '36 times'], ['108 keer', '108 times']], ['72 ÷ 36 = 2.', '72 ÷ 36 = 2.']),
     k(3, ['Jan verkoop 65 346 onderdele. Tina moet nog 34 968 verkoop om gelyk te wees. Hoeveel het Tina reeds verkoop?', 'Jan sells 65 346 parts. Tina must still sell 34 968 to be equal. How many has Tina already sold?'], S('30 378'), [S('100 314'), S('31 378'), S('30 478')], ['65 346 − 34 968 = 30 378. Kontroleer: 30 378 + 34 968 = 65 346.', '65 346 − 34 968 = 30 378. Check: 30 378 + 34 968 = 65 346.']),
     k(3, ['ŉ Winkel skenk 875 speelgoed aan ŉ skool, in bokse van 48. Hoeveel bokse is nodig?', 'A shop donates 875 toys to a school, in boxes of 48. How many boxes are needed?'], S('19'), [S('18'), S('17'), S('20')], ['18 bokse hou 864; die laaste 11 speelgoed het ŉ 19de boks nodig.', '18 boxes hold 864; the last 11 toys need a 19th box.']),
     k(3, ['Fred werk 7 uur en Daniel 6 uur. Saam verdien hulle R975, wat volgens ure gedeel word. Hoeveel kry Fred?', 'Fred works 7 hours and Daniel 6 hours. Together they earn R975, shared according to hours. How much does Fred get?'], S('R525'), [S('R450'), S('R500'), S('R650')], ['975 ÷ 13 = 75; 7 × 75 = 525.', '975 ÷ 13 = 75; 7 × 75 = 525.']),
