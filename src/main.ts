@@ -11,6 +11,7 @@ import { GAMES, game } from './games/registry';
 import { h } from './ui/dom';
 import { closeDialogs } from './ui/common';
 import { farmScreen } from './farm/view';
+import { dailyScreen } from './ui/daily';
 import { islandScreen } from './ui/island';
 import { journeyScreen } from './ui/journey';
 import { stickerScreen } from './ui/stickers';
@@ -42,6 +43,7 @@ defineRoute('map', { make: mapScreen, needsProfile: true, parent: () => '/start'
 defineRoute('island', { make: islandScreen, needsProfile: true, parent: () => '/map' });
 defineRoute('journey', { make: journeyScreen, needsProfile: true, parent: () => '/map' });
 defineRoute('stickers', { make: stickerScreen, needsProfile: true, parent: () => '/map' });
+defineRoute('daily', { make: dailyScreen, needsProfile: true, parent: (args) => (args[0] === 'play' ? '/daily' : '/map') });
 defineRoute('farm', { make: farmScreen, needsProfile: true, parent: () => '/map' });
 defineRoute('game', {
   needsProfile: true,

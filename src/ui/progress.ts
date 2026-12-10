@@ -9,6 +9,7 @@ import { LIMITS, dayOf, lastDays, loadPlayTime, minutesText, secondsLeft, usedTo
 import { report, type GameReport, type Mood } from '../progress';
 import { button, h, pic } from './dom';
 import { avatar, topBar, walletBadge } from './common';
+import { subjectCard } from './subjects';
 
 const WEEKDAYS: Record<string, string[]> = {
   af: ['So', 'Ma', 'Di', 'Wo', 'Do', 'Vr', 'Sa'],
@@ -149,6 +150,7 @@ export async function progressScreen(args: string[]): Promise<Screen> {
       head,
       timeCard(p, time),
       glance,
+      r.rounds > 0 ? subjectCard(p, rounds, r, now) : null,
       ...islands,
       r.rounds > 0 ? h('p', { class: 'note progress-note' }, ui('progressNote')) : null),
   );

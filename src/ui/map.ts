@@ -9,6 +9,7 @@ import { langSwitch, playerChip, speaker, topBar } from './common';
 import { countOf } from '../content/stickers';
 import { loadFarm } from '../farm/store';
 import { parentsButton } from './profiles';
+import { mapShortcuts } from './daily';
 
 /** The picture of an island: sand, grass, and something growing on it. */
 function islandArt(id: IslandId | 'soon' | 'farm' | 'stickers'): SVGSVGElement {
@@ -118,6 +119,7 @@ export async function mapScreen(): Promise<Screen> {
   const el = h('main', { class: 'screen map' },
     topBar({ back: () => go('/profiles'), right: [playerChip(), journeyButton(), langSwitch(), parentsButton()] }),
     h('div', { class: 'spoken hero' }, h('h1', {}, t(title)), speaker(() => t(title))),
+    await mapShortcuts(),
     sea,
   );
   return { el };

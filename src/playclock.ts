@@ -6,7 +6,7 @@ import type { Profile } from './db';
 import { addTime, dayOf, grant, loadPlayTime, newPlayTime, savePlayTime, secondsLeft, shouldWarn, timeIsUp, usedToday, warned, type PlayTime } from './playtime';
 
 /** The screens on which a child is playing. */
-export const PLAY_SCREENS: ReadonlySet<string> = new Set(['start', 'map', 'island', 'game', 'farm']);
+export const PLAY_SCREENS: ReadonlySet<string> = new Set(['start', 'map', 'island', 'game', 'farm', 'daily']);
 
 const TICK = 5000;
 /** A longer gap than this between two ticks means the tablet slept: that is not play. */
