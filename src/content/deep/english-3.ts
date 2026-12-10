@@ -328,12 +328,12 @@ const U24: Unit = {
     ),
     pg(
       'A diary entry',
-      'A diary is a private record of your days. Each entry has a date, and it is written in the first person ("I") in the past tense, because it tells what has already happened. It also tells how you felt.\n\nSaturday, 14 June\nDear Diary, today was the best. Gogo taught me to bake vetkoek, and mine puffed up like golden balloons! I was so nervous when I dropped the first one. Gogo only laughed and said, "Even I burnt my first batch." I felt proud of myself.',
+      'A diary is a private record of your days. Each entry has a date, and it is written in the first person ("I") in the past tense, because it tells what has already happened. It also tells how you felt.\n\nSaturday, 13 June\nDear Diary, today was the best. Gogo taught me to bake vetkoek, and mine puffed up like golden balloons! I was so nervous when I dropped the first one. Gogo only laughed and said, "Even I burnt my first batch." I felt proud of myself.',
       'notebook',
     ),
     pg(
       'Invitations and replies',
-      'An invitation must answer the questions: What is the event? Where? When (date and time)? Who is invited? It may also say what to wear (dress code) and ask for a reply with RSVP, a short way of saying "please reply".\n\nYou are invited to a braai!\nFor: Aisha\'s 10th birthday\nWhere: 14 Protea Street, Bloemfontein\nWhen: Saturday, 20 September, from 3 pm\nRSVP: Mrs Khan, 082 000 0000, before 15 September\n\nA polite reply: "Thank you so much for inviting me. I would love to come."',
+      'An invitation must answer the questions: What is the event? Where? When (date and time)? Who is invited? It may also say what to wear (dress code) and ask for a reply with RSVP, a short way of saying "please reply".\n\nYou are invited to a braai!\nFor: Aisha\'s 10th birthday\nWhere: 14 Protea Street, Bloemfontein\nWhen: Saturday, 19 September, from 3 pm\nRSVP: Mrs Khan, 082 000 0000, before 15 September\n\nA polite reply: "Thank you so much for inviting me. I would love to come."',
       'party-popper',
     ),
     pg(
@@ -368,5 +368,171 @@ const U24: Unit = {
     k(5, 'The entry: "Today I will go to the shop. Yesterday I am going to the dam." What is the error?', 'The tenses are wrong and do not match: a diary uses the past tense', ['The entry has no date', 'It uses the first person', 'It contains two sentences'], 'Both sentences should be in the past tense: "Today I went ... Yesterday I went ...".'),
     k(5, 'Which message is the BEST email to a teacher you have not met?', 'Dear Mr Smith, Please may I have the date of the science test? Thank you, Kabelo', ['hi sir whens the test', 'DATE OF TEST NOW!!!', 'Mr Smith I want the test date. Kabelo'], 'It is polite, clear and formal.'),
     k(5, 'You are writing to your grandmother and to your principal about the same school concert. What is the most important difference between the two?', 'The register: warm and chatty versus polite and formal', ['The principal\'s letter must be shorter than one line', 'Only the grandmother\'s letter needs a date', 'Only the grandmother\'s letter may be in English'], 'We choose our register to suit the reader.'),
+  ],
+};
+
+// ───────────────────────── Unit 25: drama and dialogue ─────────────────────────
+
+const SCRIPT_SVG = `
+<rect width="400" height="300" fill="#efe9f7"/>
+<rect x="40" y="12" width="320" height="276" rx="6" fill="#fffdf6" stroke="#333" stroke-width="2.5"/>
+<rect x="62" y="30" width="190" height="14" rx="4" fill="#f4b860" stroke="#333" stroke-width="1.5"/>
+<rect x="62" y="58" width="276" height="22" rx="5" fill="#d8ebff"/>
+<g stroke="#9aa5b1" stroke-width="5" stroke-linecap="round"><path d="M62 69h28" stroke="#e85d4a"/><path d="M100 69h120"/>
+<path d="M62 100h28" stroke="#4a90d9"/><path d="M100 100h170"/>
+<path d="M62 130h28" stroke="#e85d4a"/><path d="M100 130h150"/></g>
+<rect x="62" y="146" width="276" height="22" rx="5" fill="#d8f2d4"/>
+<path d="M100 157h160" stroke="#6cc27a" stroke-width="5" stroke-linecap="round" stroke-dasharray="1 0"/>
+<g stroke="#9aa5b1" stroke-width="5" stroke-linecap="round"><path d="M62 190h28" stroke="#4a90d9"/><path d="M100 190h190"/>
+<path d="M62 220h28" stroke="#e85d4a"/><path d="M100 220h120"/>
+<path d="M62 250h28" stroke="#4a90d9"/><path d="M100 250h160"/></g>
+<g fill="#333"><circle cx="93" cy="69" r="2"/><circle cx="93" cy="100" r="2"/></g>
+`;
+
+const U25: Unit = {
+  id: 'english-drama',
+  title: B('Drama en dialoog', 'Drama and dialogue'),
+  blurb: B('Skryf woorde wat spelers kan opvoer.', 'Write words that actors can perform.'),
+  pic: 'performing-arts',
+  ages: ['6-8', '9-11'],
+  pages: [
+    pg(
+      'A play is written to be performed',
+      'A story tells events with a narrator. A play (drama) shows events through what the characters say and do. A play is written as a script for actors to perform.\n\nA dialogue is a conversation between two or more characters. In a script we see only what is spoken and what is done: there is no narrator to tell us what a character feels. We must work it out from their words and their actions.',
+      'performing-arts',
+      'Plays are older than books: people in ancient Greece acted plays 2 500 years ago.',
+    ),
+    pg(
+      'How a script looks',
+      'A script has a special layout:\n- The name of the character is written first, then a colon, then the words.\n- Each new speaker starts on a new line.\n- No quotation marks are used.\n- Stage directions are written in brackets, often in italics. They tell the actors how to speak or what to do.\n- The scene heading tells where and when the scene takes place.\n- A long play is divided into acts, and an act into scenes.',
+      'scroll',
+      undefined,
+      dg(SCRIPT_SVG, [
+        ['scene', 157, 37, 'The scene heading', 'Tells the place and time: "SCENE ONE: A kitchen, Saturday morning."'],
+        ['name', 76, 69, 'The speaker\'s name', 'Written first, then a colon, on a new line for each speaker. No quotation marks.'],
+        ['words', 160, 100, 'The spoken words', 'Exactly what the character says. The actor reads these aloud.'],
+        ['direction', 180, 157, 'A stage direction', 'In brackets: (Mpho hides the cake behind his back.) It tells what to do, and is not read aloud.'],
+      ]),
+    ),
+    pg(
+      'A short script',
+      'SCENE ONE: A kitchen, Saturday morning.\n(Zinzi tiptoes in. Mpho is hiding a cake behind his back.)\n\nZINZI: (whispering) Is it ready?\nMPHO: Shh! Mom will hear us!\nZINZI: (looking at the door) She is still asleep. Let me see.\nMPHO: (proudly) Look at the icing. I made it purple.\nZINZI: (laughing quietly) Purple? Mom hates purple!\nMPHO: (his smile fading) Oh no.\nZINZI: (patting his shoulder) Do not worry. It is a surprise, and surprises are always a little bit wrong.',
+      'birthday-cake',
+    ),
+    pg(
+      'Words show character',
+      'In a play, the way characters speak shows who they are.\n\nA shy character: "Um... maybe... if it is okay with you?"\nAn angry character: "Give me that right now!"\nA cheeky character: "Make me!"\n\nTone is the feeling in the voice: angry, gentle, worried, joyful. Mood is the feeling the whole scene gives the audience. Stage directions like (angrily) or (in a small voice) tell the actor the tone.\n\nRegister also matters: friends chat casually ("Hey, you ok?"), but to a teacher a character speaks politely ("Good morning, ma\'am").',
+      'drama-masks',
+    ),
+  ],
+  asks: [
+    k(1, 'What do we call a conversation between characters?', 'A dialogue', ['A stage direction', 'A glossary', 'A caption'], 'A dialogue is the words that characters say to each other.'),
+    k(1, 'In a script, stage directions are written in ...', 'brackets', ['quotation marks', 'capital letters only', 'a different language'], 'Stage directions are put in brackets.'),
+    k(1, 'How does a script show who is speaking?', 'The name comes first, followed by a colon', ['The words are put in a speech bubble', 'The name is written at the end', 'A narrator says "he said"'], 'Script layout is: NAME: words.'),
+    k(1, 'Do we use quotation marks in a script?', 'No', ['Yes, always', 'Only for questions', 'Only in the last scene'], 'The name and colon already show who speaks.'),
+    k(1, 'What is a script?', 'The written text of a play', ['A picture of a stage', 'A review of a film', 'A list of actors\' ages'], 'A script contains the dialogue and stage directions.'),
+    k(2, 'In the line "ZINZI: (whispering) Is it ready?" which word is the stage direction?', '(whispering)', ['ZINZI', 'Is', 'ready'], 'The word in brackets tells how to speak.'),
+    k(2, 'Which of these is a stage direction?', '(He slams the door.)', ['Where are you going?', 'THABO: I am tired.', 'SCENE ONE'], 'It tells what to do and is in brackets.'),
+    k(2, 'A scene heading tells us ...', 'the place and time of the scene', ['the actor\'s phone number', 'who wrote the play', 'the ending'], 'It sets up where and when the action happens.'),
+    k(2, 'Which line is written correctly as a script?', 'MPHO: Shh! Mom will hear us!', ['"Shh! Mom will hear us!" said Mpho.', 'Mpho said, Shh!', 'Shh! Mom will hear us! Mpho'], 'Script layout: name, colon, words.'),
+    k(2, 'Which line shows that a character is SHY?', '"Um... maybe... if that is okay?"', ['"Get out of my way!"', '"I am the best singer in school!"', '"Hurry up, you are late!"'], 'Hesitating words show shyness.'),
+    k(2, 'What is a play divided into?', 'Acts and scenes', ['Chapters and verses', 'Stanzas', 'Paragraphs and indexes'], 'Plays are divided into acts, which are divided into scenes.'),
+    k(3, 'MPHO: (his smile fading) Oh no. What does the stage direction tell us?', 'Mpho becomes worried or disappointed', ['Mpho is laughing', 'Mpho leaves the room', 'Mpho is asleep'], 'A fading smile shows that his mood is changing to worry.'),
+    k(3, 'What is the difference between a story and a play?', 'A play is performed through dialogue and action, with no narrator', ['A story has no characters', 'A play never has a setting', 'A story must always be longer than a play'], 'A play shows rather than tells.'),
+    k(3, 'Which line would be best with the direction (angrily)?', 'Give me back my book right now!', ['Thank you for the lovely gift.', 'What a beautiful morning.', 'I am so sleepy.'], 'The words match an angry tone.'),
+    k(3, 'Why do stage directions matter?', 'They help the actors know how to move and speak', ['They are read aloud by the audience', 'They are the longest part of every script', 'They replace the dialogue'], 'Directions are instructions for the actors.'),
+    k(3, 'Which dialogue is formatted correctly?', 'ZINZI: Is it ready?\nMPHO: Almost.', ['"Is it ready?" ZINZI\n"Almost." MPHO', 'ZINZI Is it ready? MPHO Almost.', 'Zinzi asked, "Is it ready?" Mpho said almost.'], 'A new line and a colon follow each name.'),
+    k(3, 'Which character speaks politely to a teacher?', '"Good morning, ma\'am. May I come in?"', ['"Hey you, move!"', '"What is up, dude?"', '"Tell me the answer."'], 'Polite words suit a formal register.'),
+    k(4, 'ZINZI: (laughing quietly) Purple? Mom hates purple! From her words and direction, what is Zinzi\'s feeling about the cake?', 'She finds it funny but knows there will be a problem', ['She is furious with Mpho', 'She is bored', 'She does not care about the cake'], 'Laughing shows amusement, while "Mom hates purple" shows she knows it is a problem.'),
+    k(4, 'What is the main purpose of the last line: "surprises are always a little bit wrong"?', 'To comfort Mpho', ['To insult Mpho', 'To end the play abruptly', 'To give directions to the actors'], 'Zinzi is patting his shoulder and trying to cheer him up.'),
+    k(4, 'Which stage direction best fits a character who is afraid?', '(trembling) Is somebody there?', ['(skipping) I won the game!', '(yawning) I am sleepy.', '(beaming) What a lovely day!'], 'Trembling is a sign of fear.'),
+    k(4, 'Which of these is the best choice to make a stage direction clear and not too long?', '(Zinzi hides behind the door.)', ['(Zinzi, who is a girl of about ten years of age, and who is a clever child, is wearing her red school jersey because it is cold, and she hides behind the door.)', 'Zinzi hides.', '(door)'], 'It is brief, clear and tells the actor exactly what to do.'),
+    k(4, 'Which is a likely mood for a scene with whispering, tiptoeing and a hidden cake?', 'Excited and secretive', ['Sad and gloomy', 'Angry and loud', 'Bored and lazy'], 'These actions build a secret, playful mood.'),
+    k(5, 'A scene heading reads "ACT TWO, SCENE THREE: The taxi rank, late afternoon." What can you infer?', 'The play has at least two acts, and this is the third scene of the second act', ['This is the last scene of the play', 'The play has only three scenes', 'The taxi rank scene is a stage direction'], 'Acts contain scenes, so this scene is part of Act Two.'),
+    k(5, 'Two friends in a script: THABO: (kicking a stone) I did not want to come anyway. LERATO: (softly) I know you did. Which statement best fits what they feel?', 'Thabo is hurt but hiding it; Lerato understands him', ['Thabo is delighted and Lerato is angry', 'Both are bored', 'Thabo is laughing at Lerato'], 'The stone-kicking and the words show pretended indifference; Lerato\'s soft voice shows understanding.'),
+    k(5, 'Why can a script be harder to write than a story?', 'The writer must show feelings only through words and actions, without a narrator', ['Scripts must always rhyme', 'Scripts cannot have more than one character', 'Scripts cannot use punctuation'], 'There is no narrator to say what a character is thinking.'),
+  ],
+};
+
+// ───────────────────────── Unit 26: adverts, posters, notices ─────────────────────────
+
+const POSTER_SVG = `
+<rect width="400" height="300" fill="#dfe9f3"/>
+<rect x="60" y="8" width="280" height="284" rx="6" fill="#fff6d6" stroke="#333" stroke-width="3"/>
+<rect x="76" y="20" width="248" height="46" rx="8" fill="#e85d4a" stroke="#333" stroke-width="2"/>
+<g stroke="#fff" stroke-width="6" stroke-linecap="round"><path d="M96 43h208"/></g>
+<ellipse cx="200" cy="130" rx="76" ry="44" fill="#f2b45e" stroke="#333" stroke-width="2.5"/>
+<path d="M150 112 q50 -34 100 0" fill="none" stroke="#c4822e" stroke-width="3"/>
+<path d="M144 134 q56 -30 112 0" fill="none" stroke="#c4822e" stroke-width="3"/>
+<path d="M156 156 q44 -22 88 0" fill="none" stroke="#c4822e" stroke-width="3"/>
+<g fill="#ffe9a8" stroke="#333" stroke-width="1.5"><circle cx="270" cy="92" r="4"/><circle cx="128" cy="92" r="4"/><circle cx="296" cy="150" r="4"/></g>
+<rect x="76" y="188" width="248" height="34" rx="17" fill="#ffd24d" stroke="#333" stroke-width="2"/>
+<path d="M104 205h192" stroke="#8a5a3c" stroke-width="5" stroke-linecap="round" stroke-dasharray="14 8"/>
+<rect x="76" y="238" width="248" height="42" rx="6" fill="#fff" stroke="#333" stroke-width="2"/>
+<g stroke="#9aa5b1" stroke-width="5" stroke-linecap="round"><path d="M92 252h130M92 267h170"/></g>
+`;
+
+const U26: Unit = {
+  id: 'english-adverts-notices',
+  title: B('Advertensies, plakkate en kennisgewings', 'Adverts, posters and notices'),
+  blurb: B('Wie probeer jou oortuig, en hoe doen hulle dit?', 'Who is trying to persuade you, and how do they do it?'),
+  pic: 'megaphone',
+  ages: ['6-8', '9-11'],
+  pages: [
+    pg(
+      'What does an advert want?',
+      'An advertisement (advert) is made to persuade you to buy something, to go somewhere or to do something. It always has a target audience: the group of people it is made for. An advert for sweets is aimed at children; an advert for medicine for a sore back is aimed at adults.\n\nA poster is a large notice or advert, put up so that people see it from a distance. That is why its main message must be big, clear and short.',
+      'megaphone',
+    ),
+    pg(
+      'The parts of an advert',
+      'Most adverts have these parts:\n- the headline: big words that catch the eye;\n- a picture or photo, to attract attention;\n- the slogan: a short, catchy phrase that is easy to remember;\n- the details: what is on offer, the price, the place, the time;\n- the contact details: a phone number, address or website;\n- the logo: the special picture or sign of the business.\n\nTap the numbered dots on the poster to see each part.',
+      'newspaper',
+      undefined,
+      dg(POSTER_SVG, [
+        ['headline', 200, 43, 'The headline', 'The big words at the top, to catch your eye: "SUNRISE BAKERY: BAKED FRESH EVERY DAY".'],
+        ['picture', 200, 130, 'The picture', 'A picture of golden bread makes you hungry, which is part of the persuasion.'],
+        ['slogan', 200, 205, 'The slogan', '"Fresh bread, warm hearts!" It is short, has a pleasant rhythm and is easy to remember.'],
+        ['contact', 200, 258, 'The details and contact', 'Open 6 am to 6 pm, 14 Beach Road, tel. 041 555 0101: where, when and how to contact them.'],
+      ]),
+    ),
+    pg(
+      'Persuasive language',
+      'Adverts use persuasive language to make us want something:\n- Emotive words stir feelings: "delicious", "amazing", "you will love it".\n- Superlatives: "the best", "the cheapest", "the freshest".\n- Slogans use rhyme, alliteration (words that start with the same sound) and repetition: "Big bites, bright smiles."\n- Commands: "Buy now!", "Don\'t miss out!"\n\nBe a careful reader: an advert that says "the best bread in town" is an opinion, not a fact. Ask: can this be proved?',
+      'speaking-head',
+      'A billboard beside a road is seen for only a few seconds, so its message must be very short.',
+    ),
+    pg(
+      'Notices',
+      'A notice gives people information or a warning. It is not trying to sell anything, so it must be short, clear and complete: what, where, when and who.\n\nNOTICE\nThe school will close at 12:00 on Friday, 11 December.\nSchool starts again on Tuesday, 12 January.\nPlease collect your child\'s report on the last day.\n\nA notice uses a heading, short sentences and big letters for the most important part. A warning notice uses plain, strong words, for example "DANGER: DEEP WATER".',
+      'warning',
+    ),
+  ],
+  asks: [
+    k(1, 'What is the purpose of an advert?', 'To persuade people to buy or do something', ['To teach a school subject', 'To tell a bedtime story', 'To record a diary'], 'Adverts want you to act.'),
+    k(1, 'What is a slogan?', 'A short, catchy phrase that is easy to remember', ['The address of a shop', 'The price of an item', 'A picture of a person'], 'Slogans stay in your mind.'),
+    k(1, 'What is a headline?', 'Big words at the top that catch the eye', ['A line under a photo', 'A list of ingredients', 'A short poem'], 'It is the first thing a reader sees.'),
+    k(1, 'Which of these is contact information?', 'Tel: 041 555 0101', ['Baked fresh every day', 'The best bread in town', 'A picture of a loaf'], 'A phone number lets customers contact the business.'),
+    k(1, 'The target audience of an advert is ...', 'the people it is made for', ['the person who draws it', 'the paper it is printed on', 'the shop that sells it'], 'Advertisers decide who they are speaking to.'),
+    k(2, 'Which word is emotive (stirs a feeling)?', 'delicious', ['Tuesday', 'shop', 'seven'], 'It makes you imagine a lovely taste.'),
+    k(2, 'Which is a superlative used in adverts?', 'the cheapest', ['cheap', 'cheaper', 'cheaply'], 'Superlatives say that something is more than all others: the cheapest.'),
+    k(2, 'A notice says: "School closes at 12:00 on Friday, 11 December." What is its purpose?', 'To inform', ['To persuade', 'To entertain', 'To advertise'], 'A notice gives information.'),
+    k(2, 'Which slogan uses alliteration?', 'Big bites, bright smiles.', ['Buy it now.', 'We sell bread.', 'Open from 6 am.'], '"Big bites, bright" repeats the b sound.'),
+    k(2, 'Which of these would you find on a notice about a school fete?', 'The date, time and place', ['The price of petrol', 'A long story about the fete\'s history', 'A recipe for koeksisters'], 'A notice must answer what, where and when.'),
+    k(2, 'What does a logo do?', 'It is the special sign of the business, so that people recognise it', ['It tells the time', 'It gives the price', 'It shows the weather'], 'A logo is a visual symbol.'),
+    k(3, 'Which of these is an OPINION in an advert?', 'This is the tastiest ice-cream in the Free State.', ['The shop opens at 9 am.', 'The ice-cream costs R12.', 'The shop is in Church Street.'], '"Tastiest" cannot be proved. The others are facts.'),
+    k(3, 'Which advert is aimed at young children?', 'Bright colours, a cartoon dinosaur and the words "Roar-some fun!"', ['A long list of bank rates', 'Small grey print about insurance', 'A photo of a business suit'], 'Colour, cartoons and playful words appeal to children.'),
+    k(3, 'Why are posters written in big, short words?', 'People must read them quickly, from a distance', ['Because posters are free', 'Because small words are always correct', 'Because long words cannot be printed'], 'The message needs to be seen and understood in seconds.'),
+    k(3, 'Which notice is clearest?', 'NO ENTRY: Staff only', ['It would be appreciated if persons who are not members of staff did not enter this area', 'Hmm, maybe do not come here?', 'This door'], 'It is short and clear, and it tells the reader what to do.'),
+    k(3, 'Which phrase is a command used in an advert?', 'Visit us today!', ['We are open', 'The shop is blue', 'Our bread is fresh'], 'A command tells you to do something.'),
+    k(3, 'Which of these is the best slogan for a bakery?', 'Fresh bread, warm hearts!', ['A shop where bread is sold on the days that are working days', 'Bread, bread, bread, bread, bread, bread, bread', 'Maybe the bread is fresh'], 'It is short, positive and memorable.'),
+    k(4, 'An advert says "9 out of 10 kids love Zippy cereal." What is a good question to ask?', 'How many children were asked, and who were they?', ['What colour is the box?', 'Is the cereal crunchy?', 'Who drew the picture?'], 'A careful reader checks the evidence behind statistics.'),
+    k(4, 'A shop poster says "SALE!" in huge letters and "on selected items only" in tiny letters. What does this show?', 'The advertiser wants you to notice the good part, and not the limit', ['The shop has no paper', 'The shop prices are very high', 'The shop cannot spell'], 'Layout and font size direct what we notice, sometimes to hide limitations.'),
+    k(4, 'Which notice is missing an important detail? "Soccer practice will start next week at the school field."', 'The day and time of the practice', ['The word "school"', 'A heading', 'The word "field"'], 'People need the day and time, so that they can attend.'),
+    k(4, 'Which pair of adverts are both persuading the SAME audience?', 'A toy advert on children\'s TV and a sweets advert on children\'s TV', ['A toy advert and a mortgage advert', 'A medicine advert and a sweets advert', 'A baby-food advert and a retirement-home advert'], 'Both are for children.'),
+    k(4, 'Why does an advert often show a happy smiling person?', 'It links the product with good feelings', ['It proves that the product works', 'It makes the poster cheaper to print', 'It is a legal requirement'], 'Positive feelings make us more open to buying. A smile is not proof.'),
+    k(5, 'Which advert is MOST likely to mislead a careful reader? (A) "Our bread was baked at 5 am." (B) "Everyone agrees: the best taxi service in Africa!" (C) "We open at 6 am."', 'B, because "everyone" and "best in Africa" cannot be proved', ['A, because it has a time', 'C, because it has a time', 'None can mislead'], 'Broad claims that cannot be checked are persuasion, not fact.'),
+    k(5, 'A poster for a school fete reads: "COME ONE, COME ALL! Games, food and fun! Saturday, 19 September, 9:00–14:00, School Hall. Entry: R5." Which statement is a fact?', 'Entry costs R5.', ['The fete will be the best in town.', 'Everyone will have fun.', 'The food will be delicious.'], 'The price can be checked. The others are opinions or predictions.'),
+    k(5, 'A shop puts up the notice: "Please do not feed the animals." What would make it better for visitors from other countries?', 'Adding a picture symbol of a hand feeding an animal with a cross through it', ['Using longer words', 'Using a smaller font', 'Writing it in a poem'], 'A symbol is understood across languages.'),
   ],
 };
