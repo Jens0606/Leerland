@@ -236,7 +236,13 @@ function mazeQuestion(tier: number, rnd: Rnd): Question {
       }
       update();
     };
+    /** The first few touches, kept on the board so that a test (or a bug report) can see where the finger really was. */
+    const noted = (e: PointerEvent): void => {
+      const so = board.dataset.trace ? board.dataset.trace.split(' ') : [];
+      if (so.length < 8) board.dataset.trace = [...so, `${e.type[7] ?? e.type[0]}${Math.round(e.clientX)},${Math.round(e.clientY)}`].join(' ');
+    };
     const spotAt = (e: PointerEvent): Spot => {
+      noted(e);
       const r = board.getBoundingClientRect();
       return {
         x: Math.max(0, Math.min(m.w - 1, Math.floor(((e.clientX - r.left) / r.width) * m.w))),

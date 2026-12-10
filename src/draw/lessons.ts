@@ -219,7 +219,7 @@ export function lessonSvg(l: Lesson, upTo = l.steps.length, ink = '#2b2b2b'): st
 }
 
 /** How thick the usual line of a lesson is: 2.6 on a square of 100, finer on the bigger squares of the detailed pictures. */
-export const lineWidth = (l: Lesson): number => ((l.size ?? 100) > 100 ? 1.25 : 2.6);
+export const lineWidth = (l: Lesson): number => ((l.size ?? 100) > 300 ? 1.7 : (l.size ?? 100) > 100 ? 1.25 : 2.6);
 
 let clipCount = 0;
 /** One piece as markup; a piece with a clip puts the clip in the defs. (Ids only have to differ inside one drawing.) */

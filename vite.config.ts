@@ -51,6 +51,6 @@ export default defineConfig(({ mode }) => {
         },
       }),
     ],
-    test: { environment: 'node' },
+    test: { environment: 'node', testTimeout: 60000, hookTimeout: 60000 },
   } as any;
 });

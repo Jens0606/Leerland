@@ -35,7 +35,8 @@ import { vocabQuiz } from './english/vocab';
 import { sentenceQuiz } from './english/sentence';
 import { gapQuiz } from './english/gap';
 import { openTale } from './tales';
-import { colourScreen, learnScreen, sketchScreen } from '../draw/views';
+/** The drawing code (with all its pictures) is large: it is fetched only when the drawing island is opened. */
+const drawing = (): Promise<typeof import('../draw/views')> => import('../draw/views');
 import { levelMapScreen } from '../ui/levelmap';
 import { mapsOn, setPlayContext } from './levelplay';
 import { GAMES } from './registry';
@@ -46,9 +47,9 @@ import { DUEL_GAMES, type DuelGame } from './duel/logic';
 
 export function registerGames(): void {
   const ALL: AgeBand[] = ['3-5', '6-8', '9-11'];
-  registerGame({ id: 'learn', island: 'drawing', title: 'gameLearn', pic: 'pencil', ages: ALL, picker: true, fun: true, open: (args) => learnScreen(args) });
-  registerGame({ id: 'colour', island: 'drawing', title: 'gameColour', pic: 'artist-palette', ages: ALL, picker: true, fun: true, open: (args) => colourScreen(args) });
-  registerGame({ id: 'sketch', island: 'drawing', title: 'gameSketch', pic: 'paintbrush', ages: ALL, fun: true, open: () => sketchScreen() });
+  registerGame({ id: 'learn', island: 'drawing', title: 'gameLearn', pic: 'pencil', ages: ALL, picker: true, fun: true, open: async (args) => (await drawing()).learnScreen(args) });
+  registerGame({ id: 'colour', island: 'drawing', title: 'gameColour', pic: 'artist-palette', ages: ALL, picker: true, fun: true, open: async (args) => (await drawing()).colourScreen(args) });
+  registerGame({ id: 'sketch', island: 'drawing', title: 'gameSketch', pic: 'paintbrush', ages: ALL, fun: true, open: async () => (await drawing()).sketchScreen() });
   registerGame({ id: 'bible', island: 'bible', title: 'gameBible', pic: 'open-book', ages: ALL, picker: true, open: (args) => openBible(args) });
   registerGame({
     id: 'letters',
