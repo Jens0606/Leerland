@@ -2456,3 +2456,8 @@ img.stop-pic { width: 1.7rem; height: 1.7rem; }
 .q-note-text { flex: 1; min-width: 0; text-align: left; }
 .q-note-text p { margin: 0.2rem 0 0; font-weight: 600; font-size: clamp(0.95rem, 1.6vw, 1.1rem); line-height: 1.4; }
 .q-note-next { flex: none; min-height: 2.75rem; min-width: 3.4rem; }
+@media (min-width: 56rem) and (min-height: 30rem) {
+  .deep-page { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); align-items: center; }
+  .deep-diagram { width: min(100%, calc((100dvh - 24rem) * 4 / 3), 36rem); }
+}
+.deep-text { white-space: pre-line; }

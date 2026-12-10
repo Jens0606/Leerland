@@ -68,7 +68,7 @@ export async function levelMapScreen(id: string): Promise<Screen> {
     info.textContent = done ? ui('levelDone') : ui('levelOf', { n: reached });
     // (a course of the learning island says which unit the level is in)
     const unitLine = done ? undefined : g.levelInfo?.(p.age, reached);
-    if (unitLine) info.append(h('span', { class: 'map-unit', 'data-lesson': unitLine.lesson ? '1' : '0' }, ` · ${unitLine.label}`));
+    if (unitLine) info.append(h('span', { class: 'map-unit', 'data-lesson': unitLine.lesson ? '1' : '0' }, unitLine.label));
     info.dataset.reached = String(reached);
     delete info.dataset.hint;
     play.replaceChildren(h('span', {}, done ? ui('levelPlay', { n: LEVELS }) : ui('levelPlay', { n: reached })));
