@@ -1,0 +1,67 @@
+/* ----- the handwriting page: cursive letters, joining letters, pen patterns ----- */
+.wb-wrap { display: flex; flex-direction: column; align-items: center; width: 100%; gap: 0.6rem; }
+.wb-stage { --hcap: min(44vh, 24rem); position: relative; width: 100%; aspect-ratio: var(--ar, 1); max-width: calc(var(--hcap) * var(--ar, 1)); margin: 0 auto; background: #fff; border-radius: 1.2rem; box-shadow: 0 0.18rem 0 var(--shadow), inset 0 0 0 2px var(--line); overflow: hidden; }
+.wb-stage[style*='--rows: 2'] { --hcap: min(52vh, 28rem); }
+.wb-stage[style*='--rows: 3'], .wb-stage[style*='--rows: 4'] { --hcap: min(56vh, 32rem); }
+.wb-stage.plain { --hcap: min(40vh, 22rem); }
+.wb-board { touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; cursor: crosshair; }
+.wb-board .wb-piece, .wb-board .wb-replay, .wb-board .wb-model-line, .wb-board .wb-guide-line, .wb-board .wb-reveal-line { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+
+/* the paper: the four lines, and the three zones between them */
+.wb-paper .zone-up { fill: #f6fafe; }
+.wb-paper .zone-mid { fill: #e8f2fb; }
+.wb-paper .zone-down { fill: #f6fafe; }
+.wb-paper .model-row .zone { fill: #f3f1ea; }
+.wb-paper .model-row .zone-mid { fill: #ece8da; }
+.wb-paper .rule { stroke: #bcd5ea; stroke-width: 1.2; }
+.wb-paper .rule-50 { stroke-dasharray: 6 6; stroke: #9cc3e2; }
+.wb-paper .rule-100 { stroke: #6fa3d1; stroke-width: 2; }
+.wb-paper .slant { stroke: #d3e3f1; stroke-width: 1; }
+.wb-paper .wb-plain { fill: #fffdf8; }
+
+/* the model, the guide and the ink */
+.wb-model-line { stroke: var(--ink, #3b2a1a); stroke-width: 3.4; }
+.wb-model-dot { fill: var(--ink, #3b2a1a); }
+.wb-guide-line { stroke: #b9d9f2; stroke-width: 11; }
+.wb-guide-line.done { stroke: #cfeac6; }
+.wb-guide-dot { fill: #b9d9f2; }
+.wb-model .wb-model-line, .wb-guide .wb-model-line { stroke: var(--ink, #3b2a1a); stroke-width: 4; }
+.wb-piece { stroke: var(--pen, #2f6fd6); stroke-width: 5; opacity: 0.92; }
+.wb-piece.done { stroke: var(--leaf-dark, #35803a); }
+.wb-piece.miss { stroke: var(--oops, #f08a24); opacity: 0; transition: opacity 0.85s ease-in; }
+.wb-reveal-line { stroke: var(--leaf, #4fa94a); stroke-width: 8; opacity: 0.7; }
+.wb-reveal-dot { fill: var(--leaf, #4fa94a); }
+.wb-replay { stroke: var(--sun, #ffb629); stroke-width: 7; opacity: 0.9; }
+.wb-board.right .wb-piece { stroke: var(--leaf-dark, #35803a); }
+
+/* the start dot and the arrow */
+.wb-start-ring { fill: #fff; fill-opacity: 0.85; stroke: var(--leaf, #4fa94a); stroke-width: 2.4; }
+.wb-start-dot { fill: var(--leaf, #4fa94a); }
+.wb-start-num { fill: #fff; font: 700 9px system-ui, sans-serif; pointer-events: none; }
+.wb-start { transform-box: fill-box; transform-origin: center; }
+.wb-start.pulse .wb-start-ring { animation: wb-pulse 0.6s ease-out 3; }
+@keyframes wb-pulse { 0% { stroke-width: 2.4; r: 11; } 50% { stroke-width: 6; r: 17; } 100% { stroke-width: 2.4; r: 11; } }
+.wb-arrow { fill: var(--sun-dark, #d98a0b); stroke: #fff; stroke-width: 2; pointer-events: none; }
+
+/* stars when a letter is done */
+.wb-stars { position: absolute; top: 0.4rem; right: 0.6rem; display: flex; gap: 0.1rem; font-size: 1.6rem; line-height: 1; pointer-events: none; }
+.wb-stars .star { color: #e3d9c0; }
+.wb-stars .star.on { color: var(--sun, #ffb629); }
+
+/* buttons under the page, and the prompt above it */
+.wb-buttons { display: flex; gap: 0.8rem; justify-content: center; align-items: center; }
+.wb-buttons .btn { min-width: 3.4rem; min-height: 3.4rem; }
+.wb-buttons .wb-done { min-width: 4.6rem; }
+.wb-prompt { display: flex; align-items: center; justify-content: center; gap: 1rem; margin-bottom: 0.2rem; }
+.wb-prompt .pic-card { width: 5.6rem; height: 5.6rem; padding: 0.5rem; }
+.wb-letter { font-size: 3rem; font-weight: 800; line-height: 1; color: var(--ink, #3b2a1a); }
+.wb-pattern .wb-guide-line { stroke-width: 20; }
+@media (max-height: 520px) {
+  .wb-stage { --hcap: min(50vh, 18rem); }
+  .wb-stage[style*='--rows: 2'] { --hcap: min(62vh, 22rem); }
+  .wb-stage[style*='--rows: 3'], .wb-stage[style*='--rows: 4'] { --hcap: min(66vh, 24rem); }
+  .wb-prompt .pic-card { width: 3.6rem; height: 3.6rem; }
+  .wb-letter { font-size: 2rem; }
+  .wb-buttons .btn { min-width: 3rem; min-height: 3rem; }
+  .wb-wrap { gap: 0.3rem; }
+}

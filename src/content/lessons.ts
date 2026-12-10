@@ -7,6 +7,7 @@
 //   arrow             an arrow
 // Several parts on one picture are joined with "|".
 import type { Lang } from '../i18n';
+import { WRITING_LESSONS } from '../games/cursive/say';
 
 export interface Step {
   af: string;
@@ -19,6 +20,7 @@ const s = (af: string, en: string, show: string): Step => ({ af, en, show });
 const APPLES = (n: number) => `pic:red-apple*${n}`;
 
 export const LESSONS: Record<string, Step[]> = {
+  ...WRITING_LESSONS,
   letters: [
     s('Kyk hoe die letter geskryf word. Begin by die nommer een.', 'Look at how the letter is written. Start at the number one.', 'big:A'),
     s('Sleep jou vinger of pen stadig langs die lyn, in die rigting van die pyltjie.', 'Slowly drag your finger or pen along the line, the way the arrow points.', 'big:A|arrow'),
