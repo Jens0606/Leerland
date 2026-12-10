@@ -384,4 +384,65 @@ const U26: Unit = {
     k(5, `Wie: Sipho Dlamini (10). Wat: wen skaakkampioenskap. Waar: Kimberley. Wanneer: Saterdag. Watter kernparagraaf gee die meeste van die vier antwoorde?`, `Sipho Dlamini (10) het Saterdag in Kimberley die provinsiale skaakkampioenskap gewen.`, [`Sipho het in 'n kampioenskap gewen toe hy baie goed gespeel het.`, `Die kampioenskap is Saterdag in Kimberley gehou.`, `Sipho Dlamini (10) het in Kimberley die kampioenskap gewen.`], `Die eerste sin sê wie, wat, waar én wanneer.`),
   ],
 };
-export const UNITS_AFRIKAANS3: Unit[] = [U21, U22, U23, U24, U25, U26];
+
+// ---------------------------------------------------------------- 27 gedigte
+const GEDIGBLAD = `<rect x="20" y="15" width="360" height="270" rx="10" fill="#fffdf5" ${S}/>
+<rect x="60" y="48" width="240" height="22" rx="8" fill="#ffd9a8" ${S}/>
+<rect x="60" y="98" width="240" height="22" rx="8" fill="#ffd9a8" ${S}/>
+<rect x="60" y="168" width="240" height="22" rx="8" fill="#cfe8ff" ${S}/>
+<rect x="60" y="218" width="240" height="22" rx="8" fill="#cfe8ff" ${S}/>
+<circle cx="335" cy="59" r="15" fill="#ef8d3c" ${S}/><circle cx="335" cy="109" r="15" fill="#ef8d3c" ${S}/>
+<circle cx="335" cy="179" r="15" fill="#4a90d9" ${S}/><circle cx="335" cy="229" r="15" fill="#4a90d9" ${S}/>
+<g fill="#7d6bb8" stroke="#333" stroke-width="1.5"><circle cx="72" cy="143" r="6"/><circle cx="102" cy="143" r="6"/><circle cx="132" cy="143" r="6"/><circle cx="162" cy="143" r="6"/><circle cx="192" cy="143" r="6"/><circle cx="222" cy="143" r="6"/><circle cx="252" cy="143" r="6"/><circle cx="282" cy="143" r="6"/></g>
+<path d="M60 143h230" stroke="#333" stroke-width="1" stroke-dasharray="3 4" fill="none" opacity="0.4"/>`;
+
+const U27: Unit = {
+  id: 'afrikaans-gedigte',
+  title: B('Gedigte: rym, ritme en herhaling', 'Poems: rhyme, rhythm and repetition'),
+  blurb: A('Klap saam, tel die lettergrepe en vind die rym in vier eie gedigte.'),
+  pic: 'musical-notes',
+  ages: ['6-8', '9-11'],
+  pages: [
+    pg('Rym en rymskema', `Rym beteken dat woorde dieselfde eindklank het: dak en skoolsak, hek en gek, weer en meer. In 'n gedig kom rym gewoonlik aan die einde van reëls.\n\nOm die rymskema te sien, gee jy elke nuwe eindklank 'n letter:\n\nAABB: reël 1 rym met 2, reël 3 met 4.\nABAB: reël 1 rym met 3, reël 2 met 4.\n\nOnthou: rym gaan oor die klank, nie die spelling nie. "Brood" en "groot" rym, al eindig hulle op verskillende letters.`, 'musical-note'),
+    pg('Ritme en lettergrepe', `Ritme is die klop of die vloei van 'n reël. Jy hoor dit as jy saamklap. Elke klap is 'n lettergreep.\n\nSkol-lie wag vir my by die hek: 8 lettergrepe.\nSy stert wip heen en weer en weer: ook 8.\n\nAs reëls ewe veel lettergrepe het, loop die gedig glad. Let op: 'doringboom' is drie lettergrepe (do-ring-boom), en 'plasse' is twee (plas-se).`, 'drum', `Die woord "ritme" kom van die Griekse woord rhythmos, wat "vloei" beteken.`),
+    pg('Klank en herhaling', `Digters speel met klanke:\n\n• Herhaling: dieselfde woord of reël kom weer (weer en weer en weer).\n• Klanknabootsing: 'n woord wat 'n geluid naboots (tik-tak, woef-woef, pang, plas).\n• Alliterasie: woorde met dieselfde begin-medeklinker (Slim slang sluip stil).\n\nAlmal laat die gedig lewendig klink en help jou om dit te onthou.`, 'speaker-high-volume'),
+    pg(`Hoe lyk 'n gedig?`, `Hier is 'n gedig van vier reëls. Reël 1 en 2 het dieselfde kleur, want hulle rym. Tik die kolle.`, 'scroll', undefined, {
+      svg: GEDIGBLAD,
+      parts: [
+        ['rymA1', 335, 59, 'Eindwoord reël 1', 'Die eindklank van reël 1. Reël 2 het dieselfde klank, dus rym hulle: A.'],
+        ['rymA2', 335, 109, 'Eindwoord reël 2', 'Dit rym met reël 1. Saam vorm hulle die eerste rympaar.'],
+        ['rymB1', 335, 179, 'Eindwoord reël 3', `Nuwe eindklank, dus 'n nuwe letter: B.`],
+        ['rymB2', 335, 229, 'Eindwoord reël 4', 'Rym met reël 3: die rymskema is AABB.'],
+        ['ritme', 72, 143, 'Lettergreep-kolle', `Elke kol is 'n klap, 'n lettergreep. Hierdie reël het 8.`],
+      ],
+    }),
+    pg('Drie gedigte', `Reën\nPit-pit, pit-pit, daar op die dak,\ndie reën maak nat my skoolsak.\nEk speel in die plasse met stewels aan,\ndis lekker om in die modder te staan.\n\nSkollie\nSkollie wag vir my by die hek,\nhy blaf van blydskap, die klein gek!\nSy stert wip heen en weer en weer,\nen ek is lief vir hom al meer.\n\nKaroo-oggend\nDie son klim stadig oor die rant,\nen goud val oor die Karoo-land.\nDie wind sing sag in die doringboom,\nen ek luister soos in 'n droom.`, 'books'),
+  ],
+  asks: [
+    k(1, `"Pit-pit, pit-pit, daar op die dak, die reën maak nat my skoolsak." Watter woord rym met "dak"?`, `skoolsak`, [`reën wat val`, `nat en koud`, `my eie sak`], `Dak en skoolsak eindig op dieselfde klank.`),
+    k(1, `Wat is rym?`, `Woorde met dieselfde eindklank`, [`Woorde met dieselfde betekenis`, `Woorde wat met 'n hoofletter begin`, `Woorde wat dieselfde lank is`], `Rym gaan oor klank.`),
+    k(1, `"Die klok het getik: tik-tak, tik-tak." Watter woorde boots 'n klank na?`, `tik-tak`, [`klok se naam`, `getik van tyd`, `het gesê`], `Tik-tak klink soos die klok.`),
+    k(1, `Wat is herhaling in 'n gedig?`, `Dieselfde woord of reël kom weer`, [`Twee woorde wat rym met mekaar`, `Die gedig het altyd vier reëls`, `Die titel is baie lank`], `Herhaling beteken: weer en weer.`),
+    k(2, `In 'n gedig rym reël 1 met 2 en reël 3 met 4. Watter rymskema is dit?`, `AABB`, [`ABAB`, `ABBA`, `AAAA`], `Eerste twee reëls rym (AA), volgende twee rym (BB).`),
+    k(2, `"Die wind sing sag in die doringboom." Watter woord rym met "doringboom"?`, `droom`, [`wind in die takke`, `sing 'n liedjie`, `sag en stil`], `Boom en droom het dieselfde eindklank.`),
+    k(2, `Hoeveel lettergrepe het "Skollie wag vir my by die hek"?`, `8`, [`6`, `7`, `9`], `Skol-lie wag vir my by die hek.`),
+    k(2, `Hoeveel lettergrepe het "stewels"?`, `2`, [`1`, `3`, `4`], `Stew-els.`),
+    k(2, `Watter reël het alliterasie?`, `Slim slang sluip stil`, [`Die kat slaap op die mat`, `Ons gaan môre strand toe`, `Sipho lees 'n boek in die tuin`], `Slim, slang, sluip en stil begin almal met s.`),
+    k(2, `"Ek speel in die plasse met stewels aan, dis lekker om in die modder te staan." Waaroor gaan hierdie twee reëls?`, `'n Kind wat in die reën speel`, [`'n Hond wat by die hek wag`, `'n Dag by die skool met die juffrou`, `'n Storm op die wye see`], `Die kind speel in plasse en modder.`),
+    k(3, `Die strand is lank, die son is warm, / die see is koel en blou. / Ma hou my styf in haar arm, / en sê: "Ek is lief vir jou." Watter rymskema het hierdie vers?`, `ABAB`, [`AABB`, `ABBA`, `AAAA`], `Warm rym met arm (A), blou rym met jou (B): reël 1 en 3, reël 2 en 4.`),
+    k(3, `"Die strand is lank, die son is warm." Watter woord rym met "warm"?`, `arm`, [`blou`, `lank`, `jou`], `Warm en arm eindig op -arm.`),
+    k(3, `Watter reël het ook 8 lettergrepe soos "Skollie wag vir my by die hek"?`, `Sy stert wip heen en weer en weer`, [`Die wind sing sag in die doringboom`, `Ons lees en skryf en reken en leer`, `Tot die klok lui weer en weer`], `Sy stert wip heen en weer en weer = 8. Doringboom het drie lettergrepe, dus het die reël 'Die wind sing sag in die doringboom' 9.`),
+    k(3, `Watter een is NIE klanknabootsing nie?`, `blou`, [`tik-tak`, `pang`, `woef-woef`], `Blou is 'n kleur; die ander boots klanke na.`),
+    k(3, `"Ek speel in die plasse met stewels aan, dis lekker om in die modder te staan." Watter gevoel kry jy?`, `Blydskap oor speel in die reën`, [`Angs vir die donker reën`, `Verveling by die skool`, `Hartseer oor 'n verlore hond`], `Die kind sê dit is "lekker": hy of sy geniet dit.`),
+    k(3, `"Sy stert wip heen en weer en weer." Wat doen die herhaling van "weer"?`, `Dit wys hoe aanhoudend die stert beweeg`, [`Dit wys dat die hond slaap`, `Dit laat die reël met 'n ander woord rym`, `Dit verander die hele tema van die gedig`], `Die herhaling klink soos die heen-en-weer-beweging.`),
+    k(4, `Hoeveel lettergrepe het die reël "Die wind sing sag in die doringboom"?`, `9`, [`7`, `8`, `10`], `Die(1) wind(2) sing(3) sag(4) in(5) die(6) do(7) ring(8) boom(9). Doringboom het drie lettergrepe.`),
+    k(4, `"Pit-pit, pit-pit, daar op die dak" het 8 lettergrepe. "Ek speel in die plasse met stewels aan" het 10. Hoeveel méér is die tweede?`, `2`, [`1`, `3`, `4`], `10 − 8 = 2.`),
+    k(4, `In die gedig rym "hek" met "gek". Watter woord sou die rym BREEK as dit as laaste woord van reël 2 gebruik word?`, `hond`, [`bek`, `lek`, `wek`], `Hond het nie dieselfde eindklank as hek nie. Die ander rym wel.`),
+    k(4, `Wat is die verskil tussen herhaling en rym?`, `Herhaling is dieselfde woord weer; rym is verskillende woorde met dieselfde eindklank`, [`Herhaling gebruik klanke; rym gebruik net letters`, `Rym kom net in die middel van reëls voor`, `Hulle is eintlik presies dieselfde ding`], `By herhaling sê jy dieselfde woord weer. By rym het verskillende woorde dieselfde klank.`),
+    k(4, `"Die son klim stadig oor die rant, en goud val oor die Karoo-land." Watter stemming het hierdie reëls?`, `Rustig en vredig`, [`Gejaagd en bang`, `Kwaad en ongeduldig`, `Snaaks en baie lawaaierig`], `Stadig, goud en sag skep 'n rustige prentjie.`),
+    k(5, `Reël 1 is: "Ek sit by die dam, die lug is blou" (9 lettergrepe). Watter reël pas die beste by 'n AABB-rym én dieselfde ritme?`, `en ek dink aan my maats en aan jou`, [`en dink aan jou`, `en ek hoor die voëls sing in die bome`, `en die dam is koud en baie diep en groot en blou en nat`], `Die eerste rym met blou en het ook 9 lettergrepe. Die ander is te kort, rym nie, of is te lank.`),
+    k(5, `Hoeveel lettergrepe het die twee reëls saam? "Die son klim stadig oor die rant, / en goud val oor die Karoo-land."`, `16`, [`14`, `15`, `17`], `Reël 1: 8; reël 2: en goud val oor die Ka-roo-land = 8. 8 + 8 = 16.`),
+    k(5, `Watter reël het alliterasie én klanknabootsing?`, `Plip-plop, plip-plop, plas die plasse`, [`Pang! sê die geweer by die hek`, `Die slim slang sluip stil`, `Die kat slaap op die mat`], `Plip-plop boots die geluid na, en plip, plop, plas en plasse begin almal met p. Die ander het die een of die ander nie.`),
+  ],
+};
+export const UNITS_AFRIKAANS3: Unit[] = [U21, U22, U23, U24, U25, U26, U27];
