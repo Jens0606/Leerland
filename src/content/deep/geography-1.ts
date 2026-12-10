@@ -767,4 +767,322 @@ const worldUnit: Unit = {
   ],
 };
 
-export const UNITS_GEOGRAPHY1: Unit[] = [settlementsUnit, routesUnit, needsUnit, planUnit, gridUnit, worldUnit];
+// ---------- unit 7 ----------
+const farmMapSvg = `<rect width="400" height="300" fill="#d6ecf8"/>
+<polygon points="41,159 53,186 70,215 78,243 72,257 80,278 104,289 125,285 156,272 198,274 234,266 261,259 293,238 324,211 349,186 374,157 385,123 368,121 364,102 351,98 353,62 356,45 324,26 303,24 282,33 261,54 230,89 209,100 177,89 131,83 114,79 114,157 93,157 76,163 62,159" fill="#f6e7c1" stroke="#333" stroke-width="2" stroke-linejoin="round"/>
+<polygon points="301,171 276,159 261,171 274,194 299,190 309,178" fill="#fff" stroke="#333" stroke-width="2" stroke-linejoin="round"/>
+<polygon points="341,121 351,102 366,115 356,125" fill="#fff" stroke="#333" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="261" cy="142" r="9" fill="#fdd835" stroke="#333" stroke-width="2"/>
+<polygon points="127,262 137,272 127,282 117,272" fill="#d7b46a" stroke="#333" stroke-width="2"/>
+<rect x="340" y="164" width="10" height="20" rx="3" fill="#2e7d32" stroke="#333" stroke-width="2"/>
+<circle cx="324" cy="58" r="9" fill="#fb8c00" stroke="#333" stroke-width="2"/>
+<g fill="#8e24aa" stroke="#333" stroke-width="2"><circle cx="85" cy="263" r="6"/><circle cx="97" cy="263" r="6"/><circle cx="91" cy="273" r="6"/></g>
+<circle cx="167" cy="209" r="10" fill="#fafafa" stroke="#333" stroke-width="2"/>
+<circle cx="163" cy="206" r="2" fill="#333"/><circle cx="171" cy="206" r="2" fill="#333"/>`;
+
+const farmUnit: Unit = {
+  id: 'geo-kos-boerdery',
+  title: B('Kos en boerdery', 'Food and farming'),
+  blurb: B('Waar kom jou ontbyt vandaan? Van die plaas!', 'Where does your breakfast come from? From the farm!'),
+  pic: 'tractor',
+  ages: ['6-8', '9-11'],
+  pages: [
+    pg(
+      ['Waar kos vandaan kom', 'Where food comes from'],
+      [
+        "Al ons kos kom van plante of diere: mielies, groente, vrugte, vleis, melk en eiers. Mense kry kos op verskillende maniere: hulle koop dit, kweek dit, versamel wilde vrugte en plante, visvang of jag. In die dorp en stad koop die meeste mense hul kos. Baie gesinne kweek ook 'n voedseltuin by die huis of skool.",
+        'All our food comes from plants or animals: maize, vegetables, fruit, meat, milk and eggs. People get food in different ways: they buy it, grow it, gather wild fruit and plants, fish or hunt. In towns and cities most people buy their food. Many families also grow a food garden at home or at school.',
+      ],
+      'seedling',
+      [
+        'Mielies is die belangrikste graan in Suid-Afrika. Mieliepap is vir miljoene mense stapelkos.',
+        'Maize is the most important grain in South Africa. Maize porridge (pap) is a staple food for millions of people.',
+      ],
+    ),
+    pg(
+      ['Gewasse en vee', 'Crops and livestock'],
+      [
+        "Boere kweek gewasse (crops), soos mielies, koring en vrugte. Of hulle hou vee (livestock) aan. Grootvee is koeie. Kleinvee is skape en bokke. Pluimvee is hoenders. Op 'n plaas wat vir die gesin se eie kos boer, praat ons van bestaansboerdery (subsistence farming). 'n Kommersiële plaas verkoop sy oes of diere aan winkels en fabrieke.",
+        'Farmers grow crops, such as maize, wheat and fruit. Or they keep livestock. Large stock are cattle. Small stock are sheep and goats. Poultry are chickens. On a farm that farms for the family’s own food we speak of subsistence farming. A commercial farm sells its harvest or animals to shops and factories.',
+      ],
+      'cow',
+    ),
+    pg(
+      ['Boerdery in Suid-Afrika', 'Farming in South Africa'],
+      [
+        "Suid-Afrika het baie soorte boerdery. Kyk na die kaart: mielies groei in die binneland, suikerriet aan die warm, nat ooskus van KwaZulu-Natal, sitrus in Limpopo, koring en druiwe in die Wes-Kaap, en skape in die droë Karoo. Boere kies wat om te kweek volgens die klimaat en die grond.",
+        'South Africa has many kinds of farming. Look at the map: maize grows in the interior, sugar cane on the warm, wet east coast of KwaZulu-Natal, citrus in Limpopo, wheat and grapes in the Western Cape, and sheep in the dry Karoo. Farmers choose what to farm according to the climate and the soil.',
+      ],
+      undefined,
+      undefined,
+      dg(farmMapSvg, [
+        ['maize', 261, 142, ['Mielies', 'Maize'], ['Mielies groei in die binneland (Vrystaat, Noordwes, Mpumalanga), waar dit in die somer reën.', 'Maize grows in the interior (Free State, North West, Mpumalanga), where it rains in summer.']],
+        ['wheat', 127, 272, ['Koring', 'Wheat'], ['Koring groei in die Wes-Kaap, waar dit in die winter reën.', 'Wheat grows in the Western Cape, where it rains in winter.']],
+        ['cane', 345, 174, ['Suikerriet', 'Sugar cane'], ['Suikerriet hou van die warm, nat kus van KwaZulu-Natal.', 'Sugar cane likes the warm, wet coast of KwaZulu-Natal.']],
+        ['citrus', 324, 58, ['Sitrus', 'Citrus'], ['Lemoene en nartjies groei in warm gebiede soos Limpopo.', 'Oranges and naartjies grow in warm areas such as Limpopo.']],
+        ['grapes', 91, 268, ['Druiwe', 'Grapes'], ['Wyn- en tafeldruiwe groei in die Wes-Kaap.', 'Wine and table grapes grow in the Western Cape.']],
+        ['sheep', 167, 209, ['Skape', 'Sheep'], ['In die droë Karoo is daar min gras, dus is skaapboerdery gewild.', 'In the dry Karoo there is little grass, so sheep farming is popular.']],
+      ]),
+    ),
+    pg(
+      ['Waarom boer verskillende plekke anders?', 'Why do different places farm differently?'],
+      [
+        "Plante het die regte reën en temperatuur nodig. Mielies het somerreën nodig. Koring groei in die Wes-Kaap, waar dit in die winter reën. Suikerriet het baie warmte en reën nodig. In die droë Karoo groei min gewasse, maar skape kan die min plante in die veld vreet, want hulle het minder water nodig as gewasse. Die droër die plek, hoe meer grond het elke skaap nodig.",
+        'Plants need the right rain and temperature. Maize needs summer rain. Wheat grows in the Western Cape, where it rains in winter. Sugar cane needs a lot of warmth and rain. In the dry Karoo few crops grow, but sheep can eat the sparse plants of the veld, because they need less water than crops. The drier the place, the more land each sheep needs.',
+      ],
+      'sun',
+    ),
+    pg(
+      ['Sorg vir grond en diere', 'Caring for land and animals'],
+      [
+        "Plaasdiere het skoon water, genoeg kos, skuiling en 'n veearts nodig as hulle siek is. Boere moet ook die grond versorg, sodat dit jaar ná jaar kos kan gee. 'n Voedseltuin by die huis of skool help mense om vars groente goedkoop te kry. Selfs in die stad kan jy tamaties en spinasie kweek.",
+        'Farm animals need clean water, enough food, shelter and a vet when they are sick. Farmers must also care for the soil, so that it can give food year after year. A food garden at home or school helps people to get fresh vegetables cheaply. Even in the city you can grow tomatoes and spinach.',
+      ],
+      'tomato',
+    ),
+  ],
+  asks: [
+    k(1, ['Waarvandaan kom al ons kos?', 'Where does all our food come from?'], ['van plante en diere', 'from plants and animals'], [['net van supermarkte', 'only from supermarkets'], ['net van fabrieke', 'only from factories'], ['van rotse en sand', 'from rocks and sand']], ['Supermarkte en fabrieke verkoop en maak kos, maar dit kom oorspronklik van plante en diere.', 'Supermarkets and factories sell and make food, but it comes originally from plants and animals.']),
+    k(1, ['Watter een is \'n gewas?', 'Which one is a crop?'], ['mielies', 'maize'], [['\'n koei', 'a cow'], ['\'n skaap', 'a sheep'], ['\'n hoender', 'a chicken']], ['Mielies is plante wat gekweek word. Koeie, skape en hoenders is diere.', 'Maize is a plant that is grown. Cows, sheep and chickens are animals.'], 'ear-of-corn'),
+    k(1, ['Koeie word gerangskik as …', 'Cattle are classed as …'], ['grootvee', 'large stock'], [['kleinvee', 'small stock'], ['pluimvee', 'poultry'], ['gewasse', 'crops']], ['Grootvee is koeie. Kleinvee is skape en bokke.', 'Large stock are cattle. Small stock are sheep and goats.'], 'cow'),
+    k(1, ['\'n Boer kweek kos hoofsaaklik vir sy eie gesin. Watter soort boerdery is dit?', 'A farmer grows food mainly for his own family. What kind of farming is this?'], ['bestaansboerdery', 'subsistence farming'], [['kommersiële boerdery', 'commercial farming'], ['fabrieksboerdery', 'factory farming'], ['stedelike boerdery', 'urban farming']], ['Bestaansboerdery gee kos vir die boer se eie gesin.', 'Subsistence farming gives food for the farmer\'s own family.']),
+    k(2, ['Watter dier is pluimvee?', 'Which animal is poultry?'], ['\'n hoender', 'a chicken'], [['\'n skaap', 'a sheep'], ['\'n bok', 'a goat'], ['\'n koei', 'a cow']], ['Pluimvee is voëls wat vir kos aangehou word, soos hoenders.', 'Poultry are birds kept for food, such as chickens.'], 'chicken'),
+    k(2, ['Hoekom kweek kommersiële boere kos?', 'Why do commercial farmers grow food?'], ['om dit aan winkels en fabrieke te verkoop', 'to sell it to shops and factories'], [['net om self te eet', 'only to eat it themselves'], ['net vir hul diere', 'only for their animals'], ['om dit weg te gooi', 'to throw it away']], ['Kommersiële boere boer om te verkoop en \'n inkomste te maak.', 'Commercial farmers farm to sell and earn an income.']),
+    k(2, ['Watter twee diere is albei kleinvee?', 'Which two animals are both small stock?'], ['skape en bokke', 'sheep and goats'], [['koeie en skape', 'cattle and sheep'], ['hoenders en bokke', 'chickens and goats'], ['koeie en hoenders', 'cattle and chickens']], ['Kleinvee is skape en bokke.', 'Small stock are sheep and goats.']),
+    k(2, ['Watter gewas hou van die warm, nat kus van KwaZulu-Natal?', 'Which crop likes the warm, wet coast of KwaZulu-Natal?'], ['suikerriet', 'sugar cane'], [['koring', 'wheat'], ['appels', 'apples'], ['druiwe', 'grapes']], ['Suikerriet het baie warmte en reën nodig.', 'Sugar cane needs a lot of warmth and rain.']),
+    k(2, ['Hoe heet dit as mense wilde vrugte en plante in die veld pluk?', 'What is it called when people pick wild fruit and plants in the veld?'], ['versamel', 'gathering'], [['boer', 'farming'], ['verwerk', 'processing'], ['handel dryf', 'trading']], ['Versamel beteken om kos in die natuur te soek en te pluk.', 'Gathering means looking for food in nature and picking it.']),
+    k(2, ['Waar kan mense in \'n dorp \'n deel van hul eie kos kweek?', 'Where can people in a town grow some of their own food?'], ['in \'n voedseltuin by die huis of skool', 'in a food garden at home or at school'], [['op \'n geteerde pad', 'on a tarred road'], ['in \'n winkelvenster', 'in a shop window'], ['in die yskas', 'inside the fridge']], ['Selfs klein tuine gee tamaties, spinasie of uie.', 'Even small gardens give tomatoes, spinach or onions.'], 'seedling'),
+    k(3, ['Hoekom is skaapboerdery gewild in die droë Karoo?', 'Why is sheep farming popular in the dry Karoo?'], ['skape kan van die min plante in die veld leef en het minder water as gewasse nodig', 'sheep can live on the sparse plants in the veld and need less water than crops'], [['omdat die Karoo baie reën kry', 'because the Karoo gets a lot of rain'], ['omdat daar baie riviere is', 'because there are many rivers'], ['omdat skape nie water nodig het nie', 'because sheep do not need water']], ['Gewasse het meer water nodig as wat die Karoo bied. Skape vreet die veld.', 'Crops need more water than the Karoo offers. Sheep eat the veld.']),
+    k(3, ['Watter twee gewasse word hoofsaaklik in die Wes-Kaap gekweek?', 'Which two crops are grown mainly in the Western Cape?'], ['koring en druiwe', 'wheat and grapes'], [['suikerriet en mielies', 'sugar cane and maize'], ['suikerriet en sitrus', 'sugar cane and citrus'], ['skape en suikerriet', 'sheep and sugar cane']], ['Die Wes-Kaap het winterreën en pas by koring en druiwe.', 'The Western Cape has winter rain and suits wheat and grapes.']),
+    k(3, ['Waar word die meeste mielies gekweek?', 'Where is most maize grown?'], ['in die binneland, soos die Vrystaat en Mpumalanga', 'in the interior, such as the Free State and Mpumalanga'], [['in die droë Karoo', 'in the dry Karoo'], ['op die Wes-Kaapse wynlande', 'in the Western Cape winelands'], ['aan die Weskus se see', 'by the sea on the West Coast']], ['Mielies het somerreën nodig en groei in die binneland.', 'Maize needs summer rain and grows in the interior.']),
+    k(3, ['\'n Boer hou koeie en skape aan. Watter soort boerdery is dit?', 'A farmer keeps cattle and sheep. What kind of farming is this?'], ['veeboerdery', 'livestock farming'], [['gewasboerdery', 'crop farming'], ['vrugteboerdery', 'fruit farming'], ['visvang', 'fishing']], ['Koeie en skape is vee.', 'Cattle and sheep are livestock.']),
+    k(3, ['\'n Plaas verkoop lemoene aan winkels en aan \'n sapfabriek. Watter soort boerdery is dit?', 'A farm sells oranges to shops and to a juice factory. What kind of farming is this?'], ['kommersiële boerdery', 'commercial farming'], [['bestaansboerdery', 'subsistence farming'], ['voedseltuin', 'a food garden'], ['jag', 'hunting']], ['Die plaas verkoop sy oes, dus is dit kommersieel.', 'The farm sells its harvest, so it is commercial.']),
+    k(3, ['Wat het plaasdiere nodig om gesond te bly?', 'What do farm animals need to stay healthy?'], ['skoon water, genoeg kos, skuiling en \'n veearts as hulle siek is', 'clean water, enough food, shelter and a vet when they are sick'], [['net kos, geen water nie', 'food only, no water'], ['net skuiling', 'shelter only'], ['net \'n heining', 'only a fence']], ['Diere het soos mense behoeftes: water, kos, skuiling en sorg.', 'Animals, like people, have needs: water, food, shelter and care.']),
+    k(4, ['\'n Boer wil suikerriet kweek. Watter gebied is die beste?', 'A farmer wants to grow sugar cane. Which area is best?'], ['\'n warm kus met baie somerreën', 'a warm coast with plenty of summer rain'], [['die droë Karoo', 'the dry Karoo'], ['\'n koue, droë berg', 'a cold, dry mountain'], ['\'n woestyn', 'a desert']], ['Suikerriet het warmte en baie reën nodig.', 'Sugar cane needs warmth and plenty of rain.']),
+    k(4, ['Plaas P: 400 skape, geen gewasse. Plaas Q: 50 ha mielies en 20 koeie. Plaas R: 30 ha wingerd. Watter plaas het albei gewasse en vee?', 'Farm P: 400 sheep, no crops. Farm Q: 50 ha maize and 20 cattle. Farm R: 30 ha vineyard. Which farm has both crops and livestock?'], ['plaas Q', 'farm Q'], [['plaas P', 'farm P'], ['plaas R', 'farm R'], ['almal', 'all of them']], ['Plaas Q het mielies (gewas) en koeie (vee).', 'Farm Q has maize (a crop) and cattle (livestock).']),
+    k(4, ['\'n Droogte tref die Karoo en die gras verdroog. Wie sal eerste bekommerd wees?', 'A drought hits the Karoo and the grass dries up. Who will worry first?'], ['skaapboere, want hul skape het nie kos nie', 'sheep farmers, because their sheep have no food'], [['visvangers by die see', 'fishermen at the sea'], ['suikerrietboere in KwaZulu-Natal', 'sugar-cane farmers in KwaZulu-Natal'], ['niemand nie', 'nobody']], ['Skape vreet die veld. As die gras verdroog, het hulle te min kos.', 'Sheep eat the veld. If the grass dries up, they have too little food.']),
+    k(4, ['Koring in die Wes-Kaap word in die herfs gesaai en groei deur die winter. Hoekom pas dit by die streek?', 'Wheat in the Western Cape is sown in autumn and grows through the winter. Why does this suit the region?'], ['omdat die Wes-Kaap in die winter reën kry', 'because the Western Cape gets rain in winter'], [['omdat dit daar nooit reën nie', 'because it never rains there'], ['omdat koring net in die donker groei', 'because wheat only grows in the dark'], ['omdat suikerriet in die winter daar groei', 'because sugar cane grows there in winter']], ['Die Wes-Kaap is \'n winterreënstreek, so die koring kry water wanneer dit groei.', 'The Western Cape is a winter-rainfall region, so the wheat gets water while it grows.']),
+    k(4, ['\'n Kommersiële mielieplaas is 800 ha en \'n gesin se bestaansland is 1 ha. Hoeveel keer groter is die plaas?', 'A commercial maize farm is 800 ha and a family\'s subsistence field is 1 ha. How many times bigger is the farm?'], ['800 keer', '800 times'], [['80 keer', '80 times'], ['8 keer', '8 times'], ['8 000 keer', '8 000 times']], ['800 ÷ 1 = 800.', '800 ÷ 1 = 800.']),
+    k(5, ['Hoekom het \'n skaap in die Karoo meer grond nodig as in \'n nat gebied?', 'Why does a sheep in the Karoo need more land than in a wet area?'], ['die veld groei stadig en dun in die droë Karoo, dus is daar minder kos per hektaar', 'the veld grows slowly and thinly in the dry Karoo, so there is less food per hectare'], [['omdat Karoo-skape groter as ander skape is', 'because Karoo sheep are bigger than other sheep'], ['omdat skape in die Karoo nie water drink nie', 'because sheep in the Karoo do not drink water'], ['omdat die grond in die Karoo goedkoper is as water', 'because land in the Karoo is cheaper than water']], ['Minder reën beteken minder gras. Elke skaap het dus oor \'n groter stuk grond te wei.', 'Less rain means less grass. Each sheep must therefore graze over a bigger piece of land.']),
+    k(5, ['Wat kan verkeerd gaan as almal in \'n land net mielies kweek?', 'What could go wrong if everyone in a country grows only maize?'], ['as droogte of siekte die mielies tref, sal daar min of geen kos wees', 'if drought or disease hits the maize, there would be little or no food'], [['mielies sal te goedkoop word om te verkoop', 'maize will become too cheap to sell'], ['mense sal nie meer van mielies hou nie', 'people will stop liking maize'], ['niks kan verkeerd gaan nie', 'nothing can go wrong']], ['Verskillende gewasse en diere maak die kos veiliger as een gewas misluk.', 'Different crops and animals make food safer if one crop fails.']),
+    k(5, ['Waarom hang mense in die stad af van kommersiële boere?', 'Why do city people depend on commercial farmers?'], ['hulle koop kos by winkels wat dit van plase kry', 'they buy food at shops that get it from farms'], [['omdat stadsmense nie kos nodig het nie', 'because city people do not need food'], ['omdat boere in die stad bly', 'because farmers live in the city'], ['omdat winkels kos self maak uit niks', 'because shops make food out of nothing']], ['Die meeste stadsmense kweek nie hul eie kos nie, so hulle het boere nodig.', 'Most city people do not grow their own food, so they need farmers.']),
+  ],
+};
+
+// ---------- unit 8 ----------
+const chainSvg = `<rect width="400" height="300" fill="#fffde7"/>
+<g stroke="#333" stroke-width="2"><rect x="12" y="90" width="56" height="120" rx="10" fill="#f0f4c3"/><rect x="92" y="90" width="56" height="120" rx="10" fill="#ffe0b2"/><rect x="172" y="90" width="56" height="120" rx="10" fill="#ffe082"/><rect x="252" y="90" width="56" height="120" rx="10" fill="#ffccbc"/><rect x="332" y="90" width="56" height="120" rx="10" fill="#c5cae9"/></g>
+<g stroke="#333" stroke-width="2" fill="none"><line x1="28" y1="190" x2="28" y2="140"/><line x1="40" y1="190" x2="40" y2="128"/><line x1="52" y1="190" x2="52" y2="140"/></g>
+<g fill="#e6b422" stroke="#333" stroke-width="2"><ellipse cx="28" cy="134" rx="5" ry="9"/><ellipse cx="40" cy="122" rx="5" ry="9"/><ellipse cx="52" cy="134" rx="5" ry="9"/></g>
+<rect x="104" y="148" width="32" height="42" fill="#bcaaa4" stroke="#333" stroke-width="2"/>
+<polygon points="100,148 120,128 140,148" fill="#8d6e63" stroke="#333" stroke-width="2"/>
+<line x1="106" y1="112" x2="134" y2="142" stroke="#333" stroke-width="4"/><line x1="134" y1="112" x2="106" y2="142" stroke="#333" stroke-width="4"/>
+<rect x="114" y="166" width="12" height="24" fill="#fff3e0" stroke="#333" stroke-width="2"/>
+<ellipse cx="200" cy="155" rx="22" ry="15" fill="#e0a458" stroke="#333" stroke-width="2"/>
+<path d="M188 148 L194 160 M200 146 L206 158 M212 148 L216 160" fill="none" stroke="#a1662f" stroke-width="3"/>
+<rect x="262" y="140" width="36" height="46" fill="#fff3e0" stroke="#333" stroke-width="2"/>
+<rect x="260" y="140" width="40" height="12" fill="#ef5350" stroke="#333" stroke-width="2"/>
+<rect x="274" y="160" width="12" height="26" fill="#bbdefb" stroke="#333" stroke-width="2"/>
+<rect x="345" y="152" width="30" height="34" fill="#ffe0b2" stroke="#333" stroke-width="2"/>
+<polygon points="340,152 360,130 380,152" fill="#ef9a9a" stroke="#333" stroke-width="2"/>
+<rect x="354" y="166" width="12" height="20" fill="#8d6e63" stroke="#333" stroke-width="2"/>
+<g fill="#333" stroke="#333" stroke-width="2"><line x1="70" y1="150" x2="84" y2="150"/><polygon points="90,150 82,144 82,156"/><line x1="150" y1="150" x2="164" y2="150"/><polygon points="170,150 162,144 162,156"/><line x1="230" y1="150" x2="244" y2="150"/><polygon points="250,150 242,144 242,156"/><line x1="310" y1="150" x2="324" y2="150"/><polygon points="330,150 322,144 322,156"/></g>`;
+
+const processedUnit: Unit = {
+  id: 'geo-verwerkte-kos',
+  title: B('Van plaas tot tafel: verwerkte kos', 'From farm to table: processed food'),
+  blurb: B('Hoe word koringkorrels \'n toebroodjie?', 'How do grains of wheat become a sandwich?'),
+  pic: 'bread',
+  ages: ['6-8', '9-11'],
+  pages: [
+    pg(
+      ['Vars en verwerk', 'Fresh and processed'],
+      [
+        "Sommige kos eet ons soos dit groei: 'n appel, 'n wortel of 'n lemoen. Dit is onverwerkte kos. Ander kos word eers verander voor ons dit eet. Dit is verwerkte kos (processed food), soos brood, kaas, appelkooskonfyt, sap en biltong. Verwerking beteken dat mense of masjiene die kos verander.",
+        'Some food we eat as it grows: an apple, a carrot or an orange. This is unprocessed food. Other food is changed before we eat it. This is processed food, such as bread, cheese, apricot jam, juice and biltong. Processing means that people or machines change the food.',
+      ],
+      'red-apple',
+    ),
+    pg(
+      ['Maniere om kos te verwerk', 'Ways to process food'],
+      [
+        "Daar is baie maniere. Ons kook, maal graan tot meel, pers sap uit vrugte, droog vleis (biltong) en vrugte (rosyntjies), meng bestanddele vir konfyt en blik of vries kos. Mense verwerk kos sodat dit langer hou, veiliger is, lekkerder smaak en makliker is om te vervoer en te berei.",
+        'There are many ways. We cook, grind grain into flour, press juice out of fruit, dry meat (biltong) and fruit (raisins), mix ingredients for jam, and can or freeze food. People process food so that it keeps longer, is safer, tastes better and is easier to transport and prepare.',
+      ],
+      'canned-food',
+      [
+        'Mense het al duisende jare kos gedroog. Die son en wind haal die water uit, en sonder water kan kos nie maklik bederf nie.',
+        'People have dried food for thousands of years. The sun and wind take out the water, and without water food does not spoil easily.',
+      ],
+    ),
+    pg(
+      ['Van koring tot toebroodjie', 'From wheat to sandwich'],
+      [
+        "Kyk na die ketting: 1) Die boer kweek en oes die koring. 2) By die meule word die graan tot meel gemaal. 3) Die bakkery meng meel, water en gis en bak brood. 4) Die brood word aan 'n winkel gelewer. 5) Die gesin koop dit en maak toebroodjies by die huis. Elke stap verander of vervoer die kos.",
+        'Look at the chain: 1) The farmer grows and harvests the wheat. 2) At the mill the grain is ground into flour. 3) The bakery mixes flour, water and yeast and bakes bread. 4) The bread is delivered to a shop. 5) The family buys it and makes sandwiches at home. Each step changes or transports the food.',
+      ],
+      undefined,
+      undefined,
+      dg(chainSvg, [
+        ['farm', 40, 150, ['Koringland', 'Wheat field'], ['Die boer kweek en oes die koring.', 'The farmer grows and harvests the wheat.']],
+        ['mill', 120, 160, ['Meule', 'Mill'], ['Die meule maal die graan tot meel.', 'The mill grinds the grain into flour.']],
+        ['bakery', 200, 155, ['Bakkery', 'Bakery'], ['Die bakker meng meel, water en gis en bak brood.', 'The baker mixes flour, water and yeast and bakes bread.']],
+        ['shop', 280, 165, ['Winkel', 'Shop'], ['Die brood word gelewer en in die winkel verkoop.', 'The bread is delivered and sold in the shop.']],
+        ['home', 360, 168, ['Tuis', 'Home'], ['Die gesin maak toebroodjies en eet.', 'The family makes sandwiches and eats.']],
+      ]),
+    ),
+    pg(
+      ['Werk langs die pad', 'Jobs along the way'],
+      [
+        "Langs die ketting werk baie mense: die boer en die plaaswerkers, die bestuurder van die oesmasjien, die meulenaar, die bakker, die vragmotorbestuurder en die winkelier. So skep een brood werk vir baie mense. Suikerriet word ook so verwerk: dit gaan na 'n suikermeule waar die sap uitgepers en tot suiker gemaak word.",
+        'Along the chain many people work: the farmer and farm workers, the combine-harvester driver, the miller, the baker, the truck driver and the shopkeeper. So one loaf of bread creates work for many people. Sugar cane is processed in the same way: it goes to a sugar mill where the juice is pressed out and turned into sugar.',
+      ],
+      'tractor',
+    ),
+    pg(
+      ['Slim kies', 'Choosing wisely'],
+      [
+        "Verwerkte kos is nie almal sleg nie. Mieliemeel, brood en melk is verwerk en gee ons energie. Maar party verwerkte kos, soos koeldrank en pakkies skyfies, het baie suiker, sout en vet. Eet dit net so nou en dan en lees die etiket op die verpakking.",
+        'Not all processed food is bad. Maize meal, bread and milk are processed and give us energy. But some processed foods, such as fizzy drinks and packets of chips, contain a lot of sugar, salt and fat. Eat these only now and then and read the label on the packaging.',
+      ],
+      'shopping-cart',
+    ),
+  ],
+  asks: [
+    k(1, ['Watter een is onverwerkte kos?', 'Which one is unprocessed food?'], ['\'n vars appel', 'a fresh apple'], [['brood', 'bread'], ['kaas', 'cheese'], ['ingemaakte perskes in \'n blik', 'tinned peaches']], ['\'n Appel kan jy eet soos dit groei.', 'You can eat an apple as it grows.'], 'red-apple'),
+    k(1, ['Watter een is verwerkte kos?', 'Which one is processed food?'], ['brood', 'bread'], [['\'n vars lemoen', 'a fresh orange'], ['\'n rou wortel', 'a raw carrot'], ['\'n mielie aan die plant', 'a maize cob on the plant']], ['Brood is gebak uit meel, dus is dit verwerk.', 'Bread is baked from flour, so it is processed.'], 'bread'),
+    k(1, ['Koring word gemaal tot …', 'Wheat is ground into …'], ['meel', 'flour'], [['suiker', 'sugar'], ['olie', 'oil'], ['rys', 'rice']], ['Die meule maal die graan tot meel.', 'The mill grinds the grain into flour.']),
+    k(1, ['Waar word brood gebak?', 'Where is bread baked?'], ['in \'n bakkery', 'in a bakery'], [['op die plaas', 'on the farm'], ['by die meule', 'at the mill'], ['by die hawe', 'at the harbour']], ['Die bakker bak brood in \'n bakkery.', 'The baker bakes bread in a bakery.']),
+    k(2, ['Hoe word biltong gemaak?', 'How is biltong made?'], ['deur vleis te droog', 'by drying meat'], [['deur vleis te vries', 'by freezing meat'], ['deur vleis uit te pers', 'by squeezing meat'], ['deur vleis te maal tot meel', 'by grinding meat into flour']], ['Die water word uit die vleis gehaal, sodat dit langer hou.', 'The water is taken out of the meat so that it keeps longer.']),
+    k(2, ['Wat doen ons om vrugtesap te maak?', 'What do we do to make fruit juice?'], ['die vrugte uitpers', 'press or squeeze the fruit'], [['die vrugte droog', 'dry the fruit'], ['die vrugte tot meel maal', 'grind the fruit into flour'], ['die vrugte bak', 'bake the fruit']], ['Die sap word uit die vrugte gepers.', 'The juice is pressed out of the fruit.']),
+    k(2, ['Waarom verwerk mense kos? Een rede is:', 'Why do people process food? One reason is:'], ['sodat dit langer hou en veiliger is', 'so that it keeps longer and is safer'], [['sodat dit kan groei', 'so that it can grow'], ['sodat dit weer \'n plant word', 'so that it turns back into a plant'], ['sodat dit nie meer smaak nie', 'so that it no longer has any taste']], ['Verwerking kan kos laat hou, veiliger maak en makliker om te berei.', 'Processing can make food keep, make it safer and easier to prepare.']),
+    k(2, ['Wat gebeur voordat brood gebak word?', 'What happens before bread is baked?'], ['die koring word tot meel gemaal', 'the wheat is ground into flour'], [['die brood word in die winkel verkoop', 'the bread is sold in the shop'], ['die gesin eet toebroodjies', 'the family eats sandwiches'], ['die brood word gelewer', 'the bread is delivered']], ['Eers is daar meel, dan kan die bakker brood bak.', 'First there is flour, then the baker can bake bread.']),
+    k(2, ['Wie werk in \'n bakkery?', 'Who works in a bakery?'], ['\'n bakker', 'a baker'], [['\'n boer', 'a farmer'], ['\'n taxibestuurder', 'a taxi driver'], ['\'n onderwyser', 'a teacher']], ['Die bakker bak brood.', 'The baker bakes bread.']),
+    k(2, ['Waarvan word mieliemeel (vir pap) gemaak?', 'What is maize meal (for pap) made from?'], ['gedroogde mielies wat gemaal word', 'dried maize that is ground'], [['gebakte aartappels', 'baked potatoes'], ['gedroogde vleis', 'dried meat'], ['uitgeperste vrugte', 'pressed fruit']], ['Mielies word gedroog en gemaal tot mieliemeel.', 'Maize is dried and ground into maize meal.'], 'ear-of-corn'),
+    k(3, ['Watter volgorde is reg?', 'Which order is right?'], ['koring oes, meel maal, brood bak, brood koop, toebroodjie eet', 'harvest wheat, mill flour, bake bread, buy bread, eat sandwich'], [['meel maal, koring oes, brood bak, brood koop, toebroodjie eet', 'mill flour, harvest wheat, bake bread, buy bread, eat sandwich'], ['brood bak, meel maal, koring oes, toebroodjie eet, brood koop', 'bake bread, mill flour, harvest wheat, eat sandwich, buy bread'], ['toebroodjie eet, brood koop, brood bak, meel maal, koring oes', 'eat sandwich, buy bread, bake bread, mill flour, harvest wheat']], ['Die ketting gaan van die plaas na die meule, bakkery, winkel en huis.', 'The chain goes from the farm to the mill, bakery, shop and home.']),
+    k(3, ['Koringgraan, meel en brood: watter een is die meeste verwerk?', 'Wheat grain, flour and bread: which one has been processed the most?'], ['brood', 'bread'], [['koringgraan', 'wheat grain'], ['meel', 'flour'], ['almal ewe veel', 'all equally']], ['Brood is gemaal, gemeng en gebak, dus meer stappe as meel of graan.', 'Bread has been ground, mixed and baked, so more steps than flour or grain.']),
+    k(3, ['Waarom hou ingemaakte pilchards (in \'n blik) jare lank?', 'Why do tinned pilchards keep for years?'], ['hulle word verhit en in \'n blik verseël sodat kiem en lug nie by kan nie', 'they are heated and sealed in a tin so that germs and air cannot get in'], [['omdat die visse lewend bly', 'because the fish stay alive'], ['omdat die blik die vis vars grou', 'because the tin makes the fish grow fresh'], ['omdat blikke koud is', 'because tins are cold']], ['Hitte maak kiem dood en die verseëlde blik hou nuwe kiem uit.', 'Heat kills germs and the sealed tin keeps new germs out.']),
+    k(3, ['Watter een is gedroog?', 'Which one has been dried?'], ['rosyntjies', 'raisins'], [['vars druiwe', 'fresh grapes'], ['druiwesap', 'grape juice'], ['\'n tamatie', 'a tomato']], ['Rosyntjies is druiwe waaruit die water gehaal is.', 'Raisins are grapes from which the water has been taken.'], 'grapes'),
+    k(3, ['Waar word suikerrietsap uitgepers en tot suiker gemaak?', 'Where is sugar-cane juice pressed out and turned into sugar?'], ['by \'n suikermeule', 'at a sugar mill'], [['by \'n bakkery', 'at a bakery'], ['by \'n skooltuiswinkel', 'at a school tuck shop'], ['by \'n hawe', 'at a harbour']], ['Die suikermeule pers die sap en maak suiker.', 'The sugar mill presses the juice and makes sugar.']),
+    k(3, ['Wat is die meulenaar se werk?', 'What is the miller\'s job?'], ['om graan tot meel te maal', 'to grind grain into flour'], [['om brood te bak', 'to bake bread'], ['om koring te saai', 'to sow wheat'], ['om brood in die winkel te verkoop', 'to sell bread in the shop']], ['Die meulenaar werk by die meule en maak meel.', 'The miller works at the mill and makes flour.']),
+    k(4, ['Hoekom kos brood meer as die koring waarvan dit gemaak is?', 'Why does bread cost more than the wheat it was made from?'], ['daar is koste vir malery, bakwerk, vervoer en die winkel', 'there are costs for milling, baking, transport and the shop'], [['omdat koring gratis is', 'because wheat is free'], ['omdat winkels nie koring mag verkoop nie', 'because shops are not allowed to sell wheat'], ['omdat brood swaarder as koring is', 'because bread is heavier than wheat']], ['Elke stap in die ketting vra werk en geld.', 'Each step in the chain takes work and money.']),
+    k(4, ['Oorstromings keer die vragmotor van die bakkery om die winkel te bereik. Watter stap in die ketting werk nie?', 'Floods stop the truck from the bakery reaching the shop. Which step in the chain is not working?'], ['die vervoer van die bakkery na die winkel', 'the transport from the bakery to the shop'], [['die koring oes', 'harvesting the wheat'], ['die meel maal', 'milling the flour'], ['die toebroodjie eet', 'eating the sandwich']], ['Die brood kan nie by die winkel uitkom nie.', 'The bread cannot get to the shop.']),
+    k(4, ['As al die meule ophou werk, wat gebeur met bakkerye?', 'If all the mills stopped working, what would happen to bakeries?'], ['hulle sal nie meel hê om brood te bak nie', 'they would have no flour to bake bread'], [['hulle sal brood uit koringgraan bak sonder enige verandering', 'they would bake bread straight from wheat grain without any change'], ['hulle sal meer brood bak', 'they would bake more bread'], ['niks sal verander nie', 'nothing would change']], ['Bakkerye hang van meel af, en meel kom van die meule.', 'Bakeries depend on flour, and flour comes from the mills.']),
+    k(4, ['Vars melk word verhit om kiem dood te maak en dan tot kaas gemaak. Hoeveel keer is dit verwerk?', 'Fresh milk is heated to kill germs and then made into cheese. How many times has it been processed?'], ['meer as een keer', 'more than once'], [['glad nie', 'not at all'], ['net by die huis', 'only at home'], ['dit kan nie verwerk word nie', 'it cannot be processed']], ['Eers verhitting, dan kaasmaak: twee stappe.', 'First heating, then cheese-making: two steps.'], 'cheese-wedge'),
+    k(4, ['Sipho sê: “Alle verwerkte kos is sleg.” Wat is die beste antwoord?', 'Sipho says: “All processed food is bad.” What is the best reply?'], ['Baie verwerkte kos, soos mieliemeel en brood, is nuttig, maar party het baie suiker en sout, so lees die etiket.', 'Much processed food, such as maize meal and bread, is useful, but some has a lot of sugar and salt, so read the label.'], [['Jy is reg, jy moet nooit verwerkte kos eet nie.', 'You are right, you should never eat processed food.'], ['Geen kos word ooit verwerk nie.', 'No food is ever processed.'], ['Net vars kos is kos.', 'Only fresh food counts as food.']], ['Verwerking self is nie sleg nie. Dit hang af van wat bygevoeg word en hoeveel jy eet.', 'Processing itself is not bad. It depends on what is added and how much you eat.']),
+    k(5, ['\'n Meule maal 1 000 kg koring. Veronderstel ongeveer drie kwart word meel. Hoeveel meel is dit?', 'A mill grinds 1 000 kg of wheat. Suppose about three quarters becomes flour. How much flour is that?'], ['750 kg', '750 kg'], [['250 kg', '250 kg'], ['1 333 kg', '1 333 kg'], ['7 500 kg', '7 500 kg']], ['Drie kwart van 1 000 = 1 000 ÷ 4 × 3 = 250 × 3 = 750.', 'Three quarters of 1 000 = 1 000 ÷ 4 × 3 = 250 × 3 = 750.']),
+    k(5, ['Watter een het deur die meeste stappe van plaas tot tafel gegaan?', 'Which one has gone through the most steps from farm to table?'], ['\'n kaas-toebroodjie', 'a cheese sandwich'], [['\'n vars mielie by \'n plaasstalletjie', 'a fresh maize cob from a farm stall'], ['\'n appel van jou eie boom', 'an apple from your own tree'], ['\'n rou wortel uit die tuin', 'a raw carrot from the garden']], ['Die toebroodjie het brood (koring, meule, bakkery) en kaas (melk, kaasmaak) en kom van baie plekke.', 'The sandwich has bread (wheat, mill, bakery) and cheese (milk, cheese-making) and comes from many places.']),
+    k(5, ['Hoekom kan \'n droogte op koringplase maande later die brood in winkels laat opraak?', 'Why can a drought on wheat farms, months later, make bread run short in shops?'], ['die eerste skakel gee min koring, dus word daar minder meel en brood gemaak', 'the first link gives little wheat, so less flour and bread is made'], [['omdat bakkers nie van reën hou nie', 'because bakers do not like rain'], ['omdat winkels brood uit water maak', 'because shops make bread from water'], ['omdat meule nie droogte kan voel nie', 'because mills cannot feel a drought']], ['Elke skakel hang van die vorige een af. As die begin kort raak, voel die einde dit later.', 'Each link depends on the previous one. If the start runs short, the end feels it later.']),
+  ],
+};
+
+// ---------- unit 9 ----------
+const cycleSvg = `<rect width="400" height="240" fill="#e3f2fd"/>
+<rect x="0" y="240" width="200" height="60" fill="#4fc3f7" stroke="#333" stroke-width="2"/>
+<path d="M10 258 q10 -8 20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0" fill="none" stroke="#e1f5fe" stroke-width="3"/>
+<path d="M10 280 q10 -8 20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0" fill="none" stroke="#e1f5fe" stroke-width="3"/>
+<polygon points="200,240 270,120 305,160 335,110 400,200 400,240" fill="#a5d6a7" stroke="#333" stroke-width="2" stroke-linejoin="round"/>
+<rect x="200" y="240" width="200" height="22" fill="#81c784" stroke="#333" stroke-width="2"/>
+<rect x="200" y="262" width="200" height="38" fill="#d7b98e" stroke="#333" stroke-width="2"/>
+<ellipse cx="330" cy="281" rx="52" ry="11" fill="#4fc3f7" stroke="#333" stroke-width="2"/>
+<path d="M262 135 C256 170 236 205 203 243" fill="none" stroke="#333" stroke-width="9"/>
+<path d="M262 135 C256 170 236 205 203 243" fill="none" stroke="#4fc3f7" stroke-width="5"/>
+<circle cx="350" cy="45" r="20" fill="#ffe082" stroke="#333" stroke-width="2"/>
+<g stroke="#ffb300" stroke-width="3"><line x1="350" y1="14" x2="350" y2="8"/><line x1="381" y1="45" x2="387" y2="45"/><line x1="319" y1="45" x2="313" y2="45"/><line x1="372" y1="23" x2="377" y2="18"/><line x1="328" y1="23" x2="323" y2="18"/></g>
+<g stroke="#e65100" stroke-width="3" stroke-dasharray="6 5"><line x1="60" y1="232" x2="60" y2="150"/><line x1="110" y1="232" x2="110" y2="150"/></g>
+<g fill="#e65100"><polygon points="60,138 52,154 68,154"/><polygon points="110,138 102,154 118,154"/></g>
+<g fill="#fff" stroke="#333" stroke-width="2"><circle cx="150" cy="78" r="20"/><circle cx="180" cy="64" r="26"/><circle cx="210" cy="78" r="20"/></g>
+<rect x="148" y="70" width="64" height="28" fill="#fff"/>
+<path d="M130 98 H230" stroke="#333" stroke-width="2"/>
+<g stroke="#29b6f6" stroke-width="3" stroke-linecap="round"><line x1="150" y1="110" x2="144" y2="126"/><line x1="170" y1="110" x2="164" y2="126"/><line x1="190" y1="110" x2="184" y2="126"/><line x1="210" y1="110" x2="204" y2="126"/><line x1="160" y1="134" x2="154" y2="150"/><line x1="200" y1="134" x2="194" y2="150"/></g>`;
+
+const waterUnit: Unit = {
+  id: 'geo-water-bron',
+  title: B('Water as hulpbron', 'Water as a resource'),
+  blurb: B('Waar kom reën vandaan en waar gaan dit heen?', 'Where does rain come from and where does it go?'),
+  pic: 'cloud-with-rain',
+  ages: ['6-8', '9-11'],
+  pages: [
+    pg(
+      ['Waarvoor gebruik ons water?', 'What do we use water for?'],
+      [
+        "Water is 'n hulpbron wat ons elke dag gebruik. By die huis drink, kook en was ons daarmee. Boere gebruik dit vir gewasse en diere. Fabrieke en myne gebruik dit, kragsentrales gebruik dit vir elektrisiteit, ons natmaak tuine daarmee en ons swem en speel daarin. Daarom is skoon water vir elke nedersetting belangrik.",
+        'Water is a resource that we use every day. At home we drink, cook and wash with it. Farmers use it for crops and animals. Factories and mines use it, power stations use it for electricity, we water gardens with it and we swim and play in it. That is why clean water is important to every settlement.',
+      ],
+      'shower',
+    ),
+    pg(
+      ['Sout en vars water', 'Salt and fresh water'],
+      [
+        "Omtrent 97 van elke 100 liter water op Aarde is sout water in die oseane. Ons kan dit nie drink nie. Slegs 'n klein deel is vars water, en die meeste daarvan is vasgevries in ys of lê diep onder die grond. Vars water kry ons uit reën, riviere, strome, mere, vleilande en grondwater (water onder die grond wat uit fonteine of boorgate kom).",
+        'About 97 of every 100 litres of water on Earth is salt water in the oceans. We cannot drink it. Only a small part is fresh water, and most of that is frozen in ice or lies deep underground. We get fresh water from rain, rivers, streams, lakes, wetlands and groundwater (water under the ground that comes out of springs or boreholes).',
+      ],
+      'water-wave',
+    ),
+    pg(
+      ['Die waterkringloop', 'The water cycle'],
+      [
+        "Water beweeg in 'n kringloop. Die son verhit die see en die water verdamp: dit word onsigbare waterdamp. Die damp styg op, koel af en kondenseer tot klein druppeltjies in wolke. Wanneer die druppels swaar word, val hulle as neerslag: reën, hael of sneeu. Die water vloei in riviere terug see toe of sypel in die grond en word grondwater.",
+        'Water moves in a cycle. The Sun heats the sea and the water evaporates: it becomes invisible water vapour. The vapour rises, cools and condenses into tiny droplets in clouds. When the droplets get heavy they fall as precipitation: rain, hail or snow. The water flows in rivers back to the sea or soaks into the ground and becomes groundwater.',
+      ],
+      undefined,
+      [
+        'Dieselfde water gaan al miljarde jare in die kringloop rond. Die water wat jy drink, kon lank gelede deur dinosourusse gedrink gewees het.',
+        'The same water has been going around the cycle for billions of years. The water you drink may have been drunk by dinosaurs long ago.',
+      ],
+      dg(cycleSvg, [
+        ['sun', 350, 45, ['Son', 'Sun'], ['Die son gee die hitte wat die waterkringloop aan die gang hou.', 'The Sun gives the heat that keeps the water cycle going.']],
+        ['evap', 60, 190, ['Verdamping', 'Evaporation'], ['Warm water word waterdamp en styg op. Die sout bly agter in die see.', 'Warm water becomes water vapour and rises. The salt stays behind in the sea.']],
+        ['cloud', 180, 66, ['Wolk (kondensasie)', 'Cloud (condensation)'], ['Hoog bo is dit koud. Die damp kondenseer tot druppeltjies en vorm wolke.', 'High up it is cold. The vapour condenses into droplets and forms clouds.']],
+        ['rain', 177, 122, ['Neerslag', 'Precipitation'], ['Die druppels word swaar en val as reën, hael of sneeu.', 'The droplets become heavy and fall as rain, hail or snow.']],
+        ['river', 244, 187, ['Rivier (afloop)', 'River (runoff)'], ['Water wat teen die berg afloop, vloei in riviere terug see toe.', 'Water that runs down the mountain flows in rivers back to the sea.']],
+        ['sea', 90, 275, ['See', 'Sea'], ['Die oseane is die grootste bergplek van water. Dit is sout.', 'The oceans are the biggest store of water. It is salty.']],
+        ['ground', 330, 281, ['Grondwater', 'Groundwater'], ['Reën sypel in die grond en vul die water onder die grond.', 'Rain soaks into the ground and fills the water underground.']],
+      ]),
+    ),
+    pg(
+      ['Water bêre', 'Storing water'],
+      [
+        "Dit reën nie elke dag nie, so mense bêre water. 'n Dam keer 'n rivier met 'n muur en hou die water vir droë maande. Van die dam gaan die water na 'n opgaardam (reservoir) en deur pype na krane. By die huis bêre ons water in watertenks, emmers en potte. Baie mense bêre reënwater van die dak.",
+        'It does not rain every day, so people store water. A dam holds back a river with a wall and keeps the water for dry months. From the dam the water goes to a reservoir and through pipes to taps. At home we store water in water tanks, buckets and pots. Many people collect rainwater from the roof.',
+      ],
+      'bucket',
+    ),
+    pg(
+      ['Water in Suid-Afrika', 'Water in South Africa'],
+      [
+        "Suid-Afrika is 'n droë land. Die gemiddelde jaarlikse reënval is minder as die helfte van die wêreldgemiddelde. In die binneland reën dit meestal in die somer, in die Wes-Kaap in die winter. Die Vaaldam voorsien water aan Gauteng en die Gariepdam in die Oranjerivier is die grootste dam in die land. Ons moet water spaar.",
+        'South Africa is a dry country. The average yearly rainfall is less than half the world average. In the interior it rains mostly in summer, in the Western Cape in winter. The Vaal Dam supplies water to Gauteng and the Gariep Dam on the Orange River is the largest dam in the country. We must save water.',
+      ],
+      'national-park',
+    ),
+  ],
+  asks: [
+    k(1, ['Watter een is vars water?', 'Which one is fresh water?'], ['reën', 'rain'], [['seewater', 'sea water'], ['water in die oseaan', 'water in the ocean'], ['water in \'n soutpan', 'water in a salt pan']], ['Reën, riviere en mere het vars water.', 'Rain, rivers and lakes have fresh water.']),
+    k(1, ['Wat noem ons dit as water in waterdamp verander?', 'What do we call it when water changes into water vapour?'], ['verdamping', 'evaporation'], [['kondensasie', 'condensation'], ['neerslag', 'precipitation'], ['afloop', 'runoff']], ['Verdamping is water wat in damp verander.', 'Evaporation is water changing into vapour.']),
+    k(1, ['Waterdamp koel af en word klein druppeltjies in wolke. Dit heet …', 'Water vapour cools and becomes tiny droplets in clouds. This is called …'], ['kondensasie', 'condensation'], [['verdamping', 'evaporation'], ['neerslag', 'precipitation'], ['grondwater', 'groundwater']], ['Kondensasie is damp wat tot druppeltjies afkoel.', 'Condensation is vapour cooling into droplets.']),
+    k(1, ['Reën, hael en sneeu word saam … genoem.', 'Rain, hail and snow are together called …'], ['neerslag', 'precipitation'], [['verdamping', 'evaporation'], ['kondensasie', 'condensation'], ['grondwater', 'groundwater']], ['Alles wat uit die wolke val, is neerslag.', 'Everything that falls from the clouds is precipitation.'], 'cloud-with-rain'),
+    k(2, ['Wat gee die energie om water te laat verdamp?', 'What gives the energy to make water evaporate?'], ['die son', 'the Sun'], [['die maan', 'the Moon'], ['die wind', 'the wind'], ['die wolke', 'the clouds']], ['Die son verhit die water.', 'The Sun heats the water.'], 'sun'),
+    k(2, ['Waar is die meeste van die Aarde se water?', 'Where is most of the Earth\'s water?'], ['in die oseane', 'in the oceans'], [['in riviere', 'in rivers'], ['in mere', 'in lakes'], ['in wolke', 'in clouds']], ['Omtrent 97 uit elke 100 liter is seewater.', 'About 97 of every 100 litres is sea water.']),
+    k(2, ['Watter een is \'n gebruik van water op \'n plaas?', 'Which one is a use of water on a farm?'], ['gewasse natmaak en diere laat drink', 'watering crops and giving animals water to drink'], [['paaie bou', 'building roads'], ['skoene maak', 'making shoes'], ['sonlig maak', 'making sunlight']], ['Boere gebruik water vir gewasse en diere.', 'Farmers use water for crops and animals.']),
+    k(2, ['Hoe heet \'n muur oor \'n rivier wat water vir droë maande hou?', 'What is a wall across a river that keeps water for the dry months called?'], ['\'n dam', 'a dam'], [['\'n boorgat', 'a borehole'], ['\'n riool', 'a drain'], ['\'n geut', 'a gutter']], ['\'n Dam stoor water.', 'A dam stores water.']),
+    k(2, ['Hoe heet water onder die grond?', 'What is water under the ground called?'], ['grondwater', 'groundwater'], [['afloop', 'runoff'], ['waterdamp', 'water vapour'], ['neerslag', 'precipitation']], ['Grondwater kom uit fonteine en boorgate.', 'Groundwater comes out of springs and boreholes.']),
+    k(2, ['Hoe kan \'n gesin by die huis reënwater bêre?', 'How can a family store rainwater at home?'], ['met \'n watertenk wat reën van die dak insamel', 'with a water tank that collects rain from the roof'], [['in \'n sak sand', 'in a bag of sand'], ['in \'n yskas sonder deur', 'in a fridge without a door'], ['in die wind', 'in the wind']], ['Reënwater van die dak loop deur \'n geut na \'n tenk.', 'Rainwater from the roof runs through a gutter into a tank.']),
+    k(3, ['Begin by seewater. Watter volgorde wys die hoofstappe van die waterkringloop?', 'Starting with sea water, which order shows the main steps of the water cycle?'], ['verdamping, kondensasie, neerslag, afloop', 'evaporation, condensation, precipitation, runoff'], [['neerslag, verdamping, kondensasie, afloop', 'precipitation, evaporation, condensation, runoff'], ['kondensasie, verdamping, neerslag, afloop', 'condensation, evaporation, precipitation, runoff'], ['afloop, kondensasie, verdamping, neerslag', 'runoff, condensation, evaporation, precipitation']], ['Water verdamp, kondenseer in wolke, val as neerslag en vloei terug.', 'Water evaporates, condenses in clouds, falls as precipitation and flows back.']),
+    k(3, ['Waarom vorm wolke hoog bo in die lug?', 'Why do clouds form high up in the sky?'], ['die damp styg waar dit koeler is en kondenseer', 'the vapour rises to where it is cooler and condenses'], [['omdat dit warmer bo is', 'because it is warmer up there'], ['omdat water bo gemaak word', 'because water is made up there'], ['omdat wolke van sand gemaak word', 'because clouds are made of sand']], ['Hoër op is die lug koeler. Daar koel die damp af tot druppeltjies.', 'Higher up the air is cooler. There the vapour cools into droplets.']),
+    k(3, ['Hoeveel van die water op Aarde is sout?', 'How much of the water on Earth is salty?'], ['omtrent 97 uit elke 100 liter', 'about 97 out of every 100 litres'], [['omtrent die helfte', 'about half'], ['net \'n klein deel', 'only a tiny part'], ['niks nie', 'none']], ['Byna al die water is seewater en kan nie sonder verwerking gedrink word nie.', 'Almost all of the water is sea water and cannot be drunk without treatment.']),
+    k(3, ['Waarom bêre mense water in damme?', 'Why do people store water in dams?'], ['dit reën nie elke dag nie, so die dam hou water vir droë maande', 'it does not rain every day, so the dam keeps water for dry months'], [['omdat rivierwater nie in die see mag vloei nie', 'because river water may not flow into the sea'], ['omdat damme reën maak', 'because dams make rain'], ['omdat water sonder damme verdwyn', 'because water disappears without dams']], ['Damme gee ons water in droë tye.', 'Dams give us water in dry times.']),
+    k(3, ['Watter een is \'n vryetyd-gebruik van water?', 'Which one is a recreational use of water?'], ['swem en boot vaar', 'swimming and boating'], [['gewasse natlei', 'watering crops'], ['\'n fabriek afkoel', 'cooling a factory'], ['klere was', 'washing clothes']], ['Swem en boot vaar is pret in die water.', 'Swimming and boating are fun in the water.']),
+    k(3, ['Watter een is \'n bron van vars grondwater?', 'Which one is a source of fresh groundwater?'], ['\'n fontein of boorgat', 'a spring or a borehole'], [['die see', 'the sea'], ['\'n soutpan', 'a salt pan'], ['\'n gety poel by die kus', 'a tide pool on the coast']], ['Fonteine en boorgate bring water van onder die grond.', 'Springs and boreholes bring water from underground.']),
+    k(4, ['Die see is sout, maar reën is vars. Hoekom?', 'The sea is salty, but rain is fresh. Why?'], ['net die water verdamp; die sout bly in die see agter', 'only the water evaporates; the salt stays behind in the sea'], [['wolke maak die sout uit', 'clouds filter out the salt'], ['reën word in rivier gemaak', 'rain is made in rivers'], ['die son verander sout in water', 'the Sun turns salt into water']], ['Verdamping laat die sout agter. Die waterdamp is vars.', 'Evaporation leaves the salt behind. The water vapour is fresh.']),
+    k(4, ['Johannesburg kry meeste van sy reën in die somer en Kaapstad in die winter. Wat beteken dit?', 'Johannesburg gets most of its rain in summer and Cape Town in winter. What does this mean?'], ['die streke het verskillende reënseisoene', 'the regions have different rainy seasons'], [['dit reën net in Johannesburg', 'it only rains in Johannesburg'], ['dit reën nooit in Kaapstad nie', 'it never rains in Cape Town'], ['reën val altyd in dieselfde maande oor die hele land', 'rain always falls in the same months across the whole country']], ['Die binneland het somerreën en die Wes-Kaap het winterreën.', 'The interior has summer rain and the Western Cape has winter rain.']),
+    k(4, ['\'n Plas verdwyn vinniger op \'n warm, sonnige dag as op \'n koue, bewolkte dag. Hoekom?', 'A puddle disappears faster on a hot, sunny day than on a cold, cloudy day. Why?'], ['warm lug en son laat water vinniger verdamp', 'warmth and sunshine make water evaporate faster'], [['die plas gaan dieper in die grond in', 'the puddle goes deeper into the ground'], ['die son verf water uit die plas', 'the Sun paints water out of the puddle'], ['koue maak water verdwyn', 'cold makes water disappear']], ['Hoe warmer dit is, hoe vinniger verdamp water.', 'The warmer it is, the faster water evaporates.']),
+    k(4, ['\'n Toe bottel met bietjie water staan in die son. Binnekant die kurk verskyn druppels. Watter proses het hulle gemaak?', 'A closed bottle with a little water stands in the sun. Droplets appear on the inside of the cap. Which process made them?'], ['kondensasie', 'condensation'], [['verdamping alleen', 'evaporation alone'], ['neerslag', 'precipitation'], ['afloop', 'runoff']], ['Die water verdamp, tref die koeler kurk en kondenseer weer.', 'The water evaporates, meets the cooler cap and condenses again.']),
+    k(4, ['Wat gebeur met die waterpeil in \'n boorgat as dit jare lank droog is?', 'What happens to the water level in a borehole if it stays dry for years?'], ['dit daal, want minder reën sypel in om dit aan te vul', 'it drops, because less rain soaks in to refill it'], [['dit styg, want grondwater ontstaan self', 'it rises, because groundwater makes itself'], ['dit bly altyd dieselfde', 'it always stays the same'], ['dit verander in seewater', 'it turns into sea water']], ['Grondwater word deur reën aangevul. Min reën beteken minder grondwater.', 'Groundwater is refilled by rain. Less rain means less groundwater.']),
+    k(5, ['Dieselfde water gaan in die kringloop rond. Hoekom kan ons nog steeds water kort kry?', 'The same water goes round and round in the cycle. Why can we still run short of water?'], ['die water is nie altyd waar en wanneer ons dit nodig het nie, en vars water is beperk en word gedeel', 'the water is not always where and when we need it, and fresh water is limited and shared'], [['omdat water verdwyn as dit reën', 'because water disappears when it rains'], ['omdat die kringloop ophou', 'because the cycle stops'], ['omdat seewater nie bestaan nie', 'because sea water does not exist']], ['Die water gaan nie verlore nie, maar dit kan op die verkeerde plek of tyd wees.', 'The water is not lost, but it can be in the wrong place or at the wrong time.']),
+    k(5, ['\'n Dam hou 60 miljoen liter. \'n Dorp gebruik 2 miljoen liter per dag. As dit nie reën nie, hoeveel dae hou die dam?', 'A dam holds 60 million litres. A town uses 2 million litres a day. If no rain falls, how many days will the dam last?'], ['30 dae', '30 days'], [['3 dae', '3 days'], ['300 dae', '300 days'], ['120 dae', '120 days']], ['60 miljoen ÷ 2 miljoen = 30.', '60 million ÷ 2 million = 30.']),
+    k(5, ['Dam A lê op \'n warm, oop vlakte en dam B in \'n koel bergkloof. Albei is ewe groot. Watter een verloor die meeste water deur verdamping?', 'Dam A lies on a hot, open plain and dam B in a cool mountain valley. Both are the same size. Which loses more water to evaporation?'], ['dam A', 'dam A'], [['dam B', 'dam B'], ['albei ewe veel', 'both equally'], ['nie een nie', 'neither']], ['Warmte en son laat water vinniger verdamp, en \'n oop vlakte het meer son en wind.', 'Heat and sun make water evaporate faster, and an open plain has more sun and wind.']),
+  ],
+};
+
+export const UNITS_GEOGRAPHY1: Unit[] = [settlementsUnit, routesUnit, needsUnit, planUnit, gridUnit, worldUnit, farmUnit, processedUnit, waterUnit];
