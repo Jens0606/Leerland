@@ -75,7 +75,8 @@ const TRY_AGAIN = /robeer|Amper|Kyk mooi|Try|Almost|Look/;
       await app.play('Toets', age, 'normal');
       await toIsland('english');
       const shown = await gamesShown();
-      const want = Object.keys(GAMES).filter((g) => GAMES[g][age]);
+      // ('readaloud' is on the island at every age; it has its own test, readaloud.cjs)
+      const want = [...Object.keys(GAMES).filter((g) => GAMES[g][age]), 'readaloud'];
       check(`${age}: the games for that age are there`, want.every((g) => shown.includes(g)) && shown.length === want.length, shown.join(' '));
       await layout(`the island for ${age}`);
       if (age !== '6-8') await app.shot(`island-${age}`);

@@ -45,7 +45,8 @@ const section = (name) => console.log(`- ${name}`);
       await app.play('Toets', age, 'gentle');
       const list = (await app.hook('L.games(L.state.profile.age)')) || [];
       check(`${age}: the list of games is known`, list.length > 5, String(list.length));
-      for (const id of list) {
+      // (the 'deep-*' courses have their own lesson viewer, not the tutor)
+      for (const id of list.filter((g) => !g.startsWith('deep-'))) {
         await page.evaluate((g) => { location.hash = `#/game/${g}`; }, id);
         await app.waitScreen('game');
         const lesson = await page.locator('.lesson').count();

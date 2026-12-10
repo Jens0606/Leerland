@@ -250,6 +250,114 @@ export const LESSONS: Record<string, Step[]> = {
     s('Twee kinders speel om die beurt. Laat \'n skyfie val in \'n kolom.', 'Two children take turns. Drop a counter into a column.', 'pic:red-circle|pic:yellow-circle'),
     s('Wie eerste vier in \'n ry het, wen. Dit kan op, oor of skuins wees!', 'Whoever gets four in a row first wins. It can go up, across or diagonally!', 'pic:red-circle*4'),
   ],
+  science: [
+    s('Hier leer ons van wetenskap. Ek vra \'n vraag en jy tik op die regte antwoord.', 'Here we learn about science. I ask a question and you tap the right answer.', 'pic:test-tube|pic:microscope'),
+    s('As jy nie seker is nie, dink mooi. Jy kan altyd weer probeer!', 'If you are not sure, think carefully. You can always try again!', 'pic:light-bulb'),
+  ],
+  life: [
+    s('Hier leer ons hoe om gesond en veilig te leef. Ek vra \'n vraag en jy tik op die regte antwoord.', 'Here we learn how to live healthy and safe. I ask a question and you tap the right answer.', 'pic:soap|pic:house'),
+    s('Dink aan wat jy elke dag doen, soos jou hande was.', 'Think about what you do every day, like washing your hands.', 'pic:soap'),
+  ],
+  earth: [
+    s('Ons leer van ons aarde: berge, weer en water. Ek vra en jy tik op die regte antwoord.', 'We learn about our earth: mountains, weather and water. I ask and you tap the right answer.', 'pic:globe-showing-europe-africa|pic:mountain'),
+    s('Kyk mooi na die prentjie as daar een is.', 'Look closely at the picture if there is one.', 'pic:sun-behind-rain-cloud'),
+  ],
+  animals: [
+    s('Ons leer van diere. Ek vra \'n vraag en jy tik op die regte antwoord.', 'We learn about animals. I ask a question and you tap the right answer.', 'pic:lion|pic:elephant|pic:giraffe'),
+    s('Dink aan waar die dier woon en wat hy eet.', 'Think about where the animal lives and what it eats.', 'pic:paw-prints'),
+  ],
+  art: [
+    s('Hier leer ons van kuns en kleure. Ek vra en jy tik op die regte antwoord.', 'Here we learn about art and colours. I ask and you tap the right answer.', 'pic:artist-palette|pic:paintbrush'),
+    s('Kyk mooi na die kleure en die vorms.', 'Look closely at the colours and the shapes.', 'pic:framed-picture'),
+  ],
+  music: [
+    s('Hier leer ons van musiek en instrumente. Ek vra en jy tik op die regte antwoord.', 'Here we learn about music and instruments. I ask and you tap the right answer.', 'pic:musical-notes|pic:guitar|pic:drum'),
+    s('Luister mooi as ek \'n klank speel.', 'Listen carefully when I play a sound.', 'pic:headphone'),
+  ],
+  culture: [
+    s('Ons leer van mense se gebruike en feeste. Ek vra en jy tik op die regte antwoord.', 'We learn about the customs and festivals of people. I ask and you tap the right answer.', 'pic:handshake|pic:busts-in-silhouette'),
+    s('Elke mens en elke gebruik is spesiaal.', 'Every person and every custom is special.', 'pic:beating-heart'),
+  ],
+  history: [
+    s('Ons leer van lank gelede. Ek vra \'n vraag en jy tik op die regte antwoord.', 'We learn about long ago. I ask a question and you tap the right answer.', 'pic:scroll|pic:castle'),
+    s('Dink aan wat jy al oor die verlede gehoor het.', 'Think about what you have heard about the past.', 'pic:hourglass-not-done'),
+  ],
+  sa: [
+    s('Ons leer van ons land, Suid-Afrika. Ek vra en jy tik op die regte antwoord.', 'We learn about our country, South Africa. I ask and you tap the right answer.', 'pic:world-map|pic:rhinoceros'),
+    s('Dink aan die plekke, diere en mense van ons land.', 'Think about the places, animals and people of our country.', 'pic:mountain'),
+  ],
+  maps: [
+    s('Hier leer ons om kaarte te lees. Ek vra en jy tik op die regte antwoord.', 'Here we learn to read maps. I ask and you tap the right answer.', 'pic:world-map|pic:compass'),
+    s('Kyk mooi na die kaart en die rigtings.', 'Look closely at the map and the directions.', 'pic:compass'),
+  ],
+  zulu: [
+    s('Hier leer ons \'n paar woorde in isiZulu. Ek vra en jy tik op die regte antwoord.', 'Here we learn a few words in isiZulu. I ask and you tap the right answer.', 'pic:handshake|pic:speech-balloon'),
+    s('Luister mooi na hoe die woord klink.', 'Listen carefully to how the word sounds.', 'pic:ear'),
+  ],
+  language: [
+    s('Hier speel ons met woorde en taal. Ek vra en jy tik op die regte antwoord.', 'Here we play with words and language. I ask and you tap the right answer.', 'pic:books|pic:speech-balloon'),
+    s('Lees die vraag stadig en dink eers.', 'Read the question slowly and think first.', 'pic:eyes'),
+  ],
+  words: [
+    s('Hier leer ons nuwe woorde. Ek vra en jy tik op die regte antwoord.', 'Here we learn new words. I ask and you tap the right answer.', 'pic:open-book|pic:memo'),
+    s('Wat beteken die woord? Kies die antwoord wat die beste pas.', 'What does the word mean? Choose the answer that fits best.', 'pic:thinking-face'),
+  ],
+  measure: [
+    s('Hier leer ons meet: lengte, gewig en tyd. Ek vra en jy tik op die regte antwoord.', 'Here we learn to measure: length, weight and time. I ask and you tap the right answer.', 'pic:straight-ruler|pic:balance-scale'),
+    s('Dink aan die regte eenheid, soos meter of kilogram.', 'Think of the right unit, like metre or kilogram.', 'pic:straight-ruler'),
+  ],
+  shapes3d: [
+    s('Hier leer ons van vorms wat jy kan vashou, soos \'n dobbelsteen en \'n bal. Ek vra en jy tik op die regte antwoord.', 'Here we learn about shapes you can hold, like a dice and a ball. I ask and you tap the right answer.', 'pic:game-die|pic:soccer-ball'),
+    s('Tel die kante en hoeke as jy nie seker is nie.', 'Count the sides and corners if you are not sure.', 'pic:brick'),
+  ],
+  drill: [
+    s('Hier oefen jy sommetjies so vinnig jy kan. Kies eers wat jy wil oefen.', 'Here you practise sums as fast as you can. First choose what you want to practise.', 'pic:stopwatch|big:6 x 7'),
+    s('Tik die antwoord. Hoe meer jy oefen, hoe vinniger word jy!', 'Tap the answer. The more you practise, the faster you get!', 'big:6 x 7 = 42'),
+  ],
+  graphs: [
+    s('Hier is \'n grafiek. Die hoë stawe beteken meer en die lae stawe minder.', 'Here is a graph. The tall bars mean more and the short bars mean less.', 'pic:bar-chart'),
+    s('Kyk mooi na die grafiek en tik op die regte antwoord.', 'Look closely at the graph and tap the right answer.', 'pic:magnifying-glass-tilted-left'),
+  ],
+  wordsum: [
+    s('Hier is \'n storie met getalle. Lees dit en vind die som in die woorde.', 'Here is a story with numbers. Read it and find the sum in the words.', 'pic:memo|big:3 + 4'),
+    s('Los die som op en kies die antwoord.', 'Work out the sum and choose the answer.', 'big:3 + 4 = 7'),
+  ],
+  measureit: [
+    s('Meet die ding met die liniaal. Kyk waar dit begin en waar dit eindig.', 'Measure the thing with the ruler. Look where it starts and where it ends.', 'pic:straight-ruler|pic:pencil'),
+    s('Lees die getal by die einde, en kies die antwoord.', 'Read the number at the end, and choose the answer.', 'big:0  1  2  3'),
+  ],
+  seqmem: [
+    s('Kyk mooi hoe die kleure een vir een flits. Onthou die volgorde.', 'Watch closely as the colours flash one by one. Remember the order.', 'pic:red-circle|pic:blue-circle|pic:green-circle'),
+    s('Tik nou op dieselfde kleure in dieselfde volgorde.', 'Now tap the same colours in the same order.', 'pic:red-circle|arrow|pic:blue-circle'),
+  ],
+  mirror: [
+    s('Daar is \'n spieël in die middel. Kyk wat aan die een kant is.', 'There is a mirror in the middle. Look at what is on one side.', 'pic:mirror'),
+    s('Maak die ander kant presies dieselfde, net omgekeer.', 'Make the other side exactly the same, just flipped.', 'pic:left-right-arrow'),
+  ],
+  sudoku: [
+    s('Maak elke ry en elke kolom vol prentjies of syfers. Niks mag twee keer in dieselfde ry wees nie.', 'Fill every row and column with pictures or numbers. Nothing may be twice in the same row.', 'big:1 2|big:2 1'),
+    s('Tik op \'n leë blokkie en kies wat daar pas.', 'Tap an empty square and choose what fits there.', 'big:1 ?|big:2 1'),
+  ],
+  magic: [
+    s('Dit is \'n towervierkant. Al die rye moet dieselfde totaal gee.', 'This is a magic square. All the rows must add up to the same total.', 'big:2 7 6|big:9 5 1|big:4 3 8'),
+    s('Vul die ontbrekende getalle in. Elke ry gee vyftien!', 'Fill in the missing numbers. Every row makes fifteen!', 'big:2 + 7 + 6 = 15'),
+  ],
+  timeline: [
+    s('Hier is dinge wat in die verlede gebeur het. Sit hulle in die regte volgorde, van eerste tot laaste.', 'Here are things that happened in the past. Put them in the right order, from first to last.', 'pic:scroll|arrow|pic:hourglass-not-done'),
+    s('Dink watter een eerste gebeur het.', 'Think about which one happened first.', 'pic:calendar'),
+  ],
+  deduce: [
+    s('Ek gee jou leidrade. Elke leidraad sluit iets uit.', 'I give you clues. Every clue rules something out.', 'pic:detective|pic:magnifying-glass-tilted-left'),
+    s('Gooi weg wat nie kan nie. Wat oorbly, is die antwoord!', 'Throw out what cannot be. What is left is the answer!', 'pic:check-mark-button'),
+  ],
+  chess: [
+    s('Skaak is \'n speletjie vir twee. Elke stuk beweeg op sy eie manier.', 'Chess is a game for two. Every piece moves in its own way.', 'pic:chess-pawn|pic:crown'),
+    s('Tik op \'n stuk en dan op waar dit moet gaan. Die doel is om die koning te vang.', 'Tap a piece and then where it must go. The goal is to trap the king.', 'pic:chess-pawn|arrow|pic:crown'),
+  ],
+  readaloud: [
+    s('Kies \'n storie en lees dit hardop. Ek luister na jou.', 'Choose a story and read it out loud. I listen to you.', 'pic:studio-microphone|pic:open-book'),
+    s('Lees stadig en duidelik. Ek wys die woorde wat reg is.', 'Read slowly and clearly. I show you the words that are right.', 'pic:ear'),
+  ],
 };
 
 /** Lines of the buttons are in i18n (SAY). Every spoken lesson line, for the voice clips. */

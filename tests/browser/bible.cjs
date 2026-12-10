@@ -36,7 +36,7 @@ const section = (name) => console.log(`- ${name}`);
     section('the island and its map');
     check('a Bible island on the world map', (await page.locator('[data-island="bible"]').count()) === 1);
     const tiles = await page.evaluate(() => ({ n: document.querySelectorAll('.sea .island').length, wide: document.documentElement.scrollWidth - innerWidth, tall: document.documentElement.scrollHeight - innerHeight }));
-    check('ten tiles on the map and nothing sticks out', tiles.n === 10 && tiles.wide <= 0 && tiles.tall <= 0, JSON.stringify(tiles));
+    check('twelve tiles on the map and nothing sticks out', tiles.n === 12 && tiles.wide <= 0 && tiles.tall <= 0, JSON.stringify(tiles));
     // (an island with one game opens that game: the map of stories)
     await page.locator('[data-island="bible"]').click();
     await app.waitScreen('game');
