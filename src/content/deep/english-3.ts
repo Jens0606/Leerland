@@ -59,7 +59,7 @@ const U21: Unit = {
     pg(
       'The simile: "like" and "as"',
       'A simile compares two different things using the word like or as.\n\n"The taxi was as crowded as a tin of sardines."\n"Her laugh rang out like a bell."\n\nThe two things are not the same, but they share one quality: crowded, or clear and ringing. A good simile makes the reader see, hear or feel something new.\n\nTip: if you can find like or as comparing two unlike things, it is a simile.',
-      'sardine',
+      'canned-food',
       'Many people say "as cool as a cucumber". It has been used for hundreds of years, so it is no longer fresh.',
     ),
     pg(
@@ -70,7 +70,7 @@ const U21: Unit = {
     pg(
       'Personification',
       'Personification gives human actions or feelings to something that is not human: an animal, an object, or a part of nature.\n\n"The wind whispered through the grass."\n"The old bakkie coughed and refused to start."\n\nWind cannot whisper and a bakkie cannot cough, but the words let us hear them. Personification is not a comparison with like or as. It is a human action given to a non-human thing.\n\nLook at the picture: the tree is waving, the sun is a coin and the cloud is a soft blanket.',
-      'tree',
+      'deciduous-tree',
       undefined,
       dg(FIG_SVG, [
         ['sun', 320, 70, 'A metaphor', '"The sun is a golden coin." The sun is said to be a coin. There is no like or as.'],
@@ -124,11 +124,11 @@ const sun = (cx: number) => `<circle cx="${cx}" cy="70" r="16" fill="#ffd24d" st
 const cloud = (cx: number, cy: number, f = '#e8eef4') => `<g fill="${f}" stroke="#333" stroke-width="2"><ellipse cx="${cx - 8}" cy="${cy}" rx="18" ry="11"/><ellipse cx="${cx + 10}" cy="${cy + 3}" rx="18" ry="10"/><ellipse cx="${cx}" cy="${cy - 7}" rx="13" ry="10"/></g>`;
 const WEATHER_SVG = `
 <rect width="400" height="300" fill="#dcecf7"/>
-${col(12, sun(46), 200, '#f08a5d')}
-${col(89, sun(113).replace('r="16"', 'r="12"') + cloud(135, 80, '#fff'), 170, '#f4b860')}
-${col(166, cloud(200, 62, '#aab4c0') + '<path d="M192 82l-6 14h8l-6 14" fill="none" stroke="#e0a500" stroke-width="3"/>', 110, '#8cc7e8')}
-${col(243, cloud(277, 62, '#aab4c0') + '<g stroke="#4a90d9" stroke-width="3" stroke-linecap="round"><path d="M264 82l-3 10M278 82l-3 10M292 82l-3 10"/></g>', 80, '#8cc7e8')}
-${col(320, sun(354), 140, '#f4b860')}
+${col(12, sun(46), 96, '#f08a5d')}
+${col(89, sun(113).replace('r="16"', 'r="12"') + cloud(135, 80, '#fff'), 84, '#f4b860')}
+${col(166, cloud(200, 62, '#aab4c0') + '<path d="M192 82l-6 14h8l-6 14" fill="none" stroke="#e0a500" stroke-width="3"/>', 64, '#8cc7e8')}
+${col(243, cloud(277, 62, '#aab4c0') + '<g stroke="#4a90d9" stroke-width="3" stroke-linecap="round"><path d="M264 82l-3 10M278 82l-3 10M292 82l-3 10"/></g>', 48, '#8cc7e8')}
+${col(320, sun(354), 76, '#f4b860')}
 `;
 const U22: Unit = {
   id: 'english-info-texts',
@@ -173,30 +173,30 @@ const U22: Unit = {
     ),
   ],
   asks: [
-    k(1, 'What is a heading?', 'A short title that names a section of the text', ['A picture under a photo', 'A list of words and their meanings', 'The last line of a text'], 'A heading tells you what the section is about.'),
-    k(1, 'What is a caption?', 'A short line of words under a picture', ['A word printed in bold', 'A page number', 'The name of the author'], 'A caption explains a picture or photo.'),
+    k(1, 'What is a heading?', 'A short title that names a section of the text', ['A picture printed underneath a photo', 'A list of difficult words and their meanings', 'The very last line of the text'], 'A heading tells you what the section is about.'),
+    k(1, 'What is a caption?', 'A short line of words under a picture', ['A word printed in bold letters', 'The number printed at the bottom of a page', 'The name of the author of the book'], 'A caption explains a picture or photo.'),
     k(1, 'In a table, rows go ...', 'across', ['down', 'in circles', 'upwards only'], 'Rows run across, columns run down.'),
     k(1, 'Which part of a book explains the meanings of hard words?', 'The glossary', ['The title page', 'The contents', 'The chapter heading'], 'A glossary is like a small dictionary for that book.', 'books'),
     k(1, 'The symbol of a cloud with raindrops on a weather chart means ...', 'rain', ['sunshine', 'wind', 'snow'], 'Raindrops falling from a cloud show rain.', 'cloud-with-rain'),
     k(2, 'Where would you look to find the page number of a chapter?', 'The contents page', ['The glossary', 'The caption', 'The title page'], 'The contents page lists chapters and page numbers in order.'),
     k(2, 'The Kimberley chart shows Monday 34 °C, Tuesday 31 °C, Wednesday 26 °C, Thursday 22 °C and Friday 29 °C. Which day is the coolest?', 'Thursday', ['Monday', 'Wednesday', 'Friday'], '22 °C is the lowest of the five temperatures.', 'thermometer'),
     k(2, 'In the meerkat text, which heading would you read to find what meerkats eat?', 'What they eat', ['Where they live', 'Living in a mob', 'The title page'], 'The heading names exactly the section you need.', 'paw-prints'),
-    k(2, 'What is the job of an index?', 'It lists topics alphabetically with their page numbers', ['It lists the chapters in order', 'It explains the book\'s pictures', 'It tells the story\'s ending'], 'The index sends you to the exact pages where a topic appears.'),
+    k(2, 'What is the job of an index?', 'It lists topics alphabetically with their page numbers', ['It lists the chapters in the order they appear', 'It explains each picture in the book', 'It gives the meanings of hard words'], 'The index sends you to the exact pages where a topic appears.'),
     k(2, 'Bold words in an information text usually ...', 'are important or are explained in the glossary', ['are spelled wrongly', 'show that the author is angry', 'are the names of places only'], 'Writers bold key words so that readers notice them.'),
     k(2, '"Meerkats eat insects, spiders and scorpions." What is a good bullet point version?', 'Meerkats eat: insects, spiders, scorpions', ['Meerkats are small animals of the desert', 'Eat insects meerkats and', 'Insects eat meerkats'], 'Bullet points list facts in short, clear lines.'),
-    k(3, 'You want to know quickly whether a magazine article mentions "Cape Town". Which strategy is best?', 'Scanning for the words "Cape Town"', ['Reading every word slowly', 'Reading only the last line', 'Looking at the cover picture'], 'Scanning means looking quickly for a particular word.'),
-    k(3, 'Skimming a text means ...', 'running your eyes over headings and first lines to get the main idea', ['reading every word aloud', 'looking only for one number', 'copying the text'], 'Skimming gives you the overall idea quickly.'),
+    k(3, 'You want to know quickly whether a magazine article mentions "Cape Town". Which strategy is best?', 'Scanning for the words "Cape Town"', ['Reading every single word slowly', 'Reading only the last line of the article', 'Looking at the picture on the cover'], 'Scanning means looking quickly for a particular word.'),
+    k(3, 'Skimming a text means ...', 'running your eyes over headings and first lines to get the main idea', ['reading every word slowly and aloud', 'looking quickly for only one number', 'copying the text neatly into a book'], 'Skimming gives you the overall idea quickly.'),
     k(3, 'The table: Springbok 40 kg; Meerkat 1 kg; Lion 190 kg. In which column are the animals\' masses?', 'The second column', ['The first column', 'The first row', 'There is no mass in the table'], 'Column 1 holds the names, column 2 holds the masses. Columns go down.'),
-    k(3, 'What is the main idea of "Living in a mob"?', 'Meerkats live and work together in groups', ['Eagles are dangerous birds', 'Meerkats are only 30 cm tall', 'Meerkats dig burrows'], 'The paragraph is mostly about mobs. The sentry detail supports the main idea.', 'paw-prints'),
-    k(3, 'Which is a SUPPORTING detail for the main idea "Meerkats work together to stay safe"?', 'One meerkat stands guard while the others look for food', ['Meerkats live in the Kalahari', 'Meerkats are about 30 cm tall', 'Meerkats eat insects'], 'The sentry is an example of teamwork for safety.'),
-    k(3, 'Why do weather charts use symbols as well as numbers?', 'Pictures show the type of weather at a glance', ['Numbers are always wrong', 'Symbols are more expensive', 'Cities cannot be shown with numbers'], 'A sun or cloud picture is quicker to read than a word.'),
+    k(3, 'What is the main idea of "Living in a mob"?', 'Meerkats live and work together in groups', ['Eagles are dangerous birds of the desert', 'Meerkats are only about 30 cm tall', 'Meerkats dig burrows in the sand'], 'The paragraph is mostly about mobs. The sentry detail supports the main idea.', 'paw-prints'),
+    k(3, 'Which is a SUPPORTING detail for the main idea "Meerkats work together to stay safe"?', 'One meerkat stands guard while the others look for food', ['Meerkats live in the dry Kalahari Desert', 'Meerkats are about 30 cm tall when standing', 'Meerkats eat insects and spiders'], 'The sentry is an example of teamwork for safety.'),
+    k(3, 'Why do weather charts use symbols as well as numbers?', 'Pictures show the type of weather at a glance', ['Numbers on a chart are always wrong', 'Symbols are far more expensive to print', 'Cities cannot be shown with numbers only'], 'A sun or cloud picture is quicker to read than a word.'),
     k(4, 'Kimberley: Monday 34 °C, Tuesday 31 °C, Wednesday 26 °C, Thursday 22 °C, Friday 29 °C. By how many degrees is Monday warmer than Thursday?', '12 °C', ['8 °C', '10 °C', '56 °C'], '34 − 22 = 12.'),
     k(4, 'The same chart: Which prediction is most sensible for Saturday, if the weather is getting warmer after Thursday?', 'About 30 °C and sunny', ['About 15 °C and snowing', 'Exactly 22 °C again', 'About 45 °C with hail'], 'The trend since Thursday is warmer. 30 °C fits it, and snow in Kimberley in this season does not.'),
-    k(4, 'A book\'s index says: "scorpion, 12, 45". Which statement is true?', 'The book mentions scorpions on pages 12 and 45', ['Scorpions are in chapter 12 and chapter 45', 'The book has 45 pictures of scorpions', 'Scorpions are spelled on page 12 only'], 'Index numbers are page numbers.'),
+    k(4, 'A book\'s index says: "scorpion, 12, 45". Which statement is true?', 'The book mentions scorpions on pages 12 and 45', ['Scorpions are the topic of chapters 12 and 45', 'The book has 45 pictures of scorpions in it', 'Scorpions are spelled correctly on page 12 only'], 'Index numbers are page numbers.'),
     k(4, 'You need to find out what a "sentry" means in a book you are reading. The fastest way is to look in ...', 'the glossary', ['the contents page', 'the title page', 'the photo captions'], 'The glossary lists hard words in alphabetical order with meanings.'),
-    k(4, 'A caption says: "A sentry meerkat on guard". What does the photo most probably show?', 'A meerkat standing on its back legs, watching', ['A meerkat digging a burrow', 'A meerkat sleeping', 'A mob eating insects'], 'The caption describes the sentry\'s job: watching for danger.'),
+    k(4, 'A caption says: "A sentry meerkat on guard". What does the photo most probably show?', 'A meerkat standing on its back legs, watching', ['A meerkat digging a new burrow', 'A meerkat fast asleep in the sun', 'A whole mob eating insects together'], 'The caption describes the sentry\'s job: watching for danger.'),
     k(4, 'Which pair has the text features in the correct order for a book: from the front to the back?', 'Title page, contents, chapters, index', ['Index, title page, contents, chapters', 'Chapters, contents, title page, index', 'Contents, index, chapters, title page'], 'The title page comes first, then contents, then chapters, and the index is at the back.'),
-    k(5, 'A weather chart shows a cloud with lightning on Wednesday and rain on Thursday, with the temperature falling each day. What can you infer?', 'A storm system is moving in and cooling the air', ['A heatwave is coming', 'It has stopped raining', 'Thursday will be sunny'], 'Storms and rain are linked to cooler air. The falling temperature supports it.'),
+    k(5, 'A weather chart shows a cloud with lightning on Wednesday and rain on Thursday, with the temperature falling each day. What can you infer?', 'A storm system is moving in and cooling the air', ['A heatwave is coming to Kimberley', 'It has stopped raining for good', 'Thursday will be sunny and hot'], 'Storms and rain are linked to cooler air. The falling temperature supports it.'),
     k(5, 'Text A is titled "Meerkats of the Kalahari". Text B is titled "Why meerkats are in danger". Which question is Text B more likely to answer?', 'What threatens meerkats?', ['How many legs do meerkats have?', 'Where is the Kalahari?', 'What do meerkats eat for breakfast?'], 'The title shows the main idea: danger and threats.'),
     k(5, 'A table lists cities and their highest temperature for three days: Durban 31, 29, 34; Cape Town 24, 27, 25; Polokwane 28, 30, 26. Which city\'s three temperatures have the largest range (highest minus lowest)?', 'Durban', ['Cape Town', 'Polokwane', 'They are all equal'], 'Durban: 34 − 29 = 5. Cape Town: 27 − 24 = 3. Polokwane: 30 − 26 = 4. Durban has the largest range.'),
   ],
@@ -257,31 +257,31 @@ const U23: Unit = {
     ),
   ],
   asks: [
-    k(1, 'What is a paragraph?', 'A group of sentences about one idea', ['A single long word', 'A list of spelling words', 'A picture with a caption'], 'A paragraph keeps to one idea.'),
+    k(1, 'What is a paragraph?', 'A group of sentences about one idea', ['A single very long word', 'A list of spelling words to learn', 'A picture with a caption under it'], 'A paragraph keeps to one idea.'),
     k(1, 'Which sentence in a paragraph tells the main idea?', 'The topic sentence', ['The last sentence', 'Any sentence with a number', 'The title page'], 'The topic sentence states the main idea, usually at the start.'),
     k(1, 'In the sandwich model, the details are the ...', 'filling', ['top bun', 'bottom bun', 'plate'], 'The supporting sentences are the filling.', 'sandwich'),
     k(1, 'Which stage of the writing process comes first?', 'Planning', ['Editing', 'Presenting', 'Revising'], 'You plan before you write anything.'),
-    k(1, 'When do we start a new paragraph?', 'When the writing moves to a new idea', ['After every sentence', 'After every comma', 'Only at the end of the page'], 'A new idea gets a new paragraph.'),
+    k(1, 'When do we start a new paragraph?', 'When the writing moves to a new idea', ['After every single sentence', 'After every comma in the text', 'Only when you reach the end of the page'], 'A new idea gets a new paragraph.'),
     k(2, 'Which is the best topic sentence for a paragraph about a school library?', 'Our school library is a quiet, friendly place to read.', ['I like books.', 'There are many books on shelves, and a table, and a clock, and a mat, and a window.', 'Yesterday I played soccer.'], 'It states a clear main idea that the rest of the paragraph can explain.'),
-    k(2, 'What is a mind map used for?', 'To collect and organise ideas before writing', ['To correct spelling', 'To publish the final copy', 'To count words'], 'A mind map is a planning tool.'),
+    k(2, 'What is a mind map used for?', 'To collect and organise ideas before writing', ['To correct the spelling mistakes', 'To publish the final neat copy', 'To count the words in a draft'], 'A mind map is a planning tool.'),
     k(2, 'In a paragraph about my dog, which sentence does NOT belong? (1) My dog Jock is very loyal. (2) He waits for me at the gate every afternoon. (3) Mangoes grow well in warm places. (4) He follows me everywhere.', 'Sentence 3', ['Sentence 1', 'Sentence 2', 'Sentence 4'], 'Mangoes have nothing to do with the dog.'),
     k(2, 'Which of these is an editing change?', 'Correcting "recieve" to "receive"', ['Adding a new paragraph about holidays', 'Deleting a whole page', 'Changing the topic'], 'Editing fixes spelling, grammar and punctuation.'),
     k(2, 'Which sense does "The soup smelled of garlic" describe?', 'Smell', ['Sight', 'Taste', 'Hearing'], 'It tells what the nose notices.'),
     k(2, 'The concluding sentence of a paragraph should ...', 'round off the idea', ['start a new topic', 'be the longest sentence', 'be a question only'], 'It finishes the paragraph.'),
-    k(3, 'Which of these is a revising change?', 'Adding a sentence that gives an example', ['Adding a missing full stop', 'Fixing a spelling mistake', 'Putting a capital letter on "Monday"'], 'Revising improves ideas; the others are edits.'),
+    k(3, 'Which of these is a revising change?', 'Adding a sentence that gives an example', ['Adding a missing full stop to a sentence', 'Fixing a spelling mistake in a word', 'Putting a capital letter on "Monday"'], 'Revising improves ideas; the others are edits.'),
     k(3, 'Which pair of sentences is the stronger description?', 'The taxi rattled to a stop and the driver shouted, "Soweto, Soweto!"', ['The taxi was there and the man said something.', 'There was a vehicle.', 'It was a thing that people use.'], 'It uses exact nouns, strong verbs and sound details.'),
     k(3, 'Put the stages in order: (a) editing (b) drafting (c) planning (d) revising.', 'c, b, d, a', ['b, c, a, d', 'a, b, c, d', 'c, d, b, a'], 'Plan, draft, revise, edit.'),
-    k(3, 'A paragraph starts: "Winter in the Karoo is bitterly cold." Which supporting sentence fits best?', 'Frost whitens the veld, and the dams freeze at dawn.', ['Summer is the hottest time in Durban.', 'Many people like pizza.', 'My uncle has a blue car.'], 'The supporting sentence explains the cold winter.'),
+    k(3, 'A paragraph starts: "Winter in the Karoo is bitterly cold." Which supporting sentence fits best?', 'Frost whitens the veld, and the dams freeze at dawn.', ['Summer is the hottest time of the year in Durban.', 'Many people like to eat pizza on Fridays.', 'My uncle has a blue car with a loud hooter.'], 'The supporting sentence explains the cold winter.'),
     k(3, 'A writer decides she is writing a note for her little brother. Which part of planning is this?', 'Choosing the audience', ['Editing', 'Proofreading', 'Drafting'], 'The audience is the reader.'),
-    k(3, 'What is the purpose of an advert for ice-cream?', 'To persuade people to buy', ['To teach a spelling rule', 'To tell a ghost story', 'To record a diary'], 'Adverts persuade.'),
+    k(3, 'What is the purpose of an advert for ice-cream?', 'To persuade people to buy', ['To teach a new spelling rule', 'To tell a scary ghost story', 'To record a private diary entry'], 'Adverts persuade.'),
     k(4, 'Which topic sentence is too narrow to support a whole paragraph?', 'My cat has one white sock.', ['My cat is the funniest animal I know.', 'My cat has many strange habits.', 'My cat is a good friend.'], 'It is one small fact. A good topic sentence is a main idea with room for details.'),
     k(4, 'Which concluding sentence best fits the mango tree paragraph?', 'The mango tree gives our family shade, food and fun.', ['Now I will talk about my school.', 'Mangoes are yellow.', 'My uncle is coming tomorrow.'], 'It rounds off the idea of the paragraph.'),
     k(4, 'Which sentence is the most vivid?', 'Sizzling boerewors spat fat on the hot braai.', ['The meat was cooking.', 'There was food.', 'It was a nice braai.'], 'The sound and sight words make the reader picture it.'),
-    k(4, 'A learner writes a draft with five spelling mistakes and a paragraph that wanders to another topic. Which job should she do FIRST?', 'Revise: take out the wandering sentences', ['Edit the spelling', 'Write a neat final copy', 'Draw a mind map'], 'Fix content before spelling: no point in correcting sentences that you may delete.'),
-    k(4, 'Why must every sentence in a paragraph stick to the topic?', 'Because a paragraph is about one idea, and wandering confuses the reader', ['Because short paragraphs are always better', 'Because the teacher counts sentences', 'Because topic sentences are never first'], 'One idea per paragraph keeps the writing clear.'),
+    k(4, 'A learner writes a draft with five spelling mistakes and a paragraph that wanders to another topic. Which job should she do FIRST?', 'Revise: take out the wandering sentences', ['Edit the spelling mistakes first', 'Write a neat final copy straight away', 'Draw a mind map from the beginning'], 'Fix content before spelling: no point in correcting sentences that you may delete.'),
+    k(4, 'Why must every sentence in a paragraph stick to the topic?', 'Because a paragraph is about one idea, and wandering confuses the reader', ['Because short paragraphs are always better than long ones', 'Because the teacher counts the sentences', 'Because topic sentences are never the first sentence'], 'One idea per paragraph keeps the writing clear.'),
     k(5, 'Which of these paragraphs has an effective topic sentence and good details? (A) "Load-shedding is hard. Dogs bark. Pizza." (B) "Load-shedding changes how we spend our evenings. We cook early, play board games by candlelight, and listen to the radio."', 'B', ['A', 'Both are equally good', 'Neither has any details'], 'B has a topic sentence and relevant details. A has no clear main idea.'),
-    k(5, 'A learner\'s paragraph is 70 words and has one idea, but all the sentences are very short and begin with "I". What is the best revision?', 'Combine some sentences and vary the openings', ['Delete the topic sentence', 'Add a new idea about holidays', 'Only fix the full stops'], 'Revising can improve style: vary sentence length and openings.'),
-    k(5, 'You are writing about "my neighbourhood". Your mind map has branches "the spaza shop", "the soccer field", "the school" and "my uncle\'s new job in Cape Town". Which branch should you leave out, and why?', 'My uncle\'s new job, because it does not describe the neighbourhood', ['The school, because schools are not interesting', 'The spaza shop, because it is too small', 'None: all branches must always be used'], 'Choose ideas that fit the topic. The job in Cape Town is off the topic.'),
+    k(5, 'A learner\'s paragraph is 70 words and has one idea, but all the sentences are very short and begin with "I". What is the best revision?', 'Combine some sentences and vary the openings', ['Delete the topic sentence completely', 'Add a new idea about holidays at the end', 'Only fix the full stops and capitals'], 'Revising can improve style: vary sentence length and openings.'),
+    k(5, 'You are writing about "my neighbourhood". Your mind map has branches "the spaza shop", "the soccer field", "the school" and "my uncle\'s new job in Cape Town". Which branch should you leave out, and why?', 'My uncle\'s new job, because it does not describe the neighbourhood', ['The school, because schools are not interesting at all', 'The spaza shop, because it is too small to describe', 'None: every branch on a mind map must always be used'], 'Choose ideas that fit the topic. The job in Cape Town is off the topic.'),
   ],
 };
 
@@ -347,27 +347,27 @@ const U24: Unit = {
     k(1, 'Which is a greeting for a friendly letter?', 'Dear Lindiwe,', ['Yours sincerely', 'RSVP', 'Subject: Hello'], 'The greeting is at the start and names the reader.'),
     k(1, 'A diary entry is usually written in the ...', 'first person (I)', ['third person (she)', 'second person (you) only', 'future tense'], 'People write their own thoughts as "I".'),
     k(1, 'What does RSVP mean on an invitation?', 'Please reply', ['Bring a present', 'Come early', 'Wear red'], 'It asks the guest to tell the host whether they will come.'),
-    k(1, 'What does "CC" in an email do?', 'Sends a copy to another person', ['Changes the colour', 'Closes the email', 'Cancels the message'], 'CC means carbon copy.'),
+    k(1, 'What does "CC" in an email do?', 'Sends a copy to another person', ['Changes the colour of the text', 'Closes the email when it is sent', 'Cancels the message before it goes'], 'CC means carbon copy.'),
     k(2, 'Which closing is best for a letter to your best friend?', 'Love from Sipho', ['Yours faithfully, Mr Sipho Dlamini', 'Yours obediently', 'Dear Sir/Madam'], 'It is warm and informal.'),
     k(2, 'Which closing suits a letter beginning "Dear Sir/Madam"?', 'Yours faithfully', ['Love from', 'Your pal', 'Bye bye'], 'Use "Yours faithfully" when you do not know the person\'s name.'),
     k(2, 'Which of these is NOT part of a letter?', 'A subject line', ['The date', 'The greeting', 'The signature'], 'A subject line belongs to emails.'),
     k(2, 'Which detail is MISSING from this invitation? "You are invited to Kea\'s party at 14 Mopani Road on Saturday at 3 pm. RSVP to Kea\'s mom."', 'The date of the Saturday (which Saturday)', ['The place', 'The time', 'The name of the child with the birthday'], 'A day name alone is not enough: the full date prevents confusion.'),
     k(2, 'A diary entry always starts with ...', 'the date', ['an address', 'a signature', 'a subject line'], 'Each entry is dated.'),
     k(2, 'Which of these subject lines is clearest for an email to your teacher?', 'Maths homework: question 4', ['Hi', 'Please read', 'URGENT!!!'], 'A good subject tells the reader exactly what the email is about.'),
-    k(3, 'Which sentence belongs in a diary entry?', 'I felt so nervous before my first swimming gala.', ['Dear Sir/Madam, I am writing to complain.', 'Please RSVP before Friday.', 'To: Mrs Smith'], 'A diary tells feelings and events in the first person.'),
+    k(3, 'Which sentence belongs in a diary entry?', 'I felt so nervous before my first swimming gala.', ['Dear Sir/Madam, I am writing to complain about the service.', 'Please RSVP before Friday, 5 September.', 'To: Mrs Smith, CC: Mr Jones'], 'A diary tells feelings and events in the first person.'),
     k(3, 'Which greeting is best for a letter to a school principal called Mrs Ndlovu?', 'Dear Mrs Ndlovu,', ['Hey Mrs N!', 'Hi there,', 'Dear Mate,'], 'A formal register is needed.'),
     k(3, 'Which closing goes with the greeting "Dear Mrs Pillay,"?', 'Yours sincerely', ['Yours faithfully', 'Love and kisses', 'Cheers, mate'], 'When you use the person\'s name, "Yours sincerely" is correct.'),
-    k(3, 'Which sentence is the polite way to decline an invitation?', 'Thank you so much for inviting me, but I am afraid I will not be able to come.', ['No, I do not want to.', 'I will see.', 'Why did you not invite my sister?'], 'It thanks the host and says no politely.'),
+    k(3, 'Which sentence is the polite way to decline an invitation?', 'Thank you so much for inviting me, but I am afraid I will not be able to come.', ['No, I do not want to come to your party.', 'I will see what I feel like on the day.', 'Why did you not invite my sister as well?'], 'It thanks the host and says no politely.'),
     k(3, 'What is the correct order of a friendly letter?', 'Address, date, greeting, body, closing, signature', ['Greeting, address, date, body, signature, closing', 'Date, body, greeting, closing, address, signature', 'Signature, body, date, greeting, address, closing'], 'This is the standard layout.'),
-    k(3, 'A diary entry is in the past tense. Which sentence fits?', 'We walked to the beach after school.', ['We will walk to the beach tomorrow.', 'We are walking to the beach.', 'We walk to the beach every day.'], 'The events have already happened.'),
-    k(4, 'Which of these is MOST formal?', 'I would be grateful if you could send me the timetable.', ['Send me the timetable!', 'Gimme the timetable, ok?', 'Hey, timetable please lol'], 'A formal register is polite, full and respectful.'),
-    k(4, 'You write: "Dear Sir/Madam, I am writing to ask about the school trip. Yours sincerely, Thandi". What is wrong?', 'It should end "Yours faithfully", because no name was used in the greeting', ['The greeting should be "Hi"', 'Letters must not have a closing', 'The date should come last'], 'The pair rule: Sir/Madam goes with "faithfully", a name goes with "sincerely".'),
-    k(4, 'Why is "Subject: Hi" a poor subject line?', 'It does not tell the reader what the email is about', ['It is too long', 'It has a capital letter', 'It uses the word "hi"'], 'A subject must be specific so that the reader knows the topic.'),
+    k(3, 'A diary entry is in the past tense. Which sentence fits?', 'We walked to the beach after school.', ['We will walk to the beach tomorrow after school.', 'We are walking to the beach right now.', 'We walk to the beach every single day.'], 'The events have already happened.'),
+    k(4, 'Which of these is MOST formal?', 'I would be grateful if you could send me the timetable.', ['Send me the timetable right now!', 'Gimme the timetable, ok? Thanks.', 'Hey, timetable please lol, I need it'], 'A formal register is polite, full and respectful.'),
+    k(4, 'You write: "Dear Sir/Madam, I am writing to ask about the school trip. Yours sincerely, Thandi". What is wrong?', 'It should end "Yours faithfully", because no name was used in the greeting', ['The greeting should be changed to "Hi"', 'Letters of this kind must not have a closing', 'The date should come last in the letter'], 'The pair rule: Sir/Madam goes with "faithfully", a name goes with "sincerely".'),
+    k(4, 'Why is "Subject: Hi" a poor subject line?', 'It does not tell the reader what the email is about', ['It is much too long for a subject line', 'It has a capital letter at the start', 'It uses the word "hi", which is not allowed'], 'A subject must be specific so that the reader knows the topic.'),
     k(4, 'A learner writes an invitation: "Come to my party at 3 on Saturday." Which two details should she add?', 'Where the party is and which date', ['Her age and her favourite colour', 'The weather and the price', 'Her teacher\'s name and the time it ends'], 'The place and the date are the most important missing facts.'),
-    k(4, 'Which is the best opening sentence for a letter to a pen friend in Kenya?', 'Dear Wanjiru, thank you for your letter; it made me smile.', ['To whom it may concern,', 'Dear Sir/Madam,', 'Hi. This is from me.'], 'It is friendly and personal.'),
-    k(5, 'The entry: "Today I will go to the shop. Yesterday I am going to the dam." What is the error?', 'The tenses are wrong and do not match: a diary uses the past tense', ['The entry has no date', 'It uses the first person', 'It contains two sentences'], 'Both sentences should be in the past tense: "Today I went ... Yesterday I went ...".'),
-    k(5, 'Which message is the BEST email to a teacher you have not met?', 'Dear Mr Smith, Please may I have the date of the science test? Thank you, Kabelo', ['hi sir whens the test', 'DATE OF TEST NOW!!!', 'Mr Smith I want the test date. Kabelo'], 'It is polite, clear and formal.'),
-    k(5, 'You are writing to your grandmother and to your principal about the same school concert. What is the most important difference between the two?', 'The register: warm and chatty versus polite and formal', ['The principal\'s letter must be shorter than one line', 'Only the grandmother\'s letter needs a date', 'Only the grandmother\'s letter may be in English'], 'We choose our register to suit the reader.'),
+    k(4, 'Which is the best opening sentence for a letter to a pen friend in Kenya?', 'Dear Wanjiru, thank you for your letter; it made me smile.', ['To whom it may concern at your address,', 'Dear Sir/Madam, I am writing to you,', 'Hi. This is a letter from me.'], 'It is friendly and personal.'),
+    k(5, 'The entry: "Today I will go to the shop. Yesterday I am going to the dam." What is the error?', 'The tenses are wrong and do not match: a diary uses the past tense', ['The entry has no date at the top', 'It uses the first person, "I", which is wrong', 'It contains two sentences instead of one'], 'Both sentences should be in the past tense: "Today I went ... Yesterday I went ...".'),
+    k(5, 'Which message is the BEST email to a teacher you have not met?', 'Dear Mr Smith, Please may I have the date of the science test? Thank you, Kabelo', ['hi sir whens the test lol', 'I NEED THE DATE OF THE TEST NOW!!!', 'Mr Smith I want the test date. From Kabelo'], 'It is polite, clear and formal.'),
+    k(5, 'You are writing to your grandmother and to your principal about the same school concert. What is the most important difference between the two?', 'The register: warm and chatty versus polite and formal', ['The principal\'s letter must be shorter than one line', 'Only the grandmother\'s letter needs a date at the top', 'Only the grandmother\'s letter may be written in English'], 'We choose our register to suit the reader.'),
   ],
 };
 
@@ -386,7 +386,6 @@ const SCRIPT_SVG = `
 <g stroke="#9aa5b1" stroke-width="5" stroke-linecap="round"><path d="M62 190h28" stroke="#4a90d9"/><path d="M100 190h190"/>
 <path d="M62 220h28" stroke="#e85d4a"/><path d="M100 220h120"/>
 <path d="M62 250h28" stroke="#4a90d9"/><path d="M100 250h160"/></g>
-<g fill="#333"><circle cx="93" cy="69" r="2"/><circle cx="93" cy="100" r="2"/></g>
 `;
 
 const U25: Unit = {
@@ -422,35 +421,35 @@ const U25: Unit = {
     pg(
       'Words show character',
       'In a play, the way characters speak shows who they are.\n\nA shy character: "Um... maybe... if it is okay with you?"\nAn angry character: "Give me that right now!"\nA cheeky character: "Make me!"\n\nTone is the feeling in the voice: angry, gentle, worried, joyful. Mood is the feeling the whole scene gives the audience. Stage directions like (angrily) or (in a small voice) tell the actor the tone.\n\nRegister also matters: friends chat casually ("Hey, you ok?"), but to a teacher a character speaks politely ("Good morning, ma\'am").',
-      'drama-masks',
+      'clapper-board',
     ),
   ],
   asks: [
     k(1, 'What do we call a conversation between characters?', 'A dialogue', ['A stage direction', 'A glossary', 'A caption'], 'A dialogue is the words that characters say to each other.'),
     k(1, 'In a script, stage directions are written in ...', 'brackets', ['quotation marks', 'capital letters only', 'a different language'], 'Stage directions are put in brackets.'),
-    k(1, 'How does a script show who is speaking?', 'The name comes first, followed by a colon', ['The words are put in a speech bubble', 'The name is written at the end', 'A narrator says "he said"'], 'Script layout is: NAME: words.'),
+    k(1, 'How does a script show who is speaking?', 'The name comes first, followed by a colon', ['The words are put inside a speech bubble', 'The name is written at the end of each line', 'A narrator says "he said" and "she said"'], 'Script layout is: NAME: words.'),
     k(1, 'Do we use quotation marks in a script?', 'No', ['Yes, always', 'Only for questions', 'Only in the last scene'], 'The name and colon already show who speaks.'),
-    k(1, 'What is a script?', 'The written text of a play', ['A picture of a stage', 'A review of a film', 'A list of actors\' ages'], 'A script contains the dialogue and stage directions.'),
+    k(1, 'What is a script?', 'The written text of a play', ['A picture of the stage and its curtains', 'A review of a film written for a newspaper', 'A list of the actors\' names and ages'], 'A script contains the dialogue and stage directions.'),
     k(2, 'In the line "ZINZI: (whispering) Is it ready?" which word is the stage direction?', '(whispering)', ['ZINZI', 'Is', 'ready'], 'The word in brackets tells how to speak.'),
     k(2, 'Which of these is a stage direction?', '(He slams the door.)', ['Where are you going?', 'THABO: I am tired.', 'SCENE ONE'], 'It tells what to do and is in brackets.'),
-    k(2, 'A scene heading tells us ...', 'the place and time of the scene', ['the actor\'s phone number', 'who wrote the play', 'the ending'], 'It sets up where and when the action happens.'),
+    k(2, 'A scene heading tells us ...', 'the place and time of the scene', ['the phone number of the actor', 'the name of the person who wrote the play', 'how the whole play ends'], 'It sets up where and when the action happens.'),
     k(2, 'Which line is written correctly as a script?', 'MPHO: Shh! Mom will hear us!', ['"Shh! Mom will hear us!" said Mpho.', 'Mpho said, Shh!', 'Shh! Mom will hear us! Mpho'], 'Script layout: name, colon, words.'),
     k(2, 'Which line shows that a character is SHY?', '"Um... maybe... if that is okay?"', ['"Get out of my way!"', '"I am the best singer in school!"', '"Hurry up, you are late!"'], 'Hesitating words show shyness.'),
     k(2, 'What is a play divided into?', 'Acts and scenes', ['Chapters and verses', 'Stanzas', 'Paragraphs and indexes'], 'Plays are divided into acts, which are divided into scenes.'),
-    k(3, 'MPHO: (his smile fading) Oh no. What does the stage direction tell us?', 'Mpho becomes worried or disappointed', ['Mpho is laughing', 'Mpho leaves the room', 'Mpho is asleep'], 'A fading smile shows that his mood is changing to worry.'),
-    k(3, 'What is the difference between a story and a play?', 'A play is performed through dialogue and action, with no narrator', ['A story has no characters', 'A play never has a setting', 'A story must always be longer than a play'], 'A play shows rather than tells.'),
+    k(3, 'MPHO: (his smile fading) Oh no. What does the stage direction tell us?', 'Mpho becomes worried or disappointed', ['Mpho is laughing at the joke', 'Mpho leaves the room in anger', 'Mpho is fast asleep on the chair'], 'A fading smile shows that his mood is changing to worry.'),
+    k(3, 'What is the difference between a story and a play?', 'A play is performed through dialogue and action, with no narrator', ['A story has no characters in it at all', 'A play never has a setting or a place', 'A story must always be longer than any play'], 'A play shows rather than tells.'),
     k(3, 'Which line would be best with the direction (angrily)?', 'Give me back my book right now!', ['Thank you for the lovely gift.', 'What a beautiful morning.', 'I am so sleepy.'], 'The words match an angry tone.'),
-    k(3, 'Why do stage directions matter?', 'They help the actors know how to move and speak', ['They are read aloud by the audience', 'They are the longest part of every script', 'They replace the dialogue'], 'Directions are instructions for the actors.'),
+    k(3, 'Why do stage directions matter?', 'They help the actors know how to move and speak', ['They are read aloud to the audience by the actors', 'They are always the longest part of the script', 'They replace the dialogue in the scene'], 'Directions are instructions for the actors.'),
     k(3, 'Which dialogue is formatted correctly?', 'ZINZI: Is it ready?\nMPHO: Almost.', ['"Is it ready?" ZINZI\n"Almost." MPHO', 'ZINZI Is it ready? MPHO Almost.', 'Zinzi asked, "Is it ready?" Mpho said almost.'], 'A new line and a colon follow each name.'),
     k(3, 'Which character speaks politely to a teacher?', '"Good morning, ma\'am. May I come in?"', ['"Hey you, move!"', '"What is up, dude?"', '"Tell me the answer."'], 'Polite words suit a formal register.'),
-    k(4, 'ZINZI: (laughing quietly) Purple? Mom hates purple! From her words and direction, what is Zinzi\'s feeling about the cake?', 'She finds it funny but knows there will be a problem', ['She is furious with Mpho', 'She is bored', 'She does not care about the cake'], 'Laughing shows amusement, while "Mom hates purple" shows she knows it is a problem.'),
+    k(4, 'ZINZI: (laughing quietly) Purple? Mom hates purple! From her words and direction, what is Zinzi\'s feeling about the cake?', 'She finds it funny but knows there will be a problem', ['She is furious with Mpho for hiding it', 'She is bored by the whole idea of a cake', 'She does not care about the cake at all'], 'Laughing shows amusement, while "Mom hates purple" shows she knows it is a problem.'),
     k(4, 'What is the main purpose of the last line: "surprises are always a little bit wrong"?', 'To comfort Mpho', ['To insult Mpho', 'To end the play abruptly', 'To give directions to the actors'], 'Zinzi is patting his shoulder and trying to cheer him up.'),
     k(4, 'Which stage direction best fits a character who is afraid?', '(trembling) Is somebody there?', ['(skipping) I won the game!', '(yawning) I am sleepy.', '(beaming) What a lovely day!'], 'Trembling is a sign of fear.'),
     k(4, 'Which of these is the best choice to make a stage direction clear and not too long?', '(Zinzi hides behind the door.)', ['(Zinzi, who is a girl of about ten years of age, and who is a clever child, is wearing her red school jersey because it is cold, and she hides behind the door.)', 'Zinzi hides.', '(door)'], 'It is brief, clear and tells the actor exactly what to do.'),
     k(4, 'Which is a likely mood for a scene with whispering, tiptoeing and a hidden cake?', 'Excited and secretive', ['Sad and gloomy', 'Angry and loud', 'Bored and lazy'], 'These actions build a secret, playful mood.'),
-    k(5, 'A scene heading reads "ACT TWO, SCENE THREE: The taxi rank, late afternoon." What can you infer?', 'The play has at least two acts, and this is the third scene of the second act', ['This is the last scene of the play', 'The play has only three scenes', 'The taxi rank scene is a stage direction'], 'Acts contain scenes, so this scene is part of Act Two.'),
-    k(5, 'Two friends in a script: THABO: (kicking a stone) I did not want to come anyway. LERATO: (softly) I know you did. Which statement best fits what they feel?', 'Thabo is hurt but hiding it; Lerato understands him', ['Thabo is delighted and Lerato is angry', 'Both are bored', 'Thabo is laughing at Lerato'], 'The stone-kicking and the words show pretended indifference; Lerato\'s soft voice shows understanding.'),
-    k(5, 'Why can a script be harder to write than a story?', 'The writer must show feelings only through words and actions, without a narrator', ['Scripts must always rhyme', 'Scripts cannot have more than one character', 'Scripts cannot use punctuation'], 'There is no narrator to say what a character is thinking.'),
+    k(5, 'A scene heading reads "ACT TWO, SCENE THREE: The taxi rank, late afternoon." What can you infer?', 'The play has at least two acts, and this is the third scene of the second act', ['This is the last scene of the whole play', 'The play has only three scenes in all', 'The taxi rank heading is a stage direction'], 'Acts contain scenes, so this scene is part of Act Two.'),
+    k(5, 'Two friends in a script: THABO: (kicking a stone) I did not want to come anyway. LERATO: (softly) I know you did. Which statement best fits what they feel?', 'Thabo is hurt but hiding it; Lerato understands him', ['Thabo is delighted and Lerato is angry with him', 'Both are bored and want to go home', 'Thabo is laughing at Lerato\'s mistake'], 'The stone-kicking and the words show pretended indifference; Lerato\'s soft voice shows understanding.'),
+    k(5, 'Why can a script be harder to write than a story?', 'The writer must show feelings only through words and actions, without a narrator', ['Scripts must always rhyme from beginning to end', 'Scripts cannot have more than one character in a scene', 'Scripts cannot use any punctuation at all'], 'There is no narrator to say what a character is thinking.'),
   ],
 };
 
@@ -509,9 +508,9 @@ const U26: Unit = {
     ),
   ],
   asks: [
-    k(1, 'What is the purpose of an advert?', 'To persuade people to buy or do something', ['To teach a school subject', 'To tell a bedtime story', 'To record a diary'], 'Adverts want you to act.'),
-    k(1, 'What is a slogan?', 'A short, catchy phrase that is easy to remember', ['The address of a shop', 'The price of an item', 'A picture of a person'], 'Slogans stay in your mind.'),
-    k(1, 'What is a headline?', 'Big words at the top that catch the eye', ['A line under a photo', 'A list of ingredients', 'A short poem'], 'It is the first thing a reader sees.'),
+    k(1, 'What is the purpose of an advert?', 'To persuade people to buy or do something', ['To teach a subject in a school lesson', 'To tell a bedtime story to children', 'To record the events of a day in a diary'], 'Adverts want you to act.'),
+    k(1, 'What is a slogan?', 'A short, catchy phrase that is easy to remember', ['The address of the shop', 'The price of one of the items', 'A picture of the shop owner'], 'Slogans stay in your mind.'),
+    k(1, 'What is a headline?', 'Big words at the top that catch the eye', ['A short line under a photo', 'A list of the ingredients used', 'A short poem about the product'], 'It is the first thing a reader sees.'),
     k(1, 'Which of these is contact information?', 'Tel: 041 555 0101', ['Baked fresh every day', 'The best bread in town', 'A picture of a loaf'], 'A phone number lets customers contact the business.'),
     k(1, 'The target audience of an advert is ...', 'the people it is made for', ['the person who draws it', 'the paper it is printed on', 'the shop that sells it'], 'Advertisers decide who they are speaking to.'),
     k(2, 'Which word is emotive (stirs a feeling)?', 'delicious', ['Tuesday', 'shop', 'seven'], 'It makes you imagine a lovely taste.'),
@@ -520,19 +519,348 @@ const U26: Unit = {
     k(2, 'Which slogan uses alliteration?', 'Big bites, bright smiles.', ['Buy it now.', 'We sell bread.', 'Open from 6 am.'], '"Big bites, bright" repeats the b sound.'),
     k(2, 'Which of these would you find on a notice about a school fete?', 'The date, time and place', ['The price of petrol', 'A long story about the fete\'s history', 'A recipe for koeksisters'], 'A notice must answer what, where and when.'),
     k(2, 'What does a logo do?', 'It is the special sign of the business, so that people recognise it', ['It tells the time', 'It gives the price', 'It shows the weather'], 'A logo is a visual symbol.'),
-    k(3, 'Which of these is an OPINION in an advert?', 'This is the tastiest ice-cream in the Free State.', ['The shop opens at 9 am.', 'The ice-cream costs R12.', 'The shop is in Church Street.'], '"Tastiest" cannot be proved. The others are facts.'),
-    k(3, 'Which advert is aimed at young children?', 'Bright colours, a cartoon dinosaur and the words "Roar-some fun!"', ['A long list of bank rates', 'Small grey print about insurance', 'A photo of a business suit'], 'Colour, cartoons and playful words appeal to children.'),
-    k(3, 'Why are posters written in big, short words?', 'People must read them quickly, from a distance', ['Because posters are free', 'Because small words are always correct', 'Because long words cannot be printed'], 'The message needs to be seen and understood in seconds.'),
+    k(3, 'Which of these is an OPINION in an advert?', 'This is the tastiest ice-cream in the Free State.', ['The shop opens at 9 am on weekdays.', 'The ice-cream costs R12 a scoop.', 'The shop is in Church Street, next to the bank.'], '"Tastiest" cannot be proved. The others are facts.'),
+    k(3, 'Which advert is aimed at young children?', 'Bright colours, a cartoon dinosaur and the words "Roar-some fun!"', ['A long list of bank interest rates', 'Small grey print about car insurance', 'A photo of a man in a business suit'], 'Colour, cartoons and playful words appeal to children.'),
+    k(3, 'Why are posters written in big, short words?', 'People must read them quickly, from a distance', ['Because posters are always free to make', 'Because small words are always more correct', 'Because long words cannot be printed on a poster'], 'The message needs to be seen and understood in seconds.'),
     k(3, 'Which notice is clearest?', 'NO ENTRY: Staff only', ['It would be appreciated if persons who are not members of staff did not enter this area', 'Hmm, maybe do not come here?', 'This door'], 'It is short and clear, and it tells the reader what to do.'),
     k(3, 'Which phrase is a command used in an advert?', 'Visit us today!', ['We are open', 'The shop is blue', 'Our bread is fresh'], 'A command tells you to do something.'),
     k(3, 'Which of these is the best slogan for a bakery?', 'Fresh bread, warm hearts!', ['A shop where bread is sold on the days that are working days', 'Bread, bread, bread, bread, bread, bread, bread', 'Maybe the bread is fresh'], 'It is short, positive and memorable.'),
-    k(4, 'An advert says "9 out of 10 kids love Zippy cereal." What is a good question to ask?', 'How many children were asked, and who were they?', ['What colour is the box?', 'Is the cereal crunchy?', 'Who drew the picture?'], 'A careful reader checks the evidence behind statistics.'),
-    k(4, 'A shop poster says "SALE!" in huge letters and "on selected items only" in tiny letters. What does this show?', 'The advertiser wants you to notice the good part, and not the limit', ['The shop has no paper', 'The shop prices are very high', 'The shop cannot spell'], 'Layout and font size direct what we notice, sometimes to hide limitations.'),
+    k(4, 'An advert says "9 out of 10 kids love Zippy cereal." What is a good question to ask?', 'How many children were asked, and who were they?', ['What colour is the cereal box?', 'Is the cereal crunchy in the bowl?', 'Who drew the picture on the box?'], 'A careful reader checks the evidence behind statistics.'),
+    k(4, 'A shop poster says "SALE!" in huge letters and "on selected items only" in tiny letters. What does this show?', 'The advertiser wants you to notice the good part, and not the limit', ['The shop has run out of paper', 'The shop prices are very high every day', 'The shop owner cannot spell very well'], 'Layout and font size direct what we notice, sometimes to hide limitations.'),
     k(4, 'Which notice is missing an important detail? "Soccer practice will start next week at the school field."', 'The day and time of the practice', ['The word "school"', 'A heading', 'The word "field"'], 'People need the day and time, so that they can attend.'),
-    k(4, 'Which pair of adverts are both persuading the SAME audience?', 'A toy advert on children\'s TV and a sweets advert on children\'s TV', ['A toy advert and a mortgage advert', 'A medicine advert and a sweets advert', 'A baby-food advert and a retirement-home advert'], 'Both are for children.'),
-    k(4, 'Why does an advert often show a happy smiling person?', 'It links the product with good feelings', ['It proves that the product works', 'It makes the poster cheaper to print', 'It is a legal requirement'], 'Positive feelings make us more open to buying. A smile is not proof.'),
-    k(5, 'Which advert is MOST likely to mislead a careful reader? (A) "Our bread was baked at 5 am." (B) "Everyone agrees: the best taxi service in Africa!" (C) "We open at 6 am."', 'B, because "everyone" and "best in Africa" cannot be proved', ['A, because it has a time', 'C, because it has a time', 'None can mislead'], 'Broad claims that cannot be checked are persuasion, not fact.'),
+    k(4, 'Which pair of adverts are both persuading the SAME audience?', 'A toy advert on children\'s TV and a sweets advert on children\'s TV', ['A toy advert and a home-loan advert', 'A back-pain medicine advert and a sweets advert', 'A baby-food advert and a retirement-home advert'], 'Both are for children.'),
+    k(4, 'Why does an advert often show a happy smiling person?', 'It links the product with good feelings', ['It proves that the product really works', 'It makes the poster cheaper to print', 'It is a legal requirement for every poster'], 'Positive feelings make us more open to buying. A smile is not proof.'),
+    k(5, 'Which advert is MOST likely to mislead a careful reader? (A) "Our bread was baked at 5 am." (B) "Everyone agrees: the best taxi service in Africa!" (C) "We open at 6 am."', 'B, because "everyone" and "best in Africa" cannot be proved', ['A, because it states a time that can be checked', 'C, because it states a time that can be checked', 'None of them can mislead anyone'], 'Broad claims that cannot be checked are persuasion, not fact.'),
     k(5, 'A poster for a school fete reads: "COME ONE, COME ALL! Games, food and fun! Saturday, 19 September, 9:00–14:00, School Hall. Entry: R5." Which statement is a fact?', 'Entry costs R5.', ['The fete will be the best in town.', 'Everyone will have fun.', 'The food will be delicious.'], 'The price can be checked. The others are opinions or predictions.'),
-    k(5, 'A shop puts up the notice: "Please do not feed the animals." What would make it better for visitors from other countries?', 'Adding a picture symbol of a hand feeding an animal with a cross through it', ['Using longer words', 'Using a smaller font', 'Writing it in a poem'], 'A symbol is understood across languages.'),
+    k(5, 'A shop puts up the notice: "Please do not feed the animals." What would make it better for visitors from other countries?', 'Adding a picture symbol of a hand feeding an animal with a cross through it', ['Using longer and more difficult words', 'Printing it in a smaller font size', 'Writing the notice in the form of a poem'], 'A symbol is understood across languages.'),
   ],
 };
+
+// ───────────────────────── Unit 27: auxiliary and modal verbs, moods ─────────────────────────
+
+const METER_SVG = `
+<rect width="400" height="300" fill="#f4f1ea"/>
+<rect x="30" y="110" width="68" height="70" fill="#e85d4a" stroke="#333" stroke-width="2"/>
+<rect x="98" y="110" width="68" height="70" fill="#f4a261" stroke="#333" stroke-width="2"/>
+<rect x="166" y="110" width="68" height="70" fill="#ffe08a" stroke="#333" stroke-width="2"/>
+<rect x="234" y="110" width="68" height="70" fill="#b7e4a0" stroke="#333" stroke-width="2"/>
+<rect x="302" y="110" width="68" height="70" fill="#4caf6a" stroke="#333" stroke-width="2"/>
+<g fill="#333"><path d="M64 96l-10 -20h20z"/><path d="M132 96l-10 -20h20z"/><path d="M200 96l-10 -20h20z"/><path d="M268 96l-10 -20h20z"/><path d="M336 96l-10 -20h20z"/></g>
+<path d="M30 220h340" stroke="#333" stroke-width="3"/><path d="M30 212v16M370 212v16" stroke="#333" stroke-width="3"/>
+<path d="M350 236l20 -8l-20 -8" fill="none" stroke="#333" stroke-width="3"/>
+`;
+
+const U27: Unit = {
+  id: 'english-modals-moods',
+  title: B('Hulpwerkwoorde, modale werkwoorde en wyses', 'Auxiliary and modal verbs, and moods'),
+  blurb: B('Kan, mag, moet of sal? Een woordjie verander die hele sin.', 'Can, may, must or might? One little word changes the whole sentence.'),
+  pic: 'speech-balloon',
+  ages: ['9-11'],
+  pages: [
+    pg(
+      'Helping verbs',
+      'An auxiliary verb (helping verb) comes before the main verb and helps to make a tense or a question. The three auxiliary verbs are be, have and do.\n\n"She is reading." (is helps to make the present continuous)\n"They have finished." (have helps to make the perfect tense)\n"Do you like soup?" (do helps to make a question)\n\nA modal verb is a different kind of helping verb. It tells us about ability, permission, advice, necessity or how sure we are. The modals are can, could, may, might, must, should, would, will and ought to.',
+      'handshake',
+    ),
+    pg(
+      'How modals behave',
+      'Modal verbs have three special rules:\n1. They never take -s: "She can swim" (not "she cans swim").\n2. They are followed by the plain verb, without "to": "He must go" (not "he must to go"). The exception is "ought to".\n3. They have no -ing form.\n\nQuestions are made by moving the modal to the front: "Can you help me?" Negatives add not: "You must not run", which is also written "mustn\'t".\n\nAbility: I can swim. Permission: May I leave the room? Advice: You should eat breakfast. Necessity: You must wear a seatbelt.',
+      'seat',
+    ),
+    pg(
+      'Can or may? Polite requests',
+      'In careful English we use can for ability and may for permission.\n"Can you ride a bicycle?" asks about ability.\n"May I ride your bicycle?" asks for permission.\n\nCould, would and may make requests more polite.\n"Give me a pen." (a command, quite rude)\n"Can you give me a pen?" (a request)\n"Could you please give me a pen?" (more polite)\n"Would you mind lending me a pen?" (very polite)\n\nPlease and a friendly tone also help.',
+      'raising-hands',
+    ),
+    pg(
+      'How sure are we?',
+      'Modals also show how sure the speaker is that something is true. Look at the meter, from impossible to certain.\n\n"That cannot be Thabo: he is in Durban." (impossible)\n"It might rain later." (a small chance)\n"It could be Thabo." (possible)\n"He should be here by now." (probably)\n"That must be Thabo; he always wears that hat." (almost certain)\n\nWe use must to say what we are almost sure about, because of the evidence.',
+      'thermometer',
+      undefined,
+      dg(METER_SVG, [
+        ['no', 64, 145, 'Impossible', '"That can\'t be right." Cannot or can\'t: 0 % sure that it is true.'],
+        ['maybe', 132, 145, 'Small chance', '"It might rain." Might, may and could show that something is possible but not certain.'],
+        ['could', 200, 145, 'Possible', '"It could be Thabo." The speaker is guessing.'],
+        ['should', 268, 145, 'Probably', '"He should be here by now." Should shows that you expect it.'],
+        ['must', 336, 145, 'Almost certain', '"That must be Thabo." Must is used when the evidence is very strong.'],
+      ]),
+    ),
+    pg(
+      'Moods: fact, command and wish',
+      'The mood of a verb shows the writer\'s attitude to what is said.\n\nThe indicative mood states facts and asks questions: "The bus leaves at 7." "Is it cold?"\n\nThe imperative mood gives commands, orders and instructions. The verb comes first, and the subject (you) is understood: "Close the door." "Please sit down."\n\nThe subjunctive mood is for wishes and things that are not real: "If I were you, I would apologise." "I wish it were Friday." After "if" and "wish", we use "were" for all subjects.',
+      'megaphone',
+    ),
+  ],
+  asks: [
+    k(1, 'Which of these is a modal verb?', 'must', ['run', 'table', 'quickly'], 'Must is one of the modals.'),
+    k(1, 'Which sentence is a command?', 'Close the window.', ['The window is open.', 'Is the window open?', 'I wish the window were open.'], 'Commands tell someone to do something, and the verb comes first.'),
+    k(1, 'Which word completes the sentence? "May I ___ to the toilet?"', 'go', ['goes', 'to go', 'going'], 'After a modal we use the plain verb.'),
+    k(1, 'Which of these is an auxiliary verb?', 'have', ['jump', 'happy', 'slowly'], 'Be, have and do are the auxiliary verbs.'),
+    k(1, 'Which sentence shows ABILITY?', 'I can swim 50 metres.', ['May I swim?', 'You should swim.', 'I might swim.'], '"Can" shows what you are able to do.'),
+    k(2, 'Which sentence asks for PERMISSION?', 'May I borrow your ruler?', ['I can borrow a ruler.', 'You must borrow a ruler.', 'I borrow rulers.'], '"May I...?" is the polite way of asking for permission.'),
+    k(2, 'Which sentence is correct?', 'She can sing beautifully.', ['She cans sing beautifully.', 'She can sings beautifully.', 'She can to sing beautifully.'], 'Modals take no -s and are followed by the plain verb.'),
+    k(2, 'Which sentence gives ADVICE?', 'You should drink more water.', ['You drank water.', 'You are drinking water.', 'Water is wet.'], '"Should" is used for advice.'),
+    k(2, 'Which sentence is in the imperative mood?', 'Put your hand up.', ['He puts his hand up.', 'Did she put her hand up?', 'If I were tall, I would put my hand up.'], 'It gives an instruction.'),
+    k(2, 'Which is the correct negative of "You must run in the corridor"?', 'You must not run in the corridor.', ['You not must run in the corridor.', 'You must no run in the corridor.', 'You must not to run in the corridor.'], 'Not follows the modal.'),
+    k(2, 'In "The dog has eaten", which word is the auxiliary verb?', 'has', ['dog', 'eaten', 'The'], 'Has helps to form the perfect tense.'),
+    k(3, 'Which request is the MOST polite?', 'Could you please pass the salt?', ['Pass the salt.', 'Give me the salt now.', 'Salt!'], '"Could you please...?" is a polite request.'),
+    k(3, 'Which sentence uses "can" to mean ability?', 'Mpho can speak three languages.', ['Can I leave early?', 'You can go now.', 'Can I have a sweet?'], 'The others ask permission or give permission.'),
+    k(3, 'Which sentence expresses a SMALL chance?', 'It might rain tomorrow.', ['It must rain tomorrow.', 'It will rain tomorrow.', 'It rained yesterday.'], '"Might" shows that something is only possible.'),
+    k(3, 'Which sentence has a modal verb of necessity?', 'You must wear a helmet when you ride a bicycle.', ['You wore a helmet.', 'She is wearing a helmet.', 'A helmet is hard.'], 'Must shows a rule or necessity.'),
+    k(3, 'Which of these is in the subjunctive mood?', 'If I were you, I would study.', ['I am studying.', 'Study hard!', 'Did you study?'], '"If I were" expresses something unreal.'),
+    k(3, 'Which sentence is a question made with the auxiliary "do"?', 'Do you like rooibos tea?', ['Can you like rooibos tea?', 'You like rooibos tea.', 'Like rooibos tea!'], '"Do" helps to make a question in the present simple.'),
+    k(4, '"The lights are on, so someone ___ be home." Which modal fits best?', 'must', ['can\'t', 'might not', 'shall'], 'The evidence (lights on) makes it almost certain.'),
+    k(4, 'Which sentence shows the HIGHEST certainty?', 'That must be the teacher\'s car.', ['That might be the teacher\'s car.', 'That could be the teacher\'s car.', 'That may be the teacher\'s car.'], 'Must shows strong certainty; might, could and may show only possibility.'),
+    k(4, 'Which sentence uses the correct form of the subjunctive?', 'I wish it were Saturday.', ['I wish it was Saturday today.', 'I wish it be Saturday.', 'I wish it are Saturday.'], 'After "wish" we use "were" for all subjects.'),
+    k(4, '"You may leave the room" and "You can leave the room". In careful English which is the best way to GIVE permission?', 'You may leave the room.', ['You must leave the room.', 'You might leave the room.', 'You will leave the room.'], '"May" is the formal word for permission. "Must" would make it an order.'),
+    k(4, 'Which sentence has a modal in the wrong form?', 'She musts finish her homework.', ['She must finish her homework.', 'She should finish her homework.', 'She will finish her homework.'], 'Modals do not take -s.'),
+    k(4, 'Which of these is NOT a command?', 'We must hurry.', ['Hurry up!', 'Please sit down.', 'Stop talking.'], 'It says what is necessary but does not give an order to someone else.'),
+    k(5, 'Compare: "She must be at school" (A) and "She might be at school" (B). Which statement is correct?', 'The speaker is more certain in A than in B', ['The speaker is more certain in B than in A', 'Both mean exactly the same', 'A is about the past and B about the future'], 'Must shows strong evidence; might shows only a chance.'),
+    k(5, 'The footprints are small and the gate is open. A learner says: "A child can\'t have opened that gate, it is too heavy." Which meaning does can\'t have?', 'It is impossible that a child opened it', ['A child is not allowed to open it', 'A child is not able to learn', 'A child will open it later'], 'Here can\'t shows impossibility, based on the evidence.'),
+    k(5, 'Which of these sentences contains both an auxiliary verb and a modal verb?', 'She should have finished before the bell.', ['She finished before the bell.', 'Finish before the bell!', 'She will finish before the bell.'], '"Should" is the modal and "have" is the auxiliary in "should have finished". "Will finish" has only the modal.'),
+  ],
+};
+
+// ───────────────────────── Unit 28: continuous tenses ─────────────────────────
+
+const TIMELINE_SVG = `
+<rect width="400" height="300" fill="#eef3f8"/>
+<path d="M24 170H376" stroke="#333" stroke-width="3"/>
+<path d="M364 158l14 12l-14 12" fill="none" stroke="#333" stroke-width="3"/>
+<rect x="60" y="120" width="190" height="34" rx="17" fill="#8cc7e8" stroke="#333" stroke-width="2"/>
+<path d="M82 137h146" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-dasharray="2 12"/>
+<path d="M170 100l-12 24h14l-10 28l30 -36h-16l12 -16z" fill="#ffd24d" stroke="#333" stroke-width="2"/>
+<g stroke="#333" stroke-width="3"><path d="M60 162v16M250 162v16M170 162v16"/></g>
+<rect x="276" y="188" width="86" height="30" rx="15" fill="#b7e4a0" stroke="#333" stroke-width="2"/>
+<path d="M290 203h58" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-dasharray="2 12"/>
+`;
+
+const U28: Unit = {
+  id: 'english-continuous-tenses',
+  title: B('Deurlopende tye', 'Continuous tenses'),
+  blurb: B('Wat het aan die gang was toe die ligte afgaan?', 'What was going on when the lights went out?'),
+  pic: 'hourglass-not-done',
+  ages: ['9-11'],
+  pages: [
+    pg(
+      'Actions in progress',
+      'A continuous (or progressive) tense shows an action in progress: it is going on, not finished. It is made with a form of be and the main verb with -ing.\n\nPresent continuous (am/is/are + -ing): happening now.\n"I am reading." "She is cooking." "They are playing."\n\nPast continuous (was/were + -ing): in progress in the past.\n"I was reading." "We were playing."\n\nFuture continuous (will be + -ing): will be in progress at a time in the future.\n"At 8 o\'clock tonight I will be watching the match."',
+      'hourglass-not-done',
+    ),
+    pg(
+      'A long action and a short one',
+      'The past continuous is often used for a longer action, which was interrupted by a shorter one. The shorter action uses the simple past.\n\n"I was doing my homework when the lights went out."\n\nLook at the timeline: the long blue bar is "was doing my homework". The lightning bolt is "the lights went out". The word when often introduces the interruption.\n\nTwo long actions can also go on together: "While Mom was cooking, Dad was setting the table." While often joins two actions in progress.',
+      'high-voltage',
+      undefined,
+      dg(TIMELINE_SVG, [
+        ['long', 100, 137, 'The long action', 'Past continuous: "I was doing my homework". It lasts for a while.'],
+        ['short', 172, 116, 'The interruption', 'Simple past: "when the lights went out". It is short and happens in the middle.'],
+        ['line', 320, 170, 'The timeline', 'Time moves from the past on the left to the future on the right.'],
+        ['future', 320, 203, 'Future continuous', '"At 8 tonight I will be watching TV": the action will be going on at that time.'],
+      ]),
+    ),
+    pg(
+      'Spelling the -ing forms',
+      'Adding -ing sometimes changes the spelling.\n- Most verbs: just add -ing. play, playing; walk, walking.\n- Verbs ending in silent e: drop the e. make, making; write, writing.\n- Short verbs with one vowel and one final consonant: double the consonant. run, running; sit, sitting; stop, stopping.\n- But do not double w, x or y: show, showing; fix, fixing; play, playing.\n- Verbs ending in -ie change to -ying: lie, lying; die, dying.',
+      'writing-hand',
+    ),
+    pg(
+      'Verbs that rarely use the continuous',
+      'Some verbs describe states, not actions. We usually do not use them in the continuous.\nKnow, like, love, want, need, believe, understand, belong, own.\n\n"I know the answer." (not "I am knowing the answer")\n"She likes rooibos." (not "She is liking rooibos")\n\nBut many verbs do both: "He has a car" (state: has = owns) but "He is having lunch" (action).\n\nStory: "It was a dark evening in Mamelodi. Load-shedding had begun. Mpho was reading when the lights went out. His sister was cooking on the gas stove. Tomorrow evening, they will be using candles again."',
+      'candle',
+    ),
+  ],
+  asks: [
+    k(1, 'Which sentence is in the present continuous?', 'The children are playing outside.', ['The children played outside.', 'The children will play outside.', 'The children play outside.'], 'It uses are + -ing.'),
+    k(1, 'Which helping verb is used for the past continuous with "we"?', 'were', ['was', 'will', 'is'], 'The past continuous is was/were + -ing, and "we" takes "were".'),
+    k(1, 'Complete: "I ___ reading when the bell rang."', 'was', ['were', 'am', 'will'], 'After "I" in the past continuous we use "was".'),
+    k(1, 'Which sentence is in the future continuous?', 'I will be sleeping at ten o\'clock.', ['I slept at ten o\'clock.', 'I am sleeping at ten o\'clock.', 'I sleep at ten o\'clock.'], 'It uses will be + -ing.'),
+    k(1, 'What is the -ing form of "make"?', 'making', ['makeing', 'makking', 'maekeing'], 'Drop the silent e before -ing.'),
+    k(2, 'Complete: "They ___ playing soccer when it started to rain."', 'were', ['was', 'is', 'will be'], '"They" takes "were".'),
+    k(2, 'What is the -ing form of "run"?', 'running', ['runing', 'runeing', 'runming'], 'Double the final consonant after one short vowel.'),
+    k(2, 'In "She was baking when the phone rang", which action is the interruption?', 'The phone rang.', ['She was baking.', 'She was cooking dinner.', 'She baked a cake.'], 'The short action (simple past) interrupts the longer action.'),
+    k(2, 'Which tense is "He is eating"?', 'Present continuous', ['Past continuous', 'Future continuous', 'Simple past'], 'Is + -ing is the present continuous.'),
+    k(2, 'Which is the correct -ing form of "play"?', 'playing', ['plaing', 'playying', 'plaiing'], 'We do not double or change the y.'),
+    k(2, 'Which sentence is correct?', 'We were watching a movie.', ['We was watching a movie.', 'We watching a movie.', 'We were watch a movie.'], 'It uses were + -ing.'),
+    k(3, 'Which sentence uses the past continuous correctly?', 'I was cooking when the electricity went off.', ['I cooking when the electricity went off.', 'I was cooked when the electricity went off.', 'I am cooking when the electricity went off.'], 'It has was + -ing and the interruption in the simple past.'),
+    k(3, 'Which is the correct -ing form of "write"?', 'writing', ['writeing', 'writting', 'writeting'], 'Drop the silent e.'),
+    k(3, 'Which verb is NOT normally used in the continuous form?', 'know', ['run', 'eat', 'sing'], 'Know is a state verb.'),
+    k(3, 'Complete: "This time next week, we ___ on the beach in Durban."', 'will be lying', ['will lay', 'were lying', 'are laying'], 'A future continuous describes something in progress next week.'),
+    k(3, 'Which sentence uses "while" correctly for two actions going on together?', 'While Dad was driving, Mom was reading the map.', ['While Dad drove, Mom reads the map.', 'While Dad was driving, Mom will read the map.', 'While Dad is driving, Mom were reading the map.'], 'Both actions are in the past continuous.'),
+    k(3, 'What is the -ing form of "sit"?', 'sitting', ['siting', 'sitteing', 'siteing'], 'Double the final t after a single short vowel.'),
+    k(4, 'Which sentence is NOT correct?', 'I am knowing the answer.', ['I know the answer.', 'She is knitting a scarf.', 'We are learning English.'], 'Know is a state verb, so the continuous is not used here.'),
+    k(4, 'Choose the best sentence: "Thandi ___ when the teacher walked in."', 'was whispering', ['whispers', 'will be whispering', 'will whisper'], 'The long action (whispering) was interrupted by the teacher walking in.'),
+    k(4, 'Which sentence is the future continuous?', 'At noon tomorrow I will be writing a test.', ['At noon yesterday I was writing a test.', 'I will write a test tomorrow.', 'I wrote a test at noon.'], 'It describes an action in progress at a future time.'),
+    k(4, 'Which sentence describes a SHORT action that interrupted a long one?', 'We were eating supper when the dog barked.', ['We were eating supper while the dog was barking.', 'We eat supper when the dog barks.', 'We will be eating when the dog barks.'], 'Only the first has a long action (eating) and a short one (the bark) in the simple past.'),
+    k(4, 'Which pair has the correct -ing spellings?', 'dying, stopping', ['dieing, stoping', 'dying, stoping', 'dieing, stopping'], 'Die changes to dying and stop doubles the p: stopping.'),
+    k(4, 'Which sentence shows two actions happening together in the past?', 'While I was cooking, my sister was setting the table.', ['I cooked, then my sister set the table.', 'I will be cooking and she will set the table.', 'I am cooking and she was setting the table.'], 'Both verbs are past continuous, so the actions went on together.'),
+    k(5, 'In the story, "Mpho was reading when the lights went out. His sister was cooking." Which statement is true?', 'The reading and the cooking were going on at the same time when the lights went out', ['The sister cooked after Mpho finished reading', 'Mpho stopped reading before the lights went out', 'Cooking is the interruption'], 'Both past continuous actions were in progress when the interruption happened.'),
+    k(5, 'Why is "I am having a good time" acceptable but "I am having a car" not?', 'Having a good time is an action in progress, and having a car is a state of owning', ['Because "car" is a long word', 'Because good times are in the future', 'Because "have" never takes -ing'], 'The verb have can describe an action (experiencing) or a state (owning).'),
+    k(5, 'Which sentence has an error in tense choice? "We watched TV when the lights went out."', 'The first verb should be "were watching"', ['"went out" should be "was going out"', 'The sentence needs a future tense', 'There is no error'], 'The long action interrupted should be in the past continuous: "We were watching TV when the lights went out."'),
+  ],
+};
+
+// ───────────────────────── Unit 29: possessive nouns and apostrophes ─────────────────────────
+
+const OWN_SVG = `
+<rect width="400" height="300" fill="#f0f6e8"/>
+<g stroke="#333" stroke-width="2">
+<circle cx="60" cy="90" r="20" fill="#f6d1a6"/><path d="M60 110v50M60 125l-22 22M60 125l22 22M60 160l-16 40M60 160l16 40" fill="none"/>
+<rect x="30" y="206" width="64" height="12" fill="#c4822e"/><path d="M38 218v34M86 218v34" fill="none"/>
+<circle cx="190" cy="90" r="16" fill="#f6d1a6"/><path d="M190 106v40M190 118l-16 16M190 118l16 16M190 146l-12 30M190 146l12 30" fill="none"/>
+<circle cx="240" cy="90" r="16" fill="#e8b88a"/><path d="M240 106v40M240 118l-16 16M240 118l16 16M240 146l-12 30M240 146l12 30" fill="none"/>
+<rect x="168" y="196" width="40" height="10" fill="#c4822e"/><rect x="222" y="196" width="40" height="10" fill="#c4822e"/>
+<path d="M176 206v28M254 206v28" fill="none"/>
+<circle cx="340" cy="100" r="14" fill="#f6d1a6"/><circle cx="372" cy="112" r="10" fill="#e8b88a"/>
+<path d="M340 114v30M372 122v24" fill="none"/>
+<rect x="318" y="196" width="26" height="22" fill="#e85d4a"/><rect x="352" y="196" width="26" height="22" fill="#4a90d9"/>
+</g>
+<g fill="none" stroke="#e85d4a" stroke-width="3"><path d="M60 130C60 160 60 180 60 200" marker-end="none"/><path d="M185 152C180 170 186 184 190 192M244 152C248 170 244 184 240 192"/></g>
+`;
+
+const U29: Unit = {
+  id: 'english-possessives-apostrophes',
+  title: B('Besitlike vorme en die apostrof', 'Possessives and apostrophes'),
+  blurb: B('Een klein kommatjie bo-aan wys wie se goed dit is.', 'One tiny mark in the air shows whose things they are.'),
+  pic: 'backpack',
+  ages: ['6-8', '9-11'],
+  pages: [
+    pg(
+      'Showing who owns what',
+      'A possessive noun shows that something belongs to someone. We use an apostrophe (\') to show it.\n\nSingular noun (one owner): add \'s.\nLesego\'s desk (the desk of Lesego)\nthe dog\'s bone (the bone of one dog)\nthe teacher\'s book\n\nThe apostrophe comes AFTER the owner\'s name. A good test: turn it around with "of": "the desk of Lesego".',
+      'backpack',
+      undefined,
+      dg(OWN_SVG, [
+        ['one', 60, 90, 'One owner', 'Lesego owns the desk: Lesego\'s desk. The apostrophe is before the s.'],
+        ['two', 215, 90, 'Two owners', 'Two learners own two desks: the learners\' desks. The apostrophe comes after the plural s.'],
+        ['mixed', 356, 106, 'Children', 'Children is a plural that does not end in s, so we add \'s: the children\'s bags.'],
+      ]),
+    ),
+    pg(
+      'Plural owners',
+      'If the plural noun already ends in s, we add only an apostrophe after the s.\n\nthe learners\' desks (many learners)\nthe girls\' toilets (many girls)\nthe two teachers\' cars\n\nIf the plural noun does NOT end in s (children, men, women, people, mice), add \'s.\n\nthe children\'s toys\nthe women\'s choir\nthe mice\'s hole\n\nTest: write the plural first (learners), and then decide: does it end in s?',
+      'children-crossing',
+    ),
+    pg(
+      'Contractions: it\'s or its?',
+      'A contraction joins two words into one. The apostrophe shows where letters are missing.\n\ndo not becomes don\'t; I am becomes I\'m; it is becomes it\'s; they are becomes they\'re.\n\nIt\'s means "it is" or "it has". Its (no apostrophe) means "belonging to it".\n"It\'s raining." (It is raining.)\n"The dog wagged its tail."\n\nPossessive pronouns never take an apostrophe: mine, yours, his, hers, ours, theirs, its.',
+      'dog',
+    ),
+    pg(
+      'Where apostrophes do NOT belong',
+      'Never use an apostrophe to make a plural noun.\n\nWrong: Banana\'s for sale.\nRight: Bananas for sale.\n\nWrong: Three taxi\'s arrived.\nRight: Three taxis arrived.\n\nAsk yourself: does something belong to someone? Are letters missing? If neither is true, there is no apostrophe.\n\nStory: In the lost property box we found Sipho\'s jersey, the twins\' caps, the children\'s lunchboxes and a bottle with its lid missing. Whose is this scarf? It\'s Thandi\'s. It\'s hers.',
+      'package',
+      'The "greengrocer\'s apostrophe" is a mistake so common in shop signs that it has its own name.',
+    ),
+  ],
+  asks: [
+    k(1, 'Which shows that the desk belongs to Lesego?', 'Lesego\'s desk', ['Lesegos desk', 'Lesegos\' desk', 'Lesego desk\'s'], 'For one owner we add \'s.'),
+    k(1, 'Which is correct for the bone of one dog?', 'the dog\'s bone', ['the dogs\' bone', 'the dog bone\'s', 'the dogs bone\''], 'One dog: add \'s.'),
+    k(1, 'What does "it\'s" mean?', 'it is', ['belonging to it', 'its own', 'it was only'], 'The apostrophe in it\'s shows that a letter is missing.'),
+    k(1, 'Which sentence uses a possessive pronoun correctly?', 'The red bag is mine.', ['The red bag is mine\'s.', 'The red bag is mine\'.', 'The red bag is min\'e.'], 'Possessive pronouns need no apostrophe.'),
+    k(1, 'Which word is the contraction of "do not"?', 'don\'t', ['dont\'', 'do\'nt', 'd\'ont'], 'The apostrophe goes where the o is missing.'),
+    k(2, 'Which is correct for the toys of many children?', 'the children\'s toys', ['the childrens\' toys', 'the childrens toys', 'the children toys\''], 'Children is a plural that does not end in s, so add \'s.'),
+    k(2, 'Which is correct for the desks of many learners?', 'the learners\' desks', ['the learner\'s desks', 'the learners desk\'s', 'the learner desks\''], 'The plural learners ends in s, so add the apostrophe only.'),
+    k(2, 'Complete: "The cat licked ___ paw."', 'its', ['it\'s', 'its\'', 'it is'], '"Its" shows belonging, and has no apostrophe.'),
+    k(2, 'Complete: "___ a sunny day."', 'It\'s', ['Its', 'Its\'', 'It\'s\''], 'It\'s means it is.'),
+    k(2, 'Which sign has an apostrophe mistake?', 'Fresh orange\'s for sale', ['Sipho\'s Barber Shop', 'Mama\'s Kitchen', 'Girls\' toilets'], 'Oranges is a plain plural, and needs no apostrophe.'),
+    k(2, 'Which is correct for the car of one teacher?', 'the teacher\'s car', ['the teachers car\'', 'the teachers\'s car', 'the teacher car\'s'], 'One teacher owns the car: add \'s.'),
+    k(3, 'Which is correct for the cars of two teachers?', 'the two teachers\' cars', ['the two teacher\'s cars', 'the two teachers\'s cars', 'the two teachers cars\''], 'Plural teachers ends in s: add only the apostrophe.'),
+    k(3, 'Which sentence is correct?', 'The women\'s choir sang beautifully.', ['The womens\' choir sang beautifully.', 'The womens choir sang beautifully.', 'The women choir\'s sang beautifully.'], 'Women is a plural that does not end in s.'),
+    k(3, 'Which sentence is correct?', 'The bird built its nest in the tree.', ['The bird built it\'s nest in the tree.', 'The bird built its\' nest in the tree.', 'The bird built it nest\'s in the tree.'], 'Its (belonging to it) has no apostrophe.'),
+    k(3, 'Which sentence has the possessive pronoun spelled correctly?', 'That book is hers.', ['That book is her\'s.', 'That book is hers\'.', 'That book is hers\'s.'], 'Possessive pronouns never take an apostrophe.'),
+    k(3, 'Which sentence needs NO apostrophe?', 'Three taxis arrived at the rank.', ['The taxis driver was tired. (one driver)', 'The dogs bowl is empty. (one dog)', 'Thabos hat is red.'], 'It is a simple plural. The others show ownership.'),
+    k(3, 'Which is the correct contraction of "they are"?', 'they\'re', ['theyre\'', 'the\'yre', 'they\'er'], 'The apostrophe replaces the missing letter a.'),
+    k(4, 'Which sentence uses all apostrophes correctly?', 'It\'s the children\'s turn to clean their classroom.', ['Its the childrens\' turn to clean their classroom.', 'It\'s the childrens turn to clean there classroom.', 'Its\' the children\'s turn to clean their classroom.'], 'It\'s means it is, children\'s is an irregular plural possessive, and their is a possessive adjective.'),
+    k(4, 'A shop sign says "Pie\'s for sale". What is the corrected sign?', 'Pies for sale', ['Pie\'s for sale', 'Pies\' for sale', 'Pie for sale\'s'], 'Pies is a plain plural, so there is no apostrophe.'),
+    k(4, 'Which sentence is correct?', 'The lion\'s roar frightened the tourists\' children.', ['The lions roar frightened the tourist\'s children.', 'The lion\'s roar frightened the tourists children.', 'The lions\' roar (one lion) frightened the tourists\' child.'], 'One lion: lion\'s. The children of many tourists: tourists\'.'),
+    k(4, 'In "Sipho\'s and Thabo\'s bags" (two separate bags), what is each apostrophe doing?', 'Showing that each boy owns his own bag', ['Showing that letters are missing', 'Making a plural', 'Showing that the bags are theirs'], 'Both are possessive: each boy owns a bag.'),
+    k(4, 'Which sentence is wrong?', 'The girl\'s bags were in the hall. (many girls)', ['The girls\' bags were in the hall.', 'The girl\'s bag was in the hall.', 'The children\'s bags were in the hall.'], 'If many girls own the bags, it must be girls\'. Girl\'s means one girl.'),
+    k(5, 'Which is the correct meaning? "The boy\'s books" vs "The boys\' books".', 'The first has one owner, the second has more than one', ['They mean exactly the same', 'The first has more than one owner, the second has one', 'The second is wrong'], 'The position of the apostrophe shows whether the owner is singular or plural.'),
+    k(5, 'A learner writes: "The twin\'s caps were in the box." The twins are two children. What is the correction?', 'The twins\' caps were in the box.', ['The twins caps were in the box.', 'The twin\'s cap\'s were in the box.', 'The twins\'s caps were in the box.'], 'Twins is a plural ending in s, so add only the apostrophe.'),
+    k(5, 'Which sentence has exactly ONE apostrophe mistake?', 'The dog lost it\'s collar.', ['Its a pity that the dog lost it\'s collar.', 'It\'s a pity that the dog lost its collar.', 'The dog\'s collar is missing.'], 'In the right answer, "it\'s" should be "its". The first wrong option has two mistakes, and the other two have none.'),
+  ],
+};
+
+// ───────────────────────── Unit 30: direct and indirect speech ─────────────────────────
+
+const SPEECH_SVG = `
+<rect width="400" height="300" fill="#f5eefb"/>
+<path d="M30 30 H260 a22 22 0 0 1 22 22 V110 a22 22 0 0 1 -22 22 H110 L70 170 L84 132 H52 a22 22 0 0 1 -22 -22 V52 a22 22 0 0 1 22 -22Z" fill="#fff" stroke="#333" stroke-width="2.5"/>
+<g fill="#4a90d9"><circle cx="52" cy="64" r="5"/><circle cx="64" cy="64" r="5"/></g>
+<path d="M52 66l-4 12M64 66l-4 12" stroke="#4a90d9" stroke-width="4" stroke-linecap="round"/>
+<g stroke="#9aa5b1" stroke-width="6" stroke-linecap="round"><path d="M80 66h60"/><path d="M80 92h100"/></g>
+<path d="M150 66h40" stroke="#e85d4a" stroke-width="6" stroke-linecap="round"/>
+<path d="M285 82h40" stroke="#333" stroke-width="3"/><path d="M315 72l12 10l-12 10" fill="none" stroke="#333" stroke-width="3"/>
+<rect x="40" y="206" width="320" height="64" rx="12" fill="#fffdf6" stroke="#333" stroke-width="2.5"/>
+<g stroke="#9aa5b1" stroke-width="6" stroke-linecap="round"><path d="M60 228h70"/><path d="M190 228h80"/><path d="M60 252h90"/></g>
+<path d="M136 228h46" stroke="#4a90d9" stroke-width="6" stroke-linecap="round"/>
+<path d="M156 252h60" stroke="#e85d4a" stroke-width="6" stroke-linecap="round"/>
+<path d="M200 140 V196" stroke="#333" stroke-width="3" stroke-dasharray="6 6"/><path d="M190 186l10 12l10 -12" fill="none" stroke="#333" stroke-width="3"/>
+`;
+
+const U30: Unit = {
+  id: 'english-direct-indirect-speech',
+  title: B('Direkte en indirekte rede', 'Direct and indirect speech'),
+  blurb: B('Haal presies aan, of vertel wat iemand gesê het.', 'Quote exactly, or report what someone said.'),
+  pic: 'speech-balloon',
+  ages: ['9-11'],
+  pages: [
+    pg(
+      'Direct speech: the exact words',
+      'Direct speech gives a speaker\'s exact words. We put quotation marks (inverted commas) around the words that were spoken.\n\nThandi said, "I am tired."\n"I am tired," said Thandi.\n\nRules:\n- Quotation marks go around the spoken words only.\n- A comma separates the spoken words from the rest: said Thandi, "..." or "...," said Thandi.\n- The first spoken word begins with a capital letter.\n- The end mark (full stop, question mark, exclamation mark) of the speech goes inside the quotation marks, unless the sentence continues.',
+      'speech-balloon',
+    ),
+    pg(
+      'Indirect speech: reporting',
+      'Indirect (reported) speech tells what someone said without the exact words. There are no quotation marks, and we usually add "that".\n\nDirect: Thandi said, "I am tired."\nIndirect: Thandi said that she was tired.\n\nTwo things change:\n1. The pronouns change to fit the reporter: I becomes she.\n2. The verb moves one step back in time (backshift): am becomes was.\n\nLook at the picture: the words in the bubble become part of a sentence, and the colours show what changed.',
+      'speaking-head',
+      undefined,
+      dg(SPEECH_SVG, [
+        ['quotes', 58, 66, 'Quotation marks', 'Direct speech has quotation marks around the exact words. Indirect speech has none.'],
+        ['pronoun', 170, 66, 'The pronoun changes', '"I" in the bubble becomes "she" in the report, because the reporter is not the speaker.'],
+        ['arrow', 306, 82, 'Reporting', 'The speech is turned into a report with said that.'],
+        ['verb', 186, 252, 'The verb moves back', '"am" becomes "was": the verb moves one step back in time.'],
+      ]),
+    ),
+    pg(
+      'Backshift and time words',
+      'When we report, the verbs shift back one step:\nam, is becomes was\nare becomes were\nwill becomes would\ncan becomes could\nplay (present) becomes played\nhas/have becomes had\nplayed (past) becomes had played\n\nTime and place words change too:\ntoday becomes that day\ntomorrow becomes the next day\nyesterday becomes the day before\nnow becomes then\nhere becomes there\nthis becomes that\n\n"I will visit my gran tomorrow," said Neo.\nNeo said that she would visit her gran the next day.',
+      'calendar',
+    ),
+    pg(
+      'Reporting questions and commands',
+      'Reported questions use statement word order, with no question mark.\n\nDirect: "Why are you late?" asked Mr Dube.\nIndirect: Mr Dube asked why I was late.\n\nFor a question with a yes/no answer, we use if or whether:\nDirect: "Are you ready?" she asked.\nIndirect: She asked if we were ready.\n\nCommands use told + person + to:\nDirect: "Close the door," said Mom.\nIndirect: Mom told me to close the door.\n\nExample at a bus stop: Lwazi said, "I can\'t find my ticket." Mpho asked, "Did you look in your bag?" Lwazi replied, "I will look again."',
+      'bus-stop',
+    ),
+  ],
+  asks: [
+    k(1, 'Which sentence is direct speech?', 'Anele said, "I am hungry."', ['Anele said that she was hungry.', 'Anele was hungry.', 'Anele told us she was hungry.'], 'Direct speech has the exact words in quotation marks.'),
+    k(1, 'Which sentence is indirect speech?', 'Anele said that she was hungry.', ['Anele said, "I am hungry."', '"I am hungry," said Anele.', '"I am hungry!"'], 'Indirect speech has no quotation marks.'),
+    k(1, 'What do quotation marks show?', 'The exact words that someone said', ['The end of a paragraph', 'That a word is spelled wrongly', 'The name of a book only'], 'They enclose the spoken words.'),
+    k(1, 'Which word is usually added in indirect speech?', 'that', ['because', 'then', 'and'], '"Said that" introduces the report.'),
+    k(1, 'In: Neo said, "I like pizza." which words are spoken?', 'I like pizza', ['Neo said', 'Neo said I like', 'said, I like pizza'], 'Only the words inside the quotation marks were spoken.'),
+    k(2, 'Which sentence is punctuated correctly?', 'Dad said, "Please help me."', ['Dad said "please help me."', 'Dad said, "please help me".', 'Dad said, Please help me.'], 'A comma comes before the quotation, the first word has a capital and the full stop is inside the marks.'),
+    k(2, 'Change to indirect speech: Thabo said, "I am tired."', 'Thabo said that he was tired.', ['Thabo said that he is tired.', 'Thabo said that I was tired.', 'Thabo said, he was tired.'], 'The pronoun changes to he and am changes to was.'),
+    k(2, 'What does "will" become in indirect speech?', 'would', ['could', 'shall', 'is'], 'Will moves back to would.'),
+    k(2, 'What does "tomorrow" usually become in indirect speech?', 'the next day', ['yesterday', 'today', 'now'], 'The reporter speaks at a later time.'),
+    k(2, 'Which sentence has the end mark in the correct place?', '"Where are you going?" asked Lerato.', ['"Where are you going" asked Lerato?', '"Where are you going", asked Lerato?', '"Where are you going?, asked Lerato.'], 'The question mark belongs to the speech, so it goes inside the quotation marks.'),
+    k(2, 'Which pronoun change is correct? Direct: Sam said, "I like my car." Indirect: Sam said that ___ liked ___ car.', 'he, his', ['I, my', 'he, my', 'she, hers'], 'The reporter is not Sam, so I becomes he and my becomes his.'),
+    k(3, 'Change to indirect: Zinzi said, "I can swim."', 'Zinzi said that she could swim.', ['Zinzi said that she can swim.', 'Zinzi said that I could swim.', 'Zinzi said she cans swim.'], 'Can moves back to could, and I becomes she.'),
+    k(3, 'Change to indirect: "I will visit my gran tomorrow," said Neo.', 'Neo said that she would visit her gran the next day.', ['Neo said that she will visit her gran tomorrow.', 'Neo said that I would visit my gran the next day.', 'Neo said that she would visit her gran tomorrow yesterday.'], 'Will becomes would, my becomes her, and tomorrow becomes the next day.'),
+    k(3, 'Which sentence is a correctly reported question? Direct: "Why are you late?" asked Mr Dube.', 'Mr Dube asked why I was late.', ['Mr Dube asked why was I late?', 'Mr Dube asked, why I was late.', 'Mr Dube asked why am I late.'], 'Reported questions use statement word order and no question mark.'),
+    k(3, 'Which sentence reports a command? Direct: "Close the door," said Mom.', 'Mom told me to close the door.', ['Mom asked that I closed the door?', 'Mom said close the door.', 'Mom told me closing the door.'], 'Commands are reported with told + person + to + verb.'),
+    k(3, 'Which of these correctly reports: She asked, "Are you ready?"', 'She asked if we were ready.', ['She asked are we ready.', 'She asked that we are ready.', 'She asked, if we were ready?'], 'Yes/no questions use if or whether, and the verb goes back.'),
+    k(3, 'Which words change from direct to indirect speech: here, now, this?', 'there, then, that', ['there, then, this', 'here, then, that', 'there, now, those'], 'They become there, then, that.'),
+    k(4, 'Which is the correct direct speech for: Lerato said that she was going home the next day.', 'Lerato said, "I am going home tomorrow."', ['Lerato said, "She was going home the next day."', 'Lerato said "she is going home tomorrow".', 'Lerato said, "I was going home yesterday."'], 'We undo the changes: she becomes I, was becomes am, the next day becomes tomorrow.'),
+    k(4, 'Which sentence has a mistake in punctuation?', '"I am happy" said Lindiwe.', ['"I am happy," said Lindiwe.', 'Lindiwe said, "I am happy."', '"I am happy!" said Lindiwe.'], 'A comma is needed after "happy" inside the quotation marks.'),
+    k(4, 'Change to indirect: Sipho said to Thandi, "I will meet you here tomorrow."', 'Sipho told Thandi that he would meet her there the next day.', ['Sipho told Thandi that he will meet you here tomorrow.', 'Sipho told Thandi that I would meet her there the next day.', 'Sipho told Thandi he meets her here the next day.'], 'I becomes he, you becomes her, will becomes would, here becomes there, tomorrow becomes the next day.'),
+    k(4, 'Which sentence shows the speaker\'s exact words AND is in the correct form?', '"Don\'t touch that," warned the guide.', ['Don\'t touch that, warned the guide.', 'The guide warned, don\'t touch that.', '"Don\'t touch that." warned the guide.'], 'A comma ends the speech inside the quotation marks, because the sentence continues.'),
+    k(4, '"Did you finish your homework?" the teacher asked. Which is the correct indirect form?', 'The teacher asked whether I had finished my homework.', ['The teacher asked did I finish my homework.', 'The teacher asked that I finished my homework?', 'The teacher asked if you finished your homework.'], 'The past simple "did finish" moves back to the past perfect "had finished". "You" becomes "I".'),
+    k(5, '"The match starts now," said Coach Pillay. Reporting it later, which is best?', 'Coach Pillay said that the match was starting then.', ['Coach Pillay said that the match starts now.', 'Coach Pillay said that the match is starting now.', 'Coach Pillay said that the match started yesterday.'], 'Now becomes then, and the verb moves back.'),
+    k(5, 'Which direct sentence could NOT have come from: "Neo said that she had finished"?', 'Neo said, "She finishes."', ['Neo said, "I finished."', 'Neo said, "I have finished."', 'Neo said, "I had finished."'], 'Her pronoun would have been I, not she, and the verb would be past.'),
+    k(5, 'Why does the verb often move back a step in reported speech?', 'Because the speech happened earlier than the moment of reporting', ['Because indirect speech must be shorter', 'Because the pronoun changes', 'Because quotation marks are removed'], 'The words were said in the past, so the verb shifts to the past.'),
+  ],
+};
+
+export const UNITS_ENGLISH3: Unit[] = [U21, U22, U23, U24, U25, U26, U27, U28, U29, U30];
