@@ -505,4 +505,71 @@ const U28: Unit = {
     k(5, `Waarom hersien jy eers en redigeer jy daarna?`, `Spelling regmaak is nutteloos as jy later sinne skrap`, [`Spelling maak nie saak nie`, `Redigeer is moeiliker as hersien`, `Hersien verander net die slotsin`], `Eers die inhoud, dan die fyn foutjies.`),
   ],
 };
-export const UNITS_AFRIKAANS3: Unit[] = [U21, U22, U23, U24, U25, U26, U27, U28];
+
+// ---------------------------------------------------------------- 29 vertelling
+const KAARTE = `<g ${S}>
+<rect x="11" y="80" width="66" height="130" rx="10" fill="#cfe8ff"/>
+<rect x="89" y="80" width="66" height="130" rx="10" fill="#ffd9a8"/>
+<rect x="167" y="80" width="66" height="130" rx="10" fill="#f5b5c8"/>
+<rect x="245" y="80" width="66" height="130" rx="10" fill="#fff3b0"/>
+<rect x="323" y="80" width="66" height="130" rx="10" fill="#c7f0c2"/>
+</g>
+<g ${S} stroke-linejoin="round">
+<path d="M26 142 L44 118 L62 142 Z" fill="#e8743b"/><rect x="31" y="142" width="26" height="22" fill="#fff"/>
+<path d="M130 108 L110 148 L126 148 L114 178 L142 134 L126 134 Z" fill="#ffd23f"/>
+<circle cx="188" cy="130" r="7" fill="#fff"/><circle cx="212" cy="150" r="7" fill="#fff"/><circle cx="190" cy="170" r="7" fill="#fff"/>
+<circle cx="278" cy="140" r="20" fill="#ffd23f"/><path d="M270 164 h16 v10 h-16 Z" fill="#999"/>
+<path d="M356 170 C320 140 336 118 356 138 C376 118 392 140 356 170 Z" fill="#e85d5d"/>
+</g>
+<path d="M30 250 H360" stroke="#333" stroke-width="4" stroke-linecap="round"/><path d="M345 238 L365 250 L345 262" fill="none" stroke="#333" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<g fill="#333"><path d="M78 145 l9 0 m-4 -5 l5 5 l-5 5" stroke="#333" stroke-width="3" fill="none"/><path d="M156 145 l9 0 m-4 -5 l5 5 l-5 5" stroke="#333" stroke-width="3" fill="none"/><path d="M234 145 l9 0 m-4 -5 l5 5 l-5 5" stroke="#333" stroke-width="3" fill="none"/><path d="M312 145 l9 0 m-4 -5 l5 5 l-5 5" stroke="#333" stroke-width="3" fill="none"/></g>`;
+
+const U29: Unit = {
+  id: 'afrikaans-vertelling',
+  title: B('Skryf: stories en persoonlike vertelling', 'Writing: stories and personal narratives'),
+  blurb: A(`Skryf 'n storie wat 'n begin, 'n probleem en 'n goeie einde het.`),
+  pic: 'writing-hand',
+  ages: ['6-8', '9-11'],
+  pages: [
+    pg(`Hoe 'n storie gebou is`, `'n Vertelling het dele wat in volgorde kom:\n\n1. Inleiding: wie, waar en wanneer.\n2. Probleem: iets gebeur.\n3. Gebeure: die karakters probeer iets doen.\n4. Oplossing: die probleem word opgelos.\n5. Afsluiting: die einde, dikwels wat die karakter gevoel of geleer het.\n\nTik die kaarte om elke deel te sien.`, 'open-book', undefined, {
+      svg: KAARTE,
+      parts: [
+        ['inleiding', 44, 195, 'Inleiding', 'Wie? Waar? Wanneer? Dis hier waar jy die karakters en die plek voorstel.'],
+        ['probleem', 122, 195, 'Probleem', 'Iets gaan skeef of iets moet gebeur. Dit hou die leser nuuskierig.'],
+        ['gebeure', 200, 195, 'Gebeure', 'Die karakters probeer die probleem hanteer. Een ding lei tot die volgende.'],
+        ['oplossing', 278, 195, 'Oplossing', 'Die probleem word opgelos. Dit is die oomblik van die meeste spanning of verligting.'],
+        ['afsluiting', 356, 195, 'Afsluiting', 'Die einde: wat het die karakter geleer of gevoel?'],
+      ],
+    }),
+    pg('Verlede tyd en tydwoorde', `Stories word in die verlede tyd vertel: Ek het gespeel. Ons het geloop. Hy het gesing. Die werkwoord word met het en ge- gebou. Bly in dieselfde tyd; moenie middel in die storie na die teenwoordige tyd spring nie.\n\nTydwoorde wys die volgorde:\neers, toe, daarna, terwyl, skielik, later, uiteindelik, die volgende dag.\n\n"Toe" beteken in die verlede: Toe ons by die see aankom, het die son geskyn.`, 'hourglass-not-done'),
+    pg('Gesprek en beeldende woorde', `Dialoog (gesprek) skryf jy in aanhalingstekens. Elke nuwe spreker kry 'n nuwe reël:\n\n"Dis koud!" het ek geskree.\n"Kom, ons gaan speel," het Ma gelag.\n\nBeeldende woorde laat die leser sien, hoor en voel. In plaas van "Die see was groot" skryf jy: "Die golwe het donderend teen die rotse gebreek." In plaas van "Sy was bang" skryf jy: "Haar hande het gebewe."`, 'speech-balloon'),
+    pg('My eerste dag by die strand', `Verlede Desember het ons vir die eerste keer na die see gery. Ek was tien jaar oud en ek het nog nooit 'n golf gesien nie. Toe ons by Hermanus aankom, het die son helder geskyn. Eers het ek net by die water gestaan, want ek was bang.\n\nSkielik het 'n golf my voete natgemaak. "Dis koud!" het ek geskree, maar toe het ek gelag. Daarna het ek en my boetie 'n sandkasteel gebou terwyl Ma die kos uitgepak het. Teen die aand was ek moeg, bruin gebrand en baie gelukkig. Ek sal daardie dag nooit vergeet nie.\n\nHierdie is 'n persoonlike vertelling: dit gaan oor iets wat die skrywer self beleef het, in die eerstepersoon ("ek").`, 'beach-with-umbrella'),
+  ],
+  asks: [
+    k(1, `Watter deel van 'n storie sê wie, waar en wanneer?`, `Die inleiding`, [`Die oplossing`, `Die afsluiting`, `Die probleem`], `Die inleiding stel karakters en plek voor.`),
+    k(1, `Watter sin is in die verlede tyd?`, `Ek het gister gespeel.`, [`Ek speel nou saam met my maats.`, `Ek gaan môre saam met hulle speel.`, `Ek wil graag saam met hulle speel.`], `Het + ge- maak die verlede tyd.`),
+    k(1, `Watter woord wys volgorde in tyd?`, `daarna`, [`groot`, `mooi`, `blou`], `Daarna sê wat volgende gebeur het.`),
+    k(1, `Hoe skryf jy dialoog?`, `In aanhalingstekens`, [`Binne hakies na elke sin`, `Met 'n sterretjie voor elke reël`, `Sonder enige spesiale teken`], `Wat iemand sê, gaan tussen aanhalingstekens.`),
+    k(2, `Watter sin hoort eerste? (a) Toe het ek die water ingehardloop. (b) Eers het ek my skoene uitgetrek. (c) Daarna het ek 'n sandkasteel gebou.`, `Eers het ek my skoene uitgetrek.`, [`Toe het ek die water ingehardloop.`, `Daarna het ek 'n sandkasteel gebou.`, `Dit maak nie saak nie.`], `Eers wys dat dit die eerste stap is.`),
+    k(2, `Watter sin is die beste storie-inleiding?`, `Dit was 'n warm Saterdag in Hermanus toe Lerato strand toe gestap het.`, [`Die einde van die lang dag was daar.`, `Toe het almal weer huis toe gegaan.`, `Dit was alles wat daar kon gebeur.`], `Die inleiding sê wanneer, waar en wie.`),
+    k(2, `"Gister het ons na die see gery. Ons het sandkastele gebou. Toe loop Ma na die winkel." Watter sin is in die verkeerde tyd?`, `Toe loop Ma na die winkel.`, [`Gister het ons na die see gery.`, `Ons het sandkastele gebou.`, `Almal is korrek.`], `Dit moet wees: Toe het Ma na die winkel geloop.`),
+    k(2, `Watter sin is die beeldendste?`, `Die golwe het donderend teen die rotse gebreek.`, [`Die see was baie groot en blou.`, `Daar was baie golwe in die see.`, `Ek het die see van ver af gesien.`], `Beeldende woorde laat jou die gebeure sien en hoor.`),
+    k(2, `"Ek bou 'n sandkasteel terwyl Ma die kos uitpak." Wat beteken terwyl?`, `Op dieselfde tyd`, [`Daarna, as die ander ding klaar is`, `Voor dit alles begin het`, `Nooit, in die hele storie`], `Albei dinge gebeur gelyk.`),
+    k(2, `Watter sin is in die eerste persoon?`, `Ek het my voete in die water gesteek.`, [`Hy het sy voete in die water gesteek.`, `Sy het haar voete in die water gesteek.`, `Hulle het hul voete in die water gesteek.`], `Die verteller sê "ek".`),
+    k(3, `Watter sin is reg geskryf?`, `"Dis koud!" het ek geskree.`, [`Dis koud! het ek geskree.`, `"Dis koud!" Het ek geskree.`, `"Dis koud! het ek geskree."`], `Die gesproke woorde gaan tussen aanhalingstekens en die spreker-gedeelte buite, met 'n kleinletter.`),
+    k(3, `Wanneer begin jy 'n nuwe reël in 'n gesprek?`, `Wanneer 'n nuwe persoon praat`, [`Na elke komma in die gesprek`, `Wanneer die bladsy vol is`, `Wanneer 'n sin baie lank word`], `Elke spreker kry sy eie reël.`),
+    k(3, `Watter sin wys dat Sipho bang is, sonder om dit te sê?`, `Sipho se hande het gebewe en sy hart het geklop.`, [`Sipho was heeldag by die huis.`, `Sipho het 'n blou hemp en lang broek aangehad.`, `Sipho het sy ma by die deur gegroet.`], `Gebewe hande en hartklop wys vrees.`),
+    k(3, `Watter woord pas? "Ons het sandkastele gebou ___ Ma die kos uitgepak het."`, `terwyl`, [`eers`, `daarna`, `skielik`], `Terwyl verbind twee dinge wat gelyk gebeur.`),
+    k(3, `Wat gebeur in die afsluiting van 'n vertelling?`, `Die storie word afgerond: die karakter se gevoel of les`, [`Die karakters word voorgestel`, `Die probleem begin`, `Die spanning is op sy hoogste`], `Die afsluiting is die einde.`),
+    k(3, `Watter slot pas die beste by "My eerste dag by die strand"?`, `Ek sal daardie dag nooit vergeet nie.`, [`Die golwe is nat en koud.`, `Strande het sand en klippe.`, `Toe begin dit hard reën.`], `Dit rond af met 'n gevoel en pas by 'n persoonlike vertelling.`),
+    k(4, `Hierdie gebeure is deurmekaar: (1) Pieter het Skollie gesoek. (2) Hy het Skollie onder die brug gekry. (3) Op 'n Saterdag het Skollie weggeloop. (4) Pieter was baie bly en het hom vasgehou. (5) Pieter was bekommerd. Watter volgorde is reg?`, `3, 5, 1, 2, 4`, [`5, 3, 1, 2, 4`, `3, 1, 5, 4, 2`, `1, 3, 2, 5, 4`], `Eers loop die hond weg, dan die bekommernis, die soek, die vind en die blydskap.`),
+    k(4, `"Ons het by die dam gekom. Sipho trek sy skoene uit en spring in. Die water was koud." Watter sin is in die verkeerde tyd?`, `Sipho trek sy skoene uit en spring in.`, [`Ons het by die dam gekom.`, `Die water was koud.`, `Almal is korrek.`], `Dit moet wees: Sipho het sy skoene uitgetrek en ingespring.`),
+    k(4, `Watter opening trek die leser die beste in?`, `Die donderweer het die huis laat bewe toe ek wakker word.`, [`Ek het 'n storie om te vertel.`, `Dit was 'n gewone dag vir almal.`, `Eendag, lank, lank gelede, het iemand gewoon.`], `Dit wys 'n tyd, 'n plek en spanning.`),
+    k(4, `"Die ou man het stadig geloop." Watter herskryf is die beste?`, `Die ou man het met swaar tree gesukkel.`, [`Die ou man het baie gestap.`, `Die man was baie oud en grys.`, `Die ou man het stadig stadig stadig geloop.`], `Beeldende woorde en besonderhede maak die prentjie duidelik.`),
+    k(4, `Wat maak "My eerste dag by die strand" 'n persoonlike vertelling?`, `Die skrywer vertel iets wat hy self beleef het, as "ek"`, [`Diere praat met mekaar in die storie`, `Die storie speel af in 'n towerland`, `Die verteller is 'n vreemdeling by die see`], `Persoonlik beteken: oor die skrywer se eie ervaring.`),
+    k(5, `Watter sin gebruik "toe" reg?`, `Toe ons by die see kom, het dit gereën.`, [`Toe ons môre by die see aankom, sal dit reën.`, `Toe ek nou skryf, hou ek van stories.`, `Toe ek eendag groot is, gaan ek soontoe.`], `Toe beteken wanneer in die verlede.`),
+    k(5, `"Ek was bang en toe was ek veilig." Hoe kan jy hierdie opsomming in 'n goeie vertelling verander?`, `Wys wat ek gesien en gedoen het`, [`Dit net korter en vinniger maak`, `Alle dialoog uit die storie verwyder`, `Alles in die teenwoordige tyd skryf`], `Besonderhede en gebeure maak 'n opsomming 'n storie.`),
+    k(5, `"Anna het in die Bosveld gebly. Een dag het sy 'n olifant gesien. Sy was baie bang. Dit was 'n wonderlike dag." Watter storiedeel ontbreek die duidelikste?`, `Die oplossing: wat sy gedoen het`, [`Die inleiding met die karakter`, `Die ruimte waar dit gebeur`, `Die titel van die storie`], `Die probleem is daar, maar ons weet nie hoe sy dit hanteer het nie.`),
+  ],
+};
+export const UNITS_AFRIKAANS3: Unit[] = [U21, U22, U23, U24, U25, U26, U27, U28, U29];
