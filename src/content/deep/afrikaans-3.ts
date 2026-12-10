@@ -445,4 +445,64 @@ const U27: Unit = {
     k(5, `Watter reël het alliterasie én klanknabootsing?`, `Plip-plop, plip-plop, plas die plasse`, [`Pang! sê die geweer by die hek`, `Die slim slang sluip stil`, `Die kat slaap op die mat`], `Plip-plop boots die geluid na, en plip, plop, plas en plasse begin almal met p. Die ander het die een of die ander nie.`),
   ],
 };
-export const UNITS_AFRIKAANS3: Unit[] = [U21, U22, U23, U24, U25, U26, U27];
+
+// ---------------------------------------------------------------- 28 paragraaf en skryfproses
+const SANDWICH = `<ellipse cx="200" cy="268" rx="170" ry="20" fill="#e9eef5" ${S}/>
+<path d="M85 120 Q85 45 200 45 Q315 45 315 120 Z" fill="#e8b86d" ${S}/>
+<path d="M120 80h12M170 66h12M225 72h12M270 90h12" stroke="#fff3d0" stroke-width="3" stroke-linecap="round"/>
+<path d="M75 122 Q95 142 115 122 Q135 142 155 122 Q175 142 195 122 Q215 142 235 122 Q255 142 275 122 Q295 142 325 122 L325 138 L75 138 Z" fill="#7bc86c" ${S} stroke-linejoin="round"/>
+<rect x="85" y="138" width="230" height="22" rx="6" fill="#ef6b5b" ${S}/>
+<path d="M80 160 L320 160 L300 188 L100 188 Z" fill="#ffd95a" ${S} stroke-linejoin="round"/>
+<rect x="85" y="188" width="230" height="18" rx="6" fill="#d98f7c" ${S}/>
+<path d="M85 206 H315 V222 Q315 244 290 244 H110 Q85 244 85 222 Z" fill="#e8b86d" ${S}/>`;
+
+const U28: Unit = {
+  id: 'afrikaans-paragraaf',
+  title: B('Skryf: die paragraaf en die skryfproses', 'Writing: the paragraph and the writing process'),
+  blurb: A(`Bou 'n paragraaf soos 'n toebroodjie en werk deur die stappe van goeie skryf.`),
+  pic: 'memo',
+  ages: ['9-11'],
+  pages: [
+    pg('Een idee per paragraaf', `'n Paragraaf is 'n groepie sinne oor een idee. As jy by 'n nuwe idee kom, begin jy 'n nuwe paragraaf op 'n nuwe reël.\n\n'n Goeie paragraaf het:\n• 'n kernsin: dit sê waaroor die paragraaf gaan (gewoonlik die eerste sin);\n• ondersteunende sinne: besonderhede, voorbeelde en redes;\n• 'n slotsin: dit rond af.\n\nAlle sinne hoort by dieselfde idee. 'n Sin wat nie pas nie, moet uit.`, 'page-facing-up'),
+    pg('Die paragraaf-toebroodjie', `Dink aan 'n toebroodjie: die boonste snytjie is die kernsin, die vulsel is die besonderhede en die onderste snytjie is die slotsin. Alles lê op een bord: een idee.`, 'sandwich', undefined, {
+      svg: SANDWICH,
+      parts: [
+        ['kern', 200, 85, 'Kernsin', 'Die boonste snytjie: sê reguit waaroor die paragraaf gaan.'],
+        ['besonder', 200, 148, 'Besonderhede', 'Die vulsel: ondersteunende sinne met feite, voorbeelde en redes.'],
+        ['vulsel2', 200, 175, 'Meer besonderhede', 'Elke laag voeg iets by. Hoe meer ondersteuning, hoe sterker die paragraaf.'],
+        ['slot', 200, 228, 'Slotsin', 'Die onderste snytjie: maak die paragraaf toe en onthou die hoofgedagte.'],
+        ['bord', 200, 268, 'Een bord, een idee', 'Alles in die paragraaf gaan oor een idee.'],
+      ],
+    }),
+    pg('Verbindingswoorde', `Verbindingswoorde plak sinne aan mekaar en wys hoe hulle verband hou:\n• volgorde: eerstens, tweedens, daarna, laastens, ten slotte\n• byvoeging: ook, verder\n• rede: omdat, daarom, want\n\nVoorbeeld: Ons skool het 'n tuin. Eerstens groei daar groente. Verder is dit 'n plek vir leer. Daarom is ons trots daarop.\n\nTen slotte hoort meestal naby die einde van die paragraaf.`, 'link'),
+    pg('Die skryfproses', `Goeie skrywers skryf nie net een keer nie. Hulle gaan deur stappe:\n\n1. Dinkskrum: skryf idees neer, byvoorbeeld in 'n kopkaart (onderwerp in die middel, idees as takke).\n2. Eerste weergawe: skryf alles neer.\n3. Hersien: kyk na inhoud en volgorde. Is alles duidelik? Pas elke sin?\n4. Redigeer: verbeter spelling, leestekens en hoofletters.\n5. Proeflees: lees dit nog een keer deur vir oorgeslaande foute.\n6. Finale weergawe: skryf of tik die skoon kopie.`, 'writing-hand'),
+    pg('Voorbeeld', `My gunsteling-dier is die skilpad. Eerstens is hy rustig en nooit haastig nie. Tweedens dra hy sy eie huis op sy rug, sodat hy altyd veilig is. Verder kan sommige skilpaaie meer as honderd jaar oud word. Daarom dink ek die skilpad is een van die interessantste diere.\n\nSoek die kernsin, die besonderhede en die slotsin. Watter verbindingswoorde sien jy?`, 'turtle'),
+  ],
+  asks: [
+    k(1, `Wat is 'n kernsin?`, `Die sin wat die hoofgedagte gee`, [`Die laaste sin van 'n lang storie`, `Die sin met die meeste woorde in`, `Die titel van die boek of storie`], `Die kernsin gee die hoofgedagte.`),
+    k(1, `Oor hoeveel idees gaan 'n goeie paragraaf?`, `Een`, [`Twee`, `Drie`, `So veel as moontlik`], `Een paragraaf, een idee.`),
+    k(1, `Watter woord is 'n verbindingswoord?`, `eerstens`, [`tafel`, `groot`, `loop`], `Eerstens wys die volgorde.`),
+    k(1, `Wat is die eerste stap van die skryfproses?`, `Dinkskrum`, [`Finale weergawe`, `Proeflees`, `Redigeer`], `Jy dink eers aan idees voor jy skryf.`),
+    k(2, `Lees: (1) Daar groei groente soos beet en wortels. (2) Ons skool het 'n pragtige tuin. (3) Die kinders gee elke dag water. (4) Dit is dus 'n plek waar ons leer en saamwerk. Watter sin is die kernsin?`, `Ons skool het 'n pragtige tuin.`, [`Daar groei groente soos beet en wortels.`, `Die kinders gee elke dag water.`, `Dit is dus 'n plek waar ons leer en saamwerk.`], `Dit sê waaroor die paragraaf gaan; die ander gee besonderhede of rond af.`),
+    k(2, `Watter sin pas NIE? "Ons skool het 'n pragtige tuin. Daar groei groente soos beet en wortels. Pa ry 'n rooi kar. Die kinders gee elke dag water."`, `Pa ry 'n rooi kar.`, [`Daar groei groente soos beet en wortels.`, `Die kinders gee elke dag water.`, `Ons skool het 'n pragtige tuin.`], `Dit gaan nie oor die tuin nie.`),
+    k(2, `"My hond Skollie is baie slim. Hy kan sit, lê en rol. Hy maak die hek met sy snoet oop. Dis hoekom ek dink Skollie die slimste hond is." Watter sin is die slotsin?`, `Dis hoekom ek Skollie die slimste hond vind.`, [`Hy kan sit, lê en rol as ek sê.`, `My hond Skollie is baie slim en lief.`, `Hy maak die hek met sy snoet oop.`], `Die laaste sin sluit af.`),
+    k(2, `Wat doen jy by die stap hersien?`, `Jy kyk na inhoud en volgorde`, [`Jy verbeter net die spelling`, `Jy skryf die titel bo-aan`, `Jy gee die opstel in by die juffrou`], `Hersien gaan oor wat jy sê en in watter volgorde.`),
+    k(2, `Wat doen jy by die stap redigeer?`, `Jy verbeter spelling, leestekens en hoofletters`, [`Jy skryf nuwe idees vir die opstel neer`, `Jy verander die volgorde van paragrawe`, `Jy kies 'n goeie opskrif`], `Redigeer is die foutjies regmaak.`),
+    k(2, `Wat is 'n kopkaart?`, `'n Kaart met die onderwerp in die middel en idees as takke`, [`'n Kaart van Suid-Afrika en sy provinsies`, `'n Lys van baie moeilike woorde`, `'n Tekening van 'n mens se kop`], `Dit help jou om idees te versamel.`),
+    k(3, `Watter volgorde van die skryfproses is reg?`, `dinkskrum, eerste weergawe, hersien, redigeer, proeflees, finale weergawe`, [`eerste weergawe, dinkskrum, redigeer, hersien, finale weergawe, proeflees`, `dinkskrum, redigeer, eerste weergawe, hersien, proeflees, finale weergawe`, `hersien, dinkskrum, eerste weergawe, proeflees, redigeer, finale weergawe`], `Jy beplan, skryf, hersien, redigeer en proeflees voor die finale weergawe.`),
+    k(3, `Kies die regte verbindingswoord: "Ons het binne gebly, ___ dit het gereën."`, `omdat`, [`daarom`, `eerstens`, `ten slotte`], `Omdat gee die rede. Daarom sou die oorsaak omkeer.`),
+    k(3, `Die kernsin is "Die Karoo is 'n droë streek." Watter sin ondersteun dit NIE?`, `Kaapstad het 'n beroemde berg.`, [`Daar val min reën in die streek.`, `Die gras is dor in die somer.`, `Riviere is dikwels heeltemal droog.`], `Dit gaan oor Kaapstad en nie oor droogte nie.`),
+    k(3, `Wanneer begin jy 'n nuwe paragraaf?`, `Wanneer jy by 'n nuwe idee kom`, [`Na elke drie sinne wat jy skryf`, `Wanneer jy moeg word van skryf`, `Wanneer jy die woord "en" skryf`], `Een idee per paragraaf.`),
+    k(3, `Wat wys eerstens, tweedens en ten slotte?`, `Die volgorde van idees of stappe`, [`Die rede vir iets wat gebeur het`, `Dat iets nie waar is nie`, `Wie in die storie praat`], `Dit is volgorde-woorde.`),
+    k(3, `Wat staan in die middel van 'n kopkaart?`, `Die onderwerp`, [`Die slotsin`, `Die spelfoute`, `Die datum`], `Al die idees groei uit die onderwerp.`),
+    k(4, `Hierdie sinne is deurmekaar: (1) Daarna het ons 'n vuur gemaak en worse gebraai. (2) Eers het ons die tent opgeslaan. (3) Ons het verlede naweek in die Bosveld gekamp. (4) Dit was 'n wonderlike naweek. Watter volgorde maak die beste paragraaf?`, `3, 2, 1, 4`, [`2, 3, 1, 4`, `4, 3, 2, 1`, `1, 2, 3, 4`], `Sin 3 sê waaroor dit gaan, sin 2 en 1 volg in volgorde, en sin 4 sluit af.`),
+    k(4, `"Eerstens het ons verf gekoop. Daarna het ons die muur geverf. Laastens het ons die kwaste skoongemaak." Watter kernsin pas die beste?`, `Ons klas het 'n muur geverf.`, [`Verf is duur.`, `Kwaste is nodig.`, `Die muur was vuil.`], `Die kernsin moet die hele paragraaf dek.`),
+    k(4, `Anna lees haar opstel en sien dat twee sinne omgeruil moet word. Watter stap doen sy?`, `Hersien`, [`Redigeer`, `Proeflees`, `Dinkskrum`], `Die volgorde van sinne is deel van die inhoud.`),
+    k(4, `Pieter verbeter 'n spelfout en sit 'n hoofletter by 'n naam. Watter stap is dit?`, `Redigeer`, [`Hersien`, `Dinkskrum`, `Eerste weergawe`], `Spelling, leestekens en hoofletters word by redigeer reggemaak.`),
+    k(4, `Waarom is dit 'n probleem as 'n paragraaf met "Ten slotte" begin?`, `Dit wys die einde terwyl dit nog begin`, [`Dit is 'n spelfout`, `Dit klink te lank`, `Dit moet altyd 'n vraag wees`], `Ten slotte hoort naby die einde.`),
+    k(5, `Sinne: A "Verder moet jy genoeg water drink." B "Daarom is dit slim om gesond te leef." C "Eerstens moet jy gesonde kos eet." D "Gesonde gewoontes hou jou liggaam sterk." E "Laastens moet jy elke dag beweeg." Watter volgorde maak die beste paragraaf?`, `D, C, A, E, B`, [`C, A, E, D, B`, `D, A, C, E, B`, `B, C, A, E, D`], `D is die kernsin, C-A-E volg in volgorde (eerstens, verder, laastens) en B rond af.`),
+    k(5, `"Ek hou van my skool. Ons skool het 'n groot sportveld. My boetie hou van sokker. Vandag het ons ook geld ingesamel." Wat is die grootste fout van hierdie paragraaf?`, `Dit spring van idee na idee`, [`Dit het te min sinne`, `Dit begin met 'n kernsin`, `Dit gebruik te veel verbindingswoorde`], `Die sinne gaan nie almal oor dieselfde idee nie.`),
+    k(5, `Waarom hersien jy eers en redigeer jy daarna?`, `Spelling regmaak is nutteloos as jy later sinne skrap`, [`Spelling maak nie saak nie`, `Redigeer is moeiliker as hersien`, `Hersien verander net die slotsin`], `Eers die inhoud, dan die fyn foutjies.`),
+  ],
+};
+export const UNITS_AFRIKAANS3: Unit[] = [U21, U22, U23, U24, U25, U26, U27, U28];
