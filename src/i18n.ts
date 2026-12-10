@@ -8,6 +8,8 @@ export type Lang = 'af' | 'en';
 export const LANGS: Lang[] = ['af', 'en'];
 export const LANG_NAME: Record<Lang, string> = { af: 'Afrikaans', en: 'English' };
 
+import { MINE_SAY } from './farm/mine-text';
+
 type Pair = { af: string; en: string };
 type Many = { af: string[]; en: string[] };
 
@@ -441,6 +443,7 @@ export const SAY = {
   gameMaps: { af: 'Kaarte en rigtings', en: 'Maps and directions' },
   bibleRightIs: { af: 'Die regte antwoord is:', en: 'The right answer is:' },
   drawPraise: { af: "Mooi so! Wat 'n pragtige prentjie!", en: 'Well done! What a lovely picture!' },
+  ...MINE_SAY,
 } satisfies Record<string, Pair>;
 
 export type SayKey = keyof typeof SAY;

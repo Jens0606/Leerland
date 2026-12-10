@@ -121,6 +121,8 @@ export function chooseTask(farm: Farm, w: Worker, now: number): { task?: Task; r
     return path && found ? { ...(found as { type: TaskType; at: Spot; itemId?: number }), path } : undefined;
   };
 
+  // a miner who has been sent down the mine is down there (see mine.ts)
+  if (w.job === 'miner' && farm.mine?.crew[w.id]) return { reason: 'nothing' };
   if (w.job === 'lumberjack' || w.job === 'miner') {
     const wanted: NodeKind[] = w.job === 'lumberjack' ? ['tree'] : ['rock', 'clay'];
     const mat = (k: NodeKind): Mat => (k === 'tree' ? 'wood' : k === 'rock' ? 'stone' : 'clay');
@@ -306,7 +308,7 @@ function wildNear(farm: Farm, now: number): Record<NodeKind, number> {
 export function catchUp(farm: Farm, seconds: number, now: number): Away {
   const away: Away = { wood: 0, stone: 0, clay: 0 };
   const time = Math.min(Math.max(0, seconds), AWAY_MAX);
-  const jobs = farm.workers.filter((w) => w.job === 'lumberjack' || w.job === 'miner');
+  const jobs = farm.workers.filter((w) => w.job === 'lumberjack' || (w.job === 'miner' && !farm.mine?.crew[w.id]));
   if (!jobs.length || time < SECONDS_PER_UNIT) return away;
   const wild = wildNear(farm, now);
   for (const w of jobs) {
