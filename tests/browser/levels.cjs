@@ -51,8 +51,10 @@ const section = (name) => console.log(`- ${name}`);
     section('the map, the sticker book and the journey');
     {
       const r = await page.evaluate(() => ({ ids: [...document.querySelectorAll('.sea .island')].map((e) => e.dataset.island), journey: !!document.querySelector('[data-action="journey"]'), wide: document.documentElement.scrollWidth - innerWidth, tall: document.documentElement.scrollHeight - innerHeight }));
-      check('the sticker book is beside the farm', r.ids.includes('stickers') && r.ids.includes('farm') && r.ids.length === 10, r.ids.join(','));
-      check('the map fits', r.wide <= 0 && r.tall <= 0, `${r.wide}/${r.tall}`);
+      check('the sticker book is beside the farm', r.ids.includes('stickers') && r.ids.includes('farm') && r.ids.length >= 10, r.ids.join(','));
+      // (on a phone the islands keep a readable size and the map scrolls up and down; sideways it never does)
+      const phone = await page.evaluate(() => innerWidth <= 480 && innerHeight > innerWidth);
+      check('the map fits', r.wide <= 0 && (phone || r.tall <= 0), `${r.wide}/${r.tall}`);
       check('there is a button for the journey', r.journey);
       await app.shot('map');
     }

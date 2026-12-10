@@ -1,7 +1,9 @@
 // One island: its games, as big cards.
 import { go, replace, state, type Screen } from '../app';
 import { listProgress } from '../db';
-import { t, ui } from '../i18n';
+import { lang, t, ui } from '../i18n';
+import { SUBJECT_NAME } from '../subjects-text';
+import { subjectOf } from '../subjects';
 import { playersOfSeats } from '../games/duel/seats';
 import { avatar } from './common';
 import { say } from '../voice/player';
@@ -31,7 +33,24 @@ export async function islandScreen(args: string[]): Promise<Screen> {
       go(`/game/${g.id}`);
     }, pic(g.pic, 'game-pic'), h('span', { class: 'game-name' }, t(g.title)), island.quiet ? null : badge);
     b.dataset.game = g.id;
+    b.dataset.subject = subjectOf(g.id, g.island, lang()) ?? '';
     cards.append(b);
+  }
+  // a big island (many subjects) can be narrowed down to one subject
+  const subjects = [...new Set(games.map((g) => subjectOf(g.id, g.island, lang())).filter((x): x is NonNullable<typeof x> => !!x))];
+  let filter: HTMLElement | null = null;
+  if (games.length >= 6 && subjects.length >= 2) {
+    filter = h('div', { class: 'island-filter', role: 'group', 'aria-label': ui('bySubject') });
+    const pick = (id: string) => {
+      [...filter!.children].forEach((c) => c.classList.toggle('on', (c as HTMLElement).dataset.subject === id));
+      cards.querySelectorAll<HTMLElement>('.game-card').forEach((c) => (c.hidden = id !== '' && c.dataset.subject !== id));
+    };
+    for (const id of ['', ...subjects]) {
+      const chip = button(id === '' ? 'plain on' : 'plain', () => pick(id), id === '' ? t('filterAll') : ui(SUBJECT_NAME[id as keyof typeof SUBJECT_NAME]));
+      chip.dataset.subject = id;
+      chip.dataset.action = 'filter';
+      filter.append(chip);
+    }
   }
   // the island for two shows who plays, and lets them change
   const pair = island.id === 'together' ? playersOfSeats(state.together?.seats) : null;
@@ -48,6 +67,7 @@ export async function islandScreen(args: string[]): Promise<Screen> {
     topBar({ title: t(island.title), say: [t(island.title), t('chooseGame')], right: [playerChip()] }),
     who,
     h('div', { class: 'island-hero' }, pic(island.pic, 'hero-animal'), h('div', { class: 'spoken' }, h('h2', {}, t('chooseGame')), speaker(() => t('chooseGame')))),
+    filter,
     cards,
   );
   void go;

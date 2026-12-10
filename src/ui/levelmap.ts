@@ -112,7 +112,7 @@ export async function levelMapScreen(id: string): Promise<Screen> {
   focus();
   const el = h('main', { class: 'screen levelmap-screen' },
     topBar({ title: t(g.title), say: [t(g.title)], right: [playerChip()] }),
-    h('div', { class: 'map-head' }, settingRow, h('div', { class: 'map-go' }, info, play)),
+    h('div', { class: 'map-head' }, h('small', { class: 'map-setting-label' }, ui('levelSetting')), settingRow, h('div', { class: 'map-go' }, info, play)),
     scroller,
   );
   return { el };

@@ -6,7 +6,7 @@ import { go, state, type Screen } from '../app';
 import { getValue, setValue } from '../db';
 import { PER_GAME, THEMES, TIER_NAME, countOf, type Sticker } from '../content/stickers';
 import { lang, t, ui } from '../i18n';
-import { GAMES } from '../games/registry';
+import { GAMES, type Game } from '../games/registry';
 import { say } from '../voice/player';
 import { button, h, pic } from './dom';
 import { playerChip, speaker, topBar } from './common';
@@ -31,7 +31,9 @@ export async function stickerScreen(): Promise<Screen> {
   const boardKey = `stickerboard:${p.id}`;
   let placed = (await getValue<Placed[]>(boardKey)) ?? [];
   const body = h('div', { class: 'sticker-body' });
-  const games = GAMES.filter((g) => g.ages.includes(p.age) || (col[g.id]?.length ?? 0) > 0);
+  const games: Array<Pick<Game, 'id' | 'title' | 'pic'>> = GAMES.filter((g) => g.ages.includes(p.age) || (col[g.id]?.length ?? 0) > 0);
+  // the stickers of the daily challenge (streaks) have a page of their own
+  if ((col.daily?.length ?? 0) > 0) games.push({ id: 'daily', title: 'dailyTitle', pic: 'fire' });
 
   const toggle = h('div', { class: 'sticker-toggle' });
   for (const m of ['guided', 'free'] as const) {

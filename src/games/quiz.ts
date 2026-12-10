@@ -4,7 +4,7 @@
 // child is doing. At the challenge level a clock runs and there is a score
 // to beat.
 import { back, go, replace, state, type Screen } from '../app';
-import { getProgress } from '../db';
+import { getProgress, type RoundSaved } from '../db';
 import { t, ui } from '../i18n';
 import { PASS_STARS, LEVELS, type Challenge, clockFactor, isTimed, levelClock, nextTier, pickTier, roundLength, roundStars, tierAt, tierRange, type Level, type TierBands } from '../levels';
 import { takePlayContext } from './levelplay';
@@ -92,6 +92,8 @@ export interface QuizSpec {
   level?: { n: number; setting: Challenge };
   /** clips said once, before the first question */
   intro?: string[];
+  /** runs after the round is stored, before the panel is shown (the daily challenge adds its streak reward here) */
+  afterRound?: (saved: RoundSaved) => Promise<void>;
   /** a button "on to the next one" on the panel at the end */
   next?: () => void;
   /** what "again" does, when it is not simply another round (a story is read again first) */
@@ -431,6 +433,7 @@ export function quizScreen(spec: QuizSpec): Promise<Screen> {
         startedAt,
       };
       const saved = await storeRound(f);
+      await spec.afterRound?.(saved);
       if (disposed) return;
       stage.replaceChildren();
       answers.replaceChildren();

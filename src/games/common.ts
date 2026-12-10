@@ -79,6 +79,11 @@ export interface ResultActions {
   next?: () => void;
 }
 
+/** A round button with its name under it (an icon alone is not always understood). */
+function labelled(b: HTMLElement, text: string): HTMLElement {
+  return h('div', { class: 'result-act' }, b, h('small', {}, text));
+}
+
 /** The panel at the end of a round: stars, praise, and what to do next. */
 export function showResults(host: HTMLElement, f: Finished, saved: RoundSaved, actions: ResultActions, extra?: HTMLElement): HTMLElement {
   const row = stars(0, 'huge');
@@ -129,7 +134,7 @@ export function showResults(host: HTMLElement, f: Finished, saved: RoundSaved, a
     saved.newBest ? h('p', { class: 'new-best' }, t('newBest')) : null,
     score,
     h('div', { class: 'results-total' }, total, toFarm, earned, won, opened),
-    h('div', { class: 'results-actions' }, backBtn, again, next));
+    h('div', { class: 'results-actions' }, labelled(backBtn, t('back')), labelled(again, t('again')), next ? labelled(next, t('next')) : null));
   host.append(panel);
   void (async () => {
     sfx('win');
