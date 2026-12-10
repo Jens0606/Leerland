@@ -505,3 +505,99 @@ const U18: Unit = {
     q(5, ['’n Klokkie lui in ’n glaspot. Lug word uit die pot gepomp. Wat verwag jy?', 'A bell rings inside a glass jar. Air is pumped out of the jar. What do you expect?'], ['Die klank word al sagter, tot dit amper nie meer te hoor is nie', 'The sound gets softer and softer, until it can hardly be heard'], [['Die klank word harder', 'The sound gets louder'], ['Die klank word hoër', 'The sound gets higher'], ['Die klank bly dieselfde', 'The sound stays the same']], ['Met minder lug is daar minder deeltjies om die vibrasie te dra.', 'With less air there are fewer particles to carry the vibration.']),
   ],
 };
+
+// ---------- Unit 19: energy transfer, input and output ----------
+const chainSvg =
+  `<circle cx="62" cy="62" r="30" fill="#ffd54f" ${S}/>` +
+  [0, 45, 90, 135, 180, 225, 270, 315].map((a) => `<line x1="${62 + 38 * Math.cos((a * Math.PI) / 180)}" y1="${62 + 38 * Math.sin((a * Math.PI) / 180)}" x2="${62 + 52 * Math.cos((a * Math.PI) / 180)}" y2="${62 + 52 * Math.sin((a * Math.PI) / 180)}" stroke="#f9a825" stroke-width="5" stroke-linecap="round"/>`).join('') +
+  `<rect x="0" y="262" width="400" height="38" fill="#a1887f" ${S}/>` +
+  `<path d="M200 262 L200 160" stroke="#43a047" stroke-width="7" fill="none"/><path d="M200 220 Q160 215 150 185 Q185 190 200 220Z" fill="#81c784" ${S}/><path d="M200 195 Q240 190 250 160 Q215 165 200 195Z" fill="#81c784" ${S}/><path d="M200 165 Q190 135 200 120 Q212 138 200 165Z" fill="#fdd835" ${S}/>` +
+  `<circle cx="335" cy="170" r="17" fill="#ffcc80" ${S}/><path d="M335 187 L335 232 M335 200 L308 222 M335 200 L362 222 M335 232 L316 262 M335 232 L354 262" stroke="#333" stroke-width="6" stroke-linecap="round" fill="none"/>` +
+  arrow(110, 100, 170, 140, '#fbc02d') + arrow(250, 190, 305, 195, '#66bb6a');
+
+const U19: Unit = {
+  id: 'sci-energy-transfer',
+  title: B('Energie-oordrag: inset en uitset', 'Energy transfer: input and output'),
+  blurb: B('Van die Son na jou bord kos, en van ’n batterij na ’n flits.', 'From the Sun to your plate of food, and from a battery to a torch.'),
+  pic: 'electric-plug',
+  ages: ['6-8', '9-11'],
+  pages: [
+    pg(
+      ['Energie vir alles', 'Energy for everything'],
+      [
+        'Ons het energie nodig om te loop, te leer, te kook en te bou. Energie is in vorme: beweging, hitte, lig en klank, en dit kan gestoor word in kos, hout, steenkool, petrol en batterye.\n\nEnergie-oordrag beteken dat energie van een plek na ’n ander beweeg, of van een vorm na ’n ander verander. Wanneer ’n stoof elektriese energie in hitte verander, is dit ’n oordrag.',
+        'We need energy to walk, learn, cook and build. Energy comes in forms: movement, heat, light and sound, and it can be stored in food, wood, coal, petrol and batteries.\n\nEnergy transfer means energy moves from one place to another, or changes from one form to another. When a stove changes electrical energy into heat, that is a transfer.',
+      ],
+      { pic: 'high-voltage' },
+    ),
+    pg(
+      ['Van die Son na jou', 'From the Sun to you'],
+      [
+        'Byna al ons energie kom van die Son. Plante vang sonlig en gebruik dit om kos (soos mielies) te maak; die energie word as chemiese energie in die plant gestoor. ’n Persoon eet die mielies en gebruik die energie om te beweeg en warm te bly.\n\nDit is ’n energie-ketting: Son → plant → mens. In die Krugerwildtuin: Son → gras → sebra → leeu.\n\nTelkens gaan sommige energie as hitte verlore.',
+        'Almost all our energy comes from the Sun. Plants capture sunlight and use it to make food (such as maize); the energy is stored as chemical energy in the plant. A person eats the maize and uses the energy to move and stay warm.\n\nThis is an energy chain: Sun → plant → person. In the Kruger National Park: Sun → grass → zebra → lion.\n\nAt each step some energy is lost as heat.',
+      ],
+      {
+        diagram: {
+          svg: chainSvg,
+          parts: [
+            part('sun', 62, 62, ['Die Son', 'The Sun'], ['Die bron van byna alle energie op Aarde.', 'The source of almost all energy on Earth.']),
+            part('plant', 200, 190, ['Mielieplant', 'Maize plant'], ['Vang sonlig en stoor die energie as chemiese energie in kos.', 'Captures sunlight and stores the energy as chemical energy in food.']),
+            part('person', 335, 175, ['Mens', 'Person'], ['Eet die mielies en verander die gestoorde energie in beweging en hitte.', 'Eats the maize and changes the stored energy into movement and heat.']),
+            part('a1', 140, 120, ['Sonlig', 'Sunlight'], ['Ligenergie wat na die plant gaan.', 'Light energy moving to the plant.']),
+            part('a2', 280, 192, ['Kos', 'Food'], ['Gestoorde chemiese energie word aan die mens oorgedra.', 'Stored chemical energy is passed to the person.']),
+          ],
+        },
+      },
+    ),
+    pg(
+      ['Inset en uitset', 'Input and output'],
+      [
+        'Elke toestel het ’n inset (die energie wat ingaan) en ’n uitset (die energie wat uitkom).\n\nWaterkoker: elektriese energie in → hitte uit. Flits: chemiese energie in die battery → ligenergie. Radio: elektrisiteit → klank. Strykyster: elektrisiteit → hitte. Waaier: elektrisiteit → beweging. Motor: chemiese energie in petrol → beweging, met hitte en klank. Fiets: jou kos se energie → beweging.\n\nDie nuttige uitset is wat die toestel moet doen.',
+        'Every device has an input (the energy going in) and an output (the energy coming out).\n\nKettle: electrical energy in → heat out. Torch: chemical energy in the battery → light energy. Radio: electricity → sound. Iron: electricity → heat. Fan: electricity → movement. Car: chemical energy in petrol → movement, with heat and sound. Bicycle: your food’s energy → movement.\n\nThe useful output is what the device is meant to do.',
+      ],
+      { pic: 'flashlight' },
+    ),
+    pg(
+      ['Nuttig en vermors', 'Useful and wasted'],
+      [
+        'Nie alle uitset is nuttig nie. ’n Gloeilamp gee lig (nuttig) maar word ook warm (vermors). ’n Motor beweeg (nuttig) maar die enjin word warm en maak lawaai (vermors).\n\nEnergie raak nooit weg nie: die totale hoeveelheid bly dieselfde. Gaan daar 100 J in en kom daar 10 J lig uit, het die ander 90 J as hitte weggegaan.\n\nHoe minder vermors, hoe beter, want ons betaal vir die energie wat ons inset.',
+        'Not all output is useful. A light bulb gives light (useful) but also gets warm (wasted). A car moves (useful) but the engine heats up and makes noise (wasted).\n\nEnergy is never lost: the total amount stays the same. If 100 J goes in and 10 J of light comes out, the other 90 J went off as heat.\n\nThe less wasted, the better, because we pay for the energy we put in.',
+      ],
+      { pic: 'light-bulb', fun: ['’n Ou gloeilamp verander net omtrent 5 uit elke 100 J in lig; ’n LED-lamp baie meer.', 'An old-style bulb changes only about 5 out of every 100 J into light; an LED lamp much more.'] },
+    ),
+    pg(
+      ['Gestoorde energie', 'Stored energy'],
+      [
+        'Gestoorde energie wag om gebruik te word. Dit is in kos, hout, steenkool, petrol, paraffien, aardgas en batterye gestoor as chemiese energie. Dit is losgelaat wanneer ons kos verteer of brandstof brand.\n\nWanneer jy jou hande teen mekaar vryf, word bewegingsenergie hitte deur wrywing. Ligenergie in ’n sonpaneel word elektriese energie. Elke keer verander die vorm, maar die energie bly.',
+        'Stored energy is waiting to be used. It is stored as chemical energy in food, wood, coal, petrol, paraffin, natural gas and batteries. It is released when we digest food or burn fuel.\n\nWhen you rub your hands together, movement energy becomes heat through friction. Light energy in a solar panel becomes electrical energy. Each time the form changes, but the energy stays.',
+      ],
+      { pic: 'battery' },
+    ),
+  ],
+  asks: [
+    q(1, ['Waar kom die energie in kos oorspronklik vandaan?', 'Where does the energy in food originally come from?'], ['Die Son', 'The Sun'], [['Die Maan', 'The Moon'], ['Die wind', 'The wind'], ['Die grond alleen', 'The soil alone']], ['Plante vang sonlig; diere eet plante.', 'Plants capture sunlight; animals eat plants.']),
+    q(1, ['’n Elektriese stoofplaat verander elektriese energie in …', 'An electric stove plate changes electrical energy into …'], ['hitte', 'heat'], [['klank', 'sound'], ['beweging', 'movement'], ['kos', 'food']], ['Die plaat word warm.', 'The plate gets hot.']),
+    q(1, ['In watter een is chemiese energie gestoor?', 'In which one is chemical energy stored?'], ['Kos', 'Food'], [['’n Lig wat skyn', 'A light shining'], ['’n Gesproke woord', 'A spoken word'], ['’n Rollende bal', 'A rolling ball']], ['Kos, brandstof en batterye stoor chemiese energie.', 'Food, fuel and batteries store chemical energy.']),
+    q(1, ['Wat is die inset van ’n radio wat in die muur ingeprop is?', 'What is the input of a radio plugged into the wall?'], ['Elektriese energie', 'Electrical energy'], [['Ligenergie', 'Light energy'], ['Bewegingsenergie', 'Movement energy'], ['Klankenergie', 'Sound energy']], ['Dit werk op elektrisiteit.', 'It runs on electricity.']),
+    q(2, ['’n Waterkoker verander elektriese energie in …', 'A kettle changes electrical energy into …'], ['hitte', 'heat'], [['lig', 'light'], ['klank', 'sound'], ['beweging', 'movement']], ['Die waterkoker verhit water.', 'The kettle heats water.']),
+    q(2, ['Wat is die nuttige uitset van ’n radio?', 'What is the useful output of a radio?'], ['Klank', 'Sound'], [['Hitte', 'Heat'], ['Lig', 'Light'], ['Beweging', 'Movement']], ['Jy gebruik ’n radio om te luister.', 'You use a radio to listen.']),
+    q(2, ['Watter energie-ketting is korrek?', 'Which energy chain is correct?'], ['Son → mielieplant → mens', 'Sun → maize plant → person'], [['Mens → mielieplant → Son', 'Person → maize plant → Sun'], ['Mielieplant → Son → mens', 'Maize plant → Sun → person'], ['Son → mens → mielieplant', 'Sun → person → maize plant']], ['Die energie loop van die Son na plante en dan na die mens.', 'The energy flows from the Sun to plants and then to the person.']),
+    q(2, ['Wat is die nuttige uitset van ’n waaier?', 'What is the useful output of a fan?'], ['Beweging van lug', 'Movement of air'], [['Lig', 'Light'], ['Kos', 'Food'], ['Verf', 'Paint']], ['Die waaier laat lug beweeg.', 'The fan makes the air move.']),
+    q(2, ['Waar kry ’n fietsryer energie om te trap?', 'Where does a cyclist get the energy to pedal?'], ['Uit die kos wat hy geëet het', 'From the food he has eaten'], [['Uit die fiets se bande', 'From the bike’s tyres'], ['Uit die pad', 'From the road'], ['Uit sy klere', 'From his clothes']], ['Kos is chemiese energie.', 'Food is chemical energy.']),
+    q(2, ['Watter een het gestoorde chemiese energie?', 'Which one has stored chemical energy?'], ['’n Stuk steenkool', 'A lump of coal'], [['’n Straal sonlig', 'A ray of sunlight'], ['Die klank van ’n drom', 'The sound of a drum'], ['Die hitte van ’n stoofplaat', 'The heat from a stove plate']], ['Steenkool is ’n brandstof.', 'Coal is a fuel.']),
+    q(3, ['Watter toestel verander elektriese energie in lig én hitte?', 'Which device changes electrical energy into both light and heat?'], ['’n Gloeilamp', 'A light bulb'], [['’n Radio', 'A radio'], ['’n Waaier', 'A fan'], ['’n Waterkoker', 'A kettle']], ['’n Gloeilamp lig op, maar word ook warm.', 'A light bulb lights up, but also gets warm.']),
+    q(3, ['’n Flits se gloeilampie word warm. Is die hitte nuttige uitset?', 'A torch’s bulb gets warm. Is the heat useful output?'], ['Nee, dit is vermorste energie; die doel is lig', 'No, it is wasted energy; the purpose is light'], [['Ja, dit is die enigste uitset', 'Yes, it is the only output'], ['Ja, want hitte is altyd nuttig', 'Yes, because heat is always useful'], ['Nee, want dit is eintlik klank', 'No, because it is really sound']], ['Die flits moet lig gee, nie hitte nie.', 'The torch is meant to give light, not heat.']),
+    q(3, ['Watter ketting wys die energieveranderinge in ’n flits?', 'Which chain shows the energy changes in a torch?'], ['Chemiese (battery) → elektriese → lig', 'Chemical (battery) → electrical → light'], [['Lig → elektriese → chemiese', 'Light → electrical → chemical'], ['Klank → hitte → lig', 'Sound → heat → light'], ['Beweging → klank → chemiese', 'Movement → sound → chemical']], ['Die battery gee stroom, en die lampie maak lig.', 'The battery gives current and the bulb makes light.']),
+    q(3, ['Wat beteken energie-oordrag?', 'What does energy transfer mean?'], ['Energie beweeg van een plek of vorm na ’n ander', 'Energy moves from one place or form to another'], [['Energie verdwyn', 'Energy disappears'], ['Energie word nuut gemaak', 'Energy is newly made'], ['Energie hou op bestaan as dit warm word', 'Energy stops existing when it gets warm']], ['Die energie bly, maar verander.', 'The energy stays, but changes.']),
+    q(3, ['’n Motor verbrand petrol. Watter uitset is nuttig?', 'A car burns petrol. Which output is useful?'], ['Beweging', 'Movement'], [['Hitte van die enjin', 'Heat from the engine'], ['Klank van die enjin', 'Sound from the engine'], ['Roetwolk', 'A cloud of smoke']], ['Ons wil by ons bestemming kom.', 'We want to get to our destination.']),
+    q(3, ['Jy vryf jou hande teen mekaar en hulle word warm. Watter energieverandering is dit?', 'You rub your hands together and they get warm. Which energy change is this?'], ['Beweging → hitte', 'Movement → heat'], [['Hitte → beweging', 'Heat → movement'], ['Lig → klank', 'Light → sound'], ['Klank → lig', 'Sound → light']], ['Wrywing verander bewegingsenergie in hitte.', 'Friction changes movement energy into heat.']),
+    q(4, ['Waarom kan ons sê steenkool se energie kom van die Son af?', 'Why can we say the energy in coal comes from the Sun?'], ['Dit is gevorm uit plante wat lank gelede sonlig opgevang het', 'It formed from plants that captured sunlight long ago'], [['Steenkool is soos ’n klein sonnetjie', 'Coal is like a little sun'], ['Die Son maak steenkool met hitte', 'The Sun makes coal with heat'], ['Steenkool het niks met die Son te doen nie', 'Coal has nothing to do with the Sun']], ['Plante het die Son se energie gestoor.', 'Plants stored the Sun’s energy.']),
+    q(4, ['Hoekom word ’n fietsryer warm?', 'Why does a cyclist get warm?'], ['Sommige van die voedselenergie word hitte', 'Some of the food energy becomes heat'], [['Die fiets gee hitte aan die ryer', 'The bicycle gives heat to the rider'], ['Beweging skep nuwe energie', 'Movement creates new energy'], ['Die pad word warm en verhit die ryer', 'The road gets hot and heats the rider']], ['Nie alle energie word beweging nie; ’n deel word hitte.', 'Not all the energy becomes movement; some becomes heat.']),
+    q(4, ['’n Gloeilamp kry 100 J en gee 5 J lig. Waarheen gaan die ander 95 J?', 'A bulb receives 100 J and gives 5 J of light. Where does the other 95 J go?'], ['Dit word as hitte weggegee', 'It is given off as heat'], [['Dit verdwyn', 'It disappears'], ['Dit word in die lamp gestoor vir later', 'It is stored in the bulb for later'], ['Dit verander in elektrisiteit terug', 'It changes back into electricity']], ['Energie gaan nie verlore nie.', 'Energy is not lost.']),
+    q(4, ['’n Haardroër kry 1000 J. Uitset: 700 J hitte, 250 J beweging, die res klank. Hoeveel J is klank?', 'A hairdryer receives 1000 J. Output: 700 J heat, 250 J movement, the rest sound. How many J is sound?'], ['50 J', '50 J'], [['100 J', '100 J'], ['250 J', '250 J'], ['950 J', '950 J']], ['1000 − 700 − 250 = 50 J.', '1000 − 700 − 250 = 50 J.']),
+    q(4, ['’n Waterkoker kry 2000 J en 1800 J verhit die water. Wat gebeur met die ander 200 J?', 'A kettle receives 2000 J and 1800 J heats the water. What happens to the other 200 J?'], ['Dit gaan na die omgewing, hoofsaaklik as hitte', 'It goes to the surroundings, mainly as heat'], [['Dit raak vernietig', 'It is destroyed'], ['Dit word verander in water', 'It is turned into water'], ['Dit gaan terug in die muurprop', 'It goes back into the wall plug']], ['Die kokerwande word warm en verwarm die lug.', 'The kettle’s walls get warm and warm the air.']),
+    q(5, ['Waarom kan die Krugerwildtuin baie meer sebras as leeus onderhou?', 'Why can the Kruger National Park support many more zebras than lions?'], ['By elke skakel gaan energie as hitte verlore, so daar is minder energie vir diere hoër in die ketting', 'At each link energy is lost as heat, so there is less energy for animals higher up the chain'], [['Leeus eet baie minder as sebras', 'Lions eat much less than zebras'], ['Sebras kry energie uit die Maan', 'Zebras get energy from the Moon'], ['Leeus se energie word altyd verhoog', 'Lions’ energy is always increased']], ['Energie wat as hitte verlore is, kan nie weer eet word nie.', 'Energy lost as heat cannot be eaten again.']),
+    q(5, ['Lamp A gebruik 100 J om 10 J lig te gee. Lamp B gebruik 25 J vir dieselfde 10 J lig. Watter een is goedkoper om te gebruik?', 'Lamp A uses 100 J to give 10 J of light. Lamp B uses 25 J for the same 10 J of light. Which one is cheaper to run?'], ['Lamp B, want dit mors minder energie', 'Lamp B, because it wastes less energy'], [['Lamp A, want dit gebruik meer energie', 'Lamp A, because it uses more energy'], ['Albei ewe veel, want die lig is dieselfde', 'Both the same, because the light is the same'], ['Dit hang van die kleur af', 'It depends on the colour']], ['B mors 15 J; A mors 90 J.', 'B wastes 15 J; A wastes 90 J.']),
+    q(5, ['’n Sonpaneel op ’n dak verskaf krag aan ’n waterkoker. Watter ketting wys wat gebeur?', 'A solar panel on a roof powers a kettle. Which chain shows what happens?'], ['Lig → elektriese energie → hitte in die water', 'Light → electrical energy → heat in the water'], [['Hitte → lig → elektriese energie', 'Heat → light → electrical energy'], ['Elektriese energie → lig → klank', 'Electrical energy → light → sound'], ['Klank → elektriese energie → water', 'Sound → electrical energy → water']], ['Die paneel verander lig in elektrisiteit, en die koker verander dit in hitte.', 'The panel changes light into electricity, and the kettle changes it into heat.']),
+  ],
+};
