@@ -473,7 +473,7 @@ const U35: Unit = {
     k(3, ['Van direk bo af lyk ’n keël wat op sy plat sirkel staan soos ’n …', 'From directly above, a cone standing on its flat circle looks like a …'], ['sirkel', 'circle'], [['driehoek', 'triangle'], ['vierkant', 'square'], ['reghoek', 'rectangle']], ['Van die kant is dit ’n driehoek, maar van bo ’n sirkel.', 'From the side it is a triangle, but from above a circle.'], 'ice-cream'),
     k(3, ['Van die kant af lyk ’n blik wat regop staan soos ’n …', 'From the side a tin standing upright looks like a …'], ['reghoek', 'rectangle'], [['sirkel', 'circle'], ['driehoek', 'triangle'], ['ovaal', 'oval']], ['Die kante is reguit en die bo en onder is plat.', 'The sides are straight and the top and bottom are flat.'], 'canned-food'),
     k(3, ['Op die skoolkaart loop die pad op en jy draai regs aan die einde. Waar kom jy uit?', 'On the school map you walk up the path and turn right at the end. Where do you arrive?'], ['by die snoepwinkel', 'at the tuck shop'], [['by die biblioteek', 'at the library'], ['by die veld', 'at the field'], ['by die hek', 'at the gate']], ['Die snoepwinkel is regs van die pad.', 'The tuck shop is to the right of the path.']),
-    k(3, ['Die biblioteek is links van die pad en die snoepwinkel regs. Wat is regs van die biblioteek?', 'The library is on the left of the path and the tuck shop on the right. What is to the right of the library?'], ['die snoepwinkel', 'the tuck shop'], [['die veld', 'the field'], ['die boom', 'the tree'], ['die hek', 'the gate']], ['Oor die pad is die snoepwinkel.', 'Across the path is the tuck shop.']),
+    k(3, ['Die biblioteek is links van die pad en die snoepwinkel regs, albei bo. Wat is oor die pad reg oorkant die biblioteek?', 'The library is on the left of the path and the tuck shop on the right, both at the top. What is straight across the path from the library?'], ['die snoepwinkel', 'the tuck shop'], [['die veld', 'the field'], ['die boom', 'the tree'], ['die hek', 'the gate']], ['Oor die pad, op dieselfde vlak, is die snoepwinkel.', 'Across the path, on the same level, is the tuck shop.']),
     k(3, ['Wat is bokant die veld op die skoolkaart?', 'What is above the field on the school map?'], ['die biblioteek', 'the library'], [['die snoepwinkel', 'the tuck shop'], ['die boom', 'the tree'], ['die hek', 'the gate']], ['Die biblioteek is links bo, die veld links onder.', 'The library is top left, the field bottom left.']),
     k(4, ['Biblioteek links bo, veld links onder, boom regs onder, pad in die middel. Jy stap van die biblioteek na die boom. Hoe loop jy?', 'Library top left, field bottom left, tree bottom right, path in the middle. You walk from the library to the tree. Which way do you go?'], ['af, dan regs', 'down, then right'], [['op, dan regs', 'up, then right'], ['af, dan links', 'down, then left'], ['links, dan op', 'left, then up']], ['Die boom is laer en aan die ander kant van die pad.', 'The tree is lower and on the other side of the path.']),
     k(4, ['Jy stap op die pad op. Watter twee plekke is aan jou regterkant?', 'You walk up the path. Which two places are on your right side?'], ['die snoepwinkel en die boom', 'the tuck shop and the tree'], [['die biblioteek en die veld', 'the library and the field'], ['die snoepwinkel en die veld', 'the tuck shop and the field'], ['die boom en die biblioteek', 'the tree and the library']], ['Regs is die snoepwinkel en die boom.', 'On the right are the tuck shop and the tree.']),
@@ -543,7 +543,7 @@ const U36: Unit = {
     {
       title: B('Nie altyd regop nie', 'Not always up and down'),
       text: B(
-        'Die lyn kan regop, plat of skuins wees. ’n Hartjie het 1 lyn. ’n Gelykbenige driehoek met 3 gelyke sye het 3. Die letter F het geen lyn nie.',
+        'Die lyn kan regop, plat of skuins wees. ’n Hartjie het 1 lyn. ’n Gelyksydige driehoek met 3 gelyke sye het 3. Die letter F het geen lyn nie.',
         'The line can be up and down, across or slanted. A heart has 1 line. A triangle with 3 equal sides has 3. The letter F has no line.',
       ),
       pic: 'red-heart',
@@ -649,7 +649,7 @@ const U37: Unit = {
     {
       title: B('Hoe lank?', 'How long?'),
       text: B(
-        'Hoe lank dit duur: tel aan. Fliek begin 2:15 en eindig 3:45. Van 2:15 tot 3:15 is 1 uur. Nog 30 minute tot 3:45. Altesaam 1 uur 30 minute.',
+        'Hoe lank dit duur: tel aan. ’n Fliek begin 2:15 en eindig 3:45. Van 2:15 tot 3:15 is 1 uur. Nog 30 minute tot 3:45. Altesaam 1 uur 30 minute.',
         'How long it lasts: count on. A film starts at 2:15 and ends at 3:45. From 2:15 to 3:15 is 1 hour. 30 more minutes to 3:45. In all 1 hour 30 minutes.',
       ),
       pic: 'timer-clock',
@@ -761,10 +761,10 @@ const U38: Unit = {
     m(3, ['Die water in ’n 1 000 ml-jug staan halfpad. Hoeveel ml?', 'The water in a 1 000 ml jug is halfway. How many ml?'], '500 ml', ['50 ml', '100 ml', '250 ml'], ['Die helfte van 1 000 is 500.', 'Half of 1 000 is 500.']),
     m(3, ['Watter is die meeste: 340 ml, 500 ml, 750 ml of 250 ml?', 'Which is the most: 340 ml, 500 ml, 750 ml or 250 ml?'], '750 ml', ['340 ml', '500 ml', '250 ml'], ['750 is die grootste getal.', '750 is the biggest number.']),
     m(3, ['Ma het 500 g maalvleis nodig. Elke pak is 250 g. Hoeveel pakke?', 'Mom needs 500 g of mince. Each pack is 250 g. How many packs?'], '2', ['1', '4', '5'], ['250 g + 250 g = 500 g.', '250 g + 250 g = 500 g.']),
-    m(4, ['’n 2 liter-bottel word in koppies van 250 ml uitgegiet. Hoeveel koppies is vol?', 'A 2 litre bottle is poured into cups of 250 ml. How many cups are filled?'], '8', ['4', '2', '10'], ['4 koppies per liter en 2 liter: 8.', '4 cups per litre and 2 litres: 8.']),
-    k(4, ['Watter is swaarder: 3 pakke suiker van 500 g of ’n sak van 2 kg?', 'Which is heavier: 3 packets of sugar of 500 g or a 2 kg bag?'], ['die sak van 2 kg', 'the 2 kg bag'], [['die 3 pakke', 'the 3 packets'], ['hulle is ewe swaar', 'they are equally heavy'], ['die pakke is 2 000 g', 'the packets are 2 000 g']], ['3 × 500 g = 1 500 g en 2 kg = 2 000 g.', '3 × 500 g = 1 500 g and 2 kg = 2 000 g.']),
+    m(4, ['’n 1 liter-bottel word in glase van 200 ml uitgegiet. Hoeveel glase is vol?', 'A 1 litre bottle is poured into glasses of 200 ml. How many glasses are filled?'], '5', ['4', '2', '10'], ['5 × 200 ml = 1 000 ml.', '5 × 200 ml = 1 000 ml.']),
+    k(4, ['Watter is swaarder: 3 pakke suiker van 250 g of ’n sak van 1 kg?', 'Which is heavier: 3 packets of sugar of 250 g or a 1 kg bag?'], ['die sak van 1 kg', 'the 1 kg bag'], [['die 3 pakke', 'the 3 packets'], ['hulle is ewe swaar', 'they are equally heavy'], ['die pakke is 1 000 g', 'the packets are 1 000 g']], ['3 × 250 g = 750 g en 1 kg = 1 000 g.', '3 × 250 g = 750 g and 1 kg = 1 000 g.']),
     m(4, ['’n Slang lê van 4 cm tot 15 cm op die liniaal. Hoe lank is hy?', 'A snake lies from 4 cm to 15 cm on the ruler. How long is it?'], '11 cm', ['19 cm', '15 cm', '10 cm'], ['15 − 4 = 11.', '15 − 4 = 11.']),
-    m(5, ['’n 2 liter-bottel: Thabo drink 3 koppies van 250 ml en Ayesha drink 500 ml. Hoeveel is oor?', 'A 2 litre bottle: Thabo drinks 3 cups of 250 ml and Ayesha drinks 500 ml. How much is left?'], '750 ml', ['1 250 ml', '250 ml', '500 ml'], ['3 × 250 + 500 = 1 250 ml gedrink; 2 000 − 1 250 = 750.', '3 × 250 + 500 = 1 250 ml drunk; 2 000 − 1 250 = 750.']),
+    m(5, ['’n 1 liter-bottel: Thabo drink 2 koppies van 250 ml en Ayesha drink 200 ml. Hoeveel is oor?', 'A 1 litre bottle: Thabo drinks 2 cups of 250 ml and Ayesha drinks 200 ml. How much is left?'], '300 ml', ['700 ml', '500 ml', '100 ml'], ['2 × 250 + 200 = 700 ml gedrink; 1 000 − 700 = 300.', '2 × 250 + 200 = 700 ml drunk; 1 000 − 700 = 300.']),
   ],
 };
 
