@@ -107,7 +107,8 @@ describe('choosing questions', () => {
   });
   it('falls back when everything was asked', () => {
     const all = new Set(items.map((x) => x.id));
-    expect(items.some((x) => x === pickItem(items, 3, Math.random, all))).toBe(true);
+    const got = pickItem(items, 3, Math.random, all);
+    expect(items.includes(got)).toBe(true);
   });
   it('mixes the answers and finds the right one', () => {
     const v = askView(u.asks[0], 'en', Math.random);
