@@ -7,6 +7,7 @@
 //   water  – earned by finishing rounds – makes crops grow;
 //   the farm's level rises with what is done, and unlocks more.
 import type { Lang } from '../i18n';
+import { WONDERS } from './mine-data';
 
 type Name = Record<Lang, string>;
 
@@ -302,6 +303,11 @@ for (const k of KINDS) {
   else if (k.cat === 'fun' && k.price >= 4) k.cost = k.id === 'rock' || k.id === 'fountain' ? { stone: Math.ceil(k.price / 4) } : { wood: Math.ceil(k.price / 4) };
 }
 
+// the things made in the mine's workshop: not sold in the shop, but put down from the shed (see mine.ts)
+for (const w of WONDERS) {
+  KINDS.push(K(w.id, w.kind === 'building' ? 'buildings' : 'fun', w.pic, w.name.af, w.name.en, w.stars, 1, { w: w.w, h: w.h, hidden: true, ...(w.rain ? { rain: w.rain, note: 'noteRain' as const } : {}), }));
+}
+
 export const KIND = new Map(KINDS.map((k) => [k.id, k]));
 
 export function kind(id: string): Kind {
@@ -466,7 +472,7 @@ export const MEDALS: Medal[] = [
   ...M('workers', 'construction-worker', 1, 3, 6, 12),
   ...M('pens', 'house-with-garden', 1, 3, 6, 12),
   ...M('animals', 'red-heart', 3, 8, 15, 24),
-  ...M('kinds', 'open-book', 10, 25, 50, KINDS.length),
+  ...M('kinds', 'open-book', 10, 25, 50, KINDS.length - WONDERS.length),
 ];
 
 /** Pictures the farm's screens use besides those of the goods and kinds. */

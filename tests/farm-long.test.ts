@@ -3,6 +3,7 @@
 // everything takes a long time (hundreds of rounds of the learning games).
 import { describe, expect, it } from 'vitest';
 import { CROPS, KINDS, MAX_LEVEL, PLOT, RECIPES, kind } from '../src/farm/catalogue';
+import { WONDERS } from '../src/farm/mine-data';
 import {
   addMat, buyPlot, buildPen, canBuy, canCook, canDeliver, claimJob, collect, cook, count, creditRound, deliver, farmLevel, feed, fillJobs, fillOrders, fits, harvest,
   lacking, newFarm, nextHouse, nextPlot, placeNew, plant, plotsForSale, priceOf, reachable, thirst, upgradeHouse, water, type Farm, type PlayContext,
@@ -187,7 +188,7 @@ function live(seed: number, starsOf: (round: number) => number, most: number): L
     const level = farmLevel(farm);
     for (let l = 2; l <= level; l++) life.levelAt[l] ??= round;
     if (!life.allLand && farm.plots.length >= 12) life.allLand = round;
-    if (!life.allKinds && Object.keys(farm.owned).length === KINDS.length) life.allKinds = round;
+    if (!life.allKinds && Object.keys(farm.owned).length === KINDS.length - WONDERS.length) life.allKinds = round;
     // the farm can always make what its orders ask for
     const can = new Set(reachable(farm));
     for (const o of farm.orders) for (const w of o.wants) expect(can.has(w.good), `round ${round}: ${w.good}`).toBe(true);

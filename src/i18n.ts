@@ -10,6 +10,8 @@ export type Lang = 'af' | 'en';
 export const LANGS: Lang[] = ['af', 'en'];
 export const LANG_NAME: Record<Lang, string> = { af: 'Afrikaans', en: 'English' };
 
+import { MINE_SAY } from './farm/mine-text';
+
 type Pair = { af: string; en: string };
 type Many = { af: string[]; en: string[] };
 
@@ -568,6 +570,7 @@ export const SAY = {
   continueWhere: { af: 'Gaan voort', en: 'Carry on' },
   filterAll: { af: 'Alles', en: 'All' },
   ...WRITING_SAY,
+  ...MINE_SAY,
 } satisfies Record<string, Pair>;
 
 export type SayKey = keyof typeof SAY;

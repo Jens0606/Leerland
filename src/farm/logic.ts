@@ -5,6 +5,7 @@ import {
   STORE_BASE, WORKER, WORKER_MAX, WORKER_PACE, WORKS, kind, plotPrice, pointsFor, upgradePrice, workerCap, workerPrice, type Cost, type Job2, type Kind, type Mat, type Medal, type StatKey,
 } from './catalogue';
 import { key, nextPlot, nodeAt, plotOrigin, plotsForSale, tileOwned } from './land';
+import { mendMine, type Mine } from './mine-data';
 import { animalFits, fenceCanGo, fenceCost, homeless, isFence, pensOf, type Piece } from './pens';
 
 export { key, nextPlot, nodeAt, plotOrigin, plotsForSale, tileOwned };
@@ -97,6 +98,8 @@ export interface Farm {
   /** medals already shown */
   seenMedals: string[];
   welcomed: boolean;
+  /** the mine (see mine.ts); a farm from before the mine has none */
+  mine?: Mine;
 }
 
 export type Rnd = () => number;
@@ -170,6 +173,7 @@ export function mend(raw: Partial<Farm> | undefined): Farm {
     workers: (raw.workers ?? []).filter((w) => WORKER.has(w.job)),
     cleared: raw.cleared ?? {},
     hits: raw.hits ?? {},
+    ...(raw.mine ? { mine: mendMine(raw.mine) } : {}),
   };
 }
 
@@ -514,7 +518,7 @@ export function hire(farm: Farm, job: Job2): Worker {
 export const timing = { scale: 1 };
 
 /** For the tests (a number in localStorage): 0 = at once, 0.01 = a hundred times quicker. Read every time. */
-function growScale(): number {
+export function growScale(): number {
   try {
     const flag = typeof localStorage === 'undefined' ? null : localStorage.getItem('leerland-grow');
     if (flag !== null && flag !== '' && Number.isFinite(Number(flag))) return Number(flag);

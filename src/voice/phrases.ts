@@ -6,6 +6,7 @@ import { WORDS, word } from '../content/words';
 import { LETTERS, LETTER_INFO, isHeldSound, letterSoundClip } from '../content/letters';
 import { HALF_OF, NAMED, namedTimes, storyClips, timeName } from '../content/maths';
 import { farmNames } from '../farm/catalogue';
+import { mineClips } from '../farm/mine-data';
 import { englishClips } from '../content/english';
 import { readAloudClips } from '../content/readaloud';
 import { taleClips } from '../content/tales';
@@ -63,6 +64,7 @@ export function phrasesFor(lang: Lang): Phrase[] {
   add(HALF_OF[lang]);
   for (const piece of storyClips(lang)) add(piece);
   for (const name of farmNames(lang)) add(name);
+  for (const clip of mineClips(lang)) add(clip);
   for (const clip of englishClips(lang)) add(clip);
   for (const clip of readAloudClips(lang)) add(clip);
   for (const clip of taleClips(lang)) add(clip);

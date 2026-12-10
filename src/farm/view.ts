@@ -29,6 +29,7 @@ import { pick, render, type Fx, type Hit, type Mover, type SceneState, type Sel 
 import { loadFarm, playContext, saveFarm } from './store';
 import { catchUp, newRun, stepWorker, wander, STROKE, type Run } from './workers';
 import { whenPictureLoads } from './paint';
+import { MINE_LEVEL } from './mine';
 
 type Mode =
   | { type: 'play' }
@@ -302,6 +303,7 @@ export async function farmScreen(): Promise<Screen> {
     tool('jobs', 'clipboard', 'farmJobs', jobs, farm.jobs.filter((j) => j.done >= j.goal).length);
     if (lv.level >= ORDERS_LEVEL) tool('orders', 'package', 'farmOrders', orders, farm.orders.filter((o) => canDeliver(farm, o)).length);
     if (has(farm, 'oven')) tool('kitchen', 'cooking', 'farmKitchen', kitchen, RECIPES.filter((r) => canCook(farm, r.id)).length);
+    if (lv.level >= MINE_LEVEL) tool('mine', 'hammer-and-pick', 'farmMine', () => void save().then(() => go('/mine')));
     tool('store', 'basket', 'farmStore', storeRoomPanel);
     tool('album', 'open-book', 'farmAlbum', album);
     showActions();
