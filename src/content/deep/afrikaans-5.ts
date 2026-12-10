@@ -378,3 +378,264 @@ Verkortings pas in informele taal. In formele skryfwerk skryf jy die woorde volu
     k(5, `"Ons het Kaapstad, in die Wes-Kaap; Durban, in KwaZulu-Natal; en Mokopane, in Limpopo, besoek." Waarom word kommapunte gebruik?`, `Die items bevat self komma's, so kommapunte hou hulle duidelik apart.`, [`Dit is 'n vraag.`, `Dit is direkte rede.`, `Dit is 'n afkorting.`], `Komma's binne elke item sou die lys verwarrend maak.`),
   ],
 };
+
+// ───────────────────────── Unit 45: woordvorming, klankverandering en leenwoorde ─────────────────────────
+
+const WORD_TREE = `
+<rect x="182" y="190" width="36" height="90" rx="6" fill="#c9966a" stroke="#333" stroke-width="2"/>
+<g stroke="#333" stroke-width="3" fill="none"><path d="M200 190L90 80M200 190L165 42M200 190L240 42M200 190L312 80M200 190L345 160"/></g>
+<circle cx="200" cy="140" r="38" fill="#ffe27a" stroke="#333" stroke-width="2"/>
+<circle cx="90" cy="80" r="30" fill="#bfe3a8" stroke="#333" stroke-width="2"/>
+<circle cx="165" cy="42" r="28" fill="#cde7ff" stroke="#333" stroke-width="2"/>
+<circle cx="240" cy="42" r="28" fill="#f5c6d6" stroke="#333" stroke-width="2"/>
+<circle cx="312" cy="80" r="30" fill="#ffd9a8" stroke="#333" stroke-width="2"/>
+<circle cx="345" cy="160" r="28" fill="#e3d0f5" stroke="#333" stroke-width="2"/>`;
+
+const U45: Unit = {
+  id: 'afrikaans-woordvorming-gevorderd',
+  title: B('Woordvorming, klankverandering en leenwoorde', 'Word formation, sound change, loanwords'),
+  blurb: B(`Waar kom woorde vandaan? Bou, verander en leen woorde soos 'n taaldetektief.`, `Where do words come from? Build, change and borrow words like a language detective.`),
+  pic: 'puzzle-piece',
+  ages: ['6-8', '9-11'],
+  pages: [
+    pg(`Simpleks en kompleks`, `'n Simpleks is 'n woord met net een stam: hond, huis, skool, loop.
+
+'n Kompleks is 'n woord wat uit meer as een deel gebou is: hondehok, onhandig, skoolsak.
+
+Die stam of basisvorm is die kern van die woord. In "onhandig" is die stam "hand"; "on-" en "-ig" is toevoegings. Wanneer jy 'n woord kry, vra: kan ek dit in dele opbreek?`, 'puzzle-piece'),
+    pg(`Samestelling en afleiding`, `Daar is twee maniere om komplekse woorde te maak.
+
+Samestelling: twee (of meer) stamme word een woord: son + bril = sonbril; huis + dier + winkel = huisdierwinkel. Skryf dit altyd aanmekaar.
+
+Afleiding: 'n voorvoegsel (voor die stam) of agtervoegsel (agter die stam) word bygevoeg: on- + geluk + -ig = ongelukkig; vriend + -skap = vriendskap.
+
+Die voorvoegsel "on-" maak dikwels die teenoorgestelde: gelukkig, ongelukkig.`, 'building-construction'),
+    pg(`Woordfamilies`, `Woorde wat dieselfde stam het, vorm 'n woordfamilie. Die stam "werk" het baie familielede: werker, werkloos, werkplek, werkwoord, werkgewer.
+
+Alle woorde in die familie het iets met die stam se betekenis te doen. "Wereld" lyk dalk soos "werk", maar hoort nie in die familie nie.
+
+Hoe groter die woordfamilie, hoe meer woorde kan jy self bou en verstaan.`, 'herb', undefined,
+      dg(WORD_TREE, [
+        ['stam', 200, 140, `Stam: werk`, `Die kern van die woordfamilie. Al die ander woorde is hierop gebou.`],
+        ['w1', 90, 80, `werker`, `Afleiding: werk + -er. Iemand wat werk.`],
+        ['w2', 165, 42, `werkloos`, `Afleiding: werk + -loos. Sonder werk.`],
+        ['w3', 240, 42, `werkplek`, `Samestelling: werk + plek. Die plek waar jy werk.`],
+        ['w4', 312, 80, `werkwoord`, `Samestelling: werk + woord. 'n Woord wat 'n handeling wys.`],
+        ['w5', 345, 160, `werkgewer`, `Samestelling: werk + gewer. Iemand wat werk gee.`],
+      ])),
+    pg(`Klankverandering in die stam`, `Soms verander die stam wanneer ons 'n woord buig of bou:
+• stad – stede (die a word 'n e)
+• lid – lede
+• skip – skepe
+• dag – dae (die g val weg)
+
+Ander woorde verander net die spelling: man – manne, bus – busse.
+
+Dit help om die reël te ken: kyk waarna die klank in die meervoud lyk, en skryf dit so.`, 'abc'),
+    pg(`Leenwoorde en nuutskeppings`, `Afrikaans het woorde uit baie tale geleen, want mense uit verskillende lande het saam in Suid-Afrika gewoon.
+
+• Uit Maleis: piesang, baie, baadjie
+• Uit 'n Khoi-taal: kierie (wandelstok)
+• Ander: mielie (Portugees)
+
+'n Nuutskepping is 'n nuwe woord wat iemand maak vir iets nuuts, soos "rekenaar" (reken + -aar) en "selfoon".
+
+Ons kan ook een woord vir 'n omskrywing gebruik: "iemand wat kos maak" is 'n kok; "die plek waar boeke gehou word" is 'n biblioteek.`, 'books'),
+  ],
+  asks: [
+    k(1, `Watter woord is 'n simpleks (net een stam)?`, `hond`, [`hondehok`, `onbeleef`, `skoolsak`], `"hond" kan nie verder opgebreek word nie.`),
+    k(1, `Watter woord is 'n samestelling?`, `sonbril`, [`vriendskap`, `onkundig`, `klein`], `"son" + "bril" is twee stamme.`),
+    k(1, `Watter woord is 'n afleiding met 'n voor- en agtervoegsel?`, `ongelukkig`, [`klaskamer`, `tafelpoot`, `boekrak`], `on- + geluk + -ig: een stam met 'n voorvoegsel en 'n agtervoegsel.`),
+    k(1, `Watter woord het Afrikaans uit Maleis geleen?`, `piesang`, [`hond`, `skool`, `huis`], `"Piesang" kom van die Maleise "pisang".`),
+    k(2, `Watter woord hoort NIE in die woordfamilie van "werk" nie?`, `wereld`, [`werker`, `werkloos`, `werkplek`], `"Wereld" het 'n ander stam.`),
+    k(2, `Wat is die stam van "onvriendelik"?`, `vriend`, [`on`, `vriendelik`, `onvriend`], `"on-" en "-elik" is toevoegings; die kern is "vriend".`),
+    k(2, `Wat is die meervoud van "stad"?`, `stede`, [`stads`, `stadde`, `stades`], `Die klank in die stam verander: stad – stede.`),
+    k(2, `Watter een woord beteken "die plek waar boeke geleen word"?`, `biblioteek`, [`boekwinkel`, `klaskamer`, `boekrak`], `'n Biblioteek is waar jy boeke leen of lees.`),
+    k(2, `Watter een woord beteken "iemand wat brood bak"?`, `bakker`, [`kok`, `slagter`, `melkman`], `Bak + -er = bakker.`),
+    k(2, `'n Kierie is 'n woord wat Afrikaans uit 'n Khoi-taal geneem het. Wat is 'n kierie?`, `'n Kort wandelstok`, [`'n Kledingstuk`, `'n Vrug`, `'n Soort mielie`], `Dit is 'n kort stok wat jy kan dra of in jou hand hou.`),
+    k(3, `Watter woord is 'n nuutskepping?`, `rekenaar`, [`piesang`, `kierie`, `baie`], `"Rekenaar" is nuut gemaak uit "reken" + "-aar"; die ander is leenwoorde.`),
+    k(3, `Watter woord hoort NIE in die woordfamilie van "skryf" nie?`, `skerp`, [`skrywer`, `handskrif`, `skryfboek`], `"Skerp" is 'n ander stam.`),
+    k(3, `Watter paar toon klinkerverandering?`, `skip – skepe`, [`hond – honde`, `boek – boeke`, `kat – katte`], `Die i word 'n e. In die ander paar verander net die agtervoegsel of die spelling.`),
+    k(3, `Wat gebeur met die stam in "dag – dae"?`, `Die g val weg.`, [`Die a word 'n e.`, `Daar kom 'n s by.`, `Niks verander nie.`], `Die meervoud is "dae", sonder g.`),
+    k(3, `Watter een woord beteken "die plek waar vliegtuie land en opstyg"?`, `lughawe`, [`lugmag`, `hawe`, `vliegtuig`], `Lug + hawe = lughawe.`),
+    k(3, `Watter woord is 'n afleiding met 'n voorvoegsel EN 'n agtervoegsel?`, `ongelukkig`, [`geluk`, `gelukkig`, `ongeluk`], `Net "ongelukkig" het sowel "on-" as "-ig".`),
+    k(4, `Hoekom het Afrikaans woorde soos piesang en baie?`, `Mense wat verskillende tale gepraat het, het saam gewoon en woorde oorgeneem.`, [`Skoolkinders het hulle uitgedink.`, `Die woorde is deur die regering gemaak.`, `Afrikaans het altyd net eie woorde gehad.`], `Taal verander wanneer mense kontak met ander tale het.`),
+    k(4, `Uit hoeveel stamme bestaan "huisdierwinkel"?`, `3`, [`1`, `2`, `4`], `huis + dier + winkel.`),
+    k(4, `Watter drie woorde is almal in die woordfamilie van "lees"?`, `leser, leesboek, leesbril`, [`leeu, leesboek, leesbril`, `leser, leef, leesbril`, `leser, leesboek, lig`], `Net hierdie drie het die stam "lees".`),
+    k(4, `Watter woord is deur 'n agtervoegsel by "vriend" gevorm?`, `vriendskap`, [`klasvriend`, `onvriend`, `skoolvriend`], `vriend + -skap. "Klasvriend" en "skoolvriend" is samestellings.`),
+    k(4, `Watter een woord beteken "iemand wat vir siek diere sorg"?`, `veearts`, [`dierkunde`, `apteker`, `boer`], `Vee + arts = veearts.`),
+    k(5, `Waarom is "onhandig" 'n afleiding, maar "handsak" 'n samestelling?`, `"Onhandig" het een stam met toevoegings; "handsak" het twee stamme (hand + sak).`, [`"Onhandig" is langer as "handsak".`, `"Handsak" het 'n voorvoegsel; "onhandig" nie.`, `Albei het twee stamme.`], `Afleiding gebruik voor- en/of agtervoegsels; samestelling gebruik meer as een stam.`),
+    k(5, `Skip – skepe en stad – stede. Wat is waarskynlik die meervoud van "lid"?`, `lede`, [`lids`, `lidde`, `liede`], `Dieselfde patroon: die i in die stam word 'n e.`),
+    k(5, `Watter lys bevat net leenwoorde uit die Maleise en Khoi-tale?`, `piesang, baie, kierie`, [`piesang, huis, kierie`, `baie, hond, kierie`, `piesang, baie, skool`], `Piesang en baie kom uit Maleis; kierie uit 'n Khoi-taal. Huis, hond en skool is nie leenwoorde uit hierdie tale nie.`),
+  ],
+};
+
+// ───────────────────────── Unit 46: digtersmiddele en beelde ─────────────────────────
+
+const POEM_SVG = (lines: number[], marks: Array<[number, string]>) =>
+  `<rect x="55" y="12" width="290" height="276" rx="10" fill="#fffdf3" stroke="#333" stroke-width="2"/>` +
+  lines.map((w, i) => `<rect x="75" y="${34 + i * 31}" width="${w}" height="13" rx="6" fill="#d9d4c4"/>`).join('') +
+  marks.map(([i, c]) => `<rect x="75" y="${34 + i * 31}" width="${lines[i]}" height="13" rx="6" fill="${c}" stroke="#333" stroke-width="1.5"/>`).join('');
+const POEM_LINES = [210, 175, 200, 150, 190, 160, 205, 130];
+const POEM = POEM_SVG(POEM_LINES, [[1, '#ffe27a'], [3, '#f5b8cc'], [5, '#a9d8f5'], [7, '#b9e6a8']]);
+
+const U46: Unit = {
+  id: 'afrikaans-digtersmiddele',
+  title: B('Digtersmiddele en beelde', 'Poetic devices and images'),
+  blurb: B(`Hoe maak 'n digter jou sien, hoor en voel? Ontdek die gereedskap van die digter.`, `How does a poet make you see, hear and feel? Discover the poet's toolkit.`),
+  pic: 'scroll',
+  ages: ['6-8', '9-11'],
+  pages: [
+    pg(`Die digter se gereedskap`, `'n Digter kies woorde baie noukeurig. Digtersmiddele is die gereedskap wat help om 'n prentjie in jou kop te maak of 'n klank in jou ore.
+
+Lees die eerste gedig:
+
+Karoonag
+Die maan is 'n silwer muntstuk
+bo die slapende koppies.
+Die wind fluister deur die bossies,
+sag soos 'n ma se hand oor 'n kind se hare.
+Tjirp-tjirp, sing die kriekie.
+Sterre blink, sterre blink, sterre blink –
+Karoo, jy slaap onder 'n kombersie van lig.`, 'milky-way'),
+    pg(`Klank: alliterasie, assonansie, klanknabootsing`, `Alliterasie is wanneer woorde naby mekaar met dieselfde klank begin: "sag soos sneeu, stil en sag".
+
+Assonansie is wanneer dieselfde klinkerklank in woorde naby mekaar herhaal word: "Dof lê die hond op die stof."
+
+Klanknabootsing is 'n woord wat 'n klank naboots: tjirp, drup, brul, kraak, ratel.
+
+Herhaling is wanneer 'n woord of reël weer en weer kom. In "Karoonag" herhaal "sterre blink" drie keer, soos sterre wat een vir een uitkom.`, 'musical-note'),
+    pg(`Beeldspraak: vergelyking, metafoor, personifikasie`, `Die vergelyking vergelyk twee dinge met "soos" of "net soos": "Die wind is sag soos 'n ma se hand."
+
+Die metafoor sê een ding is die ander: "Die maan is 'n silwer muntstuk." Daar is geen "soos" nie.
+
+Personifikasie gee aan 'n ding of dier menslike eienskappe: "Die wind fluister", "Karoo, jy slaap". Wind kan nie regtig fluister nie, maar ons sien dit voor ons.`, 'framed-picture'),
+    pg(`Die gedig op 'n kaart`, `Hier is 'n gedig waar elke gekleurde reël 'n ander digtermiddel het. Tik op die kolletjies om te sien watter.
+
+Die digter se woordkeuse skep ook die stemming: dit is die gevoel van die gedig, bv. rustig, bang of bly. Woorde soos "sag" en "fluister" maak 'n rustige stemming; woorde soos "brul" en "bars" maak 'n angswekkende een.`, 'artist-palette', undefined,
+      dg(POEM, [
+        ['alli', 75 + 175, 34 + 31 + 6, `Herhaling`, `Reël 2: die woorde word herhaal vir effek, soos "sterre blink, sterre blink".`],
+        ['pers', 75 + 150, 34 + 93 + 6, `Personifikasie`, `Reël 4: die wind of die Karoo doen iets wat net mense kan doen.`],
+        ['verg', 75 + 160, 34 + 155 + 6, `Vergelyking`, `Reël 6: twee dinge word met "soos" vergelyk.`],
+        ['meta', 75 + 130, 34 + 217 + 6, `Metafoor`, `Reël 8: een ding word 'n ander ding genoem, sonder "soos".`],
+      ])),
+    pg(`Donderweer: stemming`, `Lees die tweede gedig en let op die woorde wat 'n stemming skep:
+
+Donderweer
+Die wolke rol swart oor die berg,
+die donder brul en bars.
+Reëndruppels trommel op die dak –
+drip, drup, drip, drup.
+Die wind huil deur die kloof
+en die bome buig in vrees.
+Dan: stilte. En die reënboog span sy brug oor die dal.
+
+Die eerste reëls klink dreigend. Die laaste reël bring rus en hoop: die reënboog is soos 'n brug.`, 'cloud-with-lightning-and-rain'),
+  ],
+  asks: [
+    k(1, `Wat is 'n vergelyking?`, `Twee dinge word met 'n woord soos "soos" vergelyk.`, [`'n Woord wat 'n klank naboots.`, `Menslike eienskappe vir 'n ding.`, `Dieselfde begin-klank in woorde naby mekaar.`], `"Sag soos 'n ma se hand" is 'n vergelyking.`),
+    k(1, `Watter woord boots 'n klank na?`, `tjirp`, [`kriekie`, `sterre`, `nag`], `"Tjirp" klink soos die geluid self.`),
+    k(1, `"Sterre blink, sterre blink, sterre blink." Watter digtermiddel is dit?`, `Herhaling`, [`Personifikasie`, `Metafoor`, `Vergelyking`], `Dieselfde woorde kom weer en weer.`),
+    k(1, `Wat is alliterasie?`, `Dieselfde beginklank in woorde naby mekaar`, [`Dieselfde klinker in woorde naby mekaar`, `'n Woord wat 'n klank naboots`, `Twee dinge word met "soos" vergelyk`], `Voorbeeld: "sag en stil en sneeuwit".`),
+    k(2, `"Die maan is 'n silwer muntstuk." Watter digtermiddel is dit?`, `Metafoor`, [`Vergelyking`, `Personifikasie`, `Alliterasie`], `Die maan word 'n muntstuk genoem, sonder "soos".`),
+    k(2, `"Die wind fluister deur die bossies." Watter digtermiddel is dit?`, `Personifikasie`, [`Metafoor`, `Herhaling`, `Alliterasie`], `Die wind kry 'n menslike eienskap: fluister.`),
+    k(2, `"Sy hare was so sag soos wol." Watter digtermiddel is dit?`, `Vergelyking`, [`Metafoor`, `Klanknabootsing`, `Personifikasie`], `Die woord "soos" vergelyk die hare met wol.`),
+    k(2, `"Die groot grys gogga het gou gekruip." Watter klankmiddel kom hier voor?`, `Alliterasie`, [`Assonansie`, `Metafoor`, `Klanknabootsing`], `Baie woorde begin met die g-klank.`),
+    k(2, `"Dof lê die hond op die stof." Watter digtermiddel is dit hoofsaaklik?`, `Assonansie`, [`Alliterasie`, `Metafoor`, `Vergelyking`], `Die o-klank herhaal in dof, hond, op en stof.`),
+    k(2, `Wat beteken "Karoo, jy slaap onder 'n kombersie van lig"?`, `Die sterlig lê sag oor die Karoo soos 'n kombers.`, [`Die Karoo is baie koud en iemand het 'n kombers nodig.`, `Iemand het 'n kombers in die veld gelos.`, `Die son brand die Karoo.`], `Die digter sê die sterlig bedek die slapende land, soos 'n kombersie.`),
+    k(3, `Watter reël bevat 'n vergelyking (nie 'n metafoor nie)?`, `Die rivier kronkel soos 'n silwer slang.`, [`Die rivier is 'n silwer slang.`, `Die rivier fluister vir die riet.`, `Plop, plop, val die druppels.`], `Net hierdie reël gebruik "soos".`),
+    k(3, `Watter woorde in "Donderweer" boots die reën na?`, `drip, drup`, [`reëndruppels`, `trommel`, `stilte`], `"Drip, drup" klink soos druppels wat val.`),
+    k(3, `Watter stemming skep die eerste reëls van "Donderweer" ("Die wolke rol swart ... die donder brul en bars")?`, `Spanning en dreiging`, [`Blydskap`, `Rustigheid`, `Humor`], `Woorde soos "swart", "brul" en "bars" klink gevaarlik.`),
+    k(3, `"Die wind huil deur die kloof." Watter digtermiddel is dit?`, `Personifikasie`, [`Vergelyking`, `Herhaling`, `Alliterasie`], `Net mense huil; hier word die wind soos 'n mens beskryf.`),
+    k(3, `"Die reënboog span sy brug oor die dal." Waarmee word die reënboog vergelyk?`, `'n Brug`, [`'n Dak`, `'n Berg`, `'n Rivier`], `Die reënboog "span" 'n brug oor die dal.`),
+    k(3, `Wat is die verskil tussen 'n vergelyking en 'n metafoor?`, `Die vergelyking gebruik "soos"; die metafoor sê een ding ís die ander.`, [`Die metafoor gebruik "soos"; die vergelyking nie.`, `Die vergelyking is langer as die metafoor.`, `Daar is geen verskil nie.`], `"Sy is soos 'n engel" is 'n vergelyking; "Sy is 'n engel" is 'n metafoor.`),
+    k(4, `Watter reël bevat sowel 'n vergelyking as personifikasie?`, `Die wolk huil soos 'n baba.`, [`Die wolk is 'n baba.`, `Die wolk hang bo die berg.`, `Plof, plof, val die reën.`], `"huil" is personifikasie en "soos 'n baba" is 'n vergelyking.`),
+    k(4, `Die digter wil 'n eensame, stil nag beskryf. Watter metafoor pas die beste?`, `Die nag is 'n groot, leë kamer.`, [`Die nag is 'n verjaardagpartytjie.`, `Die nag is 'n klomp stoute kinders.`, `Die nag is 'n warm braaivleisvuur.`], `Net die leë kamer klink eensaam en stil.`),
+    k(4, `"Haar glimlag was 'n son in die klas." Wat beteken dit?`, `Haar glimlag het almal bly en warm laat voel.`, [`Dit was baie warm in die klas.`, `Sy het in die son gesit.`, `Haar glimlag het 'n sonbrand veroorsaak.`], `Die metafoor sê die glimlag bring lig en warmte.`),
+    k(4, `Hoekom herhaal die digter "sterre blink, sterre blink, sterre blink"?`, `Dit wys hoeveel sterre daar is en gee 'n kalm klank.`, [`Die digter het vergeet wat om te skryf.`, `Dit is 'n vergelyking.`, `Dit maak die gedig korter.`], `Herhaling beklemtoon en skep ritme.`),
+    k(4, `Watter woorde skep 'n bang stemming?`, `swart, brul, bars`, [`sag, rustig, silwer`, `pragtig, bly, warm`, `klein, lekker, speel`], `Dit is harde, donker woorde.`),
+    k(5, `"Die dag het sy goue mantel oor die vallei gegooi." Watter twee middele kom voor?`, `Personifikasie en metafoor`, [`Vergelyking en klanknabootsing`, `Alliterasie en herhaling`, `Assonansie en vergelyking`], `Die dag "gooi" iets (menslik) en die lig is 'n "goue mantel" (sonder "soos").`),
+    k(5, `Sipho skryf: "Die taxi se toeter het gebeep, beep, beep." Watter digtermiddels gebruik hy?`, `Klanknabootsing en herhaling`, [`Alliterasie en metafoor`, `Personifikasie en vergelyking`, `Assonansie en metafoor`], `"Beep" boots 'n klank na, en dit word herhaal.`),
+    k(5, `Watter sin gebruik GEEN beeldspraak nie?`, `Pieter is my boetie.`, [`Sy is 'n ster in ons span.`, `Die tafel is 'n eiland van boeke.`, `Ons klas is 'n bye-korf.`], `Pieter is regtig die skrywer se boetie; die ander sinne gebruik metafore.`),
+  ],
+};
+
+// ───────────────────────── Unit 47: kritiese taalbewustheid ─────────────────────────
+
+const SCALE = `
+<rect x="190" y="70" width="20" height="185" rx="4" fill="#c9966a" stroke="#333" stroke-width="2"/>
+<rect x="130" y="252" width="140" height="22" rx="8" fill="#a98250" stroke="#333" stroke-width="2"/>
+<path d="M45 85L355 85" stroke="#333" stroke-width="6" stroke-linecap="round"/>
+<circle cx="200" cy="82" r="14" fill="#ffe27a" stroke="#333" stroke-width="2"/>
+<path d="M60 88L25 165M60 88L100 165M340 88L305 165M340 88L375 165" stroke="#333" stroke-width="2" fill="none"/>
+<path d="M18 165h90a45 40 0 0 1 -90 0z" fill="#f5c6c6" stroke="#333" stroke-width="2"/>
+<path d="M298 165h90a45 40 0 0 1 -90 0z" fill="#cfe9c6" stroke="#333" stroke-width="2"/>
+<rect x="30" y="130" width="28" height="35" fill="#e88" stroke="#333" stroke-width="2"/><rect x="62" y="140" width="28" height="25" fill="#e88" stroke="#333" stroke-width="2"/>
+<rect x="312" y="145" width="26" height="20" fill="#7c7" stroke="#333" stroke-width="2"/><rect x="344" y="145" width="26" height="20" fill="#7ac" stroke="#333" stroke-width="2"/>`;
+
+const U47: Unit = {
+  id: 'afrikaans-kritiese-taalbewustheid',
+  title: B('Kritiese taalbewustheid', 'Critical language awareness'),
+  blurb: B(`Moenie alles glo wat jy lees nie! Leer hoe woorde jou kan beïnvloed.`, `Don't believe everything you read! Learn how words can influence you.`),
+  pic: 'detective',
+  ages: ['9-11'],
+  pages: [
+    pg(`Stereotipes en vooroordeel`, `'n Stereotipe is 'n vaste, dikwels onregverdige idee oor 'n hele groep: "Alle seuns hou van sokker en meisies nie." Dit is nie waar nie, want mense verskil.
+
+'n Vooroordeel is 'n mening oor iemand voordat jy hom ken, gewoonlik gegrond op 'n stereotipe.
+
+As jy 'n bewering lees met woorde soos "almal", "altyd", "nooit" of "alle", vra: is dit werklik waar vir elke persoon in die groep?`, 'thinking-face'),
+    pg(`Partydigheid`, `'n Teks is partydig as dit net een kant steun en die ander kant onregverdig behandel. Lees:
+
+"Spaar-Meer is die beste winkel in die wêreld. Dit het gisteren om 08:00 oopgemaak. Die ou winkel Vrede se kos is vuil en duur. Net dwase koop daar."
+
+Feit: Spaar-Meer het gisteren om 08:00 oopgemaak. Mening: "die beste", "vuil", "dwase". Die skrywer wil jou laat dink dat Vrede sleg is, sonder bewyse.`, 'newspaper'),
+    pg(`Versagting en oordrywing`, `Eufemisme (versagting) is 'n sagter manier om iets onaangenaams te sê: "Hy het lang vingers" beteken hy steel; "die maatskappy het werknemers laat gaan" beteken hulle is afgedank.
+
+Hiperbool (oordrywing) maak iets groter as wat dit is: "Ek het honderd keer gesê jy moet jou kamer opruim!" Dit is nie letterlik waar nie.
+
+Albei kan die leser lei om iets anders te glo as wat werklik gebeur het.`, 'speech-balloon'),
+    pg(`Dubbelsinnig en veeldoelig`, `'n Sin is dubbelsinnig as dit op twee maniere verstaan kan word. Opskrif: "Juffrou sien meisie met verkyker." Het die juffrou die verkyker, of die meisie?
+
+'n Woord is veeldoelig as dit meer as een betekenis het: "bank" (sitplek of geldinstelling).
+
+Skrywers moet dubbelsinnigheid vermy as hulle duidelik wil wees, maar digters en grapmakers gebruik dit met opset.`, 'magnifying-glass-tilted-left'),
+    pg(`Wie skryf dit, en hoekom?`, `Elke teks het 'n skrywer wat iets wil hê. 'n Advertensie wil hê jy moet koop. 'n Nuusberig behoort feite te gee.
+
+Oorredingstegnieke is slim woordkeuses wat jou aanmoedig om iets te glo of te doen: "Almal in die dorp koop reeds hier!", "Slegs vandag!", die gebruik van beroemde name.
+
+Vra altyd: Wie het dit geskryf? Wie voordeel daarby? Is dit 'n feit of 'n mening? Watter kant ontbreek?`, 'balance-scale', undefined,
+      dg(SCALE, [
+        ['links', 70, 170, `Eensydige weergawe`, `Net een kant word gewys, met sterk woorde soos "vuil" en "dwase".`],
+        ['regs', 345, 170, `Gebalanseerde weergawe`, `Albei kante kry plek, met feite en getalle.`],
+        ['mid', 200, 82, `Die skrywer`, `Die skrywer se woordkeuse bepaal waarheen die weegskaal neig.`],
+        ['pilaar', 200, 180, `Die leser besluit`, `Jy het die finale sê: vra vrae, toets die feite, en besluit self.`],
+      ])),
+  ],
+  asks: [
+    k(1, `Watter bewering is 'n stereotipe?`, `Alle seuns hou van sokker en meisies nie.`, [`Tumelo speel graag sokker.`, `Baie leerlinge speel sokker.`, `Ons span het Saterdag gewen.`], `Dit maak 'n vaste, onregverdige gevolgtrekking oor 'n hele groep.`),
+    k(1, `Wat is 'n eufemisme?`, `'n Sagter manier om iets onaangenaams te sê`, [`'n Oordrywing`, `'n Woord met twee betekenisse`, `'n Vergelyking met "soos"`], `Voorbeeld: "lang vingers hê" vir "steel".`),
+    k(1, `Watter sin is 'n oordrywing (hiperbool)?`, `Ek het honderd keer gesê jy moet jou kamer opruim!`, [`Ek het dit gister gesê.`, `Jy moet jou kamer opruim.`, `Ek het dit twee keer gesê.`], `Niemand het dit letterlik honderd keer gesê nie.`),
+    k(1, `Wat beteken dubbelsinnig?`, `Dit kan op twee maniere verstaan word.`, [`Dit is baie kort.`, `Dit is dubbel geskryf.`, `Dit bevat 'n rympie.`], `Die sin het twee moontlike betekenisse.`),
+    k(2, `Wat beteken "Hy het lang vingers"?`, `Hy steel.`, [`Hy kan goed klim.`, `Hy kan goed klavier speel.`, `Hy is baie lank.`], `Dit is 'n eufemisme vir diefstal.`),
+    k(2, `Watter sin is 'n eufemisme?`, `Hy het 'n bietjie lang vingers.`, [`Hy het die beursie gesteel.`, `Hy is 'n groot dief!`, `Hy het honderd beursies gesteel.`], `Die eerste sin sê dit sagter as die ander.`),
+    k(2, `"Juffrou sien meisie met verkyker." Waarom is die opskrif dubbelsinnig?`, `Dit is nie duidelik wie die verkyker het nie.`, [`Dit het geen werkwoord nie.`, `Dit is te lank.`, `Dit is 'n vraag.`], `Dit kan beteken die juffrou gebruik 'n verkyker, of die meisie het een.`),
+    k(2, `Wat beteken partydig?`, `Dit steun een kant sonder om regverdig te wees.`, [`Dit is 'n soort partytjie.`, `Dit gee albei kante ewe veel plek.`, `Dit is baie kort.`], `'n Partydige teks is eensydig.`),
+    k(2, `Wat is 'n vooroordeel?`, `'n Mening oor iemand voordat jy hom ken`, [`'n Feit wat bewys is`, `'n Soort vergelyking`, `'n Voorspelling van die weer`], `Dit kom van "voor" en "oordeel".`),
+    k(2, `"Die vreeslike, vuil ou winkel is 'n skande." Watter woorde wys die skrywer se mening?`, `vreeslike en vuil`, [`winkel en skande`, `Die en ou`, `is en 'n`], `Dit is oordelende woorde, nie feite nie.`),
+    k(3, `"Spaar-Meer is die beste winkel in die wêreld. Dit het gisteren om 08:00 oopgemaak. Net dwase koop by Vrede." Watter deel is 'n feit?`, `Spaar-Meer het gisteren om 08:00 oopgemaak.`, [`Spaar-Meer is die beste winkel in die wêreld.`, `Net dwase koop by Vrede.`, `Vrede is 'n slegte winkel.`], `Die tyd kan nagegaan word; die ander is meninge.`),
+    k(3, `Watter sin is die mees gebalanseerd?`, `Albei winkels verkoop brood; Spaar-Meer se brood kos R14 en Vrede s'n R16.`, [`Spaar-Meer het baie beter brood as Vrede.`, `Vrede se brood is nie die moeite werd nie.`, `Almal weet Spaar-Meer is die beste.`], `Dit gee feite en getalle oor albei.`),
+    k(3, `"Almal in die dorp bak met Sonskyn-meel! Moet nie die enigste wees wat dit mis nie!" Watter oorredingstegniek is dit?`, `Dit laat jou voel jy sal uitgelos word as jy dit nie koop nie.`, [`Dit gee jou die prys.`, `Dit leer jou hoe om te bak.`, `Dit waarsku jou vir gevaar.`], `Dit werk op die gevoel om by die groep te hoort.`),
+    k(3, `"Die lekkerste roomys in die hele heelal!" Hoekom is dit 'n oordrywing?`, `Niemand kan al die roomys in die heelal geproe het nie.`, [`Roomys is nie lekker nie.`, `Die opskrif is te kort.`, `Dit is 'n vraag.`], `Dit is nie letterlik waar nie.`),
+    k(3, `Watter sin is dubbelsinnig?`, `Ma het die seun met die tas gesien.`, [`Ma het die tas gesien.`, `Ma het gister die seun gesien.`, `Die seun dra 'n tas.`], `Het Ma 'n tas gebruik, of het die seun een gehad?`),
+    k(3, `Watter woord het meer as een betekenis?`, `bank`, [`olifant`, `skoolsak`, `piesang`], `'n Bank is 'n sitplek of 'n plek waar jy geld bewaar.`),
+    k(4, `"Ou mense kan nie met selfone werk nie." Waarom is dit 'n stereotipe?`, `Dit maak 'n gevolgtrekking oor almal in 'n groep, al verskil mense.`, [`Dit is 'n vraag.`, `Dit is 'n vergelyking.`, `Dit is 'n feit omdat dit in 'n boek staan.`], `Baie ou mense gebruik selfone goed.`),
+    k(4, `Wat is die beste reaksie op "Meisies kan nie sokker speel nie"?`, `Vra of dit vir elke meisie waar is, en kyk na bewyse.`, [`Dit glo, want baie mense sê dit.`, `Dit as feit onthou.`, `Dit nie nagaan nie, want dit is lank gelede gesê.`], `'n Stereotipe moet getoets word.`),
+    k(4, `"Slegs vandag! Koop 3, betaal vir 2!" Wie het dit waarskynlik geskryf en hoekom?`, `'n Winkel, om jou te laat koop`, [`'n Joernalis, om nuus te gee`, `'n Onderwyser, om te leer`, `'n Digter, om 'n gedig te maak`], `Dit is 'n advertensie.`),
+    k(4, `"Die maatskappy het 'n paar werknemers laat gaan." Wat beteken dit werklik?`, `Die werknemers is afgedank.`, [`Hulle is bevorder.`, `Hulle het met vakansie gegaan.`, `Hulle is na ander afdelings verskuif.`], `"Laat gaan" is 'n eufemisme vir afdank.`),
+    k(4, `Watter opskrif is nie meer dubbelsinnig nie?`, `Juffrou gebruik 'n verkyker om 'n meisie te sien`, [`Juffrou sien meisie met verkyker deur die venster`, `Meisie met verkyker deur juffrou gesien`, `Juffrou en meisie met verkyker`], `Net hierdie weergawe sê duidelik wie die verkyker gebruik.`),
+    k(5, `Skool A het Skool B met 3–2 geklop. Die berig sê: "Skool A het gelukkig gewen." Watter woord wys partydigheid?`, `gelukkig`, [`gewen`, `Skool`, `3–2`], `"Gelukkig" gee 'n mening: dit laat lyk asof Skool A nie verdien het om te wen nie.`),
+    k(5, `Watter sin bevat sowel 'n oordrywing as 'n stereotipe?`, `Alle seuns is altyd lawaaierig.`, [`Sommige seuns is lawaaierig.`, `Tumelo was gister lawaaierig.`, `Die klas was lawaaierig toe die onderwyser weg was.`], `"Alle" en "altyd" oordryf en maak 'n gevolgtrekking oor 'n hele groep.`),
+    k(5, `Watter vraag help jou die beste om 'n teks krities te lees?`, `Wie het dit geskryf en wat wil hy hê ek moet dink of doen?`, [`Hoeveel woorde het dit?`, `Is die letters groot?`, `Staan dit op die eerste bladsy?`], `Dit bring die skrywer se doel na vore.`),
+  ],
+};
