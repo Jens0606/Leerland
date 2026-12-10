@@ -357,3 +357,226 @@ const U24: Unit = {
     k(5, [`Hoekom kan ŉ kind met ŉ vol maag steeds ŉ tekortsiekte kry?`, `Why can a child with a full stomach still get a deficiency disease?`], [`Die kos kan baie energie gee maar nie die vitamiene, minerale of proteïen wat die liggaam nodig het nie`, `The food may give lots of energy but not the vitamins, minerals or protein the body needs`], [[`ŉ Vol maag stop vitamiene om op te neem`, `A full stomach stops vitamins from being taken in`], [`Tekortsiektes kom net van te min water`, `Deficiency diseases only come from too little water`], [`ŉ Vol maag beteken die kos was gebalanseerd`, `A full stomach means the food was balanced`]], [`Genoeg kos is nie dieselfde as gebalanseerde kos nie.`, `Enough food is not the same as balanced food.`]),
   ],
 };
+
+// ───────────────────────── Unit 25: ecosystems and food webs ─────────────────────────
+
+/** an arrow from node a to node b, shortened to start and end at the edge of the node circles */
+const link = (a: [number, number], b: [number, number], r = 30): string => {
+  const d = Math.hypot(b[0] - a[0], b[1] - a[1]);
+  const ux = (b[0] - a[0]) / d;
+  const uy = (b[1] - a[1]) / d;
+  const f = (n: number) => Math.round(n * 10) / 10;
+  return arrow(f(a[0] + ux * r), f(a[1] + uy * r), f(b[0] - ux * (r + 3)), f(b[1] - uy * (r + 3)), '#555', 3);
+};
+const AL: [number, number] = [200, 258];
+const TA: [number, number] = [90, 180];
+const MA: [number, number] = [310, 180];
+const FI: [number, number] = [100, 100];
+const FR: [number, number] = [300, 100];
+const HE: [number, number] = [200, 38];
+
+const WEB = `
+<rect width="400" height="300" fill="#e3f4fb"/>
+${link(AL, TA)}${link(AL, MA)}${link(TA, FI)}${link(MA, FI)}${link(MA, FR)}${link(FI, HE)}${link(FR, HE)}
+<g stroke="#333" stroke-width="2">
+<circle cx="200" cy="258" r="28" fill="#d9f0c4"/><circle cx="90" cy="180" r="28" fill="#fff"/><circle cx="310" cy="180" r="28" fill="#fff"/><circle cx="100" cy="100" r="28" fill="#fff"/><circle cx="300" cy="100" r="28" fill="#fff"/><circle cx="200" cy="38" r="28" fill="#fff"/>
+</g>
+<g fill="none" stroke="#3e9a42" stroke-width="4" stroke-linecap="round"><path d="M182 262 q6 -22 12 0 q6 22 12 0 q6 -22 12 0"/><path d="M184 250 q8 -10 16 0 q8 10 16 0"/></g>
+<g transform="translate(90 180)"><ellipse cx="-4" cy="0" rx="11" ry="8" fill="#4a4a4a"/><path d="M7 0 Q16 -8 20 4" fill="none" stroke="#4a4a4a" stroke-width="3" stroke-linecap="round"/><circle cx="-9" cy="-2" r="1.6" fill="#fff"/></g>
+<g transform="translate(310 180)"><ellipse cx="0" cy="0" rx="14" ry="7" fill="#a56a2a" stroke="#333" stroke-width="1.5"/><g stroke="#333" stroke-width="1.5" stroke-linecap="round"><path d="M-6 5l-4 7M0 6l0 8M6 5l4 7M-6 -5l-4 -7M0 -6l0 -8M6 -5l4 -7"/></g><path d="M14 0 q9 -4 12 3" fill="none" stroke="#a56a2a" stroke-width="2"/></g>
+<g transform="translate(100 100)"><ellipse cx="-3" cy="0" rx="15" ry="9" fill="#f29b3a" stroke="#333" stroke-width="1.5"/><path d="M12 0 L22 -9 L22 9Z" fill="#f29b3a" stroke="#333" stroke-width="1.5" stroke-linejoin="round"/><circle cx="-12" cy="-2" r="2" fill="#333"/></g>
+<g transform="translate(300 100)"><ellipse cx="0" cy="3" rx="15" ry="11" fill="#6cc26a" stroke="#333" stroke-width="1.5"/><circle cx="-8" cy="-8" r="5" fill="#6cc26a" stroke="#333" stroke-width="1.5"/><circle cx="8" cy="-8" r="5" fill="#6cc26a" stroke="#333" stroke-width="1.5"/><circle cx="-8" cy="-9" r="1.8" fill="#333"/><circle cx="8" cy="-9" r="1.8" fill="#333"/></g>
+<g transform="translate(200 38)"><ellipse cx="-2" cy="6" rx="13" ry="9" fill="#b9c3cf" stroke="#333" stroke-width="1.5"/><path d="M6 2 Q14 -8 8 -16" fill="none" stroke="#b9c3cf" stroke-width="5" stroke-linecap="round"/><circle cx="8" cy="-17" r="4" fill="#b9c3cf" stroke="#333" stroke-width="1.5"/><path d="M12 -17 L25 -14" stroke="#e8a020" stroke-width="3" stroke-linecap="round"/><path d="M-4 15 L-6 25M2 15 L3 25" stroke="#333" stroke-width="2"/></g>
+`;
+
+const U25: Unit = {
+  id: 'body-ecosystems',
+  title: B('Ekostelsels en voedselwebbe', 'Ecosystems and food webs'),
+  blurb: B('Hoe hang alles in ŉ dam, ŉ veld of ŉ rotspoel aan mekaar vas?', 'How does everything in a dam, a veld or a rock pool hang together?'),
+  pic: 'frog',
+  ages: ['9-11'],
+  pages: [
+    {
+      title: B('Wat is ŉ ekostelsel?', 'What is an ecosystem?'),
+      text: B(
+        `ŉ Ekostelsel is al die lewende en nie-lewende dinge in ŉ gebied wat van mekaar afhanklik is. Voorbeelde: ŉ dam, die Karoo, ŉ rotspoel by Kaapstad, ŉ vleiland, ŉ woud of die Krugerwildtuin.\n\nLewende dinge is plante, diere en swamme. Nie-lewende dinge is sonlig, lug, water, grond en klippe.\n\nOnthou: ŉ habitat is die plek waar een soort organisme woon (die paddas se riete). Die ekostelsel is die hele gemeenskap plus sy omgewing.`,
+        `An ecosystem is all the living and non-living things in an area that depend on each other. Examples: a dam, the Karoo, a rock pool near Cape Town, a wetland, a forest or the Kruger National Park.\n\nLiving things are plants, animals and fungi. Non-living things are sunlight, air, water, soil and rocks.\n\nRemember: a habitat is the place where one kind of organism lives (the frogs' reeds). The ecosystem is the whole community plus its surroundings.`,
+      ),
+      pic: 'water-wave',
+    },
+    {
+      title: B('Produsente, verbruikers en ontbinders', 'Producers, consumers and decomposers'),
+      text: B(
+        `Elke ekostelsel het drie groepe lewende dinge:\n\n- Produsente (plante en alge) maak kos met sonlig.\n- Verbruikers eet ander organismes: plantvreters (herbivore), vleisvreters (karnivore) en alleseters (omnivore).\n- Ontbinders (swamme en bakterieë) breek dooie plante en diere af en gee die voedingstowwe terug aan die grond of water.\n\nNie-lewende dinge, soos sonlig en water, hou die hele stelsel aan die gang.`,
+        `Every ecosystem has three groups of living things:\n\n- Producers (plants and algae) make food using sunlight.\n- Consumers eat other organisms: plant-eaters (herbivores), meat-eaters (carnivores) and all-eaters (omnivores).\n- Decomposers (fungi and bacteria) break down dead plants and animals and return the nutrients to the soil or water.\n\nNon-living things, such as sunlight and water, keep the whole system going.`,
+      ),
+      pic: 'mushroom',
+    },
+    {
+      title: B('Die voedselweb', 'The food web'),
+      text: B(
+        `Die meeste diere eet meer as een ding, so een voedselketting is nie genoeg nie. ŉ Voedselweb is baie voedselkettings wat aan mekaar gekoppel is.\n\nIn hierdie dam eet paddavisse alge, ŉ waterinsek (larwe) eet ook alge, visse eet paddavisse en insekte, paddas eet insekte, en die reier eet visse en paddas. Elke pyl wys die rigting van die energie.`,
+        `Most animals eat more than one thing, so one food chain is not enough. A food web is many food chains linked together.\n\nIn this dam, tadpoles eat algae, a water-insect larva also eats algae, fish eat tadpoles and insects, frogs eat insects, and the heron eats fish and frogs. Each arrow shows the direction of the energy.`,
+      ),
+      diagram: {
+        svg: WEB,
+        parts: [
+          { id: 'algae', x: 200, y: 258, name: B('Alge (produsent)', 'Algae (producer)'), info: B('Maak kos met sonlig. Beide die paddavis en die insek-larwe eet dit.', 'Make food using sunlight. Both the tadpole and the insect larva eat them.') },
+          { id: 'tadpole', x: 90, y: 180, name: B('Paddavis', 'Tadpole'), info: B('Plantvreter wat alge eet. Word deur visse geëet.', 'A herbivore that eats algae. Eaten by fish.') },
+          { id: 'larva', x: 310, y: 180, name: B('Insek-larwe', 'Insect larva'), info: B('Eet alge. Word deur visse en paddas geëet.', 'Eats algae. Eaten by fish and frogs.') },
+          { id: 'fish', x: 100, y: 100, name: B('Vis', 'Fish'), info: B('Eet paddavisse en insek-larwes. Word deur die reier geëet.', 'Eats tadpoles and insect larvae. Eaten by the heron.') },
+          { id: 'frog', x: 300, y: 100, name: B('Padda', 'Frog'), info: B('Eet insekte. Die reier eet ook paddas.', 'Eats insects. The heron eats frogs too.') },
+          { id: 'heron', x: 200, y: 38, name: B('Reier', 'Heron'), info: B('Roofdier bo-aan. Eet visse en paddas, dus twee soorte kos.', 'Top predator. Eats fish and frogs, so it has two kinds of food.') },
+        ],
+      },
+    },
+    {
+      title: B('Wanneer die balans verander', 'When the balance changes'),
+      text: B(
+        `ŉ Gesonde ekostelsel is in balans: die getalle van elke soort bly min of meer dieselfde. As een skakel verdwyn, voel die ander dit.\n\nAs die visse sterf, kan die paddavisse toeneem, meer alge eet, en die reier moet meer paddas jag. Hoe meer soorte daar is (hoe groter die biodiversiteit), hoe makliker kan die web dit hanteer, want ŉ dier kan oorskakel na ŉ ander kos.`,
+        `A healthy ecosystem is in balance: the numbers of each kind stay more or less the same. If one link disappears, the others feel it.\n\nIf the fish die, the tadpoles can increase, eat more algae, and the heron has to hunt more frogs. The more kinds there are (the greater the biodiversity), the better the web can cope, because an animal can switch to another food.`,
+      ),
+      pic: 'bird',
+    },
+    {
+      title: B('Bedreigings en beskerming', 'Threats and protection'),
+      text: B(
+        `Mense kan ekostelsels skade: besoedeling in riviere, uitheemse plante soos waterhiasint wat ŉ dam toemaak, of te veel visvang.\n\nWaterhiasint hou lig van die alge af, so die produsente sterf en die hele web ly.\n\nBeskerming help: besoedeling stop, uitheemse plante verwyder en parke en vleilande bewaar. Gesonde ekostelsels gee ons skoon water, kos en lug.`,
+        `People can harm ecosystems: pollution in rivers, alien plants such as water hyacinth that cover a dam, or too much fishing.\n\nWater hyacinth keeps light from the algae, so the producers die and the whole web suffers.\n\nProtection helps: stopping pollution, removing alien plants and protecting parks and wetlands. Healthy ecosystems give us clean water, food and air.`,
+      ),
+      pic: 'national-park',
+      fun: B('Vleilande werk soos sponse: hulle hou water vas en suiwer dit.', 'Wetlands work like sponges: they hold water and clean it.'),
+    },
+  ],
+  asks: [
+    k(1, [`Wat is ŉ ekostelsel?`, `What is an ecosystem?`], [`Al die lewende en nie-lewende dinge in ŉ gebied wat van mekaar afhanklik is`, `All the living and non-living things in an area that depend on each other`], [[`Net die diere in ŉ gebied`, `Only the animals in an area`], [`Net die plante in ŉ gebied`, `Only the plants in an area`], [`ŉ Een-skakel voedselketting`, `A one-link food chain`]], [`ŉ Ekostelsel sluit lewende én nie-lewende dele in.`, `An ecosystem includes living and non-living parts.`]),
+    k(1, [`Watter een is ŉ nie-lewende deel van ŉ ekostelsel?`, `Which one is a non-living part of an ecosystem?`], [`Water`, `Water`], [[`Gras`, `Grass`], [`ŉ Vis`, `A fish`], [`ŉ Swam`, `A fungus`]], [`Water, sonlig, lug en klip is nie lewend nie.`, `Water, sunlight, air and rock are not alive.`]),
+    k(1, [`Wat doen ontbinders?`, `What do decomposers do?`], [`Hulle breek dooie plante en diere af en gee voedingstowwe terug`, `They break down dead plants and animals and return nutrients`], [[`Hulle maak kos met sonlig`, `They make food using sunlight`], [`Hulle jag ander diere`, `They hunt other animals`], [`Hulle maak water skoon`, `They clean water`]], [`Swamme en bakterieë is ontbinders.`, `Fungi and bacteria are decomposers.`]),
+    k(1, [`Wat is ŉ voedselweb?`, `What is a food web?`], [`Baie voedselkettings wat aan mekaar gekoppel is`, `Many food chains linked together`], [[`ŉ Spinnerak in ŉ dam`, `A spider's web in a dam`], [`ŉ Lys van plante`, `A list of plants`], [`ŉ Ketting met net twee skakels`, `A chain with only two links`]], [`Diere eet gewoonlik meer as een ding, so kettings kruis.`, `Animals usually eat more than one thing, so chains cross.`]),
+    k(2, [`Watter organisme in ŉ dam is ŉ produsent?`, `Which organism in a dam is a producer?`], [`Alge`, `Algae`], [[`Paddavis`, `Tadpole`], [`Reier`, `Heron`], [`Libellelarwe`, `Dragonfly larva`]], [`Alge maak hul eie kos met sonlig.`, `Algae make their own food using sunlight.`]),
+    k(2, [`Watter een is ŉ ontbinder?`, `Which one is a decomposer?`], [`ŉ Sampioen (swam)`, `A mushroom (fungus)`], [[`ŉ Sprinkaan`, `A grasshopper`], [`ŉ Arend`, `An eagle`], [`Gras`, `Grass`]], [`Swamme breek dooie materiaal af.`, `Fungi break down dead material.`]),
+    k(2, [`Wat beskryf ŉ habitat die beste?`, `Which best describes a habitat?`], [`Die plek waar een soort organisme woon`, `The place where one kind of organism lives`], [[`Al die organismes plus alles nie-lewend in ŉ gebied`, `All the organisms plus everything non-living in an area`], [`ŉ Ketting van wie wie eet`, `A chain of who eats whom`], [`ŉ Groep ontbinders`, `A group of decomposers`]], [`Die habitat is die tuiste van een soort; die ekostelsel is die geheel.`, `The habitat is the home of one kind; the ecosystem is the whole.`]),
+    k(2, [`ŉ Rooibok eet gras. Wat is die rooibok?`, `A springbok eats grass. What is the springbok?`], [`ŉ Herbivoor (plantvreter)`, `A herbivore (plant-eater)`], [[`ŉ Produsent`, `A producer`], [`ŉ Ontbinder`, `A decomposer`], [`ŉ Karnivoor`, `A carnivore`]], [`Dit eet net plante en is ŉ verbruiker.`, `It eats only plants and is a consumer.`]),
+    k(2, [`Hoekom kan ŉ ekostelsel nie sonder produsente werk nie?`, `Why can an ecosystem not work without producers?`], [`Hulle maak die kos waarvan al die ander afhanklik is`, `They make the food on which all the others depend`], [[`Hulle jag die roofdiere`, `They hunt the predators`], [`Hulle maak die water`, `They make the water`], [`Hulle breek dooie diere af`, `They break down dead animals`]], [`Die energie van die Son kom deur produsente in die stelsel in.`, `The Sun's energy enters the system through producers.`]),
+    k(2, [`Watter een is ŉ ekostelsel?`, `Which one is an ecosystem?`], [`ŉ Rotspoel met sy seewier, mossels, voëls, seewater en klippe`, `A rock pool with its seaweed, mussels, birds, seawater and rocks`], [[`ŉ Enkele mossel`, `A single mussel`], [`ŉ Leeu`, `A lion`], [`Net die sonlig`, `Just the sunlight`]], [`Dit sluit lewende en nie-lewende dinge wat saamwerk in.`, `It includes living and non-living things that work together.`]),
+    k(2, [`Wat is ŉ alleseter (omnivoor)?`, `What is an omnivore?`], [`ŉ Dier wat plante én diere eet`, `An animal that eats both plants and animals`], [[`ŉ Dier wat net plante eet`, `An animal that eats only plants`], [`ŉ Plant wat diere eet`, `A plant that eats animals`], [`ŉ Dier wat net dooie goed eet`, `An animal that eats only dead things`]], [`Bobbejane en mense is alleseters.`, `Baboons and people are omnivores.`]),
+    k(3, [`In die dam-voedselweb eet die reier visse én paddas. Hoekom is dit goed vir die reier?`, `In the dam food web the heron eats both fish and frogs. Why is this good for the heron?`], [`As een kos min raak, kan hy oorskakel na die ander`, `If one food becomes scarce, it can switch to the other`], [[`Dit maak die reier groter as die vis`, `It makes the heron bigger than the fish`], [`Dit beteken hy hoef nie te eet nie`, `It means he does not need to eat`], [`Dit maak hom ŉ produsent`, `It makes him a producer`]], [`Meer as een kos maak ŉ dier minder kwesbaar.`, `More than one food makes an animal less vulnerable.`]),
+    k(3, [`In ŉ dam eet paddavisse alge, visse eet paddavisse en reiers eet visse. Watter ketting is korrek?`, `In a dam tadpoles eat algae, fish eat tadpoles and herons eat fish. Which chain is correct?`], [`alge → paddavis → vis → reier`, `algae → tadpole → fish → heron`], [[`reier → vis → paddavis → alge`, `heron → fish → tadpole → algae`], [`paddavis → alge → vis → reier`, `tadpole → algae → fish → heron`], [`alge → vis → paddavis → reier`, `algae → fish → tadpole → heron`]], [`Die pyle wys van die geëete na die eter.`, `The arrows point from the eaten to the eater.`]),
+    k(3, [`Watter nie-lewende ding is die energiebron vir byna alle ekostelsels?`, `Which non-living thing is the energy source for almost all ecosystems?`], [`Sonlig`, `Sunlight`], [[`Grond`, `Soil`], [`Wind`, `Wind`], [`Klippe`, `Rocks`]], [`Produsente gebruik sonlig om kos te maak.`, `Producers use sunlight to make food.`]),
+    k(3, [`ŉ Sebra sterf in die veld en swamme en bakterieë breek dit af. Wat is die hoofvoordeel vir die ekostelsel?`, `A zebra dies in the veld and fungi and bacteria break it down. What is the main benefit to the ecosystem?`], [`Voedingstowwe kom terug in die grond vir plante`, `Nutrients return to the soil for plants`], [[`Die sebra word weer lewend`, `The zebra comes alive again`], [`Die son word warmer`, `The Sun becomes warmer`], [`Daar is minder gras`, `There is less grass`]], [`Plante gebruik die voedingstowwe weer.`, `Plants use the nutrients again.`]),
+    k(3, [`Watter stelling oor ŉ voedselweb is korrek?`, `Which statement about a food web is correct?`], [`Die kettings oorvleuel omdat baie diere meer as een ding eet`, `The chains overlap because many animals eat more than one thing`], [[`Dit het net een produsent en een verbruiker`, `It has just one producer and one consumer`], [`Pyle wys na die dier wat geëet word`, `Arrows point to the animal that is eaten`], [`Dit bevat net roofdiere`, `It contains only predators`]], [`Dit is net wat ŉ web is: gekoppelde kettings.`, `That is just what a web is: linked chains.`]),
+    k(3, [`ŉ Bosvark eet wortels, vrugte en klein diere. Hy is ŉ...`, `A bushpig eats roots, fruit and small animals. It is an...`], [`alleseter (omnivoor)`, `omnivore`], [[`herbivoor`, `herbivore`], [`karnivoor`, `carnivore`], [`ontbinder`, `decomposer`]], [`Hy eet beide plante en diere.`, `It eats both plants and animals.`]),
+    k(4, [`In die dam eet die reier visse en paddas; paddas eet insekte. Al die paddas sterf. Wat is die waarskynlikste gevolg?`, `In the dam the heron eats fish and frogs; frogs eat insects. All the frogs die. What is the most likely result?`], [`Die reier eet meer visse, so die vissetal kan daal`, `The heron eats more fish, so the fish numbers could fall`], [[`Die reier sterf dadelik`, `The heron dies at once`], [`Die visse word meer, want hulle word nie meer geëet nie`, `The fish increase, because they are no longer eaten`], [`Niks verander nie`, `Nothing changes`]], [`Die reier val terug op sy ander kos, die visse.`, `The heron falls back on its other food, the fish.`]),
+    k(4, [`ŉ Sprinkaanplaag eet byna al die gras in ŉ gebied. Wat is die beste voorspelling?`, `A locust plague eats almost all the grass in an area. What is the best prediction?`], [`Ander gras-eters, soos rooibokke, kry min kos en die roofdiere later ook`, `Other grass-eaters, such as springbok, get little food and the predators do later too`], [[`Die rooibokke sal meer kos hê`, `The springbok will have more food`], [`Net die sprinkane word beïnvloed`, `Only the locusts are affected`], [`Die grond word vrugbaarder dadelik`, `The soil becomes more fertile at once`]], [`Minder produsente beteken minder kos op elke volgende vlak.`, `Fewer producers mean less food at every next level.`]),
+    k(4, [`Ekostelsel A het drie soorte plante en baie gekoppelde kettings. Ekostelsel B het net een plantsoort. ŉ Siekte maak daardie een plantsoort dood. Watter ekostelsel sal waarskynlik meer ly?`, `Ecosystem A has three kinds of plants and many linked chains. Ecosystem B has only one kind of plant. A disease kills that one kind of plant. Which ecosystem is likely to suffer more?`], [`B, want al die kos kom van een plantsoort`, `B, because all the food comes from one kind of plant`], [[`A, want dit het meer plante`, `A, because it has more plants`], [`Albei ewe veel`, `Both the same`], [`Nie een nie, want diere maak hul eie kos`, `Neither, because animals make their own food`]], [`Meer soorte beteken dat diere kan oorskakel; B het geen keuse nie.`, `More kinds mean animals can switch; B has no choice.`]),
+    k(4, [`Waterhiasint bedek ŉ hele dam. Hoekom is dit sleg vir die voedselweb onder die water?`, `Water hyacinth covers a whole dam. Why is this bad for the food web under the water?`], [`Dit hou lig van die alge af, so die produsente sterf`, `It keeps light from the algae, so the producers die`], [[`Dit eet al die visse`, `It eats all the fish`], [`Dit maak die water warmer as ŉ woestyn`, `It makes the water hotter than a desert`], [`Dit voeg te veel suurstof by`, `It adds too much oxygen`]], [`Sonder alge verloor die hele web sy kosbron.`, `Without algae the whole web loses its food source.`]),
+    k(4, [`Al die visarende word van ŉ dam verwyder. Wat gebeur eers waarskynlik met die vissetal?`, `All the fish eagles are removed from a dam. What most likely happens to the number of fish at first?`], [`Dit neem toe`, `It increases`], [[`Dit neem dadelik af`, `It decreases at once`], [`Dit bly presies dieselfde`, `It stays exactly the same`], [`Al die visse verdwyn`, `All the fish disappear`]], [`Minder roofdiere beteken minder visse wat geëet word.`, `Fewer predators mean fewer fish eaten.`]),
+    k(5, [`Wetenskaplikes verwyder alle swamme en bakterieë uit ŉ bosvloer. Wat is die waarskynlikste gevolg oor jare?`, `Scientists remove all fungi and bacteria from a forest floor. What is the most likely result over the years?`], [`Dooie blare en diere hoop op, en die plante kry min voedingstowwe`, `Dead leaves and animals pile up, and the plants get few nutrients`], [[`Die plante groei vinniger`, `The plants grow faster`], [`Die bos word skoner`, `The forest becomes cleaner`], [`Die diere kry meer kos`, `The animals get more food`]], [`Sonder ontbinders bly voedingstowwe in dooie materiaal vasgevang.`, `Without decomposers nutrients stay locked in dead material.`]),
+    k(5, [`ŉ Opname in ŉ vleiland tel 500 insekte, 40 paddas en 4 slange. Hoekom is dit waarskynlik dat die getalle so afneem?`, `A survey in a wetland counts 500 insects, 40 frogs and 4 snakes. Why do the numbers probably fall like this?`], [`By elke stap gaan energie verlore, so elke vlak kan minder diere onderhou`, `Energy is lost at every step, so each level can support fewer animals`], [[`Slange is klein`, `Snakes are small`], [`Insekte eet paddas`, `Insects eat frogs`], [`Die getalle is aldag toevallig`, `The numbers are always a coincidence`]], [`Minder energie bereik elke volgende vlak.`, `Less energy reaches each next level.`]),
+    k(5, [`Op ŉ rotskus is mossels oral toe ŉ soort seester, wat mossels eet, verwyder is. Wat dui dit aan?`, `On a rocky shore mussels covered everything after a kind of starfish that eats mussels was removed. What does this suggest?`], [`Die seester het die mossels se getalle in toom gehou; een roofdier verwyder kan die balans verander`, `The starfish kept the mussel numbers in check; removing one predator can change the balance`], [[`Seesters maak mossels groot`, `Starfish make mussels grow`], [`Mossels groei net sonder diere`, `Mussels only grow without animals`], [`Seesters is produsente`, `Starfish are producers`]], [`Ook roofdiere speel ŉ rol in die balans van ŉ ekostelsel.`, `Predators too play a part in the balance of an ecosystem.`]),
+  ],
+};
+
+// ───────────────────────── Unit 26: microbes and decomposers ─────────────────────────
+
+const COMPOST = `
+<rect width="400" height="300" fill="#e3f4fb"/>
+<rect y="100" width="400" height="200" fill="#c8a47a"/>
+<rect y="100" width="400" height="52" fill="#b98f55"/>
+<rect y="152" width="400" height="50" fill="#8d6a46"/>
+<rect y="202" width="400" height="48" fill="#5b3f2a"/>
+<rect y="250" width="400" height="50" fill="#d6b98f"/>
+<path d="M0 100 H400" stroke="#333" stroke-width="2"/>
+<g fill="#8fbf55" stroke="#333" stroke-width="1.5"><path d="M30 108 q12 -14 24 0 q-12 8 -24 0Z"/><path d="M120 112 q14 -12 26 2 q-14 8 -26 -2Z"/><path d="M200 106 q12 -14 26 -2 q-10 10 -26 2Z"/><path d="M270 112 q10 -14 24 -4 q-10 10 -24 4Z"/></g>
+<g fill="#c9822f" stroke="#333" stroke-width="1.5"><path d="M70 126 q14 -10 26 2 q-14 8 -26 -2Z"/><path d="M160 130 q12 -12 24 0 q-12 10 -24 0Z"/><path d="M240 134 q14 -10 26 2 q-12 10 -26 -2Z"/><path d="M330 128 q12 -12 24 0 q-10 10 -24 0Z"/></g>
+<g stroke="#fff" stroke-width="1.8" fill="none" stroke-linecap="round"><path d="M100 160 q20 12 40 4 q20 -10 40 6"/><path d="M120 168 q10 14 24 10M160 166 q8 -14 24 -10M60 176 q22 -8 40 6 q14 8 30 0"/><path d="M290 160 q18 10 34 2M300 170 q14 12 30 6"/></g>
+<g fill="#b8a2e8" stroke="#333" stroke-width="1"><circle cx="90" cy="215" r="3"/><circle cx="104" cy="225" r="3"/><circle cx="125" cy="212" r="3"/><circle cx="145" cy="228" r="3"/><circle cx="170" cy="216" r="3"/><circle cx="196" cy="232" r="3"/><circle cx="115" cy="238" r="3"/><circle cx="160" cy="241" r="3"/></g>
+<path d="M230 180 q14 -18 28 0 q14 18 28 0 q10 -14 22 -2" fill="none" stroke="#f0a0b0" stroke-width="9" stroke-linecap="round"/>
+<path d="M230 180 q14 -18 28 0 q14 18 28 0 q10 -14 22 -2" fill="none" stroke="#d97a90" stroke-width="2" stroke-linecap="round" stroke-dasharray="2 5"/>
+<g stroke="#333" stroke-width="2" stroke-linejoin="round"><path d="M322 100 V70 q0 -6 8 -6 q8 0 8 6 V100Z" fill="#fff"/><path d="M308 72 Q330 36 354 72Z" fill="#d9534f"/></g>
+<g fill="#fff"><circle cx="322" cy="62" r="3"/><circle cx="336" cy="56" r="3"/></g>
+<g stroke="#2f7d32" stroke-width="4" fill="none" stroke-linecap="round"><path d="M40 100 V70"/></g>
+<g fill="#5fbf63" stroke="#333" stroke-width="1.5"><ellipse cx="30" cy="68" rx="12" ry="6"/><ellipse cx="50" cy="66" rx="12" ry="6"/></g>
+<g stroke="#e8d3a8" stroke-width="2" fill="none" stroke-linecap="round"><path d="M40 100 Q38 140 22 170M40 100 Q44 150 62 190M40 100 V160"/></g>
+<g stroke="#333" stroke-width="2" fill="#a66a3a"><rect x="206" y="88" width="62" height="14" rx="7"/></g>
+`;
+
+const U26: Unit = {
+  id: 'body-microbes',
+  title: B('Kieme, mikrobes en ontbinders', 'Germs, microbes and decomposers'),
+  blurb: B('Piepklein lewendes: sommige maak ons siek, ander maak ons brood en brei die aarde skoon.', 'Tiny living things: some make us ill, others make our bread and clean up the earth.'),
+  pic: 'microbe',
+  ages: ['6-8', '9-11'],
+  pages: [
+    {
+      title: B('Klein, maar lewend', 'Tiny, but alive'),
+      text: B(
+        `Mikro-organismes, of mikrobes, is lewende dinge wat so klein is dat jy ŉ mikroskoop nodig het om hulle te sien. Bakterieë, gis en skimmel (swamme) is voorbeelde.\n\nHulle is lewendig: hulle eet, groei en plant voort. Skimmel is nie ŉ plant nie, want dit kan nie self kos maak nie; dit kry kos van dit waarop dit groei.\n\nGerm is die woord vir ŉ mikrobe wat siekte kan veroorsaak.`,
+        `Micro-organisms, or microbes, are living things so small that you need a microscope to see them. Bacteria, yeast and mould (fungi) are examples.\n\nThey are alive: they feed, grow and reproduce. Mould is not a plant, because it cannot make its own food; it gets food from what it grows on.\n\n"Germ" is the word for a microbe that can cause disease.`,
+      ),
+      pic: 'microscope',
+      fun: B('In goeie toestande kan sommige bakterieë elke 20 minute in twee verdeel.', 'In good conditions some bacteria can divide into two every 20 minutes.'),
+    },
+    {
+      title: B('Behulpsame mikrobes', 'Helpful microbes'),
+      text: B(
+        `Baie mikrobes help ons:\n\n- Gis eet suiker in warm, soet water en maak koolstofdioksied-borrels. Die borrels laat brooddeeg rys.\n- Sekere bakterieë verander die suiker in melk in suur. Dit maak maas en jogurt dik en suur.\n- Penisillien, ŉ geneesmiddel teen bakteriële siektes, kom van ŉ skimmel.\n- Bakterieë in ons derms help ons kos verteer.\n\nOntbinders is ook mikrobes wat help.`,
+        `Many microbes help us:\n\n- Yeast eats sugar in warm, sweet water and makes bubbles of carbon dioxide. The bubbles make bread dough rise.\n- Certain bacteria turn the sugar in milk into acid. This makes maas and yoghurt thick and sour.\n- Penicillin, a medicine against bacterial diseases, comes from a mould.\n- Bacteria in our gut help us digest food.\n\nDecomposers are also microbes that help.`,
+      ),
+      pic: 'bread',
+    },
+    {
+      title: B('Ontbinders aan die werk', 'Decomposers at work'),
+      text: B(
+        `Wanneer ŉ blaar of dier doodgaan, begin ontbinders dit afbreek. Swamme (hul dun draadjies) en bakterieë verteer dooie materiaal. Erdwurms en kewers breek dit eers in kleiner stukkies.\n\nDie voedingstowwe gaan terug in die grond, waar nuwe plante dit opneem. Dit is hoe ŉ kompoeshoop werk: dit word warm in die middel omdat die mikrobes druk besig is.`,
+        `When a leaf or an animal dies, decomposers begin to break it down. Fungi (with their fine threads) and bacteria digest dead material. Earthworms and beetles first break it into smaller pieces.\n\nThe nutrients go back into the soil, where new plants take them up. This is how a compost heap works: it gets warm in the middle because the microbes are busy.`,
+      ),
+      diagram: {
+        svg: COMPOST,
+        parts: [
+          { id: 'litter', x: 150, y: 120, name: B('Blaarstrooisel', 'Leaf litter'), info: B('Vars gevalle blare. Hier begin die afbreek.', 'Freshly fallen leaves. The breaking down starts here.') },
+          { id: 'mushroom', x: 330, y: 68, name: B('Sampioen', 'Mushroom'), info: B('Die vrugliggaam van ŉ swam. Die res van die swam is draadjies onder die grond.', 'The fruiting body of a fungus. The rest of the fungus is threads under the ground.') },
+          { id: 'hyphae', x: 150, y: 170, name: B('Swamdraadjies', 'Fungal threads'), info: B('Verteer dooie blare en groei daardeur.', 'Digest dead leaves and grow through them.') },
+          { id: 'worm', x: 258, y: 188, name: B('Erdwurm', 'Earthworm'), info: B('Eet dooie blare en grond en maak kleiner stukkies en ryk kompos.', 'Eats dead leaves and soil and makes smaller pieces and rich compost.') },
+          { id: 'bacteria', x: 125, y: 222, name: B('Bakterieë', 'Bacteria'), info: B('Piepklein ontbinders. Daar is miljoene in ŉ gram kompos.', 'Tiny decomposers. There are millions in a gram of compost.') },
+          { id: 'humus', x: 250, y: 228, name: B('Kompos (humus)', 'Compost (humus)'), info: B('Donker, ryk grond vol voedingstowwe vir plante.', 'Dark, rich soil full of nutrients for plants.') },
+          { id: 'seedling', x: 40, y: 82, name: B('Saailing', 'Seedling'), info: B('Neem die voedingstowwe wat ontbinders vrygestel het, met sy wortels op.', 'Takes up with its roots the nutrients the decomposers released.') },
+        ],
+      },
+    },
+    {
+      title: B('Skadelike kieme en skoon water', 'Harmful germs and clean water'),
+      text: B(
+        `Party mikrobes veroorsaak siektes. Vuil water kan kieme bevat wat diarree en cholera veroorsaak. Skimmel bederf kos.\n\nOns keer dit so:\n\n- Was jou hande met seep ná die toilet en voor eet.\n- Kook water, of laat ŉ helder plastiekbottel ses uur in die son staan.\n- Hou kos koud (kiem groei stadiger), gedroog (biltong) of gaar.\n\nMikrobes het water en warmte nodig; sonder water hou kos lank.`,
+        `Some microbes cause diseases. Dirty water can contain germs that cause diarrhoea and cholera. Mould spoils food.\n\nWe stop this like this:\n\n- Wash your hands with soap after the toilet and before eating.\n- Boil water, or leave a clear plastic bottle in the sun for six hours.\n- Keep food cold (germs grow more slowly), dried (biltong) or cooked.\n\nMicrobes need water and warmth; without water food keeps for a long time.`,
+      ),
+      pic: 'soap',
+    },
+  ],
+  asks: [
+    k(1, [`Is bakterieë lewend?`, `Are bacteria alive?`], [`Ja, hulle eet, groei en plant voort`, `Yes, they feed, grow and reproduce`], [[`Nee, hulle is te klein om lewend te wees`, `No, they are too small to be alive`], [`Net sommige is lewend op Sondae`, `Only some are alive on Sundays`], [`Nee, net plante en diere is lewend`, `No, only plants and animals are alive`]], [`Grootte maak nie saak nie; hulle doen die lewensprosesse.`, `Size does not matter; they carry out the life processes.`]),
+    k(1, [`Wat het jy nodig om bakterieë te sien?`, `What do you need to see bacteria?`], [`ŉ Mikroskoop`, `A microscope`], [[`ŉ Verkyker`, `Binoculars`], [`ŉ Maatglas`, `A measuring cylinder`], [`ŉ Termometer`, `A thermometer`]], [`Hulle is te klein vir die blote oog.`, `They are too small for the naked eye.`]),
+    k(1, [`Wat doen gis in brooddeeg?`, `What does yeast do in bread dough?`], [`Dit maak gasborrels wat die deeg laat rys`, `It makes gas bubbles that make the dough rise`], [[`Dit maak die brood soet`, `It makes the bread sweet`], [`Dit verf die deeg wit`, `It turns the dough white`], [`Dit maak die deeg koud`, `It makes the dough cold`]], [`Gis maak koolstofdioksied.`, `Yeast makes carbon dioxide.`]),
+    k(1, [`Wat is skimmel?`, `What is mould?`], [`ŉ Swam wat op kos groei`, `A fungus that grows on food`], [[`ŉ Klein plant`, `A small plant`], [`ŉ Soort stof`, `A kind of dust`], [`ŉ Klein insek`, `A tiny insect`]], [`Skimmel is ŉ swam en lewend.`, `Mould is a fungus and is alive.`]),
+    k(2, [`Watter een is ŉ nuttige gebruik van mikrobes?`, `Which one is a useful way microbes are used?`], [`Jogurt maak`, `Making yoghurt`], [[`Diarree veroorsaak`, `Causing diarrhoea`], [`Brood laat skimmel`, `Making bread go mouldy`], [`Tandbederf veroorsaak`, `Causing tooth decay`]], [`Bakterieë verander melk in jogurt.`, `Bacteria turn milk into yoghurt.`]),
+    k(2, [`In watter toestande groei gis vinnig?`, `In which conditions does yeast grow fast?`], [`Warm, soet water`, `Warm, sweet water`], [[`Koue, soutwater`, `Cold, salty water`], [`Droë sand`, `Dry sand`], [`Kokende water`, `Boiling water`]], [`Gis het warmte en suiker nodig.`, `Yeast needs warmth and sugar.`]),
+    k(2, [`Watter organismes is die belangrikste ontbinders?`, `Which organisms are the main decomposers?`], [`Swamme en bakterieë`, `Fungi and bacteria`], [[`Sprinkane en bye`, `Grasshoppers and bees`], [`Leeus en arende`, `Lions and eagles`], [`Gras en bome`, `Grass and trees`]], [`Hulle verteer dooie materiaal.`, `They digest dead material.`]),
+    k(2, [`Hoekom was ons ons hande met seep ná die toilet?`, `Why do we wash our hands with soap after the toilet?`], [`Om kieme te verwyder wat ons siek kan maak`, `To remove germs that could make us ill`], [[`Om die water te spaar`, `To save the water`], [`Om hande groter te maak`, `To make hands bigger`], [`Om bakterieë te kweek`, `To grow bacteria`]], [`Kieme is te klein om te sien, selfs op skoon-lyk hande.`, `Germs are too small to see, even on clean-looking hands.`]),
+    k(2, [`Penisillien kom van...`, `Penicillin comes from...`], [`ŉ skimmel`, `a mould`], [[`ŉ plant se wortel`, `a plant's root`], [`ŉ erdwurm`, `an earthworm`], [`seewater`, `seawater`]], [`ŉ Skimmel maak penisillien, wat bakterieë doodmaak.`, `A mould makes penicillin, which kills bacteria.`]),
+    k(2, [`Wat kan kieme in vuil water veroorsaak?`, `What can germs in dirty water cause?`], [`Diarree en cholera`, `Diarrhoea and cholera`], [[`Sterker bene`, `Stronger bones`], [`Beter sig`, `Better eyesight`], [`Vinniger groei`, `Faster growth`]], [`Dit is waterdraende siektes.`, `These are waterborne diseases.`]),
+    k(3, [`Hoekom skimmel brood vinniger in ŉ warm, klam plek as in die yskas?`, `Why does bread go mouldy faster in a warm, damp place than in the fridge?`], [`Mikrobes groei die beste warm en nat; koue maak hulle stadiger`, `Microbes grow best when warm and wet; cold slows them down`], [[`Brood hou van warmte`, `Bread likes warmth`], [`Die yskas maak die brood droog en hard`, `The fridge makes the bread dry and hard`], [`Skimmel kan net in die donker bestaan`, `Mould can only exist in the dark`]], [`Warmte en vog help mikrobes groei.`, `Warmth and moisture help microbes grow.`]),
+    k(3, [`Dooie blare op die bosvloer is binne maande weg. Wat het gebeur?`, `Dead leaves on the forest floor are gone within months. What happened?`], [`Ontbinders het hulle afgebreek en voedingstowwe in die grond gegee`, `Decomposers broke them down and gave nutrients to the soil`], [[`Die wind het almal weggewaai`, `The wind blew them all away`], [`Hulle het in gras verander`, `They turned into grass`], [`Hulle het verdamp`, `They evaporated`]], [`Swamme en bakterieë verteer die blare.`, `Fungi and bacteria digest the leaves.`]),
+    k(3, [`Wat sal water NIE veilig maak om te drink nie?`, `What will NOT make water safe to drink?`], [`Dit oornag in ŉ koppie laat staan`, `Leaving it in a cup overnight`], [[`Dit kook`, `Boiling it`], [`ŉ Helder bottel ses uur in die son laat staan`, `Leaving a clear bottle in the sun for six hours`], [`Dit met ŉ regte filter skoon maak`, `Cleaning it with a proper filter`]], [`Staan laat nie kieme doodgaan nie.`, `Standing does not kill germs.`]),
+    k(3, [`Hoekom hou ŉ yskas kos langer vars?`, `Why does a fridge keep food fresh for longer?`], [`Koue maak die groei van mikrobes stadiger`, `Cold slows the growth of microbes`], [[`Dit maak al die mikrobes dadelik dood`, `It kills all microbes at once`], [`Dit laat die kos beweeg`, `It makes the food move`], [`Dit voeg lig by`, `It adds light`]], [`Mikrobes het warmte nodig vir vinnige groei.`, `Microbes need warmth to grow fast.`]),
+    k(3, [`Hoekom is ontbinders belangrik vir plante?`, `Why are decomposers important for plants?`], [`Hulle gee voedingstowwe terug aan die grond`, `They return nutrients to the soil`], [[`Hulle maak sonlig`, `They make sunlight`], [`Hulle eet die plante se wortels`, `They eat the plants' roots`], [`Hulle hou die water uit die grond`, `They keep water out of the soil`]], [`Plante neem hierdie voedingstowwe weer op.`, `Plants take up these nutrients again.`]),
+    k(3, [`Hoekom word vars melk jogurt wanneer sekere bakterieë daarby gevoeg word?`, `Why does fresh milk become yoghurt when certain bacteria are added?`], [`Die bakterieë verander die suiker in die melk in suur, wat dit dik en suur maak`, `The bacteria turn the sugar in the milk into acid, which makes it thick and sour`], [[`Die bakterieë voeg water by`, `The bacteria add water`], [`Die bakterieë maak die melk warm`, `The bacteria warm the milk`], [`Die bakterieë verwyder die kleur`, `The bacteria remove the colour`]], [`Die suur verdik die melk.`, `The acid thickens the milk.`]),
+    k(4, [`Drie snye brood: A nat in ŉ warm kas, B nat in die yskas, C droog in ŉ warm kas. Watter een sal eerste skimmel?`, `Three slices of bread: A damp in a warm cupboard, B damp in the fridge, C dry in a warm cupboard. Which will go mouldy first?`], [`A: warm en nat`, `A: warm and damp`], [[`B: koud en nat`, `B: cold and damp`], [`C: warm en droog`, `C: warm and dry`], [`Almal ewe vinnig`, `All equally fast`]], [`Mikrobes het warmte en water nodig; A het albei.`, `Microbes need warmth and water; A has both.`]),
+    k(4, [`Hoekom word die middel van ŉ kompoeshoop warm?`, `Why does the middle of a compost heap get warm?`], [`Die mikrobes gee hitte af terwyl hulle die dooie materiaal verteer`, `The microbes give off heat as they digest the dead material`], [[`Die son skyn deur die hoop`, `The Sun shines through the heap`], [`Die grond onder is warm`, `The soil underneath is warm`], [`Erdwurms maak vuur`, `Earthworms make fire`]], [`Mikrobes wat kos verteer, stel energie as hitte vry.`, `Microbes digesting food release energy as heat.`]),
+    k(4, [`Watter is die beste manier om water uit ŉ vuil rivier in die veld veilig te maak?`, `Which is the best way to make water from a dirty river safe in the veld?`], [`Dit ten minste ŉ paar minute kook`, `Boil it for at least a few minutes`], [[`Dit deur ŉ skoon lap gooi`, `Pour it through a clean cloth`], [`Dit ŉ ruk laat staan`, `Let it stand for a while`], [`ŉ Lepel suiker byvoeg`, `Add a spoon of sugar`]], [`ŉ Lap haal modder uit, nie kieme nie; kook maak hulle dood.`, `A cloth removes mud, not germs; boiling kills them.`]),
+    k(4, [`Hoekom hou biltong weke lank sonder ŉ yskas?`, `Why does biltong keep for weeks without a fridge?`], [`Dit is gedroog, en mikrobes het water nodig om te groei`, `It is dried, and microbes need water to grow`], [[`Dit is koud`, `It is cold`], [`Dit het geen suiker nie, so niks groei`, `It has no sugar, so nothing grows`], [`Vleis bederf nooit`, `Meat never goes off`]], [`Sonder water kan mikrobes nie groei nie.`, `Without water microbes cannot grow.`]),
+    k(4, [`ŉ Bottel het gis, suiker en water met ŉ ballon oor die opening. Watter bottel se ballon is ná 30 minute die grootste?`, `A bottle has yeast, sugar and water with a balloon over the opening. Which bottle's balloon is biggest after 30 minutes?`], [`Warm water met suiker`, `Warm water with sugar`], [[`Warm water sonder suiker`, `Warm water without sugar`], [`Koue water met suiker`, `Cold water with sugar`], [`Kokende water met suiker`, `Boiling water with sugar`]], [`Gis het suiker en warmte nodig; kokende water maak dit dood.`, `Yeast needs sugar and warmth; boiling water kills it.`]),
+    k(5, [`Na ŉ vloed kry baie kinders in ŉ dorp diarree. Watter twee dinge sal dit die meeste verminder?`, `After a flood many children in a town get diarrhoea. Which two things would reduce it most?`], [`Drinkwater kook of behandel, en hande met seep was`, `Boiling or treating drinking water, and washing hands with soap`], [[`Meer sout eet en minder slaap`, `Eating more salt and sleeping less`], [`Net warm klere dra`, `Only wearing warm clothes`], [`Meer koeldrank drink`, `Drinking more cool drink`]], [`Dit keer kieme dat hulle in die mond kom.`, `It stops germs getting into the mouth.`]),
+    k(5, [`ŉ Bakterie verdeel elke 20 minute in twee. Hoeveel bakterieë het jy ná 2 uur uit een, as geeneen doodgaan nie?`, `A bacterium divides into two every 20 minutes. How many bacteria do you have after 2 hours, starting from one, if none die?`], [`64`, `64`], [[`6`, `6`], [`12`, `12`], [`36`, `36`]], [`2 uur = 6 verdelings: 2, 4, 8, 16, 32, 64.`, `2 hours = 6 divisions: 2, 4, 8, 16, 32, 64.`]),
+    k(5, [`ŉ Wetenskaplike sê skimmel is nie ŉ plant nie. Wat is die beste rede?`, `A scientist says mould is not a plant. What is the best reason?`], [`Dit kan nie self kos maak nie en kry kos van dit waarop dit groei`, `It cannot make its own food and gets food from what it grows on`], [[`Dit is te klein`, `It is too small`], [`Dit het geen kleur nie`, `It has no colour`], [`Dit groei net in die donker`, `It grows only in the dark`]], [`Plante maak kos met fotosintese; skimmel nie.`, `Plants make food by photosynthesis; mould does not.`]),
+  ],
+};
