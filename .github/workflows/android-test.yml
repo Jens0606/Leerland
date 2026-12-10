@@ -14,7 +14,7 @@ concurrency:
 jobs:
   emulator:
     runs-on: ubuntu-latest
-    timeout-minutes: 300
+    timeout-minutes: 355
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -35,6 +35,9 @@ jobs:
       - run: npm test
       - name: Voice clips
         uses: ./.github/actions/voice
+        with:
+          # a big update has tens of thousands of new phrases: each run makes what it can in this time and keeps it
+          budget-minutes: '250'
       - name: Build the web app for Android
         run: npm run build:app
       # Built before the emulator starts: the build machine is small, and the
