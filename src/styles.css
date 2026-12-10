@@ -2461,3 +2461,4 @@ img.stop-pic { width: 1.7rem; height: 1.7rem; }
   .deep-diagram { width: min(100%, calc((100dvh - 24rem) * 4 / 3), 36rem); }
 }
 .deep-text { white-space: pre-line; }
+.deep-controls .btn .pic { width: 1.6rem; height: 1.6rem; }

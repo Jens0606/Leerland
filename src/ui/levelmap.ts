@@ -16,6 +16,7 @@ export const PER_ROW = 5;
 
 export async function levelMapScreen(id: string): Promise<Screen> {
   const g = game(id)!;
+  await g.prepare?.();
   const p = state.profile!;
   const levels: GameLevels = await getGameLevels(p.id, id, p.age);
   let setting: Challenge = levels.setting;

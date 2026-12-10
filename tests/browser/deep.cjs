@@ -60,15 +60,23 @@ const section = (name) => console.log(`- ${name}`);
 
     section('the island and the map of the course');
     check('a learning island with one tile', (await page.locator('[data-island="learn"]').count()) === 1);
-    check('twelve tiles on the map', (await page.locator('.sea .island').count()) === 12, String(await page.locator('.sea .island').count()));
+    const tiles = await page.evaluate(() => ({ n: document.querySelectorAll('.sea .island').length, wide: document.documentElement.scrollWidth - innerWidth }));
+    check('twelve tiles on the map, nothing sticks out sideways', tiles.n === 12 && tiles.wide <= 0, JSON.stringify(tiles));
     await app.shot('world-map');
     await page.locator('[data-island="learn"]').click();
+    await app.waitScreen('island');
+    const courses = await page.evaluate(() => [...document.querySelectorAll('.game-card')].map((c) => c.dataset.game));
+    check('a tile for every course that has units', courses.includes('deep-body') && courses.includes('deep-maths') && courses.length >= 10, courses.join(','));
+    await app.shot('island');
+    await fits('island');
+    await page.locator('[data-game="deep-body"]').click();
     await app.waitScreen('game');
     await page.waitForSelector('.level-node');
     const info = await page.locator('.map-info').textContent();
-    check('the map says which unit level 1 is in', /Level 1 of 100/.test(info) && /Unit 1 of 3/.test(info), info);
-    const lessons = await page.evaluate(() => [...document.querySelectorAll('.level-node[data-lesson="1"]')].map((n) => Number(n.dataset.level)).sort((a, b) => a - b).join(','));
-    check('lesson levels are marked (3 units: 1, 35, 68)', lessons === '1,35,68', lessons);
+    const units = Number((/Unit 1 of (\d+)/.exec(info) || [])[1]);
+    check('the map says which unit level 1 is in', /Level 1 of 100/.test(info) && units >= 5, info);
+    const lessons = await page.evaluate(() => [...document.querySelectorAll('.level-node[data-lesson="1"]')].map((n) => Number(n.dataset.level)).sort((a, b) => a - b));
+    check('a lesson level for each unit, the first is level 1', lessons.length === units && lessons[0] === 1, lessons.join(','));
     await app.shot('course-map');
     await fits('map');
 
@@ -76,30 +84,32 @@ const section = (name) => console.log(`- ${name}`);
     await page.locator('.map-play').click();
     await page.waitForFunction(() => window.__leerland.lesson);
     let l = await app.hook('L.lesson');
-    check('opens with the lesson on page 1 of 3', l.page === 0 && l.pages === 3, JSON.stringify(l));
+    check('opens with the lesson on page 1', l.page === 0 && l.pages >= 3, JSON.stringify(l));
     check('a Skip button on the first page', (await page.locator('[data-action="skip"]:visible').count()) === 1);
     check('Back is hidden on the first page', (await page.locator('[data-action="prev"]:visible').count()) === 0);
     await app.shot('lesson-1');
     await fits('lesson page 1');
-    await page.locator('[data-action="next"]').click();
+    // on to the first page with a diagram (Next is never locked)
+    for (let i = 0; i < 12 && (await app.hook('L.lesson.parts')) === 0; i++) await page.locator('[data-action="next"]').click();
     l = await app.hook('L.lesson');
-    check('page 2 has a diagram with 4 parts, none explored', l.page === 1 && l.parts === 4 && l.explored === 0, JSON.stringify(l));
-    check('Next is open without exploring', (await page.locator('[data-action="next"]:visible').count()) === 1 && (await page.locator('[data-action="next"]').isEnabled()));
-    await page.locator('.deep-dot[data-part="nucleus"]').click();
-    await page.locator('.deep-dot[data-part="mito"]').click();
+    check('a page with a diagram, none explored', l.parts >= 4 && l.explored === 0, JSON.stringify(l));
+    const parts = await page.evaluate(() => [...document.querySelectorAll('.deep-dot')].map((d) => d.dataset.part));
+    await page.locator(`.deep-dot[data-part="${parts[0]}"]`).click();
+    await page.locator(`.deep-dot[data-part="${parts[1]}"]`).click();
     l = await app.hook('L.lesson');
     check('two parts explored', l.explored === 2, JSON.stringify(l));
     const card = await page.locator('.deep-card').textContent();
-    check('the card names the part and says "Explored 2/4"', /Mitochondrion/.test(card) && /Explored 2\/4/.test(card), card);
+    check('the card says "Explored 2/n"', new RegExp(`Explored 2/${l.parts}`).test(card), card);
     await app.shot('lesson-diagram');
     await fits('lesson diagram');
     await page.locator('[data-action="prev"]').click();
     await page.locator('[data-action="next"]').click();
     l = await app.hook('L.lesson');
     check('exploring is remembered when coming back', l.explored === 2, JSON.stringify(l));
-    await page.locator('[data-action="next"]').click();
-    check('last page offers the questions', (await page.locator('[data-action="to-questions"]:visible').count()) === 1 && (await page.locator('[data-action="next"]:visible').count()) === 0);
-    await app.shot('lesson-3');
+    while ((await page.locator('[data-action="next"]:visible').count()) === 1) await page.locator('[data-action="next"]').click();
+    check('last page offers the questions', (await page.locator('[data-action="to-questions"]:visible').count()) === 1);
+    await app.shot('lesson-last');
+    await fits('lesson last page');
     await page.locator('[data-action="to-questions"]').click();
 
     section('the questions');
@@ -154,25 +164,29 @@ const section = (name) => console.log(`- ${name}`);
     check('the map shows level 1 passed, standing at 2', m.here === '2' && m.passed === 1, JSON.stringify(m));
 
     section('skipping a lesson is remembered');
-    // unit 2 starts at level 35: seed the reached level there
-    await page.evaluate(async () => {
+    // unit 2 starts at the second lesson level: seed the reached level there
+    const second = lessons[1];
+    await page.evaluate(async (n) => {
       const db = await new Promise((r) => { const q = indexedDB.open('leerland'); q.onsuccess = () => r(q.result); });
       const tx = db.transaction('kv', 'readwrite'); const st = tx.objectStore('kv');
       const keys = await new Promise((r) => { const q = st.getAllKeys(); q.onsuccess = () => r(q.result); });
       for (const k of keys) {
         const v = await new Promise((r) => { const q = st.get(k); q.onsuccess = () => r(q.result); });
-        if (v && typeof v === 'object') for (const g of Object.values(v)) if (g && g.reached && g.reached.gentle) { g.reached.gentle = 35; st.put(v, k); }
+        if (v && typeof v === 'object') for (const g of Object.values(v)) if (g && g.reached && g.reached.gentle) { g.reached.gentle = n; st.put(v, k); }
       }
       await new Promise((r) => (tx.oncomplete = r)); db.close();
-    });
+    }, second);
     await page.evaluate(() => { location.hash = '#/map'; });
     await app.waitScreen('map');
     await page.locator('[data-island="learn"]').click();
+    await app.waitScreen('island');
+    await page.locator('[data-game="deep-body"]').click();
     await app.waitScreen('game');
     await page.waitForSelector('.level-node');
     await page.locator('.map-play').click();
     await page.waitForFunction(() => window.__leerland.lesson);
-    check('level 35 opens the lesson of unit 2', (await app.hook('L.lesson.unit')) === 'sample-skeleton');
+    const second1 = await app.hook('L.lesson.unit');
+    check('the lesson of unit 2 opens at its first level', Boolean(second1) && (await app.hook('L.deep.level')) === second, String(second1));
     await page.locator('[data-action="skip"]').click();
     await page.waitForFunction(() => window.__leerland.q && window.__leerland.q.index === 0);
     check('Skip goes to the questions', (await app.hook('L.deep.phase')) === 'quiz');
@@ -182,6 +196,30 @@ const section = (name) => console.log(`- ${name}`);
     await page.locator('.map-play').click();
     await page.waitForFunction(() => window.__leerland.q && window.__leerland.q.index === 0);
     check('the lesson is not offered again', !(await app.hook('L.lesson')));
+
+    section('a language course reads in its own language, whatever the app speaks');
+    await app.hook('L.back()');
+    await app.waitScreen('game');
+    await app.hook('L.back()');
+    await page.evaluate(() => { location.hash = '#/game/deep-english'; });
+    await app.waitScreen('game');
+    await page.waitForSelector('.level-node');
+    await page.locator('.map-play').click();
+    await page.waitForFunction(() => window.__leerland.lesson);
+    // (the app is in English here: switch it to Afrikaans, the course must stay English)
+    await page.evaluate(() => { location.hash = '#/map'; });
+    await app.waitScreen('map');
+    await page.locator('.lang-switch').click();
+    await page.waitForTimeout(400);
+    await page.evaluate(() => { location.hash = '#/game/deep-english'; });
+    await app.waitScreen('game');
+    await page.waitForSelector('.level-node');
+    await page.locator('.map-play').click();
+    await page.waitForFunction(() => window.__leerland.lesson);
+    check('Afrikaans app, English course: the lesson is in English', (await app.hook('L.lesson.lang')) === 'en' && /^Slaan/.test(await page.locator('[data-action="skip"]').textContent()), `${await app.hook('L.lesson.lang')} ${await page.locator('[data-action="skip"]').textContent()}`);
+    await page.locator('[data-action="skip"]').click();
+    await page.waitForFunction(() => window.__leerland.q && window.__leerland.q.index === 0);
+    check('and so are the questions', (await app.hook('L.q.total')) > 0);
   } catch (e) {
     failed++;
     console.log('  ERROR', e.message);

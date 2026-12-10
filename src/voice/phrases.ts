@@ -12,7 +12,6 @@ import { lessonClips } from '../content/lessons';
 import { seekClips } from '../content/seek';
 import { knowledgeClips } from '../content/knowledge';
 import { STORIES, packOf, bibleClips } from '../content/bible';
-import { ALL_UNITS, packOfUnit, unitClips } from '../content/deep';
 
 export interface Phrase {
   /** what the app asks for */
@@ -32,7 +31,7 @@ const PRONOUNCE: Record<Lang, Array<[RegExp, string]>> = {
   en: [],
 };
 
-function spoken(lang: Lang, text: string): string {
+export function spoken(lang: Lang, text: string): string {
   // (the stories are written with curled quotation marks; the engine knows the straight ones)
   let out = text.replace(/[\u2018\u2019]/g, "'").replace(/[\u201c\u201d]/g, '"');
   for (const [from, to] of PRONOUNCE[lang]) out = out.replace(from, to);
@@ -77,10 +76,6 @@ export function allPhrases(): Record<string, Phrase[]> {
     for (const lang of LANGS) {
       out[`${lang}@${packOf(s)}`] = [...new Set(bibleClips(s, lang))].map((key) => ({ key, text: spoken(lang, key) }));
     }
-  }
-  // the deep courses: one pack for each unit (the text of its pages and its questions)
-  for (const u of ALL_UNITS) {
-    for (const lang of LANGS) out[`${lang}@${packOfUnit(u)}`] = unitClips(u, lang).map((key) => ({ key, text: spoken(lang, key) }));
   }
   return out;
 }
