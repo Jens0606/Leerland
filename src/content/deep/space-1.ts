@@ -629,4 +629,103 @@ const U6: Unit = {
   ],
 };
 
-export const UNITS_SPACE1: Unit[] = [U1, U2, U3, U4, U5, U6];
+const U7: Unit = {
+  id: 'space-giant-planets',
+  title: B('Die gas- en ysreuse', 'The gas and ice giants'),
+  blurb: B('Storms so groot soos planete en ringe van ys.', 'Storms as big as planets and rings made of ice.'),
+  pic: 'ringed-planet',
+  ages: ['6-8', '9-11'],
+  pages: [
+    P(
+      ['Vier reuse', 'Four giants'],
+      [
+        'Voorbij die asteroïdegordel lê vier reuseplanete. Jupiter en Saturnus is gasreuse: hulle bestaan meestal uit waterstof en helium. Uranus en Neptunus is ysreuse: hulle het baie “ysse” van water, ammoniak en metaan. Geen van hulle het ’n vaste oppervlak nie. Almal het ringe en baie mane, en dit is baie koud daar.',
+        'Beyond the asteroid belt lie four giant planets. Jupiter and Saturn are gas giants: they are made mostly of hydrogen and helium. Uranus and Neptune are ice giants: they hold a lot of “ices” of water, ammonia and methane. None of them has a solid surface. All have rings and many moons, and it is very cold out there.',
+      ],
+      { pic: 'ringed-planet' },
+    ),
+    P(
+      ['Jupiter: die koning', 'Jupiter: the king'],
+      [
+        'Jupiter is die grootste planeet, 11 keer so wyd soos die Aarde, en swaarder as al die ander planete saam. Sy Groot Rooi Kol is ’n storm wat groter as die Aarde is en al eeue woed. Jupiter draai die vinnigste: een dag duur net sowat 10 uur. Hy het meer as 90 mane. Ganymedes is die grootste maan in die sonnestelsel, groter as Mercurius.',
+        'Jupiter is the biggest planet, 11 times as wide as the Earth, and heavier than all the other planets together. Its Great Red Spot is a storm bigger than the Earth that has raged for centuries. Jupiter spins the fastest: one day lasts only about 10 hours. It has more than 90 moons. Ganymede is the largest moon in the solar system, bigger than Mercury.',
+      ],
+      { pic: 'tornado', fun: ['Europa, ’n maan van Jupiter, het onder sy ys moontlik ’n see van vloeibare water.', 'Europa, a moon of Jupiter, may have an ocean of liquid water under its ice.'] },
+    ),
+    P(
+      ['Saturnus en sy ringe', 'Saturn and its rings'],
+      [
+        'Saturnus is omtrent 9 keer so wyd soos die Aarde, maar sy digtheid is laer as dié van water: hy sou dryf! Sy pragtige ringe bestaan uit miljoene stukke ys, van stofkorrels tot huisgrootte. Hulle is wyd, maar baie dun. Titan, Saturnus se grootste maan, het ’n dik atmosfeer. Een dag op Saturnus duur sowat 10½ uur en sy jaar is 29 Aarde-jare.',
+        'Saturn is about 9 times as wide as the Earth, but its density is lower than water: it would float! Its beautiful rings are made of millions of chunks of ice, from dust grains to house-size. They are wide, but very thin. Titan, Saturn’s biggest moon, has a thick atmosphere. One day on Saturn lasts about 10½ hours and its year is 29 Earth years.',
+      ],
+      {
+        diagram: D(
+          `<g transform="rotate(-15 200 150)" fill="none">
+<ellipse cx="200" cy="150" rx="148" ry="36" stroke="#d9c48a" stroke-width="12"/>
+<ellipse cx="200" cy="150" rx="120" ry="29" stroke="#c4a86c" stroke-width="20"/>
+</g>
+<circle cx="200" cy="150" r="58" fill="#f4e2a4" stroke="#333" stroke-width="2"/>
+<path d="M150 125 q50 12 100 0 M144 150 q56 12 112 0 M152 178 q48 10 96 0" fill="none" stroke="#dcc27a" stroke-width="5"/>
+<g transform="rotate(-15 200 150)" fill="none">
+<path d="M52 150 A148 36 0 0 0 348 150" stroke="#d9c48a" stroke-width="12"/>
+<path d="M80 150 A120 29 0 0 0 320 150" stroke="#c4a86c" stroke-width="20"/>
+</g>
+<circle cx="330" cy="50" r="14" fill="#e8a65a" stroke="#333" stroke-width="2"/>
+<circle cx="100" cy="232" r="9" fill="#fff" stroke="#333" stroke-width="1.5"/>`,
+          [
+            ['planet', 185, 115, ['Saturnus', 'Saturn'], ['’n Gasreus, meestal waterstof en helium.', 'A gas giant, mostly hydrogen and helium.']],
+            ['ringA', 343, 112, ['Buitenste ring', 'Outer ring'], ['Miljoene ystukke wat om die planeet wentel.', 'Millions of ice chunks orbiting the planet.']],
+            ['ringB', 208, 178, ['Helder ring', 'Bright ring'], ['Die breedste, helderste deel van die ringe.', 'The widest, brightest part of the rings.']],
+            ['gap', 69, 185, ['Cassini-gaping', 'Cassini Division'], ['’n Donker gaping tussen twee ringe.', 'A dark gap between two rings.']],
+            ['titan', 330, 50, ['Titan', 'Titan'], ['Die grootste maan, met ’n dik atmosfeer en mere van vloeibare metaan.', 'The biggest moon, with a thick atmosphere and lakes of liquid methane.']],
+            ['enceladus', 100, 232, ['Enceladus', 'Enceladus'], ['’n Klein, ysige maan wat strale water die ruimte in spuit.', 'A small icy moon that shoots jets of water into space.']],
+          ],
+        ),
+      },
+    ),
+    P(
+      ['Uranus: op sy sy', 'Uranus: on its side'],
+      [
+        'Uranus is ’n ysreus wat amper op sy sy lê: sy as is 98° gekantel. Hy lyk blougroen, omdat metaan in sy lug rooi lig opsuig. Sy lug is die koudste in die sonnestelsel, tot −224 °C. Een jaar daar is 84 Aarde-jare. William Herschel het hom in 1781 met ’n teleskoop ontdek, die eerste planeet wat so gevind is.',
+        'Uranus is an ice giant that lies almost on its side: its axis is tilted by 98°. It looks blue-green because methane in its air soaks up red light. Its air is the coldest in the solar system, down to −224 °C. One year there is 84 Earth years. William Herschel discovered it in 1781 with a telescope, the first planet found that way.',
+      ],
+      { pic: 'snowflake' },
+    ),
+    P(
+      ['Neptunus: stormagtig en ver', 'Neptune: stormy and far'],
+      [
+        'Neptunus is die verste planeet, 30 AE van die Son af. Hy is diepblou, met die vinnigste winde in die sonnestelsel: tot ongeveer 2 000 km/h. Sy maan Triton wentel agteruit. Sterrekundiges het Neptunus in 1846 gevind deur te bereken waar ’n onsigbare planeet moes wees, omdat Uranus effens van sy pad afgewyk het. Slegs een ruimtetuig, Voyager 2, het hom besoek.',
+        'Neptune is the farthest planet, 30 AU from the Sun. It is deep blue, with the fastest winds in the solar system: up to about 2 000 km/h. Its moon Triton orbits backwards. Astronomers found Neptune in 1846 by calculating where an unseen planet must be, because Uranus was drifting slightly off its path. Only one spacecraft, Voyager 2, has visited it.',
+      ],
+      { pic: 'high-voltage', fun: ['Neptunus het in 2011 sy eerste volle wentelbaan sedert sy ontdekking voltooi.', 'Neptune completed its first full orbit since its discovery in 2011.'] },
+    ),
+  ],
+  asks: [
+    A(1, ['Watter planeet is die grootste?', 'Which planet is the biggest?'], ['Jupiter', 'Jupiter'], [['Saturnus', 'Saturn'], ['Neptunus', 'Neptune'], ['Uranus', 'Uranus']], ['Jupiter is 11 keer so wyd soos die Aarde.', 'Jupiter is 11 times as wide as the Earth.']),
+    A(1, ['Watter planeet is veral bekend vir sy ringe?', 'Which planet is best known for its rings?'], ['Saturnus', 'Saturn'], [['Mars', 'Mars'], ['Venus', 'Venus'], ['Mercurius', 'Mercury']], ['Saturnus se ringe is die helderste en wydste.', 'Saturn’s rings are the brightest and widest.']),
+    A(1, ['Wat is die Groot Rooi Kol?', 'What is the Great Red Spot?'], ['’n Reuse storm op Jupiter', 'A giant storm on Jupiter'], [['’n Vulkaan op Mars', 'A volcano on Mars'], ['’n Krater op die Maan', 'A crater on the Moon'], ['’n Sonvlek', 'A sunspot']], ['Dit is groter as die Aarde.', 'It is bigger than the Earth.']),
+    A(1, ['Watter twee planete is gasreuse?', 'Which two planets are gas giants?'], ['Jupiter en Saturnus', 'Jupiter and Saturn'], [['Uranus en Neptunus', 'Uranus and Neptune'], ['Mars en Jupiter', 'Mars and Jupiter'], ['Saturnus en Uranus', 'Saturn and Uranus']], ['Hulle is meestal waterstof en helium.', 'They are mostly hydrogen and helium.']),
+    A(2, ['Waaruit bestaan die gasreuse hoofsaaklik?', 'What are the gas giants mostly made of?'], ['Waterstof en helium', 'Hydrogen and helium'], [['Rots en yster', 'Rock and iron'], ['Suurstof en stikstof', 'Oxygen and nitrogen'], ['Koolstofdioksied', 'Carbon dioxide']], ['Dit is dieselfde gasse as in die Son.', 'These are the same gases as in the Sun.']),
+    A(2, ['Watter planeet lê amper op sy sy?', 'Which planet lies almost on its side?'], ['Uranus', 'Uranus'], [['Jupiter', 'Jupiter'], ['Aarde', 'Earth'], ['Mars', 'Mars']], ['Uranus se as is 98° gekantel.', 'Uranus’s axis is tilted 98°.']),
+    A(2, ['Hoekom lyk Uranus en Neptunus blou?', 'Why do Uranus and Neptune look blue?'], ['Metaan in hul lug suig rooi lig op', 'Methane in their air soaks up red light'], [['Hulle het groot oseane', 'They have large oceans'], ['Hulle weerkaats die see op die Aarde', 'They reflect the Earth’s sea'], ['Hulle is baie warm', 'They are very hot']], ['Wat oorbly is blou en groen lig.', 'What is left over is blue and green light.']),
+    A(2, ['Waaruit bestaan Saturnus se ringe?', 'What are Saturn’s rings made of?'], ['Stukke ys', 'Chunks of ice'], [['Vaste rots', 'Solid rock'], ['Gas', 'Gas'], ['Vloeibare water', 'Liquid water']], ['Die stukke wissel van stofgrootte tot huisgrootte.', 'The pieces range from dust size to house size.']),
+    A(2, ['Titan is ’n maan van watter planeet?', 'Titan is a moon of which planet?'], ['Saturnus', 'Saturn'], [['Jupiter', 'Jupiter'], ['Neptunus', 'Neptune'], ['Mars', 'Mars']], ['Titan het ’n dik atmosfeer.', 'Titan has a thick atmosphere.']),
+    A(2, ['Watter twee planete is ysreuse?', 'Which two planets are ice giants?'], ['Uranus en Neptunus', 'Uranus and Neptune'], [['Jupiter en Saturnus', 'Jupiter and Saturn'], ['Mars en Venus', 'Mars and Venus'], ['Saturnus en Neptunus', 'Saturn and Neptune']], ['Hulle het baie water-, ammoniak- en metaan-ys.', 'They hold much water, ammonia and methane ice.']),
+    A(3, ['Hoekom sou Saturnus in ’n reuse bad dryf?', 'Why would Saturn float in a giant bath?'], ['Hy is gemiddeld minder dig as water, want hy is meestal ligte gas', 'On average it is less dense than water, because it is mostly light gas'], [['Hy is gemaak van hout', 'It is made of wood'], ['Sy ringe dien as dryfsakke', 'Its rings act as floats'], ['Hy is kleiner as die Aarde', 'It is smaller than the Earth']], ['Waterstof en helium is baie lig.', 'Hydrogen and helium are very light.']),
+    A(3, ['Watter planeet het die kortste dag?', 'Which planet has the shortest day?'], ['Jupiter (omtrent 10 uur)', 'Jupiter (about 10 hours)'], [['Aarde (24 uur)', 'Earth (24 hours)'], ['Mercurius (88 dae)', 'Mercury (88 days)'], ['Venus (243 dae)', 'Venus (243 days)']], ['Jupiter draai die vinnigste.', 'Jupiter spins the fastest.']),
+    A(3, ['Hoekom word Uranus en Neptunus ysreuse genoem?', 'Why are Uranus and Neptune called ice giants?'], ['Hulle bevat baie ysse soos water, ammoniak en metaan', 'They contain a lot of ices such as water, ammonia and methane'], [['Hulle is bedek met ysbergs soos die Suidpool', 'They are covered with icebergs like the South Pole'], ['Hulle is die koudste voorwerpe in die heelal', 'They are the coldest objects in the universe'], ['Hulle het geen gas nie', 'They have no gas']], ['“Ys” beteken hier stowwe wat in die koue vries.', '“Ice” here means substances that freeze in the cold.']),
+    A(3, ['Watter maan van Jupiter het moontlik ’n see onder sy ys?', 'Which moon of Jupiter may have an ocean under its ice?'], ['Europa', 'Europa'], [['Titan', 'Titan'], ['Triton', 'Triton'], ['Ons Maan', 'Our Moon']], ['Dit maak Europa interessant vir die soek na lewe.', 'This makes Europa interesting in the search for life.']),
+    A(3, ['Hoe is Neptunus gevind?', 'How was Neptune found?'], ['Deur te bereken waar ’n onsigbare planeet Uranus se pad versteur', 'By calculating where an unseen planet disturbs Uranus’s path'], [['’n Ruimtetuig het hom raakgeloop', 'A spacecraft bumped into it'], ['Dit is met die blote oog gesien', 'It was seen with the naked eye'], ['Hy het uit die Son geval', 'It fell out of the Sun']], ['Wiskunde het die planeet voorspel.', 'Mathematics predicted the planet.']),
+    A(3, ['Hoekom kan ’n ruimtetuig nie op Jupiter land nie?', 'Why can a spacecraft not land on Jupiter?'], ['Hy het geen vaste oppervlak nie', 'It has no solid surface'], [['Sy swaartekrag is te swak', 'Its gravity is too weak'], ['Daar is te veel lug om te land', 'There is too much air to land'], ['Hy is te naby aan die Son', 'It is too close to the Sun']], ['’n Tuig sou net al dieper in gas sink.', 'A craft would only sink deeper into gas.']),
+    A(4, ['Jupiter draai in 10 uur en die Aarde in 24 uur. Ongeveer hoeveel Jupiter-dae is daar in een Aarde-dag?', 'Jupiter spins in 10 hours and the Earth in 24 hours. About how many Jupiter days are in one Earth day?'], ['Ongeveer 2,4', 'About 2.4'], [['Ongeveer 0,4', 'About 0.4'], ['Ongeveer 10', 'About 10'], ['Ongeveer 24', 'About 24']], ['24 ÷ 10 = 2,4.', '24 ÷ 10 = 2.4.']),
+    A(4, ['Neptunus is in 1846 ontdek en sy jaar is 165 jaar. Wanneer het hy sy eerste volle wentelbaan sedertdien voltooi?', 'Neptune was discovered in 1846 and its year is 165 years. When did it complete its first full orbit since?'], ['Omtrent 2011', 'About 2011'], [['Omtrent 1900', 'About 1900'], ['Omtrent 1946', 'About 1946'], ['Omtrent 2111', 'About 2111']], ['1846 + 165 = 2011.', '1846 + 165 = 2011.']),
+    A(4, ['Saturnus is ongeveer 9,5 AE van die Son. Hoe lank neem sonlig ongeveer om daar te kom (1 AE ≈ 8 minute)?', 'Saturn is about 9.5 AU from the Sun. About how long does sunlight take to get there (1 AU ≈ 8 minutes)?'], ['Omtrent 80 minute', 'About 80 minutes'], [['Omtrent 8 minute', 'About 8 minutes'], ['Omtrent 9 uur', 'About 9 hours'], ['Omtrent 20 sekondes', 'About 20 seconds']], ['9,5 × 8 is omtrent 76 minute.', '9.5 × 8 is about 76 minutes.']),
+    A(4, ['Jupiter se jaar is 12 Aarde-jare. Hoeveel wentelbane het hy in 60 jaar voltooi?', 'Jupiter’s year is 12 Earth years. How many orbits does it complete in 60 years?'], ['5', '5'], [['2', '2'], ['12', '12'], ['60', '60']], ['60 ÷ 12 = 5.', '60 ÷ 12 = 5.']),
+    A(4, ['Uranus se as is 98° gekantel. Hoe vergelyk sy seisoene met dié van die Aarde (23,5°)?', 'Uranus’s axis is tilted 98°. How do its seasons compare with the Earth’s (23.5°)?'], ['Hulle is baie ekstremer', 'They are far more extreme'], [['Hulle is sagter', 'They are milder'], ['Hulle is dieselfde', 'They are the same'], ['Daar is geen seisoene nie', 'There are no seasons']], ['Groter kanteling gee groter verskille.', 'A bigger tilt gives bigger differences.']),
+    A(5, ['Uranus se jaar is 84 Aarde-jare en sy as lê amper plat. Ongeveer hoe lank skyn die Son aaneen op een pool?', 'Uranus’s year is 84 Earth years and its axis lies almost flat. For about how long does the Sun shine continuously on one pole?'], ['Omtrent 42 jaar', 'About 42 years'], [['Omtrent 12 uur', 'About 12 hours'], ['Omtrent 84 dae', 'About 84 days'], ['Omtrent 4 jaar', 'About 4 years']], ['’n Pool kyk ongeveer die helfte van die wentelbaan na die Son: 84 ÷ 2.', 'A pole faces the Sun for about half the orbit: 84 ÷ 2.']),
+    A(5, ['Ganymedes (5 268 km) is groter as Mercurius (4 879 km). Hoekom is hy nie ’n planeet nie?', 'Ganymede (5 268 km) is bigger than Mercury (4 879 km). Why is it not a planet?'], ['Hy wentel om Jupiter, nie om die Son nie', 'It orbits Jupiter, not the Sun'], [['Hy is te klein', 'It is too small'], ['Hy is te koud', 'It is too cold'], ['Hy het geen swaartekrag nie', 'It has no gravity']], ['’n Planeet wentel direk om die Son.', 'A planet orbits the Sun directly.']),
+    A(5, ['Saturnus se gemiddelde digtheid is 0,7 g/cm³; die Aarde s’n is 5,5. Wat sê dit?', 'Saturn’s average density is 0.7 g/cm³; the Earth’s is 5.5. What does this tell us?'], ['Saturnus bestaan meestal uit ligte gas, nie rots nie', 'Saturn is made mostly of light gas, not rock'], [['Saturnus is kleiner as die Aarde', 'Saturn is smaller than the Earth'], ['Saturnus is warmer as die Aarde', 'Saturn is hotter than the Earth'], ['Saturnus is leeg', 'Saturn is empty']], ['Rots is digter as water; gas is baie ligter.', 'Rock is denser than water; gas is much lighter.']),
+  ],
+};
+
+export const UNITS_SPACE1: Unit[] = [U1, U2, U3, U4, U5, U6, U7];
