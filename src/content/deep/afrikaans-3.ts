@@ -322,4 +322,66 @@ const U25: Unit = {
     k(5, `Watter sin uit die storie is die beste bewys vir die stelling "Anna is behulpsaam"?`, `Sy het vir Sipho 'n paar sokkies gegee`, [`Sy het haar reënjas ingepak`, `Die busrit was lank`, `Dit het op Vrydag gereën`], `Sy help iemand anders: dit wys dat sy behulpsaam is.`),
   ],
 };
-export const UNITS_AFRIKAANS3: Unit[] = [U21, U22, U23, U24, U25];
+
+// ---------------------------------------------------------------- 26 feitetekste en nuusberigte
+const KOERANT = `<rect x="25" y="12" width="350" height="278" rx="6" fill="#fbf7ea" ${S}/>
+<rect x="40" y="22" width="320" height="22" fill="#e6dcc0" ${S}/><path d="M180 33h40" stroke="#333" stroke-width="3"/>
+<rect x="40" y="54" width="320" height="30" fill="#333"/><rect x="50" y="64" width="190" height="9" fill="#fff"/><rect x="250" y="64" width="40" height="9" fill="#fff"/>
+<rect x="40" y="92" width="200" height="10" fill="#e8743b"/>
+<rect x="40" y="112" width="130" height="90" fill="#bfe6a8" ${S}/><circle cx="70" cy="135" r="9" fill="#ffd23f" ${S}/><path d="M40 202 L85 155 L115 180 L140 150 L170 202 Z" fill="#8cc97a" ${S} stroke-linejoin="round"/>
+<rect x="40" y="208" width="130" height="6" fill="#777"/><rect x="40" y="219" width="95" height="6" fill="#777"/>
+<g fill="#222"><rect x="182" y="112" width="178" height="5"/><rect x="182" y="122" width="178" height="5"/><rect x="182" y="132" width="160" height="5"/><rect x="182" y="142" width="178" height="5"/></g>
+<g fill="#aaa"><rect x="182" y="162" width="85" height="4"/><rect x="182" y="171" width="85" height="4"/><rect x="182" y="180" width="85" height="4"/><rect x="182" y="189" width="70" height="4"/><rect x="182" y="198" width="85" height="4"/><rect x="275" y="162" width="85" height="4"/><rect x="275" y="171" width="85" height="4"/><rect x="275" y="180" width="85" height="4"/><rect x="275" y="189" width="85" height="4"/><rect x="275" y="198" width="60" height="4"/>
+<rect x="40" y="240" width="140" height="4"/><rect x="40" y="249" width="140" height="4"/><rect x="40" y="258" width="140" height="4"/><rect x="190" y="240" width="170" height="4"/><rect x="190" y="249" width="170" height="4"/><rect x="190" y="258" width="170" height="4"/></g>`;
+
+const U26: Unit = {
+  id: 'afrikaans-feitetekste',
+  title: B('Feitetekste en nuusberigte', 'Factual texts and news reports'),
+  blurb: A(`Wat is 'n feit, wat is 'n mening, en hoe is 'n nuusberig gebou?`),
+  pic: 'newspaper',
+  ages: ['6-8', '9-11'],
+  pages: [
+    pg('Feit of mening?', `'n Feit kan bewys word. 'n Mening is wat iemand dink of voel; ander mag verskil.\n\nFeit: Kaapstad lê aan die see.\nMening: Kaapstad is die mooiste stad.\n\nMeningswoorde help jou: dink, glo, mooi, lekker, die beste, die ergste, sleg. 'n Feitetekst gee feite. Dit sê vir ons hoe dinge is, soos 'n nuusberig, 'n verslag of 'n inligtingsartikel.`, 'balance-scale'),
+    pg(`Hoe is 'n nuusberig gebou?`, `Kyk na die koerant en tik die kolle.`, 'newspaper', undefined, {
+      svg: KOERANT,
+      parts: [
+        ['kop', 140, 69, 'Kop (opskrif)', 'Groot, kort titel wat sê waaroor die berig gaan.'],
+        ['sub', 140, 97, 'Subopskrif', `Kleiner reël onder die kop met 'n bietjie meer inligting.`],
+        ['foto', 105, 157, 'Foto', 'Wys die gebeurtenis of die mense.'],
+        ['onderskrif', 105, 211, 'Onderskrif', 'Kort teks onder die foto wat sê wat dit wys.'],
+        ['kern', 270, 127, 'Kernparagraaf', `Die eerste paragraaf: die belangrikste feite, in 'n paar sinne.`],
+        ['kolomme', 270, 181, 'Kolomme', 'Die res van die berig staan in smal kolomme met die besonderhede.'],
+      ],
+    }),
+    pg('Wie? Wat? Waar? Wanneer? Waarom?', `Die kernparagraaf van 'n nuusberig beantwoord gewoonlik hierdie vrae:\n• Wie? (die mense)\n• Wat? (wat het gebeur)\n• Waar? (die plek)\n• Wanneer? (die tyd)\n• Waarom? en Hoe? (die rede en die manier)\n\nNuusberigte word in die derde persoon en gewoonlik in die verlede tyd geskryf, sonder die skrywer se mening. Soms staan daar 'n aanhaling in, die presiese woorde van 'n persoon: "Die kinders het baie moeite gedoen," het hy gesê.`, 'red-question-mark'),
+    pg('Koerant en tydskrif', `'n Koerantartikel is kort en saaklik. 'n Tydskrifartikel mag langer wees en 'n lekkerder styl hê: dit praat dikwels direk met die leser, gebruik 'n vraag om jou nuuskierig te maak ("Het jy al gewonder hoe 'n stokstertmeerkat sy gesin beskerm?") en gee interessante besonderhede.\n\nBeide het 'n hoofgedagte (waaroor die teks hoofsaaklik gaan) en ondersteunende besonderhede (feite wat dit steun).`, 'rolled-up-newspaper'),
+    pg('Pret-hardloop', `Leerders hardloop R8 000 vir nuwe boeke\nGemeenskap steun skoolbiblioteek\n\nMeer as 200 leerders van Laerskool Bergsig in Worcester het verlede Saterdag aan 'n pret-hardloop van vyf kilometer deelgeneem. Die geleentheid het om 08:00 by die skoolterrein begin. Die skool wou geld insamel vir nuwe boeke vir die biblioteek.\n\nVolgens die skoolhoof, mnr. Pieter Louw, is altesaam R8 000 ingesamel. "Die kinders het baie moeite gedoen," het hy gesê. Die eerste leerder oor die streep was Lerato Mokoena (Graad 6), wat die roete in 24 minute voltooi het. Die biblioteek kry volgende maand sy nuwe boeke.`, 'person-running'),
+  ],
+  asks: [
+    k(1, `Watter sin is 'n feit?`, `Kaapstad lê aan die see.`, [`Kaapstad is die mooiste stad.`, `Die see is te koud om in te swem.`, `Almal moet Kaapstad besoek.`], `Dit kan bewys word. Die ander is menings.`),
+    k(1, `Roosterkoek is lekkerder as pannekoek. Is dit 'n feit of 'n mening?`, `'n Mening, want dit hang af van wie dit sê`, [`'n Feit, want almal weet dit`, `'n Feit, want dit staan in 'n boek`, `'n Feit, want dit is in die teenwoordige tyd`], `Lekkerder is 'n meningswoord. Ander mag pannekoek verkies.`),
+    k(1, `Wat is die kop van 'n nuusberig?`, `Die groot titel bo-aan die berig`, [`Die sin onder die foto van die gebeurtenis`, `Die laaste paragraaf van die hele berig`, `Die naam van die koerant bo-aan die bladsy`], `Die kop is groot en kort.`),
+    k(1, `Watter vraagwoord vra na die plek?`, `Waar?`, [`Wie?`, `Wanneer?`, `Hoekom?`], `Waar? sê die plek waar iets gebeur het.`),
+    k(2, `Wat is die kernparagraaf van 'n nuusberig?`, `Die eerste paragraaf met die kernfeite`, [`Die laaste paragraaf met die skrywer se mening`, `Die opskrif bo-aan die hele berig`, `Die onderskrif by die foto van die gebeurtenis`], `Dit gee kort antwoorde op Wie? Wat? Waar? Wanneer?`),
+    k(2, `Wat is 'n onderskrif by 'n foto?`, `Die kort teks onder die foto`, [`Die groot titel van die hele berig`, `Die naam van die skrywer van die berig`, `Die laaste paragraaf aan die einde van die berig`], `Onder die foto staan die onderskrif.`),
+    k(2, `"Meer as 200 leerders van Laerskool Bergsig in Worcester het aan 'n pret-hardloop deelgeneem." Waar het die hardloop plaasgevind?`, `By Laerskool Bergsig in Worcester`, [`In Kaapstad aan die see`, `By 'n biblioteek in Pretoria`, `In Kimberley by die groot gat`], `Waar? Laerskool Bergsig in Worcester.`),
+    k(2, `"Die geleentheid het verlede Saterdag om 08:00 begin." Wanneer het die hardloop begin?`, `Saterdagoggend om 08:00`, [`Vrydagaand om 08:00`, `Sondagmiddag`, `Saterdagaand om 20:00`], `Wanneer? Saterdag om 08:00.`),
+    k(2, `"Die skool wou geld insamel vir nuwe boeke vir die biblioteek." Waarom het die skool die hardloop gehou?`, `Om geld vir nuwe boeke in te samel`, [`Om 'n nuwe sportveld vir die skool te bou`, `Omdat dit Saterdag was en niemand skool gehad het nie`, `Om die vinnigste leerder in die dorp te vind`], `Waarom? Vir nuwe boeke.`),
+    k(2, `In watter persoon word nuusberigte gewoonlik geskryf?`, `Die derde persoon (hy, sy)`, [`Die eerste persoon (ek en ons) soos in 'n dagboek`, `Die tweede persoon (jy) soos in 'n brief`, `Dit maak glad nie saak watter persoon gebruik word nie`], `Die skrywer vertel oor ander en nie oor homself nie.`),
+    k(3, `Watter kop pas die beste by die berig oor die hardloop by Laerskool Bergsig?`, `Leerders hardloop R8 000 vir nuwe boeke`, [`Worcester se lekkerste padkos vir al die lesers`, `Skoolhoof gaan na dertig jaar met pensioen`, `Hardloop is gesond vir kinders van alle ouderdomme`], `Die kop moet sê waaroor die berig gaan.`),
+    k(3, `Watter sin hoort NIE in 'n nuusberig nie?`, `Dit was sonder twyfel die mooiste hardloop ooit.`, [`Altesaam R8 000 is deur die leerders ingesamel.`, `Die geleentheid het om 08:00 by die skool begin.`, `Lerato het die roete in net 24 minute voltooi.`], `Mooiste is 'n mening; nuusberigte gee feite.`),
+    k(3, `"Die kinders het baie moeite gedoen," het hy gesê. Waarom gebruik 'n berig aanhalings?`, `Om iemand se presiese woorde te wys`, [`Om die berig langer en interessanter te maak`, `Om die skrywer se eie mening te wys`, `Om die kop vir die leser te verduidelik`], `Aanhalings wys wat 'n persoon werklik gesê het.`),
+    k(3, `Watter teks begin die waarskynlikste met "Het jy al gewonder hoe...?"`, `'n Tydskrifartikel`, [`'n Nuusberig oor 'n ongeluk`, `'n Busrooster`, `'n Resep`], `Tydskrifartikels praat dikwels direk met die leser en gebruik vrae om nuuskierig te maak.`),
+    k(3, `"Terwyl die ander meerkatte kos soek, staan een op sy agterpote en hou die lug dop. As hy gevaar sien, blaf hy 'n waarskuwing. Dan hardloop almal na die gat." Wat is die hoofgedagte?`, `Een meerkat hou wag vir die groep`, [`Meerkatte soek kos`, `Meerkatte graaf gate`, `Meerkatte hardloop baie vinnig`], `Die hoofgedagte sê waaroor die paragraaf hoofsaaklik gaan.`),
+    k(3, `"Terwyl die ander meerkatte kos soek, staan een op sy agterpote en hou die lug dop." Waarom staan die meerkat op sy agterpote?`, `Sodat hy gevaar kan sien kom`, [`Omdat hy baie honger is en kos soek`, `Omdat hy slaap en gemaklik wil lê`, `Omdat dit te warm is op die grond`], `Hy hou die lug dop, dus kyk hy uit na gevaar.`),
+    k(4, `Watter vraag word NIE deur die berig oor die hardloop beantwoord nie? (Eerste leerder: Lerato, 24 min; R8 000 ingesamel; Saterdag 08:00.)`, `Wie het tweede gekom?`, [`Hoeveel geld is deur die leerders ingesamel?`, `Wie was die eerste leerder oor die streep?`, `Wanneer het die hardloop begin?`], `Die berig noem nie die tweede plek nie.`),
+    k(4, `Watter sin bevat 'n meningswoord, al lyk dit soos 'n feit?`, `Die heerlike pannekoeke is op die skoolterrein verkoop.`, [`Die pannekoeke is op die skoolterrein verkoop.`, `Die skool het R8 000 vir boeke ingesamel.`, `Die hardloop het om 08:00 by die skool begin.`], `Heerlike is 'n mening; ander mag nie saamstem nie.`),
+    k(4, `"'n Verlore kat, Mimi, is gister in Paarl gevind nadat sy twee dae weg was. Mev. Anna Botha het haar langs die spoorlyn gekry." Watter kop pas?`, `Verlore kat ná twee dae in Paarl gevind`, [`Kat is die beste troeteldier ter wêreld`, `Mev. Botha koop 'n nuwe huis in Paarl`, `Spoorlyne is te gevaarlik vir al die diere`], `Die kop gee die kern van die berig.`),
+    k(4, `Waarom bly 'n nuusberig by die feite en hou die skrywer sy eie mening uit?`, `Die leser kry die feite en besluit self`, [`Omdat dit die berig baie korter en netter maak`, `Omdat meningswoorde nie mooi klink nie`, `Omdat die skrywer sy naam wil wegsteek`], `Dit maak die berig eerlik en betroubaar.`),
+    k(4, `Watter beskrywing pas by 'n tydskrifartikel en nie by 'n kort nuusberig nie?`, `Dit praat direk met die leser en vra vrae`, [`Dit gee kort, saaklike feite sonder enige versiering`, `Dit beantwoord net Wie? Wat? Waar? en Wanneer?`, `Dit begin altyd met 'n kernparagraaf soos 'n nuusberig`], `Tydskrifartikels het dikwels 'n lewendiger, persoonliker styl.`),
+    k(5, `A: "Die burgemeester het gesê die nuwe brug sal in Maart klaar wees." B: "Die nuwe brug sal in Maart klaar wees." Watter sin is die akkuraatste as feit?`, `A, want dit sê wie dit beweer`, [`B, want dit is korter en maklik om te lees`, `B, want dit klink asof die skrywer seker is`, `Albei is presies dieselfde as feite`], `A weergee net wat die burgemeester gesê het. B stel 'n toekoms-gebeurtenis as vaste feit.`),
+    k(5, `Die kernparagraaf sê: "Twee leerders is Dinsdag ligtelik beseer toe hulle by 'n pretpark van die bus gestruikel het." Die kop is "Ernstige ongeluk by pretpark". Wat is die probleem met die kop?`, `Dit oordryf: ligtelik beseer is nie ernstig`, [`Dit is te kort vir 'n koerantkop`, `Dit sê nie wanneer die ongeluk gebeur het nie`, `Dit is in die verkeerde persoon geskryf`], `Die kop moet by die feite pas. Ligtelik beseer is nie ernstig nie.`),
+    k(5, `Wie: Sipho Dlamini (10). Wat: wen skaakkampioenskap. Waar: Kimberley. Wanneer: Saterdag. Watter kernparagraaf gee die meeste van die vier antwoorde?`, `Sipho Dlamini (10) het Saterdag in Kimberley die provinsiale skaakkampioenskap gewen.`, [`Sipho het in 'n kampioenskap gewen toe hy baie goed gespeel het.`, `Die kampioenskap is Saterdag in Kimberley gehou.`, `Sipho Dlamini (10) het in Kimberley die kampioenskap gewen.`], `Die eerste sin sê wie, wat, waar én wanneer.`),
+  ],
+};
+export const UNITS_AFRIKAANS3: Unit[] = [U21, U22, U23, U24, U25, U26];
