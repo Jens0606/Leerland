@@ -468,4 +468,118 @@ export const UNITS_GEOGRAPHY3: Unit[] = [
       Q(5, 'Naaldwoude het miljoene bome. Waarom kan hulle tog in gevaar wees as kap nie beplan word nie?', 'Conifer forests have millions of trees. Why can they still be at risk if logging is not planned?', 'Bome groei stadig in die koue, so gekapte woud herstel stadig', 'Trees grow slowly in the cold, so cut forest recovers slowly', ['Bome groei vinniger as ons kap', 'Koue maak bome onsterflik', 'Woude het geen diere nie'], ['Trees grow faster than we cut', 'Cold makes trees immortal', 'Forests have no animals'], 'Kort groeitye beteken stadige herstel.', 'Short growing seasons mean slow recovery.'),
     ],
   },
+  // ───────────── 23 ─────────────
+  {
+    id: 'geo-bevolking-sa',
+    title: B('Mense en bevolking in Suid-Afrika', 'People and population in South Africa'),
+    blurb: B('Hoeveel mense woon waar, en hoekom? Leer om digtheid te bereken.', 'How many people live where, and why? Learn to work out density.'),
+    pic: 'busts-in-silhouette',
+    ages: ['9-11'],
+    pages: [
+      {
+        title: B('Verspreiding en digtheid', 'Distribution and density'),
+        pic: 'busts-in-silhouette',
+        text: B(
+          'Bevolking is al die mense wat in \'n gebied woon. Bevolkingsverspreiding wys waar die mense woon: op \'n kaart sien jy digte kolle en leë kolle.\n\nBevolkingsdigtheid meet hoe saamgepak mense is: die gemiddelde aantal mense per vierkante kilometer (km²).\n\nDigtheid = aantal mense ÷ oppervlakte in km².\n\nVoorbeeld: 2 000 mense op 40 km² is 2 000 ÷ 40 = 50 mense per km².',
+          'Population is all the people living in an area. Population distribution shows where people live: on a map you see crowded spots and empty spots.\n\nPopulation density measures how packed people are: the average number of people per square kilometre (km²).\n\nDensity = number of people ÷ area in km².\n\nExample: 2 000 people on 40 km² is 2 000 ÷ 40 = 50 people per km².',
+        ),
+      },
+      {
+        title: B('Mense per provinsie', 'People per province'),
+        diagram: {
+          svg:
+            '<rect x="0" y="0" width="400" height="300" fill="#fbf6ea"/>' +
+            '<path d="M40 20 L40 250 L380 250" fill="none" stroke="#333" stroke-width="2"/>' +
+            '<g stroke="#333" stroke-width="1.5">' +
+            '<rect x="45" y="100" width="28" height="150" fill="#f2a28f"/>' +
+            '<rect x="81" y="126" width="28" height="124" fill="#f7d9a8"/>' +
+            '<rect x="117" y="176" width="28" height="74" fill="#bcd8f2"/>' +
+            '<rect x="153" y="178" width="28" height="72" fill="#bcd8f2"/>' +
+            '<rect x="189" y="180" width="28" height="70" fill="#bcd8f2"/>' +
+            '<rect x="225" y="199" width="28" height="51" fill="#cde8bd"/>' +
+            '<rect x="261" y="212" width="28" height="38" fill="#cde8bd"/>' +
+            '<rect x="297" y="220" width="28" height="30" fill="#cde8bd"/>' +
+            '<rect x="333" y="236" width="28" height="14" fill="#cde8bd"/></g>' +
+            '<path d="M36 100 L44 100 M36 175 L44 175 M36 250 L44 250" stroke="#333" stroke-width="2"/>',
+          parts: [
+            { id: 'gp', x: 59, y: 90, name: B('Gauteng', 'Gauteng'), info: B('Ongeveer 15 miljoen mense (Sensus 2022, afgerond): die meeste, al is dit die kleinste provinsie na oppervlakte.', 'About 15 million people (Census 2022, rounded): the most, even though it is the smallest province by area.') },
+            { id: 'kzn', x: 95, y: 116, name: B('KwaZulu-Natal', 'KwaZulu-Natal'), info: B('Ongeveer 12 miljoen: die tweede meeste.', 'About 12 million: the second most.') },
+            { id: 'wc', x: 131, y: 166, name: B('Wes-Kaap', 'Western Cape'), info: B('Ongeveer 7 miljoen, meestal in en om Kaapstad.', 'About 7 million, mostly in and around Cape Town.') },
+            { id: 'lp', x: 203, y: 170, name: B('Limpopo', 'Limpopo'), info: B('Ongeveer 7 miljoen, meestal in landelike dorpe en dorpies.', 'About 7 million, mostly in rural villages and towns.') },
+            { id: 'fs', x: 311, y: 210, name: B('Vrystaat', 'Free State'), info: B('Ongeveer 3 miljoen op \'n groot oppervlakte: dus ylerig.', 'About 3 million on a big area: so thinly populated.') },
+            { id: 'nc', x: 347, y: 226, name: B('Noord-Kaap', 'Northern Cape'), info: B('Ongeveer 1,4 miljoen: die minste, al is dit die grootste provinsie.', 'About 1.4 million: the fewest, even though it is the biggest province.') },
+          ],
+        },
+        text: B(
+          'Die staafgrafiek wys die benaderde bevolking van elke provinsie volgens die 2022-sensus (afgerond): Gauteng, KwaZulu-Natal, Wes-Kaap, Oos-Kaap, Limpopo, Mpumalanga, Noordwes, Vrystaat, Noord-Kaap. Saam is dit ongeveer 62 miljoen.\n\nGauteng is die kleinste provinsie, maar het die meeste mense. Die Noord-Kaap is die grootste, maar het die minste.',
+          'The bar graph shows the approximate population of each province according to the 2022 census (rounded): Gauteng, KwaZulu-Natal, Western Cape, Eastern Cape, Limpopo, Mpumalanga, North West, Free State, Northern Cape. Together that is about 62 million.\n\nGauteng is the smallest province but has the most people. The Northern Cape is the biggest but has the fewest.',
+        ),
+      },
+      {
+        title: B('Dig of ylerig?', 'Crowded or thin?'),
+        diagram: {
+          svg:
+            '<rect x="0" y="0" width="400" height="300" fill="#fbf6ea"/>' +
+            '<rect x="30" y="60" width="150" height="150" fill="#f1f7e6" stroke="#333" stroke-width="2"/>' +
+            '<rect x="220" y="60" width="150" height="150" fill="#f1f7e6" stroke="#333" stroke-width="2"/>' +
+            '<g fill="#e74c3c" stroke="#333" stroke-width="1.5"><circle cx="60" cy="90" r="6"/><circle cx="140" cy="110" r="6"/><circle cx="90" cy="170" r="6"/><circle cx="155" cy="185" r="6"/>' +
+            [0, 1, 2, 3, 4, 5].flatMap((i) => [85, 120, 155, 190].map((y) => `<circle cx="${238 + i * 25}" cy="${y}" r="6"/>`)).join('') +
+            '</g>' +
+            '<path d="M30 235 L180 235 M220 235 L370 235 M30 229 L30 241 M180 229 L180 241 M220 229 L220 241 M370 229 L370 241" stroke="#333" stroke-width="2"/>',
+          parts: [
+            { id: 'thin', x: 105, y: 135, name: B('Ylerig bevolk', 'Thinly populated'), info: B('4 mense in \'n vierkant van 1 km²: digtheid 4 per km².', '4 people in a square of 1 km²: density 4 per km².') },
+            { id: 'dense', x: 295, y: 135, name: B('Dig bevolk', 'Densely populated'), info: B('24 mense in dieselfde grootte vierkant: digtheid 24 per km², ses keer soveel.', '24 people in the same size square: density 24 per km², six times as many.') },
+            { id: 'p', x: 60, y: 90, name: B('Een persoon', 'One person'), info: B('Elke rooi kolletjie is een persoon (in die prent is die getalle klein; dit is net om die idee te wys).', 'Each red dot is one person (the numbers in the picture are small; this is only to show the idea).') },
+            { id: 'same', x: 200, y: 235, name: B('Dieselfde oppervlakte', 'Same area'), info: B('Albei vierkante is ewe groot, so ons kan die getal mense regverdig vergelyk.', 'Both squares are the same size, so we can compare the numbers of people fairly.') },
+          ],
+        },
+        text: B(
+          'Twee vierkante van dieselfde grootte: een met 4 mense, een met 24. Die tweede is dikker bevolk: sy digtheid is hoër.\n\nIn die regte lewe: Gauteng het ongeveer 15 miljoen mense op ongeveer 18 000 km²: ongeveer 830 per km². Die Noord-Kaap het ongeveer 1,4 miljoen op ongeveer 373 000 km²: net ongeveer 4 per km². Vir die hele Suid-Afrika is dit ongeveer 50 per km².',
+          'Two squares of the same size: one with 4 people, one with 24. The second is more densely populated: its density is higher.\n\nIn real life: Gauteng has about 15 million people on about 18 000 km²: roughly 830 per km². The Northern Cape has about 1.4 million on about 373 000 km²: only about 4 per km². For the whole of South Africa it is about 50 per km².',
+        ),
+      },
+      {
+        title: B('Hoekom woon mense waar hulle woon?', 'Why do people live where they do?'),
+        pic: 'house',
+        text: B(
+          'Mense vestig hulle waar daar water is, goeie grond, \'n aangename klimaat, werk en vervoer. Gauteng het baie mense omdat goud op die Witwatersrand ontdek is en groot stede en werk gegroei het. Kaapstad en Durban het hawens.\n\nIn droë gebiede soos die Karoo en Noord-Kaap is water skaars, daarom is dit ylerig bevolk.\n\nWette uit die verlede, soos gedwonge verskuiwings, het ook bepaal waar baie mense nou woon.',
+          'People settle where there is water, good soil, a pleasant climate, work and transport. Gauteng has many people because gold was found on the Witwatersrand and big cities and jobs grew. Cape Town and Durban have harbours.\n\nIn dry areas such as the Karoo and Northern Cape water is scarce, so they are thinly populated.\n\nLaws of the past, such as forced removals, also decided where many people live today.',
+        ),
+      },
+      {
+        title: B('Platteland na stad', 'From countryside to city'),
+        pic: 'cityscape',
+        text: B(
+          'Landelik beteken platteland: plase en dorpies met oop grond. Stedelik beteken in \'n stad of dorp.\n\nBaie mense trek van die platteland na stede. Stootfaktore dryf hulle weg: min werk, droogte, ver skole en klinieke. Trekfaktore lok hulle: werk, skole, hospitale.\n\nStede groei, maar daar kom probleme: nie genoeg huise nie (informele nedersettings), verkeer, druk op water en krag.',
+          'Rural means countryside: farms and villages with open land. Urban means in a city or town.\n\nMany people move from the countryside to the cities. Push factors drive them away: little work, drought, distant schools and clinics. Pull factors attract them: jobs, schools, hospitals.\n\nCities grow, but problems arrive: not enough houses (informal settlements), traffic, pressure on water and power.',
+        ),
+      },
+    ],
+    asks: [
+      Q(1, 'Wat is bevolkingsdigtheid?', 'What is population density?', 'Die gemiddelde aantal mense per vierkante kilometer', 'The average number of people per square kilometre', ['Die aantal huise in \'n stad', 'Die hoogte van die grond', 'Die aantal provinsies'], ['The number of houses in a city', 'The height of the land', 'The number of provinces'], 'Digtheid = mense ÷ oppervlakte.', 'Density = people ÷ area.'),
+      Q(1, 'Watter provinsie het die meeste mense?', 'Which province has the most people?', 'Gauteng', 'Gauteng', ['Noord-Kaap', 'Vrystaat', 'Noordwes'], ['Northern Cape', 'Free State', 'North West'], 'Gauteng het ongeveer 15 miljoen mense.', 'Gauteng has about 15 million people.'),
+      Q(1, 'Watter provinsie het die minste mense?', 'Which province has the fewest people?', 'Noord-Kaap', 'Northern Cape', ['Gauteng', 'Wes-Kaap', 'KwaZulu-Natal'], ['Gauteng', 'Western Cape', 'KwaZulu-Natal'], 'Die Noord-Kaap het ongeveer 1,4 miljoen mense.', 'The Northern Cape has about 1.4 million people.'),
+      Q(1, 'Wat beteken "landelik"?', 'What does "rural" mean?', 'Platteland, met plase en dorpies', 'Countryside, with farms and villages', ['In \'n groot stad', 'Op die see', 'In \'n myn'], ['In a big city', 'On the sea', 'In a mine'], 'Stedelik is die teenoorgestelde: stad.', 'Urban is the opposite: city.'),
+      Q(2, 'Wat meet bevolkingsverspreiding?', 'What does population distribution show?', 'Waar mense woon: digte en leë kolle', 'Where people live: crowded and empty spots', ['Hoe oud mense is', 'Hoeveel mense werk het', 'Hoe lank mense leef'], ['How old people are', 'How many people have jobs', 'How long people live'], 'Verspreiding is die patroon van waar mense woon.', 'Distribution is the pattern of where people live.'),
+      Q(2, 'Bereken die digtheid: 600 mense op 20 km².', 'Work out the density: 600 people on 20 km².', '30 mense per km²', '30 people per km²', ['12 000 mense per km²', '580 mense per km²', '3 mense per km²'], ['12 000 people per km²', '580 people per km²', '3 people per km²'], '600 ÷ 20 = 30.', '600 ÷ 20 = 30.'),
+      Q(2, 'Watter een is \'n trekfaktor?', 'Which one is a pull factor?', 'Werk en skole in die stad', 'Jobs and schools in the city', ['Droogte op die plaas', 'Geen kliniek naby nie', 'Min werk op die platteland'], ['Drought on the farm', 'No clinic nearby', 'Little work in the countryside'], 'Trekfaktore lok mense na \'n plek.', 'Pull factors attract people to a place.'),
+      Q(2, 'Watter een is \'n stootfaktor?', 'Which one is a push factor?', 'Droogte wat die oeste misluk', 'Drought that makes the harvest fail', ['\'n Nuwe hospitaal in die stad', 'Goeie skole in die stad', 'Meer werk in die stad'], ['A new hospital in the city', 'Good schools in the city', 'More jobs in the city'], 'Stootfaktore dryf mense weg van \'n plek.', 'Push factors drive people away from a place.'),
+      Q(2, 'Hoekom het Kaapstad en Durban baie mense?', 'Why do Cape Town and Durban have many people?', 'Hulle is groot hawestede met werk en handel', 'They are big port cities with jobs and trade', ['Hulle lê in woestyne', 'Hulle is nuwe stede sonder water', 'Hulle het geen paaie nie'], ['They lie in deserts', 'They are new cities without water', 'They have no roads'], 'Hawens bring handel en werk.', 'Harbours bring trade and jobs.'),
+      Q(2, 'Wat is \'n informele nedersetting?', 'What is an informal settlement?', 'Huise wat sonder volle dienste gebou is, dikwels aan die rand van \'n stad', 'Houses built without full services, often at the edge of a city', ['\'n Luukse woonbuurt', '\'n Plaas met baie diere', '\'n Winkelsentrum'], ['A luxury suburb', 'A farm with many animals', 'A shopping mall'], 'Dit gebeur wanneer stede vinnig groei.', 'It happens when cities grow quickly.'),
+      Q(3, 'Die Noord-Kaap is die grootste provinsie maar het die minste mense. Wat is \'n goeie rede?', 'The Northern Cape is the biggest province but has the fewest people. What is a good reason?', 'Dit is baie droog, met min water en min werk', 'It is very dry, with little water and few jobs', ['Dit het geen son nie', 'Almal word daar gebore en verhuis dan', 'Dit het te veel reën'], ['It has no sun', 'Everyone is born there and then moves away', 'It has too much rain'], 'Water en werk bepaal baie waar mense woon.', 'Water and work decide largely where people live.'),
+      Q(3, 'Gauteng is klein maar vol mense. Watter rede pas die beste?', 'Gauteng is small but full of people. Which reason fits best?', 'Die goudvelde en groot stede het werk en nuwe mense gelok', 'The goldfields and big cities attracted work and newcomers', ['Dit lê aan die see', 'Dit het die meeste woestyn', 'Dit het die meeste plase'], ['It lies on the sea', 'It has the most desert', 'It has the most farms'], 'Gauteng groei om Johannesburg en Pretoria.', 'Gauteng grew around Johannesburg and Pretoria.'),
+      Q(3, 'Provinsie P het 3 miljoen mense en provinsie Q het 6 miljoen. Wat kan jy daaruit sê oor hul digtheid?', 'Province P has 3 million people and province Q 6 million. What can you say about their density?', 'Niks sonder om die oppervlaktes te ken nie', 'Nothing without knowing their areas', ['Q is dikker bevolk', 'P is dikker bevolk', 'Hulle is ewe dig'], ['Q is more densely populated', 'P is more densely populated', 'They are equally dense'], 'Digtheid hang van mense én oppervlakte af.', 'Density depends on both people and area.'),
+      Q(3, 'Wat doen stede se vinnige groei dikwels aan dienste?', 'What does fast growth of cities often do to services?', 'Dit sit druk op water, krag, huise en paaie', 'It puts pressure on water, power, housing and roads', ['Dit maak al die dienste goedkoper', 'Dit laat huise verdwyn', 'Dit het geen uitwerking nie'], ['It makes all services cheaper', 'It makes houses disappear', 'It has no effect'], 'Meer mense beteken groter vraag.', 'More people mean bigger demand.'),
+      Q(3, 'Hoekom kan wette uit die verlede nog steeds beïnvloed waar mense bly?', 'Why can laws of the past still affect where people live?', 'Gedwonge verskuiwings het gemeenskappe ver van werk gevestig, en dit bly lank', 'Forced removals placed communities far from work, and this lasts a long time', ['Omdat wette nooit verander nie', 'Omdat mense nie mag trek nie', 'Omdat wette huise bou'], ['Because laws never change', 'Because people may not move', 'Because laws build houses'], 'Plekke waar mense gevestig is, verander stadig.', 'Places where people were settled change slowly.'),
+      Q(3, 'Watter van die volgende is \'n geografiese rede waarom mense naby riviere woon?', 'Which of the following is a geographical reason why people live near rivers?', 'Water vir drink, boerdery en vervoer', 'Water for drinking, farming and transport', ['Riviere is altyd warm', 'Riviere het geen diere nie', 'Riviere hou nooit op nie'], ['Rivers are always warm', 'Rivers have no animals', 'Rivers never end'], 'Water is een van mense se eerste behoeftes.', 'Water is one of people\'s first needs.'),
+      Q(4, 'Gauteng: ongeveer 15 000 000 mense op 18 000 km². Hoeveel mense per km² is dit, ongeveer? (Wys jou werk.)', 'Gauteng: about 15 000 000 people on 18 000 km². About how many people per km² is that? (Show working.)', 'Ongeveer 830', 'About 830', ['Ongeveer 8 300', 'Ongeveer 83', 'Ongeveer 270 000 000'], ['About 8 300', 'About 83', 'About 270 000 000'], '15 000 000 ÷ 18 000 ≈ 833.', '15 000 000 ÷ 18 000 ≈ 833.'),
+      Q(4, 'Noord-Kaap: 1 400 000 mense op 373 000 km². Hoeveel mense per km² is dit ongeveer?', 'Northern Cape: 1 400 000 people on 373 000 km². About how many people per km² is that?', 'Ongeveer 4', 'About 4', ['Ongeveer 40', 'Ongeveer 400', 'Ongeveer 0,4'], ['About 40', 'About 400', 'About 0.4'], '1 400 000 ÷ 373 000 ≈ 3,75, afgerond 4.', '1 400 000 ÷ 373 000 ≈ 3.75, rounded 4.'),
+      Q(4, 'Gauteng se digtheid is ongeveer 830 en Noord-Kaap s\'n ongeveer 4. Ongeveer hoeveel keer digter is Gauteng?', 'Gauteng\'s density is about 830 and the Northern Cape\'s about 4. About how many times denser is Gauteng?', 'Ongeveer 200 keer', 'About 200 times', ['Ongeveer 20 keer', 'Ongeveer 2 keer', 'Ongeveer 2 000 keer'], ['About 20 times', 'About 2 times', 'About 2 000 times'], '830 ÷ 4 ≈ 207, dus ongeveer 200.', '830 ÷ 4 ≈ 207, so about 200.'),
+      Q(4, 'Lees: "Die staafgrafiek wys Limpopo en die Wes-Kaap het byna dieselfde bevolking." Watter bewering is veilig?', 'Read: "The bar graph shows Limpopo and the Western Cape have almost the same population." Which statement is safe?', 'Hul bevolking is ewe groot, maar ons weet nie hul digtheid nie, want ons weet nie hul oppervlakte nie', 'Their populations are equal, but we do not know their density, because we do not know their areas', ['Hulle is ewe dig bevolk', 'Limpopo is groter, dus digter', 'Die Wes-Kaap het geen stede nie'], ['They are equally dense', 'Limpopo is bigger, so denser', 'The Western Cape has no cities'], 'Staafgrafiek toon mense, nie digtheid nie.', 'The bar graph shows people, not density.'),
+      Q(4, 'Hoekom kan \'n platteland-dorpie se skool sluit as baie gesinne na die stad trek?', 'Why might a rural village school close if many families move to the city?', 'Daar is te min kinders oor om die skool te regverdig', 'There are too few children left to justify the school', ['Omdat stede alle skole afbreek', 'Omdat kinders nie skool toe wil gaan nie', 'Omdat dit altyd droog is'], ['Because cities pull down all schools', 'Because children do not want to go to school', 'Because it is always dry'], 'Landelike dienste hang van mense af.', 'Rural services depend on people.'),
+      Q(5, 'Dorp A: 5 000 mense op 25 km². Dorp B: 12 000 mense op 80 km². Watter dorp is digter bevolk? (Wys jou werk.)', 'Town A: 5 000 people on 25 km². Town B: 12 000 people on 80 km². Which town is more densely populated? (Show working.)', 'Dorp A: 200 per km² teen 150 per km²', 'Town A: 200 per km² against 150 per km²', ['Dorp B: 200 per km² teen 150 per km²', 'Albei dieselfde', 'Dorp B, want dit het meer mense'], ['Town B: 200 per km² against 150 per km²', 'Both the same', 'Town B, because it has more people'], '5 000 ÷ 25 = 200; 12 000 ÷ 80 = 150.', '5 000 ÷ 25 = 200; 12 000 ÷ 80 = 150.'),
+      Q(5, 'Die bevolking van \'n dorp verdubbel, maar die oppervlakte bly dieselfde. Wat gebeur met die digtheid, en wat beteken dit vir die dorp?', 'A town\'s population doubles, but its area stays the same. What happens to the density, and what does it mean for the town?', 'Die digtheid verdubbel; meer mense deel dieselfde ruimte, water en dienste', 'The density doubles; more people share the same space, water and services', ['Die digtheid halveer', 'Die digtheid bly dieselfde', 'Daar is nou meer ruimte per persoon'], ['The density halves', 'The density stays the same', 'There is now more space per person'], 'Dubbel soveel mense op dieselfde grond is dubbel die digtheid.', 'Twice as many people on the same land is twice the density.'),
+      Q(5, 'Maak \'n voorspelling: \'n groot droogte tref \'n landelike distrik van die Oos-Kaap vir drie jaar. Wat sal waarskynlik met sy bevolking en die stede nabyby gebeur?', 'Make a prediction: a big drought hits a rural district of the Eastern Cape for three years. What will probably happen to its population and the nearby cities?', 'Meer mense trek na stede (stootfaktor); die distrik word ylerig en stede kry meer druk', 'More people move to cities (push factor); the district becomes thinner and cities come under more pressure', ['Meer mense kom na die distrik', 'Stede word leër', 'Niks verander nie'], ['More people come to the district', 'Cities become emptier', 'Nothing changes'], 'Droogte is \'n stootfaktor; die stad is die trekfaktor.', 'Drought is a push factor; the city is the pull factor.'),
+    ],
+  },
 ];
