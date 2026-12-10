@@ -572,4 +572,70 @@ const U29: Unit = {
     k(5, `"Anna het in die Bosveld gebly. Een dag het sy 'n olifant gesien. Sy was baie bang. Dit was 'n wonderlike dag." Watter storiedeel ontbreek die duidelikste?`, `Die oplossing: wat sy gedoen het`, [`Die inleiding met die karakter`, `Die ruimte waar dit gebeur`, `Die titel van die storie`], `Die probleem is daar, maar ons weet nie hoe sy dit hanteer het nie.`),
   ],
 };
-export const UNITS_AFRIKAANS3: Unit[] = [U21, U22, U23, U24, U25, U26, U27, U28, U29];
+
+// ---------------------------------------------------------------- 30 prosedure
+const KAART = `<rect x="0" y="0" width="400" height="300" fill="#eaf5dc"/>
+<rect x="120" y="70" width="30" height="230" fill="#d4d4d4"/><rect x="120" y="70" width="270" height="30" fill="#d4d4d4"/>
+<path d="M135 295 V95 M135 85 H385" stroke="#fff" stroke-width="2" stroke-dasharray="8 6" fill="none"/>
+<g ${S} stroke-linejoin="round">
+<rect x="25" y="170" width="75" height="70" fill="#f5b5c8"/><path d="M20 170 L62 140 L105 170 Z" fill="#e8743b"/>
+<rect x="55" y="62" width="58" height="38" fill="#ffd9a8"/>
+<rect x="180" y="24" width="60" height="38" fill="#cfe8ff"/>
+<rect x="265" y="24" width="75" height="38" fill="#c7f0c2"/>
+<rect x="190" y="125" width="70" height="45" fill="#fff3b0"/><rect x="290" y="125" width="60" height="45" fill="#e6dcc0"/>
+</g>
+<rect x="95" y="196" width="12" height="16" fill="#8a6a3d" ${S}/>
+<path d="M100 205 H135 V85 H305 V66" fill="none" stroke="#e8743b" stroke-width="4" stroke-dasharray="9 6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M300 76 L305 64 L310 76" fill="none" stroke="#e8743b" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>`;
+
+const U30: Unit = {
+  id: 'afrikaans-prosedure',
+  title: B('Skryf: instruksies, resepte en aanwysings', 'Writing: instructions, recipes and directions'),
+  blurb: A(`Stap vir stap: hoe jy 'n resep, 'n knutsel en 'n roete só skryf dat enigiemand dit kan volg.`),
+  pic: 'pancakes',
+  ages: ['6-8', '9-11'],
+  pages: [
+    pg(`Wat is 'n prosedure?`, `'n Prosedure sê stap vir stap hoe jy iets doen: 'n resep, 'n knutselinstruksie, 'n speletjie se reëls of aanwysings na 'n plek.\n\nDit het:\n• 'n doel of titel (wat gaan jy maak?),\n• materiaal of bestanddele (wat het jy nodig?),\n• stappe in die regte volgorde, gewoonlik genommer.\n\nElke stap is 'n opdrag: dit begin met die werkwoord. Meng die meel. Klits die eier. Draai links. Moenie die opdragte omruil nie!`, 'clipboard'),
+    pg('Resep: pannekoek', `Bestanddele: 1 koppie (250 ml) koekmeel, 1 eier, 1 koppie (250 ml) melk, 'n knippie sout, olie vir bak.\n\n1. Meng die meel en sout in 'n groot bak.\n2. Klits die eier en melk saam in 'n ander bak.\n3. Giet die melkmengsel by die meel en klits tot dit glad is, sodat daar geen klonte is nie.\n4. Laat die beslag 15 minute staan.\n5. Verhit 'n bietjie olie in 'n pan.\n6. Giet 'n lepel beslag in die warm pan en bak tot dit onderaan goudbruin is.\n7. Draai die pannekoek om en bak die ander kant.\n\nDie "sodat" gedeelte gee die rede vir 'n stap.`, 'pancakes'),
+    pg('Resep: roosterkoek', `Roosterkoek word oor warm kole gebraai. Maak seker 'n grootmens help by die vuur.\n\nStappe in volgorde:\n1. Meng die droë bestanddele (meel, sout, suiker en kitsgis) in 'n bak.\n2. Voeg louwarm water by en meng tot 'n deeg.\n3. Knie die deeg tien minute lank.\n4. Laat die deeg rys tot dit dubbel so groot is.\n5. Vorm platterige balle en laat hulle nog 20 minute rys.\n6. Braai dit oor warm kole en draai een keer om.\n\nDie volgorde maak saak: jy kan nie braai voor jy die deeg gemaak het nie.`, 'bread'),
+    pg('Aanwysings: van die skool na die biblioteek', `Stap by die skoolhek uit en draai links in Kerkstraat. Loop reguit tot by die winkel op die hoek (ongeveer 200 meter). Draai daar regs in Mielie-laan. Die poskantoor is die eerste gebou aan jou linkerhand en die biblioteek is die tweede.\n\nGoeie aanwysings gebruik links, regs, reguit, bakens (geboue en ander opvallende dinge) en afstande (afgerond: ongeveer 200 meter).`, 'compass', undefined, {
+      svg: KAART,
+      parts: [
+        ['skool', 62, 200, 'Skool', 'Hier begin die roete. Die hek staan na Kerkstraat toe.'],
+        ['kerkstraat', 135, 150, 'Kerkstraat', 'Draai links by die skoolhek en loop reguit (ongeveer 200 meter).'],
+        ['winkel', 85, 82, 'Winkel op die hoek', 'Die baken (opvallende gebou): hier draai jy regs.'],
+        ['mielie', 250, 85, 'Mielie-laan', 'Draai regs en stap reguit. Die geboue is aan jou linkerhand.'],
+        ['pos', 210, 43, 'Poskantoor', 'Die eerste gebou aan jou linkerhand.'],
+        ['biblioteek', 303, 43, 'Biblioteek', 'Die tweede gebou aan jou linkerhand: jy het die bestemming bereik.'],
+      ],
+    }),
+    pg('Skryf dit goed', `Onthou as jy 'n prosedure skryf:\n\n• Gebruik opdragte: Sny die karton. Moenie "ek sny" of "ek het gesny" skryf nie.\n• Een stap, een aksie. Nommer die stappe.\n• Voeg getalle en maatstawwe by: 250 ml, 10 minute, 200 meter.\n• Gebruik tydwoorde: eers, dan, daarna, laastens.\n• Gee die rede as dit help: ... sodat daar geen klonte is nie.\n• Lees dit deur: sal 'n ander mens dit kan volg?\n\nKnutsel-voorbeeld: Boekmerker. Materiaal: karton, skêr, lint, kryte. 1. Sny 'n reghoek uit die karton. 2. Kleur dit in. 3. Maak 'n gaatjie bo-aan. 4. Knoop die lint daardeur.`, 'scissors'),
+  ],
+  asks: [
+    k(1, `Watter deel van 'n resep lys wat jy nodig het?`, `Die bestanddele`, [`Die stappe van die resep`, `Die titel van die resep`, `Die rede vir die stappe`], `Bestanddele is die dinge wat jy nodig het.`),
+    k(1, `Watter sin is 'n opdrag soos in 'n resep?`, `Meng die meel en sout.`, [`Die meel is wit en fyn.`, `Ek meng graag meel en water.`, `Hy het die meel gister gemeng.`], `Opdragte begin met die werkwoord.`),
+    k(1, `Hoe skryf ons die stappe van 'n resep?`, `In genommerde volgorde`, [`In 'n gedig`, `In 'n lukrake volgorde`, `As 'n storie`], `Die volgorde help jou om dit te volg.`),
+    k(1, `Watter woord wys 'n rigting?`, `links`, [`eerstens`, `klits`, `koppie`], `Links, regs en reguit is rigtings.`),
+    k(2, `Watter stap kom eerste? (a) Giet die beslag in die warm pan. (b) Meng die beslag. (c) Draai die pannekoek om.`, `Meng die beslag.`, [`Giet die beslag in die warm pan.`, `Draai die pannekoek om.`, `Dit maak nie saak nie.`], `Jy moet eers beslag hê.`),
+    k(2, `Wat is die doel van 'n prosedure?`, `Om te wys hoe jy iets stap vir stap doen`, [`Om 'n storie met 'n klimaks te vertel`, `Om 'n mens se mening oor iets te vra`, `Om 'n plek in mooi woorde te beskryf`], `Dit leer die leser om iets te doen.`),
+    k(2, `Watter sin is in die opdragvorm?`, `Klits die eier.`, [`Ek klits die eier.`, `Hy het die eier geklits.`, `Die eier word geklits.`], `Opdragte begin met die werkwoord.`),
+    k(2, `"Stap by die skoolhek uit en draai links in Kerkstraat." Watter rigting draai jy by die skoolhek?`, `Links`, [`Regs`, `Reguit`, `Jy draai om`], `Die aanwysing sê draai links.`),
+    k(2, `Wat is 'n baken in aanwysings?`, `'n Opvallende gebou of ding waaraan jy jou kan rig`, [`Die lengte van die pad in meter`, `Die naam van die skool of die dorp`, `'n Kaart wat die hele dorp wys`], `Bakens, soos 'n winkel op die hoek, help jou om die plek te vind.`),
+    k(2, `Waarom lys 'n resep die bestanddele voor die stappe?`, `Sodat jy alles gereed kan hê voor jy begin`, [`Omdat bestanddele lekkerder is as stappe`, `Omdat dit nie saak maak waar dit staan nie`, `Sodat die resep langer en netter lyk`], `Jy kan nie halfpad ophou en iets gaan soek nie.`),
+    k(3, `Boekmerker. Materiaal: karton, skêr, lint, kryte. 1. Sny 'n reghoek uit die karton. 2. Kleur dit in. 3. ___ 4. Knoop die lint daardeur vas. Watter stap ontbreek by 3?`, `Maak 'n gaatjie`, [`Kleur dit nog 'n keer in met kryte`, `Gooi die karton in die asblik`, `Eet al die kryte op`], `Jy moet 'n gaatjie hê voor jy die lint daardeur kan knoop.`),
+    k(3, `Watter volgorde is reg vir roosterkoek? A Meng die droë bestanddele. B Knie die deeg. C Voeg louwarm water by. D Laat die deeg rys. E Braai oor die kole.`, `A, C, B, D, E`, [`C, A, B, D, E`, `A, B, C, D, E`, `A, C, D, B, E`], `Eers meng, dan water, dan knie, dan rys, dan braai.`),
+    k(3, `"Loop reguit tot by die winkel op die hoek. Draai daar regs in Mielie-laan." Waar draai jy regs?`, `By die winkel op die hoek`, [`By die skoolhek waar jy begin het`, `By die poskantoor op Mielie-laan`, `By die biblioteek aan die einde`], `Die winkel is die baken waar jy regs draai.`),
+    k(3, `"Klits die beslag tot dit glad is, sodat daar geen klonte is nie." Waarom is die "sodat"-deel daar?`, `Dit gee die rede vir die stap`, [`Dit is 'n nuwe stap in die resep`, `Dit is 'n bestanddeel van die beslag`, `Dit is die titel van die resep`], `Sodat gee die rede of die gevolg.`),
+    k(3, `Die winkel is 198 meter van die skool af. Hoe skryf jy dit afgerond in aanwysings?`, `ongeveer 200 meter`, [`ongeveer 100 meter`, `ongeveer 20 meter`, `ongeveer 2 kilometer`], `198 is amper 200.`),
+    k(3, `Watter aanwysing is die duidelikste?`, `Draai links by die geel winkel op die hoek.`, [`Draai links by daardie ding daar naby.`, `Loop 'n ruk en draai dan iewers links.`, `Gaan maar daardie kant toe, jy sal sien.`], `Dit gee 'n rigting, 'n baken en 'n plek.`),
+    k(4, `Jy stap noord en draai regs. In watter rigting stap jy nou?`, `Oos`, [`Wes`, `Noord`, `Suid`], `Regs van noord (as jy daarheen kyk) is oos.`),
+    k(4, `Op pad na die biblioteek het jy by die winkel regs in Mielie-laan gedraai. Nou stap jy terug langs Mielie-laan tot by die winkel en wil weer in Kerkstraat af skool toe gaan. Watter kant draai jy by die winkel?`, `Links`, [`Regs`, `Reguit`, `Jy draai om`], `Heen was dit regs, so terug is dit links (die omgekeerde).`),
+    k(4, `"Verhit die olie. Giet die beslag in. Bak tot goudbruin." Waarom moet die olie eers verhit word?`, `Sodat die beslag dadelik bak`, [`Sodat die beslag koud bly`, `Omdat olie nie giet nie`, `Omdat resepte so is`], `In 'n warm pan begin die beslag dadelik bak.`),
+    k(4, `Die resep gee 1 koppie meel vir 4 pannekoeke. Hoeveel koppies meel is nodig vir 12 pannekoeke?`, `3`, [`2`, `4`, `12`], `12 ÷ 4 = 3, dus 3 keer die meel.`),
+    k(4, `Hierdie stappe is verkeerd: 1. Meng meel en sout. 2. Klits eier en melk. 3. Bak die pannekoek. 4. Giet die melkmengsel by die meel. Watter twee stappe moet omgeruil word?`, `3 en 4`, [`1 en 2`, `2 en 3`, `1 en 4`], `Jy moet eers die beslag klaarmaak voor jy bak.`),
+    k(5, `Dit is 10:00 as jy begin. Die deeg moet 20 minute rys, dan 15 minute gebraai word en 5 minute afkoel. Wanneer kan jy eet?`, `10:40`, [`10:35`, `10:45`, `11:00`], `20 + 15 + 5 = 40 minute, dus 10:40.`),
+    k(5, `Jy stap 200 m noord, draai regs en stap 150 m, draai weer regs en stap 200 m. Waar is jy ten opsigte van jou beginpunt?`, `150 m oos van die begin`, [`Terug by die begin van die roete`, `150 m wes van die beginpunt af`, `200 m suid van die beginpunt af`], `Noord 200, oos 150, dan suid 200: dieselfde hoogte as die begin, maar 150 m oos.`),
+    k(5, `"Ek meng die meel en gooi die water in en toe wag ek." Hoe herskryf jy dit as 'n prosedure?`, `1. Meng die meel. 2. Gooi water by. 3. Wag.`, [`Ek het die meel gemeng en water ingegooi gister.`, `Wie meng die meel en gooi die water in?`, `Die meel is gemeng en die water is ingegooi.`], `Prosedures gebruik genommerde opdragte.`),
+  ],
+};
+export const UNITS_AFRIKAANS3: Unit[] = [U21, U22, U23, U24, U25, U26, U27, U28, U29, U30];
