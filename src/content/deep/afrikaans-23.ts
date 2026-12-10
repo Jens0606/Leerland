@@ -525,4 +525,8 @@ const U31: Unit = {
   ],
 };
 
-export const UNITS_AFRIKAANS23: Unit[] = [U22, U23, U24, U25, U26, U27, U28, U29, U30, U31];
+const ALL_UNITS_AFRIKAANS23: Unit[] = [U22, U23, U24, U25, U26, U27, U28, U29, U30, U31];
+
+const DROP_UNITS_AFRIKAANS23 = new Set(['afrikaans-g-kappie-deelteken', 'afrikaans-g-lettergrepe']);
+/** units that another file of this course already has (two writers overlapped) are left out here */
+export const UNITS_AFRIKAANS23: Unit[] = ALL_UNITS_AFRIKAANS23.filter((u) => !DROP_UNITS_AFRIKAANS23.has(u.id));

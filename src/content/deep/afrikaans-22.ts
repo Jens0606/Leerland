@@ -371,4 +371,8 @@ const U21: Unit = {
   ],
 };
 
-export const UNITS_AFRIKAANS22: Unit[] = [U12, U13, U14, U15, U16, U17, U18, U19, U20, U21];
+const ALL_UNITS_AFRIKAANS22: Unit[] = [U12, U13, U14, U15, U16, U17, U18, U19, U20, U21];
+
+const DROP_UNITS_AFRIKAANS22 = new Set(['afrikaans-g-woordfamilies', 'afrikaans-g-dubbelklanke', 'afrikaans-g-twee-vokale', 'afrikaans-g-tweeklanke', 'afrikaans-g-beginklanke', 'afrikaans-g-spr-str-skr', 'afrikaans-g-eindklanke', 'afrikaans-g-slot-t-d', 'afrikaans-g-klanke-saamvloei']);
+/** units that another file of this course already has (two writers overlapped) are left out here */
+export const UNITS_AFRIKAANS22: Unit[] = ALL_UNITS_AFRIKAANS22.filter((u) => !DROP_UNITS_AFRIKAANS22.has(u.id));
