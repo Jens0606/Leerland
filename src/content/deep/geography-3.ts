@@ -351,4 +351,121 @@ export const UNITS_GEOGRAPHY3: Unit[] = [
       Q(5, 'Plek Q het in elke maand ongeveer 220 mm reën. Plek R het 400 mm in drie maande en byna niks in nege maande. Watter stelling klop?', 'Place Q has about 220 mm of rain in each month. Place R has 400 mm in each of three months and almost nothing in nine months. Which statement is correct?', 'Q is \'n reënwoud-patroon; R het \'n lang droë seisoen en kan nie dieselfde woud hê nie', 'Q has a rainforest pattern; R has a long dry season and cannot have the same forest', ['Albei is reënwoud', 'R is nat die hele jaar', 'Q is \'n woestyn'], ['Both are rainforest', 'R is wet all year', 'Q is a desert'], 'Reënwoud het die hele jaar reën, nie net in \'n kort seisoen nie.', 'Rainforest has rain all year, not only in a short season.'),
     ],
   },
+  // ───────────── 22 ─────────────
+  {
+    id: 'geo-woestyn-naaldwoud',
+    title: B('Woestyne en naaldwoude', 'Hot deserts and conifer forests'),
+    blurb: B('Die droogste en die koudste woude: hoe oorleef plante, diere en mense daar?', 'The driest places and the coldest forests: how do plants, animals and people survive there?'),
+    pic: 'cactus',
+    ages: ['9-11'],
+    pages: [
+      {
+        title: B('Warm woestyne', 'Hot deserts'),
+        pic: 'desert',
+        text: B(
+          '\'n Woestyn is \'n plek met baie min reën: minder as ongeveer 250 mm per jaar. Warm woestyne lê meestal om 30° noord en suid van die Ewenaar. Daar sak droë lug neer en wolke vorm skaars.\n\nDie Sahara in Noord-Afrika is die grootste warm woestyn. Die Namib aan die Namibiese kus is een van die oudste woestyne. Die Kalahari is \'n halfwoestyn: dit kry effens meer reën as \'n ware woestyn.\n\nBy dag is dit baie warm, maar snags koud, want helder lug hou nie die hitte vas nie.',
+          'A desert is a place with very little rain: less than about 250 mm a year. Hot deserts mostly lie around 30° north and south of the Equator. There dry air sinks and clouds form rarely.\n\nThe Sahara in North Africa is the biggest hot desert. The Namib on the Namibian coast is one of the oldest deserts. The Kalahari is a semi-desert: it gets a little more rain than a true desert.\n\nBy day it is very hot, but at night it is cold, because clear air does not hold the heat.',
+        ),
+      },
+      {
+        title: B('Drie klimate langs mekaar', 'Three climates side by side'),
+        diagram: {
+          svg:
+            '<rect x="0" y="0" width="400" height="300" fill="#fbf6ea"/>' +
+            '<rect x="10" y="30" width="120" height="230" fill="#fdf0d5" stroke="#333" stroke-width="1.5"/>' +
+            '<rect x="140" y="30" width="120" height="230" fill="#e6f2ea" stroke="#333" stroke-width="1.5"/>' +
+            '<rect x="270" y="30" width="120" height="230" fill="#e3f4e3" stroke="#333" stroke-width="1.5"/>' +
+            '<path d="M10 170 L390 170" stroke="#333" stroke-width="1.5" stroke-dasharray="5 4"/>' +
+            bars(15, 250, 7, 2, [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], '#9cc7ea') +
+            line(15, 7, 2, [128, 122, 110, 95, 80, 71, 68, 68, 77, 92, 113, 125], '#e74c3c') +
+            bars(145, 250, 7, 2, [16, 12, 12, 12, 16, 24, 28, 28, 24, 20, 20, 18], '#9cc7ea') +
+            line(145, 7, 2, [236, 224, 200, 170, 146, 128, 119, 128, 146, 170, 200, 224], '#e74c3c') +
+            bars(275, 250, 7, 2, [88, 92, 100, 92, 80, 44, 36, 28, 52, 72, 84, 92], '#9cc7ea') +
+            line(275, 7, 2, [89, 89, 89, 89, 89, 92, 92, 89, 89, 89, 89, 89], '#e74c3c'),
+          parts: [
+            { id: 'd-t', x: 72, y: 56, name: B('Woestyn: baie warm', 'Desert: very hot'), info: B('Die rooi lyn (temperatuur) styg tot ongeveer 34 °C in die warmste maande. (Tipiese, benaderde syfers.)', 'The red line (temperature) rises to about 34 °C in the hottest months. (Typical, approximate figures.)') },
+            { id: 'd-r', x: 70, y: 238, name: B('Woestyn: byna geen reën', 'Desert: almost no rain'), info: B('Die blou stawe is so laag dat jy hulle skaars sien: byna geen reën in enige maand.', 'The blue bars are so low you hardly see them: almost no rain in any month.') },
+            { id: 'c-t', x: 150, y: 222, name: B('Naaldwoud: koue winter', 'Conifer forest: cold winter'), info: B('Die lyn sak ver onder die stippellyn (0 °C): ongeveer −20 °C in die koudste maande.', 'The line falls far below the dotted line (0 °C): about −20 °C in the coldest months.') },
+            { id: 'c-w', x: 202, y: 106, name: B('Naaldwoud: kort somer', 'Conifer forest: short summer'), info: B('In Julie word dit net ongeveer 15–17 °C. Die groeiseisoen is kort.', 'In July it reaches only about 15–17 °C. The growing season is short.') },
+            { id: 'r-r', x: 297, y: 140, name: B('Reënwoud: baie reën', 'Rainforest: lots of rain'), info: B('Hoë stawe in elke maand, en die temperatuurlyn is amper plat.', 'High bars in every month, and the temperature line is almost flat.') },
+            { id: 'zero', x: 393, y: 160, name: B('Die 0 °C-lyn', 'The 0 °C line'), info: B('Onder die stippellyn is dit onder vriespunt: water word ys.', 'Below the dotted line it is below freezing: water turns to ice.') },
+          ],
+        },
+        text: B(
+          'Hier is drie klimaatgrafieke langs mekaar: woestyn links, naaldwoud in die middel en reënwoud regs. Blou stawe wys die reën per maand (Januarie links tot Desember regs), die rooi lyn die temperatuur. Die stippellyn is 0 °C.\n\nGebruik dit om te vergelyk: die woestyn is warm en droog, die naaldwoud koud met matige reën of sneeu, die reënwoud warm en nat.',
+          'Here are three climate graphs side by side: desert on the left, conifer forest in the middle and rainforest on the right. Blue bars show rain per month (January on the left to December on the right), the red line the temperature. The dotted line is 0 °C.\n\nUse them to compare: the desert is hot and dry, the conifer forest cold with moderate rain or snow, the rainforest warm and wet.',
+        ),
+      },
+      {
+        title: B('Oorlewing in die woestyn', 'Surviving in the desert'),
+        diagram: {
+          svg:
+            '<rect x="0" y="0" width="400" height="160" fill="#fdf3d8"/>' +
+            '<rect x="0" y="160" width="400" height="102" fill="#f2dca0"/>' +
+            '<rect x="0" y="262" width="400" height="38" fill="#bcd8f2"/>' +
+            '<path d="M0 160 L400 160 M0 262 L400 262" stroke="#333" stroke-width="2"/>' +
+            '<circle cx="350" cy="45" r="22" fill="#ffd966" stroke="#333" stroke-width="2"/>' +
+            '<path d="M113 160 Q60 175 20 172 M113 160 Q165 176 205 170 M113 160 Q100 185 85 190" fill="none" stroke="#8b5a2b" stroke-width="3"/>' +
+            '<g fill="#7fbf7f" stroke="#333" stroke-width="2"><rect x="100" y="80" width="26" height="80" rx="12"/><rect x="78" y="105" width="30" height="12" rx="6"/><rect x="78" y="90" width="12" height="27" rx="6"/><rect x="118" y="97" width="28" height="12" rx="6"/><rect x="134" y="82" width="12" height="27" rx="6"/></g>' +
+            '<path d="M302 160 L302 262 M302 200 Q285 215 280 232 M302 215 Q320 230 325 247" fill="none" stroke="#8b5a2b" stroke-width="4"/>' +
+            '<rect x="298" y="92" width="8" height="68" fill="#a67c52" stroke="#333" stroke-width="1.5"/>' +
+            '<ellipse cx="302" cy="84" rx="52" ry="15" fill="#7bbf6a" stroke="#333" stroke-width="2"/>',
+          parts: [
+            { id: 'stem', x: 113, y: 120, name: B('Dik stam wat water bêre', 'Thick stem that stores water'), info: B('\'n Kaktus bêre water in sy vetterige stam en gebruik doringe in plaas van blare, sodat dit minder water verdamp.', 'A cactus stores water in its fleshy stem and uses spines instead of leaves, so it loses less water.') },
+            { id: 'shallow', x: 40, y: 175, name: B('Wye vlak wortels', 'Wide shallow roots'), info: B('Die wortels versprei wyd naby die oppervlak om vinnig die min reën op te suig wanneer dit val.', 'The roots spread wide near the surface to soak up the little rain quickly when it falls.') },
+            { id: 'deep', x: 302, y: 235, name: B('Diep penwortel', 'Deep taproot'), info: B('Sommige bome stuur wortels tot 30 m of dieper af tot by grondwater.', 'Some trees send roots 30 m or deeper down to reach groundwater.') },
+            { id: 'water', x: 200, y: 282, name: B('Grondwater', 'Groundwater'), info: B('Water onder die grond. Waar dit by die oppervlak uitkom, vorm \'n oase met palms en \'n dorpie.', 'Water under the ground. Where it comes to the surface it forms an oasis with palms and a village.') },
+            { id: 'sun', x: 350, y: 45, name: B('Warm, helder son', 'Hot, bright sun'), info: B('Plante en diere moet hitte oorleef. Baie diere skuil by dag en jag snags.', 'Plants and animals must survive the heat. Many animals shelter by day and hunt at night.') },
+          ],
+        },
+        text: B(
+          'Plante en diere is "uitgevind" vir droogte. \'n Kaktus bêre water in sy stam. Die Namib se welwitschia het net twee lang blare en suig misvog op. Die gemsbok kan sonder om te drink lank aangaan en kameel bêre vet in sy bult.\n\nMense bly by oases, plekke waar grondwater uitkom. Nomades trek met hul diere van plek tot plek om gras en water te soek.',
+          'Plants and animals are "designed" for drought. A cactus stores water in its stem. The Namib\'s welwitschia has just two long leaves and takes in fog moisture. The gemsbok can go a long time without drinking, and the camel stores fat in its hump.\n\nPeople live at oases, places where groundwater comes out. Nomads move with their animals from place to place to look for grass and water.',
+        ),
+        fun: B('Die Namib-mistorkewer staan met sy kop laag op \'n duin en laat mis teen sy rug neerslaan; die druppels loop na sy mond.', 'The Namib fog-basking beetle stands with its head low on a dune and lets fog condense on its back; the droplets run to its mouth.'),
+      },
+      {
+        title: B('Naaldwoude', 'Coniferous forests'),
+        pic: 'evergreen-tree',
+        text: B(
+          'Naaldwoude (die taiga) strek in \'n breë gordel deur die noorde van Kanada, Skandinawië en Rusland. Winters is lank en bitter koud (tot −30 °C of laer), somers kort en koel.\n\nBome soos denne en sparre dra naalde en keëls. Naalde het \'n waslaag en min oppervlak, en die takke buig, sodat sneeu afgly. Die bome bly die hele jaar groen sodat hulle vinnig kan groei in die kort somer.\n\nHier leef wolwe, bere en rendiere.',
+          'Coniferous forests (the taiga) stretch in a wide belt across the north of Canada, Scandinavia and Russia. Winters are long and bitterly cold (down to −30 °C or lower), summers short and cool.\n\nTrees such as pines and spruces carry needles and cones. Needles have a waxy coat and little surface, and the branches bend so snow slides off. The trees stay green all year so they can grow fast in the short summer.\n\nWolves, bears and reindeer live here.',
+        ),
+      },
+      {
+        title: B('Mense en woude', 'People and forests'),
+        pic: 'axe',
+        text: B(
+          'Naaldwoude lewer sagte hout vir bouwerk en meubels, en papier. Dit is een van die wêreld se grootste hout-bronne. Mense jag en vang ook pelsdiere (bontvangs) en toeriste kom vir sneeu, nasionale parke en die noorderlig.\n\nSoos by die reënwoude moet kap beplan word: nuwe bome moet geplant word en woude moet beskerm word, anders verdwyn habitat en droog die woud uit.',
+          'Coniferous forests supply softwood for building and furniture, and paper. They are one of the world\'s biggest sources of timber. People also hunt and trap fur animals (fur trapping), and tourists come for snow, national parks and the northern lights.\n\nAs with rainforests, logging must be planned: new trees must be planted and forests protected, otherwise habitat disappears and the forest is lost.',
+        ),
+      },
+    ],
+    asks: [
+      Q(1, 'Hoeveel reën kry \'n woestyn gewoonlik per jaar?', 'How much rain does a desert usually get per year?', 'Minder as ongeveer 250 mm', 'Less than about 250 mm', ['Meer as 2 000 mm', 'Ongeveer 1 000 mm', 'Presies 500 mm elke maand'], ['More than 2 000 mm', 'About 1 000 mm', 'Exactly 500 mm every month'], 'Woestyne is baie droog.', 'Deserts are very dry.', 'desert'),
+      Q(1, 'Watter is die grootste warm woestyn?', 'Which is the biggest hot desert?', 'Die Sahara', 'The Sahara', ['Die Kalahari', 'Die Namib', 'Die Karoo'], ['The Kalahari', 'The Namib', 'The Karoo'], 'Die Sahara in Noord-Afrika is die grootste.', 'The Sahara in North Africa is the biggest.'),
+      Q(1, 'Wat dra naaldwoudbome?', 'What do coniferous trees carry?', 'Naalde en keëls', 'Needles and cones', ['Groot, plat blare en vrugte', 'Net doringe', 'Blomme sonder blare'], ['Big, flat leaves and fruit', 'Only thorns', 'Flowers without leaves'], 'Konifere beteken keëldraers.', 'Conifers are cone-bearers.', 'evergreen-tree'),
+      Q(1, 'Waar is \'n oase?', 'What is an oasis?', 'Waar grondwater uitkom en plante groei in \'n woestyn', 'Where groundwater comes out and plants grow in a desert', ['\'n Plek sonder water', '\'n Sneeubedekte berg', '\'n Dorp op die kus'], ['A place without water', 'A snow-covered mountain', 'A town on the coast'], 'Oases het water in die woestyn.', 'Oases have water in the desert.'),
+      Q(2, 'Waarom is dit snags koud in \'n woestyn?', 'Why is it cold at night in a desert?', 'Die helder, droë lug hou die hitte nie vas nie', 'The clear, dry air does not hold the heat', ['Omdat die son kouer word', 'Omdat dit sneeu', 'Omdat die sand nat is'], ['Because the sun becomes colder', 'Because it snows', 'Because the sand is wet'], 'Sonder wolke ontsnap hitte snags.', 'Without clouds the heat escapes at night.'),
+      Q(2, 'Waarvoor gebruik \'n kaktus sy dik stam?', 'What does a cactus use its thick stem for?', 'Om water te bêre', 'To store water', ['Om kos te vang', 'Om skadu vir hom te maak', 'Om te loop'], ['To catch food', 'To make shade for itself', 'To walk'], 'Water is skaars; die stam bêre dit.', 'Water is scarce; the stem stores it.'),
+      Q(2, 'Waar lê die taiga?', 'Where does the taiga lie?', 'In die verre noorde: Kanada, Skandinawië en Rusland', 'In the far north: Canada, Scandinavia and Russia', ['By die Ewenaar', 'In die Sahara', 'In die suide van Afrika'], ['At the Equator', 'In the Sahara', 'In the south of Africa'], 'Dit is \'n koue gordel om die noordelike halfrond.', 'It is a cold belt around the northern hemisphere.'),
+      Q(2, 'Wat is een gebruik van naaldwoude vir mense?', 'What is one use of coniferous forests for people?', 'Hout en papier', 'Timber and paper', ['Kakao en koffie', 'Diamante', 'Sout'], ['Cocoa and coffee', 'Diamonds', 'Salt'], 'Sagte hout van denne en sparre word gebruik.', 'Softwood from pines and spruces is used.'),
+      Q(2, 'Wie is nomades?', 'Who are nomads?', 'Mense wat met hul diere rondtrek om gras en water te soek', 'People who move around with their animals looking for grass and water', ['Mense wat in groot stede werk', 'Mense wat net by oases bly', 'Mense wat net visvang'], ['People who work in big cities', 'People who live only at oases', 'People who only fish'], 'Nomades het geen vaste huis nie.', 'Nomads have no fixed home.'),
+      Q(2, 'Watter diere leef in naaldwoude?', 'Which animals live in coniferous forests?', 'Wolwe, bere en rendiere', 'Wolves, bears and reindeer', ['Kamele en slange', 'Gorillas en luiperds', 'Seekoeie en krokodille'], ['Camels and snakes', 'Gorillas and leopards', 'Hippos and crocodiles'], 'Dit is koue woudediere.', 'These are cold-forest animals.'),
+      Q(3, 'Op die klimaatgrafiek is die rooi lyn van \'n plek onder die 0 °C-lyn in die winter, en die bloustawe is middelgroot. Watter klimaat is dit waarskynlik?', 'On a climate graph a place\'s red line is below the 0 °C line in winter and the blue bars are medium. Which climate is it probably?', 'Naaldwoud', 'Conifer forest', ['Reënwoud', 'Warm woestyn', 'Tropiese savanne'], ['Rainforest', 'Hot desert', 'Tropical savanna'], 'Onder 0 °C in die winter en gematigde reën is \'n naaldwoud.', 'Below 0 °C in winter and moderate rain means conifer forest.'),
+      Q(3, 'Hoekom buig naaldwoudtakke en het die bome naalde?', 'Why do coniferous branches bend and the trees have needles?', 'Sneeu gly makliker af en minder water gaan verlore', 'Snow slides off more easily and less water is lost', ['Om meer son te vang', 'Om diere uit te hou', 'Om beter te ruik'], ['To catch more sun', 'To keep animals out', 'To smell better'], 'Die vorm help teen swaar sneeu en koue.', 'The shape helps against heavy snow and cold.'),
+      Q(3, 'Waarom het woestynplante dikwels baie wye of baie diep wortels?', 'Why do desert plants often have very wide or very deep roots?', 'Om min reën vinnig op te suig of tot by grondwater te kom', 'To soak up scarce rain quickly or to reach groundwater', ['Om die plant swaarder te maak', 'Om hitte te maak', 'Om diere te eet'], ['To make the plant heavier', 'To make heat', 'To eat animals'], 'Water is skaars, so wortels moet ver soek.', 'Water is scarce, so roots must search far.'),
+      Q(3, 'Wat beteken dit dat die Kalahari \'n halfwoestyn is?', 'What does it mean that the Kalahari is a semi-desert?', 'Dit kry effens meer reën as \'n ware woestyn en het meer plante', 'It gets slightly more rain than a true desert and has more plants', ['Dit het geen sand nie', 'Dit is half onder water', 'Dit kry nooit reën nie'], ['It has no sand', 'It is half under water', 'It never gets rain'], 'Halfwoestyne is nie so droog soos ware woestyne nie.', 'Semi-deserts are not as dry as true deserts.'),
+      Q(3, 'Hoekom is naaldwoude die hele jaar groen?', 'Why are conifer forests green all year?', 'Hulle kan dadelik groei sodra die kort somer begin, sonder om nuwe blare te maak', 'They can start growing at once when the short summer begins, without making new leaves', ['Omdat dit nooit winter word nie', 'Omdat hulle in warm gebiede lê', 'Omdat hulle geverf is'], ['Because it never becomes winter', 'Because they lie in warm areas', 'Because they are painted'], 'Die naalde bly aan die boom en kan dadelik werk.', 'The needles stay on the tree and can work at once.'),
+      Q(3, 'Wat is die grootste verskil tussen \'n warm woestyn en \'n naaldwoud?', 'What is the biggest difference between a hot desert and a conifer forest?', 'Die woestyn is warm en baie droog; die naaldwoud het bitter koue winters met sneeu', 'The desert is hot and very dry; the conifer forest has bitterly cold winters with snow', ['Die woestyn het reënwoude; die naaldwoud nie', 'Die naaldwoud lê by die Ewenaar', 'Daar is geen verskil nie'], ['The desert has rainforests; the conifer forest does not', 'The conifer forest lies at the Equator', 'There is no difference'], 'Een is hitte en droogte, die ander koue en sneeu.', 'One is heat and drought, the other cold and snow.'),
+      Q(4, 'Twee grafieke: X het die hele jaar bo 25 °C en byna geen reën. Y het 28 °C maar 200 mm per maand. Watter een is die woestyn en watter die reënwoud?', 'Two graphs: X is above 25 °C all year and has almost no rain. Y is 28 °C but has 200 mm per month. Which is the desert and which the rainforest?', 'X is die woestyn; Y die reënwoud', 'X is the desert; Y the rainforest', ['X is die reënwoud; Y die woestyn', 'Albei is woestyne', 'Albei is naaldwoude'], ['X is the rainforest; Y the desert', 'Both are deserts', 'Both are conifer forests'], 'Droog en warm is woestyn; warm en nat is reënwoud.', 'Dry and hot is desert; hot and wet is rainforest.'),
+      Q(4, 'Die Namib lê by die koue Atlantiese kus. Mis rol gereeld in. Waarom help dit diere en plante?', 'The Namib lies on the cold Atlantic coast. Fog often rolls in. Why does this help animals and plants?', 'Hulle kan mis opsuig of kondenseer en drink sonder reën', 'They can soak up or condense fog and drink without rain', ['Mis maak die sand koud', 'Mis maak diere onsigbaar vir die son', 'Mis is eintlik ys'], ['Fog makes the sand cold', 'Fog hides animals from the sun', 'Fog is really ice'], 'Mis is \'n bron van water.', 'Fog is a source of water.'),
+      Q(4, 'Waarom het groot naaldwoude min soorte plante in vergelyking met \'n reënwoud?', 'Why do big conifer forests have fewer kinds of plants than a rainforest?', 'Dit is koud met kort groeitye, so min plante kan oorleef', 'It is cold with a short growing season, so few plants can survive', ['Omdat bome nie in die noorde kan groei nie', 'Omdat dit te nat is', 'Omdat daar geen son is nie'], ['Because trees cannot grow in the north', 'Because it is too wet', 'Because there is no sun'], 'Koue beperk wat kan groei.', 'Cold limits what can grow.'),
+      Q(4, 'Die grafiek van \'n naaldwoud wys −20 °C in Januarie en 17 °C in Julie. Wat is die verskil in temperatuur? (Wys jou werk.)', 'A conifer forest graph shows −20 °C in January and 17 °C in July. What is the difference in temperature? (Show working.)', '37 °C', '37 °C', ['3 °C', '17 °C', '20 °C'], ['3 °C', '17 °C', '20 °C'], '17 − (−20) = 17 + 20 = 37.', '17 − (−20) = 17 + 20 = 37.'),
+      Q(4, 'Waarom is dit \'n slegte plan om net te besluit: "die Sahara het niks, laat ons dit gebruik vir ál ons vullis"?', 'Why is it a bad plan to say: "the Sahara has nothing, let us use it for all our rubbish"?', 'Mense, diere en plante leef daar, en vullis kan grondwater en oases bederf', 'People, animals and plants live there, and rubbish can spoil groundwater and oases', ['Omdat sand nie vullis hou nie', 'Omdat die Sahara vol sneeu is', 'Omdat niemand die Sahara ken nie'], ['Because sand does not hold rubbish', 'Because the Sahara is full of snow', 'Because nobody knows the Sahara'], '"Leeg" lyk is nie ledig nie; water is kosbaar.', '"Empty" does not mean nobody lives there; water is precious.'),
+      Q(5, 'Plek A: gemiddeld 30 °C in Julie, 12 °C in Januarie, 10 mm reën per jaar. Plek B: 16 °C in Julie, −22 °C in Januarie, 450 mm reën (meeste sneeu) per jaar. Watter beskrywing pas?', 'Place A: 30 °C average in July, 12 °C in January, 10 mm of rain per year. Place B: 16 °C in July, −22 °C in January, 450 mm of rain (mostly snow) per year. Which description fits?', 'A is \'n woestyn (op die noordelike halfrond) en B is \'n naaldwoud', 'A is a desert (in the northern hemisphere) and B is a conifer forest', ['A is \'n naaldwoud en B \'n woestyn', 'Albei is reënwoude', 'A is \'n reënwoud en B \'n woestyn'], ['A is a conifer forest and B a desert', 'Both are rainforests', 'A is a rainforest and B a desert'], 'Baie warm en baie droog is woestyn; baie koue winters met sneeu is naaldwoud.', 'Very hot and very dry is desert; very cold winters with snow is conifer forest.'),
+      Q(5, 'Boere wil dikwels woestyngrond met besproeiing gebruik. Waarom kan dit na jare vir die grond skadelik wees, al is daar genoeg water uit \'n put?', 'Farmers often want to use desert land with irrigation. Why can this harm the soil after years, even if there is enough water from a well?', 'Water verdamp in die hitte en laat sout agter; die grond word sout en onvrugbaar, en grondwater raak op', 'Water evaporates in the heat and leaves salt behind; the soil becomes salty and infertile, and groundwater runs out', ['Water maak sand altyd sagter', 'Water vries in die woestyn', 'Besproeiing maak die son kouer'], ['Water always makes sand softer', 'Water freezes in the desert', 'Irrigation makes the sun colder'], 'Verdamping laat sout agter, en grondwater hernu stadig.', 'Evaporation leaves salt behind, and groundwater renews slowly.'),
+      Q(5, 'Naaldwoude het miljoene bome. Waarom kan hulle tog in gevaar wees as kap nie beplan word nie?', 'Conifer forests have millions of trees. Why can they still be at risk if logging is not planned?', 'Bome groei stadig in die koue, so gekapte woud herstel stadig', 'Trees grow slowly in the cold, so cut forest recovers slowly', ['Bome groei vinniger as ons kap', 'Koue maak bome onsterflik', 'Woude het geen diere nie'], ['Trees grow faster than we cut', 'Cold makes trees immortal', 'Forests have no animals'], 'Kort groeitye beteken stadige herstel.', 'Short growing seasons mean slow recovery.'),
+    ],
+  },
 ];
