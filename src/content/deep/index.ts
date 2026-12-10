@@ -4,21 +4,29 @@
 // `export const UNITS_<NAME>: Unit[] = [...]` (see kit.ts). Nothing else has to be changed: the units
 // of <course> are ordered by <n> (then by the name of the file, then by their place in the array),
 // and a course with no units is not shown. The course is the first word of the file name
-// (body, space, earth, science, tech, sa, history); a file with another name may export
+// (see the table below); a file with another name may export
 // `DEEP_COURSE = 'body'` to say which course it belongs to.
+import type { SayKey } from '../../i18n';
 import { B, type Ages, type Course, type Unit } from './kit';
 
 export type { Ages, Course, Unit };
 
-/** The courses, in the order they are shown. Their units come from the files. */
-export const COURSE_META: Array<Omit<Course, 'units'>> = [
-  { id: 'body', title: B('Menslike liggaam en lewe', 'Body and life'), pic: 'anatomical-heart' },
-  { id: 'space', title: B('Ruimte', 'Space'), pic: 'ringed-planet' },
-  { id: 'earth', title: B('Aarde', 'Earth'), pic: 'globe-showing-europe-africa' },
-  { id: 'science', title: B('Wetenskap', 'Science'), pic: 'test-tube' },
-  { id: 'tech', title: B('Tegnologie', 'Technology'), pic: 'gear' },
-  { id: 'sa', title: B('Suid-Afrika', 'South Africa'), pic: 'mountain' },
-  { id: 'history', title: B('Geskiedenis', 'History'), pic: 'classical-building' },
+/**
+ * THE TABLE OF COURSES (in the order they are shown). To add a course: add a row here, and a spoken title
+ * `say` in src/i18n.ts (SAY, "gameDeep..."). Its units then come from files <id>-<n>.ts.
+ */
+export const COURSE_META: Array<Omit<Course, 'units'> & { say: SayKey }> = [
+  { id: 'body', title: B('Menslike liggaam en lewe', 'Body and life'), pic: 'anatomical-heart', say: 'gameDeepBody' },
+  { id: 'space', title: B('Ruimte', 'Space'), pic: 'ringed-planet', say: 'gameDeepSpace' },
+  { id: 'earth', title: B('Aarde', 'Earth'), pic: 'globe-showing-europe-africa', say: 'gameDeepEarth' },
+  { id: 'science', title: B('Wetenskap', 'Science'), pic: 'test-tube', say: 'gameDeepScience' },
+  { id: 'tech', title: B('Tegnologie', 'Technology'), pic: 'gear', say: 'gameDeepTech' },
+  { id: 'sa', title: B('Suid-Afrika', 'South Africa'), pic: 'mountain', say: 'gameDeepSa' },
+  { id: 'history', title: B('Geskiedenis', 'History'), pic: 'classical-building', say: 'gameDeepHistory' },
+  { id: 'maths', title: B('Wiskunde', 'Maths'), pic: 'triangular-ruler', say: 'gameDeepMaths' },
+  { id: 'english', title: B('Engels', 'English'), pic: 'books', say: 'gameDeepEnglish' },
+  { id: 'afrikaans', title: B('Afrikaans', 'Afrikaans'), pic: 'speech-balloon', say: 'gameDeepAfrikaans' },
+  { id: 'geography', title: B('Aardrykskunde', 'Geography'), pic: 'compass', say: 'gameDeepGeography' },
 ];
 
 type Modules = Record<string, Record<string, unknown>>;
@@ -50,7 +58,7 @@ const modules = import.meta.glob('./*-*.ts', { eager: true }) as Modules;
 /** The courses that have units, with all their units. */
 export const COURSES: Course[] = (() => {
   const units = collectUnits(modules);
-  return COURSE_META.filter((c) => units.get(c.id)?.length).map((c) => ({ ...c, units: units.get(c.id)! }));
+  return COURSE_META.filter((c) => units.get(c.id)?.length).map(({ say: _say, ...c }) => ({ ...c, units: units.get(c.id)! }));
 })();
 
 export const ALL_UNITS: Unit[] = COURSES.flatMap((c) => c.units);

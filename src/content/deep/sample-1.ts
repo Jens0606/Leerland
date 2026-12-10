@@ -102,24 +102,28 @@ export const UNITS_SAMPLE: Unit[] = [
         ),
         diagram: {
           svg: `<g stroke="#333" stroke-linecap="round" stroke-linejoin="round">
-<g fill="none"><path d="M200 82 L158 88" stroke-width="10"/><path d="M200 82 L242 88" stroke-width="10"/><path d="M200 82 L158 88" stroke="${FILL}" stroke-width="6"/><path d="M200 82 L242 88" stroke="${FILL}" stroke-width="6"/></g>
-<path d="M158 88 L128 150" stroke-width="13"/><path d="M128 150 L112 208" stroke-width="12"/><path d="M158 88 L128 150" stroke="${FILL}" stroke-width="9"/><path d="M128 150 L112 208" stroke="${FILL}" stroke-width="8"/>
-<path d="M242 88 L272 150" stroke-width="13"/><path d="M272 150 L288 208" stroke-width="12"/><path d="M242 88 L272 150" stroke="${FILL}" stroke-width="9"/><path d="M272 150 L288 208" stroke="${FILL}" stroke-width="8"/>
-<path d="M182 196 L176 252" stroke-width="15"/><path d="M176 252 L172 292" stroke-width="12"/><path d="M182 196 L176 252" stroke="${FILL}" stroke-width="11"/><path d="M176 252 L172 292" stroke="${FILL}" stroke-width="8"/>
-<path d="M218 196 L224 252" stroke-width="15"/><path d="M224 252 L228 292" stroke-width="12"/><path d="M218 196 L224 252" stroke="${FILL}" stroke-width="11"/><path d="M224 252 L228 292" stroke="${FILL}" stroke-width="8"/>
-<g fill="none" stroke-width="5"><path d="M200 92 Q150 92 150 124 Q150 148 200 152"/><path d="M200 92 Q250 92 250 124 Q250 148 200 152"/><path d="M200 108 Q146 110 148 138"/><path d="M200 108 Q254 110 252 138"/></g>
-<g fill="none" stroke="${FILL}" stroke-width="2.5"><path d="M200 92 Q150 92 150 124 Q150 148 200 152"/><path d="M200 92 Q250 92 250 124 Q250 148 200 152"/><path d="M200 108 Q146 110 148 138"/><path d="M200 108 Q254 110 252 138"/></g>
-<rect x="194" y="70" width="12" height="112" rx="6" fill="${FILL}" stroke-width="2.5"/>
-<path d="M160 178 Q200 214 240 178 L232 202 Q200 224 168 202 Z" fill="${FILL}" stroke-width="2.5"/>
-<ellipse cx="200" cy="42" rx="30" ry="32" fill="${FILL}" stroke-width="2.5"/><path d="M180 62 Q200 80 220 62 L216 70 Q200 78 184 70 Z" fill="${FILL}" stroke-width="2"/>
-<g fill="#333" stroke="none"><ellipse cx="189" cy="44" rx="5" ry="6"/><ellipse cx="211" cy="44" rx="5" ry="6"/><path d="M200 52 l-3 7 h6 z"/></g></g>`,
+<path d="M200 84 L160 90" stroke-width="11"/><path d="M200 84 L160 90" stroke="${FILL}" stroke-width="7"/><path d="M200 84 L240 90" stroke-width="11"/><path d="M200 84 L240 90" stroke="${FILL}" stroke-width="7"/>
+<path d="M160 90 L132 150" stroke-width="14"/><path d="M160 90 L132 150" stroke="${FILL}" stroke-width="10"/>
+<path d="M132 150 L116 208" stroke-width="12"/><path d="M132 150 L116 208" stroke="${FILL}" stroke-width="8"/>
+<path d="M240 90 L268 150" stroke-width="14"/><path d="M240 90 L268 150" stroke="${FILL}" stroke-width="10"/>
+<path d="M268 150 L284 208" stroke-width="12"/><path d="M268 150 L284 208" stroke="${FILL}" stroke-width="8"/>
+<path d="M186 206 L180 256" stroke-width="16"/><path d="M186 206 L180 256" stroke="${FILL}" stroke-width="12"/>
+<path d="M180 256 L176 294" stroke-width="13"/><path d="M180 256 L176 294" stroke="${FILL}" stroke-width="9"/>
+<path d="M214 206 L220 256" stroke-width="16"/><path d="M214 206 L220 256" stroke="${FILL}" stroke-width="12"/>
+<path d="M220 256 L224 294" stroke-width="13"/><path d="M220 256 L224 294" stroke="${FILL}" stroke-width="9"/>
+<g fill="none" stroke-width="6"><path d="M200 96 Q148 96 150 112"/><path d="M200 96 Q252 96 250 112"/><path d="M200 112 Q142 112 144 130"/><path d="M200 112 Q258 112 256 130"/><path d="M200 128 Q146 128 150 146"/><path d="M200 128 Q254 128 250 146"/><path d="M200 144 Q158 144 162 160"/><path d="M200 144 Q242 144 238 160"/></g>
+<g fill="none" stroke="${FILL}" stroke-width="3"><path d="M200 96 Q148 96 150 112"/><path d="M200 96 Q252 96 250 112"/><path d="M200 112 Q142 112 144 130"/><path d="M200 112 Q258 112 256 130"/><path d="M200 128 Q146 128 150 146"/><path d="M200 128 Q254 128 250 146"/><path d="M200 144 Q158 144 162 160"/><path d="M200 144 Q242 144 238 160"/></g>
+<rect x="194" y="74" width="12" height="112" rx="6" fill="${FILL}" stroke-width="2.5"/>
+<path d="M158 180 Q200 212 242 180 L238 200 Q200 228 162 200 Z" fill="${FILL}" stroke-width="2.5"/>
+<ellipse cx="200" cy="40" rx="29" ry="30" fill="${FILL}" stroke-width="2.5"/><path d="M182 58 Q200 76 218 58 L215 68 Q200 76 185 68 Z" fill="${FILL}" stroke-width="2"/>
+<g fill="#333" stroke="none"><ellipse cx="189" cy="42" rx="5" ry="6"/><ellipse cx="211" cy="42" rx="5" ry="6"/><path d="M200 50 l-3 7 h6 z"/></g></g>`,
           parts: [
-            { id: 'skull', x: 200, y: 26, name: B('Skedel', 'Skull'), info: B('Beskerm die brein.', 'Protects the brain.') },
-            { id: 'ribs', x: 168, y: 122, name: B('Ribbes', 'Ribs'), info: B('Vorm ’n hok om die hart en longe.', 'Form a cage around the heart and lungs.') },
-            { id: 'spine', x: 200, y: 170, name: B('Ruggraat', 'Backbone'), info: B('Bestaan uit werwels en beskerm die rugmurg.', 'Made of vertebrae and protects the spinal cord.') },
-            { id: 'pelvis', x: 200, y: 204, name: B('Heupbeen', 'Pelvis'), info: B('Dra die gewig van die bolyf.', 'Carries the weight of the upper body.') },
-            { id: 'humerus', x: 143, y: 119, name: B('Armbeen', 'Upper arm bone'), info: B('Die lang been van die skouer na die elmboog.', 'The long bone from the shoulder to the elbow.') },
-            { id: 'femur', x: 179, y: 224, name: B('Dybeen', 'Thigh bone'), info: B('Die langste en sterkste been in die liggaam.', 'The longest and strongest bone in the body.') },
+            { id: 'skull', x: 200, y: 22, name: B('Skedel', 'Skull'), info: B('Beskerm die brein.', 'Protects the brain.') },
+            { id: 'ribs', x: 172, y: 130, name: B('Ribbes', 'Ribs'), info: B('Vorm ’n hok om die hart en longe.', 'Form a cage around the heart and lungs.') },
+            { id: 'spine', x: 200, y: 168, name: B('Ruggraat', 'Backbone'), info: B('Bestaan uit werwels en beskerm die rugmurg.', 'Made of vertebrae and protects the spinal cord.') },
+            { id: 'pelvis', x: 200, y: 196, name: B('Heupbeen', 'Pelvis'), info: B('Dra die gewig van die bolyf.', 'Carries the weight of the upper body.') },
+            { id: 'humerus', x: 146, y: 120, name: B('Armbeen', 'Upper arm bone'), info: B('Die lang been van die skouer na die elmboog.', 'The long bone from the shoulder to the elbow.') },
+            { id: 'femur', x: 183, y: 232, name: B('Dybeen', 'Thigh bone'), info: B('Die langste en sterkste been in die liggaam.', 'The longest and strongest bone in the body.') },
           ],
         },
       },
@@ -171,25 +175,20 @@ export const UNITS_SAMPLE: Unit[] = [
           'The heart has four chambers. At the top are the two atria, at the bottom the two ventricles. The atria receive blood; the ventricles pump it out.\n\nThe right side pumps blood to the lungs to pick up oxygen. The left side pumps the oxygen-rich blood through the big artery, the aorta, to the rest of the body. The left ventricle is the strongest because it pumps the furthest.',
         ),
         diagram: {
-          svg: `<g stroke="#333" stroke-width="2.5" stroke-linejoin="round">
-<path d="M140 100 L140 36 Q140 26 150 26 L168 26 Q178 26 178 36 L178 104 Z" fill="#8fb4e6"/>
-<path d="M232 100 Q226 30 262 28 Q300 28 300 70 L300 96 L276 96 L276 72 Q276 54 262 54 Q252 56 254 104 Z" fill="#ec8d8d"/>
-<path d="M186 102 Q184 60 206 54 Q226 54 226 100 Z" fill="#8fb4e6"/>
-<path d="M104 116 Q104 94 128 94 L194 100 L200 170 L104 150 Z" fill="#8fb4e6"/>
-<path d="M200 100 L270 100 Q306 104 304 136 L300 172 Z" fill="#ec8d8d"/>
-<path d="M104 150 L200 170 L300 172 Q282 232 206 276 Q112 226 104 150 Z" fill="#d9a6a6" stroke="none"/>
-<path d="M200 170 L104 150 Q110 224 206 276 Z" fill="#6f9ad8"/>
-<path d="M200 170 L300 172 Q284 234 206 276 Z" fill="#e06f6f"/>
-<path d="M104 116 Q104 94 128 94 L194 100 L200 170 L104 150 Z" fill="#8fb4e6"/>
-<path d="M200 100 L270 100 Q306 104 304 136 L300 172 L200 170 Z" fill="#ec8d8d"/>
-<path d="M104 116 Q104 94 128 94 L194 100 L200 170 L104 150 Z" fill="none"/></g>`,
+          svg: `<defs><clipPath id="hc"><path d="M200 284 C86 216 66 112 128 98 C166 88 190 108 200 122 C210 108 238 88 274 98 C336 112 314 216 200 284 Z"/></clipPath></defs>
+<g stroke="#333" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+<path d="M138 116 L138 26" stroke-width="30"/><path d="M138 116 L138 26" stroke="#8fb4e6" stroke-width="25"/>
+<path d="M222 122 C222 38 302 30 306 112" fill="none" stroke-width="28"/><path d="M222 122 C222 38 302 30 306 112" fill="none" stroke="#ec8d8d" stroke-width="23"/>
+<g clip-path="url(#hc)" stroke="none"><rect x="0" y="0" width="200" height="172" fill="#8fb4e6"/><rect x="200" y="0" width="200" height="172" fill="#f0a0a0"/><rect x="0" y="172" width="200" height="130" fill="#6f9ad8"/><rect x="200" y="172" width="200" height="130" fill="#e06f6f"/></g>
+<path d="M200 284 C86 216 66 112 128 98 C166 88 190 108 200 122 C210 108 238 88 274 98 C336 112 314 216 200 284 Z" fill="none" stroke-width="3.5"/>
+<g clip-path="url(#hc)"><path d="M200 122 L200 284" fill="none"/><path d="M60 172 Q140 182 200 172 Q260 182 340 172" fill="none"/></g></g>`,
           parts: [
-            { id: 'ra', x: 146, y: 130, name: B('Regterharteur', 'Right atrium'), info: B('Ontvang bloed sonder suurstof van die liggaam.', 'Receives blood without oxygen from the body.') },
-            { id: 'la', x: 252, y: 134, name: B('Linkerharteur', 'Left atrium'), info: B('Ontvang suurstofryke bloed van die longe.', 'Receives oxygen-rich blood from the lungs.') },
-            { id: 'rv', x: 160, y: 212, name: B('Regterhartkamer', 'Right ventricle'), info: B('Pomp bloed na die longe.', 'Pumps blood to the lungs.') },
-            { id: 'lv', x: 250, y: 214, name: B('Linkerhartkamer', 'Left ventricle'), info: B('Die sterkste kamer: pomp bloed na die hele liggaam.', 'The strongest chamber: pumps blood to the whole body.') },
-            { id: 'aorta', x: 280, y: 44, name: B('Aorta', 'Aorta'), info: B('Die groot slagaar wat suurstofryke bloed na die liggaam neem.', 'The big artery that takes oxygen-rich blood to the body.') },
-            { id: 'vc', x: 158, y: 50, name: B('Holaar', 'Vena cava'), info: B('Die groot aar wat bloed van die liggaam na die hart bring.', 'The big vein that brings blood from the body to the heart.') },
+            { id: 'ra', x: 148, y: 138, name: B('Regterharteur', 'Right atrium'), info: B('Ontvang bloed sonder suurstof van die liggaam.', 'Receives blood without oxygen from the body.') },
+            { id: 'la', x: 256, y: 138, name: B('Linkerharteur', 'Left atrium'), info: B('Ontvang suurstofryke bloed van die longe.', 'Receives oxygen-rich blood from the lungs.') },
+            { id: 'rv', x: 152, y: 214, name: B('Regterhartkamer', 'Right ventricle'), info: B('Pomp bloed na die longe.', 'Pumps blood to the lungs.') },
+            { id: 'lv', x: 248, y: 214, name: B('Linkerhartkamer', 'Left ventricle'), info: B('Die sterkste kamer: pomp bloed na die hele liggaam.', 'The strongest chamber: pumps blood to the whole body.') },
+            { id: 'aorta', x: 262, y: 55, name: B('Aorta', 'Aorta'), info: B('Die groot slagaar wat suurstofryke bloed na die liggaam neem.', 'The big artery that takes oxygen-rich blood to the body.') },
+            { id: 'vc', x: 138, y: 56, name: B('Holaar', 'Vena cava'), info: B('Die groot aar wat bloed van die liggaam na die hart bring.', 'The big vein that brings blood from the body to the heart.') },
           ],
         },
       },

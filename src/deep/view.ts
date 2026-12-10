@@ -2,7 +2,7 @@
 // level of a unit opens the lesson (which can be skipped), and every level asks questions of the unit.
 import { replace, state, type Screen } from '../app';
 import { getValue, setValue } from '../db';
-import { courseById, gameOfCourse, tapPrompt, unitsFor } from '../content/deep';
+import { COURSE_META, courseById, gameOfCourse, tapPrompt, unitsFor } from '../content/deep';
 import type { Ask, Unit } from '../content/deep/kit';
 import { hook as testHook } from '../hook';
 import { lang, ui, type Lang, type SayKey } from '../i18n';
@@ -16,16 +16,8 @@ import { lessonView } from './lesson';
 import { hardnessOf, itemsOf, pickItem, roundSize, spotOf, unitRanges, type Item, type Spot } from './plan';
 import { openUnitVoice } from './voice';
 
-/** The title of the game of each course (spoken, so it is one of the usual texts). */
-export const DEEP_TITLE: Record<string, SayKey> = {
-  body: 'gameDeepBody',
-  space: 'gameDeepSpace',
-  earth: 'gameDeepEarth',
-  science: 'gameDeepScience',
-  tech: 'gameDeepTech',
-  sa: 'gameDeepSa',
-  history: 'gameDeepHistory',
-};
+/** The title of the game of each course (spoken, so it is one of the usual texts; from the table in content/deep/index.ts). */
+export const DEEP_TITLE: Record<string, SayKey> = Object.fromEntries(COURSE_META.map((c) => [c.id, c.say]));
 
 /** (only used for the parents' view: the questions of a level are chosen by src/deep/plan.ts) */
 export const DEEP_BANDS: TierBands = { '3-5': [1, 1], '6-8': [1, 5], '9-11': [1, 5] };
