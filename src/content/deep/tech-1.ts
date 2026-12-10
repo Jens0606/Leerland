@@ -38,8 +38,7 @@ const beamSvg = `<line x1="10" y1="205" x2="390" y2="205" stroke="#8d6e63" strok
 <path d="M60 130 Q200 160 340 130 L340 160 Q200 190 60 160 Z" fill="#ffe0b2" stroke="#333" stroke-width="2"/>
 <rect x="175" y="103" width="50" height="42" rx="4" fill="#90a4ae" stroke="#333" stroke-width="2"/>
 ${arrow(200, 30, 200, 98, '#e53935')}
-<path d="M95 152 L135 152 M105 147 L95 152 L105 157 M125 147 L135 152 L125 157" fill="none" stroke="#e53935" stroke-width="2"/>
-<path d="M165 172 L100 172 M110 167 L100 172 L110 177 M155 167 L165 172 L155 177" fill="none" stroke="#1e88e5" stroke-width="2" transform="translate(130 0)"/>`;
+${arrow(98, 147, 130, 147, '#e53935', 8)}${arrow(302, 147, 270, 147, '#e53935', 8)}${arrow(160, 168, 112, 168, '#1e88e5', 8)}${arrow(240, 168, 288, 168, '#1e88e5', 8)}`;
 
 // ---------- diagram: a square frame collapses, a braced frame stays ----------
 const braceSvg = `<polygon points="30,235 130,235 160,135 60,135" fill="#ffe0b2" fill-opacity="0.5" stroke="#333" stroke-width="5" stroke-linejoin="round"/>
@@ -68,8 +67,7 @@ const gearSvg = `<circle cx="140" cy="150" r="70" fill="none" stroke="#f6b73c" s
 <circle cx="250" cy="150" r="35" fill="none" stroke="#64b5f6" stroke-width="12" stroke-dasharray="11 11"/>
 <circle cx="250" cy="150" r="31" fill="#bbdefb" stroke="#333" stroke-width="2"/>
 <circle cx="250" cy="150" r="9" fill="#fff" stroke="#333" stroke-width="2"/>
-<path d="M92 92 A68 68 0 0 1 150 80" fill="none" stroke="#e53935" stroke-width="3"/><polygon points="156,81 145,73 144,86" fill="#e53935"/>
-<path d="M232 118 A36 36 0 0 0 270 120" fill="none" stroke="#e53935" stroke-width="3"/><polygon points="236,116 243,126 249,114" fill="#e53935" transform="rotate(0)"/>`;
+<path d="M92 92 A68 68 0 0 1 150 80" fill="none" stroke="#e53935" stroke-width="3"/><polygon points="156,81 145,73 144,86" fill="#e53935"/>`;
 
 // ---------- diagram: a simple circuit ----------
 const circuitSvg = `<rect x="70" y="60" width="260" height="180" fill="none" stroke="#555" stroke-width="4"/>
@@ -191,7 +189,7 @@ export const UNITS_TECH1: Unit[] = [
           svg: beamSvg,
           parts: [
             { id: 'load', x: 200, y: 124, name: B('Las', 'Load'), info: B('Die gewig wat die balk moet dra.', 'The weight the beam must carry.') },
-            { id: 'comp', x: 125, y: 150, name: B('Kompressie bo', 'Compression on top'), info: B('Die bokant van die balk word saamgedruk.', 'The top of the beam is squashed together.') },
+            { id: 'comp', x: 150, y: 148, name: B('Kompressie bo', 'Compression on top'), info: B('Die bokant van die balk word saamgedruk.', 'The top of the beam is squashed together.') },
             { id: 'tens', x: 200, y: 172, name: B('Spanning onder', 'Tension underneath'), info: B('Die onderkant van die balk word uitgerek.', 'The bottom of the beam is stretched.') },
             { id: 'sup', x: 60, y: 190, name: B('Steunpunt', 'Support'), info: B('Die einde van die balk rus hier en gee die las deur aan die grond.', 'The end of the beam rests here and passes the load on to the ground.') },
           ],
@@ -362,7 +360,7 @@ export const UNITS_TECH1: Unit[] = [
           parts: [
             { id: 'ful', x: 120, y: 205, name: B('Steunpunt', 'Fulcrum'), info: B('Die vaste punt waaromheen die hefboom draai.', 'The fixed point the lever turns around.') },
             { id: 'load', x: 60, y: 140, name: B('Las', 'Load'), info: B('Die swaar ding wat jy wil lig.', 'The heavy thing you want to lift.') },
-            { id: 'eff', x: 335, y: 105, name: B('Inspanning', 'Effort'), info: B('Die krag wat jy aan die lang kant toepas.', 'The force you apply at the long end.') },
+            { id: 'eff', x: 335, y: 125, name: B('Inspanning', 'Effort'), info: B('Die krag wat jy aan die lang kant toepas.', 'The force you apply at the long end.') },
             { id: 'arm', x: 230, y: 240, name: B('Inspanningsarm', 'Effort arm'), info: B('Die afstand van die steunpunt tot waar jy druk. Hoe langer, hoe minder krag.', 'The distance from the fulcrum to where you push. The longer, the less force.') },
           ],
         },
