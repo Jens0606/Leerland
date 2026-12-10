@@ -56,7 +56,7 @@ Woorde soos "verskriklik", "pragtig" of "ek dink" gee 'n mening. Jy los hulle ui
 • Waarom? (die rede of oorsaak)
 • Hoe? (op watter manier het dit gebeur?)
 
-Voorbeeld: "Leerlinge van Laerskool Protea (wie) het Saterdagoggend (wanneer) op die dorp se sportgronde (waar) 'n atletiekdag (wat) gehou."`, 'question-mark'),
+Voorbeeld: "Leerlinge van Laerskool Protea (wie) het Saterdagoggend (wanneer) op die dorp se sportgronde (waar) 'n atletiekdag (wat) gehou."`, 'red-question-mark'),
     pg('Die omgekeerde piramide', `Joernaliste skryf met die belangrikste feite eerste. Dit noem ons die omgekeerde piramide: die wye deel is bo, en die inligting word na onder al minder belangrik.
 
 Bo kom die opskrif en die kernparagraaf met wie, wat, waar en wanneer. Dan volg die besonderhede (waarom en hoe). Heel onder kom agtergrond of die slot.
@@ -149,7 +149,7 @@ Let op: as die bysin voor die hoofsin staan, volg 'n komma en word die werkwoord
 Die byvoeglike frase vertel meer van 'n naamwoord: "Die meisie met die mooi stem het gewen."
 Die bywoordelike frase vertel meer van die werkwoord: "Ons speel sokker na die skool."
 
-'n Bysin het wél 'n eie werkwoord: "nadat die skool uitgaan".`, 'trees' , undefined,
+'n Bysin het wél 'n eie werkwoord: "nadat die skool uitgaan".`, 'deciduous-tree' , undefined,
       dg(CLAUSE_TREE, [
         ['hoof', 200, 53, `Hoofsin`, `Kan alleen staan en het 'n eie onderwerp en werkwoord. Dit is die "stam" van die sin.`],
         ['voeg', 62, 157, `Voegwoord`, `Die woordjie wat die bysin begin, bv. omdat, sodat, toe, terwyl, of "wat".`],
@@ -297,7 +297,7 @@ const TOOLBOX =
   card(15, 25, '#cde7ff', `<circle cx="52" cy="62" r="8"/><path d="M52 66 q2 22 -14 32" fill="none" stroke-width="7" stroke-linecap="round"/>`) +
   card(145, 25, '#ffe3b8', `<circle cx="55" cy="44" r="8"/><circle cx="55" cy="72" r="8"/><path d="M55 76 q2 22 -14 30" fill="none" stroke-width="7" stroke-linecap="round"/>`) +
   card(275, 25, '#d8f0cc', `<circle cx="55" cy="40" r="9"/><circle cx="55" cy="78" r="9"/>`) +
-  card(15, 160, '#f5d6e8', `<path d="M24 38 q-4 16 4 28 q4 -12 -4 -28zM56 38 q-4 16 4 28 q4 -12 -4 -28z" /><path d="M24 70 q-4 16 4 28 q4 -12 -4 -28zM56 70 q-4 16 4 28 q4 -12 -4 -28z" transform="translate(30 -30)"/>`) +
+  card(15, 160, '#f5d6e8', `<circle cx="36" cy="48" r="9"/><circle cx="72" cy="48" r="9"/><path d="M36 52 q2 18 -14 28M72 52 q2 18 -14 28" fill="none" stroke-width="7" stroke-linecap="round"/>`) +
   card(145, 160, '#e3d9f7', `<circle cx="25" cy="70" r="7"/><circle cx="55" cy="70" r="7"/><circle cx="85" cy="70" r="7"/>`) +
   card(275, 160, '#fff2b3', `<rect x="18" y="64" width="76" height="9" rx="4"/>`);
 
@@ -323,10 +323,10 @@ Aanhalingstekens (“ ”) staan om die woorde wat iemand presies sê.
 
 Die kommapunt (;) sit twee verwante hoofsinne bymekaar: "Die son het ondergegaan; dit het koud geword." Dit skei ook lysitems wat self komma's het.`, 'speech-balloon', undefined,
       dg(TOOLBOX, [
-        ['komma', 52, 82, `Komma (,)`, `Lyste, ná inleidende bysinne en by aanspreek: "Pieter, kom hier!"`],
-        ['kpunt', 200, 80, `Kommapunt (;)`, `Skei twee verwante hoofsinne of lysitems wat self komma's het.`],
+        ['komma', 67, 90, `Komma (,)`, `Lyste, ná inleidende bysinne en by aanspreek: "Pieter, kom hier!"`],
+        ['kpunt', 200, 84, `Kommapunt (;)`, `Skei twee verwante hoofsinne of lysitems wat self komma's het.`],
         ['dpunt', 330, 82, `Dubbelpunt (:)`, `Kondig 'n lys of direkte rede aan.`],
-        ['aanh', 88, 215, `Aanhalingstekens (“ ”)`, `Staan om die presiese woorde van 'n spreker.`],
+        ['aanh', 68, 210, `Aanhalingstekens (“ ”)`, `Staan om die presiese woorde van 'n spreker.`],
         ['ellips', 200, 230, `Ellips (...)`, `Drie kolletjies wys 'n pouse, twyfel of 'n sin wat nie klaar is nie.`],
         ['aandag', 330, 230, `Aandagstreep (–)`, `Sluit 'n bykomende gedagte in of wys 'n skielike afbreking.`],
       ])),
@@ -349,7 +349,7 @@ Lees die afkorting altyd voluit: "mnr. Vosloo" lees jy as "meneer Vosloo".`, 'me
 
 Verkortings laat letters weg wanneer ons vinnig praat. In die skryfwerk wys 'n afkappingsteken (') dat letters weg is: "ek's" (ek is), "hy's" (hy is). Ook "dis" is 'n verkorting van "dit is".
 
-Verkortings pas in informele taal. In formele skryfwerk skryf jy die woorde voluit.`, 'abc'),
+Verkortings pas in informele taal. In formele skryfwerk skryf jy die woorde voluit.`, 'input-latin-letters'),
   ],
   asks: [
     k(1, `Watter leesteken kom in die gaping? "Ek koop appels__ pere en piesangs."`, `,`, [`;`, `:`, `...`], `In 'n lys skei die komma die items.`),
@@ -431,7 +431,7 @@ Hoe groter die woordfamilie, hoe meer woorde kan jy self bou en verstaan.`, 'her
 
 Ander woorde verander net die spelling: man – manne, bus – busse.
 
-Dit help om die reël te ken: kyk waarna die klank in die meervoud lyk, en skryf dit so.`, 'abc'),
+Dit help om die reël te ken: kyk waarna die klank in die meervoud lyk, en skryf dit so.`, 'input-latin-letters'),
     pg(`Leenwoorde en nuutskeppings`, `Afrikaans het woorde uit baie tale geleen, want mense uit verskillende lande het saam in Suid-Afrika gewoon.
 
 • Uit Maleis: piesang, baie, baadjie
@@ -829,8 +829,8 @@ const JOKE = `
 <rect x="283" y="160" width="30" height="22" rx="5" fill="#bbb" stroke="#333" stroke-width="2"/>
 <path d="M285 120q13 18 26 0" fill="none" stroke="#333" stroke-width="3"/>
 <path d="M300 205l-10 20h20z" fill="#f4a6a6" stroke="#333" stroke-width="2"/>
-<g fill="none" stroke="#333" stroke-width="3"><path d="M192 150C200 110 210 110 208 150"/></g>
-<polygon points="208,150 202,138 214,138" fill="#333"/>`;
+<path d="M110 30Q200 -5 280 30" fill="none" stroke="#333" stroke-width="4"/>
+<polygon points="282,32 266,34 274,18" fill="#333"/>`;
 
 const U50: Unit = {
   id: 'afrikaans-stylfigure-woordspeling',
@@ -857,7 +857,7 @@ Woordspeling is wanneer 'n woord twee betekenisse het en 'n grap daarop gebou wo
 Anagramme is woorde met dieselfde letters: kat / tak, neus / seun.`, 'light-bulb', undefined,
       dg(JOKE, [
         ['vraag', 102, 100, `Die vraag`, `Die grap begin met 'n vraag wat jou laat dink aan die gewone betekenis van 'n woord.`],
-        ['pyl', 200, 128, `Die draai`, `Die kaart draai om en wys die tweede betekenis van die woord.`],
+        ['pyl', 200, 14, `Die draai`, `Die kaart draai om en wys die tweede betekenis van die woord.`],
         ['antw', 298, 110, `Die antwoord`, `Die woord het 'n tweede betekenis, bv. "helder" is lig én slim.`],
         ['spel', 300, 215, `Die woordspeling`, `Die snaakse deel: een woord, twee betekenisse.`],
       ])),
