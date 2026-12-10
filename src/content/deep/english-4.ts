@@ -366,7 +366,7 @@ const U36: Unit = {
       part('word', 200, 150, 'One word, two meanings', 'When two unrelated meanings share the same spelling and sound they are called homonyms.'),
     ] } }),
     pg('Polysemes and paronyms', `A polyseme is one word with several RELATED meanings.\n\nfoot: of a person, of a mountain (the bottom), of a bed (the end where your feet go)\nmouth: of a person, of a river (the opening where it meets the sea)\n\nThe meanings are connected: they share an idea. Homonyms are different: nothing connects a bat that flies with a bat for cricket.\n\nParonyms are words that look or sound similar but have different meanings: affect (to change something) and effect (the result), accept (to take) and except (leaving out), quiet (silent) and quite (rather).`),
-    pg('Mandla\'s mixed-up note', `Mandla was in a hurry and wrote this note to his mother:\n\n"Their was a hole lot of rain, so I went too the shop right away. I want to by some bread. They're are two loaves left, and I will bring there change back."\n\nMandla made five mistakes. The note should read: "There was a whole lot of rain, so I went to the shop right away. I want to buy some bread. There are two loaves left, and I will bring their change back."`, { fun: 'Spellcheckers on computers cannot always find homophone mistakes, because each wrong word is still a real word. Careful readers still need to check.' }),
+    pg('Mandla\'s mixed-up note', `Mandla was in a hurry and wrote this note to his mother:\n\n"Their was a hole lot of rain, so I went too the shop right away. I want to by some bread. They're are two loaves left, and I will bring the change back."\n\nMandla made five mistakes. The note should read: "There was a whole lot of rain, so I went to the shop right away. I want to buy some bread. There are two loaves left, and I will bring the change back."`, { fun: 'Spellcheckers on computers cannot always find homophone mistakes, because each wrong word is still a real word. Careful readers still need to check.' }),
   ],
   asks: [
     k(1, 'Choose the word: "I can ___ the birds singing."', 'hear', ['here', 'hair', 'ear'], '"Hear" is what we do with our ears. "Here" means in this place.'),
@@ -397,4 +397,122 @@ const U36: Unit = {
   ],
 };
 
-export const UNITS_ENGLISH4: Unit[] = [U31, U32, U33, U34, U35, U36];
+
+// ───────────────────────── Unit 37: phrases and sentence types ─────────────────────────
+
+const BRICKS = `
+<rect x="20" y="30" width="80" height="44" rx="6" fill="#cfe8f7" stroke="#333" stroke-width="2"/>
+<rect x="104" y="30" width="80" height="44" rx="6" fill="#ffd9c7" stroke="#333" stroke-width="2"/>
+<rect x="20" y="125" width="80" height="44" rx="6" fill="#cfe8f7" stroke="#333" stroke-width="2"/>
+<rect x="104" y="125" width="90" height="44" rx="6" fill="#ffd9c7" stroke="#333" stroke-width="2"/>
+<rect x="198" y="125" width="50" height="44" rx="6" fill="#ffe9a8" stroke="#333" stroke-width="2"/>
+<rect x="252" y="125" width="130" height="44" rx="6" fill="#d5ecc2" stroke="#333" stroke-width="2"/>
+<rect x="20" y="225" width="80" height="44" rx="6" fill="#cfe8f7" stroke="#333" stroke-width="2"/>
+<rect x="104" y="225" width="90" height="44" rx="6" fill="#ffd9c7" stroke="#333" stroke-width="2"/>
+<rect x="198" y="225" width="70" height="44" rx="6" fill="#f6b8c6" stroke="#333" stroke-width="2"/>
+<rect x="272" y="225" width="110" height="44" rx="6" fill="#e6ddf8" stroke="#333" stroke-width="2"/>
+`;
+
+const U37: Unit = {
+  id: 'english-phrases-sentences',
+  title: B('Frases en sinstipes', 'Phrases and sentence types: simple, compound, complex'),
+  blurb: B('Bou sinne soos met boublokkies.', 'Build sentences like a tower of bricks.'),
+  pic: 'bricks',
+  ages: ['9-11'],
+  pages: [
+    pg('Phrase or clause?', `A phrase is a group of words that works together but does not have its own subject and verb: in the garden, the old red bus, after school.\n\nA clause is a group of words that has its own subject and its own verb: the bus waited, because it rained.\n\nA main clause can stand alone as a sentence: "The bus waited." A dependent clause cannot: "because it rained". It leaves us waiting for the rest.`),
+    pg('Kinds of phrases', `We can name a phrase by what it is.\n\nNoun phrase: a noun with its describing words: the old red bus.\nVerb phrase: a main verb with its helping verbs: has been waiting.\nPrepositional phrase: starts with a preposition and ends with a noun: in the garden, at the gate.\n\nWe can also name a phrase by what it does. An adverbial phrase tells us when, where or how something happens: after school (when), in the garden (where), with great care (how). An adjectival phrase describes a noun: the house with the red roof.`),
+    pg('Simple and compound sentences', `A simple sentence has one clause: one subject and its verb. It can still be long: "The tired children walked slowly home after a long day." It can even have two verbs for one subject: "Lerato opened the door and walked in."\n\nA compound sentence has two (or more) main clauses of equal importance, joined by and, but, or, so. Each part could stand alone.\n\nLerato opened the door, and Sipho walked in.\nI wanted to go, but it was raining.`),
+    pg('Complex sentences', `A complex sentence has one main clause and at least one dependent clause. The dependent clause starts with a joining word such as because, when, although, if, while, after, until.\n\nWe stayed inside because it was raining.\nAlthough she was tired, Thandi finished the race.\n\nThe dependent clause cannot stand alone. "Because it was raining" is not a full sentence.\n\nSee how a sentence grows: Sipho ran. (simple) Sipho ran to the taxi rank. (still simple, with a phrase) Sipho ran to the taxi rank, but the taxi had left. (compound) Sipho ran to the taxi rank because he was late. (complex)`, { diagram: { svg: BRICKS, parts: [
+      part('simple', 100, 52, 'Simple sentence', 'One clause: "Sipho ran." One subject and one verb.'),
+      part('c1', 60, 147, 'First main clause', 'Sipho ran to the taxi rank ...'),
+      part('conj', 223, 147, 'Joining word', 'but / and / or / so join two main clauses of equal weight.'),
+      part('c2', 317, 147, 'Second main clause', '... the taxi had left. This clause could stand alone: a compound sentence.'),
+      part('dep', 327, 247, 'Dependent clause', 'because he was late: it starts with because, so it cannot stand alone: a complex sentence.'),
+    ] } }),
+  ],
+  asks: [
+    k(1, 'Which of these is a phrase, not a sentence?', 'in the garden', ['The dog barked.', 'She sang.', 'It rained.'], 'A phrase has no subject-and-verb pair. "In the garden" has neither.'),
+    k(1, 'Which sentence is a simple sentence?', 'The dog barked.', ['The dog barked, and the cat ran.', 'The dog barked because it was scared.', 'When the dog barked, the cat ran.'], 'The first has one clause. The others have two.'),
+    k(1, 'Which word joins two main clauses in a compound sentence?', 'but', ['because', 'when', 'although'], '"But" joins two equal clauses. The other words start dependent clauses.'),
+    k(1, 'Which of these is a noun phrase?', 'the old red bus', ['has been waiting', 'ran quickly', 'because it rained'], 'A noun phrase is a noun together with its describing words.'),
+    k(2, 'In "The bus has been waiting for an hour", which words are the verb phrase?', 'has been waiting', ['The bus', 'for an hour', 'bus'], 'A verb phrase is a main verb with its helping verbs.'),
+    k(2, 'A clause is a group of words that has ___.', 'its own subject and verb', ['no verb', 'only nouns', 'an exclamation mark'], 'A clause always contains a subject and a verb.'),
+    k(2, 'Which sentence is compound?', 'I wanted to go, but it was raining.', ['I wanted to go because it was fun.', 'I wanted to go to the park.', 'Because it was raining, I stayed home.'], 'Two main clauses joined by "but".'),
+    k(2, 'Which sentence is complex?', 'We stayed inside because it was raining.', ['We stayed inside, and it was raining.', 'We stayed inside.', 'We stayed inside, but it rained.'], '"Because it was raining" is a dependent clause.'),
+    k(2, 'In "We played outside after the rain stopped", which part is the dependent clause?', 'after the rain stopped', ['We played outside', 'the rain', 'outside'], 'It has its own subject (the rain) and verb (stopped) but cannot stand alone.'),
+    k(2, 'The phrase "after school" tells us ___.', 'when', ['where', 'why', 'how'], '"After school" is an adverbial phrase of time.'),
+    k(3, 'Which sentence is simple even though it is long?', 'The tired children walked slowly home after a long day at school.', ['The tired children walked home, and they went to bed.', 'The children walked home because they were tired.', 'Although they were tired, the children walked home.'], 'The first has only one subject and one verb, so it has one clause.'),
+    k(3, 'Which word begins a dependent clause?', 'although', ['and', 'but', 'or'], '"Although" begins a dependent clause.'),
+    k(3, 'Which is a compound sentence made from "It was cold. We wore jerseys."?', 'It was cold, so we wore jerseys.', ['Because it was cold, we wore jerseys.', 'It was cold we wore jerseys.', 'Although it was cold, we wore jerseys.'], '"So" joins two main clauses.'),
+    k(3, 'Which is a complex sentence made from "The match was cancelled. It rained."?', 'The match was cancelled because it rained.', ['The match was cancelled, but it rained.', 'The match was cancelled, and it rained.', 'The match was cancelled, or it rained.'], '"Because" turns the second part into a dependent clause.'),
+    k(3, 'Which sentence has a prepositional phrase?', 'She waited at the gate.', ['She waited patiently.', 'She waited, and then left.', 'She waited until he came.'], '"At the gate" starts with a preposition and ends with a noun.'),
+    k(3, 'In "They arrived in the morning", what does "in the morning" tell us?', 'when they arrived', ['where they arrived', 'how they arrived', 'who arrived'], 'It is an adverbial phrase of time.'),
+    k(4, 'How many clauses are in "I stayed home because it rained and I was tired"?', 'three', ['one', 'two', 'four'], 'I stayed home / because it rained / and I was tired: three subject-verb pairs.'),
+    k(4, 'Which sentence is complex, not compound?', 'When Thandi arrived, the match had started.', ['Thandi arrived, and the match had started.', 'Thandi arrived, but the match had started.', 'Thandi arrived, so the match had started.'], '"When Thandi arrived" is a dependent clause.'),
+    k(4, 'Which of these is NOT a complete sentence?', 'Because it was raining.', ['It was raining.', 'We stayed inside.', 'It rained, so we stayed in.'], 'It begins with "because" and leaves the reader waiting for the main clause.'),
+    k(4, 'Which sentence is simple?', 'Lerato opened the door and walked in.', ['Lerato opened the door, and Sipho walked in.', 'Lerato opened the door because it was hot.', 'Lerato walked in when the door opened.'], 'It has one subject (Lerato) and so only one clause, even though there are two verbs.'),
+    k(4, 'What kind of sentence is: "I like soup, but my brother prefers pizza, and my sister likes both"?', 'compound', ['complex', 'simple', 'a phrase'], 'It has three main clauses joined by "but" and "and".'),
+    k(5, 'Which sentence changes the phrase "because of the rain" into a clause with the same meaning?', 'We stayed in because it was raining.', ['We stayed in because the rain.', 'We stayed in, and it was raining.', 'We stayed in rain.'], 'A clause needs its own subject and verb: "it was raining".'),
+    k(5, 'Read: "Sipho ran. Sipho ran to the taxi rank. Sipho ran to the taxi rank because he was late." Which is the first complex sentence?', 'the third sentence', ['the first sentence', 'the second sentence', 'none of them'], 'Only the third has a dependent clause ("because he was late").'),
+    k(5, 'Which statement is correct?', 'A phrase has no subject-and-verb pair of its own, but a clause does.', ['A clause has no verb.', 'Every phrase is a sentence.', 'A phrase always begins with "because".'], 'The difference between a phrase and a clause is the subject-and-verb pair.'),
+  ],
+};
+
+// ───────────────────────── Unit 38: conditionals ─────────────────────────
+
+const FORK = `
+<path d="M170 290 L170 190 L60 70 L90 50 L200 160 L310 50 L340 70 L230 190 L230 290Z" fill="#e0dcd4" stroke="#333" stroke-width="2"/>
+<path d="M200 285 V200 M185 190 L110 100 M215 190 L290 100" stroke="#fff" stroke-width="3" stroke-dasharray="10 8" fill="none"/>
+<circle cx="60" cy="40" r="22" fill="#ffe27a" stroke="#333" stroke-width="2"/>
+<path d="M45 40 H75 M60 25 V55" stroke="#ff9f1c" stroke-width="3"/>
+<path d="M330 55 C330 30 360 30 365 45 C385 40 395 65 375 70 H335 C320 70 320 58 330 55Z" fill="#e6ddf8" stroke="#333" stroke-width="2" stroke-dasharray="6 4"/>
+<path d="M342 18 l3 9 h9 l-7 6 3 9 -8 -5 -8 5 3 -9 -7 -6 h9Z" fill="#ffe27a" stroke="#333" stroke-width="1.5" transform="translate(5 -2)"/>
+`;
+
+const U38: Unit = {
+  id: 'english-conditionals',
+  title: B('Voorwaardelike sinne', 'Conditional sentences'),
+  blurb: B('As dit reën... as ek ŉ miljoen gewen het...', 'If it rains ... if I won a million ...'),
+  pic: 'thinking-face',
+  ages: ['9-11'],
+  pages: [
+    pg('If this, then that', `A conditional sentence says that one thing depends on another. It has two parts: the if-clause (the condition) and the main clause (the result).\n\nIf it rains, we will stay home.\n\nWhen the if-clause comes first, we put a comma after it. We can also swap the parts: "We will stay home if it rains." Then we do not need a comma.\n\nThe verb forms change with how likely the condition is. We shall look at three kinds.`),
+    pg('Always true: the zero conditional', `The zero conditional is for facts and general truths, things that are always true. Both clauses use the present simple.\n\nIf you heat ice, it melts.\nIf you mix blue and yellow, you get green.\nIf you drop a glass, it breaks.\n\nYou can put "when" in place of "if" and the meaning stays the same.`),
+    pg('Real possibility: the first conditional', `The first conditional is for something that could really happen, now or in the future. We use the present simple in the if-clause and "will" + the plain verb in the main clause.\n\nIf it rains tomorrow, we will stay home.\nIf Lerato studies hard, she will pass.\nIf the Springboks win on Saturday, we will have a braai.\n\nDo not use "will" in the if-clause. We do not say "If it will rain ...".`, { diagram: { svg: FORK, parts: [
+      part('fork', 200, 175, 'The "if" fork', 'Every conditional starts at a fork: two possible futures depending on the condition.'),
+      part('real', 100, 95, 'Real possibility', 'If it is sunny, we will go to the beach: it could really happen. (if + present, will + verb)'),
+      part('imag', 300, 95, 'Imaginary or unlikely', 'If I had wings, I would fly: it is imagined or very unlikely. (if + past, would + verb)'),
+    ] } }),
+    pg('Imaginary: the second conditional', `The second conditional is for imaginary or very unlikely situations. We use the past simple in the if-clause and "would" + the plain verb in the main clause. The past form does not mean past time here: it shows that the situation is not real.\n\nIf I had wings, I would fly to Kruger.\nIf Thabo had a car, he would drive to Durban.\n\nWith "be" we say "were": If I were you, I would apologise. It is a way of giving advice: I am not you, so it is imaginary.\n\nCompare: "If I win, I will buy a bike" (a real chance) and "If I won, I would buy a bike" (unlikely).`),
+    pg('Weekend plans', `"What are we doing on Saturday?" asked Lebo.\n\n"If it is sunny, we will go to the beach," said Zinzi.\n\n"And if it rains?"\n\n"If it rains, we will make pancakes and play board games."\n\n"If I were a millionaire, I would hire a helicopter and fly us to Cape Town!"\n\n"If you were a millionaire, you would still have to wait for Saturday," laughed Zinzi.`, { pic: 'beach-with-umbrella' }),
+  ],
+  asks: [
+    k(1, 'Which word starts a conditional clause?', 'if', ['but', 'so', 'then'], '"If" introduces the condition.'),
+    k(1, 'Complete this real possibility: "If it rains tomorrow, we ___ stay home."', 'will', ['would', 'are', 'were'], 'A real possibility needs "will" in the main clause.'),
+    k(1, 'Complete the general truth: "If you heat ice, it ___."', 'melts', ['melted', 'would melt', 'will melting'], 'A fact needs the present simple in both clauses.'),
+    k(1, 'Which sentence uses the comma correctly?', 'If it rains, we will stay home.', ['If it rains we will, stay home.', 'If, it rains we will stay home.', 'If it rains we will stay, home.'], 'When the if-clause comes first, a comma follows it.'),
+    k(2, 'Which sentence is a real possibility?', 'If it rains tomorrow, we will stay home.', ['If I were a bird, I would fly to Kruger.', 'If I had wings, I would fly.', 'If I could talk to animals, I would ask a lion his name.'], 'The first one could actually happen. The others are imaginary.'),
+    k(2, 'Which sentence is imaginary?', 'If I had a pet lion, I would call him Simba.', ['If it is sunny, we will go swimming.', 'If you press the button, the light comes on.', 'If Thandi studies, she will pass.'], 'No one really has a pet lion. The past tense + "would" shows it is imagined.'),
+    k(2, 'Complete: "If I won the raffle, I ___ share the prize."', 'would', ['will', 'am', 'did'], 'An imaginary situation (past in the if-clause) needs "would".'),
+    k(2, 'Which verb form follows "if" in a real possibility?', 'present simple', ['will + verb', 'would + verb', 'past simple'], 'We say "If it rains", not "If it will rain".'),
+    k(2, 'Which sentence is a general truth?', 'If you mix blue and yellow, you get green.', ['If I mix blue and yellow, I will get green.', 'If I had paint, I would mix blue and yellow.', 'I mixed blue and yellow.'], 'Both clauses are in the present simple, and it is always true.'),
+    k(2, 'Which sentence is NOT conditional?', 'She wore a jersey because it was cold.', ['If it is cold, she wears a jersey.', 'If it were cold, she would wear a jersey.', 'If it is cold, she will wear a jersey.'], 'It has no "if" and gives a real reason, not a condition.'),
+    k(3, 'Choose the word: "If I ___ you, I would apologise."', 'were', ['am', 'would be', 'will be'], 'For an imaginary situation we use "were".'),
+    k(3, 'Choose the word: "If Lerato ___ hard, she will pass."', 'studies', ['studied', 'would study', 'will study'], 'The if-clause of a real possibility uses the present simple.'),
+    k(3, 'Choose the words: "If I had a time machine, I ___ visit the dinosaurs."', 'would', ['will', 'can', 'did'], 'Imaginary conditions need "would".'),
+    k(3, 'What is the difference between "If I win, I will buy a bike" and "If I won, I would buy a bike"?', 'The first is a real chance; the second is imagined or unlikely.', ['The first is in the past; the second is in the future.', 'There is no difference in meaning.', 'The first is a fact; the second is a question.'], 'The tenses show how likely the speaker thinks it is.'),
+    k(3, 'Which sentence is correct?', 'If it rains, we will cancel the braai.', ['If it will rain, we will cancel the braai.', 'If it rained, we will cancel the braai.', 'If it rains, we cancelled the braai.'], 'Real possibility: present simple + will.'),
+    k(3, 'Which ending makes sense? "If you don\'t water the plants, ..."', 'they will die.', ['they will grow faster.', 'they flowered yesterday.', 'the sun is hot.'], 'The result must follow logically from the condition.'),
+    k(4, 'Which sentence is a second conditional?', 'If I had a thousand rand, I would buy a bicycle.', ['If I have a thousand rand, I will buy a bicycle.', 'If you have a thousand rand, you can buy a bicycle.', 'I had a thousand rand, so I bought a bicycle.'], 'Past simple in the if-clause + would = second conditional.'),
+    k(4, 'Which sentence needs a comma?', 'If you hurry you will catch the taxi.', ['You will catch the taxi if you hurry.', 'We will play if the rain stops.', 'I will go if you come.'], 'When the if-clause comes first, a comma follows it.'),
+    k(4, 'Which ending is correct? "If the Springboks win on Saturday, ..."', 'we will have a braai.', ['we had a braai yesterday.', 'we are having had a braai.', 'we celebrating.'], 'A real possibility: if + present simple, will + verb.'),
+    k(4, 'Why do we say "If I were you" instead of "If I am you"?', 'Because it is an imaginary situation: I am not you.', ['Because "you" is plural.', 'Because the sentence is about the past.', 'Because it is more polite.'], '"Were" shows that the situation is not real.'),
+    k(4, 'Which sentence describes an unlikely or imaginary situation?', 'If I could fly, I would visit Table Mountain every day.', ['If I can finish, I will join you.', 'If it is hot, we go swimming.', 'If you press this button, the light comes on.'], 'People cannot fly, so the situation is imaginary.'),
+    k(5, 'Zinzi asks: "And if it rained?" Lebo had said "If it is sunny we will go to the beach". How does Zinzi treat rain?', 'as less likely or imagined', ['as certain to happen', 'as something that already happened', 'as a general truth'], 'The past form "rained" (instead of "rains") shows that she thinks it is unlikely.'),
+    k(5, 'Which sentence correctly joins an imaginary condition with its result?', 'If Thabo had a car, he would drive to Durban.', ['If Thabo had a car, he will drive to Durban.', 'If Thabo has a car, he would drive to Durban.', 'If Thabo would have a car, he drives to Durban.'], 'Imaginary: past simple in the if-clause and "would" in the main clause.'),
+    k(5, 'Which sentence has a mistake in the if-clause?', 'If it will be sunny tomorrow, we will go to the beach.', ['If it is sunny tomorrow, we will go to the beach.', 'If it were sunny, we would go to the beach.', 'If you heat butter, it melts.'], 'We do not use "will" in the if-clause. It should be "If it is sunny tomorrow".'),
+  ],
+};
+
+export const UNITS_ENGLISH4: Unit[] = [U31, U32, U33, U34, U35, U36, U37, U38];
