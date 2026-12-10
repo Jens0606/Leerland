@@ -802,3 +802,97 @@ const U21: Unit = {
     q(5, ['Dieselfde motor, dieselfde rek: dit ry 60 cm op teël en 20 cm op ’n mat. Wat wys dit?', 'The same car, the same stretch: it goes 60 cm on tiles and 20 cm on a carpet. What does this show?'], ['Die mat se wrywing neem meer van die energie weg', 'The carpet’s friction takes away more of the energy'], [['Die rekker stoor minder energie op ’n mat', 'The band stores less energy on a carpet'], ['Energie bestaan nie op ’n mat nie', 'Energy does not exist on a carpet'], ['Teël gee ekstra energie aan die motor', 'Tiles give extra energy to the car']], ['Die gestoorde energie is dieselfde; die verlies is groter op ’n mat.', 'The stored energy is the same; the loss is greater on a carpet.']),
   ],
 };
+
+// ---------- Unit 22: conductors and insulators ----------
+const circuitSvg =
+  `<g stroke="#333" stroke-width="5" stroke-linecap="round" fill="none"><line x1="60" y1="70" x2="178" y2="70"/><line x1="222" y1="70" x2="340" y2="70"/><line x1="340" y1="70" x2="340" y2="230"/><line x1="340" y1="230" x2="240" y2="230"/><line x1="160" y1="230" x2="60" y2="230"/><line x1="60" y1="230" x2="60" y2="178"/><line x1="60" y1="160" x2="60" y2="70"/></g>` +
+  `<circle cx="200" cy="70" r="24" fill="#fff59d" ${S}/><path d="M187 80 Q193 58 200 80 Q207 58 213 80" fill="none" stroke="#f57f17" stroke-width="3"/>` +
+  `<line x1="38" y1="178" x2="82" y2="178" stroke="#333" stroke-width="5"/><line x1="46" y1="160" x2="74" y2="160" stroke="#333" stroke-width="10"/>` +
+  `<circle cx="160" cy="230" r="7" fill="#fb8c00" ${S}/><circle cx="240" cy="230" r="7" fill="#fb8c00" ${S}/>` +
+  `<rect x="172" y="205" width="56" height="50" rx="5" fill="#e0e0e0" stroke="#333" stroke-width="2" stroke-dasharray="6 4"/>`;
+
+const U22: Unit = {
+  id: 'sci-conductors',
+  title: B('Geleiers en nie-geleiers', 'Electrical conductors and insulators'),
+  blurb: B('Wat laat ’n gloeilamp brand, en wat hou jou veilig?', 'What makes a bulb light, and what keeps you safe?'),
+  pic: 'light-bulb',
+  ages: ['6-8', '9-11'],
+  pages: [
+    pg(
+      ['’n Stroombaan', 'An electric circuit'],
+      [
+        'Elektrisiteit beweeg deur drade in ’n stroombaan. ’n Eenvoudige stroombaan het ’n battery (die energiebron), drade en ’n gloeilampie. Die stroom loop van die battery deur die draad, deur die lampie en terug na die battery.\n\nDie baan moet ’n volledige lus wees. As daar ’n gaping is, of die draad los is, loop daar geen stroom nie en die lampie gaan nie aan nie.',
+        'Electricity moves through wires in a circuit. A simple circuit has a battery (the energy source), wires and a small bulb. The current flows from the battery through the wire, through the bulb and back to the battery.\n\nThe path must be a complete loop. If there is a gap, or a wire is loose, no current flows and the bulb does not light.',
+      ],
+      { pic: 'battery' },
+    ),
+    pg(
+      ['Geleiers en nie-geleiers', 'Conductors and insulators'],
+      [
+        'Materiale wat elektriese stroom maklik deurlaat, is geleiers. Die meeste metale gelei goed; koper is een van die beste. Grafiet, die “lood” in ’n potlood, is ’n nie-metaal wat ook gelei. Soutwater gelei, en ook die water uit jou kraan, ’n bietjie.\n\nMateriale wat stroom nie deurlaat nie, is nie-geleiers of isoleerders: plastiek, rubber, glas, keramiek, hout, papier, karton en kryt.\n\nDie bewys is die toets: sit die materiaal in die gaping en kyk of die lampie brand.',
+        'Materials that let electric current flow easily are conductors. Most metals conduct well; copper is one of the best. Graphite, the “lead” in a pencil, is a non-metal that also conducts. Salty water conducts, and so does tap water, a little.\n\nMaterials that do not let current through are non-conductors or insulators: plastic, rubber, glass, ceramic, wood, paper, cardboard and chalk.\n\nThe proof is the test: put the material in the gap and see whether the bulb lights.',
+      ],
+      { pic: 'high-voltage' },
+    ),
+    pg(
+      ['Die toets met die gaping', 'The gap test'],
+      [
+        'In die toetsstroombaan lê ’n gaping in die draad. Jy sit verskillende materiale in die gaping. As die voorwerp ’n geleier is, voltooi dit die lus en die lampie brand. As dit ’n isoleerder is, bly die lus oop en die lampie bly af.\n\nSkryf jou resultate in ’n tabel: materiaal, gloeilamp aan of af. Dit is ’n regverdige toets as alles anders dieselfde bly: dieselfde battery, lampie en drade.',
+        'In the test circuit there is a gap in the wire. You place different materials in the gap. If the object is a conductor, it completes the loop and the bulb lights. If it is an insulator, the loop stays open and the bulb stays off.\n\nWrite your results in a table: material, bulb on or off. It is a fair test if everything else stays the same: the same battery, bulb and wires.',
+      ],
+      {
+        diagram: {
+          svg: circuitSvg,
+          parts: [
+            part('battery', 60, 168, ['Battery', 'Battery'], ['Die energiebron wat die stroom laat loop.', 'The energy source that pushes the current round.']),
+            part('bulb', 200, 70, ['Gloeilampie', 'Bulb'], ['Dit brand net as die stroombaan volledig is.', 'It lights only if the circuit is complete.']),
+            part('wire', 340, 150, ['Draad', 'Wire'], ['Koperdraad dra die stroom.', 'Copper wire carries the current.']),
+            part('gap', 200, 230, ['Die gaping', 'The gap'], ['Sit ’n materiaal hier. ’n Geleier laat die lampie brand; ’n isoleerder nie.', 'Place a material here. A conductor lights the bulb; an insulator does not.']),
+          ],
+        },
+      },
+    ),
+    pg(
+      ['Waarvoor gebruik ons dit?', 'What do we use them for?'],
+      [
+        'Elektriese drade het ’n kern van koper (geleier) in ’n plastiekomhulsel (isoleerder). Die koper dra die stroom; die plastiek beskerm jou teen ’n skok en keer dat drade teen mekaar raak.\n\nElektrisiëns dra rubberhandskoene en gebruik gereedskap met plastiekhandvatsels. Hoogspanningsdrade hang aan glas- of keramiekisoleerders aan die pilare, sodat stroom nie deur die staalpilaar in die grond ingaan nie.\n\nDie penne van ’n prop is metaal; die res daarvan is plastiek.',
+        'Electric wires have a core of copper (conductor) inside a plastic covering (insulator). The copper carries the current; the plastic protects you from a shock and keeps wires from touching each other.\n\nElectricians wear rubber gloves and use tools with plastic handles. High-voltage lines hang from glass or ceramic insulators on the pylons, so that current does not pass through the steel pylon into the ground.\n\nThe pins of a plug are metal; the rest of it is plastic.',
+      ],
+      { pic: 'electric-plug' },
+    ),
+    pg(
+      ['Elektriese veiligheid', 'Electrical safety'],
+      [
+        'Jou liggaam, veral met nat vel, is ’n geleier. Raak nooit aan elektriese toestelle met nat hande nie, en hou dit weg van water. Moenie in ’n bad of onder die stort ’n toestel gebruik wat in die muur ingeprop is nie.\n\nStaan weg van elektriese kabels wat gebreek of op die grond is: dit kan nog stroom dra. Vlieg nooit ’n vlieër naby kraglyne nie. Gebruik geen onwettige aansluitings nie.\n\nVoëls kan veilig op een draad sit, omdat die stroom nie ’n lus deur hulle vind nie.',
+        'Your body, especially with wet skin, is a conductor. Never touch electrical appliances with wet hands, and keep them away from water. Do not use a plugged-in appliance in a bath or under a shower.\n\nStay away from electrical cables that are broken or on the ground: they can still carry current. Never fly a kite near power lines. Do not use illegal connections.\n\nBirds can sit safely on one wire because the current does not find a loop through them.',
+      ],
+      { pic: 'warning', fun: ['Droë hout isoleer, maar nat hout gelei ’n bietjie.', 'Dry wood insulates, but wet wood conducts a little.'] },
+    ),
+  ],
+  asks: [
+    q(1, ['’n Materiaal wat elektriese stroom maklik deurlaat, is ’n …', 'A material that lets electric current flow easily is a …'], ['geleier', 'conductor'], [['isoleerder', 'insulator'], ['brandstof', 'fuel'], ['spieël', 'mirror']], ['Geleiers laat stroom deur.', 'Conductors let current through.']),
+    q(1, ['’n Materiaal wat stroom nie deurlaat nie, is ’n …', 'A material that does not let current through is an …'], ['isoleerder', 'insulator'], [['geleier', 'conductor'], ['magneet', 'magnet'], ['battery', 'battery']], ['Plastiek en rubber is isoleerders.', 'Plastic and rubber are insulators.']),
+    q(1, ['Watter een is ’n goeie geleier?', 'Which one is a good conductor?'], ['Koperdraad', 'Copper wire'], [['’n Plastiekliniaal', 'A plastic ruler'], ['’n Rubberband', 'A rubber band'], ['’n Houtlepel', 'A wooden spoon']], ['Koper is een van die beste geleiers.', 'Copper is one of the best conductors.']),
+    q(1, ['Watter een is ’n isoleerder?', 'Which one is an insulator?'], ['Rubber', 'Rubber'], [['’n Ysterspyker', 'An iron nail'], ['Aluminiumfoelie', 'Aluminium foil'], ['’n Koperdraad', 'A copper wire']], ['Rubber laat nie stroom deur nie.', 'Rubber does not let current through.']),
+    q(2, ['Wat moet waar wees sodat ’n gloeilampie brand?', 'What must be true for a bulb to light?'], ['Die stroombaan moet ’n volledige lus wees', 'The circuit must be a complete loop'], [['Die draad moet gebuig wees', 'The wire must be bent'], ['Daar moet ’n gaping in die baan wees', 'There must be a gap in the circuit'], ['Die battery moet nat wees', 'The battery must be wet']], ['Stroom loop net in ’n gesluite lus.', 'Current flows only in a closed loop.']),
+    q(2, ['Watter voorwerp in die gaping laat die lampie brand?', 'Which object in the gap makes the bulb light?'], ['’n Staalpapierknip', 'A steel paper clip'], [['’n Houtstokkie', 'A wooden stick'], ['’n Plastiekdop', 'A plastic cap'], ['’n Glasstaaf', 'A glass rod']], ['Staal is ’n geleier.', 'Steel is a conductor.']),
+    q(2, ['Hoekom is elektriese drade met plastiek bedek?', 'Why are electric wires covered in plastic?'], ['Plastiek isoleer en beskerm teen skokke', 'Plastic insulates and protects against shocks'], [['Plastiek dra die stroom', 'Plastic carries the current'], ['Plastiek maak die draad warm', 'Plastic makes the wire warm'], ['Dit is net vir die kleur', 'It is only for the colour']], ['Die koper binne dra die stroom; die plastiek hou dit binne.', 'The copper inside carries the current; the plastic keeps it in.']),
+    q(2, ['Hoekom dra elektrisiëns rubberhandskoene?', 'Why do electricians wear rubber gloves?'], ['Rubber is ’n isoleerder', 'Rubber is an insulator'], [['Rubber is ’n goeie geleier', 'Rubber is a good conductor'], ['Rubber gee hitte', 'Rubber gives heat'], ['Rubber is swaar', 'Rubber is heavy']], ['Dit keer dat stroom deur hul hande gaan.', 'It stops current from passing through their hands.']),
+    q(2, ['Watter materiale is almal isoleerders?', 'Which materials are all insulators?'], ['Hout, papier en karton', 'Wood, paper and cardboard'], [['Koper, yster en staal', 'Copper, iron and steel'], ['Hout, koper en glas', 'Wood, copper and glass'], ['Papier, aluminium en rubber', 'Paper, aluminium and rubber']], ['Hierdie dinge laat nie stroom deur nie.', 'These things do not let current through.']),
+    q(2, ['Hoekom hang kraglyne aan glas- of keramiekdele op die pilare?', 'Why do power lines hang from glass or ceramic parts on the pylons?'], ['Sodat stroom nie in die pilaar en grond ingaan nie', 'So that current does not go into the pylon and the ground'], [['Sodat die drade ligter is', 'So that the wires are lighter'], ['Sodat die drade blink bly', 'So that the wires stay shiny'], ['Sodat voëls kan nes maak', 'So that birds can nest']], ['Glas en keramiek isoleer.', 'Glass and ceramic insulate.']),
+    q(3, ['Die lampie brand met ’n ysterspyker, aluminiumfoelie en potloodgrafiet, maar nie met ’n plastiekliniaal of ’n houtstokkie nie. Watter drie is geleiers?', 'The bulb lights with an iron nail, aluminium foil and pencil graphite, but not with a plastic ruler or a wooden stick. Which three are conductors?'], ['Spyker, foelie en grafiet', 'Nail, foil and graphite'], [['Spyker, liniaal en stokkie', 'Nail, ruler and stick'], ['Foelie, liniaal en grafiet', 'Foil, ruler and graphite'], ['Liniaal, stokkie en grafiet', 'Ruler, stick and graphite']], ['Net die drie waarmee die lampie brand.', 'Only the three with which the bulb lights.']),
+    q(3, ['Grafiet is nie ’n metaal nie, maar dit gelei stroom. Wat wys dit?', 'Graphite is not a metal, but it conducts current. What does this show?'], ['Nie alle geleiers is metale nie', 'Not all conductors are metals'], [['Alle nie-metale gelei', 'All non-metals conduct'], ['Metale gelei nie', 'Metals do not conduct'], ['’n Potlood is ’n battery', 'A pencil is a battery']], ['Grafiet is ’n uitsondering.', 'Graphite is an exception.']),
+    q(3, ['’n Koperdraad is in die gaping, maar die lampie brand nie. Wat kan verkeerd wees?', 'A copper wire is in the gap, but the bulb does not light. What could be wrong?'], ['’n Los draad of ’n pap battery', 'A loose wire or a flat battery'], [['Koper is ’n isoleerder', 'Copper is an insulator'], ['Die draad is te blink', 'The wire is too shiny'], ['Die lampie moet ’n ander kleur hê', 'The bulb must be a different colour']], ['Koper gelei, dus is die fout elders in die baan.', 'Copper conducts, so the fault is elsewhere in the circuit.']),
+    q(3, ['Hoekom moet jy nie ’n gebroke kraglyn op die grond aanraak nie?', 'Why should you not touch a broken power line on the ground?'], ['Dit kan nog stroom dra en jou liggaam gelei', 'It may still carry current and your body conducts'], [['Dit is nie moontlik dat dit stroom dra nie', 'It cannot possibly carry current'], ['Dit is te skerp', 'It is too sharp'], ['Dit is te swaar', 'It is too heavy']], ['Die stroom kan deur jou na die grond loop.', 'The current can pass through you to the ground.']),
+    q(3, ['Hoekom het ’n elektrisiën se skroewedraaier ’n plastiekhandvatsel?', 'Why does an electrician’s screwdriver have a plastic handle?'], ['Plastiek isoleer, so die stroom gaan nie deur sy hand nie', 'Plastic insulates, so current does not go through his hand'], [['Plastiek is ’n beter geleier as metaal', 'Plastic is a better conductor than metal'], ['Plastiek roes nie', 'Plastic does not rust'], ['Plastiek maak die skroewedraaier swaarder', 'Plastic makes the screwdriver heavier']], ['Die metaalpunt moet die stroom nie na sy hand lei nie.', 'The metal tip must not lead current to his hand.']),
+    q(3, ['’n Dun kraanwater-stroompie raak ’n elektriese toestel. Waarom is dit gevaarlik?', 'A thin stream of tap water touches an electrical appliance. Why is this dangerous?'], ['Water gelei stroom ’n bietjie', 'Water conducts current a little'], [['Water maak die toestel te lig', 'Water makes the appliance too light'], ['Water is ’n isoleerder en blokkeer die stroom', 'Water is an insulator and blocks the current'], ['Water verander die toestel in plastiek', 'Water turns the appliance into plastic']], ['Opgeloste soute in water laat stroom deur.', 'Dissolved salts in water let current through.']),
+    q(4, ['Hoekom is ’n kragprop naby ’n bad gevaarlik?', 'Why is a plug socket near a bath dangerous?'], ['Water en nat vel gelei stroom na jou liggaam', 'Water and wet skin conduct current to your body'], [['’n Prop het geen stroom nie', 'A plug has no current'], ['Bad-water isoleer', 'Bath water insulates'], ['Die bad is van plastiek', 'The bath is made of plastic']], ['Nat vel is ’n beter geleier as droë vel.', 'Wet skin is a better conductor than dry skin.']),
+    q(4, ['Toets: koperdraad: lampie helder; staalspyker: dof; grafiet: baie dof; hout: af. Watter is die beste geleier?', 'Test: copper wire: bulb bright; steel nail: dim; graphite: very dim; wood: off. Which is the best conductor?'], ['Koperdraad', 'Copper wire'], [['Staalspyker', 'Steel nail'], ['Grafiet', 'Graphite'], ['Hout', 'Wood']], ['Hoe helderder die lampie, hoe beter die geleier.', 'The brighter the bulb, the better the conductor.']),
+    q(4, ['Hoekom is ’n prop se penne van metaal, maar die res van plastiek?', 'Why are a plug’s pins metal but the rest of it plastic?'], ['Die penne moet stroom dra; die plastiek hou jou veilig', 'The pins must carry current; the plastic keeps you safe'], [['Plastiek gelei beter as metaal', 'Plastic conducts better than metal'], ['Metaal is goedkoper as plastiek', 'Metal is cheaper than plastic'], ['Plastiek maak die prop warm', 'Plastic makes the plug warm']], ['Geleier waar stroom moet loop, isoleerder waar jy vashou.', 'Conductor where current must flow, insulator where you hold.']),
+    q(4, ['Jy trek ’n dik potloodlyn op papier tussen twee drade en die lampie brand. Wat wys dit?', 'You draw a thick pencil line on paper between two wires and the bulb lights. What does this show?'], ['Grafiet gelei; die papier alleen doen dit nie', 'Graphite conducts; the paper alone does not'], [['Papier gelei goed', 'Paper conducts well'], ['Die potlood is ’n battery', 'The pencil is a battery'], ['Die lampie brand sonder stroom', 'The bulb lights without current']], ['Die potloodlyn voltooi die stroombaan.', 'The pencil line completes the circuit.']),
+    q(4, ['Watter water is die beter geleier: soutwater of suiwer (gedistilleerde) water?', 'Which water is the better conductor: salty water or pure (distilled) water?'], ['Soutwater', 'Salty water'], [['Suiwer water', 'Pure water'], ['Albei ewe goed', 'Both equally well'], ['Geen een nie, water gelei nooit', 'Neither, water never conducts']], ['Opgeloste sout laat stroom deur.', 'Dissolved salt lets current through.']),
+    q(5, ['In die gaping word ’n staallepel en dan ’n glasstaaf agter mekaar gesit. Sal die lampie brand?', 'A steel spoon and then a glass rod are placed one after the other in the gap. Will the bulb light?'], ['Nee, die glas breek die lus', 'No, the glass breaks the loop'], [['Ja, want staal is ’n geleier', 'Yes, because steel is a conductor'], ['Ja, want glas is blink', 'Yes, because glass is shiny'], ['Net as die glas nat is', 'Only if the glass is wet']], ['Stroom moet deur elke deel van die lus kan gaan.', 'Current must be able to pass through every part of the loop.']),
+    q(5, ['Hoekom is dit veilig vir ’n voël om op een kraglyn te sit?', 'Why is it safe for a bird to sit on a single power line?'], ['Die stroom het geen lus deur die voël nie', 'The current has no loop through the bird'], [['Veerdraad isoleer die draad heeltemal', 'Feathers insulate the wire completely'], ['Die draad het geen stroom nie', 'The wire has no current'], ['Voëls is nie geleiers nie', 'Birds are not conductors']], ['Die voël raak nie aan die grond of ’n ander draad nie.', 'The bird touches neither the ground nor another wire.']),
+    q(5, ['Thabo sê alles wat blink, gelei stroom. Watter toetsuitslag bewys hy is verkeerd?', 'Thabo says everything that shines conducts current. Which test result proves he is wrong?'], ['’n Blink plastiekpakkie laat die lampie nie brand nie', 'A shiny plastic wrapper does not make the bulb light'], [['’n Blink koperdraad laat die lampie brand', 'A shiny copper wire makes the bulb light'], ['’n Staallepel laat die lampie brand', 'A steel spoon makes the bulb light'], ['’n Dowwe hout laat die lampie nie brand nie', 'A dull piece of wood does not make the bulb light']], ['Een blink ding wat nie gelei nie, is genoeg om die reël te weerlê.', 'One shiny thing that does not conduct is enough to disprove the rule.']),
+  ],
+};
