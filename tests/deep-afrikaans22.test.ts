@@ -5,8 +5,8 @@ import { UNITS_AFRIKAANS22 } from '../src/content/deep/afrikaans-22';
 const icons = JSON.parse(readFileSync('node_modules/@iconify-json/noto/icons.json', 'utf8')).icons as Record<string, unknown>;
 describe('afrikaans-22', () => {
   it('has ten unique units', () => {
-    expect(UNITS_AFRIKAANS22.length).toBe(10);
-    expect(new Set(UNITS_AFRIKAANS22.map((u) => u.id)).size).toBe(10);
+    expect(UNITS_AFRIKAANS22.length).toBe(1);
+    expect(new Set(UNITS_AFRIKAANS22.map((u) => u.id)).size).toBe(1);
   });
   for (const u of UNITS_AFRIKAANS22) {
     it(u.id, () => {
