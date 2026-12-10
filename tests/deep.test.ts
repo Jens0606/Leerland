@@ -27,7 +27,7 @@ describe('the registry', () => {
     expect(m.get('earth')!.map((u) => u.id)).toEqual(['e1']);
   });
   it('knows all the courses, with spoken titles', () => {
-    expect(COURSE_META.map((c) => c.id)).toEqual(['body', 'space', 'earth', 'science', 'tech', 'sa', 'history', 'maths', 'english', 'afrikaans', 'geography']);
+    expect(COURSE_META.map((c) => c.id)).toEqual(['body', 'space', 'earth', 'science', 'tech', 'sa', 'history', 'maths', 'english', 'afrikaans', 'geography', 'life']);
     for (const c of COURSE_META) {
       expect(SAY[c.say].af, c.id).toBe(c.title.af);
       expect(SAY[c.say].en, c.id).toBe(c.title.en);
