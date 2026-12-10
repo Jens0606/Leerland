@@ -409,3 +409,99 @@ const U17: Unit = {
     q(5, ['’n Kompasnaald se noordwysende punt word na die Aarde se noordelike streek getrek. Verskillende pole trek aan. Watter soort magnetiese pool is naby die geografiese noordpool?', 'A compass needle’s north-pointing end is attracted to the Earth’s northern region. Unlike poles attract. What kind of magnetic pole is near the geographic North Pole?'], ['’n Magnetiese suidpool', 'A magnetic south pole'], [['’n Magnetiese noordpool', 'A magnetic north pole'], ['Geen pool nie', 'No pole at all'], ['Albei soorte pole saam', 'Both kinds of pole together']], ['Die naald se N-punt word getrek, dus moet daar ’n S-pool wees.', 'The needle’s N end is attracted, so there must be an S pole.']),
   ],
 };
+
+// ---------- Unit 18: sound and vibrations ----------
+const soundSvg =
+  `<rect x="20" y="78" width="110" height="34" fill="#d7c4a3" ${S}/><rect x="40" y="62" width="80" height="16" fill="#8d6e63" ${S}/>` +
+  `<line x1="120" y1="70" x2="335" y2="38" stroke="#90a4ae" stroke-width="4" stroke-dasharray="8 6"/><line x1="120" y1="70" x2="335" y2="102" stroke="#90a4ae" stroke-width="4" stroke-dasharray="8 6"/>` +
+  `<polygon points="120,65 335,65 335,75 120,75" fill="#ffe082" ${S}/>` +
+  `<rect x="20" y="208" width="110" height="34" fill="#d7c4a3" ${S}/><rect x="40" y="192" width="80" height="16" fill="#8d6e63" ${S}/>` +
+  `<line x1="120" y1="200" x2="200" y2="170" stroke="#90a4ae" stroke-width="4" stroke-dasharray="8 6"/><line x1="120" y1="200" x2="200" y2="232" stroke="#90a4ae" stroke-width="4" stroke-dasharray="8 6"/>` +
+  `<polygon points="120,195 200,195 200,205 120,205" fill="#ffab91" ${S}/>` +
+  `<path d="M350 80 Q362 70 350 60 M362 85 Q382 70 362 52" fill="none" stroke="#42a5f5" stroke-width="3" stroke-linecap="round"/><path d="M232 205 Q244 195 232 185 M244 210 Q264 195 244 177" fill="none" stroke="#42a5f5" stroke-width="3" stroke-linecap="round"/>`;
+
+const U18: Unit = {
+  id: 'sci-sound',
+  title: B('Klank en vibrasies', 'Sound and vibrations'),
+  blurb: B('Hoe kan ’n liniaal op ’n lessenaar ’n lied speel?', 'How can a ruler on a desk play a tune?'),
+  pic: 'musical-note',
+  ages: ['6-8', '9-11'],
+  pages: [
+    pg(
+      ['Klank kom van vibrasies', 'Sound comes from vibrations'],
+      [
+        'Elke klank word deur iets gemaak wat vibreer, dit is vinnig heen en weer beweeg. ’n Gitaarsnaar vibreer as jy dit pluk. ’n Drom se vel vibreer as jy dit slaan. Jou stembande vibreer as jy praat: raak aan jou keel en voel dit.\n\nAs die vibrasie stop, stop die klank ook. Hou jy ’n gitaarsnaar vas, is dit stil.',
+        'Every sound is made by something that is vibrating, which means moving quickly back and forth. A guitar string vibrates when you pluck it. A drum skin vibrates when you hit it. Your vocal cords vibrate when you talk: touch your throat and feel it.\n\nWhen the vibration stops, the sound stops too. If you hold a guitar string still, it is silent.',
+      ],
+      { pic: 'guitar' },
+    ),
+    pg(
+      ['Hoe klank reis', 'How sound travels'],
+      [
+        'Die vibrerende voorwerp stoot teen die lug (of water of vaste stof) rondom hom. Daardie deeltjies stoot teen die volgende, en so reis die vibrasie in alle rigtings as ’n klankgolf, tot dit jou oor bereik.\n\nKlank reis deur lug, water en vaste stowwe soos hout en metaal. Dit reis vinniger deur water as deur lug, en nog vinniger deur vaste stowwe. In lug is dit omtrent 340 m per sekonde.\n\nIn die ruimte is daar bykans geen lug nie, dus kan klank nie daar reis nie.',
+        'The vibrating object pushes against the air (or water or solid) around it. Those particles push the next ones, and so the vibration travels in all directions as a sound wave, until it reaches your ear.\n\nSound travels through air, water and solids such as wood and metal. It travels faster through water than air, and faster still through solids. In air it is about 340 m per second.\n\nIn space there is almost no air, so sound cannot travel there.',
+      ],
+      { pic: 'ear', fun: ['Omdat die ruimte leeg is, hoor ruimtevaarders mekaar net oor die radio.', 'Because space is empty, astronauts can only hear each other over the radio.'] },
+    ),
+    pg(
+      ['Volume en toonhoogte', 'Volume and pitch'],
+      [
+        'Volume is hoe hard of sag ’n klank is. Dit hang af van hoe groot die vibrasie is: ’n groter swaai, soos wanneer jy ’n snaar harder pluk, gee harder klank.\n\nToonhoogte is hoe hoog of laag die noot is. Dit hang af van hoe vinnig dit vibreer: vinnig = hoog, stadig = laag. ’n Lang, dik of los snaar vibreer stadig (laag). ’n Kort, dun, stywe snaar vibreer vinnig (hoog).\n\nDie liniaal op die tafelrand wys dit: ’n lang uitsteeksel gee ’n lae noot.',
+        'Volume is how loud or soft a sound is. It depends on how big the vibration is: a bigger swing, like when you pluck a string harder, gives a louder sound.\n\nPitch is how high or low the note is. It depends on how fast the vibration is: fast = high, slow = low. A long, thick or loose string vibrates slowly (low). A short, thin, tight string vibrates quickly (high).\n\nThe ruler on the edge of the table shows it: a long overhang gives a low note.',
+      ],
+      {
+        diagram: {
+          svg: soundSvg,
+          parts: [
+            part('clamp', 80, 70, ['Vasgeklem', 'Clamped end'], ['Die liniaal word met ’n boek op die tafel vasgehou.', 'The ruler is held on the table with a book.']),
+            part('long', 330, 70, ['Lang liniaal', 'Long overhang'], ['Stadige vibrasies: ’n lae noot.', 'Slow vibrations: a low note.']),
+            part('swing', 335, 38, ['Groot swaai', 'Big swing'], ['Hoe groter die swaai, hoe harder die klank.', 'The bigger the swing, the louder the sound.']),
+            part('short', 200, 200, ['Kort liniaal', 'Short overhang'], ['Vinnige vibrasies: ’n hoë noot.', 'Fast vibrations: a high note.']),
+          ],
+        },
+      },
+    ),
+    pg(
+      ['Ons ore en geraasbesoedeling', 'Our ears and noise pollution'],
+      [
+        'Klankgolwe laat die trommelvlies in jou oor vibreer, en jou brein verstaan dit as klank. Harde klanke kan hierdie fyn dele beskadig. Klankvlak word in desibel (dB) gemeet; langdurige geluid bo omtrent 85 dB kan jou gehoor skade doen.\n\nGeraasbesoedeling is te veel lawaai in ’n omgewing: verkeer, hard musiek, fabrieke. Beskerm jou ore: draai die volume af, dra oorproppe by konserte, en moenie hard naby jou ore lawaai maak nie.\n\nHoorapparate maak klanke harder vir mense wat swak hoor.',
+        'Sound waves make the eardrum in your ear vibrate, and your brain understands this as sound. Loud sounds can damage these delicate parts. Loudness is measured in decibels (dB); long exposure to noise above about 85 dB can harm your hearing.\n\nNoise pollution is too much noise in an area: traffic, loud music, factories. Protect your ears: turn the volume down, wear ear plugs at concerts, and do not make loud noises close to ears.\n\nHearing aids make sounds louder for people who hear poorly.',
+      ],
+      { pic: 'headphone', fun: ['Vuvuzelas by sokkerwedstryde is hard genoeg om gehoor te beskadig.', 'Vuvuzelas at football matches are loud enough to damage hearing.'] },
+    ),
+    pg(
+      ['Eggo’s', 'Echoes'],
+      [
+        'Klank weerkaats van harde, gladde oppervlaktes soos ’n rotswand. ’n Eggo is klank wat teruggekaats het en wat jy ’n oomblik later weer hoor. In die Blyderivierkloof kan jy dit probeer.\n\nSagte dinge, soos gordyne en matte, absorbeer klank, so daar is minder eggo. ’n Leë saal met harde mure het ’n sterk eggo; ’n vol saal minder.\n\nDonderstorm: lig kom amper dadelik aan, maar klank neem ongeveer 3 sekondes per kilometer. Tel die sekondes tussen die weerligstraal en die donderslag en deel by 3 om die afstand in km te kry.',
+        'Sound bounces off hard, smooth surfaces such as a rock wall. An echo is sound that has bounced back and that you hear a moment later. In the Blyde River Canyon you can try it.\n\nSoft things, such as curtains and carpets, absorb sound and make fewer echoes. An empty hall with hard walls has a strong echo; a full hall has less.\n\nThunder: light arrives almost at once, but sound takes about 3 seconds per kilometre. Count the seconds between a flash of lightning and the thunder and divide by 3 to get the distance in km.',
+      ],
+      { pic: 'cloud-with-lightning' },
+    ),
+  ],
+  asks: [
+    q(1, ['Wat maak klank?', 'What makes sound?'], ['Iets wat vibreer', 'Something that vibrates'], [['Iets wat stil staan', 'Something standing still'], ['Iets wat warm word', 'Something getting warm'], ['Iets wat blink', 'Something shining']], ['Klank kom van vibrasies.', 'Sound comes from vibrations.']),
+    q(1, ['Hoe hard of sag ’n klank is, noem ons sy …', 'How loud or soft a sound is, is called its …'], ['volume', 'volume'], [['toonhoogte', 'pitch'], ['spoed', 'speed'], ['eggo', 'echo']], ['Volume gaan oor hard en sag.', 'Volume is about loud and soft.']),
+    q(1, ['Hoe hoog of laag ’n noot is, noem ons sy …', 'How high or low a note is, is called its …'], ['toonhoogte', 'pitch'], [['volume', 'volume'], ['stem', 'voice'], ['kleur', 'colour']], ['Toonhoogte gaan oor hoog en laag.', 'Pitch is about high and low.']),
+    q(1, ['Watter een vibreer wanneer dit klank maak?', 'Which one vibrates when it makes sound?'], ['’n Gepluk gitaarsnaar', 'A plucked guitar string'], [['’n Gesnoeide plant', 'A pruned plant'], ['’n Stil klip', 'A still stone'], ['’n Plastiekbord', 'A plastic plate']], ['Die snaar beweeg vinnig heen en weer.', 'The string moves quickly back and forth.'], 'guitar'),
+    q(2, ['Deur watter stowwe kan klank reis?', 'Through which materials can sound travel?'], ['Lug, water en metaal', 'Air, water and metal'], [['Net lug', 'Only air'], ['Net lug en water', 'Only air and water'], ['Net vaste stowwe', 'Only solids']], ['Klank reis deur gasse, vloeistowwe en vaste stowwe.', 'Sound travels through gases, liquids and solids.']),
+    q(2, ['Hoekom kan klank nie in die ruimte reis nie?', 'Why can sound not travel in space?'], ['Daar is amper geen lug nie', 'There is almost no air'], [['Dis daar te warm', 'It is too hot there'], ['Dis daar te helder', 'It is too bright there'], ['Klank is te swak', 'Sound is too weak']], ['Klank het deeltjies nodig om te reis.', 'Sound needs particles to travel.']),
+    q(2, ['Wat is ’n eggo?', 'What is an echo?'], ['Klank wat van ’n harde oppervlak teruggekaats het', 'Sound that has bounced back from a hard surface'], [['’n Baie harde klank', 'A very loud sound'], ['’n Klank van ’n gitaar', 'A sound from a guitar'], ['’n Klank wat in water gemaak is', 'A sound made in water']], ['Jy hoor dit ’n oomblik na die oorspronklike klank.', 'You hear it a moment after the original sound.']),
+    q(2, ['Hoekom gee ’n lang liniaal wat oor die tafelrand uitsteek ’n lae noot?', 'Why does a long ruler sticking out over the table edge give a low note?'], ['Dit vibreer stadiger', 'It vibrates more slowly'], [['Dit vibreer vinniger', 'It vibrates faster'], ['Dit is swaarder', 'It is heavier'], ['Dit vibreer glad nie', 'It does not vibrate at all']], ['Stadige vibrasies gee ’n lae toonhoogte.', 'Slow vibrations give a low pitch.']),
+    q(2, ['Hoe kan jy jou ore by ’n hard konsert beskerm?', 'How can you protect your ears at a loud concert?'], ['Oorproppe dra', 'Wear ear plugs'], [['Nader aan die luidsprekers staan', 'Stand closer to the loudspeakers'], ['Jou oë toemaak', 'Close your eyes'], ['Harder skree', 'Shout louder']], ['Oorproppe verminder die volume wat jou ore bereik.', 'Ear plugs reduce the volume that reaches your ears.']),
+    q(2, ['Wat doen ’n hoorapparaat?', 'What does a hearing aid do?'], ['Dit maak klanke harder vir iemand wat swak hoor', 'It makes sounds louder for someone who hears poorly'], [['Dit keer alle klank', 'It blocks all sound'], ['Dit maak klank vinniger', 'It makes sound faster'], ['Dit maak klank hoër in toonhoogte', 'It makes sound higher in pitch']], ['Dit versterk die klankgolwe.', 'It strengthens the sound waves.']),
+    q(3, ['Jy pluk ’n gitaarsnaar harder. Wat verander?', 'You pluck a guitar string harder. What changes?'], ['Die klank word harder; die noot bly dieselfde', 'The sound is louder; the note stays the same'], [['Die noot word hoër; die volume bly dieselfde', 'The note gets higher; the volume stays the same'], ['Die noot word laer', 'The note gets lower'], ['Niks verander', 'Nothing changes']], ['Groter swaai gee harder klank, nie ’n ander toonhoogte nie.', 'A bigger swing gives a louder sound, not a different pitch.']),
+    q(3, ['Jy maak die liniaal se uitsteeksel korter. Wat hoor jy?', 'You make the ruler’s overhang shorter. What do you hear?'], ['’n Hoër noot', 'A higher note'], [['’n Laer noot', 'A lower note'], ['Dieselfde noot', 'The same note'], ['Geen klank nie', 'No sound']], ['Korter dele vibreer vinniger.', 'Shorter parts vibrate faster.']),
+    q(3, ['Watter een is ’n voorbeeld van geraasbesoedeling in ’n woonbuurt?', 'Which one is an example of noise pollution in a neighbourhood?'], ['Baie harde musiek uit ’n kar elke aand in ’n woonstraat', 'Very loud music from a car every evening in a residential street'], [['’n Voël wat saans fluit', 'A bird whistling in the evening'], ['Sag gesels by ’n bakkery', 'Soft chatting at a bakery'], ['Blaar van wind in gras', 'Wind rustling in grass']], ['Dit is té veel lawaai wat mense pla en hul gehoor kan skaad.', 'It is too much noise that disturbs people and can harm hearing.']),
+    q(3, ['Hoekom voel jy iets in jou keel as jy praat?', 'Why do you feel something in your throat when you speak?'], ['Jou stembande vibreer', 'Your vocal cords vibrate'], [['Jou keel word warm', 'Your throat gets warm'], ['Lug verander in vloeistof', 'Air turns into liquid'], ['Jou keel swel', 'Your throat swells']], ['Stembande maak klank deur te vibreer.', 'Vocal cords make sound by vibrating.']),
+    q(3, ['Deur watter een reis klank die vinnigste?', 'Through which one does sound travel fastest?'], ['’n Staalspoorlyn', 'A steel railway line'], [['Lug', 'Air'], ['Water', 'Water'], ['’n Vakuum', 'A vacuum']], ['Klank reis die vinnigste deur vaste stowwe.', 'Sound travels fastest through solids.']),
+    q(3, ['Wat gebeur met die lug wanneer ’n drom geslaan word?', 'What happens to the air when a drum is hit?'], ['Die lugdeeltjies stoot teen mekaar en gee die vibrasie aan tot by jou oor', 'The air particles push against each other and pass the vibration on to your ear'], [['Die lug vloei van die drom na jou oor', 'The air flows from the drum to your ear'], ['Die lug verdwyn', 'The air disappears'], ['Die lug word koud en swaar', 'The air becomes cold and heavy']], ['Die vibrasie reis, die lug self nie.', 'The vibration travels, not the air itself.']),
+    q(4, ['Jy sien weerlig en 6 sekondes later hoor jy donder. Hoe ver is die weer omtrent?', 'You see lightning and hear thunder 6 seconds later. About how far away is the storm?'], ['2 km', '2 km'], [['200 m', '200 m'], ['6 km', '6 km'], ['20 km', '20 km']], ['6 ÷ 3 = 2 km (of 6 × 340 m ≈ 2000 m).', '6 ÷ 3 = 2 km (or 6 × 340 m ≈ 2000 m).']),
+    q(4, ['Jy maak ’n liniaal se uitsteeksel van 10 cm tot 25 cm langer. Wat verander?', 'You make a ruler’s overhang longer, from 10 cm to 25 cm. What changes?'], ['Die vibrasies word stadiger en die noot laer', 'The vibrations get slower and the note lower'], [['Die vibrasies word vinniger en die noot hoër', 'The vibrations get faster and the note higher'], ['Die klank hou op', 'The sound stops'], ['Die noot bly dieselfde, net harder', 'The note stays the same, only louder']], ['Langer deel = stadiger vibrasie = laer toonhoogte.', 'Longer part = slower vibration = lower pitch.']),
+    q(4, ['Twee ruimtevaarders is op ’n ruimtewandeling. Hulle kan mekaar nie met hul stemme hoor nie. Hoe praat hulle?', 'Two astronauts are on a spacewalk. They cannot hear each other with their voices. How do they talk?'], ['Met radio’s in hul helms', 'With radios in their helmets'], [['Hulle skree harder', 'They shout louder'], ['Deur teen mekaar se pakke te klop', 'By knocking on each other’s suits in the empty space'], ['Hulle praat net harder deur die lug in die ruimte', 'They talk through the same air in space']], ['Radio-golwe reis deur die ruimte; klank nie.', 'Radio waves travel through space; sound does not.']),
+    q(4, ['Hoekom is ’n leë saal met harde mure eggoer as ’n vol saal met gordyne?', 'Why is an empty hall with hard walls more echoey than a full hall with curtains?'], ['Harde mure weerkaats klank; sagte dinge absorbeer dit', 'Hard walls reflect sound; soft things absorb it'], [['Sagte dinge maak klank harder', 'Soft things make sound louder'], ['Mense maak die lug dikker', 'People make the air thicker'], ['Gordyne verander klank in lig', 'Curtains turn sound into light']], ['Weerkaatsing gee eggo’s; absorpsie demp dit.', 'Reflection gives echoes; absorption dampens them.']),
+    q(4, ['Watter klankvlak kan jou gehoor oor ’n lang tyd beskadig?', 'Which loudness level could damage your hearing over a long time?'], ['95 dB', '95 dB'], [['40 dB', '40 dB'], ['55 dB', '55 dB'], ['70 dB', '70 dB']], ['Bo omtrent 85 dB word gevaarlik.', 'Above about 85 dB becomes dangerous.']),
+    q(5, ['Jy skree na ’n kranse en hoor die eggo 2 sekondes later. Klank doen 340 m per sekonde. Hoe ver is die kranse?', 'You shout at a cliff and hear the echo 2 seconds later. Sound travels 340 m per second. How far away is the cliff?'], ['340 m', '340 m'], [['680 m', '680 m'], ['170 m', '170 m'], ['34 m', '34 m']], ['Klank reis heen en terug: 2 s × 340 = 680 m, so die kranse is 340 m ver.', 'Sound travels there and back: 2 s × 340 = 680 m, so the cliff is 340 m away.']),
+    q(5, ['Watter snaar gee die hoogste noot?', 'Which string gives the highest note?'], ['’n Dun, stywe snaar', 'A thin, tight string'], [['’n Dik, stywe snaar', 'A thick, tight string'], ['’n Dun, los snaar', 'A thin, loose string'], ['’n Dik, los snaar', 'A thick, loose string']], ['Dun en styf vibreer die vinnigste.', 'Thin and tight vibrates the fastest.']),
+    q(5, ['’n Klokkie lui in ’n glaspot. Lug word uit die pot gepomp. Wat verwag jy?', 'A bell rings inside a glass jar. Air is pumped out of the jar. What do you expect?'], ['Die klank word al sagter, tot dit amper nie meer te hoor is nie', 'The sound gets softer and softer, until it can hardly be heard'], [['Die klank word harder', 'The sound gets louder'], ['Die klank word hoër', 'The sound gets higher'], ['Die klank bly dieselfde', 'The sound stays the same']], ['Met minder lug is daar minder deeltjies om die vibrasie te dra.', 'With less air there are fewer particles to carry the vibration.']),
+  ],
+};
