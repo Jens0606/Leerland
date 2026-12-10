@@ -420,7 +420,7 @@ const U34: Unit = {
         'Sam has R250. He spends 1/5 on a book and 2/5 on a shirt. 1/5 + 2/5 = 3/5 is spent. 1/5 of R250 = R50, so 3/5 = R150 and R100 is left.\n\nTo compare fractions, use equal denominators: 7/10 = 70/100 and 3/4 = 75/100, so 3/4 is bigger.\n\nIn a word problem look for "what is the whole" and "what part": it helps you choose between multiplying and dividing.',
       ),
       pic: 'money-bag',
-      fun: B('Die Egiptenare het byna net breuke met 1 bo (1/2, 1/3, 1/4 …) gebruik en ander as sulke sommes geskryf: 3/4 was 1/2 + 1/4.', 'The Egyptians used almost only fractions with 1 on top (1/2, 1/3, 1/4 …) and wrote others as sums: 3/4 was 1/2 + 1/4.'),
+      fun: B('Die antieke Egiptenare het byna net breuke met 1 bo (1/2, 1/3, 1/4 …) gebruik. Ander breuke het hulle as somme geskryf: 3/4 was 1/2 + 1/4.', 'The Egyptians used almost only fractions with 1 on top (1/2, 1/3, 1/4 …) and wrote others as sums: 3/4 was 1/2 + 1/4.'),
     },
   ],
   asks: [
@@ -441,7 +441,7 @@ const U34: Unit = {
     kn(3, ['Wat is 3/8 van 64?', 'What is 3/8 of 64?'], '24', ['8', '16', '192'], ['64 ÷ 8 = 8; 3 × 8 = 24.', '64 ÷ 8 = 8; 3 × 8 = 24.']),
     kn(3, ['Skryf 4 2/3 as ŉ onegte breuk.', 'Write 4 2/3 as an improper fraction.'], '14/3', ['42/3', '8/3', '12/3'], ['4 × 3 + 2 = 14, noemer 3.', '4 × 3 + 2 = 14, denominator 3.']),
     k(4, ['Watter is meer: 3/5 van 70 of 2/3 van 60?', 'Which is more: 3/5 of 70 or 2/3 of 60?'], ['3/5 van 70 (42 teenoor 40)', '3/5 of 70 (42 versus 40)'], [['2/3 van 60', '2/3 of 60'], ['Hulle is gelyk.', 'They are equal.'], ['Mens kan nie sê sonder ŉ sakrekenaar nie.', 'You cannot tell without a calculator.']], ['70 ÷ 5 = 14; 3 × 14 = 42. 60 ÷ 3 = 20; 2 × 20 = 40.', '70 ÷ 5 = 14; 3 × 14 = 42. 60 ÷ 3 = 20; 2 × 20 = 40.']),
-    kn(4, ['ŉ Tenk hou 240 ℓ. Drie agstes word gebruik. Hoeveel liter bly oor?', 'A tank holds 240 ℓ. Three eighths are used. How many litres are left?'], '150 ℓ', ['90 ℓ', '210 ℓ', '160 ℓ'], ['240 ÷ 8 = 30; 3 × 30 = 90 gebruik; 240 − 90 = 150.', '240 ÷ 8 = 30; 3 × 30 = 90 used; 240 − 90 = 150.'], 'droplet'),
+    kn(4, ['ŉ Tenk hou 240 l. Drie agstes word gebruik. Hoeveel liter bly oor?', 'A tank holds 240 l. Three eighths are used. How many litres are left?'], '150 l', ['90 l', '210 l', '160 l'], ['240 ÷ 8 = 30; 3 × 30 = 90 gebruik; 240 − 90 = 150.', '240 ÷ 8 = 30; 3 × 30 = 90 used; 240 − 90 = 150.'], 'droplet'),
     k(4, ['Watter is groter, 7/10 of 3/4, en hoekom?', 'Which is bigger, 7/10 or 3/4, and why?'], ['3/4, want 3/4 = 75/100 en 7/10 = 70/100', '3/4, because 3/4 = 75/100 and 7/10 = 70/100'], [['7/10, want 7 is groter as 3', '7/10, because 7 is bigger than 3'], ['7/10, want 10 is groter as 4', '7/10, because 10 is bigger than 4'], ['Hulle is gelyk.', 'They are equal.']], ['Gebruik gelyke noemers om te vergelyk.', 'Use equal denominators to compare.']),
     k(4, ['Lerato sê 2/5 van 30 = 30 ÷ 2 × 5 = 75. Wat is verkeerd?', 'Lerato says 2/5 of 30 = 30 ÷ 2 × 5 = 75. What is wrong?'], ['Sy het deur die teller gedeel; dit moes 30 ÷ 5 × 2 = 12 wees.', 'She divided by the numerator; it should be 30 ÷ 5 × 2 = 12.'], [['Niks; 75 is reg.', 'Nothing; 75 is correct.'], ['2/5 van 30 is groter as 30.', '2/5 of 30 is more than 30.'], ['Sy moes 2/5 by 30 optel.', 'She should have added 2/5 to 30.']], ['2/5 is minder as 1 geheel, so die antwoord moet minder as 30 wees.', '2/5 is less than one whole, so the answer must be less than 30.']),
     kn(4, ['Zinhle hardloop 2 3/4 km op Maandag en 3 1/2 km op Dinsdag. Hoe ver altesaam?', 'Zinhle runs 2 3/4 km on Monday and 3 1/2 km on Tuesday. How far altogether?'], '6 1/4 km', ['5 1/4 km', '5 4/6 km', '6 1/2 km'], ['2 3/4 + 3 2/4 = 5 5/4 = 6 1/4.', '2 3/4 + 3 2/4 = 5 5/4 = 6 1/4.'], 'person-running'),
@@ -495,7 +495,7 @@ const U35: Unit = {
   title: B('Hoeke', 'Angles'),
   blurb: B('ŉ Hoek is hoeveel iets draai: leer skerp, stomp, gestrekte en inspringende hoeke ken, en meet draaie op ŉ horlosie.', 'An angle is how much something turns: learn acute, obtuse, straight and reflex angles, and measure turns on a clock.'),
   pic: 'triangular-ruler',
-  ages: ['6-8', '9-11'],
+  ages: ['9-11'],
   pages: [
     {
       title: B('ŉ Hoek is ŉ draai', 'An angle is a turn'),
@@ -543,7 +543,7 @@ const U35: Unit = {
     {
       title: B('Hoeke in vorms', 'Angles in shapes'),
       text: B(
-        'ŉ Reghoek en ŉ vierkant het vier regte hoeke elk. ŉ Parallelogram wat nie ŉ reghoek is nie, het twee skerp en twee stomp hoeke: teenoorstaande hoeke is gelyk, en twee hoeke langs mekaar tel op tot 180°.\n\nAls ŉ parallelogram ŉ skerp hoek van 60° het, is die hoek langs dit 180° − 60° = 120°.',
+        'ŉ Reghoek en ŉ vierkant het vier regte hoeke elk. ŉ Parallelogram wat nie ŉ reghoek is nie, het twee skerp en twee stomp hoeke: teenoorstaande hoeke is gelyk, en twee hoeke langs mekaar tel op tot 180°.\n\nAs ŉ parallelogram ŉ skerp hoek van 60° het, is die hoek langs dit 180° − 60° = 120°.',
         'A rectangle and a square have four right angles each. A parallelogram that is not a rectangle has two acute and two obtuse angles: opposite angles are equal, and two angles next to each other add up to 180°.\n\nIf a parallelogram has an acute angle of 60°, the angle next to it is 180° − 60° = 120°.',
       ),
       pic: 'red-square',
@@ -583,5 +583,259 @@ const U35: Unit = {
     kn(5, ['Dit is 3:30. Hoe groot is die kleinste hoek tussen die wysers? (Die uurwyser het ook ŉ halwe uur gedraai.)', 'It is 3:30. How big is the smaller angle between the hands? (The hour hand has also moved half an hour.)'], '75°', ['90°', '60°', '105°'], ['Minuutwyser by 180°; uurwyser by 3 × 30° + 15° = 105°. 180° − 105° = 75°.', 'The minute hand is at 180°; the hour hand at 3 × 30° + 15° = 105°. 180° − 105° = 75°.']),
     kn(5, ['ŉ Wiel draai 3 volle draaie en dan nog ŉ kwart draai. Deur hoeveel grade het dit gedraai?', 'A wheel makes 3 full turns and then a quarter turn. Through how many degrees has it turned?'], N(1170) + '°', [N(1080) + '°', N(1260) + '°', '990°'], ['3 × 360° = 1 080°; plus 90° = 1 170°.', '3 × 360° = 1 080°; plus 90° = 1 170°.'], 'bicycle'),
     kn(5, ['In ŉ parallelogram is een hoek drie keer so groot soos die hoek langs dit. Hoe groot is die kleiner hoek?', 'In a parallelogram one angle is three times as big as the angle next to it. How big is the smaller angle?'], '45°', ['60°', '30°', '90°'], ['x + 3x = 180°, dus 4x = 180° en x = 45°.', 'x + 3x = 180°, so 4x = 180° and x = 45°.']),
+  ],
+};
+
+// ───────────────────────── Unit 36: transformations and tessellations ─────────────────────────
+
+const F_SHAPE = '0,0 35,0 35,10 10,10 10,20 25,20 25,30 10,30 10,50 0,50';
+const fShape = (transform: string, fill: string) => `<polygon points="${F_SHAPE}" fill="${fill}" ${STROKE} transform="${transform}"/>`;
+const TRANSFORMS = `
+<rect x="10" y="20" width="380" height="270" rx="12" fill="#f7fbff" stroke="#dde7ef" stroke-width="2"/>
+${fShape('translate(30 40) scale(1.4)', '#cfe8f7')}
+${fShape('translate(140 40) scale(1.4)', '#ffe3a8')}
+<path d="M92 75 H134 M126 69 L134 75 L126 81" fill="none" stroke="#d9822b" stroke-width="2.5"/>
+${fShape('translate(260 40) scale(1.4)', '#cfe8f7')}
+${fShape('rotate(90 260 110) translate(260 40) scale(1.4)', '#f6b8c6')}
+<circle cx="260" cy="110" r="4" fill="#333"/>
+<path d="M140 165 V255" stroke="#d94b4b" stroke-width="2.5" stroke-dasharray="7 5"/>
+${fShape('translate(50 170) scale(1.4)', '#cfe8f7')}
+${fShape('translate(230 170) scale(-1.4 1.4)', '#d5ecc2')}
+`;
+
+const hexPath = (cx: number, cy: number, r: number) =>
+  Array.from({ length: 6 }, (_, i) => {
+    const a = ((90 + 60 * i) * Math.PI) / 180;
+    return `${(cx + r * Math.cos(a)).toFixed(1)},${(cy + r * Math.sin(a)).toFixed(1)}`;
+  }).join(' ');
+const pentagon = (vx: number, vy: number, side: number, startDeg: number) => {
+  const pts: string[] = [`${vx.toFixed(1)},${vy.toFixed(1)}`];
+  let x = vx;
+  let y = vy;
+  let dir = startDeg;
+  for (let i = 0; i < 4; i++) {
+    x += side * Math.cos((dir * Math.PI) / 180);
+    y += side * Math.sin((dir * Math.PI) / 180);
+    pts.push(`${x.toFixed(1)},${y.toFixed(1)}`);
+    dir += 72;
+  }
+  return pts.join(' ');
+};
+const TESS = (() => {
+  const R = 26;
+  const cx = 105;
+  const cy = 150;
+  const centres: Array<[number, number, string]> = [[0, 0, '#ffe3a8'], [45, 0, '#cfe8f7'], [-45, 0, '#cfe8f7'], [22.5, 39, '#d5ecc2'], [-22.5, 39, '#d5ecc2'], [22.5, -39, '#d5ecc2'], [-22.5, -39, '#d5ecc2']];
+  let s = '';
+  for (const [dx, dy, fill] of centres) s += `<polygon points="${hexPath(cx + dx, cy + dy, R)}" fill="${fill}" ${STROKE}/>`;
+  const vx = 305;
+  const vy = 150;
+  const side = 44;
+  const cols = ['#cfe8f7', '#ffe3a8', '#d5ecc2'];
+  for (let i = 0; i < 3; i++) s += `<polygon points="${pentagon(vx, vy, side, 108 * i)}" fill="${cols[i]}" ${STROKE}/>`;
+  const p = (deg: number) => `${(vx + side * Math.cos((deg * Math.PI) / 180)).toFixed(1)} ${(vy + side * Math.sin((deg * Math.PI) / 180)).toFixed(1)}`;
+  s += `<path d="M${vx} ${vy} L${p(324)} A${side} ${side} 0 0 1 ${p(360)} Z" fill="#fff" stroke="#d94b4b" stroke-width="2" stroke-dasharray="5 4"/>`;
+  return s;
+})();
+const polar = (cx: number, cy: number, r: number, deg: number): [number, number] => [Math.round(cx + r * Math.cos((deg * Math.PI) / 180)), Math.round(cy + r * Math.sin((deg * Math.PI) / 180))];
+
+const U36: Unit = {
+  id: 'maths-transformations',
+  title: B('Transformasies en tesselasies', 'Transformations and tessellations'),
+  blurb: B('Skuif, spieël en draai vorms, kyk watter vorms sonder gapings pas, en ontdek wat vergroting met oppervlakte doen.', 'Slide, flip and turn shapes, see which shapes fit without gaps, and find out what enlarging does to area.'),
+  pic: 'artist-palette',
+  ages: ['9-11'],
+  pages: [
+    {
+      title: B('Skuif, spieël en draai', 'Slide, flip and turn'),
+      text: B(
+        'Wiskundiges verander die ligging van ŉ vorm op drie maniere, sonder om die grootte of vorm te verander:\n• Translasie (skuif): die vorm gly in ŉ reguit lyn, sonder om te draai.\n• Refleksie (spieël): die vorm word omgekeer oor ŉ spieëllyn, soos in ŉ spieël.\n• Rotasie (draai): die vorm draai om ŉ vaste punt.\n\nTik die kolle op die prent.',
+        'Mathematicians change the position of a shape in three ways, without changing its size or shape:\n• Translation (slide): the shape glides in a straight line, without turning.\n• Reflection (flip): the shape is flipped over a mirror line, as in a mirror.\n• Rotation (turn): the shape turns about a fixed point.\n\nTap the dots on the picture.',
+      ),
+      diagram: {
+        svg: TRANSFORMS,
+        parts: [
+          { id: 'orig', x: 37, y: 75, name: B('Die oorspronklike vorm', 'The original shape'), info: B('ŉ Vorm soos die letter F.', 'A shape like the letter F.') },
+          { id: 'slide', x: 147, y: 75, name: B('Translasie (skuif)', 'Translation (slide)'), info: B('Dieselfde vorm, dieselfde rigting, net verskuif na regs.', 'The same shape facing the same way, just moved to the right.') },
+          { id: 'pivot', x: 260, y: 110, name: B('Draaipunt', 'Centre of rotation'), info: B('Die punt waarom die vorm draai.', 'The point the shape turns about.') },
+          { id: 'turn', x: 295, y: 117, name: B('Rotasie (draai)', 'Rotation (turn)'), info: B('Dieselfde F, ŉ kwart draai kloksgewys om die draaipunt.', 'The same F, a quarter turn clockwise about the pivot.') },
+          { id: 'orig2', x: 57, y: 205, name: B('Die oorspronklike vorm', 'The original shape'), info: B('Dit staan links van die spieëllyn.', 'It stands to the left of the mirror line.') },
+          { id: 'mirror', x: 140, y: 205, name: B('Spieëllyn', 'Mirror line'), info: B('Elke punt is ewe ver van die lyn as sy spieëlbeeld.', 'Each point is the same distance from the line as its mirror image.') },
+          { id: 'flip', x: 223, y: 205, name: B('Refleksie (spieël)', 'Reflection (flip)'), info: B('Die F is omgekeer: links en regs het van plek verruil.', 'The F is flipped: left and right have swapped.') },
+        ],
+      },
+    },
+    {
+      title: B('Beskryf wat gebeur het', 'Describe what happened'),
+      text: B(
+        'Beskryf ŉ transformasie met woorde:\n• Skuif: "3 blokkies na regs en 2 na bo".\n• Refleksie: "oor die vertikale lyn". Die letter b word d.\n• Rotasie: "ŉ kwart draai kloksgewys om die punt". As ŉ vorm se bokant na noord wys, wys dit na ŉ kwart draai kloksgewys na oos.\n\nSkuif jy 3 regs en 2 op, kom jy terug deur 3 links en 2 af te skuif.',
+        'Describe a transformation in words:\n• Slide: "3 blocks to the right and 2 up".\n• Reflection: "over the vertical line". The letter b becomes d.\n• Rotation: "a quarter turn clockwise about the point". If the top of a shape points north, after a quarter turn clockwise it points east.\n\nIf you slide 3 right and 2 up, you come back by sliding 3 left and 2 down.',
+      ),
+      pic: 'counterclockwise-arrows-button',
+    },
+    {
+      title: B('Tesselasies: geen gapings, geen oorvleueling', 'Tessellations: no gaps, no overlaps'),
+      text: B(
+        'ŉ Tesselasie (teëlpatroon) bedek ŉ vlak met herhaalde vorms sonder gapings of oorvleueling. By elke punt waar vorms ontmoet, moet die hoeke saam 360° wees.\n\nGelyksydige driehoeke (6 × 60°), vierkante (4 × 90°) en gewone seshoeke (3 × 120°) pas. Gewone vyfhoeke het hoeke van 108°; drie maak 324° en laat ŉ gaping van 36°, en vier oorvleuel. Dus pas hulle nie op hul eie nie.',
+        'A tessellation (tiling pattern) covers a surface with repeated shapes without gaps or overlaps. At every point where shapes meet, the angles must add up to 360°.\n\nEquilateral triangles (6 × 60°), squares (4 × 90°) and regular hexagons (3 × 120°) fit. Regular pentagons have angles of 108°; three make 324° and leave a gap of 36°, and four overlap. So they do not fit on their own.',
+      ),
+      diagram: {
+        svg: TESS,
+        parts: [
+          { id: 'hex', x: 105, y: 150, name: B('ŉ Gewone seshoek', 'A regular hexagon'), info: B('Ses gelyke sye; elke hoek is 120°.', 'Six equal sides; each angle is 120°.') },
+          { id: 'meet', x: 128, y: 137, name: B('Drie seshoeke ontmoet', 'Three hexagons meet'), info: B('3 × 120° = 360°: geen gaping, geen oorvleueling.', '3 × 120° = 360°: no gap, no overlap.') },
+          { id: 'vertex', x: 305, y: 150, name: B('Drie vyfhoeke ontmoet', 'Three pentagons meet'), info: B('3 × 108° = 324°. Dit is minder as 360°.', '3 × 108° = 324°. That is less than 360°.') },
+          { id: 'pent', x: polar(305, 150, 28, 54)[0], y: polar(305, 150, 28, 54)[1], name: B('ŉ Gewone vyfhoek', 'A regular pentagon'), info: B('Elke hoek is 108°.', 'Each angle is 108°.') },
+          { id: 'gap', x: polar(305, 150, 26, 342)[0], y: polar(305, 150, 26, 342)[1], name: B('Die gaping: 36°', 'The gap: 36°'), info: B('360° − 324° = 36°. Hier pas geen vyfhoek nie.', '360° − 324° = 36°. No pentagon fits here.') },
+        ],
+      },
+    },
+    {
+      title: B('Vergroting', 'Enlargement'),
+      text: B(
+        'ŉ Vergroting maak ŉ vorm groter met dieselfde verhouding in alle rigtings. As jy die sye met 2 vermenigvuldig (skaalfaktor 2), word ŉ reghoek van 3 cm × 2 cm een van 6 cm × 4 cm.\n\nMaar die oppervlakte? Van 6 cm² word dit 24 cm²: vier keer groter! Die oppervlakte verander met die skaalfaktor × skaalfaktor.\n\nŉ Verkleining werk dieselfde, met ŉ skaalfaktor kleiner as 1.',
+        'An enlargement makes a shape bigger by the same ratio in every direction. If you multiply the sides by 2 (scale factor 2), a 3 cm × 2 cm rectangle becomes 6 cm × 4 cm.\n\nBut the area? From 6 cm² it becomes 24 cm²: four times as big! The area changes by scale factor × scale factor.\n\nA reduction works the same way, with a scale factor smaller than 1.',
+      ),
+      pic: 'magnifying-glass-tilted-left',
+    },
+    {
+      title: B('Patrone in die lewe', 'Patterns in life'),
+      text: B(
+        'Tesselasies en transformasies is oral. Heuningbye bou seshoekige selle. Ndebele-kunstenaars skilder helder meetkundige patrone op mure, waar vorms herhaal, gespieël en gedraai word. Kralewerk en geweefde matte gebruik ook skuiwe en spieëlings.\n\nKyk na vloere, toue en kleredrag: sien jy skuiwe, spieëlings of draaie?',
+        'Tessellations and transformations are everywhere. Honeybees build hexagonal cells. Ndebele artists paint bright geometric patterns on walls, where shapes are repeated, mirrored and turned. Beadwork and woven mats also use slides and reflections.\n\nLook at floors, fences and clothes: can you see slides, reflections or turns?',
+      ),
+      pic: 'honeybee',
+      fun: B('Heuningbye gebruik seshoeke omdat dit die minste was nodig het om die meeste heuning te hou: geen spasie word vermors nie.', 'Honeybees use hexagons because they need the least wax to hold the most honey: no space is wasted.'),
+    },
+  ],
+  asks: [
+    k(1, ['ŉ Vorm gly reguit sonder om te draai. Dit is ŉ …', 'A shape glides straight without turning. This is a …'], ['translasie (skuif)', 'translation (slide)'], [['refleksie (spieël)', 'reflection (flip)'], ['rotasie (draai)', 'rotation (turn)'], ['vergroting', 'enlargement']], ['Translasie is ŉ skuif.', 'A translation is a slide.']),
+    k(1, ['ŉ Vorm word omgekeer oor ŉ spieëllyn. Dit is ŉ …', 'A shape is flipped over a mirror line. This is a …'], ['refleksie', 'reflection'], [['translasie', 'translation'], ['rotasie', 'rotation'], ['tesselasie', 'tessellation']], ['Refleksie gee ŉ spieëlbeeld.', 'A reflection gives a mirror image.']),
+    k(1, ['ŉ Vorm draai om ŉ vaste punt. Dit is ŉ …', 'A shape turns about a fixed point. This is a …'], ['rotasie', 'rotation'], [['refleksie', 'reflection'], ['translasie', 'translation'], ['vergroting', 'enlargement']], ['Rotasie is ŉ draai.', 'A rotation is a turn.']),
+    k(1, ['Verander ŉ skuif, spieël of draai die grootte van ŉ vorm?', 'Does a slide, flip or turn change the size of a shape?'], ['Nee, dit bly presies dieselfde grootte en vorm.', 'No, it stays exactly the same size and shape.'], [['Ja, dit word groter.', 'Yes, it gets bigger.'], ['Ja, dit word kleiner.', 'Yes, it gets smaller.'], ['Net ŉ spieël maak dit groter.', 'Only a flip makes it bigger.']], ['Hierdie transformasies verskuif net die vorm.', 'These transformations only move the shape.']),
+    k(2, ['Die letter b word oor ŉ vertikale lyn omgekeer en lyk soos d. Watter transformasie is dit?', 'The letter b is flipped over a vertical line and looks like d. Which transformation is this?'], ['refleksie', 'reflection'], [['translasie', 'translation'], ['rotasie', 'rotation'], ['vergroting', 'enlargement']], ['Links en regs het verruil: ŉ spieëlbeeld.', 'Left and right have swapped: a mirror image.']),
+    k(2, ['Die bokant van ŉ vorm wys noord. Dit draai ŉ kwart draai kloksgewys. Waarheen wys die bokant nou?', 'The top of a shape points north. It turns a quarter turn clockwise. Which way does the top point now?'], ['Oos', 'East'], [['Wes', 'West'], ['Suid', 'South'], ['Noord', 'North']], ['Kloksgewys van noord is oos.', 'Clockwise from north is east.'], 'compass'),
+    k(2, ['Watter vorm pas NIE alleen sonder gapings nie?', 'Which shape does NOT fit on its own without gaps?'], ['gewone vyfhoek', 'regular pentagon'], [['gewone seshoek', 'regular hexagon'], ['vierkant', 'square'], ['gelyksydige driehoek', 'equilateral triangle']], ['108° gaan nie ŉ heelgetal keer in 360° nie.', '108° does not go a whole number of times into 360°.']),
+    k(2, ['ŉ Reghoek van 3 cm × 2 cm word vergroot met skaalfaktor 2. Wat is die nuwe sye?', 'A 3 cm × 2 cm rectangle is enlarged with scale factor 2. What are the new sides?'], ['6 cm × 4 cm', '6 cm × 4 cm'], [['5 cm × 4 cm', '5 cm × 4 cm'], ['6 cm × 2 cm', '6 cm × 2 cm'], ['12 cm × 8 cm', '12 cm × 8 cm']], ['Albei sye word met 2 vermenigvuldig.', 'Both sides are multiplied by 2.']),
+    kn(2, ['Drie gewone seshoeke ontmoet by ŉ punt. Elke hoek is 120°. Hoeveel grade is dit saam?', 'Three regular hexagons meet at a point. Each angle is 120°. How many degrees is that together?'], '360°', ['180°', '300°', '720°'], ['3 × 120° = 360°, ŉ volle draai.', '3 × 120° = 360°, a full turn.']),
+    k(2, ['Die letter p word ŉ halwe draai (180°) gedraai. Na watter letter lyk dit?', 'The letter p is turned through a half turn (180°). Which letter does it look like?'], ['d', 'd'], [['b', 'b'], ['q', 'q'], ['p', 'p']], ['Die stam wys nou op en die lus is onder links: ŉ d.', 'The stem now points up and the bowl is bottom left: a d.']),
+    kn(3, ['ŉ Reghoek se sye word verdubbel. Hoeveel keer groter word die oppervlakte?', 'A rectangle’s sides are doubled. How many times bigger does its area become?'], '4', ['2', '6', '8'], ['Skaalfaktor 2 gee 2 × 2 = 4 keer die oppervlakte.', 'Scale factor 2 gives 2 × 2 = 4 times the area.']),
+    k(3, ['Hoekom pas vierkante sonder gapings?', 'Why do squares fit together without gaps?'], ['Vier regte hoeke (4 × 90°) vul ŉ volle draai van 360° by elke punt.', 'Four right angles (4 × 90°) fill a full turn of 360° at each point.'], [['Want hulle het vier gelyke sye, en alle vorms met gelyke sye pas.', 'Because they have four equal sides, and all shapes with equal sides fit.'], ['Want drie vierkante ontmoet by elke hoek.', 'Because three squares meet at each corner.'], ['Want elke hoek is 120°.', 'Because each corner is 120°.']], ['Die hoeke by ŉ punt moet 360° wees.', 'The angles at a point must total 360°.']),
+    kn(3, ['Drie gewone vyfhoeke ontmoet by ŉ punt (elke hoek 108°). Hoe groot is die gaping?', 'Three regular pentagons meet at a point (each angle 108°). How big is the gap?'], '36°', ['72°', '108°', '0°'], ['3 × 108° = 324° en 360° − 324° = 36°.', '3 × 108° = 324° and 360° − 324° = 36°.']),
+    k(3, ['Watter vorm kan alleen oor ŉ vlak getessel?', 'Which shape can tessellate a surface on its own?'], ['gewone seshoek', 'regular hexagon'], [['gewone vyfhoek', 'regular pentagon'], ['sirkel', 'circle'], ['gewone agthoek', 'regular octagon']], ['Hoeke van 120° maak presies 360°.', 'Angles of 120° make exactly 360°.']),
+    kn(3, ['ŉ Vierkant van 4 cm word vergroot met skaalfaktor 3. Hoe lank is ŉ sy nou?', 'A 4 cm square is enlarged with scale factor 3. How long is a side now?'], '12 cm', ['7 cm', '16 cm', '48 cm'], ['4 × 3 = 12.', '4 × 3 = 12.']),
+    k(3, ['ŉ Vorm skuif 3 blokkies regs en 2 op. Hoe kry jy dit terug na sy begin?', 'A shape slides 3 squares right and 2 up. How do you get it back to where it began?'], ['3 links en 2 af', '3 left and 2 down'], [['3 regs en 2 af', '3 right and 2 down'], ['2 links en 3 af', '2 left and 3 down'], ['3 links en 2 op', '3 left and 2 up']], ['Doen elke skuif in die teenoorgestelde rigting.', 'Reverse each slide.']),
+    k(4, ['Jy kyk oos, draai ŉ halwe draai en dan ŉ kwart draai kloksgewys. Waarheen kyk jy?', 'You face east, make a half turn and then a quarter turn clockwise. Which way do you face?'], ['Noord', 'North'], [['Suid', 'South'], ['Oos', 'East'], ['Wes', 'West']], ['Halwe draai: wes. Kloksgewys van wes is noord.', 'Half turn: west. Clockwise from west is north.'], 'compass'),
+    kn(4, ['ŉ Vierkant met sy van 4 cm word vergroot tot sy van 12 cm. Hoeveel keer groter is die oppervlakte?', 'A square with side 4 cm is enlarged to side 12 cm. How many times bigger is the area?'], '9', ['3', '6', '12'], ['Skaalfaktor 3: 3 × 3 = 9 keer (16 cm² word 144 cm²).', 'Scale factor 3: 3 × 3 = 9 times (16 cm² becomes 144 cm²).']),
+    k(4, ['Thabo sê as jy die sye van ŉ vorm verdubbel, verdubbel die oppervlakte. Wat is verkeerd?', 'Thabo says if you double the sides of a shape, the area doubles. What is wrong?'], ['Die oppervlakte word 4 keer groter, nie 2 keer nie.', 'The area becomes 4 times bigger, not 2 times.'], [['Die oppervlakte word 3 keer groter.', 'The area becomes 3 times bigger.'], ['Die oppervlakte bly dieselfde.', 'The area stays the same.'], ['Niks; hy is reg.', 'Nothing; he is right.']], ['Lengte en breedte word albei 2 keer groter: 2 × 2 = 4.', 'Length and breadth both become 2 times bigger: 2 × 2 = 4.']),
+    k(4, ['Watter letter lyk dieselfde na ŉ halwe draai (180°)?', 'Which letter looks the same after a half turn (180°)?'], ['N', 'N'], [['F', 'F'], ['L', 'L'], ['E', 'E']], ['Die N se onderkant en bokant verruil, maar dit lyk dieselfde.', 'The top and bottom of the N swap, but it looks the same.']),
+    k(4, ['Watter alledaagse ding is die beste voorbeeld van refleksie?', 'Which everyday thing is the best example of a reflection?'], ['Die twee vlerke van ŉ skoenlapper', 'The two wings of a butterfly'], [['ŉ Trein wat langs reguit spore ry', 'A train running along straight rails'], ['ŉ Windpomp wat draai', 'A windmill spinning'], ['ŉ Foto wat twee keer groter gedruk word', 'A photo printed twice as big']], ['Die linkerhelfte is die spieëlbeeld van die regterhelfte.', 'The left half is the mirror image of the right half.'], 'butterfly'),
+    k(5, ['Twee gewone agthoeke (hoek 135°) en een vierkant (hoek 90°) ontmoet by ŉ punt. Vul hulle ŉ volle draai?', 'Two regular octagons (angle 135°) and one square (angle 90°) meet at a point. Do they fill a full turn?'], ['Ja: 135° + 135° + 90° = 360°.', 'Yes: 135° + 135° + 90° = 360°.'], [['Nee: dit is 300°.', 'No: it is 300°.'], ['Nee: agthoeke en vierkante kan nie saam pas nie.', 'No: octagons and squares cannot fit together.'], ['Ja: 135° + 90° = 225°.', 'Yes: 135° + 90° = 225°.']], ['Agthoeke alleen pas nie, maar agthoeke en vierkante saam wel (soos sommige teëlvloere).', 'Octagons alone do not fit, but octagons and squares together do (like some tiled floors).']),
+    kn(5, ['ŉ Vorm met oppervlakte 5 cm² word vergroot met skaalfaktor 3. Wat is die nuwe oppervlakte?', 'A shape with area 5 cm² is enlarged with scale factor 3. What is the new area?'], '45 cm²', ['15 cm²', '25 cm²', '135 cm²'], ['3 × 3 = 9; 5 × 9 = 45.', '3 × 3 = 9; 5 × 9 = 45.']),
+    kn(5, ['ŉ Foto van 6 cm × 4 cm word vergroot sodat die lang sy 18 cm is. Wat is die oppervlakte van die vergroting?', 'A photo of 6 cm × 4 cm is enlarged so the long side is 18 cm. What is the area of the enlargement?'], '216 cm²', ['72 cm²', '144 cm²', '108 cm²'], ['Skaalfaktor 18 ÷ 6 = 3, dus die kort sy is 12 cm. 18 × 12 = 216.', 'Scale factor 18 ÷ 6 = 3, so the short side is 12 cm. 18 × 12 = 216.'], 'framed-picture'),
+  ],
+};
+
+// ───────────────────────── Unit 37: double bar graphs and averages ─────────────────────────
+
+const DOUBLE_BAR = (() => {
+  const base = 250;
+  const u = 10;
+  const groups = [[12, 10], [9, 14], [15, 11]];
+  let s = `<path d="M50 40 V${base} H370" fill="none" ${STROKE}/>`;
+  for (let v = 5; v <= 15; v += 5) s += `<path d="M50 ${base - v * u} H370" stroke="#d6dde3" stroke-width="1.5"/>`;
+  groups.forEach(([b, g], i) => {
+    const cx = 105 + i * 115;
+    s += rect(cx - 34, base - b * u, 32, b * u, '#8ec1ea');
+    s += rect(cx + 2, base - g * u, 32, g * u, '#f4b183');
+  });
+  return s;
+})();
+const barTop = (i: number, side: 0 | 1, v: number): [number, number] => [105 + i * 115 + (side === 0 ? -18 : 18), 250 - v * 10];
+
+const U37: Unit = {
+  id: 'maths-averages',
+  title: B('Dubbele staafgrafieke, modus, mediaan en gemiddelde', 'Double bar graphs, mode, median and mean'),
+  blurb: B('Vergelyk twee groepe op een grafiek en kies die "gemiddelde" wat die beste by die data pas.', 'Compare two groups on one graph and choose the "average" that fits the data best.'),
+  pic: 'bar-chart',
+  ages: ['9-11'],
+  pages: [
+    {
+      title: B('Dubbele staafgrafieke', 'Double bar graphs'),
+      text: B(
+        'ŉ Dubbele staafgrafiek het twee stawe langs mekaar vir elke kategorie, sodat jy twee groepe kan vergelyk. Hier wys blou die seuns en oranje die dogters wat drie sportsoorte kies: sokker, netbal en atletiek.\n\nLees die skaal op die vertikale as. Die verskil tussen twee stawe vertel jou watter groep meer het. Tik die kolle om die waardes te sien.',
+        'A double bar graph has two bars side by side for each category, so you can compare two groups. Here blue shows the boys and orange the girls choosing three sports: soccer, netball and athletics.\n\nRead the scale on the vertical axis. The difference between two bars tells you which group has more. Tap the dots to see the values.',
+      ),
+      diagram: {
+        svg: DOUBLE_BAR,
+        parts: [
+          { id: 'b1', x: barTop(0, 0, 12)[0], y: barTop(0, 0, 12)[1], name: B('Sokker, seuns: 12', 'Soccer, boys: 12'), info: B('12 seuns kies sokker. Dogters: 10, dus 2 minder.', '12 boys choose soccer. Girls: 10, so 2 fewer.') },
+          { id: 'g1', x: barTop(0, 1, 10)[0], y: barTop(0, 1, 10)[1], name: B('Sokker, dogters: 10', 'Soccer, girls: 10'), info: B('Altesaam in sokker: 22.', 'Total in soccer: 22.') },
+          { id: 'b2', x: barTop(1, 0, 9)[0], y: barTop(1, 0, 9)[1], name: B('Netbal, seuns: 9', 'Netball, boys: 9'), info: B('Hier het die dogters meer as die seuns.', 'Here the girls have more than the boys.') },
+          { id: 'g2', x: barTop(1, 1, 14)[0], y: barTop(1, 1, 14)[1], name: B('Netbal, dogters: 14', 'Netball, girls: 14'), info: B('14 − 9 = 5 meer dogters as seuns. Altesaam: 23.', '14 − 9 = 5 more girls than boys. Total: 23.') },
+          { id: 'b3', x: barTop(2, 0, 15)[0], y: barTop(2, 0, 15)[1], name: B('Atletiek, seuns: 15', 'Athletics, boys: 15'), info: B('Die hoogste staaf op die grafiek.', 'The tallest bar on the graph.') },
+          { id: 'g3', x: barTop(2, 1, 11)[0], y: barTop(2, 1, 11)[1], name: B('Atletiek, dogters: 11', 'Athletics, girls: 11'), info: B('Altesaam in atletiek: 26.', 'Total in athletics: 26.') },
+        ],
+      },
+    },
+    {
+      title: B('Modus, mediaan en gemiddelde', 'Mode, median and mean'),
+      text: B(
+        'Data: 4, 7, 7, 9, 12.\n• Modus: die waarde wat die meeste voorkom: 7.\n• Mediaan: die middelste waarde as die data in volgorde is: 7.\n• Gemiddelde: totaal ÷ aantal waardes: (4 + 7 + 7 + 9 + 12) ÷ 5 = 39 ÷ 5 = 7,8.\n• Omvang: grootste − kleinste = 12 − 4 = 8.\n\nSit die data altyd eers in volgorde voordat jy die mediaan kies.',
+        'Data: 4, 7, 7, 9, 12.\n• Mode: the value that occurs most often: 7.\n• Median: the middle value when the data is in order: 7.\n• Mean: total ÷ number of values: (4 + 7 + 7 + 9 + 12) ÷ 5 = 39 ÷ 5 = 7,8.\n• Range: biggest − smallest = 12 − 4 = 8.\n\nAlways put the data in order first before you pick the median.',
+      ),
+      pic: 'abacus',
+    },
+    {
+      title: B('Die mediaan wanneer daar ŉ ewe aantal is', 'The median when there is an even number'),
+      text: B(
+        'Wanneer daar ŉ ewe aantal waardes is, is daar twee in die middel. Die mediaan is halfpad tussen hulle.\n\nData: 3, 5, 8, 10. Die middelste twee is 5 en 8. Halfpad: (5 + 8) ÷ 2 = 6,5.\n\nData in ongeordende vorm: 12, 5, 9, 3, 7. Orden: 3, 5, 7, 9, 12. Die mediaan is 7, nie die middelste een in die oorspronklike lys (9) nie.',
+        'When there is an even number of values, two lie in the middle. The median is halfway between them.\n\nData: 3, 5, 8, 10. The middle two are 5 and 8. Halfway: (5 + 8) ÷ 2 = 6,5.\n\nData in a mixed-up order: 12, 5, 9, 3, 7. Put in order: 3, 5, 7, 9, 12. The median is 7, not the middle one in the original list (9).',
+      ),
+      pic: 'input-numbers',
+    },
+    {
+      title: B('Watter gemiddelde pas die beste?', 'Which average fits best?'),
+      text: B(
+        'Skoenmaats in ŉ groep: 4, 4, 5, 5, 5, 6, 12. Een groot waarde (12) trek die gemiddelde op: 41 ÷ 7 ≈ 5,9. Maar die modus en mediaan is albei 5, wat beter wys wat tipies is.\n\nGebruik die mediaan of modus wanneer daar ŉ vreemde groot of klein waarde is. Gebruik die gemiddelde wanneer die waardes ongeveer ewe verspreid is, soos toetspunte.',
+        'Shoe sizes in a group: 4, 4, 5, 5, 5, 6, 12. One big value (12) pulls the mean up: 41 ÷ 7 ≈ 5,9. But the mode and median are both 5, which shows better what is typical.\n\nUse the median or mode when there is an odd big or small value. Use the mean when values are fairly evenly spread, like test marks.',
+      ),
+      pic: 'athletic-shoe',
+    },
+    {
+      title: B('Gemiddelde van groepe en tabelle', 'Averages of groups and tables'),
+      text: B(
+        'Klas A se gemiddelde toetspunt is 62 en klas B s’n is 58: gemiddeld het A beter gevaar.\n\nWanneer data in ŉ tabel met tellings staan, vermenigvuldig elke waarde met sy telling. Skoengroottes: 5 (2 pare), 6 (3 pare), 7 (1 paar). Totaal: 5 × 2 + 6 × 3 + 7 × 1 = 35 en 35 ÷ 6 ≈ 5,8.\n\nAs jy die gemiddelde en die aantal ken: totaal = gemiddelde × aantal.',
+        'Class A’s mean test mark is 62 and class B’s is 58: on average A did better.\n\nWhen data is in a table with counts, multiply each value by its count. Shoe sizes: 5 (2 pairs), 6 (3 pairs), 7 (1 pair). Total: 5 × 2 + 6 × 3 + 7 × 1 = 35 and 35 ÷ 6 ≈ 5,8.\n\nIf you know the mean and the number of values: total = mean × number.',
+      ),
+      pic: 'bar-chart',
+      fun: B('Die "gemiddelde" gesin in ŉ opname het dalk 2,3 kinders, maar geen regte gesin het 0,3 van ŉ kind nie!', 'The "average" family in a survey may have 2,3 children, but no real family has 0,3 of a child!'),
+    },
+  ],
+  asks: [
+    kn(1, ['Wat is die modus van 3, 5, 5, 8, 9?', 'What is the mode of 3, 5, 5, 8, 9?'], '5', ['3', '8', '6'], ['5 kom twee keer voor, die meeste.', '5 occurs twice, the most often.']),
+    k(1, ['Hoe bereken jy die gemiddelde?', 'How do you work out the mean?'], ['Tel al die waardes by en deel deur hoeveel waardes daar is.', 'Add all the values and divide by how many values there are.'], [['Kies die middelste waarde.', 'Pick the middle value.'], ['Kies die waarde wat die meeste voorkom.', 'Pick the value that occurs most often.'], ['Trek die kleinste van die grootste af.', 'Subtract the smallest from the largest.']], ['Gemiddelde = totaal ÷ aantal.', 'Mean = total ÷ number.']),
+    kn(1, ['Wat is die omvang van 4, 7, 7, 9, 12?', 'What is the range of 4, 7, 7, 9, 12?'], '8', ['12', '7', '5'], ['12 − 4 = 8.', '12 − 4 = 8.']),
+    k(1, ['Hoekom het ŉ dubbele staafgrafiek twee stawe langs mekaar?', 'Why does a double bar graph have two bars side by side?'], ['Om twee groepe vir dieselfde kategorie te vergelyk', 'To compare two groups for the same category'], [['Om dit mooier te maak', 'To make it prettier'], ['Om die gemiddelde te wys', 'To show the mean'], ['Omdat een staaf nie genoeg ruimte het nie', 'Because one bar does not have enough space']], ['Die kleure en ligging laat jou groepe vergelyk.', 'The colours and positions let you compare groups.']),
+    kn(2, ['Wat is die mediaan van 4, 7, 7, 9, 12?', 'What is the median of 4, 7, 7, 9, 12?'], '7', ['9', '7,8', '39'], ['Die middelste van vyf getalle in volgorde is die derde: 7.', 'The middle of five numbers in order is the third: 7.']),
+    kn(2, ['Wat is die gemiddelde van 4, 7, 7, 9, 12?', 'What is the mean of 4, 7, 7, 9, 12?'], '7,8', ['7', '39', '9,75'], ['39 ÷ 5 = 7,8.', '39 ÷ 5 = 7,8.']),
+    kn(2, ['Wat is die mediaan van 3, 5, 8, 10?', 'What is the median of 3, 5, 8, 10?'], '6,5', ['5', '8', '6'], ['Halfpad tussen 5 en 8: (5 + 8) ÷ 2 = 6,5.', 'Halfway between 5 and 8: (5 + 8) ÷ 2 = 6,5.']),
+    k(2, ['ŉ Grafiek wys seuns (12, 9, 15) en dogters (10, 14, 11) vir sokker, netbal en atletiek. Watter sport het die meeste leerders altesaam?', 'A graph shows boys (12, 9, 15) and girls (10, 14, 11) for soccer, netball and athletics. Which sport has the most learners altogether?'], ['Atletiek (26)', 'Athletics (26)'], [['Sokker (22)', 'Soccer (22)'], ['Netbal (23)', 'Netball (23)'], ['Almal is gelyk.', 'All are equal.']], ['15 + 11 = 26; sokker: 22; netbal: 23.', '15 + 11 = 26; soccer: 22; netball: 23.']),
+    kn(2, ['Dieselfde grafiek: hoeveel leerders is dit altesaam?', 'The same graph: how many learners is that altogether?'], '71', ['36', '35', '81'], ['Seuns: 12 + 9 + 15 = 36; dogters: 10 + 14 + 11 = 35; 36 + 35 = 71.', 'Boys: 12 + 9 + 15 = 36; girls: 10 + 14 + 11 = 35; 36 + 35 = 71.']),
+    kn(2, ['Wat is die modus van 2, 4, 4, 6, 6, 6, 9?', 'What is the mode of 2, 4, 4, 6, 6, 6, 9?'], '6', ['4', '5', '9'], ['6 kom drie keer voor.', '6 occurs three times.']),
+    kn(3, ['Wat is die mediaan van 12, 5, 9, 3, 7?', 'What is the median of 12, 5, 9, 3, 7?'], '7', ['9', '7,2', '3'], ['Orden eers: 3, 5, 7, 9, 12. Die middelste is 7.', 'Order first: 3, 5, 7, 9, 12. The middle one is 7.']),
+    k(3, ['Klas A se gemiddelde toetspunt is 62 en klas B s’n is 58. Watter klas het gemiddeld beter gevaar?', 'Class A’s mean test mark is 62 and class B’s is 58. Which class did better on average?'], ['Klas A', 'Class A'], [['Klas B', 'Class B'], ['Albei ewe goed', 'Both equally well'], ['Mens kan nie sê nie', 'You cannot tell']], ['62 is meer as 58.', '62 is more than 58.']),
+    k(3, ['Skoengroottes: 4, 4, 5, 5, 5, 6, 12. Watter gemiddelde word die meeste deur die 12 opgetrek?', 'Shoe sizes: 4, 4, 5, 5, 5, 6, 12. Which average is pulled up most by the 12?'], ['Die gemiddelde (≈ 5,9)', 'The mean (≈ 5,9)'], [['Die mediaan (5)', 'The median (5)'], ['Die modus (5)', 'The mode (5)'], ['Geen een nie', 'None of them']], ['Mediaan en modus bly 5; die gemiddelde styg tot ongeveer 5,9.', 'Median and mode stay 5; the mean rises to about 5,9.']),
+    kn(3, ['Wat is die gemiddelde van 6, 8, 10, 12?', 'What is the mean of 6, 8, 10, 12?'], '9', ['10', '8', '36'], ['6 + 8 + 10 + 12 = 36; 36 ÷ 4 = 9.', '6 + 8 + 10 + 12 = 36; 36 ÷ 4 = 9.']),
+    kn(3, ['Die gemiddelde van 5 getalle is 8. Wat is hul totaal?', 'The mean of 5 numbers is 8. What is their total?'], '40', ['13', '8', '5'], ['Totaal = gemiddelde × aantal = 8 × 5 = 40.', 'Total = mean × number = 8 × 5 = 40.']),
+    kn(3, ['Temperature van Maandag tot Vrydag: 18, 21, 19, 24, 23 °C. Wat is die mediaan?', 'Temperatures Monday to Friday: 18, 21, 19, 24, 23 °C. What is the median?'], '21 °C', ['19 °C', '23 °C', '24 °C'], ['Orden: 18, 19, 21, 23, 24. Die middelste is 21.', 'Order: 18, 19, 21, 23, 24. The middle one is 21.']),
+    kn(4, ['Thandi se gemiddelde na 4 toetse is 70. Na ŉ vyfde toets is dit 72. Wat het sy in die vyfde toets gekry?', 'Thandi’s mean after 4 tests is 70. After a fifth test it is 72. What did she score in the fifth test?'], '80', ['72', '70', '82'], ['Totaal eers: 4 × 70 = 280. Daarna: 5 × 72 = 360. 360 − 280 = 80.', 'Total at first: 4 × 70 = 280. Afterwards: 5 × 72 = 360. 360 − 280 = 80.']),
+    kn(4, ['Die gemiddelde van drie getalle is 10. Twee van hulle is 7 en 9. Wat is die derde?', 'The mean of three numbers is 10. Two of them are 7 and 9. What is the third?'], '14', ['10', '12', '16'], ['Totaal = 30; 30 − 7 − 9 = 14.', 'Total = 30; 30 − 7 − 9 = 14.']),
+    k(4, ['Klas A se punte: 5, 6, 6, 7, 8. Klas B se punte: 3, 6, 7, 8, 9. Watter stelling is waar?', 'Class A’s marks: 5, 6, 6, 7, 8. Class B’s marks: 3, 6, 7, 8, 9. Which statement is true?'], ['Klas B het die hoër gemiddelde en die hoër mediaan.', 'Class B has the higher mean and the higher median.'], [['Klas A het die hoër gemiddelde.', 'Class A has the higher mean.'], ['Albei klasse het dieselfde mediaan.', 'Both classes have the same median.'], ['Klas A het die hoër mediaan.', 'Class A has the higher median.']], ['A: gemiddelde 6,4, mediaan 6. B: gemiddelde 6,6, mediaan 7.', 'A: mean 6,4, median 6. B: mean 6,6, median 7.']),
+    k(4, ['Aisha sê die mediaan van 9, 2, 7, 4, 5 is 7 (die middelste getal in die lys). Wat het sy vergeet?', 'Aisha says the median of 9, 2, 7, 4, 5 is 7 (the middle number in the list). What did she forget?'], ['Om die getalle eers in volgorde te sit; die mediaan is 5.', 'To put the numbers in order first; the median is 5.'], [['Om die getalle bymekaar te tel.', 'To add the numbers.'], ['Dat die mediaan altyd die grootste getal is.', 'That the median is always the biggest number.'], ['Niks; 7 is reg.', 'Nothing; 7 is correct.']], ['2, 4, 5, 7, 9: die middelste is 5.', '2, 4, 5, 7, 9: the middle one is 5.']),
+    k(4, ['Stel A (9, 10, 11) en stel B (5, 10, 15) het albei ŉ gemiddelde van 10. Watter stelling is waar?', 'Set A (9, 10, 11) and set B (5, 10, 15) both have a mean of 10. Which statement is true?'], ['B het die groter omvang: sy waardes is meer verspreid.', 'B has the bigger range: its values are more spread out.'], [['A het die groter omvang.', 'A has the bigger range.'], ['Hulle het dieselfde omvang.', 'They have the same range.'], ['B het ŉ groter gemiddelde.', 'B has a bigger mean.']], ['Omvang A: 2. Omvang B: 10.', 'Range of A: 2. Range of B: 10.']),
+    kn(5, ['Die gemiddelde van vyf getalle is 20. Een getal, 50, word verwyder. Wat is die gemiddelde van die oorblywende vier?', 'The mean of five numbers is 20. One number, 50, is removed. What is the mean of the remaining four?'], '12,5', ['10', '15', '30'], ['Totaal 100; 100 − 50 = 50; 50 ÷ 4 = 12,5.', 'Total 100; 100 − 50 = 50; 50 ÷ 4 = 12,5.']),
+    k(5, ['In die dubbele staafgrafiek: seuns 12, 9, 15 en dogters 10, 14, 11 vir sokker, netbal en atletiek. In watter sport is die verskil tussen seuns en dogters die grootste?', 'In the double bar graph: boys 12, 9, 15 and girls 10, 14, 11 for soccer, netball and athletics. In which sport is the difference between boys and girls the biggest?'], ['Netbal (verskil 5)', 'Netball (difference 5)'], [['Sokker (verskil 2)', 'Soccer (difference 2)'], ['Atletiek (verskil 4)', 'Athletics (difference 4)'], ['Almal het dieselfde verskil.', 'All have the same difference.']], ['Verskille: 2, 5 en 4.', 'Differences: 2, 5 and 4.']),
+    kn(5, ['ŉ Winkel verkoop skoene: grootte 4 (2 pare), 5 (6 pare), 6 (9 pare), 7 (3 pare). Wat is die gemiddelde grootte?', 'A shop sells shoes: size 4 (2 pairs), 5 (6 pairs), 6 (9 pairs), 7 (3 pairs). What is the mean size?'], '5,65', ['5,5', '6', '5,95'], ['Totaal: 8 + 30 + 54 + 21 = 113; pare: 20. 113 ÷ 20 = 5,65.', 'Total: 8 + 30 + 54 + 21 = 113; pairs: 20. 113 ÷ 20 = 5,65.'], 'athletic-shoe'),
   ],
 };
