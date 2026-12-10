@@ -34,7 +34,7 @@ const PRONOUNCE: Record<Lang, Array<[RegExp, string]>> = {
   en: [],
 };
 
-function spoken(lang: Lang, text: string): string {
+export function spoken(lang: Lang, text: string): string {
   // (the stories are written with curled quotation marks; the engine knows the straight ones)
   let out = text.replace(/[\u2018\u2019]/g, "'").replace(/[\u201c\u201d]/g, '"');
   for (const [from, to] of PRONOUNCE[lang]) out = out.replace(from, to);

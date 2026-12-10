@@ -23,6 +23,7 @@ function islandArt(id: IslandId | 'soon' | 'farm' | 'stickers'): SVGSVGElement {
     drawing: ['#ffd27a', '#f08a4b'],
     bible: ['#ffe38a', '#d4a017'],
     world: ['#8fd3e8', '#2f8fb5'],
+    learn: ['#c9b3f0', '#7a5fc4'],
     soon: ['#cfd8b0', '#aab58a'],
     farm: ['#b7d66a', '#c98a4a'],
     stickers: ['#f2b8d8', '#c77dff'],
@@ -69,6 +70,8 @@ export async function mapScreen(): Promise<Screen> {
   for (const island of ISLANDS) {
     const games = gamesFor(island.id, p.age);
     const count = games.length;
+    // (the learning island is only there when there are lessons for this age)
+    if (island.optional && count === 0) continue;
     // An island with nothing yet for this age level is shown, but still being built.
     const b = button(`island island-${island.id} ${count === 0 ? 'empty' : ''}`.trim(), () => {
       if (count === 0) {

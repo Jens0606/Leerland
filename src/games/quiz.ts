@@ -10,7 +10,7 @@ import { PASS_STARS, LEVELS, type Challenge, clockFactor, isTimed, levelClock, n
 import { takePlayContext } from './levelplay';
 import { sfx } from '../sfx';
 import { say, stopVoice } from '../voice/player';
-import { button, h, pic, shuffle, wait } from '../ui/dom';
+import { button, h, icon, pic, shuffle, wait } from '../ui/dom';
 import { numberPad, speaker, topBar, type Pad } from '../ui/common';
 import { hook as testHook } from '../hook';
 import { level, oneOf, showResults, storeRound } from './common';
@@ -68,6 +68,8 @@ export interface Question {
   onReveal?: () => void;
   /** milliseconds more that the shown answer stays on the screen */
   linger?: number;
+  /** a note shown after the answer (right or shown), with a button to go on: why it is so (not with the clock) */
+  note?: (right: boolean) => Node | string | null;
 }
 
 export type Rnd = () => number;
@@ -335,6 +337,27 @@ export function quizScreen(spec: QuizSpec): Promise<Screen> {
       }
     }
 
+    /** The note of a question (why it is so), until the child goes on. */
+    let closeNote: (() => void) | null = null;
+    function showNote(good: boolean): Promise<void> {
+      const content = current.note?.(good);
+      if (!content || timed || disposed) return Promise.resolve();
+      return new Promise((resolve) => {
+        const done = () => {
+          closeNote = null;
+          box.remove();
+          resolve();
+        };
+        const go = button('pill primary q-note-next', done, icon('next'));
+        go.setAttribute('aria-label', ui('deepWhyNext'));
+        go.dataset.action = 'note-next';
+        const box = h('div', { class: `q-note ${good ? 'good' : 'bad'}`, 'data-note': good ? 'right' : 'shown' }, h('div', { class: 'q-note-text' }, content), go);
+        closeNote = done;
+        answers.append(box);
+        box.scrollIntoView({ block: 'nearest' });
+      });
+    }
+
     async function right(clips: string[] = []) {
       if (locked) return;
       locked = true;
@@ -353,7 +376,9 @@ export function quizScreen(spec: QuizSpec): Promise<Screen> {
       // (Without the voice - switched off, or not unlocked yet - the right answer
       // still stays on the screen for a moment before the next question comes.)
       if (timed || drill) await wait(drill ? 600 : 450);
+      else if (current.note) void say([...clips, oneOf('praise')]);
       else await Promise.all([Promise.race([say([...clips, oneOf('praise')]), wait(1600 + 1300 * clips.length)]), wait(900)]);
+      await showNote(true);
       await advance();
     }
 
@@ -398,7 +423,8 @@ export function quizScreen(spec: QuizSpec): Promise<Screen> {
       const clips = timeUp && !saidTimeUp ? [t('timeUp'), ...(current.explain ?? [])] : (current.explain ?? []);
       if (timeUp) saidTimeUp = true;
       await Promise.race([say(clips), wait(4000)]);
-      await wait((timed ? 700 : 1100) + (current.linger ?? 0));
+      if (!current.note) await wait((timed ? 700 : 1100) + (current.linger ?? 0));
+      await showNote(false);
       await advance();
     }
 
@@ -470,6 +496,7 @@ export function quizScreen(spec: QuizSpec): Promise<Screen> {
         disposed = true;
         clearInterval(drillTick);
         stopClock();
+        closeNote?.();
         // A question that is left is not read out any further.
         if (!over) stopVoice();
         setHook(null);

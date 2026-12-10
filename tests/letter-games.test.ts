@@ -247,7 +247,7 @@ describe('"Write the word"', () => {
 describe('the islands', () => {
   it('every island has a game for every age level', () => {
     registerGames();
-    for (const island of ISLANDS) for (const age of AGE_BANDS) expect(gamesFor(island.id, age).length, `${island.id} ${age}`).toBeGreaterThan(0);
+    for (const island of ISLANDS.filter((i) => !i.optional)) for (const age of AGE_BANDS) expect(gamesFor(island.id, age).length, `${island.id} ${age}`).toBeGreaterThan(0);
     expect(gamesFor('letters', '3-5').map((g) => g.id)).toEqual(['letters', 'first', 'search', 'last', 'build', 'common', 'write', 'penpattern']);
     expect(gamesFor('letters', '9-11').map((g) => g.id)).toEqual(['search', 'last', 'build', 'common', 'freehand', 'write', 'cursive', 'joinwrite']);
     expect(gamesFor('letters', '6-8').map((g) => g.id)).toEqual(['letters', 'first', 'search', 'last', 'build', 'common', 'freehand', 'write', 'cursive', 'joinwrite', 'penpattern']);

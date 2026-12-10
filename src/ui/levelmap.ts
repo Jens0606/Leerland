@@ -16,6 +16,7 @@ export const PER_ROW = 5;
 
 export async function levelMapScreen(id: string): Promise<Screen> {
   const g = game(id)!;
+  await g.prepare?.();
   const p = state.profile!;
   const levels: GameLevels = await getGameLevels(p.id, id, p.age);
   let setting: Challenge = levels.setting;
@@ -66,6 +67,9 @@ export async function levelMapScreen(id: string): Promise<Screen> {
     );
     const done = reached > LEVELS;
     info.textContent = done ? ui('levelDone') : ui('levelOf', { n: reached });
+    // (a course of the learning island says which unit the level is in)
+    const unitLine = done ? undefined : g.levelInfo?.(p.age, reached);
+    if (unitLine) info.append(h('span', { class: 'map-unit', 'data-lesson': unitLine.lesson ? '1' : '0' }, unitLine.label));
     info.dataset.reached = String(reached);
     delete info.dataset.hint;
     play.replaceChildren(h('span', {}, done ? ui('levelPlay', { n: LEVELS }) : ui('levelPlay', { n: reached })));
@@ -92,6 +96,10 @@ export async function levelMapScreen(id: string): Promise<Screen> {
         if (prize && s) node.append(stickerDefs(), stickerArt(s, 'node-sticker'));
         else if (prize) node.append(pic('wrapped-gift', 'node-gift'));
         node.append(h('span', { class: 'node-n' }, String(n)));
+        if (g.levelInfo?.(p.age, n)?.lesson) {
+          node.dataset.lesson = '1';
+          node.append(pic('open-book', 'node-lesson'));
+        }
         if (here) node.append(h('span', { class: 'node-here', title: ui('levelHere') }, pic(CHALLENGE_PIC[setting], 'node-you')));
         row.append(node);
       }

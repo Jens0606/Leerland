@@ -59,6 +59,8 @@ import { CHALLENGES, type Challenge } from '../levels';
 import { openBible } from '../bible/view';
 import { openDuel } from './duel/view';
 import { DUEL_GAMES, type DuelGame } from './duel/logic';
+import { COURSE_META, courseIdsWithFiles, gameOfCourse, loadDeep } from '../content/deep';
+import { DEEP_BANDS, levelInfo, openDeep } from '../deep/view';
 
 export function registerGames(): void {
   const ALL: AgeBand[] = ['3-5', '6-8', '9-11'];
@@ -136,6 +138,12 @@ export function registerGames(): void {
   ] as const) {
     const spec = knowQuiz(id);
     registerGame({ id, island: 'world', title, pic: picName, ages: [...ages], bands: spec.bands, open: () => quizScreen(spec) });
+  }
+  // The learning island: a deep course for each subject that has units (lessons and hard questions, for the older children).
+  // (which courses have files is known without loading them; the lessons are loaded when a course map opens)
+  for (const id of courseIdsWithFiles()) {
+    const c = COURSE_META.find((m) => m.id === id)!;
+    registerGame({ id: gameOfCourse(id), island: 'learn', title: c.say, pic: c.pic, ages: ['6-8', '9-11'], bands: DEEP_BANDS, prepare: async () => void (await loadDeep()), levelInfo: (age, level) => levelInfo(id, age, level), open: () => openDeep(id) });
   }
   registerGame({ id: 'find', island: 'thinking', title: 'gameFind', pic: 'magnifying-glass-tilted-left', ages: ['3-5', '6-8', '9-11'], bands: findQuiz.bands, open: () => quizScreen(findQuiz) });
   registerGame({ id: 'seek', island: 'thinking', title: 'gameSeek', pic: 'telescope', ages: ['3-5', '6-8', '9-11'], bands: seekQuiz.bands, open: () => quizScreen(seekQuiz) });
