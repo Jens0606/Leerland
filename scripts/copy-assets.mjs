@@ -13,8 +13,8 @@ for (const m of extra.matchAll(/'([^']+)'/g)) names.add(m[1]);
 // Files that name their pictures in data tables: every quoted word in them
 // that is a picture of the set is copied (the unit tests check that none is missing).
 const TABLES = [join('src', 'farm', 'catalogue.ts'), join('src', 'content', 'seek.ts'), join('src', 'content', 'knowledge.ts'), join('src', 'content', 'colouring.ts'), join('src', 'draw', 'tools.ts'), join('src', 'draw', 'views.ts'), join('src', 'games', 'registry.ts'), join('src', 'games', 'index.ts'), join('src', 'levels.ts'), join('src', 'wallet.ts'), join('src', 'content', 'stickers.ts'), join('src', 'ui', 'map.ts'), join('src', 'ui', 'profile-edit.ts'), join('src', 'ui', 'stickers.ts')];
-// (the Bible stories name their pictures in files of their own)
-for (const dir of [join('src', 'content', 'bible'), join('src', 'bible')]) {
+// (the Bible stories and the question topics name their pictures in files of their own)
+for (const dir of [join('src', 'content', 'bible'), join('src', 'bible'), join('src', 'content', 'know')]) {
   if (existsSync(dir)) for (const f of readdirSync(dir)) if (f.endsWith('.ts')) TABLES.push(join(dir, f));
 }
 for (const file of TABLES.filter((f) => existsSync(f))) {
