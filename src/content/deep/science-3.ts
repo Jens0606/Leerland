@@ -30,9 +30,9 @@ const arrow = (x1: number, y1: number, x2: number, y2: number, c: string) => {
 // ---------- Unit 14: investigation skills ----------
 const barSvg =
   `<line x1="50" y1="250" x2="380" y2="250" stroke="#333" stroke-width="3"/><line x1="50" y1="250" x2="50" y2="25" stroke="#333" stroke-width="3"/>` +
-  [210, 170, 130, 90, 50].map((y) => `<line x1="50" y1="${y}" x2="380" y2="${y}" stroke="#dde3ea" stroke-width="1.5"/>`).join('') +
-  `<rect x="75" y="210" width="50" height="40" fill="#bbdefb" ${S}/><rect x="145" y="130" width="50" height="120" fill="#a5d6a7" ${S}/>` +
-  `<rect x="215" y="50" width="50" height="200" fill="#ffe082" ${S}/><rect x="285" y="170" width="50" height="80" fill="#ffab91" ${S}/>`;
+  [186, 122, 58].map((y) => `<line x1="50" y1="${y}" x2="380" y2="${y}" stroke="#dde3ea" stroke-width="1.5"/>`).join('') +
+  `<rect x="75" y="186" width="50" height="64" fill="#bbdefb" ${S}/><rect x="145" y="106" width="50" height="144" fill="#a5d6a7" ${S}/>` +
+  `<rect x="215" y="58" width="50" height="192" fill="#ffe082" ${S}/><rect x="285" y="138" width="50" height="112" fill="#ffab91" ${S}/>`;
 
 const U14: Unit = {
   id: 'sci-investigation',
@@ -75,10 +75,10 @@ const U14: Unit = {
         diagram: {
           svg: barSvg,
           parts: [
-            part('b0', 100, 205, ['0 ml water', '0 ml water'], ['Hoogte 4 cm: sonder water groei die plant amper nie.', 'Height 4 cm: with no water the plant hardly grows.']),
-            part('b10', 170, 125, ['10 ml water', '10 ml water'], ['Hoogte 9 cm.', 'Height 9 cm.']),
-            part('b20', 240, 45, ['20 ml water', '20 ml water'], ['Hoogte 12 cm: die hoogste plant.', 'Height 12 cm: the tallest plant.']),
-            part('b30', 310, 165, ['30 ml water', '30 ml water'], ['Hoogte 7 cm: te veel water was nie beter nie.', 'Height 7 cm: too much water was not better.']),
+            part('b0', 100, 200, ['0 ml water', '0 ml water'], ['Hoogte 4 cm: sonder water groei die plant amper nie.', 'Height 4 cm: with no water the plant hardly grows.']),
+            part('b10', 170, 126, ['10 ml water', '10 ml water'], ['Hoogte 9 cm.', 'Height 9 cm.']),
+            part('b20', 240, 78, ['20 ml water', '20 ml water'], ['Hoogte 12 cm: die hoogste plant.', 'Height 12 cm: the tallest plant.']),
+            part('b30', 310, 158, ['30 ml water', '30 ml water'], ['Hoogte 7 cm: te veel water was nie beter nie.', 'Height 7 cm: too much water was not better.']),
             part('axis', 50, 25, ['Die loodregte as', 'The vertical axis'], ['Hier lees ons die hoogte in cm.', 'Here we read the height in cm.']),
           ],
         },
@@ -905,7 +905,7 @@ const plantSvg =
   `<ellipse cx="42" cy="96" rx="22" ry="12" fill="#90a4ae" ${S}/>` +
   `<path d="M213 250 L230 96 L247 250" fill="none" stroke="#546e7a" stroke-width="4"/><line x1="205" y1="128" x2="255" y2="128" stroke="#546e7a" stroke-width="5"/><line x1="208" y1="160" x2="252" y2="160" stroke="#546e7a" stroke-width="5"/><line x1="220" y1="200" x2="240" y2="160" stroke="#546e7a" stroke-width="3"/><line x1="240" y1="200" x2="220" y2="160" stroke="#546e7a" stroke-width="3"/><line x1="224" y1="160" x2="236" y2="128" stroke="#546e7a" stroke-width="3"/><line x1="236" y1="160" x2="224" y2="128" stroke="#546e7a" stroke-width="3"/>` +
   `<path d="M88 190 L205 128 M88 205 L208 160" stroke="#333" stroke-width="2.5" fill="none"/><path d="M255 128 L330 190 M252 160 L330 205" stroke="#333" stroke-width="2.5" fill="none"/>` +
-  `<rect x="330" y="195" width="62" height="55" fill="#ffe0b2" ${S}/><polygon points="320,195 361,155 402,195" fill="#ef9a9a" ${S}/><rect x="352" y="218" width="18" height="32" fill="#a1887f" ${S}/>`;
+  `<rect x="325" y="195" width="60" height="55" fill="#ffe0b2" ${S}/><polygon points="315,195 355,155 395,195" fill="#ef9a9a" ${S}/><rect x="346" y="218" width="18" height="32" fill="#a1887f" ${S}/>`;
 
 const U23: Unit = {
   id: 'sci-power-stations',
@@ -936,7 +936,7 @@ const U23: Unit = {
             part('tower', 127, 215, ['Koeltoring', 'Cooling tower'], ['Die stoom word hier afgekoel; die wolk is waterdamp, nie rook nie.', 'The steam is cooled here; the cloud is water vapour, not smoke.']),
             part('wire', 160, 170, ['Kraglyn', 'Power line'], ['Hoogspanningsdrade dra die elektrisiteit oor groot afstande.', 'High-voltage wires carry electricity over long distances.']),
             part('pylon', 230, 178, ['Kragpilaar', 'Pylon'], ['Staal pilare hou die drade hoog en weg van mense. Glas- of keramiekdele isoleer die drade.', 'Steel pylons hold the wires high and away from people. Glass or ceramic parts insulate the wires.']),
-            part('house', 361, 225, ['Huis', 'House'], ['Die elektrisiteit kom via ’n onderstasie en verspreidingskas by die huis aan.', 'The electricity reaches the house via a substation and a distribution box.']),
+            part('house', 355, 225, ['Huis', 'House'], ['Die elektrisiteit kom via ’n onderstasie en verspreidingskas by die huis aan.', 'The electricity reaches the house via a substation and a distribution box.']),
           ],
         },
         fun: ['Koeberg naby Kaapstad is Suid-Afrika se enigste kernkragstasie.', 'Koeberg near Cape Town is South Africa’s only nuclear power station.'],
@@ -953,8 +953,8 @@ const U23: Unit = {
     pg(
       ['Watts, kilowatt-ure en beurtkrag', 'Watts, kilowatt-hours and load-shedding'],
       [
-        'Op ’n toestel staan sy drywing in watt (W): hoeveel energie dit elke sekonde gebruik. ’n Waterkoker is 2000 W (2 kW), ’n televisie omtrent 100 W en ’n LED-lamp omtrent 10 W. Toestelle wat verhit, gebruik die meeste.\n\nEnergie = drywing × tyd. ’n 2 kW-koker wat ’n halfuur loop, gebruik 2 × 0,5 = 1 kilowatt-uur (kWh). Dit is wat jy op jou rekening betaal.\n\nBeurtkrag gebeur wanneer die vraag na krag groter is as die aanbod; dan skakel Eskom areas om die beurt af. Om elektrisiteit te spaar: skakel ligte af en gebruik ’n deksel op die pot.',
-        'A device has its power printed on it in watts (W): how much energy it uses every second. A kettle is 2000 W (2 kW), a television about 100 W and an LED lamp about 10 W. Devices that heat use the most.\n\nEnergy = power × time. A 2 kW kettle that runs for half an hour uses 2 × 0.5 = 1 kilowatt-hour (kWh). That is what you pay for on your bill.\n\nLoad-shedding happens when the demand for power is greater than the supply; Eskom then switches off areas in turn. Save electricity: switch off lights and use a lid on the pot.',
+        'Op ’n toestel staan sy drywing in watt (W): hoeveel energie dit elke sekonde gebruik. ’n Waterkoker is 2000 W (2 kW), ’n televisie omtrent 100 W en ’n LED-lamp omtrent 10 W. Toestelle wat verhit, gebruik die meeste.\n\nEnergie = drywing × tyd. ’n 2 kW-koker wat ’n halfuur loop, gebruik 2 × 0,5 = 1 kilowatt-uur (kWh). Dit is wat jy op jou rekening betaal.\n\nBeurtkrag gebeur wanneer die vraag na krag groter is as die aanbod; dan skakel Eskom areas om die beurt af. Skakel ligte af om elektrisiteit te spaar.',
+        'A device has its power printed on it in watts (W): how much energy it uses every second. A kettle is 2000 W (2 kW), a television about 100 W and an LED lamp about 10 W. Devices that heat use the most.\n\nEnergy = power × time. A 2 kW kettle that runs for half an hour uses 2 × 0.5 = 1 kilowatt-hour (kWh). That is what you pay for on your bill.\n\nLoad-shedding happens when the demand for power is greater than the supply; Eskom then switches off areas in turn. Switch off lights to save electricity.',
       ],
       { pic: 'high-voltage', fun: ['Wind- en sonkrag is hernubaar: die wind en Son raak nie op nie.', 'Wind and solar power are renewable: the wind and Sun do not run out.'] },
     ),
@@ -1006,7 +1006,7 @@ const U24: Unit = {
   id: 'sci-separation',
   title: B('Skeiding in die praktyk en oplosbaarheid', 'Separating in practice and solubility'),
   blurb: B('Kies die regte metode, en leer hoeveel suiker ’n koppie kan hou.', 'Choose the right method, and learn how much sugar a cup can hold.'),
-  pic: 'sieve',
+  pic: 'test-tube',
   ages: ['9-11'],
   pages: [
     pg(
@@ -1021,14 +1021,14 @@ const U24: Unit = {
       ['Laat sak, giet af en waai', 'Settle, pour off and winnow'],
       [
         'Laat modderwater staan: die swaar deeltjies sak. Giet die helder water versigtig af: dit word afgiet (decanting). Dit is vinniger as filtreer, maar minder volledig.\n\nSkoon mielies of sorghum word al eeue lank deur te waai geskei: gooi die graan in die lug en die wind blaas die ligte doppies weg terwyl die swaar graan terugval. Dit word wan genoem.\n\nGoudsoekers het sand en klein klippies in ’n pan gewas, sodat die swaar goud agterbly.',
-        'Let muddy water stand: the heavy particles settle. Carefully pour off the clear water: this is called decanting. It is faster than filtering, but less complete.\n\nGrain such as maize or sorghum has been cleaned for centuries by winnowing: toss the grain into the air and the wind blows the light husks away while the heavy grain falls back. \n\nGold panners washed sand and gravel in a pan so that the heavy gold stayed behind.',
+        'Let muddy water stand: the heavy particles settle. Carefully pour off the clear water: this is called decanting. It is faster than filtering, but less complete.\n\nGrain such as maize or sorghum has been cleaned for centuries by winnowing: toss the grain into the air and the wind blows the light husks away while the heavy grain falls back.\n\nGold panners washed sand and gravel in a pan so that the heavy gold stayed behind.',
       ],
       { pic: 'ear-of-corn' },
     ),
     pg(
       ['Hoe vinnig los dit op?', 'How fast does it dissolve?'],
       [
-        'Dissolusietempo is hoe vinnig ’n stof oplos. Dit hang af van die temperatuur, roer en die grootte van die korrels. Vir ’n regverdige toets verander jy net een, met dieselfde massa (byvoorbeeld 5 g) en dieselfde volume water (125 ml).\n\nDie grafiek wys hoeveel sekondes een teelepel suiker nodig gehad het: koue water sonder roer (120 s), koue water met roer (70 s), warm water met roer (35 s) en warm water, roer, fyn suiker (15 s). Elke verandering het die tyd verkort.',
+        'Oplostempo is hoe vinnig ’n stof oplos. Dit hang af van die temperatuur, roer en die grootte van die korrels. Vir ’n regverdige toets verander jy net een, met dieselfde massa (byvoorbeeld 5 g) en dieselfde volume water (125 ml).\n\nDie grafiek wys hoeveel sekondes een teelepel suiker nodig gehad het: koue water sonder roer (120 s), koue water met roer (70 s), warm water met roer (35 s) en warm water, roer, fyn suiker (15 s). Elke verandering het die tyd verkort.',
         'Rate of dissolving is how fast a substance dissolves. It depends on temperature, stirring and the size of the grains. For a fair test you change only one, with the same mass (for example 5 g) and the same volume of water (125 ml).\n\nThe graph shows how many seconds one teaspoon of sugar needed: cold water with no stirring (120 s), cold water with stirring (70 s), warm water with stirring (35 s) and warm water, stirring, fine sugar (15 s). Each change shortened the time.',
       ],
       {
