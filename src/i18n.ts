@@ -432,6 +432,13 @@ export const SAY = {
   gameHistory: { af: 'Geskiedenis', en: 'History' },
   gameCulture: { af: 'Kulture van die wêreld', en: 'Cultures of the world' },
   gameMusic: { af: 'Musiek', en: 'Music' },
+  gameLanguage: { af: 'Taalvaardighede', en: 'Language skills' },
+  gameWords: { af: 'Woordspeletjies', en: 'Word play' },
+  gameZulu: { af: 'isiZulu', en: 'isiZulu' },
+  gameMeasure: { af: 'Meet en maatstawwe', en: 'Measuring' },
+  gameShapes3d: { af: 'Vorms en liggame', en: 'Shapes and solids' },
+  gameArt: { af: 'Kuns en kunstenaars', en: 'Art and artists' },
+  gameMaps: { af: 'Kaarte en rigtings', en: 'Maps and directions' },
   bibleRightIs: { af: 'Die regte antwoord is:', en: 'The right answer is:' },
   drawPraise: { af: "Mooi so! Wat 'n pragtige prentjie!", en: 'Well done! What a lovely picture!' },
 } satisfies Record<string, Pair>;

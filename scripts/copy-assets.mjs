@@ -18,7 +18,7 @@ for (const dir of [join('src', 'content', 'bible'), join('src', 'bible'), join('
   if (existsSync(dir)) for (const f of readdirSync(dir)) if (f.endsWith('.ts')) TABLES.push(join(dir, f));
 }
 for (const file of TABLES.filter((f) => existsSync(f))) {
-  for (const m of readFileSync(file, 'utf8').matchAll(/'([a-z0-9-]+)'/g)) {
+  for (const m of readFileSync(file, 'utf8').matchAll(/['"]([a-z0-9-]+)['"]/g)) {
     if (set.icons[m[1]] || set.aliases?.[m[1]]) names.add(m[1]);
   }
 }

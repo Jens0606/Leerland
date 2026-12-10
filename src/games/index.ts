@@ -104,6 +104,13 @@ export function registerGames(): void {
     ['history', 'gameHistory', 'classical-building', ['6-8', '9-11']],
     ['culture', 'gameCulture', 'globe-with-meridians', ['6-8', '9-11']],
     ['music', 'gameMusic', 'musical-note', ['3-5', '6-8', '9-11']],
+    ['language', 'gameLanguage', 'input-latin-letters', ['6-8', '9-11']],
+    ['words', 'gameWords', 'speech-balloon', ['6-8', '9-11']],
+    ['zulu', 'gameZulu', 'handshake', ['6-8', '9-11']],
+    ['measure', 'gameMeasure', 'straight-ruler', ['6-8', '9-11']],
+    ['shapes3d', 'gameShapes3d', 'package', ['3-5', '6-8', '9-11']],
+    ['art', 'gameArt', 'artist-palette', ['3-5', '6-8', '9-11']],
+    ['maps', 'gameMaps', 'compass', ['6-8', '9-11']],
   ] as const) {
     const spec = knowQuiz(id);
     registerGame({ id, island: 'world', title, pic: picName, ages: [...ages], bands: spec.bands, open: () => quizScreen(spec) });

@@ -6,13 +6,20 @@ import type { Lang } from '../i18n';
 
 import { F, FL, T, type Both, type Fact, type Thing, type Topic } from './knowledge-kit';
 import { ANIMALS } from './know/animals';
+import { ART } from './know/art';
 import { CULTURE } from './know/culture';
 import { EARTH } from './know/earth';
 import { HISTORY } from './know/history';
+import { LANGUAGE } from './know/language';
 import { LIFE } from './know/life';
+import { MAPS } from './know/maps';
+import { MEASURE } from './know/measure';
 import { MUSIC } from './know/music';
 import { SA } from './know/sa';
 import { SCIENCE } from './know/science';
+import { SHAPES } from './know/shapes';
+import { WORDS } from './know/words';
+import { ZULU } from './know/zulu';
 export { F, FL, T };
 export type { Both, Fact, Thing, Topic };
 
@@ -219,7 +226,7 @@ const GEO: Topic = {
   ],
 };
 
-export const TOPICS: Topic[] = [BODY, NATURE, SPACE, CARS, GEO, SCIENCE, SA, LIFE, ANIMALS, EARTH, HISTORY, CULTURE, MUSIC];
+export const TOPICS: Topic[] = [BODY, NATURE, SPACE, CARS, GEO, SCIENCE, SA, LIFE, ANIMALS, EARTH, HISTORY, CULTURE, MUSIC, LANGUAGE, WORDS, ZULU, MEASURE, SHAPES, ART, MAPS];
 
 export const topic = (id: Topic['id']): Topic => TOPICS.find((x) => x.id === id)!;
 

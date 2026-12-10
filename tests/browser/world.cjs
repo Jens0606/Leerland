@@ -22,6 +22,13 @@ const GAMES = {
   history: { '6-8': [1, 4], '9-11': [2, 5] },
   culture: { '6-8': [1, 4], '9-11': [2, 5] },
   music: { '3-5': [1, 2], '6-8': [1, 4], '9-11': [2, 5] },
+  language: { '6-8': [1, 4], '9-11': [2, 5] },
+  words: { '6-8': [1, 4], '9-11': [2, 5] },
+  zulu: { '6-8': [1, 4], '9-11': [2, 5] },
+  measure: { '6-8': [1, 4], '9-11': [2, 5] },
+  shapes3d: { '3-5': [1, 2], '6-8': [1, 4], '9-11': [2, 5] },
+  art: { '3-5': [1, 2], '6-8': [1, 4], '9-11': [2, 5] },
+  maps: { '6-8': [1, 4], '9-11': [2, 5] },
 };
 
 (async () => {
@@ -43,7 +50,7 @@ const GAMES = {
       const shown = await gamesShown();
       const want = Object.keys(GAMES).filter((g) => GAMES[g][age]);
       check(`${age}: the world games are there`, want.every((g) => shown.includes(g)), shown.join(' '));
-      check(`${age}: no game of another age`, !(age === '3-5' && (shown.includes('sa') || shown.includes('history') || shown.includes('culture'))), shown.join(' '));
+      check(`${age}: no game of another age`, !(age === '3-5' && ['sa', 'history', 'culture', 'language', 'words', 'zulu', 'measure', 'maps'].some((g) => shown.includes(g))), shown.join(' '));
       await layout(`the world island for ${age}`);
       await toProfiles();
     }
