@@ -114,7 +114,7 @@ const U31: Unit = {
     kn(2, ['Wat is 60 × 700?', 'What is 60 × 700?'], N(42000), [N(4200), N(420000), '760'], ['6 × 7 = 42 en drie nulle volg.', '6 × 7 = 42, then three zeros follow.']),
     kn(2, ['Wat is 4 362 × 100?', 'What is 4 362 × 100?'], N(436200), [N(43620), N(4362000), N(4462)], ['Maal met 100: elke syfer skuif twee plekke links.', 'Multiplying by 100 moves every digit two places left.']),
     kn(2, ['Bereken 123 × 45.', 'Work out 123 × 45.'], N(123 * 45), [N(1107), N(5435), N(5635)], ['123 × 5 = 615 en 123 × 40 = 4 920; 615 + 4 920 = 5 535.', '123 × 5 = 615 and 123 × 40 = 4 920; 615 + 4 920 = 5 535.']),
-    kn(2, ['ŉ Bakkery pak 125 soetgoed in elk van 18 sakkies. Hoeveel soetgoed is dit altesaam?', 'A shop packs 125 sweets into each of 18 bags. How many sweets is that altogether?'], N(125 * 18), [N(2050), N(2500), N(22500)], ['125 × 18 = 125 × 10 + 125 × 8 = 1 250 + 1 000 = 2 250.', '125 × 18 = 125 × 10 + 125 × 8 = 1 250 + 1 000 = 2 250.'], 'candy'),
+    kn(2, ['ŉ Bakkery pak 125 soetgoed in elk van 18 sakkies. Hoeveel soetgoed is dit altesaam?', 'A bakery packs 125 sweets into each of 18 bags. How many sweets is that altogether?'], N(125 * 18), [N(2050), N(2500), N(22500)], ['125 × 18 = 125 × 10 + 125 × 8 = 1 250 + 1 000 = 2 250.', '125 × 18 = 125 × 10 + 125 × 8 = 1 250 + 1 000 = 2 250.'], 'candy'),
     kn(3, ['Bereken 4 362 × 108.', 'Work out 4 362 × 108.'], N(4362 * 108), [N(78516), N(470096), N(436208)], ['4 362 × 100 = 436 200 en 4 362 × 8 = 34 896; saam 471 096.', '4 362 × 100 = 436 200 and 4 362 × 8 = 34 896; together 471 096.']),
     kn(3, ['Bereken 306 × 47.', 'Work out 306 × 47.'], N(306 * 47), [N(13482), N(3366), N(14482)], ['306 × 7 = 2 142 en 306 × 40 = 12 240; 2 142 + 12 240 = 14 382.', '306 × 7 = 2 142 and 306 × 40 = 12 240; 2 142 + 12 240 = 14 382.']),
     kn(3, ['ŉ Boer pak 245 lemoene in elk van 36 kratte. Hoeveel lemoene is dit?', 'A farmer packs 245 oranges into each of 36 crates. How many oranges is that?'], N(245 * 36), [N(1470), N(7350), N(8220)], ['245 × 36 = 1 470 + 7 350 = 8 820.', '245 × 36 = 1 470 + 7 350 = 8 820.'], 'tangerine'),
@@ -272,7 +272,7 @@ const cell = (n: number): [number, number] => [20 + ((n - 1) % 10) * 36 + 18, 50
 const U33: Unit = {
   id: 'maths-factors-multiples',
   title: B('Faktore en veelvoude', 'Factors and multiples'),
-  blurb: B('Vind alle faktore, die HGF en KGV, en leer hoe jy sonder deling sien of ŉ getal deelbaar is.', 'Find all the factors, the HCF and LCM, and see without dividing whether a number is divisible.'),
+  blurb: B('Vind alle faktore, die GGF en KGV, en leer hoe jy sonder deling sien of ŉ getal deelbaar is.', 'Find all the factors, the HCF and LCM, and see without dividing whether a number is divisible.'),
   pic: 'link',
   ages: ['9-11'],
   pages: [
