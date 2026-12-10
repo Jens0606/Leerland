@@ -543,10 +543,10 @@ const compassSvg = `<rect width="400" height="300" fill="#e3f2fd"/>
 <polygon points="200,70 211,150 189,150" transform="rotate(315 200 150)"/>
 </g>
 <g stroke="#333" stroke-width="2">
-<polygon points="200,28 214,150 186,150" fill="#e53935"/>
-<polygon points="200,28 214,150 186,150" fill="#1e88e5" transform="rotate(90 200 150)"/>
-<polygon points="200,28 214,150 186,150" fill="#1e88e5" transform="rotate(180 200 150)"/>
-<polygon points="200,28 214,150 186,150" fill="#1e88e5" transform="rotate(270 200 150)"/>
+<polygon points="200,28 207,150 193,150" fill="#e53935"/>
+<polygon points="200,28 207,150 193,150" fill="#1e88e5" transform="rotate(90 200 150)"/>
+<polygon points="200,28 207,150 193,150" fill="#1e88e5" transform="rotate(180 200 150)"/>
+<polygon points="200,28 207,150 193,150" fill="#1e88e5" transform="rotate(270 200 150)"/>
 </g>
 <circle cx="200" cy="150" r="9" fill="#fff" stroke="#333" stroke-width="2"/>`;
 
@@ -648,3 +648,123 @@ const gridUnit: Unit = {
     k(5, ['\'n Taxistaanplek is reg noord van C4 en reg wes van D3. Wat is sy ruitverwysing?', 'A taxi rank is directly north of C4 and directly west of D3. What is its grid reference?'], ['C3', 'C3'], [['D4', 'D4'], ['B3', 'B3'], ['C4', 'C4']], ['Reg noord van C4 is C3. Reg wes van D3 is ook C3.', 'Directly north of C4 is C3. Directly west of D3 is also C3.']),
   ],
 };
+
+// ---------- unit 6 ----------
+const worldSvg = `<rect width="400" height="300" fill="#bbdefb"/>
+<polygon points="13,30 22,20 44,22 67,22 94,19 109,26 131,41 138,56 126,68 116,81 110,94 111,105 107,96 100,98 92,104 92,117 102,122 108,133 113,137 104,128 94,122 83,115 78,107 76,96 70,93 64,81 62,63 50,44 33,41 17,41" fill="#ffcc80" stroke="#333" stroke-width="2" stroke-linejoin="round"/>
+<polygon points="139,41 151,41 176,22 178,4 150,0 131,4 122,11" fill="#e0e0e0" stroke="#333" stroke-width="2" stroke-linejoin="round"/>
+<polygon points="111,137 120,130 131,133 144,152 161,163 157,179 147,200 136,216 128,229 124,248 120,250 118,235 120,207 122,185 111,161 110,152" fill="#a5d6a7" stroke="#333" stroke-width="2" stroke-linejoin="round"/>
+<polygon points="189,85 190,72 199,65 194,63 204,56 209,50 211,44 206,37 217,26 231,20 244,28 244,48 244,67 231,76 227,83 217,81 213,70 209,70 203,74 198,83" fill="#ce93d8" stroke="#333" stroke-width="2" stroke-linejoin="round"/>
+<polygon points="244,28 267,22 289,17 317,9 356,19 389,24 400,31 378,44 358,56 356,68 344,87 336,96 334,111 320,115 317,133 311,148 316,150 309,137 309,122 302,111 289,124 286,137 281,118 276,107 263,105 258,100 253,96 262,102 264,111 258,122 248,128 243,113 239,98 240,83 231,76 244,67" fill="#fff59d" stroke="#333" stroke-width="2" stroke-linejoin="round"/>
+<polygon points="181,113 189,96 194,85 211,83 212,91 228,93 236,94 239,100 248,130 257,131 244,161 244,179 239,196 236,205 230,215 222,216 220,211 213,183 214,167 210,154 210,144 191,144 183,131 181,124" fill="#ef9a9a" stroke="#333" stroke-width="2" stroke-linejoin="round"/>
+<polygon points="327,192 336,185 344,174 352,174 358,172 362,187 370,200 367,220 356,222 346,209 329,216 327,202" fill="#ffab91" stroke="#333" stroke-width="2" stroke-linejoin="round"/>
+<polygon points="0,278 67,287 133,272 200,279 267,276 333,274 400,281 400,300 0,300" fill="#f5f5f5" stroke="#333" stroke-width="2" stroke-linejoin="round"/>
+<line x1="0" y1="152" x2="400" y2="152" stroke="#d32f2f" stroke-width="2" stroke-dasharray="8 5"/>`;
+
+const worldUnit: Unit = {
+  id: 'geo-wereld-aardbol',
+  title: B('Die aardbol, vastelande en oseane', 'The globe, continents and oceans'),
+  blurb: B('Sewe vastelande, vyf oseane en een rond planeet.', 'Seven continents, five oceans and one round planet.'),
+  pic: 'globe-showing-europe-africa',
+  ages: ['6-8', '9-11'],
+  pages: [
+    pg(
+      ['Die Aarde is rond', 'The Earth is round'],
+      [
+        "Die Aarde is amper 'n bol. 'n Aardbol (globe) is 'n klein model van die Aarde en wys alles in die regte vorm. 'n Wêreldkaart is plat en kan die hele Aarde op een bladsy wys. Maar jy kan nie 'n bol plat maak sonder om iets uit te rek of te skeur nie, net soos 'n lemoenskil. Daarom is plat kaarte nooit heeltemal presies nie.",
+        'The Earth is almost a ball. A globe is a small model of the Earth and shows everything in the right shape. A world map is flat and can show the whole Earth on one page. But you cannot flatten a ball without stretching or tearing something, just like an orange peel. That is why flat maps are never completely exact.',
+      ],
+      'globe-showing-europe-africa',
+      [
+        'Meer as 2 000 jaar gelede het Griekse denkers al bewys dat die Aarde rond is.',
+        'More than 2 000 years ago Greek thinkers already showed that the Earth is round.',
+      ],
+    ),
+    pg(
+      ['Die sewe vastelande', 'The seven continents'],
+      [
+        "'n Vasteland (continent) is 'n groot stuk land. Daar is sewe: Afrika, Antarktika, Asië, Australië, Europa, Noord-Amerika en Suid-Amerika. Asië is die grootste en Australië die kleinste. Afrika is die tweede grootste. Antarktika is bedek met ys en het geen permanente inwoners nie, net navorsers. Suid-Afrika lê in Afrika.",
+        'A continent is a very large piece of land. There are seven: Africa, Antarctica, Asia, Australia, Europe, North America and South America. Asia is the largest and Australia the smallest. Africa is the second largest. Antarctica is covered in ice and has no permanent residents, only researchers. South Africa lies in Africa.',
+      ],
+      undefined,
+      undefined,
+      dg(worldSvg, [
+        ['na', 89, 68, ['Noord-Amerika', 'North America'], ['Die vasteland van Kanada, die VSA en Mexiko.', 'The continent of Canada, the USA and Mexico.']],
+        ['sa', 133, 170, ['Suid-Amerika', 'South America'], ['Hier is Brasilië en die Amasone-reënwoud.', 'Here are Brazil and the Amazon rainforest.']],
+        ['eu', 217, 59, ['Europa', 'Europe'], ['Klein vasteland met baie lande, soos Frankryk en Duitsland.', 'A small continent with many countries, such as France and Germany.']],
+        ['as', 300, 59, ['Asië', 'Asia'], ['Die grootste vasteland, met China en Indië.', 'The largest continent, with China and India.']],
+        ['af', 222, 142, ['Afrika', 'Africa'], ['Die tweede grootste vasteland. Suid-Afrika lê heel in die suide.', 'The second-largest continent. South Africa lies right in the south.']],
+        ['au', 350, 198, ['Australië', 'Australia'], ['Die kleinste vasteland.', 'The smallest continent.']],
+        ['an', 200, 286, ['Antarktika', 'Antarctica'], ['Die koue vasteland van ys by die Suidpool.', 'The cold continent of ice around the South Pole.']],
+      ]),
+    ),
+    pg(
+      ['Die oseane', 'The oceans'],
+      [
+        "Meer as twee derdes van die Aarde is bedek met sout water, die oseane. Die drie bekendste is die Stille Oseaan (die grootste en diepste), die Atlantiese Oseaan en die Indiese Oseaan. Daar is ook die Suidelike Oseaan om Antarktika en die Noordelike Yssee (Arktiese Oseaan). Al die oseane hang aanmekaar en vorm een wêreldwye see.",
+        'More than two thirds of the Earth is covered with salt water, the oceans. The three best known are the Pacific Ocean (the biggest and deepest), the Atlantic Ocean and the Indian Ocean. There are also the Southern Ocean around Antarctica and the Arctic Ocean. All the oceans are connected and form one worldwide sea.',
+      ],
+      undefined,
+      [
+        'Die Stille Oseaan is groter as al die land op Aarde saam.',
+        'The Pacific Ocean is bigger than all the land on Earth put together.',
+      ],
+      dg(worldSvg, [
+        ['pac', 20, 205, ['Stille Oseaan', 'Pacific Ocean'], ['Die grootste en diepste oseaan.', 'The biggest and deepest ocean.']],
+        ['atl', 161, 124, ['Atlantiese Oseaan', 'Atlantic Ocean'], ['Tussen Afrika en Suid-Amerika. Dit is aan Suid-Afrika se weskus.', 'Between Africa and South America. It is on South Africa’s west coast.']],
+        ['ind', 289, 189, ['Indiese Oseaan', 'Indian Ocean'], ['Aan Suid-Afrika se ooskus, by Durban.', 'On South Africa’s east coast, at Durban.']],
+        ['sou', 230, 264, ['Suidelike Oseaan', 'Southern Ocean'], ['Die koue see rondom Antarktika.', 'The cold sea around Antarctica.']],
+        ['arc', 240, 14, ['Arktiese Oseaan', 'Arctic Ocean'], ['Die yskoue see by die Noordpool.', 'The icy sea around the North Pole.']],
+        ['eq', 60, 152, ['Ewenaar', 'Equator'], ['Die gestippelde rooi lyn is die Ewenaar, in die middel van die Aarde.', 'The dashed red line is the Equator, around the middle of the Earth.']],
+      ]),
+    ),
+    pg(
+      ['Pole, Ewenaar en halfronde', 'Poles, Equator and hemispheres'],
+      [
+        "Die Aarde draai om 'n denkbeeldige as. Die twee punte waar die as die oppervlak raak, is die Noordpool en die Suidpool. Die Ewenaar (Equator) is 'n denkbeeldige lyn om die middel van die Aarde, presies halfpad tussen die pole. Dit verdeel die Aarde in die Noordelike en Suidelike Halfrond. Suid-Afrika lê in die Suidelike Halfrond. Naby die Ewenaar is dit warm, naby die pole koud.",
+        'The Earth spins around an imaginary axis. The two points where the axis meets the surface are the North Pole and the South Pole. The Equator is an imaginary line around the middle of the Earth, exactly halfway between the poles. It divides the Earth into the Northern and Southern Hemispheres. South Africa lies in the Southern Hemisphere. Near the Equator it is hot and near the poles it is cold.',
+      ],
+      'compass',
+      [
+        'Die Ewenaar loop deur Afrika (o.a. Gaboen, Kongo, Uganda en Kenia), Suid-Amerika en Indonesië.',
+        'The Equator crosses Africa (including Gabon, Congo, Uganda and Kenya), South America and Indonesia.',
+      ],
+    ),
+    pg(
+      ['Jou adres in die wêreld', 'Your address in the world'],
+      [
+        "Jy kan jou plek in die wêreld soos 'n adres beskryf, van klein na groot: jou huis, jou straat, jou dorp of stad, jou provinsie, jou land (Suid-Afrika), jou vasteland (Afrika), die Suidelike Halfrond en die planeet Aarde. Aan die westekant van ons land is die Atlantiese Oseaan en aan die ooste die Indiese Oseaan.",
+        'You can describe your place in the world like an address, from small to big: your house, your street, your town or city, your province, your country (South Africa), your continent (Africa), the Southern Hemisphere and the planet Earth. On the western side of our country is the Atlantic Ocean and on the east the Indian Ocean.',
+      ],
+      'house',
+    ),
+  ],
+  asks: [
+    k(1, ['Hoeveel vastelande is daar?', 'How many continents are there?'], ['7', '7'], [['5', '5'], ['6', '6'], ['9', '9']], ['Die sewe vastelande is Afrika, Antarktika, Asië, Australië, Europa, Noord-Amerika en Suid-Amerika.', 'The seven continents are Africa, Antarctica, Asia, Australia, Europe, North America and South America.']),
+    k(1, ['Watter vasteland is die grootste?', 'Which continent is the largest?'], ['Asië', 'Asia'], [['Afrika', 'Africa'], ['Europa', 'Europe'], ['Noord-Amerika', 'North America']], ['Asië is die grootste vasteland.', 'Asia is the largest continent.']),
+    k(1, ['In watter vasteland lê Suid-Afrika?', 'On which continent does South Africa lie?'], ['Afrika', 'Africa'], [['Asië', 'Asia'], ['Europa', 'Europe'], ['Australië', 'Australia']], ['Suid-Afrika is die land heel suid in Afrika.', 'South Africa is the country at the far south of Africa.']),
+    k(1, ['Watter oseaan is die grootste?', 'Which ocean is the biggest?'], ['die Stille Oseaan', 'the Pacific Ocean'], [['die Atlantiese Oseaan', 'the Atlantic Ocean'], ['die Indiese Oseaan', 'the Indian Ocean'], ['die Arktiese Oseaan', 'the Arctic Ocean']], ['Die Stille Oseaan is groter as al die ander.', 'The Pacific is bigger than all the others.']),
+    k(2, ['Watter een is \'n oseaan?', 'Which one is an ocean?'], ['die Atlantiese Oseaan', 'the Atlantic Ocean'], [['Europa', 'Europe'], ['Asië', 'Asia'], ['Australië', 'Australia']], ['Europa, Asië en Australië is vastelande.', 'Europe, Asia and Australia are continents.']),
+    k(2, ['Hoe heet die denkbeeldige lyn om die middel van die Aarde?', 'What is the imaginary line around the middle of the Earth called?'], ['die Ewenaar', 'the Equator'], [['die Noordpool', 'the North Pole'], ['die Suidpool', 'the South Pole'], ['\'n vasteland', 'a continent']], ['Die Ewenaar is halfpad tussen die pole.', 'The Equator is halfway between the poles.']),
+    k(2, ['Watter oseaan lê aan Suid-Afrika se ooskus (Durban)?', 'Which ocean lies on South Africa\'s east coast (Durban)?'], ['die Indiese Oseaan', 'the Indian Ocean'], [['die Atlantiese Oseaan', 'the Atlantic Ocean'], ['die Stille Oseaan', 'the Pacific Ocean'], ['die Arktiese Oseaan', 'the Arctic Ocean']], ['Durban lê aan die Indiese Oseaan.', 'Durban lies on the Indian Ocean.']),
+    k(2, ['Watter oseaan lê aan Suid-Afrika se weskus (Atlantiese kus, Kaapstad)?', 'Which ocean lies on South Africa\'s west coast (Cape Town)?'], ['die Atlantiese Oseaan', 'the Atlantic Ocean'], [['die Indiese Oseaan', 'the Indian Ocean'], ['die Stille Oseaan', 'the Pacific Ocean'], ['die Suidelike Oseaan', 'the Southern Ocean']], ['Die Atlantiese Oseaan lê aan die westekant.', 'The Atlantic Ocean lies on the western side.']),
+    k(2, ['Watter vasteland is met ys bedek en het geen permanente inwoners nie?', 'Which continent is covered in ice and has no permanent residents?'], ['Antarktika', 'Antarctica'], [['Australië', 'Australia'], ['Europa', 'Europe'], ['Afrika', 'Africa']], ['Net navorsers bly tydelik in Antarktika.', 'Only researchers stay in Antarctica for a time.'], 'snowflake'),
+    k(2, ['Watter vorm het die Aarde ongeveer?', 'What shape does the Earth have, roughly?'], ["'n bol", 'a ball'], [["'n plat bord", 'a flat plate'], ["'n kubus", 'a cube'], ["'n piramide", 'a pyramid']], ['Die Aarde is amper heeltemal rond.', 'The Earth is almost perfectly round.']),
+    k(3, ['Waar is die Noordpool en Suidpool?', 'Where are the North Pole and the South Pole?'], ['aan die bo- en onderkant van die Aarde, waar die as uitkom', 'at the top and bottom of the Earth, where the axis comes out'], [['aan die linker- en regterkant van die kaart', 'at the left and right of the map'], ['in die middel van die Aarde', 'in the middle of the Earth'], ['saam by die Ewenaar', 'together at the Equator']], ['Die as loop deur die Aarde en kom by die twee pole uit.', 'The axis runs through the Earth and comes out at the two poles.']),
+    k(3, ['Deur watter van hierdie vastelande loop die Ewenaar?', 'Through which of these continents does the Equator run?'], ['Afrika', 'Africa'], [['Europa', 'Europe'], ['Antarktika', 'Antarctica'], ['Noord-Amerika', 'North America']], ['Die Ewenaar loop onder meer deur Gaboen, Kongo, Uganda en Kenia in Afrika.', 'The Equator runs through Gabon, Congo, Uganda and Kenya in Africa, among others.']),
+    k(3, ['Watter stelling oor die oseane is waar?', 'Which statement about the oceans is true?'], ['al die oseane hang aanmekaar', 'all the oceans are connected'], [['elke oseaan is heeltemal afgesper', 'each ocean is completely sealed off'], ['die Atlantiese Oseaan is die grootste', 'the Atlantic Ocean is the biggest'], ['oseane het varswater', 'oceans have fresh water']], ['Oseaanwater kan van een oseaan na \'n ander vloei. Dit is een groot wêreldsee.', 'Ocean water can flow from one ocean to another. It is one big world sea.']),
+    k(3, ['Suid-Afrika lê suid van die Ewenaar. In watter halfrond is dit?', 'South Africa lies south of the Equator. In which hemisphere is it?'], ['die Suidelike Halfrond', 'the Southern Hemisphere'], [['die Noordelike Halfrond', 'the Northern Hemisphere'], ['die Arktiese Halfrond', 'the Arctic Hemisphere'], ['op die Ewenaar self', 'on the Equator itself']], ['Suid van die Ewenaar is die Suidelike Halfrond.', 'South of the Equator is the Southern Hemisphere.']),
+    k(3, ['Watter vasteland is die kleinste?', 'Which continent is the smallest?'], ['Australië', 'Australia'], [['Europa', 'Europe'], ['Antarktika', 'Antarctica'], ['Suid-Amerika', 'South America']], ['Australië is die kleinste van die sewe.', 'Australia is the smallest of the seven.']),
+    k(3, ['\'n Skip vaar van Kaapstad weswaarts oor die see na Brasilië. Oor watter oseaan vaar dit?', 'A ship sails from Cape Town westwards across the sea to Brazil. Which ocean does it cross?'], ['die Atlantiese Oseaan', 'the Atlantic Ocean'], [['die Stille Oseaan', 'the Pacific Ocean'], ['die Indiese Oseaan', 'the Indian Ocean'], ['die Arktiese Oseaan', 'the Arctic Ocean']], ['Tussen Afrika en Suid-Amerika lê die Atlantiese Oseaan.', 'The Atlantic Ocean lies between Africa and South America.'], 'ship'),
+    k(4, ['Waarom is \'n plat wêreldkaart nie \'n volmaakte beeld van die ronde Aarde nie?', 'Why is a flat world map not a perfect picture of the round Earth?'], ['jy kan nie \'n bol plat maak sonder om iets uit te rek of te skeur nie', 'you cannot flatten a ball without stretching or tearing something'], [['omdat die Aarde op sommige plekke plat is', 'because the Earth is flat in some places'], ['omdat kaarte te klein is om die Aarde te wys', 'because maps are too small to show the Earth'], ['omdat die oseane beweeg', 'because the oceans move']], ['Net soos \'n lemoenskil wat jy plat druk: vorms en groottes verander op \'n plat kaart.', 'Just like an orange peel pressed flat: shapes and sizes change on a flat map.']),
+    k(4, ['\'n Skip vaar van Durban na Perth in Australië. Oor watter oseaan vaar dit?', 'A ship sails from Durban to Perth in Australia. Which ocean does it cross?'], ['die Indiese Oseaan', 'the Indian Ocean'], [['die Atlantiese Oseaan', 'the Atlantic Ocean'], ['die Stille Oseaan', 'the Pacific Ocean'], ['die Arktiese Oseaan', 'the Arctic Ocean']], ['Tussen Afrika se ooskus en Australië se wes lê die Indiese Oseaan.', 'Between Africa\'s east coast and Australia\'s west lies the Indian Ocean.']),
+    k(4, ['Watter volgorde van groot na klein is reg vir Afrika, Asië en Australië?', 'Which order from large to small is right for Africa, Asia and Australia?'], ['Asië, Afrika, Australië', 'Asia, Africa, Australia'], [['Afrika, Asië, Australië', 'Africa, Asia, Australia'], ['Australië, Afrika, Asië', 'Australia, Africa, Asia'], ['Asië, Australië, Afrika', 'Asia, Australia, Africa']], ['Asië is die grootste, Afrika die tweede en Australië die kleinste.', 'Asia is the largest, Africa second and Australia the smallest.']),
+    k(4, ['Watter twee vastelande word grotendeels deur die Atlantiese Oseaan geskei?', 'Which two continents are largely separated by the Atlantic Ocean?'], ['Afrika en Suid-Amerika', 'Africa and South America'], [['Europa en Asië', 'Europe and Asia'], ['Noord-Amerika en Suid-Amerika', 'North America and South America'], ['Antarktika en Australië', 'Antarctica and Australia']], ['Europa en Asië is een groot landmassa en Noord- en Suid-Amerika is verbind. Afrika en Suid-Amerika het die Atlantiese Oseaan tussen hulle.', 'Europe and Asia form one big landmass and North and South America are joined. Africa and South America have the Atlantic Ocean between them.']),
+    k(4, ['Watter een is NIE \'n vasteland nie?', 'Which one is NOT a continent?'], ['die Arktiese Oseaan', 'the Arctic Ocean'], [['Antarktika', 'Antarctica'], ['Asië', 'Asia'], ['Afrika', 'Africa']], ['Die Arktiese is \'n oseaan. Antarktika is die vasteland by die Suidpool.', 'The Arctic is an ocean. Antarctica is the continent at the South Pole.']),
+    k(5, ['Wat is waar oor die Stille Oseaan?', 'What is true about the Pacific Ocean?'], ['dit is groter as al die land op Aarde saam', 'it is bigger than all the land on Earth put together'], [['dit is kleiner as Afrika', 'it is smaller than Africa'], ['dit is net so groot as Asië', 'it is exactly as big as Asia'], ['dit is kleiner as die Atlantiese Oseaan', 'it is smaller than the Atlantic Ocean']], ['Die Stille Oseaan bedek ongeveer \'n derde van die Aarde, meer as al die vasteland saam.', 'The Pacific covers about a third of the Earth, more than all the land together.']),
+    k(5, ['Jy staan presies op die Suidpool. In watter rigting loop jy as jy in enige rigting loop?', 'You stand exactly on the South Pole. In which direction do you walk if you walk in any direction?'], ['noord', 'north'], [['suid', 'south'], ['oos', 'east'], ['wes', 'west']], ['Die Suidpool is die mees suidelike punt. Elke pad daarvandaan lei noordwaarts.', 'The South Pole is the most southern point. Every way from it leads northwards.']),
+    k(5, ['Egipte lê in die noorde van Afrika en Suid-Afrika in die suide. Watter stelling is reg?', 'Egypt lies in the north of Africa and South Africa in the south. Which statement is correct?'], ['Egipte is in die Noordelike Halfrond en Suid-Afrika in die Suidelike Halfrond', 'Egypt is in the Northern Hemisphere and South Africa in the Southern Hemisphere'], [['albei is in die Suidelike Halfrond', 'both are in the Southern Hemisphere'], ['albei is in die Noordelike Halfrond', 'both are in the Northern Hemisphere'], ['Egipte is in die Suidelike Halfrond en Suid-Afrika in die Noordelike', 'Egypt is in the Southern Hemisphere and South Africa in the Northern']], ['Die Ewenaar loop deur die middel van Afrika. Egipte is noord daarvan en Suid-Afrika suid.', 'The Equator runs through the middle of Africa. Egypt is north of it and South Africa south.']),
+  ],
+};
+
+export const UNITS_GEOGRAPHY1: Unit[] = [settlementsUnit, routesUnit, needsUnit, planUnit, gridUnit, worldUnit];
