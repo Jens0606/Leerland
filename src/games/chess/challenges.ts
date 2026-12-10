@@ -76,7 +76,7 @@ export function puzzleView(shell: Shell, puzzle: Puzzle): View {
     board.show(run.pos.board, slide);
     input.refresh();
     whoLine.textContent = `${ui('chessPuzzleN', { n: puzzle.n })} · ${mine === WHITE ? ui('chessToMoveWhite') : ui('chessToMoveBlack')}`;
-    testHook().chess = { view: 'puzzle', id: puzzle.id, fen: run.pos.fen(), misses: run.misses, hints: run.hints, solved, left: run.left };
+    testHook().chess = { view: 'puzzle', id: puzzle.id, line: puzzle.line, bottom: mine === WHITE ? 'w' : 'b', fen: run.pos.fen(), misses: run.misses, hints: run.hints, solved, left: run.left };
   }
 
   async function attempt(m: Move): Promise<void> {
@@ -150,6 +150,7 @@ export function puzzleView(shell: Shell, puzzle: Puzzle): View {
     const upcoming = all.slice(idx + 1).find((p) => !(shell.progress.puzzles[p.id] > 0)) ?? all[idx + 1];
     const watch = puzzle.mate === 0 && puzzle.line.length > 1 ? button('chess-tool', () => void watchLine(watch), icon('eye'), h('span', {}, ui('chessWatch'))) : null;
     result.hidden = false;
+    tools.hidden = true;
     result.dataset.stars = String(got);
     add(
       result,
@@ -190,7 +191,6 @@ export function puzzleView(shell: Shell, puzzle: Puzzle): View {
     back: () => shell.show(packView(shell, pack)),
     dispose() {
       disposed = true;
-      testHook().chess = null;
     },
   };
 }

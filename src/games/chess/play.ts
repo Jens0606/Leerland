@@ -280,7 +280,6 @@ export function playView(shell: Shell, o: PlayOptions): View {
     dispose() {
       disposed = true;
       botEngine.dispose();
-      testHook().chess = null;
     },
   };
 }

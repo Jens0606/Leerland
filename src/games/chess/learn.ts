@@ -94,9 +94,7 @@ export function learnView(shell: Shell): View {
   }
 
   draw();
-  return { title: t('chessModeLearn'), el: h('div', { class: 'chess-scroll' }, dots, host), back: () => shell.menu(), dispose: () => {
-      testHook().chess = null;
-    } };
+  return { title: t('chessModeLearn'), el: h('div', { class: 'chess-scroll' }, dots, host), back: () => shell.menu() };
 }
 
 /** The position after a move of the demonstration piece, with white to move again (there is only one side to play). */

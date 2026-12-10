@@ -43,7 +43,7 @@
 .chess-play > .chess-tools { grid-area: tools; }
 .chess-play > .chess-solved { grid-area: result; }
 .chess-board-wrap { width: var(--board); height: var(--board); position: relative; flex: none; }
-.chess-board-wrap.learn { --board: min(calc(100vw - 2rem), calc(100dvh - 25rem), 28rem); }
+.chess-board-wrap.learn { --board: min(calc(100vw - 2rem), calc(100dvh - 29rem), 28rem); }
 .chess-board { width: 100%; height: 100%; border-radius: 0.8rem; overflow: hidden; box-shadow: 0 0.3rem 0 var(--shadow), 0 0 0 3px #5b4a8a; background: #86b07a; }
 .chess-board.locked { cursor: default; }
 svg.chess-svg { display: block; width: 100%; height: 100%; touch-action: none; user-select: none; -webkit-user-select: none; cursor: pointer; }
@@ -136,3 +136,4 @@ svg.chess-svg { display: block; width: 100%; height: 100%; touch-action: none; u
 @media (max-height: 500px) and (min-aspect-ratio: 6/5) {
   .chess-play { --board: min(calc(100dvh - 4.2rem), calc(100vw - 20rem)); }
 }
+.chess-learn .btn.chess-tool { flex: none; min-width: 6rem; min-height: 3.2rem; flex-direction: row; font-size: 0.9rem; gap: 0.4rem; }
