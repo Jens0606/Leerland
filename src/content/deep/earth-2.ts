@@ -536,4 +536,228 @@ export const UNITS_EARTH2: Unit[] = [
       k(5, [`As geluid twee keer so vinnig beweeg het, hoe lank sou die gaping wees vir 'n storm 3 km weg, as dit nou 9 sekondes is?`, `If sound travelled twice as fast, how long would the gap be for a storm 3 km away, when it is 9 seconds now?`], [`4,5 sekondes`, `4.5 seconds`], [[`18 sekondes`, `18 seconds`], [`9 sekondes`, `9 seconds`], [`1,5 sekondes`, `1.5 seconds`]], [`Dubbeld so vinnig beteken die helfte van die tyd: 9 ÷ 2 = 4,5.`, `Twice as fast means half the time: 9 ÷ 2 = 4.5.`]),
     ],
   },
+  {
+    id: 'earth-forecast',
+    title: B(`Weer lees: instrumente, kaarte en Suid-Afrika`, `Reading the weather: instruments, maps and South Africa`),
+    blurb: B(`Word jou eie weerman en voorspel die môre.`, `Become your own weather forecaster and predict tomorrow.`),
+    pic: 'sun-behind-rain-cloud',
+    ages: ['9-11'],
+    pages: [
+      pg(
+        [`Weerinstrumente`, `Weather instruments`],
+        [
+          `Weerkundiges meet die weer met instrumente. 'n Termometer meet temperatuur (°C) en word in die skadu in 'n wit Stevenson-skerm gehou. 'n Reënmeter meet reën in mm. 'n Barometer meet lugdruk (hPa). 'n Anemometer (bekertjies wat draai) meet windspoed, en 'n windwyser of windsak wys die windrigting. Dit wys die kant waarvandaan die wind waai. 'n Higrometer meet vogtigheid.`,
+          `Meteorologists measure the weather with instruments. A thermometer measures temperature (°C) and is kept in the shade in a white Stevenson screen. A rain gauge measures rain in mm. A barometer measures air pressure (hPa). An anemometer (spinning cups) measures wind speed, and a wind vane or windsock shows the wind direction. It points into the wind, to where the wind comes from. A hygrometer measures humidity.`,
+        ],
+        undefined,
+        undefined,
+        dg(
+          `<rect x="0" y="262" width="400" height="38" fill="#bfe0a8" stroke="#333" stroke-width="2"/>
+<rect x="116" y="60" width="8" height="205" fill="#9aa0a6" stroke="#333" stroke-width="2"/>
+<path d="M90 48 H150 M120 38 V58" stroke="#333" stroke-width="3"/>
+<circle cx="90" cy="48" r="8" fill="#f9e2a0" stroke="#333" stroke-width="2"/><circle cx="150" cy="48" r="8" fill="#f9e2a0" stroke="#333" stroke-width="2"/>
+<path d="M82 100 H162" stroke="#333" stroke-width="4"/><polygon points="76,100 90,92 90,108" fill="#e74c3c" stroke="#333" stroke-width="2"/><polygon points="162,100 180,88 180,112" fill="#f4a8a8" stroke="#333" stroke-width="2"/>
+<rect x="270" y="170" width="90" height="60" fill="#fff" stroke="#333" stroke-width="2"/>
+<path d="M276 182 H354 M276 196 H354 M276 210 H354" stroke="#333" stroke-width="2"/>
+<path d="M278 230 V265 M352 230 V265" stroke="#333" stroke-width="4"/>
+<path d="M175 245 L185 225 H215 L225 245 V262 H175 Z" fill="#cfe8fb" stroke="#333" stroke-width="2"/>`,
+          [
+            [`anemo`, 120, 48, [`Anemometer`, `Anemometer`], [`Die bekertjies draai in die wind; hoe vinniger, hoe sterker die wind.`, `The cups spin in the wind; the faster they spin, the stronger the wind.`]],
+            [`vane`, 125, 100, [`Windwyser`, `Wind vane`], [`Die pyl wys na die kant waarvandaan die wind waai.`, `The arrow points to where the wind is coming from.`]],
+            [`screen`, 315, 200, [`Stevenson-skerm`, `Stevenson screen`], [`'n Wit kassie met gleuwe; die termometer binne meet die lugtemperatuur in die skadu.`, `A white box with slats; the thermometer inside measures the air temperature in the shade.`]],
+            [`rain`, 200, 245, [`Reënmeter`, `Rain gauge`], [`Vang reën op en meet dit in millimeter.`, `Catches rain and measures it in millimetres.`]],
+          ],
+        ),
+      ),
+      pg(
+        [`Hoe voorspel ons die weer?`, `How do we forecast the weather?`],
+        [
+          `Die Suid-Afrikaanse Weerdiens (SAWD) versamel metings van weerstasies, weerballonne, satelliete en radar. Kragtige rekenaars gebruik dit om te voorspel hoe die atmosfeer sal verander. 'n Voorspelling vir môre is redelik betroubaar, maar dit raak onseker hoe verder vooruit: klein foute groei. "60 % kans op reën" beteken dat dit op ses uit tien soortgelyke dae sal reën. Daar is ook kleurgekodeerde weerwaarskuwings.`,
+          `The South African Weather Service (SAWS) collects measurements from weather stations, weather balloons, satellites and radar. Powerful computers use them to predict how the atmosphere will change. A forecast for tomorrow is fairly reliable, but it gets less certain the further ahead you go: small errors grow. "A 60 % chance of rain" means it will rain on six out of ten similar days. There are also colour-coded weather warnings.`,
+        ],
+        `satellite`,
+      ),
+      pg(
+        [`Weerkaarte en simbole`, `Weather maps and symbols`],
+        [
+          `Op 'n weerkaart verbind isobare lyne plekke met dieselfde lugdruk. 'n H merk hoëdruk (mooi weer) en 'n L vir laedruk (wolke, reën). Isobare wat naby aanmekaar lê, beteken sterk wind. 'n Koue front is 'n blou lyn met driehoeke, 'n warm front 'n rooi lyn met halfsirkels. Die driehoeke wys die rigting waarin die front beweeg. Daar is ook simbole vir son, wolk, reën en weerlig.`,
+          `On a weather map, isobars are lines joining places with the same air pressure. An H marks high pressure (fine weather) and an L low pressure (clouds, rain). Isobars close together mean strong wind. A cold front is a blue line with triangles, a warm front a red line with semicircles. The triangles point in the direction the front is moving. There are also symbols for sun, cloud, rain and lightning.`,
+        ],
+        `world-map`,
+        undefined,
+        dg(
+          `<rect x="0" y="0" width="400" height="300" fill="#eef6ff" stroke="#333" stroke-width="2"/>
+<circle cx="90" cy="110" r="14" fill="none" stroke="#333" stroke-width="2"/><circle cx="90" cy="110" r="30" fill="none" stroke="#333" stroke-width="2"/><circle cx="90" cy="110" r="46" fill="none" stroke="#333" stroke-width="2"/><circle cx="90" cy="110" r="62" fill="none" stroke="#333" stroke-width="2"/>
+<circle cx="310" cy="110" r="22" fill="none" stroke="#333" stroke-width="2"/><circle cx="310" cy="110" r="44" fill="none" stroke="#333" stroke-width="2"/>
+<path d="M120 120 Q190 180 150 275" fill="none" stroke="#2a7fc1" stroke-width="4"/>
+<polygon points="152,150 168,159 152,168" fill="#2a7fc1"/><polygon points="164,196 180,205 164,214" fill="#2a7fc1"/><polygon points="160,238 176,247 160,256" fill="#2a7fc1"/>`,
+          [
+            [`low`, 90, 110, [`Laedruk (L)`, `Low pressure (L)`], [`Opstygende lug: wolke, wind en reën.`, `Rising air: clouds, wind and rain.`]],
+            [`high`, 310, 110, [`Hoëdruk (H)`, `High pressure (H)`], [`Dalende lug: gewoonlik mooi, helder weer.`, `Sinking air: usually fine, clear weather.`]],
+            [`iso`, 90, 48, [`Isobare`, `Isobars`], [`Lyne van gelyke lugdruk. Hoe nader aanmekaar, hoe sterker die wind.`, `Lines of equal air pressure. The closer together, the stronger the wind.`]],
+            [`front`, 164, 205, [`Koue front`, `Cold front`], [`Blou lyn met driehoeke wat wys na waar dit beweeg.`, `Blue line with triangles pointing the way it is moving.`]],
+          ],
+        ),
+      ),
+      pg(
+        [`Weer in Suid-Afrika`, `Weather in South Africa`],
+        [
+          `Op die Hoëveld kom die meeste reën in die somer as middagse donderstorms, soms met hael. Die Wes-Kaap kry reën in die winter van koue fronte; in die somer lê 'n hoëdruk daar en dit is droog, met die suidoos "Kaapse Dokter". Die Weskus het koue Benguelastroom en misagtige, droë lug; die ooskus het warm Agulhasstroom en meer reën. 'n Bergwind is 'n warm, droë wind wat van die binneland na die kus waai: die lug daal teen die platorand af en word warmer.`,
+          `On the Highveld most rain comes in summer as afternoon thunderstorms, sometimes with hail. The Western Cape gets rain in winter from cold fronts; in summer a high-pressure system sits over it and it is dry, with the south-easter "Cape Doctor". The west coast has the cold Benguela Current and foggy, dry air; the east coast has the warm Agulhas Current and more rain. A Berg wind is a hot, dry wind blowing from the interior to the coast: the air sinks down the escarpment and warms up.`,
+        ],
+        `sun`,
+        [`Bergwinde help om veldbrande soos die Knysna-brand van 2017 te versprei, want die wind is warm, droog en sterk.`, `Berg winds help to spread veld fires such as the Knysna fire of 2017, because the wind is hot, dry and strong.`],
+      ),
+      pg(
+        [`Lees 'n voorspelling`, `Reading a forecast`],
+        [
+          `'n Voorspelling lyk so: "Kaapstad, Dinsdag: min 12 °C, maks 19 °C, 80 % kans op reën, noordwestewind 40 km/h." Dit beteken dit gaan koud en nat wees met 'n sterk wind wat uit die noordweste waai, soos wanneer 'n koue front naderkom. Wanneer die barometer stadig val en wolke verdik, is reën naby. Wanneer dit styg, word die weer beter.`,
+          `A forecast looks like this: "Cape Town, Tuesday: min 12 °C, max 19 °C, 80 % chance of rain, north-westerly wind 40 km/h." That means it will be cold and wet with a strong wind from the north-west, as when a cold front approaches. When the barometer falls slowly and clouds thicken, rain is near. When it rises, the weather is improving.`,
+        ],
+        `umbrella`,
+      ),
+    ],
+    asks: [
+      k(1, [`Watter instrument meet temperatuur?`, `Which instrument measures temperature?`], [`'n Termometer`, `A thermometer`], [[`'n Barometer`, `A barometer`], [`'n Anemometer`, `An anemometer`], [`'n Reënmeter`, `A rain gauge`]], [`Termometers meet in grade Celsius.`, `Thermometers measure in degrees Celsius.`]),
+      k(1, [`Watter instrument meet windspoed?`, `Which instrument measures wind speed?`], [`'n Anemometer`, `An anemometer`], [[`'n Windwyser`, `A wind vane`], [`'n Termometer`, `A thermometer`], [`'n Barometer`, `A barometer`]], [`Die bekertjies draai vinniger in 'n sterker wind.`, `The cups spin faster in a stronger wind.`]),
+      k(1, [`Wat beteken die letter H op 'n weerkaart?`, `What does the letter H on a weather map mean?`], [`Hoëdruk`, `High pressure`], [[`Hael`, `Hail`], [`Hitte`, `Heat`], [`Hoë wind`, `High wind`]], [`H is hoëdruk en bring gewoonlik mooi weer.`, `H is high pressure and usually brings fine weather.`]),
+      k(1, [`Wat is 'n bergwind?`, `What is a Berg wind?`], [`'n Warm, droë wind van die binneland na die kus`, `A hot, dry wind from the interior to the coast`], [[`'n Koue wind van die see`, `A cold wind from the sea`], [`'n Wind wat net op berge waai`, `A wind that blows only on mountains`], [`'n Reënwind`, `A rain wind`]], [`Die lug daal af en warm op.`, `The air descends and warms up.`]),
+      k(2, [`Wat wys 'n windwyser?`, `What does a wind vane show?`], [`Die windrigting`, `The wind direction`], [[`Die windspoed`, `The wind speed`], [`Die lugdruk`, `The air pressure`], [`Die temperatuur`, `The temperature`]], [`Die pyl wys na waar die wind vandaan kom.`, `The arrow points to where the wind comes from.`]),
+      k(2, [`Waarvandaan kry die Wes-Kaap sy reën in die winter?`, `Where does the Western Cape get its winter rain from?`], [`Koue fronte`, `Cold fronts`], [[`Somerstorms`, `Summer storms`], [`Bergwinde`, `Berg winds`], [`Die Agulhasstroom`, `The Agulhas Current`]], [`Fronte beweeg in die winter oor die Kaap.`, `Fronts pass over the Cape in winter.`]),
+      k(2, [`Wanneer kry die Hoëveld die meeste reën?`, `When does the Highveld get most of its rain?`], [`Somermiddae as donderstorms`, `On summer afternoons as thunderstorms`], [[`Wintermôre`, `Winter mornings`], [`Heeljaar ewe veel`, `Equally all year`], [`Net in die lente`, `Only in spring`]], [`Warm, vogtige lug veroorsaak somerstorms.`, `Warm, moist air causes summer storms.`]),
+      k(2, [`Hoe word 'n koue front op 'n kaart geteken?`, `How is a cold front drawn on a map?`], [`'n Blou lyn met driehoeke`, `A blue line with triangles`], [[`'n Rooi lyn met halfsirkels`, `A red line with semicircles`], [`'n Groen sirkel`, `A green circle`], [`'n Swart kolletjie`, `A black dot`]], [`Die driehoeke wys die rigting van beweging.`, `The triangles show the direction of movement.`]),
+      k(2, [`Wat is isobare?`, `What are isobars?`], [`Lyne wat plekke met dieselfde lugdruk verbind`, `Lines joining places with the same air pressure`], [[`Lyne van dieselfde temperatuur`, `Lines of the same temperature`], [`Lyne van dieselfde reënval`, `Lines of the same rainfall`], [`Lyne van dieselfde wolkhoogte`, `Lines of the same cloud height`]], [`Iso beteken gelyk, baro beteken druk.`, `Iso means equal, bar means pressure.`]),
+      k(2, [`Wie gee amptelike weervoorspellings in Suid-Afrika?`, `Who gives official weather forecasts in South Africa?`], [`Die Suid-Afrikaanse Weerdiens`, `The South African Weather Service`], [[`Die Departement van Vervoer`, `The Department of Transport`], [`Eskom`, `Eskom`], [`Die Kaapstad-munisipaliteit alleen`, `The City of Cape Town alone`]], [`SAWD versamel data en gee waarskuwings.`, `SAWS collects data and issues warnings.`]),
+      k(3, [`Hoekom word 'n termometer in 'n wit skerm in die skadu gehou?`, `Why is a thermometer kept in a white screen in the shade?`], [`Om die lugtemperatuur te meet en nie die son se verhitting nie`, `To measure the air temperature and not the Sun's heating`], [[`Sodat dit nie nat word nie`, `So that it does not get wet`], [`Om dit koud te hou`, `To keep it cold`], [`Sodat die wind dit nie breek nie`, `So the wind does not break it`]], [`In direkte son wys dit te warm.`, `In direct sun it would read too warm.`]),
+      k(3, [`Hoekom is 'n bergwind warm?`, `Why is a Berg wind hot?`], [`Die lug daal teen die platorand af en word warmer, en kom van die warm binneland.`, `The air sinks down the escarpment and warms, and comes from the hot interior.`], [[`Dit waai oor die warm see.`, `It blows over the warm sea.`], [`Dit is deur weerlig verhit.`, `It is heated by lightning.`], [`Dit kom van 'n vulkaan.`, `It comes from a volcano.`]], [`Dalende lug word saamgepers en warm op.`, `Sinking air is compressed and warms up.`]),
+      k(3, [`'n Voorspelling sê "20 % kans op reën". Wat is die beste betekenis?`, `A forecast says "20 % chance of rain". What is the best meaning?`], [`Reën is onwaarskynlik, maar moontlik.`, `Rain is unlikely but possible.`], [[`Dit sal 20 % van die dag reën.`, `It will rain 20 % of the day.`], [`Dit sal seker reën.`, `It will definitely rain.`], [`Dit sal in 20 % van die land reën, nêrens anders nie.`, `It will rain in 20 % of the country only.`]], [`20 uit 100 soortgelyke dae sal reën.`, `Out of 100 similar days, 20 will have rain.`]),
+      k(3, [`Op 'n weerkaart lê isobare baie naby aanmekaar. Wat beteken dit?`, `On a weather map the isobars lie very close together. What does it mean?`], [`Sterk wind`, `Strong wind`], [[`Swak wind`, `Light wind`], [`Mooi, windstil weer`, `Fine, windless weather`], [`Geen wolke`, `No clouds`]], [`Groot drukverskil oor 'n kort afstand gee sterk wind.`, `A big pressure difference over a short distance gives strong wind.`]),
+      k(3, [`Hoekom is die Wes-Kaap in die somer droog?`, `Why is the Western Cape dry in summer?`], [`'n Hoëdruk lê daar en keer die fronte.`, `A high-pressure system sits there and blocks the fronts.`], [[`Die see droog op.`, `The sea dries up.`], [`Daar is geen son nie.`, `There is no sun.`], [`Die berge keer die wind.`, `The mountains stop the wind.`]], [`Fronte beweeg dan verder suid.`, `The fronts then move further south.`]),
+      k(3, [`Hoekom is voorspellings vir twee weke vooruit minder betroubaar?`, `Why are forecasts for two weeks ahead less reliable?`], [`Klein foute in die metings groei oor tyd.`, `Small errors in the measurements grow over time.`], [[`Die weer verander nie.`, `The weather does not change.`], [`Satelliete werk nie ver vooruit nie.`, `Satellites do not work far ahead.`], [`Weermanne gee nie om nie.`, `Forecasters do not care.`]], [`Die atmosfeer is 'n ingewikkelde stelsel.`, `The atmosphere is a complicated system.`]),
+      k(4, [`Johannesburg se voorspelling: min 12 °C, maks 26 °C. Wat is die temperatuurverskil?`, `Johannesburg's forecast: min 12 °C, max 26 °C. What is the temperature range?`], [`14 °C`, `14 °C`], [[`12 °C`, `12 °C`], [`26 °C`, `26 °C`], [`38 °C`, `38 °C`]], [`26 − 12 = 14.`, `26 − 12 = 14.`]),
+      k(4, [`'n Koue front is wes van Kaapstad en beweeg ooswaarts. Wat gebeur waarskynlik die volgende dag?`, `A cold front lies west of Cape Town and is moving east. What will probably happen the next day?`], [`Wolke en reën, dan koeler weer`, `Clouds and rain, then cooler weather`], [[`Warm, droë weer`, `Hot, dry weather`], [`Net 'n bergwind`, `Only a Berg wind`], [`Sneeu langs die see`, `Snow along the sea`]], [`Die front bring reën, daarna koeler lug.`, `The front brings rain, then cooler air.`]),
+      k(4, [`'n Reënmeter wys 15 mm op Maandag, 0 mm Dinsdag en 7 mm Woensdag. Hoeveel is dit altesaam?`, `A rain gauge shows 15 mm on Monday, 0 mm Tuesday and 7 mm Wednesday. What is the total?`], [`22 mm`, `22 mm`], [[`15 mm`, `15 mm`], [`7 mm`, `7 mm`], [`8 mm`, `8 mm`]], [`15 + 0 + 7 = 22.`, `15 + 0 + 7 = 22.`]),
+      k(4, [`Hoekom is veldbrande tydens 'n bergwind veral gevaarlik?`, `Why are veld fires especially dangerous during a Berg wind?`], [`Die wind is warm, droog en sterk, so plante droog uit en die vuur versprei vinnig.`, `The wind is hot, dry and strong, so plants dry out and the fire spreads fast.`], [[`Die wind is nat en koud.`, `The wind is wet and cold.`], [`Dit reën tydens 'n bergwind.`, `It rains during a Berg wind.`], [`Die wind waai nooit tydens 'n bergwind nie.`, `The wind never blows during a Berg wind.`]], [`Droë, warm lug neem vog uit plante.`, `Dry, hot air takes moisture out of plants.`]),
+      k(4, [`'n Windwyser se pyl wys na die suidooste. Uit watter rigting waai die wind?`, `A wind vane's arrow points to the south-east. From which direction is the wind blowing?`], [`Die suidooste`, `The south-east`], [[`Die noordweste`, `The north-west`], [`Die noordooste`, `The north-east`], [`Die suidweste`, `The south-west`]], [`Die pyl wys in die wind in, na waar dit vandaan kom.`, `The arrow points into the wind, to where it comes from.`]),
+      k(5, [`Stasie X kry sy meeste reën van Junie tot Augustus; stasie Y van Desember tot Februarie. Watter stasie is waarskynlik Kaapstad?`, `Station X gets most of its rain from June to August; station Y from December to February. Which station is probably Cape Town?`], [`X`, `X`], [[`Y`, `Y`], [`Albei`, `Both`], [`Nie een nie`, `Neither`]], [`Kaapstad is 'n winterreëngebied.`, `Cape Town is a winter-rainfall area.`]),
+      k(5, [`Hoekom is die ooskus van Suid-Afrika natter as die weskus?`, `Why is South Africa's east coast wetter than the west coast?`], [`Die warm Agulhasstroom maak die lug warm en vogtig, die koue Benguelastroom koel dit en gee mis.`, `The warm Agulhas Current makes the air warm and moist, the cold Benguela Current cools it and gives fog.`], [[`Die ooskus lê nader aan die son.`, `The east coast is closer to the Sun.`], [`Die weskus het geen see nie.`, `The west coast has no sea.`], [`Die westewind bring reën oor die weskus in die somer.`, `The westerly wind brings rain over the west coast in summer.`]], [`Warm seewater gee meer verdamping en wolke.`, `Warm seawater gives more evaporation and clouds.`]),
+      k(5, [`In die Kaapse winter val die barometer stadig oor ses uur, wolke verdik en die wind draai noordwes. Wat voorspel jy?`, `In Cape winter the barometer falls slowly over six hours, clouds thicken and the wind turns north-westerly. What do you predict?`], [`'n Koue front kom nader; reën volg.`, `A cold front is approaching; rain will follow.`], [[`'n Bergwind kom.`, `A Berg wind is coming.`], [`Helder, warm weer.`, `Clear, warm weather.`], [`'n Hittegolf kom.`, `A heat wave is coming.`]], [`Dalende druk, verdikkende wolke en noordwestewind is tekens van 'n front.`, `Falling pressure, thickening clouds and a north-westerly wind are signs of a front.`]),
+    ],
+  },
+  {
+    id: 'earth-biomes',
+    title: B(`Klimaatstreke en biome`, `Climate zones and biomes`),
+    blurb: B(`Van fynbos tot savanna: waar wat groei en hoekom.`, `From fynbos to savanna: what grows where and why.`),
+    pic: 'palm-tree',
+    ages: ['6-8', '9-11'],
+    pages: [
+      pg(
+        [`Weer en klimaat`, `Weather and climate`],
+        [
+          `Weer is wat die lug nou doen: reën, wind, son. Klimaat is die gemiddelde weer oor baie jare, gewoonlik 30 jaar of meer. Klimaat hang af van breedtegraad (hoe ver van die ewenaar), hoogte bokant seevlak (hoe hoër, hoe koeler: ongeveer 6 °C per kilometer), afstand van die see en seestrome. Johannesburg (1 750 m) is koeler as Durban (by die see), al lê hulle op omtrent dieselfde breedtegraad.`,
+          `Weather is what the air is doing now: rain, wind, sun. Climate is the average weather over many years, usually 30 years or more. Climate depends on latitude (how far from the equator), height above sea level (the higher, the cooler: about 6 °C per kilometre), distance from the sea and ocean currents. Johannesburg (1 750 m) is cooler than Durban (at the sea), although they lie at about the same latitude.`,
+        ],
+        `thermometer`,
+      ),
+      pg(
+        [`Klimaatstreke van die wêreld`, `Climate zones of the world`],
+        [
+          `By die ewenaar val die son se strale amper reguit af, daarom is dit warm. Hoe verder jy gaan, hoe skuinser val hulle en hoe koeler en met sterker seisoene. Die wêreld het drie hoofstreke volgens breedtegraad: die tropiese streek (tussen die Kreefskeerkring en die Steenbokskeerkring, 23,5° N en S), die gematigde streke en die poolstreke (bokant 66,5°). Daar is ook droë gebiede soos die Sahara en Kalahari. Suid-Afrika lê meestal in die subtropiese en gematigde streke.`,
+          `At the equator the Sun's rays fall almost straight down, which is why it is hot. The farther you go, the more slanted they fall and the cooler it is, with stronger seasons. The world has three main zones by latitude: the tropical zone (between the Tropic of Cancer and the Tropic of Capricorn, 23.5° N and S), the temperate zones and the polar zones (beyond 66.5°). There are also dry regions such as the Sahara and the Kalahari. South Africa lies mostly in the subtropical and temperate zones.`,
+        ],
+        undefined,
+        undefined,
+        dg(
+          `<defs><clipPath id="earth13clip"><circle cx="200" cy="150" r="120"/></clipPath></defs>
+<g clip-path="url(#earth13clip)">
+<rect x="80" y="30" width="240" height="10" fill="#dff0ff"/>
+<rect x="80" y="40" width="240" height="62" fill="#cfe9b8"/>
+<rect x="80" y="102" width="240" height="96" fill="#f6c46b"/>
+<rect x="80" y="198" width="240" height="62" fill="#cfe9b8"/>
+<rect x="80" y="260" width="240" height="10" fill="#dff0ff"/>
+</g>
+<circle cx="200" cy="150" r="120" fill="none" stroke="#333" stroke-width="2"/>
+<path d="M80 150 H320" stroke="#333" stroke-width="2" stroke-dasharray="6 4"/>
+<path d="M92 102 H308 M92 198 H308 M121 40 H279 M121 260 H279" stroke="#333" stroke-width="1.5" stroke-dasharray="3 3"/>
+<circle cx="244" cy="208" r="4" fill="#e11" stroke="#333" stroke-width="1.5"/>`,
+          [
+            [`tropic`, 150, 125, [`Tropiese streek`, `Tropical zone`], [`Warm die hele jaar; die son staan hoog.`, `Warm all year; the Sun stands high.`]],
+            [`temperate`, 200, 72, [`Gematigde streek`, `Temperate zone`], [`Matig warm somers en koel winters, vier seisoene.`, `Mild summers and cool winters, four seasons.`]],
+            [`polar`, 200, 34, [`Poolstreek`, `Polar zone`], [`Baie koud; die son staan laag.`, `Very cold; the Sun stands low.`]],
+            [`equator`, 280, 150, [`Ewenaar (0°)`, `Equator (0°)`], [`Die lyn wat die Aarde in 'n noordelike en suidelike halfrond verdeel.`, `The line that divides the Earth into northern and southern hemispheres.`]],
+            [`sa`, 244, 208, [`Suid-Afrika`, `South Africa`], [`Net suid van die Steenbokskeerkring, in die gematigde streek en subtropiese gebied.`, `Just south of the Tropic of Capricorn, in the temperate and subtropical region.`]],
+          ],
+        ),
+      ),
+      pg(
+        [`Wat is 'n bioom?`, `What is a biome?`],
+        [
+          `'n Bioom is 'n groot gebied met 'n eie klimaat en 'n eie soort plante en diere. Die belangrikste faktore is reënval en temperatuur. Die wêreld se groot bioome is tropiese reënwoud (warm en baie nat), savanna (grasveld met verspreide bome), woestyn (baie droog), grasveld, gematigde woud, taiga (naaldwoud) en toendra (baie koud, geen bome).`,
+          `A biome is a large region with its own climate and its own kind of plants and animals. The most important factors are rainfall and temperature. The world's major biomes are tropical rainforest (hot and very wet), savanna (grassland with scattered trees), desert (very dry), grassland, temperate forest, taiga (conifer forest) and tundra (very cold, no trees).`,
+        ],
+        `evergreen-tree`,
+      ),
+      pg(
+        [`Bioome van Suid-Afrika`, `Biomes of South Africa`],
+        [
+          `Suid-Afrika het nege bioome. Fynbos (Kaap): winterreën, vuurbestande struike en proteas; baie plante kom nêrens anders voor nie. Karoo: droog, met bossies en vetplante (Sukkulente Karoo teen die weskus, Nama-Karoo in die binneland). Savanna (die grootste, soos Kruger): somerreën, gras en bome, soos kameeldoring en maroela. Grasveld (Hoëveld): somerreën, ryp en vuur, byna geen bome. Woud (soos Knysna): klein, baie nat, met geelhoutbome.`,
+          `South Africa has nine biomes. Fynbos (Cape): winter rain, fire-adapted shrubs and proteas; many plants occur nowhere else. Karoo: dry, with small bushes and succulents (the Succulent Karoo along the west coast, the Nama Karoo in the interior). Savanna (the biggest, like Kruger): summer rain, grass and trees, such as camel thorn and marula. Grassland (Highveld): summer rain, frost and fire, almost no trees. Forest (like Knysna): small, very wet, with yellowwood trees.`,
+        ],
+        `elephant`,
+        [`Die Kaapse Blommeryk is die kleinste, maar een van die ryk blommeryke ter wêreld, met ongeveer 9 000 plantspesies.`, `The Cape Floral Kingdom is the smallest but one of the richest floral kingdoms in the world, with about 9 000 plant species.`],
+        dg(
+          `<polygon points="20,159.5 96.3,155.2 96.3,76.3 111.6,89.5 227.1,96 248.9,47.8 301.2,17.2 342.6,23.8 357.9,78.5 357.9,120.1 377.5,121.2 336.1,188 303.4,223 268.5,255.9 218.4,277.8 96.3,295.3 63.6,284.4 50.5,255.9 59.2,236.2 28.7,173.8" fill="#e8dcae" stroke="#333" stroke-width="2"/>
+<polygon points="96.3,155.2 194.4,159.5 205.3,163.9 227.1,107 303.4,91.6 325.2,124.5 357.9,120.1 357.9,78.5 342.6,23.8 301.2,17.2 248.9,47.8 227.1,96 111.6,89.5 96.3,76.3" fill="#e6c77a" stroke="#333" stroke-width="1.5"/>
+<polygon points="205.3,163.9 227.1,107 303.4,91.6 325.2,124.5 314.3,157.3 292.5,201.1 259.8,223 227.1,212.1 205.3,185.8" fill="#b9dc8e" stroke="#333" stroke-width="1.5"/>
+<polygon points="63.6,163.9 172.6,159.5 205.3,179.2 227.1,223 205.3,260.3 150.8,266.9 107.2,255.9 81,234 78.9,196.8" fill="#e7b88a" stroke="#333" stroke-width="1.5"/>
+<polygon points="22.2,161.7 63.6,163.9 78.9,196.8 81,234 57.1,238.4 59.2,236.2 28.7,173.8" fill="#f0a8a8" stroke="#333" stroke-width="1.5"/>
+<polygon points="57.1,238.4 81,234 107.2,255.9 150.8,266.9 205.3,273.4 218.4,277.8 96.3,295.3 63.6,284.4 50.5,255.9" fill="#a9d6a0" stroke="#333" stroke-width="1.5"/>
+<circle cx="166" cy="276" r="5" fill="#3d8b4f" stroke="#333" stroke-width="1.5"/>
+<ellipse cx="275" cy="179" rx="25" ry="20" fill="#fff" stroke="#333" stroke-width="1.5"/>`,
+          [
+            [`fynbos`, 107, 269, [`Fynbos`, `Fynbos`], [`Winterreën-gebied in die Kaap; vuurbestande struike, proteas en baie unieke plante.`, `Winter-rainfall region in the Cape; fire-adapted shrubs, proteas and many unique plants.`]],
+            [`succ`, 50, 186, [`Sukkulente Karoo`, `Succulent Karoo`], [`Baie droog; vol vetplante wat water bêre.`, `Very dry; full of succulents that store water.`]],
+            [`nama`, 151, 223, [`Nama-Karoo`, `Nama Karoo`], [`Droë binneland met bossies en grasse; skaapboerdery.`, `Dry interior with small bushes and grasses; sheep farming.`]],
+            [`savanna`, 319, 70, [`Savanna`, `Savanna`], [`Die grootste bioom, met gras en bome; Kruger-wildtuin se tuiste.`, `The biggest biome, with grass and trees; home of the Kruger National Park.`]],
+            [`grass`, 266, 146, [`Grasveld`, `Grassland`], [`Die Hoëveld: somerreën, ryp in die winter, byna geen bome.`, `The Highveld: summer rain, winter frost, almost no trees.`]],
+            [`forest`, 166, 276, [`Woud`, `Forest`], [`Klein, baie nat kolle soos by Knysna.`, `Small, very wet patches like Knysna.`]],
+          ],
+        ),
+      ),
+      pg(
+        [`Aanpassings`, `Adaptations`],
+        [
+          `Plante en diere pas by hul bioom aan. Vetplante bêre water in hul blare. Fynbos-plante het harde blare en saad wat na 'n brand ontkiem; fynbos brand elke 10–15 jaar. Savannabome soos die maroela verloor blare in die droë winter. Grasveldgras het diep wortels wat vuur en ryp oorleef. Hierdie aanpassings wys hoekom jy 'n kameeldoring nie in die fynbos vind nie.`,
+          `Plants and animals adapt to their biome. Succulents store water in their leaves. Fynbos plants have tough leaves and seeds that sprout after a fire; fynbos burns every 10–15 years. Savanna trees such as the marula lose their leaves in the dry winter. Grassland grasses have deep roots that survive fire and frost. These adaptations explain why you do not find a camel thorn in the fynbos.`,
+        ],
+        `cactus`,
+      ),
+    ],
+    asks: [
+      k(1, [`Wat is klimaat?`, `What is climate?`], [`Die gemiddelde weer oor baie jare`, `The average weather over many years`], [[`Die weer van vandag`, `Today's weather`], [`Net die temperatuur`, `Only the temperature`], [`Net die wind`, `Only the wind`]], [`Klimaat word oor minstens ongeveer 30 jaar gemeet.`, `Climate is measured over at least about 30 years.`]),
+      k(1, [`In watter bioom lê die Kruger-wildtuin?`, `In which biome does the Kruger National Park lie?`], [`Savanna`, `Savanna`], [[`Fynbos`, `Fynbos`], [`Woud`, `Forest`], [`Toendra`, `Tundra`]], [`Savanna het gras en verspreide bome.`, `Savanna has grass and scattered trees.`]),
+      k(1, [`In watter deel van Suid-Afrika groei fynbos?`, `In which part of South Africa does fynbos grow?`], [`Die Wes-Kaap en Kaapse kus`, `The Western Cape and Cape coast`], [[`Limpopo`, `Limpopo`], [`Gauteng`, `Gauteng`], [`KwaZulu-Natal`, `KwaZulu-Natal`]], [`Fynbos kom saam met winterreën in die Kaap voor.`, `Fynbos goes with winter rain in the Cape.`]),
+      k(1, [`Watter klimaatstreek is naby die ewenaar?`, `Which climate zone is near the equator?`], [`Tropies`, `Tropical`], [[`Pool`, `Polar`], [`Gematig`, `Temperate`], [`Toendra`, `Tundra`]], [`Die son staan daar die hoogste.`, `The Sun stands highest there.`]),
+      k(2, [`Hoekom is dit by die ewenaar warm?`, `Why is it hot at the equator?`], [`Die son se strale val amper reguit af.`, `The Sun's rays fall almost straight down.`], [[`Dit is nader aan die kern.`, `It is closer to the core.`], [`Daar is geen wolke nie.`, `There are no clouds.`], [`Die Aarde is daar die naaste aan die son.`, `The Earth is closest to the Sun there.`]], [`Reguit strale versprei hul hitte oor 'n kleiner oppervlak.`, `Straight rays spread their heat over a smaller area.`]),
+      k(2, [`Hoe lyk die Karoo?`, `What is the Karoo like?`], [`Droog, met bossies en vetplante`, `Dry, with small bushes and succulents`], [[`Nat, met hoë woude`, `Wet, with tall forests`], [`Bedek met ys`, `Covered with ice`], [`Vol groot riviere`, `Full of big rivers`]], [`Die Karoo kry minder as ongeveer 400 mm reën.`, `The Karoo gets less than about 400 mm of rain.`]),
+      k(2, [`Wat is kenmerkend van grasveld op die Hoëveld?`, `What is typical of grassland on the Highveld?`], [`Somerreën, ryp in die winter en byna geen bome`, `Summer rain, winter frost and almost no trees`], [[`Winterreën en baie bome`, `Winter rain and many trees`], [`Hele jaar reën en woud`, `Rain all year and forest`], [`Geen reën nie`, `No rain at all`]], [`Ryp en vuur hou die veld oop.`, `Frost and fire keep the veld open.`]),
+      k(2, [`Waarvoor is die fynbos beroemd?`, `What is fynbos famous for?`], [`Proteas en baie plante wat nêrens anders voorkom nie`, `Proteas and many plants found nowhere else`], [[`Groot gras vir vee`, `Big grass for cattle`], [`Reuse-bome`, `Giant trees`], [`Sneeu`, `Snow`]], [`Die Kaapse Blommeryk is klein maar uiters ryk.`, `The Cape Floral Kingdom is small but extremely rich.`]),
+      k(2, [`Watter bioom in Suid-Afrika is die kleinste?`, `Which biome in South Africa is the smallest?`], [`Woud`, `Forest`], [[`Savanna`, `Savanna`], [`Karoo`, `Karoo`], [`Grasveld`, `Grassland`]], [`Woude is klein, nat kolle soos by Knysna.`, `Forests are small, wet patches like those at Knysna.`]),
+      k(2, [`Wat is toendra?`, `What is tundra?`], [`'n Baie koue bioom sonder bome`, `A very cold biome without trees`], [[`'n Warm reënwoud`, `A hot rainforest`], [`'n Droë woestyn`, `A dry desert`], [`'n Bioom met baie vetplante`, `A biome with lots of succulents`]], [`Die grond is dikwels gevries.`, `The ground is often frozen.`]),
+      k(3, [`Watter stelling beskryf klimaat, nie weer nie?`, `Which statement describes climate, not weather?`], [`Durban het warm, vogtige somers.`, `Durban has hot, humid summers.`], [[`Dit het gister in Durban gereën.`, `It rained in Durban yesterday.`], [`Dit is nou 30 °C in Durban.`, `It is 30 °C in Durban right now.`], [`Vanoggend was daar mis in Durban.`, `There was fog in Durban this morning.`]], [`Klimaat is die gewone patroon oor baie jare.`, `Climate is the usual pattern over many years.`]),
+      k(3, [`Port Nolloth (weskus) en Durban lê op omtrent dieselfde breedtegraad, maar Durban is baie natter. Hoekom?`, `Port Nolloth (west coast) and Durban lie at about the same latitude, but Durban is much wetter. Why?`], [`Seestrome: die warm Agulhasstroom by Durban, die koue Benguelastroom by Port Nolloth.`, `Ocean currents: the warm Agulhas Current at Durban, the cold Benguela Current at Port Nolloth.`], [[`Port Nolloth lê hoër bokant seevlak.`, `Port Nolloth lies higher above sea level.`], [`Durban lê nader aan die ewenaar.`, `Durban lies much nearer the equator.`], [`Port Nolloth het geen see nie.`, `Port Nolloth has no sea.`]], [`Warm seewater gee meer verdamping en reën.`, `Warm seawater gives more evaporation and rain.`]),
+      k(3, [`Hoekom spruit fynbos-plante weer na 'n brand?`, `Why do fynbos plants grow back after a fire?`], [`Hulle is aangepas by gereelde brande en hul saad ontkiem ná vuur.`, `They are adapted to regular fires and their seeds sprout after fire.`], [[`Hulle hou nie van reën nie.`, `They do not like rain.`], [`Vuur is vir hulle water.`, `Fire is water for them.`], [`Hulle is van metaal.`, `They are made of metal.`]], [`Vuur is deel van die fynbos se natuurlike siklus.`, `Fire is part of the fynbos's natural cycle.`]),
+      k(3, [`Watter bioom het vetplante wat water in hul blare bêre?`, `Which biome has succulents that store water in their leaves?`], [`Die Sukkulente Karoo`, `The Succulent Karoo`], [[`Die woud`, `The forest`], [`Die grasveld`, `The grassland`], [`Die taiga`, `The taiga`]], [`Droë gebiede vereis waterbewaring.`, `Dry areas call for storing water.`]),
+      k(3, [`Wat kenmerk savanna?`, `What is typical of savanna?`], [`Somerreën en droë winters met gras en verspreide bome`, `Summer rain and dry winters with grass and scattered trees`], [[`Konstante reën en digte woud`, `Constant rain and dense forest`], [`Geen reën en net sand`, `No rain and only sand`], [`Ys en sneeu`, `Ice and snow`]], [`Maroela en kameeldoring is tipiese savannabome.`, `Marula and camel thorn are typical savanna trees.`]),
+      k(3, [`Wat kenmerk die Knysna-woud?`, `What is typical of the Knysna forest?`], [`Reën die hele jaar en hoë bome soos geelhout`, `Rain all year and tall trees such as yellowwood`], [[`Baie min reën`, `Very little rain`], [`Net gras`, `Only grass`], [`Sneeu in die winter`, `Snow in winter`]], [`Genoeg vog laat woud groei.`, `Enough moisture lets forest grow.`]),
+      k(4, [`Johannesburg lê 1 750 m bokant seevlak. Ongeveer hoeveel koeler is dit as by die see (6 °C per km)?`, `Johannesburg lies 1 750 m above sea level. About how much cooler than at the sea is it (6 °C per km)?`], [`Omtrent 10 °C`, `About 10 °C`], [[`Omtrent 1 °C`, `About 1 °C`], [`Omtrent 20 °C`, `About 20 °C`], [`Dit is dieselfde`, `It is the same`]], [`1,75 × 6 is ongeveer 10,5.`, `1.75 × 6 is about 10.5.`]),
+      k(4, [`Plek A: 150 mm; bossies. B: 700 mm somerreën; gras en bome. C: 600 mm winterreën; proteas. D: 1 200 mm die hele jaar; hoë bome. Watter een is fynbos?`, `Place A: 150 mm; small bushes. B: 700 mm summer rain; grass and trees. C: 600 mm winter rain; proteas. D: 1 200 mm all year; tall trees. Which is fynbos?`], [`C`, `C`], [[`A`, `A`], [`B`, `B`], [`D`, `D`]], [`Fynbos = winterreën met proteas.`, `Fynbos = winter rain with proteas.`]),
+      k(4, [`Oslo (60° N) en Singapoer (1° N): watter een het die groter verskil tussen somer- en wintertemperature?`, `Oslo (60° N) and Singapore (1° N): which has the bigger difference between summer and winter temperatures?`], [`Oslo`, `Oslo`], [[`Singapoer`, `Singapore`], [`Albei ewe veel`, `Both the same`], [`Nie een nie, geen seisoene`, `Neither, there are no seasons`]], [`Hoe verder van die ewenaar, hoe sterker die seisoene.`, `The farther from the equator, the stronger the seasons.`]),
+      k(4, [`Fynbos word 80 jaar lank nie gebrand nie. Wat kan gebeur?`, `Fynbos is not burned for 80 years. What may happen?`], [`Die plante word oud en swak en 'n later brand kan baie fel wees.`, `The plants grow old and weak and a later fire can be very fierce.`], [[`Dit word 'n woud.`, `It becomes a forest.`], [`Dit verander in woestyn.`, `It turns into desert.`], [`Niks verander nie.`, `Nothing changes.`]], [`Fynbos het gereelde brande nodig.`, `Fynbos needs regular fires.`]),
+      k(4, [`Jy ry van Kaapstad na Kruger. Watter volgorde van bioome sien jy waarskynlik?`, `You drive from Cape Town to Kruger. Which order of biomes do you probably see?`], [`Fynbos, Karoo, grasveld, savanna`, `Fynbos, Karoo, grassland, savanna`], [[`Savanna, grasveld, Karoo, fynbos`, `Savanna, grassland, Karoo, fynbos`], [`Woud, fynbos, Karoo, toendra`, `Forest, fynbos, Karoo, tundra`], [`Karoo, savanna, fynbos, grasveld`, `Karoo, savanna, fynbos, grassland`]], [`Dit gaan van die Kaap oor die droë Karoo en Hoëveld na die Laeveld.`, `It goes from the Cape across the dry Karoo and Highveld to the Lowveld.`]),
+      k(5, [`Hoekom het die Hoëveld-grasveld byna geen bome?`, `Why does the Highveld grassland have almost no trees?`], [`Ryp, vuur en wei hou bome weg; gras herstel maklik.`, `Frost, fire and grazing keep trees out; grass recovers easily.`], [[`Daar is te veel reën vir bome.`, `There is too much rain for trees.`], [`Bome kan nie in somerreën groei nie.`, `Trees cannot grow in summer rain.`], [`Daar is geen grond nie.`, `There is no soil.`]], [`Gras groei van onder af en oorleef vuur; jong bome nie.`, `Grass grows from the base and survives fire; young trees do not.`]),
+      k(5, [`Spekboom (Oos-Kaap) bêre water in dik blare. Wat dui dit aan oor sy omgewing, en waarom help dit?`, `Spekboom (Eastern Cape) stores water in thick leaves. What does this suggest about its environment, and why does it help?`], [`Dit is droog; die plant kan in droë tye die opgegaarde water gebruik.`, `It is dry; the plant can use the stored water in dry times.`], [[`Dit is baie nat; die plant moet water uitgooi.`, `It is very wet; the plant must get rid of water.`], [`Dit is koud; dik blare hou warm.`, `It is cold; thick leaves keep warm.`], [`Dit is ys; die water is bevrore.`, `It is icy; the water is frozen.`]], [`Waterbergende blare is 'n aanpassing by droogte.`, `Water-storing leaves are an adaptation to drought.`]),
+      k(5, [`Fynbos beslaan 'n klein deel van Suid-Afrika, maar het ongeveer 9 000 plantspesies. Hoekom is dit belangrik om dit te beskerm?`, `Fynbos covers a small part of South Africa but has about 9 000 plant species. Why is it important to protect it?`], [`Baie spesies kom nêrens anders voor nie en as dit verdwyn, is hulle vir altyd weg.`, `Many species occur nowhere else and if it disappears, they are gone for ever.`], [[`Fynbos is die enigste bioom met reën.`, `Fynbos is the only biome with rain.`], [`Dit is die grootste bioom.`, `It is the biggest biome.`], [`Fynbos groei in al die bioome.`, `Fynbos grows in all the biomes.`]], [`Spesies wat net in een bioom lewe, is die kwesbaarste.`, `Species living only in one biome are the most vulnerable.`]),
+    ],
+  },
 ];
