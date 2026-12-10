@@ -19,7 +19,7 @@ const LANGUAGE_PLAY = ['language', 'words'];
 const DEEP: Record<string, SubjectId> = {
   'deep-body': 'science', 'deep-space': 'science', 'deep-earth': 'science', 'deep-science': 'science', 'deep-tech': 'science',
   'deep-sa': 'social', 'deep-history': 'social', 'deep-geography': 'social',
-  'deep-maths': 'maths', 'deep-english': 'english', 'deep-afrikaans': 'afrikaans',
+  'deep-maths': 'maths', 'deep-english': 'english', 'deep-afrikaans': 'afrikaans', 'deep-life': 'life',
 };
 
 /** The subject of a game (and of one round of it, where the language it was played in counts). Null for games that are only for fun. */

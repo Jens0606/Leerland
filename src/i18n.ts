@@ -497,6 +497,7 @@ export const SAY = {
   gameDeepEnglish: { af: 'Engels', en: 'English' },
   gameDeepAfrikaans: { af: 'Afrikaans', en: 'Afrikaans' },
   gameDeepGeography: { af: 'Aardrykskunde', en: 'Geography' },
+  gameDeepLife: { af: 'Lewensvaardighede', en: 'Life skills' },
   gameScience: { af: 'Wetenskap', en: 'Science' },
   gameSA: { af: 'Suid-Afrika', en: 'South Africa' },
   gameLife: { af: 'Lewensvaardighede', en: 'Life skills' },

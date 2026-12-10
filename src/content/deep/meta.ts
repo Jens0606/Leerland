@@ -28,6 +28,7 @@ export const COURSE_META: Array<Omit<Course, 'units'> & { say: SayKey; contentLa
   { id: 'english', title: B('Engels', 'English'), pic: 'books', say: 'gameDeepEnglish', contentLang: 'en' },
   { id: 'afrikaans', title: B('Afrikaans', 'Afrikaans'), pic: 'speech-balloon', say: 'gameDeepAfrikaans', contentLang: 'af' },
   { id: 'geography', title: B('Aardrykskunde', 'Geography'), pic: 'compass', say: 'gameDeepGeography' },
+  { id: 'life', title: B('Lewensvaardighede', 'Life skills'), pic: 'smiling-face-with-smiling-eyes', say: 'gameDeepLife' },
 ];
 
 type Modules = Record<string, Record<string, unknown>>;
