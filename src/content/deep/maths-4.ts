@@ -221,7 +221,7 @@ const U32: Unit = {
     k(4, ['ŉ Leerder sê 2 000 ÷ 25 = 80 res 5. Is dit moontlik?', 'A learner says 2 000 ÷ 25 = 80 remainder 5. Is that possible?'], ['Nee; 25 × 80 = 2 000, so die res moet 0 wees.', 'No; 25 × 80 = 2 000, so the remainder must be 0.'], [['Ja; 5 is kleiner as 25.', 'Yes; 5 is smaller than 25.'], ['Ja; 80 × 25 = 2 005.', 'Yes; 80 × 25 = 2 005.'], ['Nee; die res moet 25 wees.', 'No; the remainder must be 25.']], ['25 × 80 = 2 000 presies. Daar is niks oor nie.', '25 × 80 = 2 000 exactly. Nothing is left.']),
     kn(4, ['ŉ Boer het 1 850 kg mielies. Dit word in sakke van 25 kg gepak en elke sak verkoop vir R60. Hoeveel geld kry hy?', 'A farmer has 1 850 kg of maize. It is packed in 25 kg bags and each bag sells for R60. How much money does he get?'], R(1850 / 25 * 60), [R(44400), R(4040), R(4450)], ['1 850 ÷ 25 = 74 sakke; 74 × R60 = R4 440.', '1 850 ÷ 25 = 74 bags; 74 × R60 = R4 440.'], 'ear-of-corn'),
     k(4, ['Watter deling het ŉ res?', 'Which division has a remainder?'], ['840 ÷ 16', '840 ÷ 16'], [['840 ÷ 12', '840 ÷ 12'], ['840 ÷ 24', '840 ÷ 24'], ['840 ÷ 35', '840 ÷ 35']], ['16 × 52 = 832, so 840 ÷ 16 = 52 res 8. Die ander gaan presies: 70, 35 en 24.', '16 × 52 = 832, so 840 ÷ 16 = 52 remainder 8. The others go exactly: 70, 35 and 24.']),
-    k(4, ['Sonder om te bereken: 7 200 ÷ 12 is … 7 200 ÷ 24.', 'Without calculating: 7 200 ÷ 12 is … 7 200 ÷ 24.'], ['twee keer so groot soos', 'twice as big as'], [['die helfte van', 'half of'], ['dieselfde as', 'the same as'], ['12 meer as', '12 more than']], ['ʼN deler wat dubbel so groot is, gee ŉ antwoord wat half so groot is (600 teenoor 300).', 'A divisor that is twice as big gives an answer half as big (600 versus 300).']),
+    k(4, ['Sonder om te bereken: 7 200 ÷ 12 is … 7 200 ÷ 24.', 'Without calculating: 7 200 ÷ 12 is … 7 200 ÷ 24.'], ['twee keer so groot soos', 'twice as big as'], [['die helfte van', 'half of'], ['dieselfde as', 'the same as'], ['12 meer as', '12 more than']], ['ŉ deler wat dubbel so groot is, gee ŉ antwoord wat half so groot is (600 teenoor 300).', 'A divisor that is twice as big gives an answer half as big (600 versus 300).']),
     k(4, ['ŉ Leerder reken 654 ÷ 45 = 13 res 69. Wat het skeefgeloop?', 'A learner works out 654 ÷ 45 = 13 remainder 69. What went wrong?'], ['Die res 69 is groter as 45, so nog ŉ 45 pas in: 14 res 24.', 'The remainder 69 is bigger than 45, so another 45 fits: 14 remainder 24.'], [['45 × 13 is nie 585 nie.', '45 × 13 is not 585.'], ['Die res moet altyd 0 wees.', 'The remainder must always be 0.'], ['Sy moes 654 met 45 vermenigvuldig.', 'She had to multiply 654 by 45.']], ['45 × 13 = 585 en 654 − 585 = 69. Maar 69 > 45, dus kan nog ŉ 45 afgetrek word.', '45 × 13 = 585 and 654 − 585 = 69. But 69 > 45, so another 45 can be taken away.']),
     kn(5, ['ŉ Skool kry R4 875 deur koekies teen R15 elk te verkoop. Hoeveel koekies is verkoop?', 'A school raises R4 875 by selling cupcakes at R15 each. How many cupcakes were sold?'], '325', ['315', N(3250), '335'], ['15 × 300 = 4 500; 4 875 − 4 500 = 375; 15 × 25 = 375. Dus 325.', '15 × 300 = 4 500; 4 875 − 4 500 = 375; 15 × 25 = 375. So 325.'], 'cupcake'),
     kn(5, ['ŉ Bakkery bak 1 550 broodjies en pak hulle in sakkies van 12. Net volle sakkies word verkoop teen R18 elk. Hoeveel geld kry hulle?', 'A bakery bakes 1 550 rolls and packs them in bags of 12. Only full bags are sold, at R18 each. How much money do they get?'], R(129 * 18), [R(2340), R(2232), R(1550)], ['1 550 ÷ 12 = 129 res 2; 129 × R18 = R2 322.', '1 550 ÷ 12 = 129 remainder 2; 129 × R18 = R2 322.'], 'bread'),
@@ -287,7 +287,7 @@ const U33: Unit = {
     {
       title: B('Die faktorreënboog', 'The factor rainbow'),
       text: B(
-        'Skryf die faktore van 24 in volgorde: 1, 2, 3, 4, 6, 8, 12, 24. Verbind die eerste met die laaste, die tweede met die een voor laaste, ensovoorts. Elke boog is ŉ faktorpaar en alle pare het 24 as produk.\n\nOns noem dit ŉ reënboog. As die twee punte van ŉ boog dieselfde getal is (soos 6 × 6), het die getal ŉ vierkantsgetal-eienskap.',
+        'Skryf die faktore van 24 in volgorde: 1, 2, 3, 4, 6, 8, 12, 24. Verbind die eerste met die laaste, die tweede met die een voor laaste, ensovoorts. Elke boog is ŉ faktorpaar en alle pare het 24 as produk.\n\nOns noem dit ŉ reënboog. As die twee punte van ŉ boog dieselfde getal sou wees (soos 6 × 6), is die getal ŉ vierkantsgetal.',
         'Write the factors of 24 in order: 1, 2, 3, 4, 6, 8, 12, 24. Join the first with the last, the second with the second last, and so on. Each arc is a factor pair, and every pair has 24 as its product.\n\nThis is called a rainbow. If the two ends of an arc would be the same number (like 6 × 6), the number is a square number.',
       ),
       diagram: {
@@ -299,7 +299,7 @@ const U33: Unit = {
     {
       title: B('Veelvoude, GGF en KGV', 'Multiples, HCF and LCM'),
       text: B(
-        'ŉ Veelvoud is wat jy kry as jy ŉ getal met 1, 2, 3 … vermenigvuldig. Veelvoude van 6: 6, 12, 18, 24 … Veelvoude van 8: 8, 16, 24, 32 …\n\n24 en 48 is albei veelvoude van 6 én van 8: gemeenskaplike veelvoude. Die kleinste is die kleinste gemeenskaplike veelvoud (KGV) = 24.\n\nGemeenskaplike faktore van 18 en 30 is 1, 2, 3 en 6. Die grootste is die grootste gemeenskaplike faktor (GGF) = 6.',
+        'ŉ Veelvoud is wat jy kry as jy ŉ getal met 1, 2, 3 … vermenigvuldig. Veelvoude van 6: 6, 12, 18, 24 … Veelvoude van 8: 8, 16, 24, 32 …\n\n24 en 48 is albei veelvoude van 6 én van 8: gemene veelvoude. Die kleinste is die kleinste gemene veelvoud (KGV) = 24.\n\nGemeenskaplike faktore van 18 en 30 is 1, 2, 3 en 6. Die grootste is die grootste gemene faktor (GGF) = 6.',
         'A multiple is what you get when you multiply a number by 1, 2, 3 … Multiples of 6: 6, 12, 18, 24 … Multiples of 8: 8, 16, 24, 32 …\n\n24 and 48 are multiples of both 6 and 8: common multiples. The smallest is the lowest common multiple (LCM) = 24.\n\nCommon factors of 18 and 30 are 1, 2, 3 and 6. The biggest is the highest common factor (HCF) = 6.',
       ),
       diagram: {
@@ -308,7 +308,7 @@ const U33: Unit = {
           { id: 'm6', x: cell(6)[0], y: cell(6)[1], name: B('6: eerste veelvoud van 6', '6: first multiple of 6'), info: B('Blou blokkies is veelvoude van 6.', 'Blue blocks are multiples of 6.') },
           { id: 'm8', x: cell(8)[0], y: cell(8)[1], name: B('8: eerste veelvoud van 8', '8: first multiple of 8'), info: B('Geel blokkies is veelvoude van 8.', 'Yellow blocks are multiples of 8.') },
           { id: 'both24', x: cell(24)[0], y: cell(24)[1], name: B('24: die KGV', '24: the LCM'), info: B('Groen: veelvoud van albei. 24 is die eerste, dus die KGV van 6 en 8.', 'Green: a multiple of both. 24 is the first, so the LCM of 6 and 8.') },
-          { id: 'both48', x: cell(48)[0], y: cell(48)[1], name: B('48: nog ŉ gemeenskaplike veelvoud', '48: another common multiple'), info: B('48 = 2 × 24. Gemeenskaplike veelvoude is self veelvoude van die KGV.', '48 = 2 × 24. Common multiples are themselves multiples of the LCM.') },
+          { id: 'both48', x: cell(48)[0], y: cell(48)[1], name: B('48: nog ŉ gemene veelvoud', '48: another common multiple'), info: B('48 = 2 × 24. Gemeenskaplike veelvoude is self veelvoude van die KGV.', '48 = 2 × 24. Common multiples are themselves multiples of the LCM.') },
           { id: 'm30', x: cell(30)[0], y: cell(30)[1], name: B('30: net ŉ veelvoud van 6', '30: only a multiple of 6'), info: B('30 is nie in die 8-tafel nie.', '30 is not in the 8 times table.') },
         ],
       },
@@ -336,8 +336,8 @@ const U33: Unit = {
     kn(1, ['Watter getal is ŉ veelvoud van 8?', 'Which number is a multiple of 8?'], '56', ['18', '52', '60'], ['8 × 7 = 56.', '8 × 7 = 56.']),
     kn(1, ['Watter getal is deur 5 deelbaar?', 'Which number is divisible by 5?'], N(1235), [N(1234), N(1236), N(1238)], ['Dit eindig op 5.', 'It ends in 5.']),
     kn(2, ['Hoeveel faktore het 36?', 'How many factors does 36 have?'], '9', ['8', '10', '6'], ['1, 2, 3, 4, 6, 9, 12, 18, 36: nege.', '1, 2, 3, 4, 6, 9, 12, 18, 36: nine.']),
-    kn(2, ['Wat is die GGF (grootste gemeenskaplike faktor) van 18 en 30?', 'What is the HCF (highest common factor) of 18 and 30?'], '6', ['3', '9', '90'], ['Faktore van 18: 1, 2, 3, 6, 9, 18. Van 30: 1, 2, 3, 5, 6, 10, 15, 30. Grootste gemeenskaplik: 6.', 'Factors of 18: 1, 2, 3, 6, 9, 18. Of 30: 1, 2, 3, 5, 6, 10, 15, 30. Largest in common: 6.']),
-    kn(2, ['Wat is die KGV (kleinste gemeenskaplike veelvoud) van 6 en 8?', 'What is the LCM (lowest common multiple) of 6 and 8?'], '24', ['48', '14', '12'], ['Veelvoude van 6: 6, 12, 18, 24. Van 8: 8, 16, 24. Eerste gemeenskaplike: 24.', 'Multiples of 6: 6, 12, 18, 24. Of 8: 8, 16, 24. First in common: 24.']),
+    kn(2, ['Wat is die GGF (grootste gemene faktor) van 18 en 30?', 'What is the HCF (highest common factor) of 18 and 30?'], '6', ['3', '9', '90'], ['Faktore van 18: 1, 2, 3, 6, 9, 18. Van 30: 1, 2, 3, 5, 6, 10, 15, 30. Grootste gemene: 6.', 'Factors of 18: 1, 2, 3, 6, 9, 18. Of 30: 1, 2, 3, 5, 6, 10, 15, 30. Largest in common: 6.']),
+    kn(2, ['Wat is die KGV (kleinste gemene veelvoud) van 6 en 8?', 'What is the LCM (lowest common multiple) of 6 and 8?'], '24', ['48', '14', '12'], ['Veelvoude van 6: 6, 12, 18, 24. Van 8: 8, 16, 24. Eerste gemene: 24.', 'Multiples of 6: 6, 12, 18, 24. Of 8: 8, 16, 24. First in common: 24.']),
     kn(2, ['Watter getal is deur 3 deelbaar?', 'Which number is divisible by 3?'], N(4572), [N(4571), N(4573), N(4574)], ['4 + 5 + 7 + 2 = 18, en 18 is deur 3 deelbaar.', '4 + 5 + 7 + 2 = 18, and 18 is divisible by 3.']),
     kn(2, ['Watter getal is deur 9 deelbaar?', 'Which number is divisible by 9?'], N(2358), [N(2359), N(2357), N(2360)], ['2 + 3 + 5 + 8 = 18, deur 9 deelbaar.', '2 + 3 + 5 + 8 = 18, divisible by 9.']),
     kn(2, ['Watter getal is deur 4 deelbaar?', 'Which number is divisible by 4?'], N(1324), [N(1322), N(1326), N(1334)], ['Die laaste twee syfers, 24, is deur 4 deelbaar.', 'The last two digits, 24, are divisible by 4.']),
@@ -352,8 +352,236 @@ const U33: Unit = {
     k(4, ['Watter paar getalle het ŉ GGF van 6?', 'Which pair of numbers has an HCF of 6?'], ['12 en 18', '12 and 18'], [['12 en 24', '12 and 24'], ['9 en 15', '9 and 15'], ['8 en 20', '8 and 20']], ['Hul GGF’s is 6, 12, 3 en 4 onderskeidelik.', 'Their HCFs are 6, 12, 3 and 4 respectively.']),
     kn(4, ['Sipho het 24 rooi en 36 blou krale. Hy maak identiese armbande met al die krale. Wat is die grootste aantal armbande?', 'Sipho has 24 red and 36 blue beads. He makes identical bracelets using all the beads. What is the greatest number of bracelets?'], '12', ['6', '24', '72'], ['GGF van 24 en 36 is 12; elke armband kry 2 rooi en 3 blou krale.', 'The HCF of 24 and 36 is 12; each bracelet gets 2 red and 3 blue beads.'], 'prayer-beads'),
     kn(4, ['Twee ligte flits, een elke 15 s en een elke 20 s. Hulle flits nou saam. Na hoeveel sekondes flits hulle weer saam?', 'Two lights flash, one every 15 s and one every 20 s. They flash together now. After how many seconds do they next flash together?'], '60', ['5', '35', '300'], ['KGV van 15 en 20 is 60.', 'The LCM of 15 and 20 is 60.'], 'light-bulb'),
-    k(5, ['ŉ Getal is deur 4 én deur 6 deelbaar. Deur watter van hierdie MOET dit ook deelbaar wees?', 'A number is divisible by both 4 and 6. Which of these MUST it also be divisible by?'], ['12', '12'], [['24', '24'], ['8', '8'], ['18', '18']], ['Dit is ŉ gemeenskaplike veelvoud van 4 en 6, dus ŉ veelvoud van hul KGV, 12. Maar 12 self is nie deur 24, 8 of 18 deelbaar nie.', 'It is a common multiple of 4 and 6, so a multiple of their LCM, 12. But 12 itself is not divisible by 24, 8 or 18.']),
+    k(5, ['ŉ Getal is deur 4 én deur 6 deelbaar. Deur watter van hierdie MOET dit ook deelbaar wees?', 'A number is divisible by both 4 and 6. Which of these MUST it also be divisible by?'], ['12', '12'], [['24', '24'], ['8', '8'], ['18', '18']], ['Dit is ŉ gemene veelvoud van 4 en 6, dus ŉ veelvoud van hul KGV, 12. Maar 12 self is nie deur 24, 8 of 18 deelbaar nie.', 'It is a common multiple of 4 and 6, so a multiple of their LCM, 12. But 12 itself is not divisible by 24, 8 or 18.']),
     kn(5, ['Wat is die kleinste getal wat deur 2, 3, 4, 5 én 6 deelbaar is?', 'What is the smallest number divisible by 2, 3, 4, 5 and 6?'], '60', ['30', '120', '12'], ['Dit moet deur 4 en 5 en 3 deelbaar wees: 4 × 3 × 5 = 60. 30 is nie deur 4 deelbaar nie.', 'It must be divisible by 4, 5 and 3: 4 × 3 × 5 = 60. 30 is not divisible by 4.']),
     kn(5, ['Hoeveel faktore het 48?', 'How many factors does 48 have?'], '10', ['8', '9', '12'], ['1, 2, 3, 4, 6, 8, 12, 16, 24, 48: tien. (Dis nie ŉ vierkantsgetal nie, dus ŉ ewe aantal.)', '1, 2, 3, 4, 6, 8, 12, 16, 24, 48: ten. (It is not a square number, so the count is even.)']),
+  ],
+};
+
+// ───────────────────────── Unit 34: mixed numbers and fractions of amounts ─────────────────────────
+
+const FRACTION_BAR = `
+${rect(40, 100, 80, 60, '#ffd6a5')}${rect(120, 100, 80, 60, '#ffd6a5')}${rect(200, 100, 80, 60, '#ffd6a5')}${rect(280, 100, 80, 60, '#fff')}
+<path d="M40 88 V78 H360 V88 M200 78 V70" fill="none" ${STROKE}/>
+<path d="M40 172 V182 H280 V172" fill="none" ${STROKE}/>
+`;
+
+const U34: Unit = {
+  id: 'maths-fractions-amounts',
+  title: B('Gemengde getalle en breuke van hoeveelhede', 'Mixed numbers and fractions of amounts'),
+  blurb: B('Vind 3/4 van 120, skakel tussen onegte breuke en gemengde getalle, en los winkel-probleme op.', 'Find 3/4 of 120, switch between improper fractions and mixed numbers, and solve shopping problems.'),
+  pic: 'chocolate-bar',
+  ages: ['9-11'],
+  pages: [
+    {
+      title: B('ŉ Breuk van ŉ hoeveelheid', 'A fraction of an amount'),
+      text: B(
+        'Om 3/4 van 120 te vind: verdeel 120 in 4 gelyke dele (die noemer vertel hoeveel dele), en neem 3 daarvan (die teller vertel hoeveel jy neem).\n120 ÷ 4 = 30. Dan 3 × 30 = 90.\n\nDus 3/4 van 120 = 90. Die reël: deel deur die noemer, vermenigvuldig met die teller. Tik die kolle op die prent.',
+        'To find 3/4 of 120: split 120 into 4 equal parts (the denominator tells how many parts), and take 3 of them (the numerator tells how many you take).\n120 ÷ 4 = 30. Then 3 × 30 = 90.\n\nSo 3/4 of 120 = 90. The rule: divide by the denominator, multiply by the numerator. Tap the dots on the picture.',
+      ),
+      diagram: {
+        svg: FRACTION_BAR,
+        parts: [
+          { id: 'whole', x: 200, y: 70, name: B('Die geheel: 120', 'The whole: 120'), info: B('Die hele staaf stel 120 voor.', 'The whole bar stands for 120.') },
+          { id: 'one', x: 80, y: 130, name: B('Een deel: 120 ÷ 4 = 30', 'One part: 120 ÷ 4 = 30'), info: B('Die noemer is 4, dus vier gelyke dele van 30.', 'The denominator is 4, so four equal parts of 30.') },
+          { id: 'three', x: 160, y: 182, name: B('3 dele: 3 × 30 = 90', '3 parts: 3 × 30 = 90'), info: B('Die teller is 3: die gearseerde dele is 3/4 van 120.', 'The numerator is 3: the shaded parts are 3/4 of 120.') },
+          { id: 'empty', x: 320, y: 130, name: B('Die res: 30', 'The rest: 30'), info: B('Die ongearseerde deel is 1/4 van 120 = 30.', 'The unshaded part is 1/4 of 120 = 30.') },
+        ],
+      },
+    },
+    {
+      title: B('Meer voorbeelde', 'More examples'),
+      text: B(
+        '• 2/3 van 45: 45 ÷ 3 = 15; 2 × 15 = 30.\n• 5/8 van R96: R96 ÷ 8 = R12; 5 × R12 = R60.\n• 1/2 van 5: 5 ÷ 2 = 2 1/2. Die antwoord hoef nie ŉ heelgetal te wees nie.\n\nOnthou: ŉ breuk is ook ŉ deling. 3/4 beteken 3 ÷ 4. As 3 pizzas deur 4 kinders gedeel word, kry elkeen 3/4 van ŉ pizza.',
+        '• 2/3 of 45: 45 ÷ 3 = 15; 2 × 15 = 30.\n• 5/8 of R96: R96 ÷ 8 = R12; 5 × R12 = R60.\n• 1/2 of 5: 5 ÷ 2 = 2 1/2. The answer need not be a whole number.\n\nRemember: a fraction is also a division. 3/4 means 3 ÷ 4. If 3 pizzas are shared among 4 children, each gets 3/4 of a pizza.',
+      ),
+      pic: 'pizza',
+    },
+    {
+      title: B('Onegte breuke en gemengde getalle', 'Improper fractions and mixed numbers'),
+      text: B(
+        'ŉ Onegte breuk het ŉ teller groter as of gelyk aan die noemer, soos 17/5. Dit beteken meer as een geheel. ŉ Gemengde getal het ŉ heelgetal en ŉ breuk, soos 3 2/5.\n\n17/5 → 17 ÷ 5 = 3 res 2, dus 3 2/5.\n2 3/4 → 2 × 4 + 3 = 11, dus 11/4.\n\nDie res word die teller; die noemer bly dieselfde.',
+        'An improper fraction has a numerator bigger than or equal to the denominator, such as 17/5. It means more than one whole. A mixed number has a whole number and a fraction, such as 3 2/5.\n\n17/5 → 17 ÷ 5 = 3 remainder 2, so 3 2/5.\n2 3/4 → 2 × 4 + 3 = 11, so 11/4.\n\nThe remainder becomes the numerator; the denominator stays the same.',
+      ),
+      pic: 'input-numbers',
+    },
+    {
+      title: B('Optel en aftrek met gemengde getalle', 'Adding and subtracting mixed numbers'),
+      text: B(
+        'Tel eers die heelgetalle by, dan die breuke. Maak seker die noemers is dieselfde:\n1 3/4 + 2 1/2 = 1 3/4 + 2 2/4 = 3 5/4 = 4 1/4.\n\nAftrek van ŉ heelgetal: 5 − 2 3/8. Dink aan 5 as 4 8/8. Dan 4 8/8 − 2 3/8 = 2 5/8.\n\nWanneer die breukdeel groter as een word, maak weer ŉ heelgetal daarvan.',
+        'Add the whole numbers first, then the fractions. Make sure the denominators are the same:\n1 3/4 + 2 1/2 = 1 3/4 + 2 2/4 = 3 5/4 = 4 1/4.\n\nSubtracting from a whole number: 5 − 2 3/8. Think of 5 as 4 8/8. Then 4 8/8 − 2 3/8 = 2 5/8.\n\nWhen the fraction part becomes more than one, turn it into a whole number again.',
+      ),
+      pic: 'plus',
+    },
+    {
+      title: B('Probleme oplos', 'Solving problems'),
+      text: B(
+        'Sam het R250. Hy spandeer 1/5 op ŉ boek en 2/5 op ŉ hemp. 1/5 + 2/5 = 3/5 is gespandeer. 1/5 van R250 = R50, dus 3/5 = R150 en R100 bly oor.\n\nOm breuke te vergelyk, gebruik gelyke noemers: 7/10 = 70/100 en 3/4 = 75/100, dus 3/4 is groter.\n\nSoek in ŉ woordsom "wat as geheel" en "watter deel": dit help jou kies tussen vermenigvuldig en deel.',
+        'Sam has R250. He spends 1/5 on a book and 2/5 on a shirt. 1/5 + 2/5 = 3/5 is spent. 1/5 of R250 = R50, so 3/5 = R150 and R100 is left.\n\nTo compare fractions, use equal denominators: 7/10 = 70/100 and 3/4 = 75/100, so 3/4 is bigger.\n\nIn a word problem look for "what is the whole" and "what part": it helps you choose between multiplying and dividing.',
+      ),
+      pic: 'money-bag',
+      fun: B('Die Egiptenare het byna net breuke met 1 bo (1/2, 1/3, 1/4 …) gebruik en ander as sulke sommes geskryf: 3/4 was 1/2 + 1/4.', 'The Egyptians used almost only fractions with 1 on top (1/2, 1/3, 1/4 …) and wrote others as sums: 3/4 was 1/2 + 1/4.'),
+    },
+  ],
+  asks: [
+    kn(1, ['Wat is 1/4 van 120?', 'What is 1/4 of 120?'], '30', ['40', '480', '24'], ['120 ÷ 4 = 30.', '120 ÷ 4 = 30.']),
+    k(1, ['Watter een is ŉ onegte breuk?', 'Which one is an improper fraction?'], ['7/4', '7/4'], [['3/4', '3/4'], ['4/7', '4/7'], ['2 1/4', '2 1/4']], ['Die teller (7) is groter as die noemer (4).', 'The numerator (7) is bigger than the denominator (4).']),
+    kn(1, ['Skryf 2 3/4 as ŉ onegte breuk.', 'Write 2 3/4 as an improper fraction.'], '11/4', ['6/4', '23/4', '5/4'], ['2 × 4 + 3 = 11, noemer 4.', '2 × 4 + 3 = 11, denominator 4.']),
+    kn(1, ['Wat is 1/2 van 18?', 'What is 1/2 of 18?'], '9', ['36', '6', '16'], ['18 ÷ 2 = 9.', '18 ÷ 2 = 9.']),
+    kn(2, ['Wat is 3/4 van 120?', 'What is 3/4 of 120?'], '90', ['30', '40', '360'], ['120 ÷ 4 = 30; 3 × 30 = 90.', '120 ÷ 4 = 30; 3 × 30 = 90.']),
+    kn(2, ['Wat is 2/3 van 45?', 'What is 2/3 of 45?'], '30', ['15', '90', '23'], ['45 ÷ 3 = 15; 2 × 15 = 30.', '45 ÷ 3 = 15; 2 × 15 = 30.']),
+    kn(2, ['Wat is 5/8 van R96?', 'What is 5/8 of R96?'], 'R60', ['R12', 'R36', 'R480'], ['R96 ÷ 8 = R12; 5 × R12 = R60.', 'R96 ÷ 8 = R12; 5 × R12 = R60.']),
+    kn(2, ['Skryf 17/5 as ŉ gemengde getal.', 'Write 17/5 as a mixed number.'], '3 2/5', ['3 1/5', '2 3/5', '3 3/5'], ['17 ÷ 5 = 3 res 2.', '17 ÷ 5 = 3 remainder 2.']),
+    kn(2, ['Bereken 5 − 2 3/8.', 'Work out 5 − 2 3/8.'], '2 5/8', ['3 3/8', '2 3/8', '3 5/8'], ['5 = 4 8/8; 4 8/8 − 2 3/8 = 2 5/8.', '5 = 4 8/8; 4 8/8 − 2 3/8 = 2 5/8.']),
+    kn(2, ['Mpho lees 3/5 van ŉ boek van 150 bladsye. Hoeveel bladsye het sy gelees?', 'Mpho reads 3/5 of a 150-page book. How many pages has she read?'], '90', ['30', '50', '450'], ['150 ÷ 5 = 30; 3 × 30 = 90.', '150 ÷ 5 = 30; 3 × 30 = 90.'], 'open-book'),
+    kn(3, ['Bereken 1 3/4 + 2 1/2.', 'Work out 1 3/4 + 2 1/2.'], '4 1/4', ['3 4/6', '4 1/2', '3 3/4'], ['1 3/4 + 2 2/4 = 3 5/4 = 4 1/4.', '1 3/4 + 2 2/4 = 3 5/4 = 4 1/4.']),
+    kn(3, ['Sam het R250. Hy spandeer 1/5 op ŉ boek en 2/5 op ŉ hemp. Hoeveel het hy oor?', 'Sam has R250. He spends 1/5 on a book and 2/5 on a shirt. How much is left?'], 'R100', ['R150', 'R50', 'R200'], ['1/5 + 2/5 = 3/5 gespandeer; 2/5 van R250 = R100 oor.', '1/5 + 2/5 = 3/5 spent; 2/5 of R250 = R100 left.'], 'money-bag'),
+    kn(3, ['Skryf 7/4 as ŉ gemengde getal.', 'Write 7/4 as a mixed number.'], '1 3/4', ['1 1/4', '3 1/4', '1 3/7'], ['7 ÷ 4 = 1 res 3.', '7 ÷ 4 = 1 remainder 3.']),
+    k(3, ['3 pizzas word gelykop onder 4 kinders gedeel. Hoeveel kry elkeen?', '3 pizzas are shared equally among 4 children. How much does each get?'], ['3/4 van ŉ pizza', '3/4 of a pizza'], [['4/3 van ŉ pizza', '4/3 of a pizza'], ['1/4 van ŉ pizza', '1/4 of a pizza'], ['1 1/2 pizzas', '1 1/2 pizzas']], ['Breuk is deling: 3 ÷ 4 = 3/4.', 'A fraction is a division: 3 ÷ 4 = 3/4.'], 'pizza'),
+    kn(3, ['Wat is 3/8 van 64?', 'What is 3/8 of 64?'], '24', ['8', '16', '192'], ['64 ÷ 8 = 8; 3 × 8 = 24.', '64 ÷ 8 = 8; 3 × 8 = 24.']),
+    kn(3, ['Skryf 4 2/3 as ŉ onegte breuk.', 'Write 4 2/3 as an improper fraction.'], '14/3', ['42/3', '8/3', '12/3'], ['4 × 3 + 2 = 14, noemer 3.', '4 × 3 + 2 = 14, denominator 3.']),
+    k(4, ['Watter is meer: 3/5 van 70 of 2/3 van 60?', 'Which is more: 3/5 of 70 or 2/3 of 60?'], ['3/5 van 70 (42 teenoor 40)', '3/5 of 70 (42 versus 40)'], [['2/3 van 60', '2/3 of 60'], ['Hulle is gelyk.', 'They are equal.'], ['Mens kan nie sê sonder ŉ sakrekenaar nie.', 'You cannot tell without a calculator.']], ['70 ÷ 5 = 14; 3 × 14 = 42. 60 ÷ 3 = 20; 2 × 20 = 40.', '70 ÷ 5 = 14; 3 × 14 = 42. 60 ÷ 3 = 20; 2 × 20 = 40.']),
+    kn(4, ['ŉ Tenk hou 240 ℓ. Drie agstes word gebruik. Hoeveel liter bly oor?', 'A tank holds 240 ℓ. Three eighths are used. How many litres are left?'], '150 ℓ', ['90 ℓ', '210 ℓ', '160 ℓ'], ['240 ÷ 8 = 30; 3 × 30 = 90 gebruik; 240 − 90 = 150.', '240 ÷ 8 = 30; 3 × 30 = 90 used; 240 − 90 = 150.'], 'droplet'),
+    k(4, ['Watter is groter, 7/10 of 3/4, en hoekom?', 'Which is bigger, 7/10 or 3/4, and why?'], ['3/4, want 3/4 = 75/100 en 7/10 = 70/100', '3/4, because 3/4 = 75/100 and 7/10 = 70/100'], [['7/10, want 7 is groter as 3', '7/10, because 7 is bigger than 3'], ['7/10, want 10 is groter as 4', '7/10, because 10 is bigger than 4'], ['Hulle is gelyk.', 'They are equal.']], ['Gebruik gelyke noemers om te vergelyk.', 'Use equal denominators to compare.']),
+    k(4, ['Lerato sê 2/5 van 30 = 30 ÷ 2 × 5 = 75. Wat is verkeerd?', 'Lerato says 2/5 of 30 = 30 ÷ 2 × 5 = 75. What is wrong?'], ['Sy het deur die teller gedeel; dit moes 30 ÷ 5 × 2 = 12 wees.', 'She divided by the numerator; it should be 30 ÷ 5 × 2 = 12.'], [['Niks; 75 is reg.', 'Nothing; 75 is correct.'], ['2/5 van 30 is groter as 30.', '2/5 of 30 is more than 30.'], ['Sy moes 2/5 by 30 optel.', 'She should have added 2/5 to 30.']], ['2/5 is minder as 1 geheel, so die antwoord moet minder as 30 wees.', '2/5 is less than one whole, so the answer must be less than 30.']),
+    kn(4, ['Zinhle hardloop 2 3/4 km op Maandag en 3 1/2 km op Dinsdag. Hoe ver altesaam?', 'Zinhle runs 2 3/4 km on Monday and 3 1/2 km on Tuesday. How far altogether?'], '6 1/4 km', ['5 1/4 km', '5 4/6 km', '6 1/2 km'], ['2 3/4 + 3 2/4 = 5 5/4 = 6 1/4.', '2 3/4 + 3 2/4 = 5 5/4 = 6 1/4.'], 'person-running'),
+    kn(5, ['ŉ Baadjie kos R480. ŉ Kwart van die prys word afgetrek, en dan nog ŉ derde van die NUWE prys. Wat is die finale prys?', 'A jacket costs R480. A quarter of the price is taken off, then a third of the NEW price is taken off. What is the final price?'], 'R240', ['R360', 'R200', 'R120'], ['R480 − R120 = R360; ŉ derde van R360 is R120; R360 − R120 = R240.', 'R480 − R120 = R360; a third of R360 is R120; R360 − R120 = R240.'], 'coat'),
+    k(5, ['Watter breuk van 2 m is 50 cm?', 'What fraction of 2 m is 50 cm?'], ['1/4', '1/4'], [['1/2', '1/2'], ['1/40', '1/40'], ['1/3', '1/3']], ['2 m = 200 cm; 50/200 = 1/4.', '2 m = 200 cm; 50/200 = 1/4.']),
+    kn(5, ['Ek dink aan ŉ getal. 3/4 daarvan is 36. Wat is die getal?', 'I am thinking of a number. 3/4 of it is 36. What is the number?'], '48', ['27', '108', '12'], ['3 dele = 36, so 1 deel = 12 en 4 dele = 48.', '3 parts = 36, so 1 part = 12 and 4 parts = 48.']),
+  ],
+};
+
+// ───────────────────────── Unit 35: angles ─────────────────────────
+
+/** a filled angle sector at (cx,cy) from the horizontal ray anticlockwise through `deg` degrees, with its two rays */
+const angleSector = (cx: number, cy: number, r: number, deg: number, fill: string) => {
+  const rad = (deg * Math.PI) / 180;
+  const ex = cx + r * Math.cos(rad);
+  const ey = cy - r * Math.sin(rad);
+  const rayEnd = (len: number) => `${(cx + len * Math.cos(rad)).toFixed(1)} ${(cy - len * Math.sin(rad)).toFixed(1)}`;
+  const shape =
+    deg >= 360
+      ? `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${fill}" ${STROKE}/>`
+      : `<path d="M${cx} ${cy} L${cx + r} ${cy} A${r} ${r} 0 ${deg > 180 ? 1 : 0} 0 ${ex.toFixed(1)} ${ey.toFixed(1)} Z" fill="${fill}" stroke="none"/>`;
+  const rays = deg >= 360 ? '' : `<path d="M${cx + 62} ${cy} L${cx} ${cy} L${rayEnd(62)}" fill="none" ${STROKE}/>`;
+  return `${shape}${rays}<circle cx="${cx}" cy="${cy}" r="3.5" fill="#333"/>`;
+};
+const ANGLES = [
+  angleSector(70, 105, 46, 40, '#cfe8f7'),
+  angleSector(200, 105, 46, 90, '#d5ecc2'),
+  angleSector(335, 105, 46, 130, '#ffe3a8'),
+  angleSector(70, 235, 46, 180, '#f6b8c6'),
+  angleSector(200, 235, 46, 240, '#e3d4f7'),
+  angleSector(335, 235, 46, 360, '#ffd6a5'),
+].join('');
+const mid = (cx: number, cy: number, deg: number, f = 0.55 * 46): [number, number] => [Math.round(cx + f * Math.cos((Math.min(deg, 180) / 2 * Math.PI) / 180)), Math.round(cy - f * Math.sin((Math.min(deg, 180) / 2 * Math.PI) / 180))];
+
+const CLOCK = (() => {
+  const cx = 200, cy = 150, r = 115;
+  let s = `<circle cx="${cx}" cy="${cy}" r="${r}" fill="#fff" ${STROKE}/>`;
+  s += `<path d="M${cx} ${cy} L${cx} ${cy - 90} A90 90 0 0 1 ${(cx + 90 * Math.sin(Math.PI * 2 / 3)).toFixed(1)} ${(cy - 90 * Math.cos(Math.PI * 2 / 3)).toFixed(1)} Z" fill="#cfe8f7" ${STROKE}/>`;
+  for (let h = 0; h < 12; h++) {
+    const a = (h * Math.PI) / 6;
+    s += `<path d="M${(cx + (r - 12) * Math.sin(a)).toFixed(1)} ${(cy - (r - 12) * Math.cos(a)).toFixed(1)} L${(cx + (r - 2) * Math.sin(a)).toFixed(1)} ${(cy - (r - 2) * Math.cos(a)).toFixed(1)}" stroke="#333" stroke-width="3"/>`;
+  }
+  s += `<path d="M${cx} ${cy} L${cx} ${cy - 100}" stroke="#d94b4b" stroke-width="5" stroke-linecap="round"/>`;
+  s += `<path d="M${cx} ${cy} L${(cx + 100 * Math.sin(Math.PI * 2 / 3)).toFixed(1)} ${(cy - 100 * Math.cos(Math.PI * 2 / 3)).toFixed(1)}" stroke="#333" stroke-width="5" stroke-linecap="round"/>`;
+  s += `<circle cx="${cx}" cy="${cy}" r="6" fill="#333"/>`;
+  return s;
+})();
+
+const U35: Unit = {
+  id: 'maths-angles',
+  title: B('Hoeke', 'Angles'),
+  blurb: B('ŉ Hoek is hoeveel iets draai: leer skerp, stomp, gestrekte en inspringende hoeke ken, en meet draaie op ŉ horlosie.', 'An angle is how much something turns: learn acute, obtuse, straight and reflex angles, and measure turns on a clock.'),
+  pic: 'triangular-ruler',
+  ages: ['6-8', '9-11'],
+  pages: [
+    {
+      title: B('ŉ Hoek is ŉ draai', 'An angle is a turn'),
+      text: B(
+        'ŉ Hoek meet hoeveel ŉ lyn draai om dieselfde punt. Ons meet hoeke in grade (°).\n\nŉ Volle draai is 360°. ŉ Halwe draai is 180° en ŉ kwart draai is 90°. ŉ Kwart draai noem ons ŉ regte hoek: kyk na die hoek van ŉ bladsy of ŉ deur.\n\nHoe groter die draai, hoe groter die hoek.',
+        'An angle measures how much a line turns about the same point. We measure angles in degrees (°).\n\nA full turn is 360°. A half turn is 180° and a quarter turn is 90°. A quarter turn is called a right angle: look at the corner of a page or a door.\n\nThe bigger the turn, the bigger the angle.',
+      ),
+      pic: 'counterclockwise-arrows-button',
+    },
+    {
+      title: B('Die soorte hoeke', 'The kinds of angle'),
+      text: B(
+        '• Skerphoek: kleiner as 90°.\n• Regte hoek: presies 90°.\n• Stomphoek: tussen 90° en 180°.\n• Gestrekte hoek: presies 180° (ŉ reguit lyn).\n• Inspringende hoek: tussen 180° en 360°.\n• Volle draai: 360°.\n\nTik die kolle op die prent. Die gekleurde stuk wys elke hoek.',
+        '• Acute angle: smaller than 90°.\n• Right angle: exactly 90°.\n• Obtuse angle: between 90° and 180°.\n• Straight angle: exactly 180° (a straight line).\n• Reflex angle: between 180° and 360°.\n• Full turn (revolution): 360°.\n\nTap the dots on the picture. The coloured part shows each angle.',
+      ),
+      diagram: {
+        svg: ANGLES,
+        parts: [
+          { id: 'acute', x: mid(70, 105, 40)[0] + 12, y: mid(70, 105, 40)[1] - 2, name: B('Skerphoek (40°)', 'Acute angle (40°)'), info: B('Kleiner as ŉ regte hoek.', 'Smaller than a right angle.') },
+          { id: 'right', x: mid(200, 105, 90)[0], y: mid(200, 105, 90)[1], name: B('Regte hoek (90°)', 'Right angle (90°)'), info: B('ŉ Kwart draai; die hoek van ŉ vierkant.', 'A quarter turn; the corner of a square.') },
+          { id: 'obtuse', x: mid(335, 105, 130)[0], y: mid(335, 105, 130)[1], name: B('Stomphoek (130°)', 'Obtuse angle (130°)'), info: B('Groter as 90° maar kleiner as 180°.', 'Bigger than 90° but smaller than 180°.') },
+          { id: 'straight', x: 70, y: 215, name: B('Gestrekte hoek (180°)', 'Straight angle (180°)'), info: B('ŉ Halwe draai: die twee arms vorm ŉ reguit lyn.', 'A half turn: the two arms form a straight line.') },
+          { id: 'reflex', x: 190, y: 255, name: B('Inspringende hoek (240°)', 'Reflex angle (240°)'), info: B('Groter as 180°: meer as ŉ halwe draai.', 'Bigger than 180°: more than a half turn.') },
+          { id: 'turn', x: 335, y: 215, name: B('Volle draai (360°)', 'Full turn (360°)'), info: B('Die arm draai heeltemal rond en kom weer by die begin uit.', 'The arm turns all the way round and ends where it began.') },
+        ],
+      },
+    },
+    {
+      title: B('Hoeke op ŉ horlosie', 'Angles on a clock'),
+      text: B(
+        'ŉ Horlosie het 12 ure en ŉ volle draai is 360°. Dus is elke uur-streep 360° ÷ 12 = 30° van die volgende.\n\nDie minuutwyser draai van 12 na 4: 4 × 30° = 120° (ŉ stomphoek). Van 12 na 3 is 90° (ŉ regte hoek), en van 12 na 9 is 270°.\n\nDie uurwyser draai ook stadig: 30° in ŉ uur, dus ŉ halwe graad per minuut.',
+        'A clock has 12 hours and a full turn is 360°. So each hour mark is 360° ÷ 12 = 30° from the next.\n\nThe minute hand turns from 12 to 4: 4 × 30° = 120° (an obtuse angle). From 12 to 3 is 90° (a right angle), and from 12 to 9 is 270°.\n\nThe hour hand also turns slowly: 30° in an hour, so half a degree per minute.',
+      ),
+      diagram: {
+        svg: CLOCK,
+        parts: [
+          { id: 'twelve', x: 200, y: 49, name: B('Die 12', 'The 12'), info: B('Die beginpunt van die draai.', 'The starting point of the turn.') },
+          { id: 'one', x: 252, y: 51, name: B('Een uur = 30°', 'One hour = 30°'), info: B('360° ÷ 12 = 30° tussen twee uur-strepe.', '360° ÷ 12 = 30° between two hour marks.') },
+          { id: 'four', x: 291, y: 205, name: B('Die 4', 'The 4'), info: B('4 × 30° = 120° vanaf die 12.', '4 × 30° = 120° from the 12.') },
+          { id: 'sector', x: 225, y: 125, name: B('120°', '120°'), info: B('Die gekleurde stuk is die draai van die minuutwyser van 12 na 4: ŉ stomphoek.', 'The coloured part is the minute hand’s turn from 12 to 4: an obtuse angle.') },
+          { id: 'centre', x: 200, y: 150, name: B('Die middelpunt', 'The centre'), info: B('Al die hoeke begin hier, by die punt waar die wysers draai.', 'All the angles start here, at the point the hands turn about.') },
+        ],
+      },
+    },
+    {
+      title: B('Hoeke in vorms', 'Angles in shapes'),
+      text: B(
+        'ŉ Reghoek en ŉ vierkant het vier regte hoeke elk. ŉ Parallelogram wat nie ŉ reghoek is nie, het twee skerp en twee stomp hoeke: teenoorstaande hoeke is gelyk, en twee hoeke langs mekaar tel op tot 180°.\n\nAls ŉ parallelogram ŉ skerp hoek van 60° het, is die hoek langs dit 180° − 60° = 120°.',
+        'A rectangle and a square have four right angles each. A parallelogram that is not a rectangle has two acute and two obtuse angles: opposite angles are equal, and two angles next to each other add up to 180°.\n\nIf a parallelogram has an acute angle of 60°, the angle next to it is 180° − 60° = 120°.',
+      ),
+      pic: 'red-square',
+    },
+    {
+      title: B('Kruisende lyne', 'Crossing lines'),
+      text: B(
+        'Wanneer twee reguit lyne kruis, vorm hulle vier hoeke. Hoeke teenoor mekaar is gelyk. Hoeke langs mekaar vorm saam ŉ reguit lyn, so hulle tel op tot 180°.\n\nAs een hoek 40° is, is die een langs dit 180° − 40° = 140°. Die teenoorstaande hoek is weer 40°, en die vier hoeke tel op tot 40° + 140° + 40° + 140° = 360°, ŉ volle draai.',
+        'When two straight lines cross, they make four angles. Angles opposite each other are equal. Angles next to each other make a straight line together, so they add up to 180°.\n\nIf one angle is 40°, the one next to it is 180° − 40° = 140°. The opposite angle is 40° again, and the four angles add up to 40° + 140° + 40° + 140° = 360°, a full turn.',
+      ),
+      pic: 'multiply',
+      fun: B('Die woord "graad" kom van die Latynse "gradus", wat "tree" beteken. Die getal 360 is dalk gekies deur antieke Babiloniërs, omdat 360 deur soveel getalle deelbaar is.', 'The word "degree" comes from the Latin "gradus", meaning "step". The number 360 was probably chosen by the ancient Babylonians because 360 divides by so many numbers.'),
+    },
+  ],
+  asks: [
+    k(1, ['ŉ Hoek van 120° is ŉ …', 'An angle of 120° is …'], ['stomphoek', 'obtuse angle'], [['skerphoek', 'acute angle'], ['regte hoek', 'right angle'], ['inspringende hoek', 'reflex angle']], ['Dit is groter as 90° en kleiner as 180°.', 'It is bigger than 90° and smaller than 180°.']),
+    kn(1, ['Hoeveel grade is ŉ regte hoek?', 'How many degrees is a right angle?'], '90°', ['45°', '100°', '180°'], ['ŉ Regte hoek is ŉ kwart draai: 360° ÷ 4 = 90°.', 'A right angle is a quarter turn: 360° ÷ 4 = 90°.']),
+    kn(1, ['Hoeveel grade is ŉ volle draai?', 'How many degrees is a full turn?'], '360°', ['180°', '90°', '100°'], ['ŉ Volle draai is 360°.', 'A full turn is 360°.']),
+    k(1, ['ŉ Hoek kleiner as 90° is ŉ …', 'An angle smaller than 90° is an …'], ['skerphoek', 'acute angle'], [['stomphoek', 'obtuse angle'], ['inspringende hoek', 'reflex angle'], ['gestrekte hoek', 'straight angle']], ['Skerp beteken kleiner as ŉ regte hoek.', 'Acute means smaller than a right angle.']),
+    k(2, ['ŉ Hoek van 210° is ŉ …', 'An angle of 210° is a …'], ['inspringende hoek', 'reflex angle'], [['stomphoek', 'obtuse angle'], ['gestrekte hoek', 'straight angle'], ['skerphoek', 'acute angle']], ['Dit lê tussen 180° en 360°.', 'It lies between 180° and 360°.']),
+    kn(2, ['Hoeveel regte hoeke is in 3/4 van ŉ draai?', 'How many right angles are in 3/4 of a turn?'], '3', ['2', '4', '6'], ['Elke kwart draai is ŉ regte hoek, en 3/4 = 3 kwarte.', 'Each quarter turn is a right angle, and 3/4 = 3 quarters.']),
+    kn(2, ['Deur hoeveel grade draai die minuutwyser van 12 na 4?', 'Through how many degrees does the minute hand turn from 12 to 4?'], '120°', ['90°', '240°', '60°'], ['4 uur-strepe × 30° = 120°.', '4 hour marks × 30° = 120°.'], 'twelve-o-clock'),
+    kn(2, ['Hoeveel regte hoeke het ŉ reghoek?', 'How many right angles does a rectangle have?'], '4', ['2', '0', '1'], ['Al vier hoeke van ŉ reghoek is 90°.', 'All four angles of a rectangle are 90°.']),
+    k(2, ['ŉ Parallelogram wat nie ŉ reghoek is nie, het …', 'A parallelogram that is not a rectangle has …'], ['twee skerp en twee stomp hoeke', 'two acute and two obtuse angles'], [['vier regte hoeke', 'four right angles'], ['vier skerp hoeke', 'four acute angles'], ['drie stomp en een skerp hoek', 'three obtuse angles and one acute angle']], ['Teenoorstaande hoeke is gelyk; langs mekaar tel hulle op tot 180°.', 'Opposite angles are equal; next to each other they add up to 180°.']),
+    k(2, ['ŉ Hoek van presies 180° is ŉ …', 'An angle of exactly 180° is a …'], ['gestrekte hoek', 'straight angle'], [['inspringende hoek', 'reflex angle'], ['regte hoek', 'right angle'], ['stomphoek', 'obtuse angle']], ['Die twee arms vorm ŉ reguit lyn.', 'The two arms form a straight line.']),
+    kn(3, ['Deur hoeveel grade draai die uurwyser van 3 uur tot 6 uur?', 'Through how many degrees does the hour hand turn from 3 o’clock to 6 o’clock?'], '90°', ['180°', '30°', '45°'], ['3 ure × 30° = 90°.', '3 hours × 30° = 90°.']),
+    kn(3, ['Watter hoek is ŉ stomphoek?', 'Which angle is obtuse?'], '135°', ['85°', '90°', '190°'], ['Stomp is tussen 90° en 180°.', 'Obtuse is between 90° and 180°.']),
+    k(3, ['Watter volgorde gaan van kleinste na grootste hoek? (skerp 30°, regte, gestrekte, inspringende 250°)', 'Which order goes from the smallest to the biggest angle? (acute 30°, right, straight, reflex 250°)'], ['30°, 90°, 180°, 250°', '30°, 90°, 180°, 250°'], [['30°, 180°, 90°, 250°', '30°, 180°, 90°, 250°'], ['90°, 30°, 180°, 250°', '90°, 30°, 180°, 250°'], ['250°, 180°, 90°, 30°', '250°, 180°, 90°, 30°']], ['Skerp < regte < gestrekte < inspringende.', 'Acute < right < straight < reflex.']),
+    k(3, ['Jy kyk noord en draai ŉ kwart draai kloksgewys. Waarheen kyk jy nou?', 'You face north and make a quarter turn clockwise. Which way do you face now?'], ['Oos', 'East'], [['Wes', 'West'], ['Suid', 'South'], ['Noordoos', 'North-east']], ['Kloksgewys van noord is oos.', 'Clockwise from north is east.'], 'compass'),
+    k(3, ['Jy kyk oos en draai ŉ halwe draai. Waarheen kyk jy?', 'You face east and make a half turn. Which way do you face?'], ['Wes', 'West'], [['Noord', 'North'], ['Suid', 'South'], ['Oos', 'East']], ['ŉ Halwe draai (180°) keer jou om.', 'A half turn (180°) turns you round.']),
+    kn(3, ['Deur hoeveel grade draai die minuutwyser van 12 na 9 (kloksgewys)?', 'Through how many degrees does the minute hand turn from 12 to 9 (clockwise)?'], '270°', ['90°', '180°', '300°'], ['9 × 30° = 270°.', '9 × 30° = 270°.']),
+    kn(4, ['Twee reguit lyne kruis. Een hoek is 40°. Hoe groot is die hoek langs dit?', 'Two straight lines cross. One angle is 40°. How big is the angle next to it?'], '140°', ['40°', '50°', '320°'], ['Hoeke langs mekaar vorm ŉ reguit lyn: 180° − 40° = 140°.', 'Angles next to each other make a straight line: 180° − 40° = 140°.']),
+    k(4, ['Wanneer twee reguit lyne kruis, watter stelling is altyd waar?', 'When two straight lines cross, which statement is always true?'], ['Teenoorstaande hoeke is gelyk.', 'Opposite angles are equal.'], [['Al vier hoeke is gelyk.', 'All four angles are equal.'], ['Hoeke langs mekaar is gelyk.', 'Angles next to each other are equal.'], ['Teenoorstaande hoeke tel op tot 180°.', 'Opposite angles add up to 180°.']], ['Al vier is net gelyk as die lyne reghoekig kruis.', 'All four are equal only if the lines cross at right angles.']),
+    kn(4, ['Dit is 5 uur. Wat is die kleinste hoek tussen die wysers?', 'It is 5 o’clock. What is the smaller angle between the hands?'], '150°', ['120°', '180°', '210°'], ['5 × 30° = 150°. (Die ander kant is 210°.)', '5 × 30° = 150°. (The other way round is 210°.)'], 'five-o-clock'),
+    k(4, ['Amy sê ŉ hoek van 100° is skerp omdat dit naby 90° is. Is sy reg?', 'Amy says an angle of 100° is acute because it is close to 90°. Is she right?'], ['Nee: skerp is kleiner as 90°, so 100° is ŉ stomphoek.', 'No: acute is smaller than 90°, so 100° is an obtuse angle.'], [['Ja: dit is naby genoeg.', 'Yes: it is close enough.'], ['Nee: 100° is ŉ regte hoek.', 'No: 100° is a right angle.'], ['Nee: 100° is ŉ inspringende hoek.', 'No: 100° is a reflex angle.']], ['Die reël is streng: kleiner as 90° is skerp.', 'The rule is strict: smaller than 90° is acute.']),
+    kn(4, ['ŉ Parallelogram het ŉ hoek van 60°. Hoe groot is die hoek langs dit?', 'A parallelogram has an angle of 60°. How big is the angle next to it?'], '120°', ['60°', '30°', '90°'], ['Hoeke langs mekaar tel op tot 180°: 180° − 60° = 120°.', 'Angles next to each other add up to 180°: 180° − 60° = 120°.']),
+    kn(5, ['Dit is 3:30. Hoe groot is die kleinste hoek tussen die wysers? (Die uurwyser het ook ŉ halwe uur gedraai.)', 'It is 3:30. How big is the smaller angle between the hands? (The hour hand has also moved half an hour.)'], '75°', ['90°', '60°', '105°'], ['Minuutwyser by 180°; uurwyser by 3 × 30° + 15° = 105°. 180° − 105° = 75°.', 'The minute hand is at 180°; the hour hand at 3 × 30° + 15° = 105°. 180° − 105° = 75°.']),
+    kn(5, ['ŉ Wiel draai 3 volle draaie en dan nog ŉ kwart draai. Deur hoeveel grade het dit gedraai?', 'A wheel makes 3 full turns and then a quarter turn. Through how many degrees has it turned?'], N(1170) + '°', [N(1080) + '°', N(1260) + '°', '990°'], ['3 × 360° = 1 080°; plus 90° = 1 170°.', '3 × 360° = 1 080°; plus 90° = 1 170°.'], 'bicycle'),
+    kn(5, ['In ŉ parallelogram is een hoek drie keer so groot soos die hoek langs dit. Hoe groot is die kleiner hoek?', 'In a parallelogram one angle is three times as big as the angle next to it. How big is the smaller angle?'], '45°', ['60°', '30°', '90°'], ['x + 3x = 180°, dus 4x = 180° en x = 45°.', 'x + 3x = 180°, so 4x = 180° and x = 45°.']),
   ],
 };
