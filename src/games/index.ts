@@ -35,6 +35,9 @@ import { vocabQuiz } from './english/vocab';
 import { sentenceQuiz } from './english/sentence';
 import { gapQuiz } from './english/gap';
 import { openTale } from './tales';
+import { cursiveQuiz } from './cursive/cursive';
+import { joinQuiz } from './cursive/join';
+import { penQuiz } from './cursive/pen';
 /** The drawing code (with all its pictures) is large: it is fetched only when the drawing island is opened. */
 const drawing = (): Promise<typeof import('../draw/views')> => import('../draw/views');
 import { levelMapScreen } from '../ui/levelmap';
@@ -67,6 +70,9 @@ export function registerGames(): void {
   registerGame({ id: 'common', island: 'letters', title: 'gameCommon', pic: 'puzzle-piece', ages: ['3-5', '6-8', '9-11'], bands: commonQuiz.bands, open: () => quizScreen(commonQuiz) });
   registerGame({ id: 'freehand', island: 'letters', title: 'gameFree', pic: 'pen', ages: ['6-8', '9-11'], bands: freeQuiz.bands, open: () => quizScreen(freeQuiz) });
   registerGame({ id: 'write', island: 'letters', title: 'gameWrite', pic: 'memo', ages: ['3-5', '6-8', '9-11'], open: (args) => wordScreen(args[0]) });
+  registerGame({ id: 'cursive', island: 'letters', title: 'gameCursive', pic: 'pen', ages: ['6-8', '9-11'], bands: cursiveQuiz.bands, open: () => quizScreen(cursiveQuiz) });
+  registerGame({ id: 'joinwrite', island: 'letters', title: 'gameJoin', pic: 'link', ages: ['6-8', '9-11'], bands: joinQuiz.bands, open: () => quizScreen(joinQuiz) });
+  registerGame({ id: 'penpattern', island: 'letters', title: 'gamePenPattern', pic: 'water-wave', ages: ['3-5', '6-8'], bands: penQuiz.bands, open: () => quizScreen(penQuiz) });
   registerGame({
     id: 'digits',
     island: 'numbers',

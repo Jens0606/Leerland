@@ -4,6 +4,8 @@
 // scripts/make-voice.py). UI holds text for grown-ups (the parents' area),
 // which is shown but never spoken.
 
+import { WRITING_SAY } from './games/cursive/say';
+
 export type Lang = 'af' | 'en';
 export const LANGS: Lang[] = ['af', 'en'];
 export const LANG_NAME: Record<Lang, string> = { af: 'Afrikaans', en: 'English' };
@@ -441,6 +443,7 @@ export const SAY = {
   gameMaps: { af: 'Kaarte en rigtings', en: 'Maps and directions' },
   bibleRightIs: { af: 'Die regte antwoord is:', en: 'The right answer is:' },
   drawPraise: { af: "Mooi so! Wat 'n pragtige prentjie!", en: 'Well done! What a lovely picture!' },
+  ...WRITING_SAY,
 } satisfies Record<string, Pair>;
 
 export type SayKey = keyof typeof SAY;
