@@ -15,6 +15,10 @@ import { plusQuiz } from './plus';
 import { tablesScreen } from './tables';
 import { fractionsQuiz } from './fractions';
 import { clockQuiz } from './clock';
+import { drillScreen, DRILL_BANDS } from './drill';
+import { wordsumQuiz } from './wordsum';
+import { measureitQuiz } from './measureit';
+import { graphsQuiz } from './graphs';
 import { moneyQuiz } from './money';
 import { storiesQuiz } from './stories';
 import { searchQuiz } from './wordsearch';
@@ -86,6 +90,10 @@ export function registerGames(): void {
   registerGame({ id: 'clock', island: 'numbers', title: 'gameClock', pic: 'alarm-clock', ages: ['6-8', '9-11'], bands: clockQuiz.bands, open: () => quizScreen(clockQuiz) });
   registerGame({ id: 'money', island: 'numbers', title: 'gameMoney', pic: 'coin', ages: ['6-8', '9-11'], bands: moneyQuiz.bands, open: () => quizScreen(moneyQuiz) });
   registerGame({ id: 'stories', island: 'numbers', title: 'gameStories', pic: 'thought-balloon', ages: ['6-8', '9-11'], bands: storiesQuiz.bands, open: () => quizScreen(storiesQuiz) });
+  registerGame({ id: 'drill', island: 'numbers', title: 'gameDrill', pic: 'stopwatch', ages: ALL, picker: true, bands: DRILL_BANDS, open: (args) => drillScreen(args[0]) });
+  registerGame({ id: 'wordsum', island: 'numbers', title: 'gameWordsum', pic: 'memo', ages: ['6-8', '9-11'], bands: wordsumQuiz.bands, open: () => quizScreen(wordsumQuiz) });
+  registerGame({ id: 'measureit', island: 'numbers', title: 'gameMeasureIt', pic: 'thermometer', ages: ['6-8', '9-11'], bands: measureitQuiz.bands, open: () => quizScreen(measureitQuiz) });
+  registerGame({ id: 'graphs', island: 'numbers', title: 'gameGraphs', pic: 'bar-chart', ages: ALL, bands: graphsQuiz.bands, open: () => quizScreen(graphsQuiz) });
   registerGame({ id: 'puzzles', island: 'numbers', title: 'gamePuzzles', pic: 'light-bulb', ages: ['6-8', '9-11'], bands: puzzlesQuiz.bands, open: () => quizScreen(puzzlesQuiz) });
   for (const [spec, title, picName, ages] of [
     [bodyQuiz, 'gameBody', 'anatomical-heart', ['3-5', '6-8', '9-11']],

@@ -2396,3 +2396,77 @@ img.stop-pic { width: 1.7rem; height: 1.7rem; }
 .story-node .node-n { position: absolute; bottom: 3px; font-size: 0.8rem; }
 .story-node.prize .node-gift { top: -10%; width: 40%; height: 40%; right: -8%; left: auto; }
 .story-node.ahead .story-cover { filter: grayscale(1); opacity: 0.45; }
+
+/* ----- quick mental maths, story sums, measure it, graphs ----- */
+.drill-clock { display: inline-flex; align-items: center; gap: 0.3rem; font-weight: 700; font-size: 1.3rem; background: var(--sky); border-radius: 999px; padding: 0.15rem 0.8rem 0.15rem 0.5rem; font-variant-numeric: tabular-nums; }
+.drill-clock[hidden] { display: none; }
+.drill-clock img { width: 1.6rem; height: 1.6rem; }
+.tile-grid.drills { grid-template-columns: repeat(auto-fit, minmax(10rem, 13rem)); justify-content: center; align-content: center; gap: 1rem; flex: 1; width: min(54rem, 100%); }
+.tile-grid.drills .tile { min-height: 7rem; padding: 0.6rem; }
+.tile-grid.drills .tile-text { font-size: 1.35rem; text-align: center; }
+.drill-best { display: inline-flex; align-items: center; gap: 0.2rem; }
+.drill-best img { width: 1rem; height: 1rem; }
+.drill-line.sum-line { font-size: clamp(2.2rem, 9vmin, 4.2rem); }
+
+.story-card.word-sum { max-width: 40rem; }
+.word-sum .story-text { font-size: 1.25rem; line-height: 1.4; text-align: left; }
+.word-sum .story-ask { display: block; margin-top: 0.3rem; color: var(--sun-dark); }
+.bar-hint { display: flex; flex-direction: column; align-items: center; gap: 0.2rem; background: var(--leaf-pale); border-radius: 1.2rem; padding: 0.5rem 0.9rem; width: min(26rem, 100%); }
+.bar-hint-text { font-weight: 700; font-size: 0.95rem; color: var(--leaf-dark); }
+.bar-model { width: 100%; height: auto; max-height: 12rem; }
+.bar-bracket { stroke: var(--soft); stroke-width: 2; }
+.bar-part { fill: var(--sun-pale); stroke: var(--sun-dark); stroke-width: 2; }
+.bar-part.unknown { fill: #fff; stroke: var(--leaf-dark); stroke-dasharray: 5 3; }
+.bar-label { fill: var(--ink); font-weight: 700; }
+.bar-label.unknown { fill: var(--leaf-dark); font-size: 17px; }
+
+.measure-stage, .graph-stage { display: flex; flex-direction: column; align-items: center; gap: 0.5rem; width: 100%; }
+.measure-svg { width: min(26rem, 94vw); height: auto; max-height: 40vh; background: var(--card); border-radius: 1.2rem; box-shadow: 0 0.2rem 0 var(--shadow); }
+.measure-svg.jug, .measure-svg.thermo, .measure-svg.scale { width: auto; height: min(19rem, 40vh); max-width: 94vw; }
+.measure-svg .tick { stroke: var(--ink); stroke-width: 1.2; }
+.measure-svg .tick.major { stroke-width: 2.2; }
+.measure-svg .tick.zero { stroke: var(--pen); stroke-width: 3; }
+.measure-svg .num { fill: var(--ink); font-weight: 700; }
+.measure-svg .unit { fill: var(--soft); font-weight: 700; }
+.measure-svg .guide { stroke: var(--pen); stroke-width: 1.2; stroke-dasharray: 3 3; }
+.measure-svg .ruler-body { fill: #fff0c4; stroke: var(--sun-dark); stroke-width: 2; }
+.measure-svg .pencil-body { fill: #ffd23f; stroke: #b88a00; stroke-width: 1.5; }
+.measure-svg .pencil-end { fill: #f4a0a0; stroke: #b86060; stroke-width: 1.5; }
+.measure-svg .pencil-tip { fill: #f1c9a0; stroke: #a8743f; stroke-width: 1.5; }
+.measure-svg .glass { stroke: var(--soft); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.measure-svg .water { fill: var(--sea); opacity: 0.75; }
+.measure-svg .water-top { stroke: #2a8fbd; stroke-width: 2; }
+.measure-svg .scale-base { fill: var(--sun-dark); }
+.measure-svg .scale-face { fill: #fff; stroke: var(--sun-dark); stroke-width: 5; }
+.measure-svg .needle { stroke: var(--danger); stroke-width: 4; stroke-linecap: round; }
+.measure-svg .needle-hub { fill: var(--danger); }
+.measure-svg .glass-fill { fill: #fff; stroke: var(--soft); stroke-width: 2.5; }
+.measure-svg .mercury { fill: var(--danger); }
+
+.graph-svg { width: min(30rem, 94vw); height: auto; max-height: 40vh; background: var(--card); border-radius: 1.2rem; box-shadow: 0 0.2rem 0 var(--shadow); }
+.graph-svg .graph-title { fill: var(--ink); font-weight: 700; }
+.graph-svg .graph-name { fill: var(--ink); font-weight: 700; }
+.graph-svg .graph-key, .graph-svg .graph-axis, .graph-svg .graph-num { fill: var(--soft); font-weight: 700; }
+.graph-svg .graph-row { fill: var(--sun-pale); opacity: 0.55; }
+.graph-svg .graph-row.alt { fill: var(--leaf-pale); }
+.graph-svg .axis-line { stroke: var(--line); stroke-width: 1.2; }
+.graph-svg .axis-line.base { stroke: var(--soft); stroke-width: 2; }
+.graph-svg .graph-bar.c0 { fill: #ff9f5a; }
+.graph-svg .graph-bar.c1 { fill: #5cc0e6; }
+.graph-svg .graph-bar.c2 { fill: #77c46e; }
+.graph-svg .graph-bar.c3 { fill: #c58be0; }
+.q-answers.graph-options { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.6rem; }
+.q-answers.graph-options .option { min-width: 5.4rem; min-height: 5.4rem; font-size: 1rem; display: flex; flex-direction: column; gap: 0.2rem; }
+.q-answers.graph-options .option img { width: 3.2rem; height: 3.2rem; }
+@media (max-height: 620px) {
+  .measure-svg, .graph-svg, .measure-svg.jug, .measure-svg.thermo, .measure-svg.scale { max-height: 34vh; height: auto; }
+  .measure-svg.jug, .measure-svg.thermo, .measure-svg.scale { height: 34vh; }
+  .word-sum .story-text { font-size: 1.05rem; }
+}
+.quiz-wordsum .answer-box.shown ~ .pad { display: none; }
+.story-card.solved .story-pics { display: none; }
+@media (max-width: 480px) {
+  .measure-svg, .graph-svg { max-height: 25vh; }
+  .measure-svg.jug, .measure-svg.thermo, .measure-svg.scale { height: min(12.5rem, 26vh); }
+  .measure-stage, .graph-stage { gap: 0.2rem; }
+}

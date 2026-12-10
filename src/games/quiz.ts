@@ -62,8 +62,12 @@ export interface Question {
   answer: Answer;
   /** clips that tell the answer after two wrong tries */
   explain?: string[];
-  /** seconds on the clock at the challenge level */
+  /** seconds on the clock at the challenge level (for a drill: the time that earns the whole speed bonus) */
   seconds?: number;
+  /** runs when the answer is shown after two wrong tries (a worked hint) */
+  onReveal?: () => void;
+  /** milliseconds more that the shown answer stays on the screen */
+  linger?: number;
 }
 
 export type Rnd = () => number;
@@ -77,6 +81,11 @@ export interface QuizSpec {
   length?: (level: Level) => number;
   /** never against the clock (the questions about a story) */
   untimed?: boolean;
+  /**
+   * A speed drill: a friendly clock counts up (never a time limit), the answer is not spoken
+   * about at length, and a quick right answer earns a few more points. The score is kept as a personal best.
+   */
+  drill?: boolean;
   /** a wrong answer is not tried again: the right one is shown (and told) and the next question comes */
   oneTry?: boolean;
   /** the round counts as this level of a map (and pays as this setting), outside the usual way of choosing a level */
@@ -123,7 +132,11 @@ export function quizScreen(spec: QuizSpec): Promise<Screen> {
     const timed = !spec.untimed && isTimed(lv, state.settings.timers);
     const base = spec.length ? spec.length(lv) : roundLength(lv.age);
     const startedAt = Date.now();
+    const drill = !!spec.drill;
+    /** a clock runs, or a drill counts the points of its speed */
+    const scored = timed || drill;
     const rnd: Rnd = Math.random;
+    let questionAt = startedAt;
 
     let index = 0;
     let total = base;
@@ -151,9 +164,15 @@ export function quizScreen(spec: QuizSpec): Promise<Screen> {
     const stage = h('div', { class: 'q-stage' });
     const answers = h('div', { class: 'q-answers' });
     const clockBar = h('div', { class: 'clock', hidden: !timed }, h('div', { class: 'clock-fill' }));
-    const scoreEl = h('span', { class: 'q-score', hidden: !timed, 'data-label': ui('score') }, '0');
+    const scoreEl = h('span', { class: 'q-score', hidden: !scored, 'data-label': ui('score') }, '0');
+    const drillClock = h('span', { class: 'drill-clock', hidden: !drill, 'aria-label': t('drillTime') }, pic('stopwatch'), h('b', {}, '0:00'));
+    const drillTick = drill ? setInterval(() => {
+      if (over || disposed) return;
+      const s = Math.floor((Date.now() - startedAt) / 1000);
+      drillClock.lastElementChild!.textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+    }, 500) : 0;
     const el = h('main', { class: `screen quiz quiz-${spec.game}` },
-      topBar({ back, right: [scoreEl, speaker(() => current?.say ?? [])] }),
+      topBar({ back, right: [drillClock, scoreEl, speaker(() => current?.say ?? [])] }),
       dots,
       clockBar,
       h('div', { class: 'q-body' }, stage, answers));
@@ -225,6 +244,7 @@ export function quizScreen(spec: QuizSpec): Promise<Screen> {
       credit = 1;
       testHook().credit = 1;
       locked = false;
+      questionAt = Date.now();
       stage.replaceChildren();
       answers.replaceChildren();
       current.show(stage);
@@ -319,16 +339,18 @@ export function quizScreen(spec: QuizSpec): Promise<Screen> {
       stopClock();
       sfx('right');
       if (tries === 0 && !slipped) firstTry++;
-      if (timed) {
-        const left = Math.max(0, deadline - Date.now());
-        const bonus = Math.round((5 * left) / (secondsOf() * 1000));
+      if (scored) {
+        // against the clock: the time that is left; in a drill: the time that was not needed (never less than nothing)
+        const bonus = timed
+          ? Math.round((5 * Math.max(0, deadline - Date.now())) / (secondsOf() * 1000))
+          : Math.round(5 * Math.max(0, 1 - (Date.now() - questionAt) / ((current.seconds ?? 10) * 1000)));
         score += Math.round((tries === 0 && !slipped ? 10 + bonus : 5) * credit);
         scoreEl.textContent = String(score);
       }
       // Against the clock there is no time for a speech; the sound says it.
       // (Without the voice - switched off, or not unlocked yet - the right answer
       // still stays on the screen for a moment before the next question comes.)
-      if (timed) await wait(450);
+      if (timed || drill) await wait(drill ? 600 : 450);
       else await Promise.all([Promise.race([say([...clips, oneOf('praise')]), wait(1600 + 1300 * clips.length)]), wait(900)]);
       await advance();
     }
@@ -370,10 +392,11 @@ export function quizScreen(spec: QuizSpec): Promise<Screen> {
         missed.push(index);
         drawDots();
       }
+      current.onReveal?.();
       const clips = timeUp && !saidTimeUp ? [t('timeUp'), ...(current.explain ?? [])] : (current.explain ?? []);
       if (timeUp) saidTimeUp = true;
       await Promise.race([say(clips), wait(4000)]);
-      await wait(timed ? 700 : 1100);
+      await wait((timed ? 700 : 1100) + (current.linger ?? 0));
       await advance();
     }
 
@@ -389,6 +412,7 @@ export function quizScreen(spec: QuizSpec): Promise<Screen> {
 
     async function finish() {
       stopClock();
+      clearInterval(drillTick);
       stopVoice();
       const result = { firstTry: Math.min(firstTry, base), total: base };
       const earned = roundStars(result, lv.challenge);
@@ -402,7 +426,7 @@ export function quizScreen(spec: QuizSpec): Promise<Screen> {
         setting: spec.level?.setting,
         total: base,
         firstTry: result.firstTry,
-        score: timed ? score : undefined,
+        score: scored ? score : undefined,
         extra: bonusPoints || undefined,
         startedAt,
       };
@@ -441,6 +465,7 @@ export function quizScreen(spec: QuizSpec): Promise<Screen> {
       el,
       dispose() {
         disposed = true;
+        clearInterval(drillTick);
         stopClock();
         // A question that is left is not read out any further.
         if (!over) stopVoice();
