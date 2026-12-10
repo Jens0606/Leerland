@@ -261,4 +261,65 @@ const U24: Unit = {
     k(5, `Die konflik is dat die dorp se water opraak. Watter klimaks pas?`, `Die kinders vind 'n nuwe bron net voor die laaste emmer leeg is`, [`Die dorp hou 'n groot partytjie in die kerksaal`, `Die skool maak toe vir die somervakansie`, `Dit reën 'n bietjie en niemand merk dit nie`], `Die klimaks is die oomblik van grootste spanning waar die probleem beslis word.`),
   ],
 };
-export const UNITS_AFRIKAANS3: Unit[] = [U21, U22, U23, U24];
+
+// ---------------------------------------------------------------- 25 begripsvlakke
+const LEESLEER = `<rect x="0" y="0" width="400" height="300" fill="#f4f8ff"/>
+<rect x="115" y="15" width="10" height="275" rx="4" fill="#c8985f" ${S}/><rect x="275" y="15" width="10" height="275" rx="4" fill="#c8985f" ${S}/>
+<rect x="125" y="235" width="150" height="40" rx="8" fill="#cfe8ff" ${S}/>
+<rect x="125" y="185" width="150" height="40" rx="8" fill="#c7f0c2" ${S}/>
+<rect x="125" y="135" width="150" height="40" rx="8" fill="#fff3b0" ${S}/>
+<rect x="125" y="85" width="150" height="40" rx="8" fill="#ffd9a8" ${S}/>
+<rect x="125" y="35" width="150" height="40" rx="8" fill="#f5b5c8" ${S}/>
+<path d="M45 250 l22 0 M45 250 l8 -8 M45 250 l8 8" ${S} fill="none"/>
+<circle cx="330" cy="55" r="14" fill="#ffd23f" ${S}/><path d="M330 31v-8M330 79v8M306 55h-8M354 55h8" ${S} fill="none"/>`;
+
+const U25: Unit = {
+  id: 'afrikaans-begripsvlakke',
+  title: B('Leesbegrip: vyf soorte vrae', 'Comprehension: five kinds of questions'),
+  blurb: A('Leer om te sien watter soort vraag jy beantwoord, en jy sal altyd beter antwoord.'),
+  pic: 'thinking-face',
+  ages: ['6-8', '9-11'],
+  pages: [
+    pg('Die leesleer', `Nie alle vrae oor 'n teks is dieselfde nie. Daar is vyf soorte, soos trappe van 'n leer, van maklik na moeilik:\n\n1. Letterlik\n2. Herorganisasie\n3. Afleiding\n4. Evaluering\n5. Waardering\n\nAs jy weet watter soort vraag jy kry, weet jy waar om die antwoord te soek. Tik die kolle op die leer.`, 'ladder', undefined, {
+      svg: LEESLEER,
+      parts: [
+        ['letterlik', 200, 255, 'Letterlik', 'Die antwoord staan reguit in die teks. Wie? Wat? Waar? Wanneer?'],
+        ['herorg', 200, 205, 'Herorganisasie', 'Jy groepeer, vergelyk of som inligting uit die teks op.'],
+        ['afleiding', 200, 155, 'Afleiding', 'Die antwoord staan nie reguit nie; jy werk dit uit leidrade uit (hoekom? wat bedoel hy?).'],
+        ['evaluering', 200, 105, 'Evaluering', `Jy gee jou eie mening met 'n rede: Dink jy dit is reg? Stem jy saam?`],
+        ['waardering', 200, 55, 'Waardering', 'Jy sê hoe die teks jou laat voel en wat jy van die taal dink.'],
+      ],
+    }),
+    pg('Letterlik en herorganisasie', `By 'n letterlike vraag kan jy jou vinger op die antwoord in die teks sit. Voorbeeld: "Wat het Anna op Dinsdag ingepak?"\n\nBy herorganisasie gebruik jy inligting uit die teks, maar jy moet dit eers rangskik: tel, groepeer, vergelyk of opsom. Voorbeeld: "Hoeveel verskillende dinge het Anna ingepak?"\n\nAl twee se antwoorde kom uit die teks.`, 'magnifying-glass-tilted-left'),
+    pg('Afleiding: tussen die reëls', `By afleiding staan die antwoord nie in een sin nie. Jy gebruik leidrade in die teks en jou eie kennis.\n\nAnna het haar reënjas, stewels en ekstra sokkies ingepak. Hoekom? Die teks sê dit net so nie, maar jy kan uitwerk: sy was bekommerd oor die reën.\n\nVrae soos "Hoekom?", "Hoe voel hy?" en "Wat bedoel die skrywer?" is dikwels afleidingsvrae.`, 'detective'),
+    pg('Evaluering en waardering', `Evaluering: jy oordeel en gee 'n rede. "Dink jy dit was slim van Anna om stewels in te pak?" Jy sê ja of nee, en jy gee 'n rede uit die teks: "Ja, want dit het gereën."\n\nWaardering: jy sê wat jy voel of hoe jy die teks of die taal vind. "Hoe laat dit jou voel as Anna vir Sipho sokkies gee?"\n\nBy hierdie twee vrae mag verskillende lesers verskillende antwoorde hê, maar goeie antwoorde het altyd 'n rede.`, 'balance-scale'),
+    pg('Die reënpad', `Anna was die hele week bekommerd. Hulle klas se uitstappie na die Kaapse Skiereiland sou Vrydag wees, maar die weerman het reën voorspel. Maandag het sy haar reënjas ingepak. Dinsdag het sy ook haar stewels ingepak. Donderdagaand het sy selfs 'n tweede paar sokkies bygesit.\n\n"Anna, jy gaan op 'n uitstappie en nie op 'n ekspedisie nie," het Ma gelag.\n\nVrydag het dit gereën, en die busrit was lank. By Kaappunt het almal se skoene nat geword. Net Anna se voete was warm en droog. Sy het vir Sipho 'n paar sokkies gegee, want sy skoene het gelek. "Dankie," het hy gesê. "Nou is ek bly jy was bekommerd."\n\nOefen: Watter soort vraag is "Wat het Anna op Dinsdag ingepak?" (letterlik) en "Hoekom was Sipho bly?" (afleiding)?`, 'umbrella'),
+  ],
+  asks: [
+    k(1, `By 'n letterlike vraag is die antwoord ...`, `reguit in die teks`, [`nêrens in die teks`, `net in jou eie kop`, `in 'n woordeboek`], `Jy kan jou vinger op die antwoord sit.`),
+    k(1, `Wat doen jy by 'n afleidingsvraag?`, `Jy werk die antwoord uit leidrade in die teks uit`, [`Jy kopieer net een sin uit die teks`, `Jy skryf net neer wat jy voel`, `Jy tel hoeveel woorde die teks het`], `Die antwoord staan nie reguit nie; jy lees tussen die reëls.`),
+    k(1, `"Maandag het sy haar reënjas ingepak. Dinsdag het sy ook haar stewels ingepak." Wat het Anna op Dinsdag ingepak?`, `Stewels`, [`Sokkies`, `Reënjas`, `Sambreel`], `Dit staan reguit in die teks: 'n letterlike vraag.`),
+    k(1, `Watter soort vraag is: "Wat het Sipho in sy tas gesit?"`, `Letterlik`, [`Afleidend`, `Evaluerend`, `Waarderend`], `Die antwoord staan reguit in die teks.`),
+    k(2, `Watter soort vraag is: "Dink jy dit was slim om stewels in te pak? Gee 'n rede."`, `Evaluerend`, [`Letterlik`, `Herorganisasie`, `Afleidend`], `Jy gee jou eie mening met 'n rede.`),
+    k(2, `Watter een is 'n afleidingsvraag?`, `Hoekom het Anna ekstra sokkies ingepak?`, [`Op watter dag het sy die reënjas ingepak?`, `Dink jy Anna het te veel gepak?`, `Hoe voel jy oor die slot van die storie?`], `Die teks sê nie reguit hoekom nie; jy werk dit uit.`),
+    k(2, `Wat doen jy by 'n herorganisasievraag?`, `Jy groepeer, vergelyk of som inligting uit die teks op`, [`Jy sê net hoe jy oor die storie voel`, `Jy raai wat die skrywer vir ontbyt geëet het`, `Jy kopieer net die titel van die storie`], `Die inligting is in die teks, maar jy moet dit rangskik.`),
+    k(2, `Watter vraag is 'n waarderingsvraag?`, `Hoe laat dit jou voel as Anna vir Sipho sokkies gee?`, [`Wanneer het Anna die sokkies ingepak?`, `Hoekom het Anna se klas na die Skiereiland gegaan?`, `Hoeveel dae het Anna se pakkery presies geduur?`], `Waardering gaan oor jou gevoel en reaksie.`),
+    k(2, `"Ma het gelag en gesê: 'Anna, jy gaan op 'n uitstappie en nie op 'n ekspedisie nie.'" Wat het Ma gedoen toe sy dit gesê het?`, `Sy het gelag`, [`Sy het geskree`, `Sy het gehuil`, `Sy het gebel`], `Die woord "gelag" staan in die teks.`),
+    k(2, `Watter soort vraag is die onderste trap van die leesleer?`, `Letterlik`, [`Waardering`, `Evaluering`, `Afleiding`], `Letterlik is die maklikste: die antwoord staan reguit in die teks.`),
+    k(3, `"Net Anna se voete was warm en droog." Hoekom was haar voete droog?`, `Sy het stewels en ekstra sokkies ingepak`, [`Dit het nie vir haar gereën nie, net vir die ander`, `Sy het heeldag in die bus gebly en nie uitgeklim nie`, `Haar skoene was splinternuut en dus waterdig`], `Jy werk dit uit die vorige sinne uit: sy het ingepak vir reën.`),
+    k(3, `Sipho sê: "Nou is ek bly jy was bekommerd." Wat bedoel hy?`, `Anna se voorbereiding was nuttig`, [`Hy is kwaad vir Anna omdat sy bekommerd was`, `Hy wil nie sokkies van haar hê nie`, `Hy dink die weer was darem mooi`], `Haar bekommernis het gemaak dat sy genoeg ingepak het, en dit het hom gehelp.`),
+    k(3, `Anna het 'n reënjas (Maandag), stewels (Dinsdag) en sokkies (Donderdag) ingepak. Hoeveel verskillende dinge het sy ingepak?`, `Drie`, [`Twee`, `Vier`, `Vyf`], `Jy tel die dinge. Dit is herorganisasie, want jy moes inligting bymekaarmaak.`),
+    k(3, `Watter soort vraag is: "Dink jy Anna se ma het gelyk gehad om te lag? Verduidelik."`, `Evaluerend`, [`Letterlik`, `Afleidend`, `Herorganisasie`], `Jy oordeel en gee 'n rede.`),
+    k(3, `Watter soort vraag is: "Hoe voel jy as jy lees dat Anna vir Sipho sokkies gee?"`, `Waarderend`, [`Letterlik`, `Afleidend`, `Evaluerend`], `Dit vra na jou gevoel oor die teks.`),
+    k(3, `Uit die sin "Net Anna se voete was warm en droog." kan jy watter vraag LETTERLIK beantwoord?`, `Wie se voete was warm en droog?`, [`Hoekom was haar voete warm?`, `Was dit slim om stewels in te pak?`, `Hoe laat dit jou voel?`], `Die antwoord (Anna s'n) staan reguit in die sin.`),
+    k(4, `"Pieter het sy skoene gepoleer en sy beste hemp aangetrek. By die saal het hy sy hande gevryf en diep asemgehaal." Hoe voel Pieter waarskynlik?`, `Senuweeagtig oor iets belangriks`, [`Verveeld`, `Siek`, `Kwaad vir sy ma`], `Mooi aantrek en diep asemhaal wys dat dit vir hom belangrik is.`),
+    k(4, `Wat is die beste antwoord op: "Dink jy dit was slim van Anna om stewels in te pak?"`, `Ja, want die weerman het reën voorspel en haar voete het droog gebly`, [`Ja.`, `Ek hou van stewels.`, `Sy het haar reënjas ook ingepak.`], `Evaluering het 'n mening én 'n rede uit die teks nodig.`),
+    k(4, `Watter drie vrae pas by die vlakke letterlik, afleiding en evaluering (in dié volgorde)?`, `Wie het sokkies gekry? / Hoekom het Sipho dankie gesê? / Dink jy Anna was goed voorbereid?`, [`Dink jy Anna was goed voorbereid? / Wie het sokkies gekry? / Hoekom het Sipho dankie gesê?`, `Hoekom het Sipho dankie gesê? / Dink jy Anna was goed voorbereid? / Wie het sokkies gekry?`, `Wie het sokkies gekry? / Dink jy Anna was goed voorbereid? / Hoekom het Sipho dankie gesê?`], `Letterlik: wie? Afleiding: hoekom? Evaluering: dink jy?`),
+    k(4, `"Sy het vir Sipho 'n paar sokkies gegee, want sy skoene het gelek." Wat kan jy aflei oor Anna se karakter?`, `Sy is gaaf en behulpsaam`, [`Sy is selfsugtig`, `Sy is lui`, `Sy is baie ryk`], `Sy deel met iemand wat dit nodig het.`),
+    k(4, `Watter vraag kan verskillende reg antwoorde hê?`, `Hoe voel jy oor Anna se besluit om so baie in te pak?`, [`Wat het Anna op Dinsdag ingepak?`, `Wat het die weerman voorspel?`, `Waarheen het die klas gegaan?`], `Die ander drie het een antwoord in die teks. By jou gevoel mag lesers verskil.`),
+    k(5, `"Op Donderdagaand het sy selfs 'n tweede paar sokkies bygesit." Wat wys die woord "selfs"?`, `Dit was meer as wat 'n mens verwag het`, [`Dit was die belangrikste ding in die tas`, `Dit het op Maandag gebeur`, `Dit het nie gereën nie`], `Selfs beteken: ook dit, wat dalk onverwags is. Dit wys hoe goed Anna voorberei het.`),
+    k(5, `Twee leerders antwoord "Hoekom was Anna se voete droog?" Pieter: "Sy het stewels en ekstra sokkies ingepak." Lerato: "Sy het net geluk gehad." Wie se antwoord word deur die teks gesteun?`, `Pieter s'n, want die teks wys wat sy ingepak het`, [`Lerato s'n, want dit het gereën`, `Albei s'n is ewe goed`, `Nie een s'n nie`], `Goeie antwoorde word deur bewyse in die teks gesteun.`),
+    k(5, `Watter sin uit die storie is die beste bewys vir die stelling "Anna is behulpsaam"?`, `Sy het vir Sipho 'n paar sokkies gegee`, [`Sy het haar reënjas ingepak`, `Die busrit was lank`, `Dit het op Vrydag gereën`], `Sy help iemand anders: dit wys dat sy behulpsaam is.`),
+  ],
+};
+export const UNITS_AFRIKAANS3: Unit[] = [U21, U22, U23, U24, U25];
