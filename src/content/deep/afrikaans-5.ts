@@ -1,0 +1,380 @@
+// Deep course "afrikaans" (Afrikaans Huistaal, CAPS Gr 4-6), units 41-50: reports, clauses, passive, punctuation,
+// word formation, poetic devices, critical awareness, register, reviews/summaries, figures of speech.
+// Language course: the text of lessons and questions is in Afrikaans only (the same string in `af` and `en`).
+import { B, type Ask, type Diagram, type Page, type Unit } from './kit';
+
+/** one question: hardness, question, right answer, three wrong answers, why */
+const k = (hard: Ask['hard'], q: string, a: string, w: [string, string, string], why: string, pic?: string): Ask => ({
+  hard,
+  q: B(q, q),
+  a: B(a, a),
+  wrong: [B(w[0], w[0]), B(w[1], w[1]), B(w[2], w[2])],
+  why: B(why, why),
+  ...(pic ? { pic } : {}),
+});
+/** one page */
+const pg = (title: string, text: string, pic?: string, fun?: string, diagram?: Diagram): Page => ({
+  title: B(title, title),
+  text: B(text, text),
+  ...(pic ? { pic } : {}),
+  ...(fun ? { fun: B(fun, fun) } : {}),
+  ...(diagram ? { diagram } : {}),
+});
+/** a diagram whose part names and infos are the same in both languages */
+const dg = (svg: string, parts: Array<[string, number, number, string, string]>): Diagram => ({
+  svg,
+  parts: parts.map(([id, x, y, name, info]) => ({ id, x, y, name: B(name, name), info: B(info, info) })),
+});
+
+// ───────────────────────── Unit 41: verslae en nuusberigte ─────────────────────────
+
+const PYRAMID = `
+<rect x="90" y="6" width="220" height="20" rx="6" fill="#c9def5" stroke="#333" stroke-width="2"/>
+<polygon points="50,34 350,34 310,104 90,104" fill="#ffc98a" stroke="#333" stroke-width="2"/>
+<polygon points="90,110 310,110 270,180 130,180" fill="#ffe7a3" stroke="#333" stroke-width="2"/>
+<polygon points="130,186 270,186 200,280" fill="#e3f1c9" stroke="#333" stroke-width="2"/>
+<g stroke="#8a6a3a" stroke-width="3" stroke-linecap="round"><path d="M110 55h180M120 72h160M130 89h140"/><path d="M135 128h130M148 145h104M158 162h84"/><path d="M165 204h70M178 222h44"/></g>
+<polygon points="372,40 392,40 392,200 398,200 382,250 366,200 372,200" fill="#f4a6a6" stroke="#333" stroke-width="2"/>`;
+
+const U41: Unit = {
+  id: 'afrikaans-verslag-nuusberig',
+  title: B('Skryf: verslae en nuusberigte', 'Writing: reports and news'),
+  blurb: B(`Skryf soos 'n joernalis: die belangrikste feite eerste!`, `Write like a journalist: the most important facts first!`),
+  pic: 'newspaper',
+  ages: ['9-11'],
+  pages: [
+    pg(`Wat is 'n verslag?`, `'n Verslag of nuusberig vertel wat regtig gebeur het. Dit gee feite, nie die skrywer se mening nie.
+
+'n Verslag word in die derde persoon geskryf (hy, sy, hulle, die leerlinge) en gewoonlik in die verlede tyd, want die gebeurtenis is verby: "Die brandweer het die vuur geblus."
+
+Woorde soos "verskriklik", "pragtig" of "ek dink" gee 'n mening. Jy los hulle uit.`, 'newspaper', 'Die eerste Afrikaanse koerant in Suid-Afrika het in 1876 in Paarl verskyn: Die Afrikaanse Patriot.'),
+    pg('Die ses vrae', `'n Goeie verslag beantwoord ses vrae:
+• Wie? (die mense wat betrokke was)
+• Wat? (wat het gebeur?)
+• Waar? (die plek)
+• Wanneer? (dag en tyd)
+• Waarom? (die rede of oorsaak)
+• Hoe? (op watter manier het dit gebeur?)
+
+Voorbeeld: "Leerlinge van Laerskool Protea (wie) het Saterdagoggend (wanneer) op die dorp se sportgronde (waar) 'n atletiekdag (wat) gehou."`, 'question-mark'),
+    pg('Die omgekeerde piramide', `Joernaliste skryf met die belangrikste feite eerste. Dit noem ons die omgekeerde piramide: die wye deel is bo, en die inligting word na onder al minder belangrik.
+
+Bo kom die opskrif en die kernparagraaf met wie, wat, waar en wanneer. Dan volg die besonderhede (waarom en hoe). Heel onder kom agtergrond of die slot.
+
+Só kry die leser die kernfeite dadelik, selfs as hy ophou lees.`, 'newspaper', undefined,
+      dg(PYRAMID, [
+        ['kop', 200, 16, `Opskrif`, `Kort en duidelik: sê waaroor die berig gaan, bv. "Brand verwoes skoolsaal".`],
+        ['kern', 200, 70, `Kernparagraaf`, `Die belangrikste feite: wie, wat, waar en wanneer.`],
+        ['besonder', 200, 146, `Besonderhede`, `Waarom en hoe dit gebeur het, en wat mense gesê het.`],
+        ['slot', 200, 216, `Slot of agtergrond`, `Die minste belangrike inligting, of wat daarna gebeur. Dit kan afgesny word.`],
+        ['pyl', 382, 150, `Belangrikheid`, `Die pyl wys: die belangrikste feite is bo, na onder word dit minder belangrik.`],
+      ])),
+    pg('Opskrif, volgorde en slot', `Die opskrif is kort en sê waaroor die berig gaan. Dit is gewoonlik nie 'n volledige sin nie: "Leerlinge vind verlore hondjie".
+
+Die gebeure word in die regte volgorde (tydsorde) vertel: eers wat eerste gebeur het, dan wat daarna gebeur het.
+
+Die slot sê wat daarna gebeur of gaan gebeur, byvoorbeeld: "Die skool sal Dinsdag weer oopmaak." 'n Verslag eindig nie met "Ek hoop dit gebeur nooit weer nie" nie, want dit is 'n mening.`, 'stopwatch'),
+    pg('Feit of mening?', `Lees die voorbeeldverslag:
+
+"Brand by skool. 'n Brand het Maandag om 14:00 in die skoolsaal van Laerskool Rooibos uitgebreek. Die skoolhoof, mnr. Pieterse, het al 240 leerlinge veilig na die speelgrond gelei. Volgens die brandweer het 'n kortsluiting die vuur veroorsaak. Die brandweer het die vuur om 15:00 geblus en niemand is beseer nie. Die skool sal Dinsdag weer oopmaak."
+
+Sê wie, wat, waar en wanneer! Let op: "volgens die brandweer" wys waar die inligting vandaan kom.`, 'fire-engine'),
+  ],
+  asks: [
+    k(1, `Watter vraagwoord vra na die plek waar iets gebeur het?`, `Waar`, [`Wie`, `Wanneer`, `Waarom`], `"Waar" gee die plek, "wanneer" die tyd.`),
+    k(1, `In watter persoon word 'n verslag geskryf?`, `Die derde persoon (hy, sy, hulle)`, [`Die eerste persoon (ek, ons)`, `Die tweede persoon (jy, julle)`, `Die eerste persoon meervoud (ons)`], `'n Verslag gee feite oor ander, daarom word dit in die derde persoon geskryf.`),
+    k(1, `Wat staan in die kernparagraaf van 'n nuusberig?`, `Die belangrikste feite: wie, wat, waar en wanneer`, [`Net die skrywer se mening`, `Die minste belangrike besonderhede`, `'n Gedig oor die gebeurtenis`], `Die kernparagraaf kom eerste en bevat die kernfeite.`),
+    k(1, `Wat doen 'n opskrif?`, `Dit sê kortliks waaroor die berig gaan.`, [`Dit vertel die hele storie.`, `Dit gee die skrywer se mening.`, `Dit sê hoe die berig eindig.`], `'n Opskrif is kort en trek die leser se aandag.`),
+    k(2, `Watter sin gee 'n mening en hoort NIE in 'n verslag nie?`, `Die optog was sonder twyfel die vervelendste in die dorp se geskiedenis.`, [`Die optog het om 10:00 by die kerk begin.`, `Meer as honderd mense het deelgeneem.`, `Die optog het by die markplein geëindig.`], `"Vervelendste" is 'n mening; die ander sinne is feite wat jy kan nagaan.`),
+    k(2, `"Laerskool Protea se atletiekdag het Saterdag op die dorp se sportgronde plaasgevind." Watter vraag word in hierdie sin NIE beantwoord nie?`, `Waarom dit plaasgevind het`, [`Wie dit gehou het`, `Waar dit plaasgevind het`, `Wanneer dit plaasgevind het`], `Die skool (wie), die atletiekdag (wat), die sportgronde (waar) en Saterdag (wanneer) staan almal in die sin, maar nie die rede nie.`),
+    k(2, `In watter tyd word 'n verslag gewoonlik geskryf?`, `Die verlede tyd`, [`Die toekomende tyd`, `Die teenwoordige tyd`, `Die bevelvorm`], `Die gebeurtenis is al verby, so die werkwoorde staan in die verlede tyd.`),
+    k(2, `Waarom word die omgekeerde piramide gebruik?`, `Die leser kry die kernfeite dadelik, selfs al lees hy nie verder nie.`, [`Dit maak die berig langer.`, `Dit laat die slot spannend lyk.`, `Dit laat die skrywer sy mening eerste gee.`], `Die belangrikste inligting is bo, die minste belangrike onder.`),
+    k(2, `Watter opskrif pas die beste by 'n berig oor twee leerlinge wat 'n verlore hondjie gevind het?`, `Leerlinge vind verlore hondjie`, [`Hondjies is die beste troeteldiere`, `Dit was 'n baie, baie lekker dag vir almal wat daar was`, `Hondjie`], `'n Goeie opskrif is kort en sê wat gebeur het, sonder mening.`),
+    k(2, `Watter volgorde is die beste vir 'n verslag?`, `Opskrif, kernparagraaf, besonderhede, slot`, [`Slot, opskrif, besonderhede, kernparagraaf`, `Besonderhede, slot, opskrif, kernparagraaf`, `Kernparagraaf, slot, opskrif, besonderhede`], `Die opskrif en die kernfeite kom eerste; die slot kom laaste.`),
+    k(3, `Watter sin pas die beste aan die einde (slot) van 'n berig oor 'n skoolbrand?`, `Die skool sal Dinsdag weer oopmaak.`, [`'n Brand het Maandag om 14:00 in die saal uitgebreek.`, `Ek hoop dit gebeur nooit weer nie!`, `Wie sal ons nou help om die saal te herbou?`], `Die slot gee feite oor wat daarna gebeur. Die tweede is die kernsin, die derde 'n mening en die vierde 'n vraag.`),
+    k(3, `Tabel: Skool Protea het 3 goue medaljes, Skool Vallei 5 en Skool Duine 2. Watter sin gee die inligting korrek weer?`, `Skool Vallei het die meeste goue medaljes gewen, naamlik vyf.`, [`Skool Protea het die meeste goue medaljes gewen.`, `Skool Duine het twee meer as Skool Protea gewen.`, `Skool Protea en Skool Vallei het ewe veel goue medaljes gewen.`], `5 is meer as 3 en 2; Duine het een minder as Protea, nie twee meer nie.`),
+    k(3, `Watter sin is nie reg vir 'n verslag nie?`, `Ek het gesien hoe die kinders vinnig hardloop.`, [`Die kinders het vinnig gehardloop.`, `Die onderwyser het die wenner aangekondig.`, `Die wedloop het om 09:00 begin.`], `'n Verslag gebruik die derde persoon, nie "ek" nie.`),
+    k(3, `Watter sin beantwoord die vraag HOE?`, `Die brandweermanne het die vuur met water uit twee slange geblus.`, [`Die brand het om 14:00 uitgebreek.`, `Die brand was in die skoolsaal.`, `'n Kortsluiting het die vuur veroorsaak.`], `"Hoe" vra na die manier. Die ander sinne gee die tyd, die plek en die oorsaak.`),
+    k(3, `Watter openingsin is die beste vir 'n berig oor 'n ongeluk?`, `Twee taxi's het Vrydagoggend om 07:00 op die N1 by Paarl gebots.`, [`Dit was verskriklik!`, `Die dokter het later gesê almal sal gesond word.`, `Padongelukke gebeur elke dag.`], `Die eerste sin noem dadelik wie, wat, waar en wanneer.`),
+    k(3, `Waarom skryf 'n joernalis soms "volgens die polisie" in 'n berig?`, `Dit wys waar die inligting vandaan kom.`, [`Dit laat die berig langer lyk.`, `Dit wys dat die joernalis 'n mening het.`, `Dit is die opskrif van die berig.`], `Feite word meer betroubaar as die bron genoem word.`),
+    k(4, `Watter sin is die mees feitelike?`, `Die storm het die dakke van veertig huise afgewaai.`, [`Die verskriklike storm het die dorp getref.`, `Die arme mense het alles verloor.`, `Dit was die ergste storm van almal.`], `Die woorde "verskriklike", "arme" en "ergste" gee meninge; "veertig huise" kan nagegaan word.`),
+    k(4, `(1) Die brandweer het die vuur om 15:00 geblus. (2) Om 14:00 het rook uit die saal begin opstyg. (3) Om 14:05 het die skoolhoof die kinders na die speelgrond gelei. In watter volgorde het dit gebeur?`, `2, 3, 1`, [`1, 2, 3`, `3, 1, 2`, `2, 1, 3`], `Rook (14:00), kinders buite (14:05), vuur geblus (15:00): kyk na die tye.`),
+    k(4, `Waarom hoort "Dit was die ergste ramp ooit" nie in 'n verslag nie?`, `Dit is 'n mening en 'n oordrywing wat jy nie kan bewys nie.`, [`Dit is te kort.`, `Dit is in die verlede tyd.`, `Dit noem nie die plek nie.`], `'n Verslag bevat feite wat nagegaan kan word.`),
+    k(4, `"'n Brand het gister om 14:00 uitgebreek." Wat ontbreek in hierdie kernsin?`, `Waar dit gebeur het`, [`Wanneer dit gebeur het`, `Wat gebeur het`, `Hoe laat dit gebeur het`], `Die sin sê wat (brand), wanneer (gister) en hoe laat (14:00), maar nie die plek nie.`),
+    k(4, `Tabel: 40 leerlinge het vir die kompetisie ingeskryf; 30 het opgedaag. Watter sin klop met die tabel?`, `Een kwart van die ingeskrewe leerlinge het nie opgedaag nie.`, [`Die helfte van die leerlinge het nie opgedaag nie.`, `Drie kwart van die leerlinge het nie opgedaag nie.`, `Almal het opgedaag.`], `40 − 30 = 10, en 10 is 'n kwart van 40.`),
+    k(5, `Wat is die verskil tussen "Die toets was moeilik" en "Veertien van die dertig leerlinge het onder 50% gekry"?`, `Die eerste is 'n mening; die tweede is 'n feit wat jy kan nagaan.`, [`Die eerste is 'n feit; die tweede is 'n mening.`, `Albei is meninge.`, `Albei is feite wat jy kan nagaan.`], `Wat vir een kind moeilik is, kan vir 'n ander maklik wees; 'n getal kan nagegaan word.`),
+    k(5, `'n Koerant moet 'n berig verkort omdat daar nie genoeg plek is nie. Waarom is dit maklik as die omgekeerde piramide gebruik is?`, `Die einde bevat die minste belangrike feite, so dit kan afgesny word sonder dat kernfeite verlore gaan.`, [`Die opskrif kan weggelaat word.`, `Die kernparagraaf kan afgesny word omdat dit herhaal word.`, `Almal se name moet eers verwyder word.`], `Die belangrikste inligting is bo; wat onder staan, is die minste belangrik.`),
+    k(5, `Berig A: "Pieter Dlamini (11) het Saterdag by Laerskool Protea die 100 m in 14,2 sekondes gewen." Berig B: "Dit was 'n baie warm dag en baie mense het gekom om te kyk." Waarom is A 'n beter opening?`, `Dit noem dadelik wie, wat, waar en wanneer, met 'n getal wat jy kan nagaan.`, [`Dit is langer en bevat meer woorde.`, `Dit gee die skrywer se mening oor die wedloop.`, `Dit begin met die weer, wat altyd die belangrikste is.`], `B gee net algemene inligting, nie die kernfeite nie.`),
+  ],
+};
+
+// ───────────────────────── Unit 42: bysinne en frases ─────────────────────────
+
+const CLAUSE_TREE = `
+<rect x="40" y="25" width="320" height="56" rx="12" fill="#cde7ff" stroke="#333" stroke-width="2"/>
+<path d="M120 81V118H110M280 81V118H295" fill="none" stroke="#333" stroke-width="2"/>
+<rect x="30" y="125" width="190" height="64" rx="12" fill="#ffe3b8" stroke="#333" stroke-width="2"/>
+<rect x="40" y="135" width="44" height="44" rx="8" fill="#ffb347" stroke="#333" stroke-width="2"/>
+<rect x="172" y="135" width="38" height="44" rx="8" fill="#f4a6a6" stroke="#333" stroke-width="2"/>
+<path d="M96 157h64" stroke="#8a6a3a" stroke-width="4" stroke-linecap="round"/>
+<rect x="240" y="125" width="130" height="64" rx="12" fill="#d8f0cc" stroke="#333" stroke-width="2"/>
+<path d="M254 157h100" stroke="#5a8a3a" stroke-width="4" stroke-linecap="round"/>
+<path d="M60 215h280M60 240h220M60 265h250" stroke="#bbb" stroke-width="5" stroke-linecap="round"/>`;
+
+const U42: Unit = {
+  id: 'afrikaans-bysinne-frases',
+  title: B('Bysinne en frases', 'Subordinate clauses and phrases'),
+  blurb: B(`Sinne binne-in sinne! Leer die bouwerk van lang sinne ken.`, `Sentences inside sentences! Learn how long sentences are built.`),
+  pic: 'link',
+  ages: ['9-11'],
+  pages: [
+    pg(`Hoofsin en bysin`, `'n Hoofsin kan alleen as 'n sin staan: "Die seun praat."
+
+'n Bysin kan nie alleen staan nie. Dit begin met 'n voegwoord (omdat, sodat, toe, terwyl) of met "wat", en dit hang van die hoofsin af. Voorbeeld: "Die seun praat sodat die dak dreun."
+
+"Sodat die dak dreun" is die bysin. Dit het sy eie onderwerp (die dak) en werkwoord (dreun), maar dit maak nie sin sonder die hoofsin nie.`, 'link'),
+    pg(`Die bywoordelike bysin`, `'n Bywoordelike bysin vertel meer van die werkwoord, soos 'n bywoord. Dit sê:
+• wanneer: Toe die son opkom, het Sipho die beeste gelei. (tyd: toe, terwyl, nadat, voordat)
+• hoekom: Ons bly binne omdat dit reën. (rede: omdat)
+• waarvoor: Pa het die lig aangeskakel sodat ons beter kon sien. (doel: sodat)
+
+Let op: as die bysin voor die hoofsin staan, volg 'n komma en word die werkwoord van die hoofsin die tweede woord: "Omdat dit reën, bly ons binne."`, 'cloud-with-rain'),
+    pg(`Die byvoeglike bysin`, `'n Byvoeglike bysin vertel meer van 'n selfstandige naamwoord, soos 'n byvoeglike naamwoord. Dit begin gewoonlik met "wat" en sê watter of wat vir 'n soort:
+
+"Die kinders wat groot voete het, loop vinnig."
+
+"Wat groot voete het" sê watter kinders. Daarom noem ons dit 'n byvoeglike bysin (ook 'n betrekkike bysin). Die werkwoord staan aan die einde van die bysin: "wat groot voete het".`, 'footprints'),
+    pg(`Frases en die sinsboom`, `'n Frase is 'n groep woorde wat saam hoort, maar wat nie sy eie onderwerp en werkwoord het nie. Voorbeeld: "met die mooi stem" en "na die skool".
+
+Die byvoeglike frase vertel meer van 'n naamwoord: "Die meisie met die mooi stem het gewen."
+Die bywoordelike frase vertel meer van die werkwoord: "Ons speel sokker na die skool."
+
+'n Bysin het wél 'n eie werkwoord: "nadat die skool uitgaan".`, 'trees' , undefined,
+      dg(CLAUSE_TREE, [
+        ['hoof', 200, 53, `Hoofsin`, `Kan alleen staan en het 'n eie onderwerp en werkwoord. Dit is die "stam" van die sin.`],
+        ['voeg', 62, 157, `Voegwoord`, `Die woordjie wat die bysin begin, bv. omdat, sodat, toe, terwyl, of "wat".`],
+        ['bysin', 128, 157, `Bysin`, `Sinsdeel met sy eie onderwerp en werkwoord, wat van die hoofsin afhang.`],
+        ['werk', 191, 157, `Werkwoord in die bysin`, `In die bysin staan die werkwoord gewoonlik aan die einde.`],
+        ['frase', 305, 157, `Frase`, `Groep woorde sonder eie onderwerp en werkwoord, bv. "met die mooi stem".`],
+      ])),
+    pg(`Die werkwoord in die bysin`, `In 'n hoofsin staan die werkwoord op die tweede plek: "Ek bly tuis." Maar in 'n bysin gaan die werkwoord na die einde:
+
+• "Ek bly tuis omdat ek siek is."
+• "Ek weet dat Pieter môre kom."
+• "Hy het gelag toe hy die grap gehoor het."
+
+Lees hierdie stukkie en soek die bysinne: "Toe die taxi by die stasie stop, het Lerato uitgeklim. Sy het gehaas omdat die trein vroeg vertrek. Die man wat langs haar gesit het, het haar tas aangegee."`, 'bus-stop'),
+  ],
+  asks: [
+    k(1, `Watter woord begin 'n bywoordelike bysin?`, `omdat`, [`hardloop`, `mooi`, `onder`], `"Omdat" is 'n voegwoord wat 'n bysin van rede begin.`),
+    k(1, `"Die seun praat sodat die dak dreun." Wat is die bysin?`, `sodat die dak dreun`, [`Die seun praat`, `die dak`, `Die seun praat sodat`], `Die bysin begin by die voegwoord en het sy eie onderwerp (die dak) en werkwoord (dreun).`),
+    k(1, `Wat is waar van 'n hoofsin?`, `Dit kan alleen as 'n sin staan.`, [`Dit begin altyd met "omdat".`, `Dit het nooit 'n werkwoord nie.`, `Dit kan nie 'n onderwerp hê nie.`], `'n Hoofsin maak op sy eie sin; 'n bysin nie.`),
+    k(1, `Met watter woord begin 'n byvoeglike bysin gewoonlik?`, `wat`, [`omdat`, `sodat`, `terwyl`], `"Die kinders wat groot voete het" gebruik "wat".`),
+    k(2, `"Ons het binne gebly omdat dit gereën het." Wat vertel die bysin?`, `Die rede (hoekom)`, [`Die tyd (wanneer)`, `Die plek (waar)`, `Die doel (waarvoor)`], `"Omdat dit gereën het" gee die rede.`),
+    k(2, `"Toe die son opkom, het Sipho die beeste gelei." Wat vertel die bysin "toe die son opkom"?`, `Wanneer dit gebeur het`, [`Waar dit gebeur het`, `Hoekom dit gebeur het`, `Wie dit gedoen het`], `"Toe" begin 'n bysin van tyd.`),
+    k(2, `Waar staan die werkwoord gewoonlik in 'n bysin?`, `Aan die einde van die bysin`, [`Op die eerste plek`, `Op die tweede plek`, `Voor die onderwerp`], `Soos in "omdat ek siek is": die werkwoord kom laaste.`),
+    k(2, `"Die kinders wat groot voete het, loop vinnig." Watter deel vertel meer van die kinders?`, `wat groot voete het`, [`loop vinnig`, `Die kinders`, `vinnig`], `Dit is 'n byvoeglike bysin: dit sê watter kinders.`),
+    k(2, `Waarom is "met die mooi stem" 'n frase en nie 'n bysin nie?`, `Dit het nie 'n eie onderwerp en werkwoord nie.`, [`Dit het geen selfstandige naamwoord nie.`, `Dit staan aan die begin van die sin.`, `Dit bestaan uit meer as twee woorde.`], `'n Bysin het 'n onderwerp en 'n werkwoord; 'n frase nie.`),
+    k(2, `Watter voegwoord begin 'n bysin van tyd?`, `terwyl`, [`omdat`, `sodat`, `of`], `"Terwyl" dui aan wanneer iets gebeur: "Terwyl Ma kos maak, lees ek."`),
+    k(3, `Watter sin is korrek?`, `Ek bly tuis omdat ek siek is.`, [`Ek bly tuis omdat ek is siek.`, `Ek bly tuis omdat is ek siek.`, `Ek bly tuis omdat siek ek is.`], `In die bysin gaan die werkwoord ("is") na die einde.`),
+    k(3, `Watter sin is korrek?`, `Omdat dit reën, bly ons binne.`, [`Omdat dit reën, ons bly binne.`, `Omdat dit reën, ons binne bly.`, `Omdat dit reën, binne bly ons.`], `Na 'n bysin aan die begin kom die werkwoord van die hoofsin eerste: "bly ons".`),
+    k(3, `"Die man wat langs ons woon, is 'n dokter." Wat doen "wat langs ons woon"?`, `Dit sê watter man dit is.`, [`Dit sê wanneer hy dokter geword het.`, `Dit sê hoekom hy dokter is.`, `Dit vertel meer van die werkwoord "is".`], `Dit is 'n byvoeglike bysin by die naamwoord "man".`),
+    k(3, `"Die meisie met die mooi stem het gewen." Wat is "met die mooi stem"?`, `'n Byvoeglike frase wat sê watter meisie dit was`, [`'n Bysin van tyd`, `'n Hoofsin`, `'n Bywoordelike frase van plek`], `Dit het geen eie werkwoord nie en vertel meer van "meisie".`),
+    k(3, `Watter sin bevat 'n bysin (nie net 'n frase nie)?`, `Ons speel sokker nadat die klok gelui het.`, [`Ons speel sokker na die skool.`, `Ons speel sokker in die park.`, `Ons speel sokker saam met Tumelo.`], `Net "nadat die klok gelui het" het 'n eie onderwerp en werkwoord.`),
+    k(3, `Watter sin kombineer "Dit reën. Ons bly binne." korrek met "omdat"?`, `Ons bly binne omdat dit reën.`, [`Ons bly binne omdat reën dit.`, `Omdat ons bly binne dit reën.`, `Ons omdat bly binne dit reën.`], `Die bysin "omdat dit reën" volg die hoofsin, met die werkwoord aan die einde.`),
+    k(4, `"Toe die taxi by die stasie stop, het Lerato uitgeklim. Sy het gehaas omdat die trein vroeg vertrek. Die man wat langs haar gesit het, het haar tas aangegee." Hoeveel bysinne is daar?`, `3`, [`1`, `2`, `4`], `"Toe die taxi by die stasie stop", "omdat die trein vroeg vertrek" en "wat langs haar gesit het".`),
+    k(4, `"Sy het gehaas omdat die trein vroeg vertrek." Watter soort bysin is "omdat die trein vroeg vertrek"?`, `Bywoordelike bysin van rede`, [`Bywoordelike bysin van tyd`, `Byvoeglike bysin`, `Hoofsin`], `Dit sê hoekom sy gehaas het.`),
+    k(4, `"Tumelo het 'n trui aangetrek ..." Watter bysin gee die rede?`, `omdat dit koud was`, [`toe die son opkom`, `met die lang moue`, `sodat is dit koud`], `"Omdat" gee die rede, en die werkwoord "was" is laaste.`),
+    k(4, `Watter sin het die werkwoord in die bysin op die verkeerde plek?`, `Ons wag totdat is die bus hier.`, [`Ek weet dat Pieter siek is.`, `Sy sê dat sy môre kom.`, `Hy het gelag toe hy die grap gehoor het.`], `Dit moet wees: "totdat die bus hier is".`),
+    k(4, `Watter een is 'n bysin?`, `wat in die Karoo woon`, [`in die Karoo`, `die Karoo`, `ver in die Karoo`], `Net hierdie groep het 'n eie werkwoord ("woon") en begin met "wat".`),
+    k(5, `"Terwyl Ma kos maak, lees ek 'n boek wat ek by die biblioteek geleen het." Hoeveel bysinne is daar?`, `2`, [`1`, `3`, `4`], `"Terwyl Ma kos maak" en "wat ek by die biblioteek geleen het"; die hoofsin is "lees ek 'n boek".`),
+    k(5, `Wat is die verskil tussen "Hy was moeg ná die lang dag" en "Hy was moeg nadat hy die hele dag gewerk het"?`, `Die eerste het 'n frase; die tweede het 'n bysin met eie onderwerp en werkwoord.`, [`Die eerste het 'n bysin; die tweede het 'n frase.`, `Albei het 'n bysin.`, `Albei het net 'n frase.`], `"ná die lang dag" het geen werkwoord nie; "nadat hy die hele dag gewerk het" het "hy" en "gewerk het".`),
+    k(5, `Watter sin bevat sowel 'n byvoeglike bysin as 'n bywoordelike bysin?`, `Die seun wat skoene dra, hardloop vinnig omdat hy laat is.`, [`Die seun hardloop vinnig.`, `Die seun met die skoene hardloop vinnig na die skool.`, `Die seun wat skoene dra, hardloop vinnig.`], `"wat skoene dra" is byvoeglik en "omdat hy laat is" is bywoordelik.`),
+  ],
+};
+
+// ───────────────────────── Unit 43: bedrywende en lydende vorm ─────────────────────────
+
+const VOICE = `
+<rect x="25" y="35" width="110" height="52" rx="10" fill="#cde7ff" stroke="#333" stroke-width="2"/>
+<rect x="145" y="35" width="100" height="52" rx="10" fill="#ffd9a8" stroke="#333" stroke-width="2"/>
+<rect x="255" y="35" width="120" height="52" rx="10" fill="#d8f0cc" stroke="#333" stroke-width="2"/>
+<rect x="25" y="195" width="120" height="52" rx="10" fill="#d8f0cc" stroke="#333" stroke-width="2"/>
+<rect x="155" y="195" width="100" height="52" rx="10" fill="#ffd9a8" stroke="#333" stroke-width="2"/>
+<rect x="265" y="195" width="30" height="52" rx="8" fill="#e3d0f5" stroke="#333" stroke-width="2"/>
+<rect x="305" y="195" width="75" height="52" rx="10" fill="#cde7ff" stroke="#333" stroke-width="2"/>
+<g fill="none" stroke="#333" stroke-width="2" stroke-dasharray="6 4"><path d="M80 90C80 140 330 150 340 190"/><path d="M315 90C315 140 85 150 85 190"/></g>
+<polygon points="340,190 333,176 347,176" fill="#333"/><polygon points="85,190 78,176 92,176" fill="#333"/>`;
+
+const U43: Unit = {
+  id: 'afrikaans-bedrywend-lydend',
+  title: B('Bedrywende en lydende vorm', 'Active and passive voice'),
+  blurb: B(`Wie doen wat? Draai 'n sin om sonder om die betekenis te verander.`, `Who does what? Turn a sentence around without changing its meaning.`),
+  pic: 'counterclockwise-arrows-button',
+  ages: ['9-11'],
+  pages: [
+    pg(`Die bedrywende vorm`, `In 'n bedrywende sin doen die onderwerp die handeling: "Die hond byt die man."
+
+Die hond is die onderwerp (die dader) en die man is die voorwerp (die een met wie dit gebeur). Ons kan vra: Wie byt? Die hond. Wie word gebyt? Die man.
+
+Meeste sinne wat jy skryf, is bedrywend: "Ma bak die koek." "Sipho skop die bal."`, 'dog'),
+    pg(`Die lydende vorm`, `In 'n lydende sin word die voorwerp die onderwerp. Die dader volg ná "deur":
+
+Bedrywend: Die hond byt die man.
+Lydend: Die man word deur die hond gebyt.
+
+Ons gebruik "word" + "deur" + 'n deelwoord (gebyt, geskop, gebak). Die man is nou die onderwerp, die hond staan agter "deur".`, 'repeat-button'),
+    pg(`Teenwoordige en verlede tyd`, `Die hulpwerkwoord wys die tyd:
+• Teenwoordig: Die koek word deur Ma gebak.
+• Verlede: Die koek is deur Ma gebak.
+• Toekomend: Die koek sal deur Ma gebak word.
+
+Bedrywende sinne gebruik "het" in die verlede tyd ("Ma het die koek gebak"); lydende sinne gebruik "is". Die tyd bly dieselfde wanneer jy die sin omdraai.`, 'hourglass-not-done', undefined,
+      dg(VOICE, [
+        ['subj', 80, 61, `Onderwerp (bedrywend)`, `Die dader: die een wat die handeling doen, bv. "Die hond".`],
+        ['verb', 195, 61, `Werkwoord`, `"byt" in die bedrywende vorm.`],
+        ['obj', 315, 61, `Voorwerp`, `Die een met wie dit gebeur, bv. "die man".`],
+        ['pobj', 85, 221, `Nuwe onderwerp (lydend)`, `Die voorwerp word nou die onderwerp: "Die man".`],
+        ['pverb', 205, 221, `Word / is + deelwoord`, `"word ... gebyt" (teenwoordig) of "is ... gebyt" (verlede).`],
+        ['deur', 280, 221, `deur`, `Die woordjie wat die dader inlei.`],
+        ['agent', 342, 221, `Dader`, `Die dader kom agter "deur": "deur die hond".`],
+      ])),
+    pg(`Waarom die lydende vorm?`, `Soms weet ons nie wie die dader is nie, of dit is nie belangrik nie. Dan laat ons die "deur"-deel weg:
+
+"Die bank is gisteraand beroof."
+"Die venster is gebreek."
+
+Koerante gebruik dit dikwels. Ook as die ding wat gebeur het, die belangrikste is: "Die dorp is deur 'n storm getref."
+
+Let op: die deelwoord kry gewoonlik "ge-" (gebak, geskop, gelees). Woorde wat met ver-, be-, ont-, her- begin, kry nie "ge-" nie: "Die huis is deur die bure verkoop."`, 'newspaper'),
+    pg(`Draai die sin om`, `Sleutel: onderwerp en voorwerp ruil plekke.
+
+1. Vind die dader (onderwerp) en die voorwerp.
+2. Sit die voorwerp eerste.
+3. Voeg "word" of "is" by (volgens die tyd).
+4. Sit "deur" + die dader.
+5. Gebruik die deelwoord.
+
+Bedrywend: Tumelo het die bal geskop.
+Lydend: Die bal is deur Tumelo geskop.
+
+Die hulpwerkwoord "het" van die bedrywende sin verdwyn, en "is" kom in die plek.`, 'soccer-ball'),
+  ],
+  asks: [
+    k(1, `Watter sin is bedrywend?`, `Die hond jaag die kat.`, [`Die kat word deur die hond gejaag.`, `Die kat is deur die hond gejaag.`, `Die kat is gejaag.`], `In 'n bedrywende sin doen die onderwerp (die hond) die handeling.`),
+    k(1, `Watter sin is lydend?`, `Die koek word deur Ma gebak.`, [`Ma bak die koek.`, `Ma het die koek gebak.`, `Ma sal die koek bak.`], `Die voorwerp (die koek) is die onderwerp en die dader volg ná "deur".`),
+    k(1, `Watter hulpwerkwoord gebruik ons in die lydende vorm in die teenwoordige tyd?`, `word`, [`het`, `gaan`, `wil`], `"Die brief word geskryf."`),
+    k(1, `Watter woordjie lei die dader in 'n lydende sin in?`, `deur`, [`van`, `met`, `na`], `"deur die hond", "deur Ma".`),
+    k(2, `Watter sin is die lydende vorm van "Sipho skop die bal"?`, `Die bal word deur Sipho geskop.`, [`Die bal skop deur Sipho.`, `Sipho word deur die bal geskop.`, `Die bal word Sipho geskop.`], `Die voorwerp (bal) kom eerste, dan "word", "deur" en die dader.`),
+    k(2, `Watter sin is die bedrywende vorm van "Die wedloop is deur Anna gewen"?`, `Anna het die wedloop gewen.`, [`Anna wen die wedloop.`, `Die wedloop het Anna gewen.`, `Anna is die wedloop gewen.`], `Die tyd is verlede, so die bedrywende sin gebruik "het".`),
+    k(2, `"Die koek is deur Ma gebak." Wie het gebak?`, `Ma`, [`Die koek`, `Die kind`, `Dit staan nie in die sin nie`], `Die dader staan agter "deur".`),
+    k(2, `In watter tyd staan "Die huis is deur die bure gebou"?`, `Verlede tyd`, [`Teenwoordige tyd`, `Toekomende tyd`, `Dit het geen tyd nie`], `"is ... gebou" is die verlede tyd van die lydende vorm.`),
+    k(2, `"Die man word deur die hond gebyt." Wat is die onderwerp van die sin?`, `Die man`, [`die hond`, `gebyt`, `deur`], `In die lydende vorm is die onderwerp die een met wie dit gebeur.`),
+    k(2, `Watter sin is die lydende vorm van "Die leerlinge lees die boek"?`, `Die boek word deur die leerlinge gelees.`, [`Die leerlinge word deur die boek gelees.`, `Die boek lees die leerlinge.`, `Die boek is deur die leerlinge lees.`], `Voorwerp eerste, dan "word ... deur" en die deelwoord "gelees".`),
+    k(3, `Watter sin is die lydende vorm van "Pa het die kar gewas"?`, `Die kar is deur Pa gewas.`, [`Die kar word deur Pa gewas.`, `Pa is deur die kar gewas.`, `Die kar het deur Pa gewas.`], `Die verlede tyd gebruik "is" in die lydende vorm.`),
+    k(3, `Waarom skryf 'n joernalis "Die bank is gisteraand beroof"?`, `Die dader is dalk nog nie bekend nie.`, [`Dit is in die toekomende tyd.`, `Die bank het self iemand beroof.`, `Dit is 'n vraagsin.`], `Die lydende vorm laat jou toe om die dader weg te laat.`),
+    k(3, `Watter sin is korrek?`, `Die huis is deur die bure verkoop.`, [`Die huis is deur die bure geverkoop.`, `Die huis het deur die bure verkoop.`, `Die huis is die bure verkoop.`], `Deelwoorde van werkwoorde met "ver-" kry nie "ge-" nie.`),
+    k(3, `Watter sin noem NIE die dader nie?`, `Die ruit is gisteraand gebreek.`, [`Die ruit is deur die bal gebreek.`, `Die ruit is deur Sipho gebreek.`, `Die ruit is deur die storm gebreek.`], `Daar is geen "deur"-deel nie, dus kom die dader nie voor nie.`),
+    k(3, `Watter sin is die bedrywende vorm van "Die dief is deur die polisie gevang"?`, `Die polisie het die dief gevang.`, [`Die polisie is deur die dief gevang.`, `Die dief het die polisie gevang.`, `Die polisie vang die dief.`], `Die polisie is die dader, en die tyd bly verlede.`),
+    k(3, `Watter sin is lydend en in die teenwoordige tyd?`, `Die lied word deur die koor gesing.`, [`Die lied is deur die koor gesing.`, `Die koor sing die lied.`, `Die koor het die lied gesing.`], `"word" wys teenwoordige tyd; "is" wys verlede tyd.`),
+    k(4, `Watter sin is die lydende vorm van "Tumelo het die koek versier"?`, `Die koek is deur Tumelo versier.`, [`Die koek is deur Tumelo geversier.`, `Tumelo is deur die koek versier.`, `Die koek word deur Tumelo versier.`], `"versier" begin met "ver-" en kry geen "ge-" nie; die tyd is verlede, so "is".`),
+    k(4, `Watter sin beteken dieselfde as "Die leeu het die bok gejaag"?`, `Die bok is deur die leeu gejaag.`, [`Die leeu is deur die bok gejaag.`, `Die bok het die leeu gejaag.`, `Die leeu word deur die bok gejaag.`], `Die leeu bly die dader, die bok die voorwerp.`),
+    k(4, `"Die bal is deur Sipho skop." Wat is verkeerd?`, `Die deelwoord moet "geskop" wees.`, [`"deur" moet "van" wees.`, `"is" moet "het" wees.`, `Sipho moet voor die bal staan.`], `Die lydende vorm gebruik 'n deelwoord met "ge-": geskop.`),
+    k(4, `Watter opskrif is in die lydende vorm?`, `Dorp deur storm getref`, [`Brand verwoes skool`, `Dief steel foon`, `Taxi bots teen boom`], `"deur storm getref" gee die dader ná "deur"; die ander opskrifte is bedrywend.`),
+    k(4, `Watter twee sinne beteken dieselfde?`, `Die kok het die brood gebak. / Die brood is deur die kok gebak.`, [`Die kok bak die brood. / Die brood is deur die kok gebak.`, `Die kok het die brood gebak. / Die kok is deur die brood gebak.`, `Die kok het die brood gebak. / Die brood word deur die kok gebak.`], `Die tyd en die dader moet in albei sinne dieselfde bly.`),
+    k(5, `"Die tent is deur die seuns opgeslaan. Die meisies maak vuur. Die kos word deur Ma gekook." Hoeveel lydende sinne is daar?`, `2`, [`0`, `1`, `3`], `Die eerste en derde sin het "is/word ... deur"; die tweede is bedrywend.`),
+    k(5, `Watter sin kan nie sommer in die lydende vorm geskryf word nie, omdat dit geen voorwerp het nie?`, `Die baba slaap.`, [`Die kat vang die muis.`, `Ma lees die boek.`, `Die seun skop die bal.`], `Daar is niks wat "die onderwerp" kan word nie: "Die baba slaap" het geen voorwerp.`),
+    k(5, `Watter sin is die lydende vorm van "Die polisie sal die dief vang"?`, `Die dief sal deur die polisie gevang word.`, [`Die dief word deur die polisie gevang.`, `Die dief is deur die polisie gevang.`, `Die polisie sal deur die dief gevang word.`], `Die toekoms bly: "sal ... word" met die deelwoord "gevang".`),
+  ],
+};
+
+// ───────────────────────── Unit 44: leestekens en afkortings ─────────────────────────
+
+/** one punctuation card at (x,y) of 110 x 115 */
+const card = (x: number, y: number, fill: string, glyph: string) =>
+  `<rect x="${x}" y="${y}" width="110" height="115" rx="12" fill="${fill}" stroke="#333" stroke-width="2"/><g transform="translate(${x} ${y})" fill="#333" stroke="#333" stroke-width="2">${glyph}</g>`;
+const TOOLBOX =
+  card(15, 25, '#cde7ff', `<circle cx="52" cy="62" r="8"/><path d="M52 66 q2 22 -14 32" fill="none" stroke-width="7" stroke-linecap="round"/>`) +
+  card(145, 25, '#ffe3b8', `<circle cx="55" cy="44" r="8"/><circle cx="55" cy="72" r="8"/><path d="M55 76 q2 22 -14 30" fill="none" stroke-width="7" stroke-linecap="round"/>`) +
+  card(275, 25, '#d8f0cc', `<circle cx="55" cy="40" r="9"/><circle cx="55" cy="78" r="9"/>`) +
+  card(15, 160, '#f5d6e8', `<path d="M24 38 q-4 16 4 28 q4 -12 -4 -28zM56 38 q-4 16 4 28 q4 -12 -4 -28z" /><path d="M24 70 q-4 16 4 28 q4 -12 -4 -28zM56 70 q-4 16 4 28 q4 -12 -4 -28z" transform="translate(30 -30)"/>`) +
+  card(145, 160, '#e3d9f7', `<circle cx="25" cy="70" r="7"/><circle cx="55" cy="70" r="7"/><circle cx="85" cy="70" r="7"/>`) +
+  card(275, 160, '#fff2b3', `<rect x="18" y="64" width="76" height="9" rx="4"/>`);
+
+const U44: Unit = {
+  id: 'afrikaans-leestekens-afkortings',
+  title: B('Leestekens, afkortings en akronieme', 'Advanced punctuation and abbreviations'),
+  blurb: B(`Een klein teken kan 'n hele sin verander. Maak 'n gereedskapkis vol leestekens.`, `One small mark can change a whole sentence. Fill a toolbox with punctuation.`),
+  pic: 'pencil',
+  ages: ['9-11'],
+  pages: [
+    pg(`Die komma`, `Die komma gee die leser 'n kort rusplek. Ons gebruik dit:
+• in lyste: "Ek koop appels, pere en piesangs." (Voor "en" kom gewoonlik geen komma nie.)
+• ná 'n inleidende bysin of frase: "Toe die klok gelui het, het almal gehardloop."
+• wanneer ons iemand aanspreek: "Pieter, kom hier!"
+• voor "maar": "Ek wou gaan, maar dit het gereën."
+
+'n Komma kan die betekenis verander: "Kom ons eet, Ouma!" nooi Ouma. "Kom ons eet Ouma!" sê iets heeltemal anders.`, 'pencil', `Die woord "komma" kom van Grieks en beteken "'n stukkie wat afgesny is".`),
+    pg(`Dubbelpunt, kommapunt en aanhalingstekens`, `Die dubbelpunt (:) kondig iets aan: 'n lys of direkte rede.
+"Ons het drie dinge nodig: hout, vuurhoutjies en strooi."
+"Ma sê: “Kom eet!”"
+
+Aanhalingstekens (“ ”) staan om die woorde wat iemand presies sê.
+
+Die kommapunt (;) sit twee verwante hoofsinne bymekaar: "Die son het ondergegaan; dit het koud geword." Dit skei ook lysitems wat self komma's het.`, 'speech-balloon', undefined,
+      dg(TOOLBOX, [
+        ['komma', 52, 82, `Komma (,)`, `Lyste, ná inleidende bysinne en by aanspreek: "Pieter, kom hier!"`],
+        ['kpunt', 200, 80, `Kommapunt (;)`, `Skei twee verwante hoofsinne of lysitems wat self komma's het.`],
+        ['dpunt', 330, 82, `Dubbelpunt (:)`, `Kondig 'n lys of direkte rede aan.`],
+        ['aanh', 88, 215, `Aanhalingstekens (“ ”)`, `Staan om die presiese woorde van 'n spreker.`],
+        ['ellips', 200, 230, `Ellips (...)`, `Drie kolletjies wys 'n pouse, twyfel of 'n sin wat nie klaar is nie.`],
+        ['aandag', 330, 230, `Aandagstreep (–)`, `Sluit 'n bykomende gedagte in of wys 'n skielike afbreking.`],
+      ])),
+    pg(`Ellips en aandagstreep`, `Die ellips (...) is drie kolletjies. Dit wys 'n pouse, twyfel of 'n gedagte wat nie klaar is nie: "Ek dink ... ja, dis reg."
+
+Die aandagstreep (–) is langer as 'n koppelteken. 'n Paar aandagstrepe sluit 'n tussengedagte in: "My ouma – sy is 78 – woon in Kimberley."
+
+Moenie die aandagstreep (–) met die koppelteken (-) verwar nie. Die koppelteken verbind woorde, soos in "Suid-Afrika".`, 'thought-balloon'),
+    pg(`Afkortings`, `'n Afkorting is 'n kort vorm van 'n woord of woordgroep. Meeste kry 'n punt:
+• mnr. = meneer
+• mev. = mevrou
+• dr. = dokter
+• bv. = byvoorbeeld
+• o.a. = onder andere
+• ens. = ensovoorts
+• d.w.s. = dit wil sê
+
+Lees die afkorting altyd voluit: "mnr. Vosloo" lees jy as "meneer Vosloo".`, 'memo'),
+    pg(`Akronieme en verkortings`, `'n Akroniem is 'n kortvorm wat jy soos 'n gewone woord uitspreek: Eskom, Unesco, Vigs. Dit kry gewoonlik nie punte nie.
+
+Verkortings laat letters weg wanneer ons vinnig praat. In die skryfwerk wys 'n afkappingsteken (') dat letters weg is: "ek's" (ek is), "hy's" (hy is). Ook "dis" is 'n verkorting van "dit is".
+
+Verkortings pas in informele taal. In formele skryfwerk skryf jy die woorde voluit.`, 'abc'),
+  ],
+  asks: [
+    k(1, `Watter leesteken kom in die gaping? "Ek koop appels__ pere en piesangs."`, `,`, [`;`, `:`, `...`], `In 'n lys skei die komma die items.`),
+    k(1, `Wat wys 'n ellips (...)?`, `'n Pouse of 'n gedagte wat nie klaar is nie`, [`Dat die sin 'n bevel is`, `Dat 'n woord 'n afkorting is`, `Dat iemand regstreeks praat`], `Die kolletjies laat die sin oop.`),
+    k(1, `Watter leesteken kom in die gaping? "Ma sê__ “Kom eet!”"`, `:`, [`;`, `!`, `...`], `Die dubbelpunt kondig die direkte rede aan.`),
+    k(1, `Waarvoor staan "bv."?`, `byvoorbeeld`, [`bladsy`, `bydrae`, `beide`], `"bv." is die afkorting van "byvoorbeeld".`),
+    k(2, `Waarvoor staan "mnr."?`, `meneer`, [`mevrou`, `minister`, `mans`], `"mnr." is die afkorting van "meneer".`),
+    k(2, `Watter een is 'n akroniem (jy sê dit soos een woord)?`, `Eskom`, [`mnr.`, `bv.`, `ens.`], `Eskom spreek ons soos 'n gewone woord uit.`),
+    k(2, `Watter teken wys dat letters weggelaat is in "ek's"?`, `Die afkappingsteken (')`, [`Die kappie (ˆ)`, `Die deelteken (¨)`, `Die koppelteken (-)`], `"ek's" is 'n verkorting van "ek is".`),
+    k(2, `"My ouma – sy is 78 – woon in Kimberley." Waarvoor word die aandagstrepe gebruik?`, `Om 'n bykomende gedagte in te sluit`, [`Om 'n lys aan te kondig`, `Om te wys dit is 'n vraag`, `Om te wys iemand praat`], `Die aandagstrepe sit die bykomende inligting tussen die res van die sin.`),
+    k(2, `Watter leesteken kom in die gaping? "Toe die klok gelui het__ het almal gehardloop."`, `,`, [`:`, `;`, `–`], `Ná 'n inleidende bysin kom 'n komma.`),
+    k(2, `Watter sin is korrek?`, `Ma sê: “Kom eet!”`, [`Ma sê; “Kom eet!”`, `Ma sê: Kom eet!`, `Ma sê... “Kom eet!”`], `Die dubbelpunt kondig die direkte rede aan en die aanhalingstekens omring die woorde.`),
+    k(3, `Watter leesteken kom in die gaping? "Ons het die volgende nodig__ hout, vuurhoutjies en 'n bos strooi."`, `:`, [`;`, `...`, `–`], `Die dubbelpunt kondig 'n lys aan.`),
+    k(3, `Wanneer kan 'n kommapunt gebruik word?`, `Tussen twee hoofsinne wat nou verband hou`, [`Aan die einde van 'n vraag`, `Om 'n ellips te vorm`, `Voor 'n kort woord soos "en"`], `Voorbeeld: "Die son het ondergegaan; dit het koud geword."`),
+    k(3, `Waarvoor staan "o.a."?`, `onder andere`, [`ook ander`, `of anders`, `oor alles`], `"o.a." is die afkorting van "onder andere".`),
+    k(3, `Watter sin het 'n komma wat nie daar hoort nie?`, `Ek koop brood, melk, en eiers.`, [`Ek koop brood, melk en eiers.`, `Pieter, kom hier!`, `Toe ek wakker word, was dit lig.`], `In 'n lys staan gewoonlik geen komma voor "en" nie.`),
+    k(3, `Watter afkorting beteken "ensovoorts"?`, `ens.`, [`bv.`, `d.w.s.`, `o.a.`], `"ens." sluit 'n lys af wat nog kan voortgaan.`),
+    k(3, `"Ek weet nie ... miskien môre." Wat doen die ellips hier?`, `Dit wys 'n aarseling of 'n pouse.`, [`Dit wys dat die sin 'n bevel is.`, `Dit wys dat dit 'n afkorting is.`, `Dit wys dat iemand iets aanhaal.`], `Die kolletjies wys dat die spreker huiwer.`),
+    k(4, `Watter weergawe is korrek?`, `Ma het gesê ons moet inkopies doen: brood, melk, eiers en kaas.`, [`Ma het gesê, ons moet inkopies doen; brood; melk, eiers en kaas.`, `Ma het gesê: ons moet inkopies doen brood, melk, eiers, en kaas.`, `Ma het gesê ons moet inkopies doen... brood: melk; eiers en kaas.`], `Die dubbelpunt kondig die lys aan, en die komma's skei die items.`),
+    k(4, `Watter sin is korrek geskryf?`, `Tumelo vra: “Waar is my sak?”`, [`Tumelo vra, “Waar is my sak”?`, `Tumelo vra; “Waar is my sak?”`, `Tumelo vra “Waar is my sak?”:`], `Dubbelpunt voor die direkte rede; die vraagteken staan binne die aanhalingstekens.`),
+    k(4, `Hoekom skryf ons "Eskom" sonder punte?`, `Dit is 'n akroniem wat soos 'n gewone woord uitgespreek word.`, [`Dit is 'n verkorting met 'n afkappingsteken.`, `Dit is 'n afkorting van 'n voornaam.`, `Dit is 'n vreemde woord.`], `Afkortings (mnr., bv.) kry punte; akronieme gewoonlik nie.`),
+    k(4, `Watter paar bevat net akronieme?`, `Eskom en Unesco`, [`mnr. en mev.`, `Eskom en bv.`, `dr. en Unesco`], `Eskom en Unesco word soos woorde uitgespreek; mnr., mev., bv. en dr. is afkortings.`),
+    k(4, `Wat staan "Ek's lief vir braai en hy's lief vir sokker" voluit?`, `Ek is lief vir braai en hy is lief vir sokker.`, [`Ek was lief vir braai en hy was lief vir sokker.`, `Ek het lief vir braai en hy het lief vir sokker.`, `Ek sal lief wees vir braai en hy sal lief wees vir sokker.`], `"'s" staan vir "is".`),
+    k(5, `Watter sin beteken dat iemand vir Ouma uitnooi om te eet?`, `Kom ons eet, Ouma!`, [`Kom ons eet Ouma!`, `Kom, ons eet Ouma!`, `Kom ons: eet Ouma!`], `Die komma voor "Ouma" wys dat ons Ouma aanspreek.`),
+    k(5, `Watter weergawe is die beste?`, `Ouma – sy woon in Kimberley – het ons besoek.`, [`Ouma: sy woon in Kimberley: het ons besoek.`, `Ouma; sy woon in Kimberley; het ons besoek.`, `Ouma... sy woon in Kimberley... het ons besoek.`], `Aandagstrepe sluit 'n tussengedagte in.`),
+    k(5, `"Ons het Kaapstad, in die Wes-Kaap; Durban, in KwaZulu-Natal; en Mokopane, in Limpopo, besoek." Waarom word kommapunte gebruik?`, `Die items bevat self komma's, so kommapunte hou hulle duidelik apart.`, [`Dit is 'n vraag.`, `Dit is direkte rede.`, `Dit is 'n afkorting.`], `Komma's binne elke item sou die lys verwarrend maak.`),
+  ],
+};
