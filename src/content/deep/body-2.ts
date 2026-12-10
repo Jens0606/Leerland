@@ -472,3 +472,221 @@ const U9: Unit = {
     k(5, ['Bloed in ŉ haarvat kom by ŉ longblaasie aan. Hoe verskil dit van bloed wat vertrek?', 'Blood in a capillary arrives at an alveolus. How does it differ from the blood that leaves?'], ['Dit het minder suurstof en meer koolstofdioksied', 'It has less oxygen and more carbon dioxide'], [['Dit het meer suurstof en meer koolstofdioksied', 'It has more oxygen and more carbon dioxide'], ['Dit het meer suurstof en minder koolstofdioksied', 'It has more oxygen and less carbon dioxide'], ['Dit is presies dieselfde', 'It is exactly the same']], ['Die uitruiling maak die bloed suurstofryk.', 'The exchange makes the blood oxygen-rich.']),
   ],
 };
+
+// ───────────────────────── Unit 10: digestion ─────────────────────────
+
+const GUT = `
+<circle cx="200" cy="30" r="26" fill="#fde3cf" stroke="#333" stroke-width="2.5"/>
+<path d="M188 40 Q200 50 212 40" fill="none" stroke="#c0504d" stroke-width="3"/><circle cx="190" cy="24" r="2.5" fill="#333"/><circle cx="210" cy="24" r="2.5" fill="#333"/>
+${tube('M200 58 V112 C200 120 206 122 214 124', 12, '#f3b0b0')}
+${tube('M146 256 V188 H260 V256 C260 270 232 274 214 276 V292', 16, '#d3a97c')}
+<path d="M95 118 C100 100 170 98 215 112 C215 140 200 160 150 160 C115 158 92 140 95 118Z" fill="#b86a4a" stroke="#333" stroke-width="2.5"/>
+<path d="M172 152 C160 160 166 176 180 172 C188 166 186 156 172 152Z" fill="#7ec87e" stroke="#333" stroke-width="2"/>
+<path d="M196 164 C220 154 270 158 270 166 C270 176 220 176 196 172Z" fill="#f4dc7a" stroke="#333" stroke-width="2"/>
+<path d="M205 114 C245 106 288 120 282 150 C276 176 242 176 224 160 C214 150 210 136 205 114Z" fill="#f08e8e" stroke="#333" stroke-width="2.5"/>
+${tube('M240 172 V192 L246 200', 10, '#f4b183')}
+${tube('M166 202 H240 C250 202 250 214 240 214 H166 C156 214 156 226 166 226 H240 C250 226 250 238 240 238 H166 C156 238 156 250 166 250 H230', 10, '#f4b183')}`;
+
+const U10: Unit = {
+  id: 'body-digestion',
+  title: B('Spysvertering', 'Digestion'),
+  blurb: B('ŉ Reis van ongeveer 9 meter: wat gebeur met jou toebroodjie?', 'A journey of about 9 metres: what happens to your sandwich?'),
+  pic: 'bread',
+  ages: ['6-8', '9-11'],
+  pages: [
+    {
+      title: B('Hoekom ons kos moet verteer', 'Why we must digest food'),
+      text: B(
+        'Kos bestaan uit groot, ingewikkelde stowwe, soos stysel, proteïene en vette. Hulle is te groot om uit jou ingewande in jou bloed te gaan. Spysvertering breek hulle in klein, oplosbare stukkies af.\n\nDaar is twee soorte: meganiese vertering (kou en die maag se kneding maak kos klein) en chemiese vertering (ensieme breek die stowwe stukkend). Die kanaal van die mond tot by die anus is ongeveer 9 m lank.',
+        'Food is made of large, complicated substances such as starch, proteins and fats. They are too big to pass from your gut into your blood. Digestion breaks them down into small, soluble pieces.\n\nThere are two kinds: mechanical digestion (chewing and the stomach\'s churning make food small) and chemical digestion (enzymes break the substances apart). The tube from the mouth to the anus is about 9 m long.',
+      ),
+      pic: 'bread',
+    },
+    {
+      title: B('Die spysverteringstelsel', 'The digestive system'),
+      text: B(
+        'Kos reis deur die mond, slukderm (oesofagus), maag, dunderm en dikderm. Langs die pad help die lewer, galblaas en pankreas (alvleier) met sappe. Hierdie organe is saam die spysverteringstelsel.\n\nTik die genommerde kolle om die dele te sien. Let op hoe die dunderm opgerol is in die ruimte binne die dikderm.',
+        'Food travels through the mouth, gullet (oesophagus), stomach, small intestine and large intestine. Along the way the liver, gall bladder and pancreas help with juices. These organs together are the digestive system.\n\nTap the numbered dots to see the parts. Notice how the small intestine is coiled up in the space inside the large intestine.',
+      ),
+      diagram: {
+        svg: GUT,
+        parts: [
+          { id: 'mouth', x: 200, y: 40, name: B('Mond', 'Mouth'), info: B('Tande kou, die tong meng, en speeksel met ensieme begin stysel verteer.', 'Teeth chew, the tongue mixes, and saliva with enzymes starts digesting starch.') },
+          { id: 'oesophagus', x: 200, y: 88, name: B('Slukderm (oesofagus)', 'Gullet (oesophagus)'), info: B('Spierbuis wat kos met golwe (peristalse) na die maag stoot.', 'A muscular tube that pushes food to the stomach with waves (peristalsis).') },
+          { id: 'liver', x: 135, y: 128, name: B('Lewer', 'Liver'), info: B('Die grootste klier. Dit maak gal, wat vette in klein druppels verdeel.', 'The largest gland. It makes bile, which breaks fats into tiny droplets.') },
+          { id: 'gall', x: 173, y: 160, name: B('Galblaas', 'Gall bladder'), info: B('Bêre gal en stuur dit na die dunderm wanneer vet verteer moet word.', 'Stores bile and sends it to the small intestine when fat must be digested.') },
+          { id: 'stomach', x: 250, y: 134, name: B('Maag', 'Stomach'), info: B('Knee kos met sure en pepsien, wat proteïene begin verteer en kieme doodmaak.', 'Churns food with acid and pepsin, which starts digesting protein and kills germs.') },
+          { id: 'pancreas', x: 214, y: 166, name: B('Pankreas (alvleier)', 'Pancreas'), info: B('Maak ensieme vir stysel, proteïen en vet en stuur dit na die dunderm.', 'Makes enzymes for starch, protein and fat and sends them to the small intestine.') },
+          { id: 'small', x: 204, y: 232, name: B('Dunderm', 'Small intestine'), info: B('Ongeveer 6 m lank. Hier eindig vertering en word voedingstowwe in die bloed opgeneem.', 'About 6 m long. Here digestion finishes and nutrients are absorbed into the blood.') },
+          { id: 'large', x: 146, y: 220, name: B('Dikderm', 'Large intestine'), info: B('Neem water op. Wat oorbly, word ontlasting en gaan deur die endeldarm en anus uit.', 'Absorbs water. What remains becomes faeces and leaves through the rectum and anus.') },
+        ],
+      },
+    },
+    {
+      title: B('Mond, slukderm en maag', 'Mouth, gullet and stomach'),
+      text: B(
+        'In die mond maal die tande kos fyn en speeksel maak dit nat. Speeksel bevat die ensiem amilase, wat stysel in suikers verander. Kou ŉ stuk brood lank en dit begin soet smaak!\n\nDie slukderm stoot die kos met peristalse: golwe van spiersaamtrekkings. Dit werk selfs as jy onderstebo hang. Die maag knee die kos 2 tot 4 uur lank saam met maagsuur en die ensiem pepsien, wat proteïene verteer. Die suur dood kieme, en ŉ laag slym beskerm die maagwand.',
+        'In the mouth the teeth grind food fine and saliva wets it. Saliva contains the enzyme amylase, which changes starch into sugars. Chew a piece of bread for long and it starts to taste sweet!\n\nThe gullet pushes the food with peristalsis: waves of muscle contractions. This works even when you hang upside down. The stomach churns the food for 2 to 4 hours with stomach acid and the enzyme pepsin, which digests proteins. The acid kills germs, and a layer of mucus protects the stomach wall.',
+      ),
+      pic: 'tooth',
+    },
+    {
+      title: B('Ensieme en die dunderm', 'Enzymes and the small intestine'),
+      text: B(
+        'ŉ Ensiem is ŉ stof wat ŉ chemiese reaksie vinniger maak sonder dat dit opgebruik word. Elke ensiem werk op net een soort kos: amilase op stysel, proteases op proteïene (word aminosure) en lipase op vette (word vetsure en gliserol). Ensieme werk die beste by liggaamstemperatuur (omtrent 37 °C); te veel hitte vernietig hulle.\n\nIn die dunderm kom ensieme van die pankreas en gal van die lewer by. Gal is nie ŉ ensiem nie, maar maak vet in klein druppeltjies sodat lipase dit vinniger kan afbreek. Die dunderm se wand het miljoene vingervormige vilusse, wat die oppervlak groot maak sodat opgeloste voedingstowwe in die bloed opgeneem word.',
+        'An enzyme is a substance that speeds up a chemical reaction without being used up. Each enzyme works on only one kind of food: amylase on starch, proteases on proteins (making amino acids) and lipase on fats (making fatty acids and glycerol). Enzymes work best at body temperature (about 37 °C); too much heat destroys them.\n\nIn the small intestine enzymes arrive from the pancreas and bile from the liver. Bile is not an enzyme, but it breaks fat into tiny droplets so that lipase can break it down faster. The wall of the small intestine has millions of finger-shaped villi, which make the surface large so that dissolved nutrients are absorbed into the blood.',
+      ),
+      pic: 'dna',
+    },
+    {
+      title: B('Dikderm en afvoer', 'Large intestine and getting rid of waste'),
+      text: B(
+        'Wat nie verteer is nie, soos vesel uit plante, gaan in die dikderm. Daar word water en soute opgeneem. Nuttige bakterieë leef hier en maak sommige vitamiene. Die res word hard en vorm ontlasting, wat in die endeldarm gebêre en deur die anus uitgestoot word.\n\nDit heet egestie, nie uitskeiding nie: die ontlasting was nooit in die liggaam se selle nie. Uitskeiding is wanneer die selle self afval maak, soos CO₂ of ureum, en dit uitstoot. Vesel hou die kos aan die beweeg en help teen hardlywigheid.',
+        'What was not digested, such as fibre from plants, goes into the large intestine. Water and salts are absorbed there. Helpful bacteria live here and make some vitamins. The rest becomes firm and forms faeces, which are stored in the rectum and pushed out through the anus.\n\nThis is called egestion, not excretion: the faeces were never inside the body\'s cells. Excretion is when cells themselves make waste, like CO₂ or urea, and remove it. Fibre keeps food moving and helps against constipation.',
+      ),
+      pic: 'broccoli',
+    },
+  ],
+  asks: [
+    k(1, ['Waar begin spysvertering?', 'Where does digestion begin?'], ['In die mond', 'In the mouth'], [['In die maag', 'In the stomach'], ['In die dunderm', 'In the small intestine'], ['In die dikderm', 'In the large intestine']], ['Kou en speeksel begin dadelik.', 'Chewing and saliva start at once.']),
+    k(1, ['Watter orgaan het maagsuur om kieme dood te maak?', 'Which organ has stomach acid to kill germs?'], ['Die maag', 'The stomach'], [['Die lewer', 'The liver'], ['Die slukderm', 'The gullet'], ['Die dikderm', 'The large intestine']], ['Die suur help ook proteïene verteer.', 'The acid also helps digest proteins.']),
+    k(1, ['Waar word voedingstowwe hoofsaaklik in die bloed opgeneem?', 'Where are nutrients mainly absorbed into the blood?'], ['In die dunderm', 'In the small intestine'], [['In die maag', 'In the stomach'], ['In die mond', 'In the mouth'], ['In die dikderm', 'In the large intestine']], ['Vilusse maak die oppervlak groot.', 'Villi make the surface large.']),
+    k(1, ['Watter deel neem water uit die oorskot kos op?', 'Which part absorbs water from the leftover food?'], ['Die dikderm', 'The large intestine'], [['Die maag', 'The stomach'], ['Die lewer', 'The liver'], ['Die slukderm', 'The gullet']], ['Wat oorbly word ontlasting.', 'What is left becomes faeces.']),
+    k(2, ['Watter ensiem in speeksel begin stysel verteer?', 'Which enzyme in saliva starts digesting starch?'], ['Amilase', 'Amylase'], [['Gal', 'Bile'], ['Pepsien', 'Pepsin'], ['Maagsuur', 'Stomach acid']], ['Amilase verander stysel in suiker.', 'Amylase turns starch into sugar.']),
+    k(2, ['Wat is peristalse?', 'What is peristalsis?'], ['Golwe van spiersaamtrekkings wat kos aanstoot', 'Waves of muscle contractions that push food along'], [['Die kou van kos', 'The chewing of food'], ['ŉ Ensiem in die maag', 'An enzyme in the stomach'], ['Die geluid van die maag', 'The sound of the stomach']], ['Dit werk selfs onderstebo.', 'It works even upside down.']),
+    k(2, ['Wat maak die lewer wat met vet help?', 'What does the liver make that helps with fat?'], ['Gal', 'Bile'], [['Amilase', 'Amylase'], ['Maagsuur', 'Stomach acid'], ['Speeksel', 'Saliva']], ['Gal word in die galblaas gebêre.', 'Bile is stored in the gall bladder.']),
+    k(2, ['Wat is ensieme?', 'What are enzymes?'], ['Stowwe wat chemiese reaksies in vertering vinniger maak', 'Substances that speed up chemical reactions in digestion'], [['Klein spiere in die ingewande', 'Tiny muscles in the intestines'], ['Bakterieë in die dikderm', 'Bacteria in the large intestine'], ['Vitamiene in kos', 'Vitamins in food']], ['Elke ensiem werk op een soort kos.', 'Each enzyme works on one kind of food.']),
+    k(2, ['Hoekom moet kos verteer word?', 'Why must food be digested?'], ['Sodat groot stowwe klein genoeg word om in die bloed te gaan', 'So that big substances become small enough to enter the blood'], [['Sodat die kos warm word', 'So that the food gets warm'], ['Sodat die kos kleur kry', 'So that the food gets colour'], ['Sodat die maag leeg bly', 'So that the stomach stays empty']], ['Groot stukke kan nie deur die ingewandwand nie.', 'Big pieces cannot pass through the gut wall.']),
+    k(2, ['Stysel word deur vertering afgebreek tot ...', 'Starch is broken down by digestion into ...'], ['suikers (glukose)', 'sugars (glucose)'], [['aminosure', 'amino acids'], ['vetsure', 'fatty acids'], ['vitamiene', 'vitamins']], ['Aminosure kom van proteïene, vetsure van vette.', 'Amino acids come from proteins, fatty acids from fats.']),
+    k(3, ['Watter volgorde volg kos?', 'Which order does food follow?'], ['Mond, slukderm, maag, dunderm, dikderm', 'Mouth, gullet, stomach, small intestine, large intestine'], [['Mond, maag, slukderm, dunderm, dikderm', 'Mouth, stomach, gullet, small intestine, large intestine'], ['Mond, slukderm, dunderm, maag, dikderm', 'Mouth, gullet, small intestine, stomach, large intestine'], ['Mond, slukderm, maag, dikderm, dunderm', 'Mouth, gullet, stomach, large intestine, small intestine']], ['Die dunderm kom voor die dikderm.', 'The small intestine comes before the large one.']),
+    k(3, ['Hoekom begin brood soet smaak as jy dit lank kou?', 'Why does bread start to taste sweet if you chew it for long?'], ['Amilase in speeksel verander stysel in suiker', 'Amylase in saliva turns starch into sugar'], [['Die brood trek suiker uit jou tande', 'The bread draws sugar from your teeth'], ['Die maagsuur kom in die mond', 'The stomach acid comes into the mouth'], ['Die tong maak suiker', 'The tongue makes sugar']], ['Stysel is ŉ ketting van suiker.', 'Starch is a chain of sugars.']),
+    k(3, ['Wat doen gal?', 'What does bile do?'], ['Dit maak vet in klein druppeltjies sodat lipase dit vinniger kan afbreek', 'It breaks fat into tiny droplets so lipase can break it down faster'], [['Dit verteer proteïene', 'It digests proteins'], ['Dit dood kieme in die maag', 'It kills germs in the stomach'], ['Dit neem water op', 'It absorbs water']], ['Gal is geen ensiem nie.', 'Bile is not an enzyme.']),
+    k(3, ['Hoekom verteer die maagsuur nie die maag self nie?', 'Why does the stomach acid not digest the stomach itself?'], ['ŉ Laag slym beskerm die wand', 'A layer of mucus protects the wall'], [['Die maag het geen spiere nie', 'The stomach has no muscles'], ['Die suur is net water', 'The acid is just water'], ['Die suur werk net in die dunderm', 'The acid works only in the small intestine']], ['Slym is ŉ skild.', 'Mucus is a shield.']),
+    k(3, ['Waarom het die dunderm vilusse?', 'Why does the small intestine have villi?'], ['Om die oppervlak vir opname groot te maak', 'To make the surface large for absorption'], [['Om kos vinniger af te breek met sure', 'To break down food faster with acids'], ['Om gal te maak', 'To make bile'], ['Om kieme te vang', 'To catch germs']], ['Meer oppervlak beteken meer voedingstowwe wat deurgaan.', 'More surface means more nutrients pass through.']),
+    k(3, ['ŉ Persoon kan onderstebo kos sluk. Waarom?', 'A person can swallow food while upside down. Why?'], ['Spiere stoot die kos aan; dit hang nie van swaartekrag af nie', 'Muscles push the food along; it does not depend on gravity'], [['Die kos is lig', 'The food is light'], ['Die maag trek dit op', 'The stomach pulls it up'], ['Die slukderm is gevul met water', 'The gullet is filled with water']], ['Peristalse werk in alle rigtings.', 'Peristalsis works in every direction.']),
+    k(4, ['ŉ Man maak nie genoeg lipase nie. Watter kos sal hom die meeste pla?', 'A man does not make enough lipase. Which food will trouble him most?'], ['Gebraaide vetterige kos', 'Fried, fatty food'], [['Gekookte rys', 'Boiled rice'], ['Gebakte aartappel', 'A baked potato'], ['Vrugtesap', 'Fruit juice']], ['Lipase verteer vette.', 'Lipase digests fats.']),
+    k(4, ['Wat is die verskil tussen egestie en uitskeiding?', 'What is the difference between egestion and excretion?'], ['Egestie verwyder onverteerde kos; uitskeiding verwyder afval wat selle gemaak het', 'Egestion removes undigested food; excretion removes waste made by cells'], [['Hulle is dieselfde ding', 'They are the same thing'], ['Egestie is deur die vel; uitskeiding deur die mond', 'Egestion is through the skin; excretion through the mouth'], ['Egestie is net vir diere; uitskeiding net vir plante', 'Egestion is only for animals; excretion only for plants']], ['Ontlasting was nooit in die selle nie.', 'Faeces were never inside the cells.']),
+    k(4, ['Kos bly 2 uur in die maag en 4 uur in die dunderm. ŉ Kind eet middagete om 12:00. Wanneer gaan dit in die dikderm in?', 'Food stays 2 hours in the stomach and 4 hours in the small intestine. A child eats lunch at 12:00. When does it enter the large intestine?'], ['Omtrent 18:00', 'About 18:00'], [['Omtrent 14:00', 'About 14:00'], ['Omtrent 16:00', 'About 16:00'], ['Omtrent 20:00', 'About 20:00']], ['12 + 2 + 4 = 18.', '12 + 2 + 4 = 18.']),
+    k(4, ['Watter paar is korrek: ensiem, kos, produk?', 'Which set is correct: enzyme, food, product?'], ['Protease, proteïen, aminosure', 'Protease, protein, amino acids'], [['Amilase, vet, vetsure', 'Amylase, fat, fatty acids'], ['Lipase, stysel, suiker', 'Lipase, starch, sugar'], ['Protease, stysel, aminosure', 'Protease, starch, amino acids']], ['Elke ensiem pas by een kos.', 'Each enzyme fits one food.']),
+    k(4, ['ŉ Operasie verwyder ŉ man se dikderm. Wat sal waarskynlik sy grootste probleem wees?', 'An operation removes a man\'s large intestine. What is likely to be his biggest problem?'], ['Water word nie genoeg opgeneem nie en die ontlasting is baie vloeibaar', 'Not enough water is absorbed and the faeces are very watery'], [['Hy kan nie meer proteïene verteer nie', 'He can no longer digest proteins'], ['Sy maag maak geen suur meer nie', 'His stomach makes no acid any more'], ['Sy bloed kry geen suurstof nie', 'His blood gets no oxygen']], ['Die dikderm se taak is water-opname.', 'The large intestine\'s job is water absorption.']),
+    k(5, ['Hoekom kan amilase nie proteïene verteer nie?', 'Why can amylase not digest proteins?'], ['Elke ensiem werk net op een soort stof', 'Each enzyme works on only one kind of substance'], [['Amilase is te warm', 'Amylase is too hot'], ['Proteïene is te klein', 'Proteins are too small'], ['Amilase word deur gal vernietig', 'Amylase is destroyed by bile']], ['Ensieme is spesifiek, soos ŉ sleutel in een slot.', 'Enzymes are specific, like a key in one lock.']),
+    k(5, ['Amilase uit speeksel hou op werk in die maag. Wat is die beste verklaring?', 'Amylase from saliva stops working in the stomach. What is the best explanation?'], ['Die sterk suur verander die toestande sodat dit nie meer werk nie', 'The strong acid changes the conditions so that it no longer works'], [['Die maag het geen stysel nie', 'The stomach has no starch'], ['Amilase word in die maag opgedrink deur pepsien', 'Amylase is drunk up in the stomach by pepsin'], ['Amilase werk net as jy slaap', 'Amylase works only when you sleep']], ['Ensieme het die regte toestande nodig.', 'Enzymes need the right conditions.']),
+    k(5, ['ŉ Toets: stysel + speeksel by 37 °C word in 5 min afgebreek, by 0 °C amper nie, by gekookte speeksel glad nie. Watter gevolgtrekking is reg?', 'A test: starch + saliva at 37 °C is broken down in 5 min, at 0 °C hardly, with boiled saliva not at all. Which conclusion is right?'], ['Ensieme werk die beste by liggaamstemperatuur en word deur kook vernietig', 'Enzymes work best at body temperature and are destroyed by boiling'], [['Speeksel werk hoe warmer hoe beter', 'Saliva works better the hotter it is'], ['Ensieme het koue nodig om te werk', 'Enzymes need cold to work'], ['Stysel kan nie by 0 °C bestaan nie', 'Starch cannot exist at 0 °C']], ['Koue maak die reaksie stadig; kook vernietig die ensiem.', 'Cold slows the reaction; boiling destroys the enzyme.']),
+  ],
+};
+
+// ───────────────────────── Unit 11: nutrition ─────────────────────────
+
+const PLATE_PARTS: Array<[number, string, string[]]> = [
+  [36, '#a8d889', ['#e8573d', '#5fae4e', '#f5b335', '#7a4fa3']],
+  [30, '#f6d97a', ['#fff3c0', '#e9c25a', '#fff3c0']],
+  [17, '#e6a28a', ['#b6573f', '#f3e3b0', '#8a5a3a']],
+  [12, '#d6eaf7', ['#ffffff', '#fff1a8']],
+  [5, '#ffe9a0', ['#e8b923']],
+];
+const plateAngle = (deg: number, r: number) => {
+  const a = ((deg - 90) * Math.PI) / 180;
+  return [200 + r * Math.cos(a), 150 + r * Math.sin(a)] as const;
+};
+let plateStart = 0;
+const PLATE = `<circle cx="200" cy="150" r="140" fill="#ffffff" stroke="#333" stroke-width="2.5"/>${PLATE_PARTS.map(([pct, col, dots]) => {
+  const a0 = plateStart * 3.6;
+  const a1 = (plateStart + pct) * 3.6;
+  plateStart += pct;
+  const [x0, y0] = plateAngle(a0, 118);
+  const [x1, y1] = plateAngle(a1, 118);
+  const mid = (a0 + a1) / 2;
+  const items = dots
+    .map((c, i) => {
+      const [x, y] = plateAngle(mid + (i - (dots.length - 1) / 2) * (pct > 10 ? 14 : 0), 60 + (i % 2) * 28);
+      return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${pct > 10 ? 12 : 8}" fill="${c}" stroke="#333" stroke-width="1.5"/>`;
+    })
+    .join('');
+  return `<path d="M200 150 L${x0.toFixed(1)} ${y0.toFixed(1)} A118 118 0 ${a1 - a0 > 180 ? 1 : 0} 1 ${x1.toFixed(1)} ${y1.toFixed(1)} Z" fill="${col}" stroke="#333" stroke-width="2"/>${items}`;
+}).join('')}`;
+
+const U11: Unit = {
+  id: 'body-nutrition',
+  title: B('Voeding', 'Nutrition'),
+  blurb: B('Pap, spinasie, maas en pampoen – wat doen elke kossoort vir jou liggaam?', 'Pap, spinach, maas and pumpkin – what does each kind of food do for your body?'),
+  pic: 'green-salad',
+  ages: ['6-8', '9-11'],
+  pages: [
+    {
+      title: B('Hoekom ons kos nodig het', 'Why we need food'),
+      text: B(
+        'Kos gee jou liggaam drie dinge: energie (om te beweeg, te dink en warm te bly), boustowwe (om te groei en seer plekke te herstel) en beskerming teen siekte. Die stowwe in kos heet voedingstowwe. Daar is sewe groepe: koolhidrate, proteïene, vette, vitamiene, minerale, vesel en water.\n\nEnergie in kos word in kilojoule (kJ) gemeet. Koolhidrate gee vinnige energie, proteïene bou en herstel, en vette is ŉ energiebron en ŉ voorraad.',
+        'Food gives your body three things: energy (to move, think and stay warm), building materials (to grow and repair injuries) and protection against disease. The substances in food are called nutrients. There are seven groups: carbohydrates, proteins, fats, vitamins, minerals, fibre and water.\n\nThe energy in food is measured in kilojoules (kJ). Carbohydrates give quick energy, proteins build and repair, and fats are an energy source and a store.',
+      ),
+      pic: 'bread',
+    },
+    {
+      title: B('Die kossoorte', 'The food groups'),
+      text: B(
+        'Suid-Afrika se kosgidse sê: eet baie groente en vrugte elke dag; maak styselagtige kos deel van die meeste maaltye (pap, rys, brood, aartappel); eet bone, lensies en ander peulgewasse gereeld; eet vleis, vis, hoender of eiers; drink melk, maas of jogurt; gebruik vet spaarsamig; en drink baie skoon water.\n\nDie bord toon hoeveel van elke groep ŉ gebalanseerde maaltyd ongeveer moet hê. Tik op die kolle om elke groep te leer ken.',
+        'South Africa\'s food guidelines say: eat plenty of vegetables and fruit every day; make starchy foods part of most meals (pap, rice, bread, potato); eat beans, lentils and other legumes regularly; eat meat, fish, chicken or eggs; have milk, maas or yoghurt; use fat sparingly; and drink lots of clean water.\n\nThe plate shows roughly how much of each group a balanced meal should have. Tap the dots to get to know each group.',
+      ),
+      diagram: {
+        svg: PLATE,
+        parts: [
+          { id: 'veg', x: 272, y: 116, name: B('Groente en vrugte', 'Vegetables and fruit'), info: B('Vitamiene, minerale en vesel. Eet verskillende kleure, soos spinasie, pampoen en lemoen.', 'Vitamins, minerals and fibre. Eat different colours, such as spinach, pumpkin and orange.') },
+          { id: 'starch', x: 195, y: 232, name: B('Styselagtige kos', 'Starchy foods'), info: B('Pap, rys, brood en aartappels gee koolhidrate vir energie.', 'Pap, rice, bread and potatoes give carbohydrates for energy.') },
+          { id: 'protein', x: 120, y: 155, name: B('Proteïenkos', 'Protein foods'), info: B('Vleis, vis, eiers, bone en lensies bou en herstel die liggaam.', 'Meat, fish, eggs, beans and lentils build and repair the body.') },
+          { id: 'dairy', x: 149, y: 89, name: B('Suiwel', 'Dairy'), info: B('Melk, maas, jogurt en kaas gee kalsium vir bene en tande.', 'Milk, maas, yoghurt and cheese give calcium for bones and teeth.') },
+          { id: 'fat', x: 184, y: 54, name: B('Vet en olie', 'Fats and oils'), info: B('ŉ Klein hoeveelheid is nodig; te veel is ongesond.', 'A small amount is needed; too much is unhealthy.') },
+        ],
+      },
+    },
+    {
+      title: B('Vitamiene en minerale', 'Vitamins and minerals'),
+      text: B(
+        'Vitamiene en minerale het jy net in klein hoeveelhede nodig, maar sonder hulle word jy siek. Vitamien A (wortels, oranje patats) help die oë en vel. Vitamien C (suurlemoen, koejawel, soetrissie) help teen infeksie en maak wonde heel. Vitamien D (sonlig, vis) en die mineraal kalsium maak sterk bene. Yster (vleis, lewer, spinasie, bone) maak haemoglobien.\n\nSeevaarders het eeufeë gelede skeurbuik gekry omdat hulle geen vars vrugte gehad het nie. Dit is een rede waarom die VOC in 1652 ŉ groentetuin in Kaapstad aangelê het.',
+        'You need vitamins and minerals only in small amounts, but without them you fall ill. Vitamin A (carrots, orange sweet potato) helps the eyes and skin. Vitamin C (lemon, guava, sweet peppers) helps against infection and heals wounds. Vitamin D (sunlight, fish) and the mineral calcium make strong bones. Iron (meat, liver, spinach, beans) makes haemoglobin.\n\nSailors long ago got scurvy because they had no fresh fruit. That is one reason why the VOC (Dutch East India Company) planted a vegetable garden in Cape Town in 1652.',
+      ),
+      pic: 'carrot',
+      fun: B('Skeurbuik is veroorsaak deur ŉ tekort aan vitamien C; die tandvleise het bloei en wonde wou nie genees nie.', 'Scurvy was caused by a lack of vitamin C; gums bled and wounds would not heal.'),
+    },
+    {
+      title: B('Water en vesel', 'Water and fibre'),
+      text: B(
+        'Omtrent 60% van jou liggaam is water. Bloed, sweet, speeksel en alle selle het water nodig, en baie chemiese reaksies gebeur in water. Jy verloor elke dag ongeveer 2,5 liter deur urine, sweet en asem; dit moet jy vervang met drank en kos. Jy kan weke sonder kos klaarkom, maar net ŉ paar dae sonder water.\n\nVesel kom uit plante (volgraan, groente, vrugte, bone). Ons kan dit nie verteer nie, en dit gee geen energie nie, maar dit hou kos in die ingewande aan die beweeg en help teen hardlywigheid.',
+        'About 60% of your body is water. Blood, sweat, saliva and every cell need water, and many chemical reactions happen in water. Each day you lose about 2.5 litres through urine, sweat and breath; you must replace it with drinks and food. You can last weeks without food, but only a few days without water.\n\nFibre comes from plants (whole grains, vegetables, fruit, beans). We cannot digest it, and it gives no energy, but it keeps food moving through the gut and helps against constipation.',
+      ),
+      pic: 'droplet',
+    },
+    {
+      title: B('Gebalanseerde dieet en etikette', 'A balanced diet and labels'),
+      text: B(
+        'ŉ Gebalanseerde dieet het die regte hoeveelhede van alle voedingstowwe. Te veel energie word as vet gestoor en kan tot oorgewig, tandbederf en tipe-2-diabetes lei. Te min kos of ŉ tekort aan sekere stowwe lei tot wanvoeding.\n\nPer gram gee vet 37 kJ, terwyl koolhidrate en proteïene elk omtrent 17 kJ gee. Op verpakkings staan bestanddele van die meeste na die minste. Jy kan met jodiumoplossing toets vir stysel: dit verander van bruin na blou-swart.',
+        'A balanced diet has the right amounts of all the nutrients. Too much energy is stored as fat and can lead to overweight, tooth decay and type 2 diabetes. Too little food, or a lack of certain nutrients, leads to malnutrition.\n\nPer gram, fat gives 37 kJ, while carbohydrates and proteins give about 17 kJ each. On packaging the ingredients are listed from most to least. You can test for starch with iodine solution: it changes from brown to blue-black.',
+      ),
+      pic: 'cooked-rice',
+    },
+  ],
+  asks: [
+    k(1, ['Watter voedingstof is die hoofbron van vinnige energie?', 'Which nutrient is the main source of quick energy?'], ['Koolhidrate', 'Carbohydrates'], [['Vitamiene', 'Vitamins'], ['Minerale', 'Minerals'], ['Vesel', 'Fibre']], ['Pap, rys en brood is ryk aan koolhidrate.', 'Pap, rice and bread are rich in carbohydrates.']),
+    k(1, ['Watter voedingstof bou en herstel die liggaam?', 'Which nutrient builds and repairs the body?'], ['Proteïene', 'Proteins'], [['Koolhidrate', 'Carbohydrates'], ['Vesel', 'Fibre'], ['Water', 'Water']], ['Vleis, eiers en bone bevat proteïene.', 'Meat, eggs and beans contain proteins.']),
+    k(1, ['Watter kos is ŉ goeie bron van proteïen?', 'Which food is a good source of protein?'], ['Eiers', 'Eggs'], [['Suiker', 'Sugar'], ['Koeldrank', 'Cool drink'], ['Lekkers', 'Sweets']], ['Eiers bou die liggaam.', 'Eggs build the body.'], 'egg'),
+    k(1, ['Watter vitamien maak jou vel in sonlig?', 'Which vitamin does your skin make in sunlight?'], ['Vitamien D', 'Vitamin D'], [['Vitamien A', 'Vitamin A'], ['Vitamien C', 'Vitamin C'], ['Vitamien B', 'Vitamin B']], ['Dit help bene sterk te word.', 'It helps bones become strong.'], 'sun'),
+    k(2, ['Watter mineraal is nodig vir sterk bene en tande?', 'Which mineral is needed for strong bones and teeth?'], ['Kalsium', 'Calcium'], [['Yster', 'Iron'], ['Natrium', 'Sodium'], ['Jodium', 'Iodine']], ['Melk, maas en kaas is ryk aan kalsium.', 'Milk, maas and cheese are rich in calcium.']),
+    k(2, ['Waarvoor het die liggaam yster nodig?', 'What does the body need iron for?'], ['Om haemoglobien in bloed te maak', 'To make haemoglobin in blood'], [['Om bene sag te maak', 'To make bones soft'], ['Om energie te gee', 'To give energy'], ['Om sweet te maak', 'To make sweat']], ['Haemoglobien dra suurstof.', 'Haemoglobin carries oxygen.']),
+    k(2, ['Wat is vesel?', 'What is fibre?'], ['Deel van plante wat ons nie kan verteer nie', 'The part of plants that we cannot digest'], [['ŉ Soort vitamien', 'A kind of vitamin'], ['ŉ Soort vet in neute', 'A kind of fat in nuts'], ['ŉ Proteïen in vleis', 'A protein in meat']], ['Dit hou kos in die ingewande aan die beweeg.', 'It keeps food moving through the gut.']),
+    k(2, ['Watter kos is ryk aan vesel?', 'Which food is rich in fibre?'], ['Volgraanbrood en bone', 'Wholegrain bread and beans'], [['Botter', 'Butter'], ['Wit suiker', 'White sugar'], ['Koeldrank', 'Cool drink']], ['Plantkos bevat vesel.', 'Plant foods contain fibre.']),
+    k(2, ['Hoeveel van jou liggaam is omtrent water?', 'About how much of your body is water?'], ['Omtrent 60%', 'About 60%'], [['Omtrent 10%', 'About 10%'], ['Omtrent 25%', 'About 25%'], ['Omtrent 90%', 'About 90%']], ['Water is in alle selle en in die bloed.', 'Water is in all cells and in the blood.'], 'droplet'),
+    k(2, ['Wat is die beste daaglikse drankie vir ŉ kind?', 'What is the best everyday drink for a child?'], ['Skoon water', 'Clean water'], [['Koeldrank', 'Cool drink'], ['Energiedrankie', 'Energy drink'], ['Tee met baie suiker', 'Tea with lots of sugar']], ['Water het geen suiker nie.', 'Water has no sugar.']),
+    k(3, ['Hoekom het die VOC in 1652 ŉ groentetuin in Kaapstad aangelê?', 'Why did the VOC plant a vegetable garden in Cape Town in 1652?'], ['Om skeurbuik by seevaarders met vars kos te voorkom', 'To prevent scurvy in sailors with fresh food'], [['Om yster te kweek', 'To grow iron'], ['Om melk te maak', 'To make milk'], ['Om water skoon te maak', 'To clean water']], ['Vars groente en vrugte bevat vitamien C.', 'Fresh vegetables and fruit contain vitamin C.']),
+    k(3, ['Hoekom kan jy langer sonder kos as sonder water oorleef?', 'Why can you survive longer without food than without water?'], ['Die liggaam verloor aanhoudend water en het dit vir elke sel en reaksie nodig', 'The body loses water all the time and needs it for every cell and reaction'], [['Water bevat meer energie as kos', 'Water contains more energy than food'], ['Die liggaam maak self water uit vesel', 'The body makes water from fibre'], ['Kos kan nie in die bloed kom nie', 'Food cannot enter the blood']], ['Die liggaam het vetvoorrade, maar nie waterreserwes nie.', 'The body has fat stores, but no water reserves.']),
+    k(3, ['Wat beteken ŉ "gebalanseerde dieet"?', 'What does a "balanced diet" mean?'], ['Al die voedingstowwe in die regte hoeveelhede', 'All the nutrients in the right amounts'], [['Net groente eet', 'Eating only vegetables'], ['Elke dag dieselfde kos eet', 'Eating the same food every day'], ['Nooit vet eet nie', 'Never eating fat']], ['Te veel of te min van enige groep is nie goed nie.', 'Too much or too little of any group is not good.']),
+    k(3, ['Watter kos help die meeste om bloedarmoede weens yster-tekort te voorkom?', 'Which food helps most to prevent anaemia caused by iron lack?'], ['Lewer en spinasie', 'Liver and spinach'], [['Botter en room', 'Butter and cream'], ['Wit suiker', 'White sugar'], ['Koeldrank', 'Cool drink']], ['Dit bevat yster vir haemoglobien.', 'They contain iron for haemoglobin.']),
+    k(3, ['Waarom het die liggaam ŉ bietjie vet nodig?', 'Why does the body need a little fat?'], ['As energievoorraad, isolasie en beskerming vir organe', 'As an energy store, insulation and protection for organs'], [['Om beter te sien', 'To see better'], ['Om kieme dood te maak', 'To kill germs'], ['Om bloed te laat stol', 'To make blood clot']], ['Te veel vet is egter ongesond.', 'Too much fat is, however, unhealthy.']),
+    k(3, ['ŉ Druppel jodium op brood word blou-swart. Wat wys dit?', 'A drop of iodine on bread turns blue-black. What does it show?'], ['Daar is stysel in die brood', 'There is starch in the bread'], [['Daar is proteïen in die brood', 'There is protein in the bread'], ['Daar is vet in die brood', 'There is fat in the bread'], ['Die brood is vars', 'The bread is fresh']], ['Jodium is ŉ toets vir stysel.', 'Iodine is a test for starch.']),
+    k(4, ['ŉ Snoepie het 20 g koolhidrate, 5 g proteïen en 10 g vet. (Koolhidraat en proteïen 17 kJ/g, vet 37 kJ/g.) Hoeveel kJ is dit in totaal?', 'A snack has 20 g carbohydrate, 5 g protein and 10 g fat. (Carbohydrate and protein 17 kJ/g, fat 37 kJ/g.) How many kJ in total?'], ['795 kJ', '795 kJ'], [['340 kJ', '340 kJ'], ['455 kJ', '455 kJ'], ['1 295 kJ', '1 295 kJ']], ['20 × 17 = 340; 5 × 17 = 85; 10 × 37 = 370; totaal 795.', '20 × 17 = 340; 5 × 17 = 85; 10 × 37 = 370; total 795.']),
+    k(4, ['Die bestanddele van ŉ ontbytgraan is: suiker, mielieskroot, sout, kleurstof. Wat is die grootste bestanddeel?', 'The ingredients of a breakfast cereal are: sugar, maize meal, salt, colouring. What is the largest ingredient?'], ['Suiker', 'Sugar'], [['Mielieskroot', 'Maize meal'], ['Sout', 'Salt'], ['Kleurstof', 'Colouring']], ['Bestanddele word van die meeste na die minste gelys.', 'Ingredients are listed from most to least.']),
+    k(4, ['ŉ Leerder eet elke dag net pap met suiker. Watter toevoeging maak die maaltyd die meeste gebalanseerd?', 'A learner eats only pap with sugar every day. Which addition makes the meal most balanced?'], ['ŉ Bak bone en gekookte spinasie', 'A bowl of beans and cooked spinach'], [['Meer pap', 'More pap'], ['ŉ Groot koeldrank', 'A large cool drink'], ['Meer suiker', 'More sugar']], ['Dit voeg proteïen, vitamiene, minerale en vesel by.', 'It adds protein, vitamins, minerals and fibre.']),
+    k(4, ['Per 100 g bevat koejawel 230 mg vitamien C, appel 5 mg, brood 0 mg en melk 1 mg. Watter kos sal skeurbuik die beste voorkom?', 'Per 100 g, guava contains 230 mg vitamin C, apple 5 mg, bread 0 mg and milk 1 mg. Which food will prevent scurvy best?'], ['Koejawel', 'Guava'], [['Appel', 'Apple'], ['Brood', 'Bread'], ['Melk', 'Milk']], ['Skeurbuik kom van ŉ tekort aan vitamien C.', 'Scurvy comes from a lack of vitamin C.'], 'pear'),
+    k(4, ['Jy verloor 2,5 liter water per dag en kos gee omtrent 1 liter. Hoeveel moet jy ongeveer drink?', 'You lose 2.5 litres of water a day and food provides about 1 litre. About how much must you drink?'], ['Omtrent 1,5 liter', 'About 1.5 litres'], [['Omtrent 0,5 liter', 'About 0.5 litres'], ['Omtrent 2,5 liter', 'About 2.5 litres'], ['Omtrent 3,5 liter', 'About 3.5 litres']], ['2,5 − 1 = 1,5.', '2.5 − 1 = 1.5.']),
+    k(5, ['Mpho sê: "Vitamiene gee my energie." Wat is reg?', 'Mpho says: "Vitamins give me energy." What is right?'], ['Vitamiene gee self geen energie nie; hulle help liggaamsprosesse werk', 'Vitamins give no energy themselves; they help body processes work'], [['Vitamiene gee meer energie as vet', 'Vitamins give more energy than fat'], ['Vitamiene is net vir plante', 'Vitamins are only for plants'], ['Vitamiene vervang water', 'Vitamins replace water']], ['Energie kom van koolhidrate, vette en proteïene.', 'Energy comes from carbohydrates, fats and proteins.']),
+    k(5, ['Vesel word nie verteer of opgeneem nie en gee geen energie nie. Waarom is dit tog belangrik?', 'Fibre is not digested or absorbed and gives no energy. Why is it nevertheless important?'], ['Dit hou kos en ontlasting in die ingewande aan die beweeg', 'It keeps food and faeces moving through the gut'], [['Dit word in bloed omgesit in suurstof', 'It is turned into oxygen in the blood'], ['Dit maak bene hard', 'It makes bones hard'], ['Dit maak die maagsuur sterker', 'It makes the stomach acid stronger']], ['Sonder vesel raak ontlasting hard en stadig.', 'Without fibre, faeces become hard and slow.']),
+    k(5, ['ŉ Dieetkundige sê: 30% van 8 000 kJ per dag mag uit vet kom. Hoeveel gram vet is dit (37 kJ/g)?', 'A dietitian says 30% of 8 000 kJ a day may come from fat. How many grams of fat is that (37 kJ/g)?'], ['Omtrent 65 g', 'About 65 g'], [['Omtrent 24 g', 'About 24 g'], ['Omtrent 240 g', 'About 240 g'], ['Omtrent 650 g', 'About 650 g']], ['30% van 8 000 = 2 400 kJ; 2 400 ÷ 37 ≈ 65 g.', '30% of 8 000 = 2 400 kJ; 2 400 ÷ 37 ≈ 65 g.']),
+  ],
+};
