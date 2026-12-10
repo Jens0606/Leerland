@@ -270,7 +270,6 @@ const LEESLEER = `<rect x="0" y="0" width="400" height="300" fill="#f4f8ff"/>
 <rect x="125" y="135" width="150" height="40" rx="8" fill="#fff3b0" ${S}/>
 <rect x="125" y="85" width="150" height="40" rx="8" fill="#ffd9a8" ${S}/>
 <rect x="125" y="35" width="150" height="40" rx="8" fill="#f5b5c8" ${S}/>
-<path d="M45 250 l22 0 M45 250 l8 -8 M45 250 l8 8" ${S} fill="none"/>
 <circle cx="330" cy="55" r="14" fill="#ffd23f" ${S}/><path d="M330 31v-8M330 79v8M306 55h-8M354 55h8" ${S} fill="none"/>`;
 
 const U25: Unit = {
