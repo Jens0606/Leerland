@@ -16,6 +16,8 @@ public class MainActivity extends BridgeActivity {
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
+        // listening to a child read, on the tablet only (see OnDeviceSpeechPlugin)
+        registerPlugin(OnDeviceSpeechPlugin.class);
         super.onCreate(savedInstanceState);
         Bridge bridge = getBridge();
         // The tablet's Back button (or Back gesture) goes one screen back
