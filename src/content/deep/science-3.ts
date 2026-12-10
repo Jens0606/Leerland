@@ -649,7 +649,7 @@ const U20: Unit = {
     pg(
       ['Die kers-onder-’n-pot-toets', 'The candle-under-a-jar test'],
       [
-        'Plaas drie kerse en dek hulle met ’n klein, ’n medium en ’n groot glaspot. Hulle brand almal tot die suurstof in die pot opraak, en dan gaan hulle dood.\n\nIn een toets het die kerse 10 s, 20 s en 40 s gebrand. Hoe groter die pot, hoe meer lug en dus hoe meer suurstof, en hoe langer brand die kers.\n\nDie toets is regverdig as die kerse dieselfde grootte is en elkeen op dieselfde manier aangesteek word.',
+        'Sit drie kerse neer en dek hulle met ’n klein, ’n medium en ’n groot glaspot. Hulle brand almal tot die suurstof in die pot opraak, en dan gaan hulle uit.\n\nIn een toets het die kerse 10 s, 20 s en 40 s gebrand. Hoe groter die pot, hoe meer lug en dus hoe meer suurstof, en hoe langer brand die kers.\n\nDie toets is regverdig as die kerse dieselfde grootte is en elkeen op dieselfde manier aangesteek word.',
         'Place three candles and cover them with a small, a medium and a large glass jar. They all burn until the oxygen in the jar is used up, and then they go out.\n\nIn one test the candles burned for 10 s, 20 s and 40 s. The bigger the jar, the more air and so the more oxygen, and the longer the candle burns.\n\nThe test is fair if the candles are the same size and each is lit in the same way.',
       ],
       {
@@ -667,7 +667,7 @@ const U20: Unit = {
     pg(
       ['Brande in ons gemeenskappe', 'Fires in our communities'],
       [
-        'Baie brande in huise begin met ’n onbewaakte kers, ’n omgeslane paraffienstoof of ’n verkeerd gekoppelde elektriese toestel. Te veel toestelle in een multi-prop kan drade oorverhit.\n\nVoorkom brande: laat nooit ’n brandende kers of stoof sonder toesig nie. Vul ’n paraffienstoof nie as dit nog brand of warm is nie. Bêre brandstowwe in geëtiketteerde houers waar kinders nie kan kom nie. Hou aanvang-materiaal weg van vure. Moet nooit ’n onwettige elektriese koppeling gebruik nie.',
+        'Baie brande in huise begin met ’n onbewaakte kers, ’n paraffienstoof wat omgestamp is of ’n verkeerd gekoppelde elektriese toestel. Te veel toestelle in een multi-prop kan drade oorverhit.\n\nVoorkom brande: laat nooit ’n brandende kers of stoof sonder toesig nie. Vul ’n paraffienstoof nie as dit nog brand of warm is nie. Bêre brandstowwe in geëtiketteerde houers waar kinders nie kan kom nie. Hou brandbare goed weg van vure. Moet nooit ’n onwettige elektriese koppeling gebruik nie.',
         'Many house fires begin with an unattended candle, a knocked-over paraffin stove or a faulty electrical appliance. Too many appliances in one multi-plug can overheat the wires.\n\nPrevent fires: never leave a burning candle or stove unattended. Do not refill a paraffin stove while it is still burning or hot. Store fuels in labelled containers where children cannot reach them. Keep flammable things away from fires. Never use an illegal electrical connection.',
       ],
       { pic: 'house' },
@@ -706,5 +706,99 @@ const U20: Unit = {
     q(5, ['Kerse brand 8 s onder ’n 250 ml-pot, 16 s onder 500 ml en 32 s onder 1000 ml. Wat sal jy vir ’n 750 ml-pot voorspel?', 'Candles burn for 8 s under a 250 ml jar, 16 s under 500 ml and 32 s under 1000 ml. What would you predict for a 750 ml jar?'], ['Omtrent 24 s', 'About 24 s'], [['Omtrent 12 s', 'About 12 s'], ['Omtrent 48 s', 'About 48 s'], ['Omtrent 16 s', 'About 16 s']], ['Elke 250 ml gee omtrent 8 s: 3 × 8 = 24 s.', 'Each 250 ml gives about 8 s: 3 × 8 = 24 s.']),
     q(5, ['’n Kers gaan dood in ’n toe pot, al is daar nog lug binne. Hoekom?', 'A candle goes out in a closed jar, even though there is still air inside. Why?'], ['Net omtrent ’n vyfde van lug is suurstof, en dit is opgebruik', 'Only about a fifth of air is oxygen, and it has been used up'], [['Die lug word verander in brandstof', 'The air turns into fuel'], ['Daar is nog suurstof, maar dit is te koud', 'There is still oxygen, but it is too cold'], ['Die pot het alle lug verloor', 'The jar has lost all its air']], ['Die res van die lug (veral stikstof) laat nie ’n vuur brand nie.', 'The rest of the air (mainly nitrogen) does not make a fire burn.']),
     q(5, ['Hoekom gebruik mens klein droë stokkies voordat jy groot houtblokke op ’n kampvuur sit?', 'Why do you use small dry sticks before putting big logs on a campfire?'], ['’n Vuurhoutjie se hitte kan klein stokkies gou aan die brand sit; hulle hitte steek dan die blokke aan', 'A match’s heat can quickly light small sticks; their heat then lights the logs'], [['Klein stokkies is ligter as blokke', 'Small sticks are lighter than logs'], ['Blokke brand sonder hitte', 'Logs burn without heat'], ['Klein stokkies hou suurstof weg', 'Small sticks keep oxygen away']], ['Die hitte word stap vir stap groter.', 'The heat builds up step by step.']),
+  ],
+};
+
+// ---------- Unit 21: elastic energy ----------
+const elasticSvg = [
+  [30, 60],
+  [60, 130],
+  [90, 200],
+].map(([len, dist], i) => {
+  const y = 20 + i * 92;
+  return (
+    `<rect x="8" y="${y}" width="14" height="52" fill="#8d6e63" ${S}/>` +
+    `<line x1="22" y1="${y + 26}" x2="${22 + len}" y2="${y + 26}" stroke="#ff7043" stroke-width="8" stroke-linecap="round"/>` +
+    `<rect x="${22 + len}" y="${y + 14}" width="44" height="22" rx="5" fill="#64b5f6" ${S}/><circle cx="${22 + len + 11}" cy="${y + 40}" r="7" fill="#555" ${S}/><circle cx="${22 + len + 33}" cy="${y + 40}" r="7" fill="#555" ${S}/>` +
+    `<rect x="22" y="${y + 58}" width="${dist + 80}" height="12" rx="3" fill="#a5d6a7" ${S}/>`
+  );
+}).join('');
+
+const U21: Unit = {
+  id: 'sci-elastic',
+  title: B('Elastiese energie', 'Elastic energy: bands and springs'),
+  blurb: B('Hoe laat ’n rekker ’n speelgoedmotor ver ry?', 'How does a rubber band send a toy car far?'),
+  pic: 'link',
+  ages: ['6-8', '9-11'],
+  pages: [
+    pg(
+      ['Rek, draai en druk', 'Stretch, twist and squash'],
+      [
+        'As jy ’n rekker rek, ’n veer saamdruk of ’n rekker draai, stoor jy energie in dit. Dit word elastiese energie genoem. ’n Elastiese voorwerp spring terug na sy oorspronklike vorm as jy dit los.\n\nVoorbeelde: ’n rekker, ’n spiraalveer, ’n trampolienmat en die veer in ’n balpuntpen wat jy klik.\n\nKlei is nie elasties nie: as jy dit plat druk, bly dit plat.',
+        'When you stretch a rubber band, squash a spring or twist a rubber band, you store energy in it. This is called elastic energy. An elastic object springs back to its original shape when you let go.\n\nExamples: a rubber band, a coiled spring, a trampoline mat and the spring in a ballpoint pen that you click.\n\nClay is not elastic: if you squash it, it stays squashed.',
+      ],
+      { pic: 'link' },
+    ),
+    pg(
+      ['Gestoor en vrygestel', 'Stored and released'],
+      [
+        'Elastiese energie is gestoorde energie. Wanneer jy los, word dit bewegingsenergie: die rekker trek saam en stoot ’n speelgoedmotor vorentoe.\n\nHoe meer jy rek, draai of druk, hoe meer energie stoor jy, en hoe verder of vinniger kan dit beweeg. ’n Dikker, stywer rekker stoor meer energie as ’n dun een wanneer albei ewe ver gerek word.\n\nDit is dieselfde idee wat ’n pyl en boog of ’n katapult laat werk. ’n Katapult mag net by ’n onderwyser gebruik word: dit kan stukke teen groot spoed skiet.',
+        'Elastic energy is stored energy. When you let go, it becomes movement energy: the band pulls back and pushes a toy car forwards.\n\nThe more you stretch, twist or squash, the more energy you store, and the further or faster it can make something move. A thicker, stiffer band stores more energy than a thin one when both are stretched the same distance.\n\nThis is the same idea that makes a bow and arrow or a catapult work. A catapult may only be used by a teacher: it can shoot objects at high speed.',
+      ],
+      {
+        diagram: {
+          svg: elasticSvg,
+          parts: [
+            part('b1', 52, 46, ['Min rek', 'Little stretch'], ['Rekker 30 mm gerek: die motor ry ongeveer 60 cm.', 'Band stretched 30 mm: the car goes about 60 cm.']),
+            part('b2', 82, 138, ['Meer rek', 'More stretch'], ['Rekker 60 mm: die motor ry omtrent 130 cm.', 'Band stretched 60 mm: the car goes about 130 cm.']),
+            part('b3', 112, 230, ['Baie rek', 'A lot of stretch'], ['Rekker 90 mm: die motor ry omtrent 200 cm.', 'Band stretched 90 mm: the car goes about 200 cm.']),
+            part('d3', 270, 270, ['Afstand', 'Distance'], ['Hoe verder die motor ry, hoe langer die groen balk.', 'The further the car goes, the longer the green bar.']),
+            part('wall', 15, 46, ['Muur', 'Wall'], ['Die rekker is hier vasgemaak.', 'The band is fixed here.']),
+          ],
+        },
+      },
+    ),
+    pg(
+      ['Elastiese energie in die lewe', 'Elastic energy in everyday life'],
+      [
+        'Op ’n trampolien word jou bewegingsenergie gestoor in die gerekte mat en dan teruggegee as jy opspring. Die vere in ’n motor se ophanging druk saam as die wiel in ’n slaggat val, en stoot weer uit, sodat die rit sagter is. Die vere in ’n matras gee mee en ondersteun jou.\n\nWindop-speelgoed, ’n speelgoedvliegtuig met ’n gedraaide rekker en ’n boing-boing-kassie gebruik ook die energie in ’n veer of rekker.',
+        'On a trampoline your movement energy is stored in the stretched mat and then given back as you spring up. The springs in a car’s suspension squash when a wheel drops into a pothole, and push out again so the ride is smoother. The springs in a mattress give way and support you.\n\nWind-up toys, a toy plane with a twisted rubber band and a jack-in-the-box also use the energy in a spring or band.',
+      ],
+      { pic: 'racing-car' },
+    ),
+    pg(
+      ['Die limiet en die verlies', 'The limit and the loss'],
+      [
+        'Elke elastiese voorwerp het ’n limiet. As jy ’n rekker te veel rek, bly dit lank of dit breek. ’n Veer wat te ver uitgetrek word, bly vervorm.\n\nNie al die energie word nuttig gebruik nie. ’n Deel word hitte en klank, en die speelgoedmotor se wrywing met die vloer neem ook energie weg. Op teël ry dit verder as op ’n mat.\n\nDit verduidelik hoekom ’n bal wat spring, elke keer laer bons.',
+        'Every elastic object has a limit. If you stretch a band too far, it stays long or it breaks. A spring pulled out too far stays out of shape.\n\nNot all the energy is used usefully. Some becomes heat and sound, and the toy car’s friction with the floor takes energy away too. On tiles it goes further than on a carpet.\n\nThis explains why a bouncing ball bounces lower each time.',
+      ],
+      { pic: 'soccer-ball', fun: ['Vir ’n ideale veer gee dubbel so veel saamdruk vier keer die energie.', 'For an ideal spring, double the squash gives four times the energy.'] },
+    ),
+  ],
+  asks: [
+    q(1, ['Wat stoor jy as jy ’n rekker rek?', 'What do you store when you stretch a rubber band?'], ['Energie', 'Energy'], [['Water', 'Water'], ['Klank', 'Sound'], ['Kleur', 'Colour']], ['Dit is elastiese energie.', 'It is elastic energy.']),
+    q(1, ['Wat stoor energie as dit saamgedruk word?', 'Which stores energy when it is squashed?'], ['’n Veer', 'A spring'], [['’n Klip', 'A stone'], ['’n Houtblok', 'A block of wood'], ['’n Glas', 'A glass']], ['Veers is elasties.', 'Springs are elastic.']),
+    q(1, ['Wat word die gestoorde energie as ’n gerekte rekker losgelaat word?', 'What does the stored energy become when a stretched band is released?'], ['Bewegingsenergie', 'Movement energy'], [['Kos', 'Food'], ['Lig alleen', 'Light only'], ['Steenkool', 'Coal']], ['Die rekker trek saam en beweeg dinge.', 'The band pulls back and moves things.']),
+    q(1, ['Watter speelding gebruik elastiese energie?', 'Which toy uses elastic energy?'], ['’n Boing-boing-kassie (jack-in-the-box)', 'A jack-in-the-box'], [['’n Sonkrag-sakrekenaar', 'A solar-powered calculator'], ['’n Kers', 'A candle'], ['’n Magneet', 'A magnet']], ['’n Veer spring op as die deksel oopgaan.', 'A spring jumps out when the lid opens.']),
+    q(2, ['Jy rek ’n rekker verder. Wat gebeur met die gestoorde energie?', 'You stretch a band further. What happens to the stored energy?'], ['Dit word meer', 'It increases'], [['Dit word minder', 'It decreases'], ['Dit bly dieselfde', 'It stays the same'], ['Dit verdwyn', 'It disappears']], ['Meer rek = meer energie.', 'More stretch = more energy.']),
+    q(2, ['Hoe werk ’n trampolien?', 'How does a trampoline work?'], ['Die mat rek en gee die energie terug as jy opspring', 'The mat stretches and gives the energy back as you spring up'], [['Dit trek jou aan soos ’n magneet', 'It pulls you like a magnet'], ['Dit gebruik batterye', 'It uses batteries'], ['Dit verander lig in beweging', 'It changes light into movement']], ['Die mat is elasties.', 'The mat is elastic.']),
+    q(2, ['Wat doen die veer in ’n balpuntpen?', 'What does the spring in a ballpoint pen do?'], ['Dit druk saam as jy klik en stoot die punt terug', 'It squashes when you click and pushes the tip back'], [['Dit maak die ink warm', 'It makes the ink warm'], ['Dit gee lig', 'It gives light'], ['Dit maak klank', 'It makes sound']], ['Die saamgedrukte veer stoor energie.', 'The squashed spring stores energy.']),
+    q(2, ['Waarom draai jy die rekker van ’n rekker-vliegtuigie?', 'Why do you twist the band of a rubber-band plane?'], ['Om energie te stoor wat die propeller laat draai', 'To store energy that turns the propeller'], [['Om dit korter te maak', 'To make it shorter'], ['Om dit te laat warm word', 'To make it warm'], ['Om dit te kleur', 'To colour it']], ['Die gedraaide rekker stoor elastiese energie.', 'The twisted band stores elastic energy.']),
+    q(2, ['Watter materiaal spring terug as jy dit rek?', 'Which material springs back when you stretch it?'], ['’n Rekker', 'A rubber band'], [['Klei', 'Clay'], ['Papier', 'Paper'], ['Nat sand', 'Wet sand']], ['Elastiese materiale gaan terug na hul vorm.', 'Elastic materials go back to their shape.']),
+    q(2, ['Wat doen die vere in ’n matras?', 'What do the springs in a mattress do?'], ['Hulle druk saam en ondersteun jou', 'They squash and support you'], [['Hulle maak die matras warm', 'They make the mattress warm'], ['Hulle verander in water', 'They turn into water'], ['Hulle maak klank soos ’n radio', 'They make sound like a radio']], ['Die vere gee mee en stoot terug.', 'The springs give and push back.']),
+    q(3, ['Jy toets watter rekkertrek ’n motor die verste laat ry. Wat moet dieselfde bly?', 'You test which stretch makes a car go furthest. What must stay the same?'], ['Dieselfde rekker, dieselfde motor en dieselfde vloer', 'The same band, the same car and the same floor'], [['Die hoeveelheid rek', 'The amount of stretch'], ['Die afstand wat die motor ry', 'The distance the car travels'], ['Niks hoef dieselfde te bly nie', 'Nothing needs to stay the same']], ['Net die rek verander.', 'Only the stretch changes.']),
+    q(3, ['Watter ketting wys ’n windop-motortjie?', 'Which chain shows a wind-up toy car?'], ['Jou hand se beweging → veer se elastiese energie → motor se beweging', 'Your hand’s movement → the spring’s elastic energy → the car’s movement'], [['Lig → elastiese energie → klank', 'Light → elastic energy → sound'], ['Hitte → veer → lig', 'Heat → spring → light'], ['Klank → motor → hitte', 'Sound → car → heat']], ['Jy stoor energie wanneer jy opwind.', 'You store energy when you wind it up.']),
+    q(3, ['Hoekom mag leerders nie sonder ’n onderwyser met ’n katapult speel nie?', 'Why may learners not play with a catapult without a teacher?'], ['Dit kan voorwerpe teen groot spoed skiet en seermaak', 'It can shoot objects at high speed and hurt someone'], [['Dit gebruik elektrisiteit', 'It uses electricity'], ['Dit maak te veel klank', 'It makes too much sound'], ['Dit roes in die reën', 'It rusts in the rain']], ['Gestoorde energie kan skielik vrygestel word.', 'Stored energy can be released suddenly.']),
+    q(3, ['’n Speelgoedmotor ry ’n entjie en stop. Hoekom?', 'A toy car goes a short way and stops. Why?'], ['Wrywing en ander verliese verander die energie in hitte', 'Friction and other losses turn the energy into heat'], [['Energie bestaan nie meer nie', 'Energy no longer exists'], ['Die rekker verdwyn', 'The band vanishes'], ['Die vloer suig die energie op as water', 'The floor soaks up the energy like water']], ['Die energie gaan na die omgewing as hitte.', 'The energy goes to the surroundings as heat.']),
+    q(3, ['’n Veer word 1 cm of 3 cm saamgedruk. By watter een is meer energie gestoor?', 'A spring is squashed 1 cm or 3 cm. Which one stores more energy?'], ['3 cm', '3 cm'], [['1 cm', '1 cm'], ['Albei ewe veel', 'Both the same'], ['Dit hang van die kleur af', 'It depends on the colour']], ['Meer saamdruk = meer energie.', 'More squash = more energy.']),
+    q(3, ['Wat doen veers in ’n motor se ophanging?', 'What do the springs in a car’s suspension do?'], ['Hulle druk saam en stoot uit, sodat die rit sagter is', 'They squash and push out, so the ride is smoother'], [['Hulle gee die motor brandstof', 'They give the car fuel'], ['Hulle maak die motor ligter', 'They make the car lighter'], ['Hulle laat die motor warm word', 'They make the car warm']], ['Dit demp slaggatte.', 'It cushions potholes.']),
+    q(4, ['’n Motor ry 30 cm by 2 cm rek, 60 cm by 4 cm en 90 cm by 6 cm. Wat verwag jy by 5 cm?', 'A car goes 30 cm at 2 cm stretch, 60 cm at 4 cm and 90 cm at 6 cm. What do you expect at 5 cm?'], ['Omtrent 75 cm', 'About 75 cm'], [['Omtrent 45 cm', 'About 45 cm'], ['Omtrent 120 cm', 'About 120 cm'], ['Omtrent 5 cm', 'About 5 cm']], ['5 cm lê tussen 4 cm (60) en 6 cm (90).', '5 cm lies between 4 cm (60) and 6 cm (90).']),
+    q(4, ['’n Leerder gebruik ’n nuwe rekker vir 2 cm en ’n ou, uitgerekte rekker vir 6 cm. Wat is verkeerd?', 'A learner uses a new band for 2 cm and an old, overstretched band for 6 cm. What is wrong?'], ['Die rekkers verskil ook, nie net die rek nie', 'The bands differ too, not only the stretch'], [['Die rek is te groot', 'The stretch is too big'], ['Hy moes net een toets doen', 'He should have done only one test'], ['Niks, dis ’n regverdige toets', 'Nothing, it is a fair test']], ['Meer as een ding is verander.', 'More than one thing was changed.']),
+    q(4, ['Twee rekkers, een dik en een dun, word 6 cm gerek. Watter een stoot die motor waarskynlik verder?', 'Two bands, one thick and one thin, are stretched 6 cm. Which will probably send the car further?'], ['Die dik een', 'The thick one'], [['Die dun een', 'The thin one'], ['Albei ewe ver', 'Both the same distance'], ['Geen een nie', 'Neither']], ['’n Dikker rekker is stywer en stoor meer energie.', 'A thicker band is stiffer and stores more energy.']),
+    q(4, ['’n Rekker word te ver gerek en bly lank. Wat het gebeur?', 'A band is stretched too far and stays long. What has happened?'], ['Dit is verby sy elastiese limiet gerek', 'It was stretched past its elastic limit'], [['Dit het meer energie gestoor', 'It has stored more energy'], ['Dit het ’n nuwe kleur gekry', 'It has got a new colour'], ['Dit het in ’n veer verander', 'It has turned into a spring']], ['Daarna spring dit nie meer heeltemal terug nie.', 'After that it no longer springs fully back.']),
+    q(4, ['Jy land op ’n trampolien en die mat rek. Wat het met jou bewegingsenergie gebeur?', 'You land on a trampoline and the mat stretches. What has happened to your movement energy?'], ['Dit word as elastiese energie in die mat gestoor', 'It is stored as elastic energy in the mat'], [['Dit verdwyn', 'It disappears'], ['Dit word lig', 'It becomes light'], ['Dit gaan in die grond in', 'It goes into the ground']], ['Die mat gee dit terug as jy opspring.', 'The mat gives it back as you spring up.']),
+    q(5, ['’n Bal bons elke keer laer. Wat verduidelik dit?', 'A ball bounces lower each time. What explains it?'], ['By elke bons word ’n deel van die energie hitte en klank', 'At each bounce some of the energy becomes heat and sound'], [['Die bal groei swaarder', 'The ball grows heavier'], ['Elastiese energie kan nie gestoor word nie', 'Elastic energy cannot be stored'], ['Swaartekrag verander elke keer', 'Gravity changes every time']], ['Wat as hitte en klank verlore gaan, is nie meer vir bons beskikbaar nie.', 'What is lost as heat and sound is no longer available for the bounce.']),
+    q(5, ['’n Veer stoor 1 eenheid energie as dit 1 cm saamgedruk is, en vier keer soveel as dit 2 cm saamgedruk is. Hoeveel eenhede by 3 cm?', 'A spring stores 1 unit of energy when squashed 1 cm, and four times as much when squashed 2 cm. How many units at 3 cm?'], ['9', '9'], [['3', '3'], ['6', '6'], ['12', '12']], ['Die patroon is 1 × 1, 2 × 2, 3 × 3 = 9.', 'The pattern is 1 × 1, 2 × 2, 3 × 3 = 9.']),
+    q(5, ['Dieselfde motor, dieselfde rek: dit ry 60 cm op teël en 20 cm op ’n mat. Wat wys dit?', 'The same car, the same stretch: it goes 60 cm on tiles and 20 cm on a carpet. What does this show?'], ['Die mat se wrywing neem meer van die energie weg', 'The carpet’s friction takes away more of the energy'], [['Die rekker stoor minder energie op ’n mat', 'The band stores less energy on a carpet'], ['Energie bestaan nie op ’n mat nie', 'Energy does not exist on a carpet'], ['Teël gee ekstra energie aan die motor', 'Tiles give extra energy to the car']], ['Die gestoorde energie is dieselfde; die verlies is groter op ’n mat.', 'The stored energy is the same; the loss is greater on a carpet.']),
   ],
 };
