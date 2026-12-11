@@ -234,4 +234,125 @@ const u62: Unit = {
   ],
 };
 
-export const UNITS_MATHS32: Unit[] = [u61, u62];
+
+// ───────────────────────── 63: collecting data in tables and intervals ─────────────────────────
+/** the books read by 20 learners in a term (used by the questions below; every count is computed from this list) */
+const BOOKS = [3, 7, 12, 5, 9, 14, 2, 11, 8, 6, 10, 15, 4, 13, 1, 9, 7, 12, 5, 10];
+const inRange = (lo: number, hi: number): number => BOOKS.filter((x) => x >= lo && x <= hi).length;
+const BOOKS_TXT = BOOKS.join(', ');
+const TALLY = (() => {
+  const rows = [8, 6, 4, 2], cols = [COL.pnk, COL.yel, COL.grn, COL.blue];
+  let s = '';
+  rows.forEach((n, r) => {
+    const y = 50 + r * 60;
+    s += rect(30, y, 80, 40, cols[r], 6);
+    let x = 140;
+    for (let g = 0; g < Math.floor(n / 5); g++) {
+      for (let i = 0; i < 4; i++) s += line(x + i * 9, y + 6, x + i * 9, y + 34, 3);
+      s += line(x - 4, y + 30, x + 31, y + 10, 3);
+      x += 48;
+    }
+    for (let i = 0; i < n % 5; i++) s += line(x + i * 9, y + 6, x + i * 9, y + 34, 3);
+  });
+  return s;
+})();
+const INTERVAL_BARS = (() => {
+  let s = '';
+  for (let i = 0; i <= 8; i++) s += line(60, 250 - i * 20, 360, 250 - i * 20, 1, '#cfcfcf');
+  s += rect(90, 250 - 6 * 20, 70, 6 * 20, COL.blue) + rect(180, 250 - 8 * 20, 70, 8 * 20, COL.grn) + rect(270, 250 - 6 * 20, 70, 6 * 20, COL.yel);
+  s += line(60, 40, 60, 250, 3) + line(60, 250, 360, 250, 3);
+  return s;
+})();
+
+const u63: Unit = {
+  id: 'maths-data-tables-intervals',
+  title: B('Data versamel: tellings, tabelle en intervalle', 'Collecting data: tallies, tables and intervals'),
+  blurb: B('Vra, tel met streepies, orden en groepeer die syfers.', 'Ask, count with tally marks, order and group the numbers.'),
+  pic: 'bar-chart',
+  ages: ['9-11'],
+  caps: [cap(4, 1, 'Collect and organise data'), cap(5, 1, 'Collect and organise data'), cap(6, 3, 'Collect and organise data'), cap(6, 3, 'Interpret, analyse and report data')],
+  pages: [
+    pg(
+      ['Vra en tel met streepies', 'Ask and count with tally marks'],
+      [
+        'Die data-siklus: vra ŉ vraag, versamel die antwoorde, organiseer dit, stel dit voor (grafiek), ontleed dit en lewer verslag.\n\nOm te tel gebruik ons streepies (telmerke). Elke antwoord is een streep. Vier regop strepe met ŉ skuinsstreep deur maak ŉ groep van vyf.\n\nVraag: “Wat is jou gunstelingdier?” 8 leerders kies honde (ŉ groep van 5 en 3 strepe), 6 katte, 4 vis en 2 voëls. Altesaam 8 + 6 + 4 + 2 = 20 leerders.',
+        'The data cycle: ask a question, collect the answers, organise them, represent them (a graph), analyse them and report.\n\nTo count we use tally marks. Each answer is one stroke. Four upright strokes with a diagonal through them make a group of five.\n\nQuestion: “What is your favourite animal?” 8 learners choose dogs (a group of 5 and 3 strokes), 6 cats, 4 fish and 2 birds. Altogether 8 + 6 + 4 + 2 = 20 learners.',
+      ],
+      {
+        diagram: {
+          svg: TALLY,
+          parts: [
+            part('dogs', 70, 70, ['Honde', 'Dogs'], ['8 strepe: een groep van 5 en 3 los strepe.', '8 strokes: one group of 5 and 3 single strokes.']),
+            part('five', 164, 70, ['ŉ Groep van vyf', 'A group of five'], ['Vier regop strepe met ŉ skuinsstreep deur: maklik om in vyf te tel.', 'Four upright strokes with a diagonal across: easy to count in fives.']),
+            part('cats', 70, 130, ['Katte', 'Cats'], ['6 strepe: ŉ groep van 5 en een los streep.', '6 strokes: one group of 5 and one single stroke.']),
+            part('fish', 70, 190, ['Vis', 'Fish'], ['4 strepe: nog nie ŉ volle groep nie.', '4 strokes: not a full group yet.']),
+            part('birds', 70, 250, ['Voëls', 'Birds'], ['2 strepe.', '2 strokes.']),
+          ],
+        },
+      },
+    ),
+    pg(
+      ['Frekwensietabelle en orden', 'Frequency tables and ordering'],
+      [
+        'ŉ Frekwensietabel skryf die getalle neer: kategorie en hoeveel (frekwensie). Tel die frekwensies bymekaar om die totaal te kry en kyk of dit die aantal mense is wat jy gevra het.\n\nOrden die data van die grootste na die kleinste groep: honde 8, katte 6, vis 4, voëls 2. Die modus is die kategorie wat die meeste voorkom: honde.\n\nVerskil: 8 − 4 = 4 meer leerders kies honde as vis. Breuk: 6 uit 20 kies katte, dit is 6 ÷ 20 × 100 = 30%.',
+        'A frequency table writes down the numbers: the category and how many (the frequency). Add the frequencies to get the total and check that it equals the number of people you asked.\n\nOrder the data from the biggest to the smallest group: dogs 8, cats 6, fish 4, birds 2. The mode is the category that occurs most: dogs.\n\nDifference: 8 − 4 = 4 more learners choose dogs than fish. Fraction: 6 out of 20 choose cats, that is 6 ÷ 20 × 100 = 30%.',
+      ],
+      { pic: 'memo' },
+    ),
+    pg(
+      ['Ja/nee-vraelyste', 'Yes/no questionnaires'],
+      [
+        'ŉ Vraelys stel dieselfde vrae aan baie mense. ŉ Goeie ja/nee-vraag is kort en duidelik: “Stap jy skool toe?” is goed; “Hoe kom jy skool toe?” het baie moontlike antwoorde en is nie ŉ ja/nee-vraag nie.\n\nVra almal presies dieselfde vraag. Tel ja’s en nee’s: as 30 leerders gevra is en 18 sê ja, dan sê 30 − 18 = 12 nee.\n\nWees versigtig wie jy vra: as jy net jou beste vriende vra, is die antwoorde dalk nie eerlik oor almal nie.',
+        'A questionnaire asks the same questions to many people. A good yes/no question is short and clear: “Do you walk to school?” is good; “How do you get to school?” has many possible answers and is not a yes/no question.\n\nAsk everyone exactly the same question. Count the yeses and noes: if 30 learners were asked and 18 say yes, then 30 − 18 = 12 say no.\n\nBe careful who you ask: if you only ask your best friends, the answers may not be fair for everyone.',
+      ],
+      { pic: 'speech-balloon' },
+    ),
+    pg(
+      ['Data in intervalle groepeer', 'Grouping data in intervals'],
+      [
+        `As daar baie verskillende getalle is, groepeer ons dit in intervalle. 20 leerders het hierdie getalle boeke gelees: ${BOOKS_TXT}.\n\nIntervalle: 1–5, 6–10 en 11–15. Elke getal pas in presies een interval: hulle oorvleuel nie en laat geen gaping nie.\n\nTelling: 1–5 → ${inRange(1, 5)} leerders; 6–10 → ${inRange(6, 10)}; 11–15 → ${inRange(11, 15)}. Totaal ${inRange(1, 5)} + ${inRange(6, 10)} + ${inRange(11, 15)} = 20. Die hoogste staaf is 6–10: die modale interval.`,
+        `When there are many different numbers, we group them in intervals. 20 learners read these numbers of books: ${BOOKS_TXT}.\n\nIntervals: 1–5, 6–10 and 11–15. Each number fits in exactly one interval: they do not overlap and leave no gap.\n\nCount: 1–5 → ${inRange(1, 5)} learners; 6–10 → ${inRange(6, 10)}; 11–15 → ${inRange(11, 15)}. Total ${inRange(1, 5)} + ${inRange(6, 10)} + ${inRange(11, 15)} = 20. The tallest bar is 6–10: the modal interval.`,
+      ],
+      {
+        diagram: {
+          svg: INTERVAL_BARS,
+          parts: [
+            part('b1', 125, 190, ['Interval 1–5', 'Interval 1–5'], ['6 leerders het 1 tot 5 boeke gelees.', '6 learners read 1 to 5 books.']),
+            part('b2', 215, 170, ['Interval 6–10', 'Interval 6–10'], ['8 leerders: die hoogste staaf.', '8 learners: the tallest bar.']),
+            part('b3', 305, 190, ['Interval 11–15', 'Interval 11–15'], ['6 leerders het 11 tot 15 boeke gelees.', '6 learners read 11 to 15 books.']),
+            part('axis', 60, 145, ['Die telling-as', 'The count axis'], ['Elke streep is 1 leerder; elke streep hoër is 1 meer.', 'Each line is 1 learner; each line higher is 1 more.']),
+            part('base', 215, 250, ['Die interval-as', 'The interval axis'], ['Die bokse is ewe breed en raak mekaar, want die intervalle is ewe groot.', 'The bars are equally wide and touch, because the intervals are equally big.']),
+          ],
+        },
+      },
+    ),
+  ],
+  asks: [
+    c(1, ['ŉ Groep van vyf streepies plus 3 meer. Hoeveel is dit altesaam?', 'A group of five tally marks plus 3 more. How many is that altogether?'], '5 + 3', '#', ['=5 × 3', '=A−1', '=A+2'], ['5 + 3 = 8.', '5 + 3 = 8.']),
+    c(1, ['Honde: 8, katte: 6, vis: 4, voëls: 2. Hoeveel leerders is gevra?', 'Dogs: 8, cats: 6, fish: 4, birds: 2. How many learners were asked?'], '8 + 6 + 4 + 2', '#', ['=8', '=A−2', '=A+2'], ['8 + 6 + 4 + 2 = 20.', '8 + 6 + 4 + 2 = 20.']),
+    k(1, ['Honde: 8, katte: 6, vis: 4, voëls: 2. Wat is die modus (die gewildste)?', 'Dogs: 8, cats: 6, fish: 4, birds: 2. What is the mode (the most popular)?'], ['Honde', 'Dogs'], [['Katte', 'Cats'], ['Vis', 'Fish'], ['Voëls', 'Birds']], ['Die modus is die kategorie met die grootste telling: 8.', 'The mode is the category with the biggest count: 8.']),
+    k(1, ['Hoe lyk ŉ groep van vyf streepies?', 'What does a group of five tally marks look like?'], ['Vier regop strepe met ŉ skuinsstreep deur', 'Four upright strokes with a diagonal through them'], [['Vyf regop strepe wat langs mekaar in ŉ ry staan', 'Five upright strokes standing next to each other in a row'], ['ŉ Sirkel met ŉ kolletjie in die middel daarvan', 'A circle with a dot drawn in the middle of it'], ['Drie kort strepe en ŉ vierkant langs hulle', 'Three short strokes and a square drawn beside them']], ['Die skuinsstreep sluit die groep af, so jy kan in vyfs tel.', 'The diagonal closes the group, so you can count in fives.']),
+    c(2, ['8 leerders kies honde en 4 kies vis. Hoeveel meer kies honde?', '8 learners choose dogs and 4 choose fish. How many more choose dogs?'], '8 − 4', '#', ['=8 + 4', '=A+1', '=A−1'], ['Verskil: 8 − 4 = 4.', 'Difference: 8 − 4 = 4.']),
+    c(2, ['6 uit 20 leerders kies katte. Watter persentasie is dit?', '6 out of 20 learners choose cats. What percentage is that?'], '6 ÷ 20 × 100', '#%', ['=6 ÷ 20', '=A×2', '=A+10'], ['6 ÷ 20 = 0,3 en 0,3 × 100 = 30%.', '6 ÷ 20 = 0,3 and 0,3 × 100 = 30%.']),
+    c(2, ['30 leerders is gevra en 18 sê ja. Hoeveel sê nee?', '30 learners were asked and 18 say yes. How many say no?'], '30 − 18', '#', ['=30 + 18', '=A+6', '=A−2'], ['30 − 18 = 12 nee-antwoorde.', '30 − 18 = 12 no answers.']),
+    k(2, ['Watter een is ŉ goeie ja/nee-vraag?', 'Which is a good yes/no question?'], ['Stap jy skool toe?', 'Do you walk to school?'], [['Hoe kom jy skool toe?', 'How do you get to school?'], ['Waarom hou jy van skool?', 'Why do you like school?'], ['Vertel my van jou skooldag.', 'Tell me about your school day.']], ['Net ja of nee kan die antwoord wees.', 'The answer can only be yes or no.']),
+    k(2, ['Honde: 8, katte: 6, vis: 4, voëls: 2. Watter groep is die tweede grootste?', 'Dogs: 8, cats: 6, fish: 4, birds: 2. Which group is the second biggest?'], ['Katte', 'Cats'], [['Honde', 'Dogs'], ['Vis', 'Fish'], ['Voëls', 'Birds']], ['Orden van groot na klein: honde, katte, vis, voëls.', 'Order from big to small: dogs, cats, fish, birds.']),
+    c(2, ['Hoeveel heelgetalle is daar in die interval 6–10 (6 en 10 ingesluit)?', 'How many whole numbers are in the interval 6–10 (including 6 and 10)?'], '10 − 6 + 1', '#', ['=10 − 6', '=A+1', '=10'], ['6, 7, 8, 9, 10: vyf getalle. Onthou om die eerste ook te tel.', '6, 7, 8, 9, 10: five numbers. Remember to count the first one too.']),
+    k(3, [`Boeke gelees deur 20 leerders: ${BOOKS_TXT}. Hoeveel het 6 tot 10 boeke gelees?`, `Books read by 20 learners: ${BOOKS_TXT}. How many read 6 to 10 books?`], [String(inRange(6, 10)), String(inRange(6, 10))], [[String(inRange(6, 10) + 2), String(inRange(6, 10) + 2)], [String(inRange(6, 10) - 2), String(inRange(6, 10) - 2)], [String(inRange(6, 10) + 4), String(inRange(6, 10) + 4)]], [`Die getalle 7, 9, 8, 6, 10, 9, 7, 10 is ${inRange(6, 10)}.`, `The numbers 7, 9, 8, 6, 10, 9, 7, 10 are ${inRange(6, 10)}.`]),
+    k(3, [`Boeke gelees deur 20 leerders: ${BOOKS_TXT}. Hoeveel het 11 of meer boeke gelees?`, `Books read by 20 learners: ${BOOKS_TXT}. How many read 11 or more books?`], [String(inRange(11, 15)), String(inRange(11, 15))], [[String(inRange(11, 15) + 2), String(inRange(11, 15) + 2)], [String(inRange(11, 15) - 2), String(inRange(11, 15) - 2)], [String(inRange(11, 15) + 4), String(inRange(11, 15) + 4)]], [`12, 14, 11, 15, 13, 12 is ${inRange(11, 15)} getalle.`, `12, 14, 11, 15, 13, 12 is ${inRange(11, 15)} numbers.`]),
+    k(3, ['Intervalle 1–5, 6–10 en 11–15 het onderskeidelik 6, 8 en 6 leerders. Watter interval is die modale een?', 'Intervals 1–5, 6–10 and 11–15 have 6, 8 and 6 learners. Which interval is the modal one?'], ['6–10', '6–10'], [['1–5', '1–5'], ['11–15', '11–15'], ['Almal is dieselfde.', 'They are all the same.']], ['Die hoogste telling (8) is in 6–10.', 'The highest count (8) is in 6–10.']),
+    k(3, ['Waarom is intervalle nuttig?', 'Why are intervals useful?'], ['Hulle groepeer die getalle sodat grafieke makliker lees.', 'They group the numbers so graphs are easier to read.'], [['Hulle maak al die getalle in die tabel baie groter.', 'They make all the numbers in the table much bigger.'], ['Hulle gooi al die kleinste getalle in die data heeltemal weg.', 'They throw away the smallest numbers in the data completely.'], ['Hulle laat die data uit die grafiek verdwyn.', 'They make the data disappear from the graph.']], ['Elke interval wys hoeveel waardes daarin val, sonder om elke getal te lys.', 'Each interval shows how many values fall in it, without listing every number.']),
+    c(3, ['Die drie intervalle het 6, 8 en 6 leerders. Hoeveel leerders is dit saam?', 'The three intervals have 6, 8 and 6 learners. How many learners is that altogether?'], '6 + 8 + 6', '#', ['=A+2', '=A−2', '=6 × 8'], ['6 + 8 + 6 = 20: almal is getel.', '6 + 8 + 6 = 20: everyone is counted.']),
+    c(3, ['ŉ Leerder se streeprye het 4 groepe van vyf en nog 3 strepe. Hoeveel is dit?', 'A learner’s tally row has 4 groups of five and 3 more strokes. How many is that?'], '4 × 5 + 3', '#', ['=4 × 5', '=4 + 5 + 3', '=A+5'], ['4 × 5 = 20 en 20 + 3 = 23.', '4 × 5 = 20 and 20 + 3 = 23.']),
+    k(4, ['Wat is verkeerd met die intervalle 1–5, 5–10 en 10–15?', 'What is wrong with the intervals 1–5, 5–10 and 10–15?'], ['Die getalle 5 en 10 is in twee intervalle.', 'The numbers 5 and 10 are in two intervals.'], [['Die intervalle is te klein om iets nuttigs te wys.', 'The intervals are too small to show anything useful.'], ['Hulle laat die getal 3 uit en dit is verkeerd.', 'They leave out the number 3, and that is wrong.'], ['Daar is niks verkeerd nie: die intervalle is reg.', 'There is nothing wrong: the intervals are fine.']], ['Elke getal moet in presies een interval val: gebruik 1–5, 6–10, 11–15.', 'Every number must fall in exactly one interval: use 1–5, 6–10, 11–15.']),
+    c(4, ['ŉ Opname van 40 leerders: 24 stap, 10 neem ŉ taxi en die res kom per kar. Hoeveel kom per kar?', 'A survey of 40 learners: 24 walk, 10 take a taxi and the rest come by car. How many come by car?'], '40 − 24 − 10', '#', ['=24 + 10', '=A+4', '=40 − 24'], ['24 + 10 = 34 en 40 − 34 = 6.', '24 + 10 = 34 and 40 − 34 = 6.']),
+    k(4, ['Boeke wat sewe leerders gelees het: 9, 12, 9, 15, 9, 12, 10. Wat is die modus?', 'Seven learners’ numbers of books: 9, 12, 9, 15, 9, 12, 10. What is the mode?'], ['9', '9'], [['12', '12'], ['10', '10'], ['15', '15']], ['9 kom drie keer voor, meer as enige ander.', '9 occurs three times, more than any other.']),
+    c(4, ['24 uit 40 leerders stap skool toe. Watter persentasie is dit?', '24 out of 40 learners walk to school. What percentage is that?'], '24 ÷ 40 × 100', '#%', ['=24 ÷ 40', '=A÷2', '=40 − 24'], ['24 ÷ 40 = 0,6 en 0,6 × 100 = 60%.', '24 ÷ 40 = 0,6 and 0,6 × 100 = 60%.']),
+    k(4, ['ŉ Leerder vra net haar beste vriende of hulle van pizza hou. Wat is die probleem?', 'A learner asks only her best friends whether they like pizza. What is the problem?'], ['Die steekproef is nie regverdig vir almal nie.', 'The sample is not fair for everyone.'], [['Pizza is nie regtig kos nie, so die vraag is dwaas.', 'Pizza is not really food, so the question is silly.'], ['Vriende mag nie van pizza praat nie.', 'Friends are not allowed to talk about pizza.'], ['Daar is geen probleem met haar vraag nie.', 'There is no problem with her question at all.']], ['Vriende hou dikwels van dieselfde dinge; vra ŉ gemengde groep.', 'Friends often like the same things; ask a mixed group.']),
+    k(5, [`Boeke gelees deur 20 leerders: ${BOOKS_TXT}. Watter persentasie het 6 of meer boeke gelees?`, `Books read by 20 learners: ${BOOKS_TXT}. What percentage read 6 or more books?`], [`${(inRange(6, 15) / 20) * 100}%`, `${(inRange(6, 15) / 20) * 100}%`], [[`${(inRange(6, 10) / 20) * 100}%`, `${(inRange(6, 10) / 20) * 100}%`], [`${(inRange(11, 15) / 20) * 100}%`, `${(inRange(11, 15) / 20) * 100}%`], [`${(inRange(6, 15) / 20) * 100 + 10}%`, `${(inRange(6, 15) / 20) * 100 + 10}%`]], [`${inRange(6, 15)} van die 20 het 6 of meer gelees: ${inRange(6, 15)} ÷ 20 × 100 = ${(inRange(6, 15) / 20) * 100}%.`, `${inRange(6, 15)} of the 20 read 6 or more: ${inRange(6, 15)} ÷ 20 × 100 = ${(inRange(6, 15) / 20) * 100}%.`]),
+    c(5, ['In ŉ klas van 32 verkies 3/8 sokker. Hoeveel leerders is dit?', 'In a class of 32, 3/8 prefer football. How many learners is that?'], '32 ÷ 8 × 3', '#', ['=32 ÷ 8', '=A+3', '=32 − 3'], ['1/8 van 32 is 4; 3/8 is 3 × 4 = 12.', '1/8 of 32 is 4; 3/8 is 3 × 4 = 12.'], 'soccer-ball'),
+    k(5, ['Klas A: 12 uit 30 sê ja. Klas B: 15 uit 50 sê ja. Watter klas het die groter breuk wat ja sê?', 'Class A: 12 out of 30 say yes. Class B: 15 out of 50 say yes. Which class has the bigger fraction saying yes?'], ['Klas A (0,4 teenoor 0,3)', 'Class A (0,4 versus 0,3)'], [['Klas B, want 15 is meer as 12.', 'Class B, because 15 is more than 12.'], ['Hulle is gelyk.', 'They are equal.'], ['Dit kan nie vergelyk word nie.', 'It cannot be compared.']], ['12 ÷ 30 = 0,4 en 15 ÷ 50 = 0,3: Klas A. Vergelyk breuke, nie net getalle nie.', '12 ÷ 30 = 0,4 and 15 ÷ 50 = 0,3: Class A. Compare fractions, not just numbers.']),
+  ],
+};
+
+export const UNITS_MATHS32: Unit[] = [u61, u62, u63];
