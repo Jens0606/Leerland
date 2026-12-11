@@ -121,4 +121,106 @@ const meetings: Unit = {
     Q(5, `Wat wys die Poskantoor-boom oor kommunikasie in 1500?`, `What does the Post Office Tree show about communication in 1500?`, `Daar was geen vinnige boodskappe nie`, `There were no quick messages`, [`Almal het toe al selfone gebruik`, `Briewe is per vliegtuig vervoer`, `Alle skepe het radio's aan boord gehad`], [`Everyone already used cell phones then`, `Letters were carried by aeroplane`, `All ships had radios on board`], `Seevaarders was van mekaar afgesny.`, `Sailors were cut off from one another.`),
   ],
 };
-export const UNITS_SA33: Unit[] = [meetings];
+
+// ───────────── A sailor's life ─────────────
+const sailor: Unit = {
+  id: 'sa-sailor-life',
+  title: B(`Lewe van 'n matroos op 'n VOC-skip`, `A sailor's life on a VOC ship`),
+  blurb: B(`Ses maande op see: kos, siektes, storms en 'n welkome stop by Tafelbaai.`, `Six months at sea: food, sickness, storms and a welcome stop at Table Bay.`),
+  pic: 'anchor',
+  ages: ['9-11'],
+  caps: [
+    { grade: 6, term: 2, subject: 'Social Sciences', topic: 'Life of a sailor on a VOC ship' },
+    { grade: 6, term: 2, subject: 'Social Sciences', topic: 'VOC (Dutch East India Company) voyages and the route to the East via southern Africa' },
+  ],
+  pages: [
+    {
+      title: B(`'n Drywende dorpie`, `A floating village`),
+      pic: 'ship',
+      diagram: {
+        svg:
+          `<rect x="0" y="0" width="400" height="300" fill="#e6f3fb"/>` +
+          `<rect x="0" y="250" width="400" height="50" fill="#8ec3e6"/>` +
+          `<line x1="130" y1="150" x2="130" y2="30" stroke="#6b4a2b" stroke-width="6"/><line x1="220" y1="150" x2="220" y2="46" stroke="#6b4a2b" stroke-width="6"/>` +
+          `<rect x="86" y="44" width="88" height="62" fill="#fff4d6" stroke="#333" stroke-width="2.5"/><rect x="180" y="58" width="80" height="56" fill="#fff4d6" stroke="#333" stroke-width="2.5"/>` +
+          `<polygon points="40,150 360,150 330,262 90,262" fill="#8a5a2b" stroke="#333" stroke-width="2.5" stroke-linejoin="round"/>` +
+          `<rect x="280" y="104" width="76" height="46" fill="#a56d3b" stroke="#333" stroke-width="2.5"/>` +
+          `<line x1="62" y1="186" x2="344" y2="186" stroke="#333" stroke-width="2"/><line x1="80" y1="222" x2="338" y2="222" stroke="#333" stroke-width="2"/>` +
+          `<rect x="98" y="190" width="26" height="28" fill="#d9a25a" stroke="#333" stroke-width="1.5"/>` +
+          `<rect x="98" y="232" width="26" height="26" fill="#d9a25a" stroke="#333" stroke-width="1.5"/><g fill="#d9c19a" stroke="#333" stroke-width="1.5"><circle cx="150" cy="238" r="12"/><circle cx="180" cy="238" r="12"/><circle cx="210" cy="238" r="12"/><circle cx="240" cy="238" r="12"/></g>` +
+          `<g fill="#6b4a2b"><circle cx="170" cy="204" r="7"/><circle cx="196" cy="204" r="7"/><circle cx="222" cy="204" r="7"/><circle cx="248" cy="204" r="7"/></g>`,
+        parts: [
+          { id: 'cabin', x: 318, y: 128, name: B(`Kaptein se kajuit`, `Captain's cabin`), info: B(`Die kaptein en hoër offisiere het in die agterste kajuite gewoon, met meer ruimte.`, `The captain and senior officers lived in the cabins at the back, with more space.`) },
+          { id: 'deck', x: 180, y: 160, name: B(`Hoofdek en seile`, `Main deck and sails`), info: B(`Hier het matrose die seile bedien en wag gehou, in alle weer.`, `Here sailors handled the sails and kept watch, in all weather.`) },
+          { id: 'galley', x: 111, y: 204, name: B(`Kombuis`, `Galley`), info: B(`Hier is die kos gekook, 'n baie gevaarlike plek vir vuur op 'n houtskip.`, `Food was cooked here, a very risky place for fire on a wooden ship.`) },
+          { id: 'quarters', x: 209, y: 204, name: B(`Slaapplek van die bemanning`, `Crew quarters`), info: B(`Bemanning het in houerige, donker en klam ruimtes saam geslaap.`, `The crew slept together in cramped, dark and damp spaces.`) },
+          { id: 'hold', x: 111, y: 246, name: B(`Vrag- en voorraadruim`, `Cargo and supplies hold`), info: B(`Vate met water, bier, gesoute vleis, biskuit en handelsgoedere.`, `Barrels of water, beer, salted meat, biscuit and trade goods.`) },
+          { id: 'water', x: 240, y: 238, name: B(`Watervate`, `Water barrels`), info: B(`Water het na weke vuil en slymerig geword.`, `After weeks water turned foul and slimy.`) },
+        ],
+      },
+      text: B(
+        `Die VOC (Verenigde Oos-Indiese Kompanjie) het groot skepe gehad wat met handelsgoedere en mense na Asië gevaar het. Die reis van Nederland na Batavia (Jakarta) het ongeveer ses maande geneem, met 'n stop aan die Kaap. Op 'n groot skip kon daar meer as 200 mense wees: matrose, soldate, amptenare en soms passasiers.\n\nDit was soos 'n drywende dorpie. Die kaptein en offisiere het in kajuite gebly. Die gewone matrose en soldate het saam in 'n klam, donker, benoude ruimte geslaap. Tik op die diagram om die ruimtes te sien.`,
+        `The VOC (Dutch East India Company) had big ships that sailed with trade goods and people to Asia. The voyage from the Netherlands to Batavia (Jakarta) took about six months, with a stop at the Cape. A big ship could carry more than 200 people: sailors, soldiers, officials and sometimes passengers.\n\nIt was like a floating village. The captain and officers stayed in cabins. The ordinary sailors and soldiers slept together in a damp, dark, cramped space. Tap the diagram to see the spaces.`,
+      ),
+    },
+    {
+      title: B(`Werk en wagte`, `Work and watches`),
+      pic: 'hammer-and-wrench',
+      text: B(
+        `'n Skip moes dag en nag vaar. Daarom het die matrose in wagte gewerk, kort skofte van ongeveer vier uur. Een span het gewerk terwyl die ander geslaap het. Hulle het seile gehys en gestryk, op die maste geklim, die dek geskrop en die skip gestuur.\n\nDaar was ook ander werk. Die timmerman het lekplekke gestop, die kok het gekook en die skeepschirurg (barbier-chirurg) het siekes behandel. Soldate het die skip en sy vrag beskerm. Gewone matrose het min betaal gekry en was onder streng bevel van die offisiere.`,
+        `A ship had to sail day and night. That is why the sailors worked in watches, short shifts of about four hours. One team worked while the others slept. They raised and lowered the sails, climbed the masts, scrubbed the deck and steered the ship.\n\nThere was other work as well. The carpenter stopped leaks, the cook cooked and the ship's surgeon (barber-surgeon) treated the sick. Soldiers protected the ship and its cargo. Ordinary sailors were paid little and were under the strict orders of the officers.`,
+      ),
+    },
+    {
+      title: B(`Kos, water en siekte`, `Food, water and sickness`),
+      pic: 'bread',
+      text: B(
+        `Sonder yskaste het vars kos gou bederf. Matrose het gesoute vleis en vis, droë ertjies en boontjies en harde biskuit geëet. Water en bier is in houtvate gebêre. Na weke het die water slymerig en vuil geword.\n\nMense het siek geword. Skeurbuik is veroorsaak deur te min vars vrugte en groente, wat vitamien C bevat. Tandvleis het gebloei en mense het swak geword. Siektes soos disenterie het in die benoude ruimte vinnig versprei. Baie matrose het op die reis gesterf. Stel jou 'n dagboekinskrywing voor: "Dag 78: twaalf man het skeurbuik."`,
+        `Without refrigerators fresh food soon spoiled. Sailors ate salted meat and fish, dried peas and beans and hard biscuit. Water and beer were kept in wooden barrels. After weeks the water turned slimy and foul.\n\nPeople fell ill. Scurvy was caused by too little fresh fruit and vegetables, which contain vitamin C. Gums bled and people grew weak. Diseases such as dysentery spread quickly in the cramped space. Many sailors died on the voyage. Imagine a diary entry: "Day 78: twelve men have scurvy."`,
+      ),
+    },
+    {
+      title: B(`Storms en die Haarlem`, `Storms and the Haarlem`),
+      pic: 'cloud-with-lightning-and-rain',
+      text: B(
+        `Die see was gevaarlik. Storms, rotse en misleiding het skepe laat vergaan. In 1647 het die VOC-skip Haarlem in Tafelbaai gestrand. Die oorlewendes het ongeveer 'n jaar aan die Kaap gebly. Hulle het groente gekweek, met die Khoikhoi geruil en dit goed gevind.\n\nHulle verslag het die VOC beïnvloed. Die Kompanjie het besluit om 'n verversingspos aan die Kaap te stig. In 1652 het Jan van Riebeeck daar geland. Dit het die lewe van die Khoikhoi en later van baie ander mense verander.`,
+        `The sea was dangerous. Storms, rocks and fog made ships wreck. In 1647 the VOC ship Haarlem ran aground in Table Bay. The survivors stayed at the Cape for about a year. They grew vegetables, traded with the Khoikhoi and found it a good place.\n\nTheir report influenced the VOC. The Company decided to set up a refreshment station at the Cape. In 1652 Jan van Riebeeck landed there. This changed the lives of the Khoikhoi and, later, of many other people.`,
+      ),
+    },
+    {
+      title: B(`Tafelbaai: verligting`, `Table Bay: relief`),
+      pic: 'seedling',
+      text: B(
+        `Na ongeveer drie maande op see het die skepe by Tafelbaai aangekom. Siek matrose is aan wal gebring. Die Kompanjie se tuin het vars groente gegee en die Khoikhoi het skape en beeste geruil. Water is aangevul en die skip herstel. Na 'n paar weke het die reis weer begin.\n\nDie halfpad-pos was dus 'n antwoord op skeurbuik en bederfde kos. Maar die stasie het ook grond en weiding gevat en die lewe van mense wat reeds daar gewoon het, verander. Beide kante van die storie is deel van ons geskiedenis.`,
+        `After about three months at sea the ships arrived at Table Bay. Sick sailors were brought ashore. The Company's garden gave fresh vegetables and the Khoikhoi traded sheep and cattle. Water was refilled and the ship repaired. After a few weeks the voyage began again.\n\nThe halfway station was therefore an answer to scurvy and spoiled food. But the station also took land and grazing and changed the lives of people who already lived there. Both sides of the story are part of our history.`,
+      ),
+    },
+  ],
+  asks: [
+    Q(1, `Waarvoor staan VOC?`, `What does VOC stand for?`, `Verenigde Oos-Indiese Kompanjie`, `Dutch East India Company`, [`Verenigde Oorlogskompanjie`, `Voorste Oseaan-Klub`, `Vaarders van die Ou Kus`], [`United War Company`, `Front Ocean Club`, `Voyagers of the Old Coast`], `Die VOC het met Asië gehandel.`, `The VOC traded with Asia.`),
+    Q(1, `Hoe lank het die reis van Nederland na Batavia ongeveer geneem?`, `About how long did the voyage from the Netherlands to Batavia take?`, `Ongeveer ses maande`, `About six months`, [`Ongeveer een enkele dag`, `Ongeveer net een week`, `Ongeveer twee hele jaar`], [`About one single day`, `About one week only`, `About two whole years`], `Dit was 'n baie lang reis.`, `It was a very long voyage.`),
+    Q(1, `Waar het VOC-skepe halfpad gestop?`, `Where did VOC ships stop halfway?`, `By die Kaap, in Tafelbaai`, `At the Cape, in Table Bay`, [`Op die eiland Madagaskar`, `In 'n hawe in Mosambiek`, `Op die eiland St. Helena`], [`On the island of Madagascar`, `In a harbour in Mozambique`, `On the island of St Helena`], `Die Kaap het vars kos gegee.`, `The Cape gave fresh food.`),
+    Q(1, `Watter siekte het ontstaan weens te min vars vrugte en groente?`, `Which disease arises from too little fresh fruit and vegetables?`, `Skeurbuik`, `Scurvy`, [`Malaria`, `Masels`, `Griep`], [`Malaria`, `Measles`, `Flu`], `Dit het baie matrose doodgemaak.`, `It killed many sailors.`),
+    Q(2, `Wat het matrose meestal geëet?`, `What did sailors mostly eat?`, `Gesoute vleis, ertjies en biskuit`, `Salted meat, peas and biscuit`, [`Vars brood en slaai elke dag`, `Roomys met vars vrugte`, `Net vars vis uit die see`], [`Fresh bread and salad every day`, `Ice cream with fresh fruit`, `Only fresh fish from the sea`], `Dit was kos wat lank kon hou.`, `It was food that could keep for a long time.`),
+    Q(2, `Waarin is drinkwater gebêre?`, `Where was drinking water stored?`, `In houtvate`, `In wooden barrels`, [`In plastiekbottels`, `In glaskruike`, `In koelkaste`], [`In plastic bottles`, `In glass jars`, `In fridges`], `Daar was nog geen plastiek nie.`, `There was no plastic yet.`),
+    Q(2, `Wie het siekes aan boord behandel?`, `Who treated the sick on board?`, `Die skip se chirurg`, `The ship's surgeon`, [`Die kaptein van die skip`, `Die skip se timmerman`, `Die skip se ou kok`], [`The captain of the ship`, `The ship's carpenter`, `The ship's old cook`], `Hy was ook 'n barbier.`, `He was also a barber.`),
+    Q(2, `Hoeveel mense kon 'n groot VOC-skip dra?`, `How many people could a big VOC ship carry?`, `Meer as 200`, `More than 200`, [`Net tien`, `Presies twee`, `Meer as 20 000`], [`Only ten`, `Exactly two`, `More than 20 000`], `Matrose, soldate en amptenare was aan boord.`, `Sailors, soldiers and officials were on board.`),
+    Q(2, `Wat is 'n wag op 'n skip?`, `What is a watch on a ship?`, `'n Skof waarin 'n span werk`, `A shift when a team works`, [`'n Klein gevangenis aan boord`, `'n Soort kos in die kombuis`, `'n Seil van die agtermas`], [`A small prison on board`, `A kind of food in the galley`, `A sail from the rear mast`], `Dit hou die skip dag en nag aan die gang.`, `It keeps the ship going day and night.`),
+    Q(2, `Watter VOC-skip het in 1647 in Tafelbaai gestrand?`, `Which VOC ship ran aground in Table Bay in 1647?`, `Die Haarlem`, `The Haarlem`, [`Die Groenland`, `Die Dromedaris`, `Die Amsterdam`], [`The Groenland`, `The Dromedaris`, `The Amsterdam`], `Die oorlewendes het die Kaap goed gevind.`, `The survivors found the Cape a good place.`),
+    Q(3, `Hoekom het vars kos gou bederf?`, `Why did fresh food spoil quickly?`, `Daar was geen yskaste en dit was warm`, `There were no fridges and it was warm`, [`Die kok het dit elke dag opsetlik laat bederf`, `Vars kos bederf nooit, nêrens nie, glad nie`, `Die see het alle kos heeltemal laat vries`], [`The cook made it spoil on purpose each day`, `Fresh food never spoils anywhere at all`, `The sea made all the food freeze solid`], `Sonder koeling bederf kos.`, `Without cooling, food spoils.`),
+    Q(3, `Hoekom het matrose in wagte gewerk?`, `Why did sailors work in watches?`, `Die skip moes dag en nag vaar`, `The ship had to sail day and night`, [`Hulle het nie van slaap gehou nie`, `Daar was net een span matrose`, `Dit was net 'n soort spel`], [`They did not like sleeping at all`, `There was only one team of sailors`, `It was just a kind of game`], `Een span het gewerk terwyl die ander geslaap het.`, `One team worked while the others slept.`),
+    Q(3, `Hoekom was die Haarlem se oorlewendes se verslag belangrik?`, `Why was the report of the Haarlem's survivors important?`, `Dit het die VOC oortuig om 'n pos te stig`, `It persuaded the VOC to set up a station`, [`Dit het Tafelbaai se hawe vir ewig gesluit`, `Dit het 'n splinternuwe seeroete na Brasilië gevind`, `Dit het die VOC laat ophou met al sy handel`], [`It closed the harbour of Table Bay for ever`, `It found a brand new sea route to Brazil`, `It made the VOC stop all of its trading`], `Hulle het die Kaap as geskik beskryf.`, `They described the Cape as suitable.`),
+    Q(3, `Hoekom het die water in die vate na weke vuil geword?`, `Why did the water in the barrels turn foul after weeks?`, `Dit het weke in houtvate gestaan`, `It stood for weeks in wooden barrels`, [`Seewater het elke dag in die vate ingevloei`, `Dit het in die koue nagte heeltemal gevries`, `Kokke het dit met wyn en bier gemeng`], [`Seawater flowed into the barrels every day`, `It froze solid in the cold of the nights`, `Cooks mixed it with wine and beer`], `Stilstaande water groei bakterieë en alge.`, `Standing water grows bacteria and algae.`),
+    Q(3, `Waarom is vars groente en vrugte nodig om skeurbuik te voorkom?`, `Why are fresh vegetables and fruit needed to prevent scurvy?`, `Hulle bevat vitamien C`, `They contain vitamin C`, [`Hulle bevat net water`, `Hulle bevat ystererts`, `Hulle bevat sout`], [`They contain only water`, `They contain iron ore`, `They contain salt`], `Vitamien C hou gesond.`, `Vitamin C keeps people healthy.`),
+    Q(3, `Wie het lekplekke in die skip herstel?`, `Who repaired leaks in the ship?`, `Die timmerman van die skip`, `The ship's carpenter`, [`Die kok van die skip`, `Die soldaat op wag`, `Die chirurg van die skip`], [`The ship's own cook`, `The soldier on guard`, `The ship's surgeon`], `Hout is sy werk.`, `Wood was his work.`),
+    Q(4, `Hoekom het die VOC 'n halfpad-pos gewil in plaas van net by die einde?`, `Why did the VOC want a halfway station instead of only one at the end?`, `Na drie maande was die bemanning siek`, `After three months the crew was sick`, [`Skepe kon nie by die einde stop nie`, `Die hele reis was net twee dae lank`, `Daar was geen water in Asië nie`], [`Ships could not stop at the end`, `The whole voyage was only two days long`, `There was no water in Asia`], `'n Stop halfpad het baie mense gered.`, `A stop halfway saved many lives.`),
+    Q(4, `Hoekom versprei siektes vinnig op 'n skip?`, `Why do diseases spread quickly on a ship?`, `Baie mense bly dig saam in 'n klam ruimte`, `Many people live close together in damp space`, [`Die wind dra alle siektes ver weg`, `Almal het in hul eie aparte huise gewoon`, `Die see maak mense baie sterk en gesond`], [`The wind always carries all diseases far away`, `Everyone lived in their own separate houses`, `The sea makes people very strong and healthy`], `Naby kontak help siektes versprei.`, `Close contact helps disease spread.`),
+    Q(4, `Watter kos kon maande lank hou sonder om te bederf?`, `Which food could keep for months without spoiling?`, `Harde biskuit en gesoute vleis`, `Hard biscuit and salted meat`, [`Vars brood uit die oond`, `Vars vis wat gevang is`, `Ryp perskes van die boom`], [`Fresh bread out of the oven`, `Fresh fish that was just caught`, `Ripe peaches from the tree`], `Sout en droogte bewaar kos.`, `Salt and dryness preserve food.`),
+    Q(4, `'n Dagboek sê: "Dag 78: twaalf man het skeurbuik." Wat sal die kaptein probeer doen?`, `A diary says: "Day 78: twelve men have scurvy." What will the captain try to do?`, `Gou by Tafelbaai vars kos kry`, `Reach Table Bay soon for fresh food`, [`Die skip na Nederland terugdraai`, `Meer gesoute vleis aan almal gee`, `Met die reis ophou en aan wal bly`], [`Turn the ship back to the Netherlands`, `Give everyone more salted meat`, `Stop the voyage and stay on shore`], `Vars kos help teen skeurbuik.`, `Fresh food helps against scurvy.`),
+    Q(4, `Hoekom is een dagboek 'n beperkte bron?`, `Why is one diary a limited source?`, `Dit wys net een persoon se kyk`, `It shows only one person's view`, [`Dagboeke bevat nooit enige waarheid nie`, `Dit is altyd veel te lank om te lees`, `Niemand kan dit ooit verstaan nie`], [`Diaries never contain any truth`, `It is always far too long to read`, `Nobody can ever understand it`], `Ons vergelyk liefs verskeie bronne.`, `We prefer to compare several sources.`),
+    Q(5, `'n Skip met 200 mense drink ongeveer 3 liter elk per dag. Hoeveel liter in 30 dae?`, `A ship with 200 people drinks about 3 litres each per day. How many litres in 30 days?`, `18 000 liter`, `18 000 litres`, [`600 liter`, `1 800 liter`, `180 000 liter`], [`600 litres`, `1 800 litres`, `180 000 litres`], `200 × 3 = 600, en 600 × 30 = 18 000.`, `200 × 3 = 600, and 600 × 30 = 18 000.`),
+    Q(5, `Skeurbuik wys na ongeveer 2 tot 3 maande sonder vars kos. Waarom was 'n stop halfpad op 'n reis van ses maande noodsaaklik?`, `Scurvy shows after about 2 to 3 months without fresh food. Why was a stop halfway on a six-month voyage essential?`, `Baie bemanning sou in die tweede helfte siek word`, `Many crew would fall ill in the second half`, [`Die skip het nie regtig 'n tweede helfte gehad nie`, `Skeurbuik kom net ooit in Nederland voor`, `Daar was volop vars kos tot by die einde`], [`The ship did not really have a second half`, `Scurvy only ever occurs in the Netherlands`, `There was plenty of fresh food until the end`], `Die stop het die ketting van siekte gebreek.`, `The stop broke the chain of illness.`),
+    Q(5, `Watter ketting is korrek?`, `Which chain is correct?`, `Haarlem stuk 1647, verslag, Van Riebeeck 1652, Khoikhoi verloor weiveld`, `Haarlem wrecked 1647, report, Van Riebeeck 1652, Khoikhoi lose grazing`, [`Van Riebeeck 1652, Haarlem stuk 1647, verslag, Khoikhoi verloor weiveld`, `Verslag, Khoikhoi verloor weiveld, Haarlem stuk 1647, Van Riebeeck 1652`, `Khoikhoi verloor weiveld, verslag, Van Riebeeck 1652, Haarlem stuk 1647`], [`Van Riebeeck 1652, Haarlem wrecked 1647, report, Khoikhoi lose grazing`, `Report, Khoikhoi lose grazing, Haarlem wrecked 1647, Van Riebeeck 1652`, `Khoikhoi lose grazing, report, Van Riebeeck 1652, Haarlem wrecked 1647`], `Elke gebeurtenis het die volgende gelei.`, `Each event led to the next.`),
+  ],
+};
+export const UNITS_SA33: Unit[] = [meetings, sailor];
