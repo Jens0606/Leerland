@@ -330,7 +330,7 @@ const section = (name) => console.log(`- ${name}`);
     await page.locator('[data-action="back"]').click();
     await app.waitScreen('island');
     await layout('letter island');
-    check('the youngest find eight games on Letter Island', await page.locator('[data-game]').count() === 8);
+    check('the youngest find ten games on the Reading and Writing island', await page.locator('[data-game]').count() === 10);
 
     section('first letter (3–5)');
     before = await spokenCount();
@@ -443,7 +443,7 @@ const section = (name) => console.log(`- ${name}`);
 
     section('more or less (3–5, gentle)');
     await toIsland('maths');
-    check('Number Island has six games for the youngest', (await gamesShown()) === 'digits count compare plus patterns drill graphs', await gamesShown());
+    check('the Mathematics island has eight games for the youngest', (await gamesShown()) === 'digits count compare plus patterns drill graphs shapes3d', await gamesShown());
     await layout('number island (3–5)');
     before = await spokenCount();
     await page.locator('[data-game="compare"]').click();
@@ -528,7 +528,7 @@ const section = (name) => console.log(`- ${name}`);
     check('the oldest hear each new word too', (await spokenSince(before)).length > 0 || (await app.hook('L.spoken')).slice(-1)[0] === `af:${(await app.built()).word}`);
     await page.goBack();
     await app.waitScreen('island');
-    check('Letter Island has eight games for the oldest', await page.locator('[data-game]').count() === 8);
+    check('the Reading and Writing island has ten games for the oldest', await page.locator('[data-game]').count() === 10);
     await page.locator('[data-game="write"]').click();
     await page.waitForFunction(() => window.__leerland.trace && window.__leerland.trace.kind === 'write');
     await waitTraceReady();
@@ -592,7 +592,7 @@ const section = (name) => console.log(`- ${name}`);
 
     section('times tables against the clock (9–11, challenge)');
     await toIsland('maths');
-    check('Number Island has twelve games for the oldest', (await gamesShown()) === 'patterns sums tables fractions clock money stories drill wordsum measureit graphs puzzles', await gamesShown());
+    check('the Mathematics island has the course and fourteen games for the oldest', (await gamesShown()) === 'deep-maths patterns sums tables fractions clock money stories drill wordsum measureit graphs puzzles measure shapes3d', await gamesShown());
     await layout('number island (9–11)');
     await page.locator('[data-game="tables"]').click();
     await page.waitForSelector('.tile-grid.tables');
@@ -646,7 +646,7 @@ const section = (name) => console.log(`- ${name}`);
     check('with the voice switched off nothing is said', (await spokenCount()) === before);
     await page.goBack();
     await app.waitScreen('island');
-    check('the child’s screens are in English', (await page.locator('.bar-mid h1').textContent()) === 'Number Island');
+    check('the child’s screens are in English', (await page.locator('.bar-mid h1').textContent()) === 'Mathematics');
     await page.locator('.parents-btn, .topbar .back').first().click();
     await app.waitScreen('map');
     await page.locator('.parents-btn').click();
@@ -688,9 +688,9 @@ const section = (name) => console.log(`- ${name}`);
     await page.goBack();
     await app.waitScreen('island');
 
-    section('Number Island for 6–8, in English');
+    section('the Mathematics island for 6–8, in English');
     await toIsland('maths');
-    check('Number Island has fourteen games at 6–8', (await gamesShown()) === 'digits count compare plus patterns sums tables fractions clock money stories drill wordsum measureit graphs puzzles', await gamesShown());
+    check('the Mathematics island has the course and eighteen games at 6–8', (await gamesShown()) === 'deep-maths digits count compare plus patterns sums tables fractions clock money stories drill wordsum measureit graphs puzzles measure shapes3d', await gamesShown());
     await layout('number island (6–8)');
     check('every game card has its picture', await page.evaluate(() => [...document.querySelectorAll('.game-card img')].every((i) => i.complete && i.naturalWidth > 0)));
 

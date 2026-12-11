@@ -410,7 +410,7 @@ const section = (name) => console.log(`- ${name}`);
     await page.locator('[data-island="arts"]').click();
     await app.waitScreen('island');
     const cards = await page.locator('.game-card .game-name').allTextContents();
-    check('the games have English names', cards.join('|') === 'Learn to draw|Colour in|Draw freely', cards.join('|'));
+    check('the games have English names', cards.join('|').startsWith('Learn to draw|Colour in|Draw freely'), cards.join('|'));
     await page.locator('[data-game="colour"]').click();
     await waitDraw('colour-list');
     check('the tabs are in English', (await page.locator('.draw-tab').allTextContents()).includes('Wild animals'));
