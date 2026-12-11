@@ -27,6 +27,7 @@ const U8: Unit = {
   blurb: B('Klein rotse en ysballe wat die sonnestelsel vol maak.', 'The small rocks and ice balls that fill the solar system.'),
   pic: 'comet',
   ages: ['9-11'],
+  caps: [{ grade: 6, term: 4, subject: 'Natural Sciences and Technology', topic: 'Planet Earth and Beyond: The Solar System (dwarf planets, asteroid belt)' }],
   pages: [
     P(
       ['Dwergplanete', 'Dwarf planets'],
@@ -216,6 +217,7 @@ const U10: Unit = {
   blurb: B('Hoe ’n ster gebore word, skyn en sterf.', 'How a star is born, shines and dies.'),
   pic: 'glowing-star',
   ages: ['9-11'],
+  caps: [{ grade: 4, term: 4, subject: 'Natural Sciences and Technology', topic: 'Planet Earth and Beyond: The Sun (the nearest star)' }],
   pages: [
     P(
       ['Wat is ’n ster?', 'What is a star?'],

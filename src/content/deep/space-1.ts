@@ -27,6 +27,7 @@ const U1: Unit = {
   blurb: B('Maak ’n reis van die Son tot by Neptunus.', 'Take a trip from the Sun all the way out to Neptune.'),
   pic: 'ringed-planet',
   ages: ['6-8', '9-11'],
+  caps: [{ grade: 4, term: 4, subject: 'Natural Sciences and Technology', topic: 'Planet Earth and Beyond: Earth and the Sun' }, { grade: 6, term: 4, subject: 'Natural Sciences and Technology', topic: 'Planet Earth and Beyond: The Solar System' }],
   pages: [
     P(
       ['Ons kosmiese woonbuurt', 'Our cosmic neighbourhood'],
@@ -133,6 +134,7 @@ const U2: Unit = {
   blurb: B('Ontdek hoe ’n bal gas die hele sonnestelsel verlig.', 'Find out how a ball of gas lights up the whole solar system.'),
   pic: 'sun-with-face',
   ages: ['6-8', '9-11'],
+  caps: [{ grade: 4, term: 4, subject: 'Natural Sciences and Technology', topic: 'Planet Earth and Beyond: The Sun' }],
   pages: [
     P(
       ['’n Ster, nie ’n planeet nie', 'A star, not a planet'],
@@ -226,6 +228,7 @@ const U3: Unit = {
   blurb: B('Hoekom is dit somer in Desember en winter in Junie?', 'Why is it summer in December and winter in June?'),
   pic: 'sunrise',
   ages: ['6-8', '9-11'],
+  caps: [{ grade: 5, term: 4, subject: 'Natural Sciences and Technology', topic: 'Planet Earth and Beyond: The planet Earth (spin and orbit)' }, { grade: 6, term: 4, subject: 'Natural Sciences and Technology', topic: 'Planet Earth and Beyond: Movements of Earth and planets' }],
   pages: [
     P(
       ['Die Aarde draai', 'The Earth spins'],
@@ -334,6 +337,7 @@ const U4: Unit = {
   blurb: B('Fases, krake en die getye: alles oor ons nabyste buurman.', 'Phases, craters and tides: all about our nearest neighbour.'),
   pic: 'full-moon',
   ages: ['6-8', '9-11'],
+  caps: [{ grade: 4, term: 4, subject: 'Natural Sciences and Technology', topic: 'Planet Earth and Beyond: The Moon' }],
   pages: [
     P(
       ['Ons nabyste buurman', 'Our nearest neighbour'],
@@ -540,6 +544,7 @@ const U6: Unit = {
   blurb: B('Mercurius, Venus, Aarde en Mars: vier wêrelde, vier verhale.', 'Mercury, Venus, Earth and Mars: four worlds, four stories.'),
   pic: 'globe-showing-europe-africa',
   ages: ['6-8', '9-11'],
+  caps: [{ grade: 6, term: 4, subject: 'Natural Sciences and Technology', topic: 'Planet Earth and Beyond: The Solar System' }],
   pages: [
     P(
       ['Vier harde wêrelde', 'Four solid worlds'],
@@ -635,6 +640,7 @@ const U7: Unit = {
   blurb: B('Storms so groot soos planete en ringe van ys.', 'Storms as big as planets and rings made of ice.'),
   pic: 'ringed-planet',
   ages: ['6-8', '9-11'],
+  caps: [{ grade: 6, term: 4, subject: 'Natural Sciences and Technology', topic: 'Planet Earth and Beyond: The Solar System' }],
   pages: [
     P(
       ['Vier reuse', 'Four giants'],

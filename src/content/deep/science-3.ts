@@ -40,6 +40,7 @@ const U14: Unit = {
   blurb: B('Regverdige toetse, meting en grafieke: hoe vind jy die waarheid uit?', 'Fair tests, measuring and graphs: how do you find out the truth?'),
   pic: 'magnifying-glass-tilted-left',
   ages: ['6-8', '9-11'],
+  caps: [{ grade: 4, term: 2, subject: 'Natural Sciences and Technology', topic: 'Specific Aim 1: Doing science and technology (investigation skills)' }, { grade: 5, term: 4, subject: 'Natural Sciences and Technology', topic: 'Specific Aim 1: Doing science and technology (investigation skills)' }, { grade: 6, term: 2, subject: 'Natural Sciences and Technology', topic: 'Specific Aim 1: Doing science and technology (investigation skills)' }],
   pages: [
     pg(
       ['Waarneem en meet', 'Observe and measure'],
@@ -136,6 +137,7 @@ const U15: Unit = {
   blurb: B('Hoekom is ’n reënjas waterdig en ’n handdoek nie?', 'Why is a raincoat waterproof and a towel not?'),
   pic: 'brick',
   ages: ['6-8', '9-11'],
+  caps: [{ grade: 4, term: 2, subject: 'Natural Sciences and Technology', topic: 'Matter and Materials: Solid materials' }, { grade: 5, term: 2, subject: 'Natural Sciences and Technology', topic: 'Matter and Materials: Processed materials' }],
   pages: [
     pg(
       ['Eienskappe', 'Properties'],
@@ -233,6 +235,7 @@ const U16: Unit = {
   blurb: B('Waarom roes ’n spyker, maar nie ’n goue ring nie?', 'Why does a nail rust but a gold ring does not?'),
   pic: 'nut-and-bolt',
   ages: ['6-8', '9-11'],
+  caps: [{ grade: 5, term: 2, subject: 'Natural Sciences and Technology', topic: 'Matter and Materials: Metals and non-metals' }, { grade: 5, term: 2, subject: 'Natural Sciences and Technology', topic: 'Matter and Materials: Uses of metals' }],
   pages: [
     pg(
       ['Eienskappe van metale', 'Properties of metals'],
@@ -329,6 +332,7 @@ const U17: Unit = {
   blurb: B('Die onsigbare krag wat ’n kompas na die noorde wys.', 'The invisible force that makes a compass point north.'),
   pic: 'magnet',
   ages: ['6-8', '9-11'],
+  caps: [{ grade: 5, term: 2, subject: 'Natural Sciences and Technology', topic: 'Matter and Materials: Uses of metals (magnetic metals)' }],
   pages: [
     pg(
       ['Wat trek ’n magneet aan?', 'What does a magnet attract?'],
@@ -426,6 +430,7 @@ const U18: Unit = {
   blurb: B('Hoe kan ’n liniaal op ’n lessenaar ’n lied speel?', 'How can a ruler on a desk play a tune?'),
   pic: 'musical-note',
   ages: ['6-8', '9-11'],
+  caps: [{ grade: 4, term: 3, subject: 'Natural Sciences and Technology', topic: 'Energy and Change: Energy and sound' }],
   pages: [
     pg(
       ['Klank kom van vibrasies', 'Sound comes from vibrations'],
@@ -521,6 +526,7 @@ const U19: Unit = {
   blurb: B('Van die Son na jou bord kos, en van ’n batterij na ’n flits.', 'From the Sun to your plate of food, and from a battery to a torch.'),
   pic: 'electric-plug',
   ages: ['6-8', '9-11'],
+  caps: [{ grade: 4, term: 3, subject: 'Natural Sciences and Technology', topic: 'Energy and Change: Energy and energy transfer' }, { grade: 4, term: 3, subject: 'Natural Sciences and Technology', topic: 'Energy and Change: Energy around us' }],
   pages: [
     pg(
       ['Energie vir alles', 'Energy for everything'],
@@ -619,6 +625,7 @@ const U20: Unit = {
   blurb: B('Wat het ’n vuur nodig, en hoe keer jy dit?', 'What does a fire need, and how do you stop one?'),
   pic: 'fire',
   ages: ['6-8', '9-11'],
+  caps: [{ grade: 5, term: 3, subject: 'Natural Sciences and Technology', topic: 'Energy and Change: Stored energy in fuel' }],
   pages: [
     pg(
       ['Brandstowwe', 'Fuels'],
@@ -730,6 +737,7 @@ const U21: Unit = {
   blurb: B('Hoe laat ’n rekker ’n speelgoedmotor ver ry?', 'How does a rubber band send a toy car far?'),
   pic: 'link',
   ages: ['6-8', '9-11'],
+  caps: [{ grade: 5, term: 3, subject: 'Natural Sciences and Technology', topic: 'Energy and Change: Energy and movement' }],
   pages: [
     pg(
       ['Rek, draai en druk', 'Stretch, twist and squash'],
@@ -817,6 +825,7 @@ const U22: Unit = {
   blurb: B('Wat laat ’n gloeilamp brand, en wat hou jou veilig?', 'What makes a bulb light, and what keeps you safe?'),
   pic: 'light-bulb',
   ages: ['6-8', '9-11'],
+  caps: [{ grade: 5, term: 3, subject: 'Natural Sciences and Technology', topic: 'Energy and Change: Energy and electricity' }, { grade: 6, term: 3, subject: 'Natural Sciences and Technology', topic: 'Energy and Change: Electric circuits' }, { grade: 6, term: 3, subject: 'Natural Sciences and Technology', topic: 'Energy and Change: Electrical conductors and insulators' }],
   pages: [
     pg(
       ['’n Stroombaan', 'An electric circuit'],
@@ -913,6 +922,7 @@ const U23: Unit = {
   blurb: B('Hoe kom steenkool ver in die grond by jou muurprop uit?', 'How does coal from deep in the ground end up at your wall socket?'),
   pic: 'electric-plug',
   ages: ['9-11'],
+  caps: [{ grade: 5, term: 3, subject: 'Natural Sciences and Technology', topic: 'Energy and Change: Energy and electricity' }, { grade: 6, term: 3, subject: 'Natural Sciences and Technology', topic: 'Energy and Change: Mains electricity' }],
   pages: [
     pg(
       ['Fossielbrandstowwe', 'Fossil fuels'],
@@ -1008,6 +1018,7 @@ const U24: Unit = {
   blurb: B('Kies die regte metode, en leer hoeveel suiker ’n koppie kan hou.', 'Choose the right method, and learn how much sugar a cup can hold.'),
   pic: 'test-tube',
   ages: ['9-11'],
+  caps: [{ grade: 6, term: 2, subject: 'Natural Sciences and Technology', topic: 'Matter and Materials: Mixtures' }, { grade: 6, term: 2, subject: 'Natural Sciences and Technology', topic: 'Matter and Materials: Solutions as special mixtures' }, { grade: 6, term: 2, subject: 'Natural Sciences and Technology', topic: 'Matter and Materials: Dissolving' }],
   pages: [
     pg(
       ['Kies ’n metode volgens die eienskap', 'Choose a method by the property'],

@@ -28,6 +28,7 @@ const PLANET_EARTH: Unit = {
   blurb: B(`'n Blou bal vol water, land en lug: ons huis in die ruimte.`, `A blue ball of water, land and air: our home in space.`),
   pic: 'globe-showing-europe-africa',
   ages: ['6-8', '9-11'],
+  caps: [{ grade: 4, term: 4, subject: 'Natural Sciences and Technology', topic: 'Planet Earth and Beyond: Planet Earth' }],
   pages: [
     pg(
       [`'n Bal van rots in die ruimte`, `A ball of rock in space`],
@@ -138,6 +139,7 @@ const AIR: Unit = {
   blurb: B(`Jy kan dit nie sien nie, maar jy leef daarvan. Wat is in die lug?`, `You cannot see it, but you live on it. What is in the air?`),
   pic: 'dashing-away',
   ages: ['6-8', '9-11'],
+  caps: [{ grade: 4, term: 4, subject: 'Natural Sciences and Technology', topic: 'Planet Earth and Beyond: Planet Earth (the layer of air)' }, { grade: 5, term: 3, subject: 'Natural Sciences and Technology', topic: 'Energy and Change: Stored energy in fuel (air and burning)' }],
   pages: [
     pg(
       [`Lug is orals`, `Air is everywhere`],
@@ -232,6 +234,7 @@ const WEATHERING: Unit = {
   blurb: B(`Hoe berge stadig in sand verander, en waar die sand heen gaan.`, `How mountains slowly turn to sand, and where the sand goes.`),
   pic: 'rock',
   ages: ['6-8', '9-11'],
+  caps: [{ grade: 5, term: 4, subject: 'Natural Sciences and Technology', topic: 'Planet Earth and Beyond: Sedimentary rocks (breaking, carrying and dropping)' }, { grade: 5, term: 4, subject: 'Natural Sciences and Technology', topic: 'Planet Earth and Beyond: Surface of the Earth (soil from rock)' }],
   pages: [
     pg(
       [`Rots verander stadig`, `Rock changes slowly`],
@@ -336,6 +339,7 @@ const SEDIMENTARY: Unit = {
   blurb: B(`Ses stappe van los sand tot harde rots, met fossiele in die lae.`, `Six steps from loose sand to hard rock, with fossils in the layers.`),
   pic: 'brick',
   ages: ['6-8', '9-11'],
+  caps: [{ grade: 5, term: 4, subject: 'Natural Sciences and Technology', topic: 'Planet Earth and Beyond: Sedimentary rocks' }],
   pages: [
     pg(
       [`Van berg tot sand`, `From mountain to sand`],
@@ -442,6 +446,7 @@ const SA_FOSSILS: Unit = {
   blurb: B(`Van die oudste lewe tot dinosourusse en ons voorouers: ons land is 'n skatkis.`, `From the oldest life to dinosaurs and our ancestors: our country is a treasure chest.`),
   pic: 'sauropod',
   ages: ['6-8', '9-11'],
+  caps: [{ grade: 5, term: 4, subject: 'Natural Sciences and Technology', topic: 'Planet Earth and Beyond: Fossils' }],
   pages: [
     pg(
       [`'n Land vol fossiele`, `A country full of fossils`],
@@ -540,6 +545,7 @@ const SOIL_TYPES: Unit = {
   blurb: B(`Sand, klei of leem? En hoe red ons die grond wat ons kos laat groei?`, `Sand, clay or loam? And how do we save the soil that grows our food?`),
   pic: 'potted-plant',
   ages: ['6-8', '9-11'],
+  caps: [{ grade: 5, term: 4, subject: 'Natural Sciences and Technology', topic: 'Planet Earth and Beyond: Surface of the Earth (soil types, topsoil, conservation)' }],
   pages: [
     pg(
       [`Grond, humus en bogrond`, `Soil, humus and topsoil`],
@@ -643,6 +649,7 @@ const WETLANDS: Unit = {
   blurb: B(`Suid-Afrika het min water. Hoe word dit vuil, en hoe maak 'n vlei dit skoon?`, `South Africa has little water. How does it get dirty, and how does a wetland clean it?`),
   pic: 'droplet',
   ages: ['6-8', '9-11'],
+  caps: [{ grade: 6, term: 2, subject: 'Natural Sciences and Technology', topic: 'Matter and Materials: Mixtures and water resources' }],
   pages: [
     pg(
       [`Water in 'n droë land`, `Water in a dry country`],

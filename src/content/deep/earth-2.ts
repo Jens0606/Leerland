@@ -29,6 +29,7 @@ export const UNITS_EARTH2: Unit[] = [
     blurb: B(`Van dinosourusse tot die Bakermat van die Mensdom.`, `From dinosaurs to the Cradle of Humankind.`),
     pic: 'sauropod',
     ages: ['9-11'],
+    caps: [{ grade: 5, term: 4, subject: 'Natural Sciences and Technology', topic: 'Planet Earth and Beyond: Fossils' }],
     pages: [
       pg(
         [`Hoe 'n fossiel vorm`, `How a fossil forms`],
@@ -119,6 +120,7 @@ export const UNITS_EARTH2: Unit[] = [
     blurb: B(`Die dun laag wat ons almal voed, en hoe dit wegspoel.`, `The thin layer that feeds us all, and how it washes away.`),
     pic: 'seedling',
     ages: ['9-11'],
+    caps: [{ grade: 5, term: 4, subject: 'Natural Sciences and Technology', topic: 'Planet Earth and Beyond: Surface of the Earth (soil)' }],
     pages: [
       pg(
         [`Waaruit bestaan grond?`, `What is soil made of?`],
@@ -216,6 +218,7 @@ export const UNITS_EARTH2: Unit[] = [
     blurb: B(`Dieselfde water, om en om en om.`, `The same water, round and round and round.`),
     pic: 'droplet',
     ages: ['6-8', '9-11'],
+    caps: [{ grade: 4, term: 2, subject: 'Natural Sciences and Technology', topic: 'Matter and Materials: Materials around us (the water cycle)' }],
     pages: [
       pg(
         [`Water oral`, `Water everywhere`],
@@ -314,6 +317,7 @@ export const UNITS_EARTH2: Unit[] = [
     blurb: B(`Die lugkombers om die Aarde, en wat die wind laat waai.`, `The blanket of air around the Earth, and what makes the wind blow.`),
     pic: 'wind-face',
     ages: ['6-8', '9-11'],
+    caps: [{ grade: 4, term: 4, subject: 'Natural Sciences and Technology', topic: 'Planet Earth and Beyond: Planet Earth (the layer of air)' }],
     pages: [
       pg(
         [`Die lugkombers`, `The blanket of air`],
@@ -430,6 +434,7 @@ export const UNITS_EARTH2: Unit[] = [
     blurb: B(`Hoekom flits dit eers en dan bons dit?`, `Why does it flash first and bang afterwards?`),
     pic: 'cloud-with-lightning',
     ages: ['6-8', '9-11'],
+    caps: [{ grade: 4, term: 2, subject: 'Natural Sciences and Technology', topic: 'Matter and Materials: Materials around us (the water cycle: condensation)' }],
     pages: [
       pg(
         [`Soorte wolke`, `Kinds of clouds`],
@@ -650,6 +655,7 @@ export const UNITS_EARTH2: Unit[] = [
     blurb: B(`Van fynbos tot savanna: waar wat groei en hoekom.`, `From fynbos to savanna: what grows where and why.`),
     pic: 'palm-tree',
     ages: ['6-8', '9-11'],
+    caps: [{ grade: 4, term: 1, subject: 'Natural Sciences and Technology', topic: 'Life and Living: Habitats of animals' }, { grade: 6, term: 1, subject: 'Natural Sciences and Technology', topic: 'Life and Living: Ecosystems and food webs' }],
     pages: [
       pg(
         [`Weer en klimaat`, `Weather and climate`],

@@ -233,6 +233,7 @@ const U10: Unit = {
   blurb: B('Hoe lig ’n klein krag ’n groot klip?', 'How can a small force lift a big rock?'),
   pic: 'gear',
   ages: ['6-8', '9-11'],
+  caps: [{ grade: 5, term: 3, subject: 'Natural Sciences and Technology', topic: 'Systems and Control: Systems for moving things (wheels and axles)' }],
   pages: [
     pg(
       ['Masjiene maak werk makliker', 'Machines make work easier'],
@@ -336,6 +337,7 @@ const U11: Unit = {
   blurb: B('Energie kan nie verlore gaan nie, net verander.', 'Energy cannot be lost, only changed.'),
   pic: 'high-voltage',
   ages: ['6-8', '9-11'],
+  caps: [{ grade: 4, term: 3, subject: 'Natural Sciences and Technology', topic: 'Energy and Change: Energy and energy transfer' }, { grade: 4, term: 3, subject: 'Natural Sciences and Technology', topic: 'Energy and Change: Energy around us' }],
   pages: [
     pg(
       ['Wat is energie?', 'What is energy?'],
@@ -432,6 +434,7 @@ const U12: Unit = {
   blurb: B('Hoekom word ’n metaallepel warm in die sop, maar ’n houtlepel nie?', 'Why does a metal spoon get hot in soup, but a wooden one not?'),
   pic: 'thermometer',
   ages: ['6-8', '9-11'],
+  caps: [{ grade: 4, term: 3, subject: 'Natural Sciences and Technology', topic: 'Energy and Change: Energy around us (heat)' }, { grade: 5, term: 2, subject: 'Natural Sciences and Technology', topic: 'Matter and Materials: Uses of metals (conduct heat)' }],
   pages: [
     pg(
       ['Hitte en temperatuur', 'Heat and temperature'],
@@ -535,6 +538,7 @@ const U13: Unit = {
   blurb: B('Hoekom het ’n reënboog kleure?', 'Why does a rainbow have colours?'),
   pic: 'rainbow',
   ages: ['6-8', '9-11'],
+  caps: [{ grade: 4, term: 3, subject: 'Natural Sciences and Technology', topic: 'Energy and Change: Energy around us (light)' }],
   pages: [
     pg(
       ['Bronne van lig', 'Sources of light'],

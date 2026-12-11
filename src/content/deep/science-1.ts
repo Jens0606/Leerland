@@ -40,6 +40,7 @@ const U1: Unit = {
   blurb: B('Hoekom kan jy water skink, maar nie ’n klip nie?', 'Why can you pour water but not a stone?'),
   pic: 'ice',
   ages: ['6-8', '9-11'],
+  caps: [{ grade: 4, term: 2, subject: 'Natural Sciences and Technology', topic: 'Matter and Materials: Materials around us (solids, liquids, gases, change of state)' }, { grade: 6, term: 2, subject: 'Natural Sciences and Technology', topic: 'Matter and Materials: Solids, liquids and gases (particles)' }],
   pages: [
     pg(
       ['Alles is materie', 'Everything is matter'],
@@ -138,6 +139,7 @@ const U2: Unit = {
   blurb: B('Wat sit binne-in alles?', 'What is inside everything?'),
   pic: 'atom-symbol',
   ages: ['9-11'],
+  caps: [{ grade: 6, term: 2, subject: 'Natural Sciences and Technology', topic: 'Matter and Materials: Solids, liquids and gases (particles)' }],
   pages: [
     pg(
       ['Atome: die boustene', 'Atoms: the building blocks'],
@@ -257,6 +259,7 @@ const U3: Unit = {
   blurb: B('Hoe kry jy sout uit seewater?', 'How do you get salt out of seawater?'),
   pic: 'test-tube',
   ages: ['6-8', '9-11'],
+  caps: [{ grade: 6, term: 2, subject: 'Natural Sciences and Technology', topic: 'Matter and Materials: Mixtures' }],
   pages: [
     pg(
       ['Wat is ’n mengsel?', 'What is a mixture?'],
@@ -365,6 +368,7 @@ const U4: Unit = {
   blurb: B('Waar gaan die suiker heen wat jy in jou tee roer?', 'Where does the sugar go when you stir it into tea?'),
   pic: 'teacup-without-handle',
   ages: ['6-8', '9-11'],
+  caps: [{ grade: 6, term: 2, subject: 'Natural Sciences and Technology', topic: 'Matter and Materials: Solutions as special mixtures' }, { grade: 6, term: 2, subject: 'Natural Sciences and Technology', topic: 'Matter and Materials: Dissolving' }],
   pages: [
     pg(
       ['Wanneer iets verdwyn', 'When something disappears'],
@@ -559,6 +563,7 @@ const U6: Unit = {
   blurb: B('Hoekom kan jy ys weer laat smelt, maar nie ’n gebakte koek ongedaan maak nie?', 'Why can you melt ice again, but not unbake a cake?'),
   pic: 'fire',
   ages: ['9-11'],
+  caps: [{ grade: 4, term: 2, subject: 'Natural Sciences and Technology', topic: 'Matter and Materials: Materials around us (solids, liquids, gases, change of state)' }, { grade: 5, term: 3, subject: 'Natural Sciences and Technology', topic: 'Energy and Change: Stored energy in fuel (burning)' }, { grade: 5, term: 2, subject: 'Natural Sciences and Technology', topic: 'Matter and Materials: Uses of metals (rusting)' }],
   pages: [
     pg(
       ['Fisiese verandering', 'Physical change'],
@@ -658,6 +663,7 @@ const U7: Unit = {
   blurb: B('Die “kaart” van al die stowwe waaruit alles gemaak is.', 'The “map” of all the substances everything is made of.'),
   pic: 'puzzle-piece',
   ages: ['9-11'],
+  caps: [{ grade: 5, term: 2, subject: 'Natural Sciences and Technology', topic: 'Matter and Materials: Metals and non-metals' }],
   pages: [
     pg(
       ['Simbole vir elemente', 'Symbols for elements'],

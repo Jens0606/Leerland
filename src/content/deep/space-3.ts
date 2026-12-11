@@ -46,6 +46,7 @@ const U1: Unit = {
   blurb: B('Waarom het ons dag en nag, en hoekom het ons ’n skrikkeldag?', 'Why do we have day and night, and why is there a leap day?'),
   pic: 'globe-showing-europe-africa',
   ages: ['6-8', '9-11'],
+  caps: [{ grade: 5, term: 4, subject: 'Natural Sciences and Technology', topic: 'Planet Earth and Beyond: The planet Earth (year and day)' }, { grade: 6, term: 4, subject: 'Natural Sciences and Technology', topic: 'Planet Earth and Beyond: Movements of Earth and planets' }],
   pages: [
     P(
       ['Die Aarde draai', 'The Earth spins'],
@@ -159,6 +160,7 @@ const U2: Unit = {
   blurb: B('Hoogland, “see” sonder water en ’n gesig wat altyd na ons kyk.', 'Highlands, “seas” without water and a face that always looks at us.'),
   pic: 'new-moon',
   ages: ['6-8', '9-11'],
+  caps: [{ grade: 4, term: 4, subject: 'Natural Sciences and Technology', topic: 'Planet Earth and Beyond: The Moon' }, { grade: 6, term: 4, subject: 'Natural Sciences and Technology', topic: 'Planet Earth and Beyond: Movement of the Moon' }, { grade: 6, term: 4, subject: 'Natural Sciences and Technology', topic: 'Planet Earth and Beyond: The Solar System (features of the Moon)' }],
   pages: [
     P(
       ['Son, Aarde en Maan', 'Sun, Earth and Moon'],
@@ -269,6 +271,7 @@ const U3: Unit = {
   blurb: B('Lees tabelle soos ’n sterrekundige en ontdek patrone in die sonnestelsel.', 'Read tables like an astronomer and spot patterns in the solar system.'),
   pic: 'ringed-planet',
   ages: ['9-11'],
+  caps: [{ grade: 6, term: 4, subject: 'Natural Sciences and Technology', topic: 'Planet Earth and Beyond: The Solar System' }],
   pages: [
     P(
       ['Agt planete in ’n ry', 'Eight planets in a row'],
@@ -370,6 +373,7 @@ const U4: Unit = {
   blurb: B('Hoe ons ver sterre sien, van Galileo se buis tot SALT en MeerKAT in die Karoo.', 'How we see far-away stars, from Galileo’s tube to SALT and MeerKAT in the Karoo.'),
   pic: 'telescope',
   ages: ['6-8', '9-11'],
+  caps: [{ grade: 6, term: 4, subject: 'Natural Sciences and Technology', topic: 'Planet Earth and Beyond: Systems for looking into space' }],
   pages: [
     P(
       ['Wat doen ’n teleskoop?', 'What does a telescope do?'],
@@ -482,6 +486,7 @@ const U5: Unit = {
   blurb: B('Van Spoetnik tot die Mars-robot: hoe mense die ruimte binnegaan.', 'From Sputnik to the Mars robot: how people enter space.'),
   pic: 'rocket',
   ages: ['6-8', '9-11'],
+  caps: [{ grade: 4, term: 4, subject: 'Natural Sciences and Technology', topic: 'Systems and Control: Rocket systems' }, { grade: 6, term: 4, subject: 'Natural Sciences and Technology', topic: 'Systems and Control: Systems to explore the Moon and Mars' }],
   pages: [
     P(
       ['Hoe ’n vuurpyl werk', 'How a rocket works'],
@@ -602,6 +607,7 @@ const U6: Unit = {
   blurb: B('Die Maan as horlosie, kalender en storieverteller, en die see wat hom volg.', 'The Moon as clock, calendar and storyteller, and the sea that follows it.'),
   pic: 'waxing-crescent-moon',
   ages: ['6-8', '9-11'],
+  caps: [{ grade: 4, term: 4, subject: 'Natural Sciences and Technology', topic: 'Planet Earth and Beyond: The Moon (phases and cultural stories)' }],
   pages: [
     P(
       ['Die Maan as horlosie', 'The Moon as a clock'],
@@ -713,6 +719,7 @@ const U7: Unit = {
   blurb: B('Nie te warm, nie te koud: waarom lewe net op een planeet gevind is.', 'Not too hot, not too cold: why life has been found on only one planet.'),
   pic: 'seedling',
   ages: ['6-8', '9-11'],
+  caps: [{ grade: 4, term: 4, subject: 'Natural Sciences and Technology', topic: 'Planet Earth and Beyond: Earth and the Sun (right light and heat for life)' }],
   pages: [
     P(
       ['Net die regte afstand', 'Just the right distance'],
