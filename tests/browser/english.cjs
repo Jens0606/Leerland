@@ -1,6 +1,6 @@
 // Checks the games of English Island in a real browser:  node tests/browser/english.cjs [width height]
 // (needs the built site to be served, see lib.cjs)
-const { open } = require('./lib.cjs');
+const { open, GRADES, rangeOf, offered } = require('./lib.cjs');
 
 const [w = '1280', h = '800'] = process.argv.slice(2);
 let failed = 0;
@@ -14,7 +14,7 @@ function check(what, ok, detail = '') {
 }
 const section = (name) => console.log(`- ${name}`);
 
-// the steps of every game, and the ages they belong to (no entry: not offered at that age)
+// the steps of every game by the old age bands (no entry: not made for that band; a grade band's steps are halves of them, see rangeOf in lib.cjs)
 const GAMES = {
   listen: { '3-5': [1, 4], '6-8': [3, 6], '9-11': [5, 6] },
   name: { '3-5': [1, 3], '6-8': [2, 5], '9-11': [4, 5] },
@@ -23,6 +23,9 @@ const GAMES = {
   sentence: { '6-8': [1, 3], '9-11': [3, 6] },
   gap: { '6-8': [1, 3], '9-11': [3, 6] },
 };
+// the games that need fluent reading start at Grade 2 (`minGrade`)
+const NEEDS_READING = ['vocab', 'spell', 'sentence', 'gap'];
+const at = (game, age) => offered(Object.keys(GAMES[game]), age) && !(age === '1' && NEEDS_READING.includes(game));
 const top = (game) => Math.max(...Object.values(GAMES[game]).map((b) => b[1]));
 const TRY_AGAIN = /robeer|Amper|Kyk mooi|Try|Almost|Look/;
 
@@ -42,7 +45,7 @@ const TRY_AGAIN = /robeer|Amper|Kyk mooi|Try|Almost|Look/;
     await toProfiles();
 
     section('the map has room for the new island');
-    await app.play('Toets', '6-8', 'normal');
+    await app.play('Toets', '2-3', 'normal');
     {
       const r = await page.evaluate(() => {
         const boxes = [...document.querySelectorAll('.sea .island')].map((e) => ({ id: e.dataset.island, r: e.getBoundingClientRect(), sign: e.querySelector('.island-sign').getBoundingClientRect() }));
@@ -71,21 +74,21 @@ const TRY_AGAIN = /robeer|Amper|Kyk mooi|Try|Almost|Look/;
     await toProfiles();
 
     section('the island has its games for every age');
-    for (const age of ['3-5', '6-8', '9-11']) {
+    for (const age of GRADES) {
       await app.play('Toets', age, 'normal');
       await toIsland('english');
       // (the course and the language games of the Afrikaans and English islands are on this island too)
       const shown = (await gamesShown()).filter((g) => !['deep-english', 'language', 'words'].includes(g));
       // ('readaloud' is on the island at every age; it has its own test, readaloud.cjs)
-      const want = [...Object.keys(GAMES).filter((g) => GAMES[g][age]), 'readaloud'];
+      const want = [...Object.keys(GAMES).filter((g) => at(g, age)), 'readaloud'];
       check(`${age}: the games for that age are there`, want.every((g) => shown.includes(g)) && shown.length === want.length, shown.join(' '));
       await layout(`the island for ${age}`);
-      if (age !== '6-8') await app.shot(`island-${age}`);
+      if (age !== '2-3') await app.shot(`island-${age}`);
       await toProfiles();
     }
 
     section('every step of every game: it fits, and the right answer is taken');
-    await app.play('Toets', '6-8', 'normal');
+    await app.play('Toets', '2-3', 'normal');
     for (const game of Object.keys(GAMES)) {
       for (let tier = 1; tier <= top(game); tier++) {
         const looks = game === 'vocab' || game === 'gap' ? 3 : 2;
@@ -254,15 +257,15 @@ const TRY_AGAIN = /robeer|Amper|Kyk mooi|Try|Almost|Look/;
     }
 
     section('whole rounds, for each age');
-    for (const age of ['3-5', '9-11']) {
+    for (const age of ['1', '4-5']) {
       await toProfiles();
       await app.play('Toets', age, 'normal');
-      for (const game of Object.keys(GAMES).filter((g) => GAMES[g][age])) {
+      for (const game of Object.keys(GAMES).filter((g) => at(g, age))) {
         await toIsland('english');
         await page.locator(`[data-game="${game}"]`).click();
         await app.waitScreen('game');
         const first = await app.hook('L.q');
-        const [lo, hi] = GAMES[game][age];
+        const [lo, hi] = rangeOf(GAMES[game], age);
         check(`${game} for ${age}: starts at a step of that age`, first && first.tier >= lo && first.tier <= hi, JSON.stringify(first));
         const q = await app.playRound();
         const stars = Number(await page.locator('.results').getAttribute('data-stars'));
@@ -271,7 +274,7 @@ const TRY_AGAIN = /robeer|Amper|Kyk mooi|Try|Almost|Look/;
       }
     }
     await toProfiles();
-    await app.play('Toets', '9-11', 'hard');
+    await app.play('Toets', '4-5', 'hard');
     for (const game of ['vocab', 'sentence', 'gap']) {
       await page.evaluate((g) => { window.__leerland.q = null; location.hash = `#/game/${g}`; }, game);
       await page.waitForFunction((g) => window.__leerland.q && window.__leerland.q.game === g, game);
@@ -284,7 +287,7 @@ const TRY_AGAIN = /robeer|Amper|Kyk mooi|Try|Almost|Look/;
 
     section('with the app in English');
     await toProfiles();
-    await app.play('Toets', '6-8', 'normal');
+    await app.play('Toets', '2-3', 'normal');
     await page.locator('.lang-switch').click();
     await page.waitForFunction(() => document.documentElement.lang === 'en');
     {

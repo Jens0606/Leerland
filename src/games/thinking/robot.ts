@@ -352,4 +352,4 @@ function robotQuestion(tier: number, rnd: Rnd): Question {
   };
 }
 
-export const robotQuiz: QuizSpec = { game: 'robot', bands: ROBOT_BANDS, length: (lv) => (lv.age === '3-5' ? 4 : 5), make: robotQuestion };
+export const robotQuiz: QuizSpec = { game: 'robot', bands: ROBOT_BANDS, length: (lv) => (lv.age === '1' ? 4 : 5), make: robotQuestion };

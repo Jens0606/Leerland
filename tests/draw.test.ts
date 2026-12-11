@@ -8,7 +8,7 @@ import { findRegions, outlineOf } from '../src/draw/regions';
 import { game, GAMES, ISLANDS, gamesFor } from '../src/games/registry';
 import { registerGames } from '../src/games/index';
 import { LESSONS as TUTOR } from '../src/content/lessons';
-import { AGE_BANDS } from '../src/levels';
+import { GRADE_BANDS } from '../src/levels';
 
 /** A picture of coloured rectangles, as the pixels of a canvas. */
 function picture(w: number, h: number, boxes: Array<[number, number, number, number, [number, number, number]]>, bg: [number, number, number, number] = [0, 0, 0, 0]) {
@@ -236,7 +236,7 @@ describe('the island', () => {
   it('is there, quiet, and open to every age with three games', () => {
     const island = ISLANDS.find((i) => i.id === 'arts');
     expect(island?.quiet).toBe(true);
-    for (const age of AGE_BANDS) expect(gamesFor('arts', age).map((g) => g.id)).toEqual(expect.arrayContaining(['learn', 'colour', 'sketch']));
+    for (const age of GRADE_BANDS) expect(gamesFor('arts', age).map((g) => g.id)).toEqual(expect.arrayContaining(['learn', 'colour', 'sketch']));
     for (const other of ISLANDS.filter((i) => i.id !== 'arts')) expect(other.quiet).toBeFalsy();
   });
 

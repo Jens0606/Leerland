@@ -86,9 +86,9 @@ describe('the Bible stories', () => {
 
   it('ask fewer questions of younger children', () => {
     for (const s of STORIES) {
-      expect.soft(questionsFor(s, '3-5').length).toBe(5);
-      expect.soft(questionsFor(s, '6-8').length).toBe(8);
-      expect.soft(questionsFor(s, '9-11').length).toBe(10);
+      expect.soft(questionsFor(s, '1').length).toBe(5);
+      expect.soft(questionsFor(s, '2-3').length).toBe(8);
+      expect.soft(questionsFor(s, '4-5').length).toBe(10);
     }
   });
 

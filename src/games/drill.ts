@@ -6,7 +6,7 @@
 import { go, replace, state, type Screen } from '../app';
 import { listProgress } from '../db';
 import { t, ui, type SayKey } from '../i18n';
-import type { AgeBand, TierBands } from '../levels';
+import type { GradeBand, TierBands } from '../levels';
 import { MAX_SPOKEN_NUMBER } from '../voice/phrases';
 import { button, h, pic, stars } from '../ui/dom';
 import { playerChip, topBar } from '../ui/common';
@@ -29,9 +29,9 @@ export const DRILL_TITLE: Record<DrillType, SayKey> = {
   mix: 'drillMix',
 };
 
-/** The kinds of drill each age level is offered. */
-export function drillTypesFor(age: AgeBand): DrillType[] {
-  return age === '3-5' ? ['bonds', 'addsub', 'double'] : [...DRILL_TYPES];
+/** The kinds of drill each grade band is offered. */
+export function drillTypesFor(age: GradeBand): DrillType[] {
+  return age === '1' ? ['bonds', 'addsub', 'double'] : [...DRILL_TYPES];
 }
 
 /** A piece of a drill sum: a number or sign, or words (a key of the texts). */
@@ -208,12 +208,12 @@ function part(tier: number, rnd: Rnd): DrillTask {
 const MAKERS: Record<Concrete, (tier: number, rnd: Rnd) => DrillTask> = { bonds, addsub, times, double, round, part };
 
 /** The kinds that a mixed drill draws from, at an age and step. */
-export function mixFor(age: AgeBand, tier: number): Concrete[] {
-  if (age === '3-5') return tier <= 2 ? ['bonds', 'addsub', 'double'] : ['bonds', 'addsub'];
+export function mixFor(age: GradeBand, tier: number): Concrete[] {
+  if (age === '1') return tier <= 2 ? ['bonds', 'addsub', 'double'] : ['bonds', 'addsub'];
   return ['bonds', 'addsub', 'times', 'double', 'round', 'part'];
 }
 
-export function drillTask(type: DrillType, tier: number, rnd: Rnd, age: AgeBand = '9-11'): DrillTask {
+export function drillTask(type: DrillType, tier: number, rnd: Rnd, age: GradeBand = '4-5'): DrillTask {
   const step = clampTier(tier);
   const concrete = type === 'mix' ? pickOf(rnd, mixFor(age, step)) : type;
   return MAKERS[concrete](step, rnd);
@@ -235,8 +235,8 @@ export function drillSay(task: DrillTask): string[] {
 }
 
 /** The seconds in which a quick answer earns all of the speed bonus. */
-export function quickSeconds(tier: number, age: AgeBand): number {
-  return (tier <= 2 ? 8 : tier === 3 ? 10 : tier === 4 ? 13 : 16) * (age === '3-5' ? 2 : 1);
+export function quickSeconds(tier: number, age: GradeBand): number {
+  return (tier <= 2 ? 8 : tier === 3 ? 10 : tier === 4 ? 13 : 16) * (age === '1' ? 2 : 1);
 }
 
 function show(task: DrillTask, host: HTMLElement) {
@@ -248,7 +248,7 @@ function show(task: DrillTask, host: HTMLElement) {
   host.append(line);
 }
 
-export function drillQuestion(type: DrillType, tier: number, rnd: Rnd, age: AgeBand): Question {
+export function drillQuestion(type: DrillType, tier: number, rnd: Rnd, age: GradeBand): Question {
   const task = drillTask(type, tier, rnd, age);
   return {
     show: (host) => show(task, host),
@@ -265,7 +265,7 @@ export function drillQuiz(item: DrillType = 'mix'): QuizSpec {
     item,
     bands: DRILL_BANDS,
     drill: true,
-    length: (level) => (level.age === '3-5' ? 6 : 10),
+    length: (level) => (level.age === '1' ? 6 : 10),
     make: (tier, rnd, level) => drillQuestion(item, tier, rnd, level.age),
   };
 }

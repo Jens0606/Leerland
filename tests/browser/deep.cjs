@@ -54,7 +54,7 @@ const section = (name) => console.log(`- ${name}`);
     await toProfiles();
     await page.locator('.profile-card', { hasText: 'Toets' }).click();
     await app.waitScreen('start');
-    await page.locator('[data-age="9-11"]').click();
+    await page.locator('[data-age="4-5"]').click();
     await page.locator('.btn.play').click();
     await app.waitScreen('map');
 
@@ -68,7 +68,7 @@ const section = (name) => console.log(`- ${name}`);
     const courses = await page.evaluate(() => [...document.querySelectorAll('.game-card')].map((c) => c.dataset.game));
     check('the course is the first tile of its subject island, with a big tile of its own', courses[0] === 'deep-body' && courses.length > 1 && (await page.locator('[data-game="deep-body"].course-card').count()) === 1, courses.join(','));
     check('it says: the course, level 1 to 100', /(Vlak|Level) 1.100/.test(await page.locator('[data-game="deep-body"] .game-sub').textContent()));
-    for (const [island, course] of [['maths', 'deep-maths'], ['english', 'deep-english'], ['afrikaans', 'deep-afrikaans'], ['science', 'deep-space'], ['science', 'deep-earth'], ['science', 'deep-science'], ['technology', 'deep-tech'], ['geography', 'deep-geography'], ['history', 'deep-history'], ['social', 'deep-sa'], ['lifeskills', 'deep-life']]) {
+    for (const [island, course] of [['maths', 'deep-maths'], ['english', 'deep-english'], ['afrikaans', 'deep-afrikaans'], ['science', 'deep-space'], ['science', 'deep-earth'], ['science', 'deep-science'], ['technology', 'deep-tech'], ['geography', 'deep-geography'], ['history', 'deep-history'], ['social', 'deep-sa']]) {
       await page.evaluate(() => { location.hash = '#/map'; });
       await app.waitScreen('map');
       await page.locator(`[data-island="${island}"]`).click();

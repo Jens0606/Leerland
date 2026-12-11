@@ -14,7 +14,7 @@ import { SOUND_BANDS, soundTask } from '../src/games/sounds';
 import { Recent } from '../src/games/recent';
 import { GLYPH_BY_CHAR } from '../src/games/trace/glyphs';
 import { WORD_BANDS, writeWordPool } from '../src/games/trace/view';
-import { AGE_BANDS } from '../src/levels';
+import { GRADE_BANDS, bandRange } from '../src/levels';
 import { phrasesFor } from '../src/voice/phrases';
 
 function seeded(seed: number): () => number {
@@ -229,17 +229,17 @@ describe('"Build the word"', () => {
 describe('"Write the word"', () => {
   it('has words for every age level and step, longer for the older children', () => {
     for (const lang of LANGS) {
-      for (const age of AGE_BANDS) {
-        const [min, max] = WORD_BANDS[age];
+      for (const age of GRADE_BANDS) {
+        const [min, max] = bandRange(WORD_BANDS, age);
         for (let tier = min; tier <= max; tier++) {
           const pool = writeWordPool(lang, age, tier);
           expect(pool.length, `${lang} ${age} step ${tier}`).toBeGreaterThanOrEqual(10);
           for (const w of pool) for (const ch of w[lang]) expect(GLYPH_BY_CHAR.has(ch), w[lang]).toBe(true);
         }
       }
-      expect(Math.max(...writeWordPool(lang, '3-5', 1).map((w) => w[lang].length))).toBeLessThanOrEqual(3);
-      expect(Math.min(...writeWordPool(lang, '9-11', 4).map((w) => w[lang].length))).toBeGreaterThanOrEqual(6);
-      for (const w of writeWordPool(lang, '6-8', 2)) expect(isSoundedOut(lang, w.id)).toBe(true);
+      expect(Math.max(...writeWordPool(lang, '1', 1).map((w) => w[lang].length))).toBeLessThanOrEqual(3);
+      expect(Math.min(...writeWordPool(lang, '4-5', 4).map((w) => w[lang].length))).toBeGreaterThanOrEqual(6);
+      for (const w of writeWordPool(lang, '2-3', 2)) expect(isSoundedOut(lang, w.id)).toBe(true);
     }
   });
 });
@@ -247,12 +247,12 @@ describe('"Write the word"', () => {
 describe('the islands', () => {
   it('the island of the little ones has games at every age level, and every island has some game', () => {
     registerGames();
-    for (const id of ['reading', 'maths', 'thinking', 'english', 'bible', 'together'] as const) for (const age of AGE_BANDS) expect(gamesFor(id, age).length, `${id} ${age}`).toBeGreaterThan(0);
-    for (const island of ISLANDS) expect(AGE_BANDS.some((age) => gamesFor(island.id, age).length > 0), island.id).toBe(true);
-    expect(gamesFor('reading', '3-5').map((g) => g.id)).toEqual(expect.arrayContaining(['letters', 'first', 'search', 'last', 'build', 'common', 'write', 'penpattern']));
-    expect(gamesFor('reading', '9-11').map((g) => g.id)).toEqual(expect.arrayContaining(['search', 'last', 'build', 'common', 'freehand', 'write', 'cursive', 'joinwrite']));
-    expect(gamesFor('reading', '6-8').map((g) => g.id)).toEqual(expect.arrayContaining(['letters', 'first', 'search', 'last', 'build', 'common', 'freehand', 'write', 'cursive', 'joinwrite', 'penpattern']));
-    expect(gamesFor('reading', '6-8').map((g) => g.id)).not.toContain('sounds');
+    for (const id of ['reading', 'maths', 'thinking', 'english', 'bible', 'together'] as const) for (const age of GRADE_BANDS) expect(gamesFor(id, age).length, `${id} ${age}`).toBeGreaterThan(0);
+    for (const island of ISLANDS) expect(GRADE_BANDS.some((age) => gamesFor(island.id, age).length > 0), island.id).toBe(true);
+    expect(gamesFor('reading', '1').map((g) => g.id)).toEqual(expect.arrayContaining(['letters', 'first', 'search', 'last', 'build', 'common', 'write', 'penpattern']));
+    expect(gamesFor('reading', '4-5').map((g) => g.id)).toEqual(expect.arrayContaining(['search', 'last', 'build', 'common', 'freehand', 'write', 'cursive', 'joinwrite']));
+    expect(gamesFor('reading', '2-3').map((g) => g.id)).toEqual(expect.arrayContaining(['letters', 'first', 'search', 'last', 'build', 'common', 'freehand', 'write', 'cursive', 'joinwrite', 'penpattern']));
+    expect(gamesFor('reading', '2-3').map((g) => g.id)).not.toContain('sounds');
   });
 });
 

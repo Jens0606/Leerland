@@ -1,6 +1,6 @@
 // All the Bible stories, in the order of the Bible, and what the voice has to say for each.
 import type { Lang } from '../../i18n';
-import type { AgeBand } from '../../levels';
+import type { GradeBand } from '../../levels';
 import { GENESIS_1 } from './genesis1';
 import { GENESIS_2 } from './genesis2';
 import { FATHERS_1 } from './fathers1';
@@ -62,9 +62,9 @@ const BY_ID = new Map(STORIES.map((s) => [s.id, s]));
 export const storyById = (id: string): Story | undefined => BY_ID.get(id);
 export const storyNumber = (id: string): number => STORIES.findIndex((s) => s.id === id) + 1;
 
-/** The questions a child of an age group is asked: the youngest get the plainest, the oldest all of them. */
-export function questionsFor(s: Story, age: AgeBand): BibleQuestion[] {
-  const top = age === '3-5' ? 0 : age === '6-8' ? 1 : 2;
+/** The questions a child of a grade band is asked: the youngest get the plainest, the oldest all of them. */
+export function questionsFor(s: Story, age: GradeBand): BibleQuestion[] {
+  const top = age === '1' ? 0 : age === '2-3' ? 1 : 2;
   return s.questions.filter((x) => x.level <= top);
 }
 

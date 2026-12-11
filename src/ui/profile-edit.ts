@@ -95,7 +95,7 @@ export function editProfile(existing?: Profile): Promise<Profile | null> {
             animal: draft.animal as Avatar,
             colour: draft.colour,
             lang: lang(),
-            age: '6-8',
+            age: '2-3',
             gender: draft.gender,
             voiceSpeed: draft.voiceSpeed,
             challenge: 'gentle',
@@ -132,7 +132,7 @@ export function editProfile(existing?: Profile): Promise<Profile | null> {
       genders,
       h('small', {}, ui('genderHint')),
       h('h3', {}, ui('voiceSpeed')),
-      voiceSpeedPicker(speedFor(existing ?? { age: '6-8' }), (s) => { draft.voiceSpeed = s; }),
+      voiceSpeedPicker(speedFor(existing ?? { age: '2-3' }), (s) => { draft.voiceSpeed = s; }),
       h('small', {}, ui('voiceSpeedHint')),
       h('div', { class: 'dialog-actions' }, remove, button('plain', () => close(null), ui('cancel')), save),
     );

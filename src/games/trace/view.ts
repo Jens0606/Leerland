@@ -17,7 +17,7 @@ import { LETTERS, LETTER_INFO, letterSoundClip } from '../../content/letters';
 import { isSoundedOut, soundedOutWords, spellWords } from '../../content/spelling';
 import { word, type Word } from '../../content/words';
 import { hook } from '../../hook';
-import { levelRank, nextTier, tierRange, type AgeBand, type TierBands, type TierRange } from '../../levels';
+import { levelRank, nextTier, tierRange, isOlder, type GradeBand, type TierBands, type TierRange } from '../../levels';
 import { sfx } from '../../sfx';
 import { say } from '../../voice/player';
 import { button, h, icon, pic, pick, stars, svg, wait } from '../../ui/dom';
@@ -69,7 +69,7 @@ export function strokePoints(ch: string): Point[][] {
 /** How far from the line still counts, in letter units, before the screen size is taken into account. */
 export function baseTolerance(age: string, challenge: string, mode: Mode): number {
   const byChallenge = ({ gentle: 15, normal: 12, hard: 9 } as Record<string, number>)[challenge] ?? 12;
-  return (byChallenge + (age === '3-5' ? 2 : 0)) * (mode === 'free' || mode === 'memory' ? 1.4 : 1);
+  return (byChallenge + (age === '1' ? 2 : 0)) * (mode === 'free' || mode === 'memory' ? 1.4 : 1);
 }
 
 const toPoints = (pts: Point[]) => pts.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
@@ -179,9 +179,9 @@ export async function traceScreen(kind: WriteKind, item: string): Promise<Screen
 // ----- writing a whole word -----
 
 /** The words for "Write the word" at an age level and step: short ones that can be sounded out first. */
-export function writeWordPool(l: Lang, age: AgeBand, tier: number): Word[] {
+export function writeWordPool(l: Lang, age: GradeBand, tier: number): Word[] {
   const between = (list: Word[], min: number, max: number) => list.filter((w) => w[l].length >= min && w[l].length <= max);
-  if (age === '9-11') return tier >= 4 ? between(spellWords(l), 6, 10) : between(spellWords(l), 5, 7);
+  if (isOlder(age)) return tier >= 4 ? between(spellWords(l), 6, 10) : between(spellWords(l), 5, 7);
   if (tier <= 1) return between(soundedOutWords(l), 2, 3);
   if (tier === 2) return between(soundedOutWords(l), 3, 4);
   return between(spellWords(l), 3, 5);
@@ -209,7 +209,7 @@ export async function wordScreen(wanted?: string): Promise<Screen> {
   const text = chosen[l].toLowerCase();
   const chars = text.split('');
   // Short regular words are sounded out for the younger children: "k", "a", "t" ... "kat".
-  const sounded = isSoundedOut(l, chosen.id) && lv.age !== '9-11';
+  const sounded = isSoundedOut(l, chosen.id) && !isOlder(lv.age);
   const card = (cls: string, done: boolean): HTMLElement =>
     h('div', { class: `word-card ${cls}` }, pic(chosen.pic), mode !== 'memory' || done ? h('span', { class: 'word-text' }, text) : null);
   return writingScreen({

@@ -350,18 +350,19 @@ describe('offline tasks', () => {
   });
   it('lists open, waiting and marked tasks of each child for the parents, and filters are possible by child and subject', () => {
     const kid = (id: string, age: Profile['age']) => ({ id, name: id, age } as Profile);
-    const a = kid('a', '6-8');
-    const b = kid('b', '9-11');
-    const task = tasksFor('maths', '6-8')[0];
+    const a = kid('a', '2-3');
+    const b = kid('b', '4-5');
+    const task = tasksFor('maths', '2-3')[0];
     let sa = withShown(emptyStore(), task.id, 5);
-    const marked = tasksFor('science', '6-8')[0];
+    const marked = tasksFor('science', '2-3')[0];
     sa = withMark(sa, marked, Object.fromEntries(marked.rubric.map((c) => [c.id, 1 as const])), 9);
-    const rows = taskRows([a, b, kid('c', '3-5')], new Map([['a', sa], ['b', emptyStore()], ['c', emptyStore()]]));
+    const rows = taskRows([a, b, kid('c', '1')], new Map([['a', sa], ['b', emptyStore()], ['c', emptyStore()]]));
     expect(rows.filter((r) => r.status === 'waiting').map((r) => `${r.child.id}:${r.task.id}`)).toEqual([`a:${task.id}`]);
     expect(rows.filter((r) => r.status === 'marked').map((r) => `${r.child.id}:${r.task.id}`)).toEqual([`a:${marked.id}`]);
     // one open task for each subject that has tasks for the band
-    expect(rows.filter((r) => r.status === 'open' && r.child.id === 'b').length).toBe(MARK_SUBJECTS.filter((s) => tasksFor(s, '9-11').length > 0).length);
-    expect(rows.some((r) => r.child.id === 'c')).toBe(false);
+    expect(rows.filter((r) => r.status === 'open' && r.child.id === 'b').length).toBe(MARK_SUBJECTS.filter((s) => tasksFor(s, '4-5').length > 0).length);
+    // Grade 1 meets only the tasks made for Grade 1
+    expect(rows.filter((r) => r.child.id === 'c').every((r) => r.task.grade <= 1)).toBe(true);
     expect(rows.filter((r) => r.child.id === 'a' && r.task.subject === 'maths').map((r) => r.status)).toEqual(['waiting']);
   });
   it('uses pictures of the set', () => {
@@ -385,20 +386,20 @@ describe('offline tasks', () => {
   });
   it('makes a task done only when the parent has marked it', () => {
     let store = emptyStore();
-    const first = activeTask('maths', '6-8', store)!;
-    expect(first.id).toBe(tasksFor('maths', '6-8')[0].id);
+    const first = activeTask('maths', '2-3', store)!;
+    expect(first.id).toBe(tasksFor('maths', '2-3')[0].id);
     store = withShown(store, first.id, 1000);
-    expect(activeTask('maths', '6-8', store)?.id).toBe(first.id);
+    expect(activeTask('maths', '2-3', store)?.id).toBe(first.id);
     expect(waitingTasks(store, taskById).map((x) => x.id)).toEqual([first.id]);
     // an unfinished rubric changes nothing
     expect(withMark(store, first, { c1: 2 }, 2000)).toBe(store);
     store = withMark(store, first, Object.fromEntries(first.rubric.map((c) => [c.id, 2 as const])), 2000);
     expect(store.marked[first.id].percent).toBe(100);
     expect(waitingTasks(store, taskById)).toEqual([]);
-    expect(activeTask('maths', '6-8', store)?.id).not.toBe(first.id);
+    expect(activeTask('maths', '2-3', store)?.id).not.toBe(first.id);
     expect(markedTasks(store)).toEqual([{ id: first.id, subject: 'maths', percent: 100, at: 2000 }]);
-    // the three-to-five year olds have no tasks
-    expect(activeTask('maths', '3-5', store)).toBeUndefined();
+    // Grade 1 meets only the tasks made for Grade 1
+    expect(tasksFor('maths', '1').every((x) => x.grade <= 1)).toBe(true);
   });
 });
 
@@ -407,14 +408,14 @@ describe('storing marks', () => {
     globalThis.indexedDB = new IDBFactory();
     resetDbForTests();
   });
-  const child = (): Profile => ({ id: newProfileId(), name: 'Anna', animal: 'lion', colour: '#ffd166', lang: 'af', age: '6-8', challenge: 'normal', stars: 0, spent: 0, createdAt: 1 });
+  const child = (): Profile => ({ id: newProfileId(), name: 'Anna', animal: 'lion', colour: '#ffd166', lang: 'af', age: '2-3', challenge: 'normal', stars: 0, spent: 0, createdAt: 1 });
 
   it('keeps the level of a round, and old rounds without it still load', async () => {
     const p = child();
     await saveProfile(p);
-    const rec = { age: '6-8' as const, challenge: 'normal' as const, lang: 'af' as const, tier: 1, total: 7, firstTry: 5, duration: 1000 };
-    await saveRound({ profileId: p.id, game: 'deep-maths', item: '6-8', stars: 2, level: 12, record: rec });
-    await saveRound({ profileId: p.id, game: 'plus', item: '6-8', stars: 2, record: rec });
+    const rec = { age: '2-3' as const, challenge: 'normal' as const, lang: 'af' as const, tier: 1, total: 7, firstTry: 5, duration: 1000 };
+    await saveRound({ profileId: p.id, game: 'deep-maths', item: '2-3', stars: 2, level: 12, record: rec });
+    await saveRound({ profileId: p.id, game: 'plus', item: '2-3', stars: 2, record: rec });
     const rounds = await listRounds(p.id);
     expect(rounds.find((r) => r.game === 'deep-maths')?.level).toBe(12);
     expect(rounds.find((r) => r.game === 'plus')?.level).toBeUndefined();

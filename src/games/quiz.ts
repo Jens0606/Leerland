@@ -6,7 +6,7 @@
 import { back, go, replace, state, type Screen } from '../app';
 import { getProgress, type RoundSaved } from '../db';
 import { t, ui } from '../i18n';
-import { PASS_STARS, LEVELS, type Challenge, clockFactor, isTimed, levelClock, nextTier, pickTier, roundLength, roundStars, tierAt, tierRange, type Level, type TierBands } from '../levels';
+import { PASS_STARS, LEVELS, isOlder, type Challenge, clockFactor, isTimed, levelClock, nextTier, pickTier, roundLength, roundStars, tierAt, tierRange, type Level, type TierBands } from '../levels';
 import { takePlayContext } from './levelplay';
 import { sfx } from '../sfx';
 import { say, stopVoice } from '../voice/player';
@@ -214,7 +214,7 @@ export function quizScreen(spec: QuizSpec): Promise<Screen> {
     };
 
     /** The middle age group gets twice as long as the question says. */
-    const secondsOf = () => (current.seconds ?? 20) * (lv.age === '6-8' ? 2 : 1) * clockFactor(lv.challenge) * (mapped ? levelClock(mapped.level) : 1);
+    const secondsOf = () => (current.seconds ?? 20) * (lv.age === '2-3' ? 2 : 1) * clockFactor(lv.challenge) * (mapped ? levelClock(mapped.level) : 1);
 
     const stopClock = () => {
       cancelAnimationFrame(clock);
@@ -271,7 +271,7 @@ export function quizScreen(spec: QuizSpec): Promise<Screen> {
       // The youngest hear every question; older children hear the first and can tap the speaker.
       let said: Promise<void> = Promise.resolve();
       if (index === 0 && spec.intro) said = say([...spec.intro, ...current.say], { after: true });
-      else if (lv.age !== '9-11' || index === 0) said = say(current.say, { after: index === 0 });
+      else if (!isOlder(lv.age) || index === 0) said = say(current.say, { after: index === 0 });
       else if (current.sayEach) said = say(current.sayEach);
       // the options are read after the question (one common path for every game that has options)
       if (current.answer.kind === 'choice') {

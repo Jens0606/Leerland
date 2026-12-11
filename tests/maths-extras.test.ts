@@ -7,7 +7,7 @@ import { GRAPH_BANDS, GRAPH_SETS, graphTask, graphWords, graphsQuiz } from '../s
 import { INSTS, MEASURE_BANDS, measureTask, measureitQuiz, withUnit } from '../src/games/measureit';
 import type { QuizSpec } from '../src/games/quiz';
 import { WORDSUM_BANDS, WORDSUM_PIC, wordsumQuiz } from '../src/games/wordsum';
-import { AGE_BANDS, type AgeBand } from '../src/levels';
+import { GRADE_BANDS, TIER_KEYS, bandRange, type GradeBand } from '../src/levels';
 import { MAX_SPOKEN_NUMBER, phrasesFor } from '../src/voice/phrases';
 
 function seeded(seed: number): () => number {
@@ -21,7 +21,7 @@ function seeded(seed: number): () => number {
   };
 }
 const MANY = 600;
-const level = (age: AgeBand) => ({ age, challenge: 'normal' as const });
+const level = (age: GradeBand) => ({ age, challenge: 'normal' as const });
 
 // ----- speed drills -----
 
@@ -49,7 +49,7 @@ describe('quick mental maths: the sums', () => {
       for (let tier = 1; tier <= 5; tier++) {
         const rnd = seeded(100 + tier);
         for (let i = 0; i < MANY; i++) {
-          const task = drillTask(type, tier, rnd, '9-11');
+          const task = drillTask(type, tier, rnd, '4-5');
           expect(Number.isInteger(task.answer), `${type} ${tier}`).toBe(true);
           expect(task.answer, `${type} ${tier}: ${task.tokens.map((x) => (typeof x === 'string' ? x : x.s)).join(' ')}`).toBeGreaterThan(0);
           expect(task.tokens.filter((x) => x === '?')).toHaveLength(1);
@@ -157,11 +157,11 @@ describe('quick mental maths: the sums', () => {
   });
 
   it('is offered to every age, and a mix draws only from the kinds of the age', () => {
-    expect(drillTypesFor('3-5')).not.toContain('times');
-    expect(drillTypesFor('9-11')).toEqual([...DRILL_TYPES]);
+    expect(drillTypesFor('1')).not.toContain('times');
+    expect(drillTypesFor('4-5')).toEqual([...DRILL_TYPES]);
     const rnd = seeded(7);
-    for (const age of AGE_BANDS) {
-      for (let tier = DRILL_BANDS[age][0]; tier <= DRILL_BANDS[age][1]; tier++) {
+    for (const age of GRADE_BANDS) {
+      for (let tier = bandRange(DRILL_BANDS, age)[0]; tier <= bandRange(DRILL_BANDS, age)[1]; tier++) {
         for (let i = 0; i < 200; i++) expect(mixFor(age, tier)).toContain(drillTask('mix', tier, rnd, age).type);
       }
     }
@@ -171,9 +171,9 @@ describe('quick mental maths: the sums', () => {
     const spec = drillQuiz('times');
     expect(spec.drill).toBe(true);
     expect(spec.item).toBe('times');
-    expect(spec.length!(level('9-11'))).toBe(10);
-    expect(spec.length!(level('3-5'))).toBe(6);
-    for (const age of AGE_BANDS) expect(DRILL_BANDS[age][0]).toBeLessThanOrEqual(DRILL_BANDS[age][1]);
+    expect(spec.length!(level('4-5'))).toBe(10);
+    expect(spec.length!(level('1'))).toBe(6);
+    for (const age of TIER_KEYS) expect(DRILL_BANDS[age][0]).toBeLessThanOrEqual(DRILL_BANDS[age][1]);
   });
 
   for (const lang of LANGS) {
@@ -186,7 +186,7 @@ describe('quick mental maths: the sums', () => {
           for (let i = 0; i < 150; i++) {
             const task = drillTask(type, tier, rnd);
             for (const clip of drillSay(task)) expect(keys.has(clip), `${type} ${tier}: ${clip}`).toBe(true);
-            const q = drillQuiz(type).make(tier, rnd, level('9-11'));
+            const q = drillQuiz(type).make(tier, rnd, level('4-5'));
             for (const clip of [...q.say, ...(q.explain ?? [])]) expect(keys.has(clip), clip).toBe(true);
             expect(q.answer.kind).toBe('number');
           }
@@ -276,7 +276,7 @@ describe('story sums', () => {
       const rnd = seeded(10);
       for (let tier = 1; tier <= 5; tier++) {
         for (let i = 0; i < 100; i++) {
-          const q = wordsumQuiz.make(tier, rnd, level('9-11'));
+          const q = wordsumQuiz.make(tier, rnd, level('4-5'));
           expect(q.answer.kind).toBe('number');
           expect(typeof q.onReveal).toBe('function');
           for (const clip of [...q.say, ...(q.explain ?? [])]) expect(keys.has(clip), `${lang}: ${clip}`).toBe(true);
@@ -356,7 +356,7 @@ describe('measure it', () => {
       const rnd = seeded(12);
       for (let tier = 1; tier <= 5; tier++) {
         for (let i = 0; i < 100; i++) {
-          const q = measureitQuiz.make(tier, rnd, level('9-11'));
+          const q = measureitQuiz.make(tier, rnd, level('4-5'));
           for (const clip of [...q.say, ...(q.explain ?? [])]) expect(keys.has(clip), `${lang}: ${clip}`).toBe(true);
         }
       }
@@ -428,7 +428,7 @@ describe('graphs', () => {
           expect(w.text).not.toMatch(/[{}]|undefined/);
           expect(w.text).toMatch(/\?$/);
           for (const clip of w.say) expect(keys.has(clip), `${lang}: ${clip}`).toBe(true);
-          const q = graphsQuiz.make(tier, rnd, level('9-11'));
+          const q = graphsQuiz.make(tier, rnd, level('4-5'));
           for (const clip of [...q.say, ...(q.explain ?? [])]) expect(keys.has(clip), `${lang}: ${clip}`).toBe(true);
           if (q.answer.kind === 'choice') {
             expect(q.answer.options[q.answer.correct]).toBeDefined();
@@ -445,7 +445,7 @@ describe('all of them', () => {
   const specs: QuizSpec[] = [drillQuiz('mix'), wordsumQuiz, measureitQuiz, graphsQuiz];
   it('have bands for every age with steps from 1 to 5', () => {
     for (const s of specs) {
-      for (const age of AGE_BANDS) {
+      for (const age of TIER_KEYS) {
         const [lo, hi] = s.bands[age];
         expect(lo).toBeGreaterThanOrEqual(1);
         expect(hi).toBeLessThanOrEqual(5);

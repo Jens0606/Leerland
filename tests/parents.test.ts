@@ -5,7 +5,7 @@ import { deleteProfile, getValue, newProfileId, resetDbForTests, saveProfile, ty
 import { registerGames } from '../src/games';
 import { GAMES, ISLANDS } from '../src/games/registry';
 import { LANGS, SAY, UI } from '../src/i18n';
-import { AGE_BANDS } from '../src/levels';
+import { TIER_KEYS } from '../src/levels';
 import { TUNES, hertz, tuneFor, type Tune } from '../src/music';
 import {
   LIMITS, WARN_SECONDS, addTime, dayOf, grant, lastDays, loadPlayTime, mendPlayTime, minutesText, newPlayTime, savePlayTime, secondsLeft, shouldWarn,
@@ -140,7 +140,7 @@ describe('play time on the device', () => {
     resetDbForTests();
   });
 
-  const child = (): Profile => ({ id: newProfileId(), name: 'Toets', animal: 'lion', colour: '#fff', lang: 'af', age: '6-8', challenge: 'normal', stars: 0, spent: 0, createdAt: 1 });
+  const child = (): Profile => ({ id: newProfileId(), name: 'Toets', animal: 'lion', colour: '#fff', lang: 'af', age: '2-3', challenge: 'normal', stars: 0, spent: 0, createdAt: 1 });
 
   it('is stored for each child by itself, and removed with the child', async () => {
     const a = child();
@@ -161,7 +161,7 @@ describe('play time on the device', () => {
 let nextAt = 1_000_000;
 function round(game: string, firstTry: number, total: number, more: Partial<RoundRecord> = {}): RoundRecord {
   nextAt += 60_000;
-  return { profileId: 'p', game, item: '6-8', age: '6-8', challenge: 'normal', lang: 'af', tier: 3, total, firstTry, stars: firstTry / total >= 0.85 ? 3 : firstTry / total >= 0.6 ? 2 : 1, duration: 90_000, at: nextAt, ...more };
+  return { profileId: 'p', game, item: '6-8', age: '2-3', challenge: 'normal', lang: 'af', tier: 3, total, firstTry, stars: firstTry / total >= 0.85 ? 3 : firstTry / total >= 0.6 ? 2 : 1, duration: 90_000, at: nextAt, ...more };
 }
 
 const INFO: GameInfo[] = [
@@ -228,12 +228,12 @@ describe('the parents\' progress view', () => {
   });
 
   it('shows the step of difficulty within the steps of the age level that was played', () => {
-    const r = report([round('sums', 6, 7, { tier: 2 }), round('sums', 7, 7, { tier: 9, age: '9-11' })], [], INFO);
-    expect(r.islands[0].games[0].step).toEqual({ now: 9, min: 4, max: 9 });
+    const r = report([round('sums', 6, 7, { tier: 2 }), round('sums', 7, 7, { tier: 9, age: '4-5' })], [], INFO);
+    expect(r.islands[0].games[0].step).toEqual({ now: 7, min: 4, max: 7 });
     const young = report([round('sums', 6, 7, { tier: 3.4 })], [], INFO);
-    expect(young.islands[0].games[0].step).toEqual({ now: 3, min: 1, max: 4 });
+    expect(young.islands[0].games[0].step).toEqual({ now: 3, min: 2, max: 4 });
     // a step outside the level (a level was changed) is kept inside it
-    expect(report([round('sums', 6, 7, { tier: 8 })], [], INFO).islands[0].games[0].step).toEqual({ now: 4, min: 1, max: 4 });
+    expect(report([round('sums', 6, 7, { tier: 8 })], [], INFO).islands[0].games[0].step).toEqual({ now: 4, min: 2, max: 4 });
   });
 
   it('counts the different letters of a writing game', () => {
@@ -257,7 +257,7 @@ describe('the parents\' progress view', () => {
     registerGames();
     for (const g of GAMES) {
       expect(ISLANDS.some((i) => i.id === g.island), g.id).toBe(true);
-      if (g.bands) for (const age of AGE_BANDS) expect(g.bands[age][0], `${g.id} ${age}`).toBeLessThanOrEqual(g.bands[age][1]);
+      if (g.bands) for (const age of TIER_KEYS) expect(g.bands[age][0], `${g.id} ${age}`).toBeLessThanOrEqual(g.bands[age][1]);
     }
     const withSteps = GAMES.filter((g) => g.bands).map((g) => g.id);
     expect(withSteps).toEqual(expect.arrayContaining(['count', 'sums', 'first', 'last', 'maze', 'robot', 'logic']));

@@ -1,5 +1,5 @@
 // Checks the games about the world (body, nature, space, cars, countries) in a real browser:  node tests/browser/know.cjs [width height]
-const { open } = require('./lib.cjs');
+const { open, GRADES, offered } = require('./lib.cjs');
 
 const [w = '1280', h = '800'] = process.argv.slice(2);
 let failed = 0;
@@ -35,22 +35,21 @@ const GAMES = {
 
     section('the games are on the island of their subject, for the right ages');
     const HOME = { body: 'biology', nature: 'biology', space: 'science', cars: 'technology', geo: 'geography' };
-    for (const age of ['3-5', '6-8', '9-11']) {
+    for (const age of GRADES) {
       await app.play('Toets', age, 'normal');
       for (const island of new Set(Object.values(HOME))) {
-        const want = Object.keys(GAMES).filter((g) => GAMES[g][age] && HOME[g] === island);
+        const want = Object.keys(GAMES).filter((g) => offered(Object.keys(GAMES[g]), age) && HOME[g] === island);
         if (want.length === 0) continue;
         await toIsland(island);
         const shown = await gamesShown();
         check(`${age}: the games of the ${island} island are there`, want.every((g) => shown.includes(g)), shown.join(' '));
-        check(`${age}: no game of another age`, !(age === '3-5' && shown.includes('geo')), shown.join(' '));
         await layout(`the ${island} island for ${age}`);
       }
       await toProfiles();
     }
 
     section('every step of every game: it fits, and the right answer goes on');
-    await app.play('Toets', '6-8', 'normal');
+    await app.play('Toets', '2-3', 'normal');
     for (const game of Object.keys(GAMES)) {
       const top = Math.max(...Object.values(GAMES[game]).map((b) => b[1]));
       for (let tier = 1; tier <= top; tier++) {

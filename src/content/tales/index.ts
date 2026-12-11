@@ -1,6 +1,6 @@
 // All the stories, and what the voice needs to be able to read them.
 import type { Lang } from '../../i18n';
-import type { AgeBand } from '../../levels';
+import { ageListHas, type GradeBand } from '../../levels';
 import { HEARD } from './heard';
 import { MADE_HEARD, MADE_READ } from './made';
 import { READ_1 } from './read1';
@@ -17,9 +17,9 @@ export function taleById(id: string): Tale | undefined {
   return BY_ID.get(id);
 }
 
-/** The stories of one kind for an age level, in the order they are offered. */
-export function talesFor(kind: Tale['kind'], age: AgeBand): Tale[] {
-  return TALES.filter((x) => x.kind === kind && x.ages.includes(age));
+/** The stories of one kind for a grade band, in the order they are offered. */
+export function talesFor(kind: Tale['kind'], age: GradeBand): Tale[] {
+  return TALES.filter((x) => x.kind === kind && ageListHas(x.ages, age));
 }
 
 /** The pictures the stories use that are not picture words (they have to be in the app). */

@@ -5,7 +5,7 @@ import { back, go, parentIsUnlocked, reloadProfiles, replace, state, unlockParen
 import { listProgress, listRounds, saveProfile, type Profile } from '../db';
 import { GAMES, ISLANDS, game as gameOf } from '../games/registry';
 import { lang, t, ui, type UiKey } from '../i18n';
-import { AGE_LABEL, CHALLENGE_SAY } from '../levels';
+import { GRADE_LABEL, CHALLENGE_SAY } from '../levels';
 import { LIMITS, dayOf, lastDays, loadPlayTime, minutesText, secondsLeft, usedToday, type PlayTime } from '../playtime';
 import { report, type GameReport, type Mood } from '../progress';
 import { button, h, pic } from './dom';
@@ -119,7 +119,7 @@ export async function progressScreen(args: string[]): Promise<Screen> {
     avatar(p, 'big'),
     h('div', { class: 'child-head-text' },
       h('h2', {}, p.name),
-      h('p', {}, `${AGE_LABEL[p.age]} · ${t(CHALLENGE_SAY[p.challenge])} · ${lang().toUpperCase()}`),
+      h('p', {}, `${GRADE_LABEL[p.age]} · ${t(CHALLENGE_SAY[p.challenge])} · ${lang().toUpperCase()}`),
       walletBadge(p),
       isTestProfile(p) ? null : (() => {
         const b = button('primary report-link', () => go(`/report/${p.id}`), ui('reportCard'));

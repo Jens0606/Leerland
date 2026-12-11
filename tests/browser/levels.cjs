@@ -43,7 +43,7 @@ const section = (name) => console.log(`- ${name}`);
       check('a locked level cannot be chosen', await page.evaluate(() => document.querySelector('[data-challenge="hard"]').classList.contains('on') === false && document.querySelector('[data-challenge="gentle"]').classList.contains('on')));
       check('and it says what to do', await page.locator('[data-challenge="normal"] .level-lock').textContent().then((x) => /3 times three stars at Easy/.test(x)));
       await app.shot('start');
-      await page.locator('[data-age="3-5"]').click();
+      await page.locator('[data-age="1"]').click();
       await page.locator('.btn.play').click();
       await app.waitScreen('map');
     }

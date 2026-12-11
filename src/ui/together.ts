@@ -2,7 +2,7 @@
 // visiting (a typed name and an age). A visitor earns nothing.
 import { childProfiles } from '../testmode';
 import { chooseProfile, go, state, type Screen, type Seat } from '../app';
-import { AGE_BANDS, AGE_LABEL, type AgeBand } from '../levels';
+import { GRADE_BANDS, GRADE_LABEL, type GradeBand } from '../levels';
 import { t, ui } from '../i18n';
 import { say } from '../voice/player';
 import { button, h } from './dom';
@@ -16,7 +16,7 @@ export function togetherScreen(): Screen {
     seats[1] = state.together.seats[1];
   }
   const guestNames: [string, string] = ['', ''];
-  const guestAges: [AgeBand, AgeBand] = ['6-8', '6-8'];
+  const guestAges: [GradeBand, GradeBand] = ['2-3', '2-3'];
   seats.forEach((s, i) => {
     if (s && 'guest' in s) {
       guestNames[i] = s.guest;
@@ -65,12 +65,12 @@ export function togetherScreen(): Screen {
         update();
       });
       const ages = h('div', { class: 'duel-guest-ages' });
-      for (const age of AGE_BANDS) {
+      for (const age of GRADE_BANDS) {
         const ab = button(`seg duel-guest-age${isGuest && guestAges[i] === age ? ' on' : ''}`, () => {
           guestAges[i] = age;
           seats[i] = { guest: guestNames[i], age };
           draw();
-        }, AGE_LABEL[age]);
+        }, GRADE_LABEL[age]);
         ab.dataset.guestAge = age;
         ages.append(ab);
       }

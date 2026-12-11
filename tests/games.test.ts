@@ -3,7 +3,7 @@ import { WORD_BY_ID } from '../src/content/words';
 import { COUNTABLE, COUNT_BANDS, countTask, nearbyNumbers } from '../src/games/count';
 import { PATTERN_BANDS, figureRow, numberRow, pictureRow } from '../src/games/patterns';
 import { SUM_BANDS, compute, makeSum } from '../src/games/sums';
-import { AGE_BANDS, CHALLENGES, tierRange } from '../src/levels';
+import { TIER_KEYS, CHALLENGES, tierRange } from '../src/levels';
 import { phrasesFor, MAX_SPOKEN_NUMBER } from '../src/voice/phrases';
 
 /** A random-number maker that gives the same numbers every time. */
@@ -116,7 +116,7 @@ describe('sums', () => {
   it('the younger children start below the older ones', () => {
     expect(SUM_BANDS['6-8'][0]).toBeLessThan(SUM_BANDS['9-11'][0]);
     expect(SUM_BANDS['9-11'][1]).toBe(12);
-    for (const challenge of CHALLENGES) expect(tierRange(SUM_BANDS, { age: '6-8', challenge }).start).toBeLessThanOrEqual(SUM_BANDS['6-8'][1]);
+    for (const challenge of CHALLENGES) expect(tierRange(SUM_BANDS, { age: '2-3', challenge }).start).toBeLessThanOrEqual(SUM_BANDS['6-8'][1]);
   });
 });
 
@@ -204,7 +204,7 @@ describe('patterns', () => {
   });
 
   it('every age level has steps', () => {
-    for (const age of AGE_BANDS) {
+    for (const age of TIER_KEYS) {
       expect(PATTERN_BANDS[age][0]).toBeLessThanOrEqual(PATTERN_BANDS[age][1]);
     }
     expect(PATTERN_BANDS['3-5'][1]).toBeLessThanOrEqual(5); // pictures only

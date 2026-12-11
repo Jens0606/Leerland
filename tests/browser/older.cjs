@@ -72,11 +72,11 @@ const section = (name) => console.log(`- ${name}`);
   try {
     await app.start();
     await app.firstRun({ lang: 'en', children: [['Toets', 'lion']] });
-    for (const age of ['3-5', '6-8', '9-11']) {
+    for (const age of ['1', '2-3', '4-5', '6-7']) {
       await toProfiles();
       await app.play('Toets', age, 'gentle');
       section(`what do they share? (${age})`);
-      const tiers = age === '3-5' ? [1, 2] : age === '6-8' ? [1, 3, 5] : [3, 5, 7];
+      const tiers = age === '1' ? [1, 2] : age === '2-3' ? [1, 3, 5] : [3, 5, 7];
       for (const tier of tiers) {
         const q = await openAt('common', tier);
         check(`${age}/${tier}: it is the right game`, q.game === 'common' && q.kind === 'custom');
@@ -88,7 +88,7 @@ const section = (name) => console.log(`- ${name}`);
         if (tier === tiers[0]) await app.shot(`common-${age}`);
       }
       // a hint puts the next letter in and takes 30% off; a second takes it to 40% left
-      await openAt('common', age === '3-5' ? 1 : 3);
+      await openAt('common', age === '1' ? 1 : 3);
       const word = await page.evaluate(() => document.querySelector('.slots').dataset.word);
       check(`${age}: no hint yet, the whole price`, (await app.hook('L.credit')) === 1);
       await page.locator('[data-action="hint"]').click();
@@ -116,9 +116,8 @@ const section = (name) => console.log(`- ${name}`);
       await app.playRound();
       check(`${age}: a perfect round gives three stars`, await page.locator('.results[data-stars="3"]').count() === 1);
 
-      if (age === '3-5') continue;
       section(`write it yourself (${age})`);
-      for (const tier of age === '6-8' ? [1, 3] : [3, 5, 7]) {
+      for (const tier of age === '1' || age === '2-3' ? [1, 3] : [3, 5, 7]) {
         await openAt('freehand', tier);
         await page.waitForSelector('svg.free-board');
         const hasPic = await page.locator('.free-prompt img').count();

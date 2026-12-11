@@ -101,7 +101,7 @@ const TRY_AGAIN = /robeer|Amper|Kyk mooi|Try|Almost|Look/;
     await toProfiles();
 
     section('the map: the Reading and Writing island is there, and everything still fits');
-    await app.play('Toets', '3-5', 'normal');
+    await app.play('Toets', '1', 'normal');
     {
       const r = await page.evaluate(() => {
         const boxes = [...document.querySelectorAll('.sea .island')].map((e) => ({ id: e.dataset.island, r: e.getBoundingClientRect(), sign: e.querySelector('.island-sign').getBoundingClientRect() }));
@@ -309,7 +309,7 @@ const TRY_AGAIN = /robeer|Amper|Kyk mooi|Try|Almost|Look/;
 
     section('the middle age: stories to listen to and stories to read');
     await toProfiles();
-    await app.play('Toets', '6-8', 'normal');
+    await app.play('Toets', '2-3', 'normal');
     let youngIds;
     {
       await page.locator('[data-island="reading"]').click();
@@ -407,7 +407,7 @@ const TRY_AGAIN = /robeer|Amper|Kyk mooi|Try|Almost|Look/;
 
     section('the oldest, at the challenge level: longer texts, more questions, no clock');
     await toProfiles();
-    await app.play('Toets', '9-11', 'hard');
+    await app.play('Toets', '4-5', 'hard');
     {
       await page.locator('[data-island="reading"]').click();
       await app.waitScreen('island');
@@ -450,7 +450,7 @@ const TRY_AGAIN = /robeer|Amper|Kyk mooi|Try|Almost|Look/;
 
     section('with the app in English');
     await toProfiles();
-    await app.play('Toets', '6-8', 'normal');
+    await app.play('Toets', '2-3', 'normal');
     await page.locator('.lang-switch').click();
     await page.waitForFunction(() => document.documentElement.lang === 'en');
     await sleep(500); // (the map is drawn again in English: wait for that before going on)

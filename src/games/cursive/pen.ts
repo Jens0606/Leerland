@@ -13,7 +13,7 @@ export const PEN_BANDS: TierBands = { '3-5': [1, 4], '6-8': [3, 7], '9-11': [1, 
 
 /** How far the pen may wander from the pattern: the younger the child, the more room. */
 export function penTolerance(age: string, tier: number): number {
-  return (age === '3-5' ? 17 : 13) - (tier >= 6 ? 1 : 0);
+  return (age === '1' ? 17 : 13) - (tier >= 6 ? 1 : 0);
 }
 
 /** How strong the faint road under the pen is: it fades on the later steps. */

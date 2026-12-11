@@ -11,7 +11,7 @@ import { SEQ_BANDS, seqBoard, seqQuiz, seqStep, seqTiles } from '../src/games/pu
 import { SUDOKU_BANDS, SIZE4, SIZE6, candidates, clashes, fullGrid, hintFor, makePuzzle, solve, sudokuQuiz, sudokuStep, type Grid } from '../src/games/puzzle/sudoku';
 import { SYM_SHAPES, cellKey, inRegion, isSymmetric, lineChoices, mirrorCell, orbit, symmetryAxes, usable, type Axis } from '../src/games/puzzle/sym';
 import { TIMELINE_BANDS, historyLine, timeline, timelineCount, timelineQuiz } from '../src/games/puzzle/timeline';
-import { AGE_BANDS, type TierBands } from '../src/levels';
+import { TIER_KEYS, type TierBands } from '../src/levels';
 import { phrasesFor } from '../src/voice/phrases';
 
 function seeded(seed: number): () => number {
@@ -333,10 +333,10 @@ describe('what the puzzle games say', () => {
       setLang(lang);
       const keys = new Set(phrasesFor(lang).map((p) => p.key));
       for (const [quiz, bands] of quizzes) {
-        const top = Math.max(...AGE_BANDS.map((a) => bands[a][1]));
+        const top = Math.max(...TIER_KEYS.map((a) => bands[a][1]));
         for (let tier = 1; tier <= top; tier++) {
           for (let i = 0; i < (quiz === sudokuQuiz ? 4 : 40); i++) {
-            const q = quiz.make(tier, rnd, { age: tier > 6 ? '9-11' : '6-8', challenge: 'normal' });
+            const q = quiz.make(tier, rnd, { age: tier > 6 ? '4-5' : '2-3', challenge: 'normal' });
             const clips = [...q.say, ...(q.sayEach ?? []), ...(q.explain ?? [])];
             if (q.answer.kind === 'choice') {
               expect(q.answer.correct).toBeGreaterThanOrEqual(0);

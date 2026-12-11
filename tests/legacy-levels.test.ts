@@ -31,9 +31,9 @@ describe('saves from the time of five settings', () => {
     expect(got.threes).toEqual({ gentle: 3, hard: 9 });
     expect(got.stickers!.sums.map((s) => s.at)).toEqual([undefined, 'hard:30', undefined]);
     expect(got.stickers!.sums.filter((s) => s.at === 'hard:30')).toHaveLength(1);
-    expect((await getGameLevels(id, 'sums', '6-8'))).toEqual({ setting: 'hard', reached: { gentle: 30, hard: 80 } });
-    await saveRound({ profileId: id, game: 'sums', item: '6-8', stars: 2, level: 80, record: { age: '6-8', challenge: 'hard', lang: 'af', tier: 1, total: 7, firstTry: 6, duration: 1 } });
-    expect((await getGameLevels(id, 'sums', '6-8')).reached.hard).toBe(81);
+    expect((await getGameLevels(id, 'sums', '2-3'))).toEqual({ setting: 'hard', reached: { gentle: 30, hard: 80 } });
+    await saveRound({ profileId: id, game: 'sums', item: '6-8', stars: 2, level: 80, record: { age: '2-3', challenge: 'hard', lang: 'af', tier: 1, total: 7, firstTry: 6, duration: 1 } });
+    expect((await getGameLevels(id, 'sums', '2-3')).reached.hard).toBe(81);
     expect(await listRounds(id)).toHaveLength(1);
   });
 });

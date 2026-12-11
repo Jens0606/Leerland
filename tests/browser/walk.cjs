@@ -19,7 +19,7 @@ const shots = path.join(process.env.SHOTS || 'build/shots', name);
     await app.shot('profiles');
 
     // --- the youngest level ---
-    await app.play('Toets', '3-5', 'gentle');
+    await app.play('Toets', '1', 'gentle');
     await app.shot('map');
     await app.openGame('reading', 'letters');
     await app.shot('letters-picker');
@@ -110,7 +110,7 @@ const shots = path.join(process.env.SHOTS || 'build/shots', name);
     await app.waitScreen('profiles');
 
     // --- the oldest level, against the clock ---
-    await app.play('Maatjie', '9-11', 'hard');
+    await app.play('Maatjie', '4-5', 'hard');
     await app.shot('map-9-11');
     await app.openGame('maths', 'sums');
     await page.waitForSelector('.sum-line');
@@ -133,7 +133,7 @@ const shots = path.join(process.env.SHOTS || 'build/shots', name);
     await app.waitScreen('profiles');
 
     // --- the middle level ---
-    await app.play('Toets', '6-8', 'normal');
+    await app.play('Toets', '2-3', 'normal');
     await app.openGame('maths', 'sums');
     await page.waitForSelector('.sum-line');
     await app.shot('sums-6-8');

@@ -101,7 +101,7 @@ const section = (name) => console.log(`- ${name}`);
     await page.locator('.profile-card[data-test]').click();
     await app.waitScreen('start');
     check('every setting is open', (await page.locator('.level-card[data-locked="1"]').count()) === 0);
-    await page.locator('[data-age="9-11"]').click();
+    await page.locator('[data-age="4-5"]').click();
     await page.locator('.level-card[data-challenge]').last().click();
     check('the last setting can be chosen', (await page.locator('.level-card.on[data-challenge]').count()) === 1 && (await page.locator('.level-card[data-challenge]').last().getAttribute('class')).includes('on'));
     await page.locator('.btn.play').click();

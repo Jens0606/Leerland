@@ -1,16 +1,16 @@
-// After a child taps their animal: choose the age level and how much of a
+// After a child taps their animal: choose the grade and how much of a
 // challenge it should be. The choice of last time is already selected, so
 // one tap on "Play" carries on.
 import { mapsOn, unlockAll } from '../games/levelplay';
 import { go, state, type Screen } from '../app';
 import { saveProfile } from '../db';
 import { t, ui } from '../i18n';
-import { AGE_BANDS, AGE_LABEL, AGE_SAY, CHALLENGES, CHALLENGE_PIC, CHALLENGE_SAY, UNLOCK_THREES, levelsOpen, type AgeBand, type Challenge } from '../levels';
+import { GRADE_BANDS, GRADE_LABEL, GRADE_SAY, CHALLENGES, CHALLENGE_PIC, CHALLENGE_SAY, UNLOCK_THREES, levelsOpen, type GradeBand, type Challenge } from '../levels';
 import { say } from '../voice/player';
 import { button, h, icon, pic } from './dom';
 import { avatar, langSwitch, speaker, topBar } from './common';
 
-const AGE_PIC: Record<AgeBand, string> = { '3-5': 'baby-chick', '6-8': 'monkey', '9-11': 'owl' };
+const GRADE_PIC: Record<GradeBand, string> = { '1': 'baby-chick', '2-3': 'monkey', '4-5': 'owl', '6-7': 'eagle' };
 
 export function startScreen(): Screen {
   const p = state.profile!;
@@ -22,12 +22,12 @@ export function startScreen(): Screen {
     [...ages.children].forEach((c) => c.classList.toggle('on', (c as HTMLElement).dataset.age === age));
     [...challenges.children].forEach((c) => c.classList.toggle('on', (c as HTMLElement).dataset.challenge === challenge));
   };
-  for (const a of AGE_BANDS) {
+  for (const a of GRADE_BANDS) {
     const b = button('level-card', () => {
-      age = a as AgeBand;
+      age = a as GradeBand;
       draw();
-      void say(t(AGE_SAY[a]));
-    }, pic(AGE_PIC[a]), h('span', { class: 'level-big' }, AGE_LABEL[a]));
+      void say(t(GRADE_SAY[a]));
+    }, pic(GRADE_PIC[a]), h('span', { class: 'level-big' }, GRADE_LABEL[a]), h('span', { class: 'grade-name' }, t(GRADE_SAY[a])));
     b.dataset.age = a;
     ages.append(b);
   }

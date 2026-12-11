@@ -242,6 +242,6 @@ function sortQuestion(tier: number, rnd: Rnd): Question {
 export const sortQuiz: QuizSpec = {
   game: 'sort',
   bands: SORT_BANDS,
-  length: (lv: Level) => (lv.age === '3-5' ? 3 : 4),
+  length: (lv: Level) => (lv.age === '1' ? 3 : 4),
   make: sortQuestion,
 };

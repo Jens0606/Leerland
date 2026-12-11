@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { AGE_BANDS, tierRange } from '../src/levels';
+import { TIER_KEYS, tierRange } from '../src/levels';
 import { COMMON_BANDS, COMMON_STEPS, afterHints, commonPool, commonTask } from '../src/games/category';
 import { FREE_BANDS, FREE_STEPS, freePool } from '../src/games/freehand';
 import { group } from '../src/content/groups';
@@ -46,7 +46,7 @@ describe('what do they share?', () => {
 
   it('there is a word to spell at every step of every age level', () => {
     for (const l of LANGS) {
-      for (const age of AGE_BANDS) {
+      for (const age of TIER_KEYS) {
         const [lo, hi] = COMMON_BANDS[age];
         for (let tier = lo; tier <= hi; tier++) expect(commonPool(l, tier).length, `${l} ${age} ${tier}`).toBeGreaterThan(0);
       }

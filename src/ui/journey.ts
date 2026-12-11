@@ -3,7 +3,7 @@
 // one to reach is marked.
 import { go, state, type Screen } from '../app';
 import { listRounds, type RoundRecord } from '../db';
-import { GAMES, ISLANDS } from '../games/registry';
+import { GAMES, ISLANDS, offeredAt } from '../games/registry';
 import { t, ui } from '../i18n';
 import { CHALLENGES, CHALLENGE_PIC, CHALLENGE_SAY, normChallenge, type Challenge } from '../levels';
 import { say } from '../voice/player';
@@ -31,7 +31,7 @@ export async function journeyScreen(): Promise<Screen> {
   const title = t('journeyTitle');
   const body = h('div', { class: 'journey' });
   for (const island of ISLANDS) {
-    const games = GAMES.filter((g) => g.island === island.id && g.ages.includes(p.age) && !g.fun);
+    const games = GAMES.filter((g) => g.island === island.id && offeredAt(g, p.age) && !g.fun);
     if (!games.length) continue;
     const section = h('section', { class: 'journey-island', 'data-island': island.id }, h('h2', {}, pic(island.pic, 'journey-pic'), t(island.title)));
     for (const g of games) {

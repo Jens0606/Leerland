@@ -38,7 +38,7 @@ const section = (name) => console.log(`- ${name}`);
     await app.firstRun({ lang: 'af', children: [['Toets', 'lion']] });
     await toProfiles();
 
-    for (const [age, tiers] of [['3-5', [1, 2]], ['6-8', [2, 3, 5]], ['9-11', [4, 6, 7]]]) {
+    for (const [age, tiers] of [['1', [1, 2]], ['2-3', [2, 3, 5]], ['4-5', [4, 6, 7]], ['6-7', [4, 6, 7]]]) {
       section(`${age}: steps ${tiers.join(', ')}`);
       await app.play('Toets', age, 'normal');
       for (const tier of tiers) {
@@ -73,7 +73,7 @@ const section = (name) => console.log(`- ${name}`);
 
     section('bonus words pay extra');
     {
-      await app.play('Toets', '9-11', 'normal');
+      await app.play('Toets', '4-5', 'normal');
       await openAt('search', 5);
       const s = await search();
       check('hidden bonus words are in the block at this step', s.bonus.length >= 1);

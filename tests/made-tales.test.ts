@@ -2,12 +2,12 @@ import { describe, expect, it } from 'vitest';
 import { TALES, talesFor, taleClips } from '../src/content/tales';
 import { FACTS } from '../src/content/tales/animals';
 import { WORD_BY_ID } from '../src/content/words';
-import { AGE_BANDS } from '../src/levels';
+import { GRADE_BANDS, ageListHas } from '../src/levels';
 
 describe('the stories', () => {
   it('are at least fifty for every age level, in both kinds together', () => {
-    for (const age of AGE_BANDS) {
-      const n = TALES.filter((x) => x.ages.includes(age)).length;
+    for (const age of GRADE_BANDS) {
+      const n = TALES.filter((x) => ageListHas(x.ages, age)).length;
       expect(n, age).toBeGreaterThanOrEqual(50);
     }
   });
@@ -74,7 +74,7 @@ describe('the stories', () => {
       expect(clips.length).toBeGreaterThan(900);
       expect(clips.every((c) => c.length > 0)).toBe(true);
     }
-    expect(talesFor('read', '9-11').length).toBeGreaterThanOrEqual(48);
-    expect(talesFor('heard', '3-5').length).toBeGreaterThanOrEqual(50);
+    expect(talesFor('read', '4-5').length).toBeGreaterThanOrEqual(48);
+    expect(talesFor('heard', '1').length).toBeGreaterThanOrEqual(50);
   });
 });

@@ -1,7 +1,8 @@
 // The islands and the games on them.
 import type { Screen } from '../app';
 import type { SayKey } from '../i18n';
-import type { AgeBand, TierBands } from '../levels';
+import { COURSE_BANDS } from '../content/deep/bands';
+import { ageListHas, firstGradeOf, type AgeBand, type GradeBand, type TierBands } from '../levels';
 
 export type IslandId =
   | 'afrikaans' | 'english' | 'zulu' | 'maths' | 'science' | 'biology' | 'technology' | 'geography' | 'history'
@@ -18,7 +19,7 @@ export interface Island {
 
 /**
  * The islands are the school subjects. An island is shown on the map only when it has games for
- * the child's age (the isiZulu island, for one, has none for the youngest).
+ * the child's grade (the isiZulu island, for one, has none for the youngest).
  */
 export const ISLANDS: Island[] = [
   { id: 'reading', title: 'islandReading', pic: 'giraffe' },
@@ -49,8 +50,13 @@ export interface Game {
   course?: boolean;
   title: SayKey;
   pic: string;
-  /** the age levels the game is offered at */
+  /**
+   * The old age bands the game is made for ('3-5', '6-8', '9-11'). The grade bands are derived from them (see `offeredAt`
+   * and GRADE_TIERS in src/levels.ts): Grade 1 gets the games of '3-5' and '6-8', Grades 2-3 those of '6-8', Grades 4-7 those of '9-11'.
+   */
   ages: AgeBand[];
+  /** a game that needs fluent reading (or more) is offered from this school grade on (not at Grade 1, for one) */
+  minGrade?: number;
   /** true for the writing games, where the child picks a letter or number first */
   picker?: boolean;
   /** a game for two, side by side: played for fun, so it is not judged in the parents' view */
@@ -60,7 +66,7 @@ export interface Game {
   /** what the map of levels says about a level (the learning island: the unit, and whether the level opens with a lesson) */
   /** loads what the map needs before it opens (the learning island loads its lessons here) */
   prepare?: () => Promise<void>;
-  levelInfo?: (age: AgeBand, level: number) => { label: string; lesson: boolean } | undefined;
+  levelInfo?: (age: GradeBand, level: number) => { label: string; lesson: boolean } | undefined;
   open: (args: string[]) => Screen | Promise<Screen>;
 }
 
@@ -73,9 +79,19 @@ export function registerGame(g: Game): void {
 /** True when the game is offered on the island (as its own, or as an extra). */
 export const onIsland = (g: Game, island: IslandId): boolean => g.island === island || !!g.islands?.includes(island);
 
-/** The games of an island for an age: the course first, then the practice games in the order they were made. */
-export function gamesFor(island: IslandId, age: AgeBand): Game[] {
-  const list = GAMES.filter((g) => onIsland(g, island) && g.ages.includes(age));
+/** True when the game is offered to children of a grade band. A deep course is offered where it has units (see COURSE_BANDS). */
+export function offeredAt(g: Game, grade: GradeBand): boolean {
+  if ((g.minGrade ?? 1) > firstGradeOf(grade)) return false;
+  if (g.course) {
+    const bands = COURSE_BANDS[g.id.replace(/^deep-/, '')];
+    return bands ? bands.includes(grade) : ageListHas(g.ages, grade);
+  }
+  return ageListHas(g.ages, grade);
+}
+
+/** The games of an island for a grade band: the course first, then the practice games in the order they were made. */
+export function gamesFor(island: IslandId, grade: GradeBand): Game[] {
+  const list = GAMES.filter((g) => onIsland(g, island) && offeredAt(g, grade));
   return [...list.filter((g) => g.course), ...list.filter((g) => !g.course)];
 }
 

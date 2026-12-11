@@ -1,8 +1,8 @@
 // Where a child's farm is kept (on the device, with everything else), and
 // how a finished round of a learning game reaches it.
 import { getValue, setValue } from '../db';
-import type { AgeBand } from '../levels';
-import { GAMES, ISLANDS, game } from '../games/registry';
+import { type GradeBand } from '../levels';
+import { GAMES, ISLANDS, game, offeredAt } from '../games/registry';
 import { creditRound, fillJobs, fillOrders, mend, type Farm, type PlayContext } from './logic';
 
 // The farm was made again, bigger (version 2): it starts fresh under a new key.
@@ -20,11 +20,11 @@ export async function saveFarm(profileId: string, farm: Farm): Promise<void> {
 }
 
 /**
- * Where the child can play at this age level: jobs are only given for these.
+ * Where the child can play at this grade band: jobs are only given for these.
  * (Not for the games for two: a job must be one the child can do alone.)
  */
-export function playContext(age: AgeBand): PlayContext {
-  const mine = GAMES.filter((g) => g.ages.includes(age) && !g.fun);
+export function playContext(age: GradeBand): PlayContext {
+  const mine = GAMES.filter((g) => offeredAt(g, age) && !g.fun);
   return {
     islands: ISLANDS.map((i) => i.id).filter((id) => mine.some((g) => g.island === id)),
     games: mine.length,
@@ -32,7 +32,7 @@ export function playContext(age: AgeBand): PlayContext {
 }
 
 /** A round is finished: the farm gets its water. Returns how much. */
-export async function farmRound(profileId: string, age: AgeBand, gameId: string, stars: number): Promise<number> {
+export async function farmRound(profileId: string, age: GradeBand, gameId: string, stars: number): Promise<number> {
   const farm = await loadFarm(profileId);
   const ctx = playContext(age);
   fillJobs(farm, ctx, Math.random);

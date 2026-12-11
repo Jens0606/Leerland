@@ -274,4 +274,4 @@ function logicQuestion(tier: number, rnd: Rnd): Question {
   }
 }
 
-export const logicQuiz: QuizSpec = { game: 'logic', bands: LOGIC_BANDS, length: (lv) => (lv.age === '3-5' ? 5 : 6), make: logicQuestion };
+export const logicQuiz: QuizSpec = { game: 'logic', bands: LOGIC_BANDS, length: (lv) => (lv.age === '1' ? 5 : 6), make: logicQuestion };

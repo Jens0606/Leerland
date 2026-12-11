@@ -11,19 +11,20 @@ describe('three levels', () => {
   });
   it('start higher in the game and are judged more strictly', () => {
     const bands = { '3-5': [1, 4], '6-8': [2, 8], '9-11': [3, 12] } as const;
-    const starts = CHALLENGES.map((c) => tierRange(bands, { age: '9-11', challenge: c }).start);
+    const starts = CHALLENGES.map((c) => tierRange(bands, { age: '4-5', challenge: c }).start);
     expect([...starts].sort((a, b) => a - b)).toEqual(starts);
+    // (Grades 4-5 are the lower half of the old '9-11' range, 3 to 8)
     expect(starts[0]).toBe(3);
-    expect(starts[1]).toBe(6);
-    expect(starts[2]).toBe(9);
+    expect(starts[1]).toBe(5);
+    expect(starts[2]).toBe(6);
     const r = { firstTry: 8, total: 10 };
     expect(roundStars(r, 'normal')).toBe(2);
     expect(roundStars(r, 'hard')).toBe(2);
     expect(roundStars({ firstTry: 10, total: 10 }, 'hard')).toBe(3);
   });
   it('the clock runs from hard upwards, never for the youngest', () => {
-    expect(CHALLENGES.map((c) => isTimed({ age: '9-11', challenge: c }, true))).toEqual([false, false, true]);
-    expect(isTimed({ age: '3-5', challenge: 'hard' }, true)).toBe(false);
+    expect(CHALLENGES.map((c) => isTimed({ age: '4-5', challenge: c }, true))).toEqual([false, false, true]);
+    expect(isTimed({ age: '1', challenge: 'hard' }, true)).toBe(false);
     expect(nextTier(5, { firstTry: 10, total: 10 }, { min: 1, max: 12, start: 1 }, 'hard')).toBe(6);
   });
   it('are earned: three-star rounds at one level open the next', () => {

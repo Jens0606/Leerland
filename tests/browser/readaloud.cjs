@@ -1,7 +1,7 @@
 // Checks "Read to me" (English Island) in a real browser:  node tests/browser/readaloud.cjs [width height]
 // The real listening happens in the Android plugin and cannot run here, so a fake recogniser stands in for it:
 // window.__leerland.fakeSpeech (see src/speech/index.ts). The test says what the "tablet heard".
-const { open } = require('./lib.cjs');
+const { open, GRADES } = require('./lib.cjs');
 
 const [w = '1280', h = '800'] = process.argv.slice(2);
 let failed = 0;
@@ -55,14 +55,14 @@ const section = (name) => console.log(`- ${name}`);
     await toProfiles();
 
     section('the game is on English Island, for every age');
-    for (const age of ['3-5', '6-8', '9-11']) {
+    for (const age of GRADES) {
       await app.play('Toets', age, 'normal');
       await toIsland('english');
       check(`${age}: "Read to me" is on the island`, (await gamesShown()).includes('readaloud'), (await gamesShown()).join(' '));
       await toProfiles();
     }
 
-    await app.play('Toets', '6-8', 'normal');
+    await app.play('Toets', '2-3', 'normal');
 
     section('in the browser there is no listening: the child reads and taps "I read it"');
     {
@@ -227,7 +227,7 @@ const section = (name) => console.log(`- ${name}`);
     section('a whole round, reading well, earns stars');
     {
       await toProfiles();
-      await app.play('Toets', '9-11', 'normal');
+      await app.play('Toets', '4-5', 'normal');
       await toIsland('english');
       await page.locator('[data-game="readaloud"]').click();
       await app.waitScreen('game');
@@ -252,7 +252,7 @@ const section = (name) => console.log(`- ${name}`);
     section('first time on the tablet: the parent is told in plain words');
     {
       await toProfiles();
-      await app.play('Toets', '6-8', 'normal');
+      await app.play('Toets', '2-3', 'normal');
       await fake({ permission: 'prompt' });
       await page.evaluate(() => { localStorage.removeItem('leerland-listen'); location.hash = '#/map'; });
       await app.waitScreen('map');

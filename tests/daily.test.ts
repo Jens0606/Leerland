@@ -1,8 +1,8 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { registerGames } from '../src/games';
-import { game, GAMES } from '../src/games/registry';
+import { game, GAMES, offeredAt } from '../src/games/registry';
 import { SAY, UI } from '../src/i18n';
-import { AGE_BANDS, type Challenge } from '../src/levels';
+import { GRADE_BANDS, bandRange, type Challenge } from '../src/levels';
 import { awardMilestone, type Collection } from '../src/content/stickers';
 import { dailyPool, dailySpecs } from '../src/daily/pool';
 import { STREAK_REWARDS, FREEZE_EARN, addDays, computeStreak, nextReward, planDay, rewardFor, seeded } from '../src/daily/streak';
@@ -67,8 +67,8 @@ describe('the streak', () => {
   it('a streak sticker is won only once per length', () => {
     const col: Collection = {};
     const r = rewardFor(7)!;
-    expect(awardMilestone(col, 'daily', r.setting as Challenge, r.days, '6-8', 'girl')).not.toBeNull();
-    expect(awardMilestone(col, 'daily', r.setting as Challenge, r.days, '6-8', 'girl')).toBeNull();
+    expect(awardMilestone(col, 'daily', r.setting as Challenge, r.days, '2-3', 'girl')).not.toBeNull();
+    expect(awardMilestone(col, 'daily', r.setting as Challenge, r.days, '2-3', 'girl')).toBeNull();
     expect(col.daily).toHaveLength(1);
   });
 });
@@ -106,14 +106,14 @@ describe('the five questions of the day', () => {
     expect([a(), a(), a()]).toEqual([b(), b(), b()]);
   });
   it('every age has enough games from several subjects, and each makes a question', () => {
-    for (const age of AGE_BANDS) {
+    for (const age of GRADE_BANDS) {
       const specs = dailySpecs(age);
       const p = dailyPool(age, 'en');
       expect(specs.size).toBeGreaterThanOrEqual(10);
       expect(new Set(p.map((g) => g.group)).size).toBeGreaterThanOrEqual(5);
       for (const [id, spec] of specs) {
-        expect(game(id)?.ages).toContain(age);
-        const [lo] = spec.bands[age];
+        expect(offeredAt(game(id)!, age)).toBe(true);
+        const [lo] = bandRange(spec.bands, age);
         const q = spec.make(lo, seeded(3), { age, challenge: 'gentle' });
         expect(q.say.length, id).toBeGreaterThan(0);
       }
@@ -142,7 +142,7 @@ const NOW = new Date(2026, 2, 14, 12).getTime();
 const DAY = 86_400_000;
 let seq = 0;
 function round(g: string, daysAgo: number, firstTry: number, total = 5, extra: Partial<RoundRecord> = {}): RoundRecord {
-  return { id: ++seq, profileId: 'p', game: g, item: '6-8', age: '6-8', challenge: 'normal', lang: 'en', tier: 2, total, firstTry, stars: 2, duration: 60_000, at: NOW - daysAgo * DAY, ...extra };
+  return { id: ++seq, profileId: 'p', game: g, item: '6-8', age: '2-3', challenge: 'normal', lang: 'en', tier: 2, total, firstTry, stars: 2, duration: 60_000, at: NOW - daysAgo * DAY, ...extra };
 }
 const lookup = { island: (id: string) => game(id)?.island, fun: (id: string) => !!game(id)?.fun };
 

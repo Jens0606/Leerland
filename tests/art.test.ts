@@ -80,17 +80,17 @@ describe('the detailed pictures', () => {
 
 describe('what each age is offered', () => {
   it('gives the youngest only the simple lessons, and the oldest the detailed ones first', () => {
-    expect(lessonsFor('girl', '3-5').every((l) => l.level <= 3)).toBe(true);
-    expect(lessonsFor('boy', '9-11')[0].level).toBe(4);
-    expect(lessonsFor('boy', '9-11').filter((l) => l.level === 4)).toHaveLength(ARTS.length);
-    expect(lessonsFor(undefined, '6-8').some((l) => l.level === 4)).toBe(true);
-    expect(lessonsFor(undefined, '6-8').some((l) => l.level === 1)).toBe(true);
+    expect(lessonsFor('girl', '1').every((l) => l.level <= 3)).toBe(true);
+    expect(lessonsFor('boy', '4-5')[0].level).toBe(4);
+    expect(lessonsFor('boy', '4-5').filter((l) => l.level === 4)).toHaveLength(ARTS.length);
+    expect(lessonsFor(undefined, '2-3').some((l) => l.level === 4)).toBe(true);
+    expect(lessonsFor(undefined, '2-3').some((l) => l.level === 1)).toBe(true);
   });
   it('keeps the dull groups of simple pictures from the older children', () => {
-    expect(simpleGroupFor('sport', '3-5')).toBe(true);
-    expect(simpleGroupFor('sport', '6-8')).toBe(false);
-    expect(simpleGroupFor('wild', '9-11')).toBe(true);
-    expect(detailedFirst('3-5')).toBe(false);
-    expect(detailedFirst('6-8')).toBe(true);
+    expect(simpleGroupFor('sport', '1')).toBe(true);
+    expect(simpleGroupFor('sport', '2-3')).toBe(false);
+    expect(simpleGroupFor('wild', '4-5')).toBe(true);
+    expect(detailedFirst('1')).toBe(false);
+    expect(detailedFirst('2-3')).toBe(true);
   });
 });

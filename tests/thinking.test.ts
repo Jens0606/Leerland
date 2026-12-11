@@ -13,7 +13,7 @@ import { ODD_BANDS, isPrime, isSquare, oddNumbers, oddQuiz, oddWords } from '../
 import { ROBOT_BANDS, robotPuzzle, robotQuiz, run, shortest, squeeze, type Op } from '../src/games/thinking/robot';
 import { SHAPE_BANDS, foldPuzzle, foldsLeftRight, foldsUpDown, mirrorPuzzle, quarterPuzzle, sameTurned, shapesQuiz, stackPuzzle, turnedPuzzle } from '../src/games/thinking/shapes';
 import { SORT_BANDS, sortBoard, sortQuiz } from '../src/games/thinking/sort';
-import { AGE_BANDS, type TierBands } from '../src/levels';
+import { GRADE_BANDS, TIER_KEYS, type TierBands } from '../src/levels';
 import { phrasesFor } from '../src/voice/phrases';
 
 function seeded(seed: number): () => number {
@@ -498,10 +498,10 @@ describe('what the thinking games say', () => {
       setLang(lang);
       const keys = new Set(phrasesFor(lang).map((p) => p.key));
       for (const [quiz, bands] of quizzes) {
-        const top = Math.max(...AGE_BANDS.map((a) => bands[a][1]));
+        const top = Math.max(...TIER_KEYS.map((a) => bands[a][1]));
         for (let tier = 1; tier <= top; tier++) {
           for (let i = 0; i < 60; i++) {
-            const q = quiz.make(tier, rnd, { age: tier > 6 ? '9-11' : '6-8', challenge: 'normal' });
+            const q = quiz.make(tier, rnd, { age: tier > 6 ? '4-5' : '2-3', challenge: 'normal' });
             const clips = [...q.say, ...(q.sayEach ?? []), ...(q.explain ?? [])];
             if (q.answer.kind === 'choice') {
               expect(q.answer.correct, `${quiz.game} step ${tier}`).toBeGreaterThanOrEqual(0);
@@ -528,7 +528,7 @@ describe('what the thinking games say', () => {
 
   it('has steps for every age level, the youngest starting lowest', () => {
     for (const [quiz, bands] of quizzes) {
-      for (const age of AGE_BANDS) expect(bands[age][0], quiz.game).toBeLessThanOrEqual(bands[age][1]);
+      for (const age of TIER_KEYS) expect(bands[age][0], quiz.game).toBeLessThanOrEqual(bands[age][1]);
       expect(bands['3-5'][0]).toBeLessThanOrEqual(bands['6-8'][0]);
       expect(bands['6-8'][0]).toBeLessThanOrEqual(bands['9-11'][0]);
       expect(bands['3-5'][1]).toBeLessThanOrEqual(bands['9-11'][1]);
@@ -537,7 +537,7 @@ describe('what the thinking games say', () => {
 
   it('keeps long games short: a few boards in a round', () => {
     for (const quiz of [sortQuiz, memoryQuiz, mazeQuiz, robotQuiz]) {
-      for (const age of AGE_BANDS) {
+      for (const age of GRADE_BANDS) {
         const n = quiz.length!({ age, challenge: 'normal' });
         expect(n).toBeGreaterThanOrEqual(3);
         expect(n).toBeLessThanOrEqual(5);

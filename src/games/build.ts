@@ -8,7 +8,7 @@ import { lang, t, type Lang, type SayKey } from '../i18n';
 import { letterSoundClip } from '../content/letters';
 import { ANSWER_LETTERS, mixedUpWith, soundedOutWords, spellWords } from '../content/spelling';
 import { word, type Word } from '../content/words';
-import type { Level, TierBands } from '../levels';
+import { isOlder, type Level, type TierBands } from '../levels';
 import { sfx } from '../sfx';
 import { inLang, say } from '../voice/player';
 import { button, h, pic, pick, shuffle } from '../ui/dom';
@@ -88,7 +88,7 @@ function buildQuestion(kind: BuildKind, recent: Recent, tier: number, rnd: Rnd, 
   const letters = task.text.split('');
   // The younger children hear the sound of each letter they place, in words where every
   // letter says its own sound (in "cake" or "leeu" the sounds would not add up to the word).
-  const sounds = level.age !== '9-11' && task.soundOut;
+  const sounds = !isOlder(level.age) && task.soundOut;
   let filled = 0;
 
   // drawn when the question is shown

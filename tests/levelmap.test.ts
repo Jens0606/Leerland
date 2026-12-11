@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CHALLENGES, LEVELS, OPEN_AFTER, SETTING_STEP, climb, difficulty, levelClock, passLevel, pickTier, reachedIn, settingsOpen, tierAt, newGameLevels, type TierBands } from '../src/levels';
+import { CHALLENGES, LEVELS, OPEN_AFTER, SETTING_STEP, climb, difficulty, levelClock, passLevel, pickTier, reachedIn, settingsOpen, tierAt, newGameLevels, bandRange, GRADE_BANDS, type TierBands } from '../src/levels';
 import { awardMilestone, type Collection } from '../src/content/stickers';
 
 const BANDS: TierBands = { '3-5': [1, 4], '6-8': [2, 8], '9-11': [4, 14] };
@@ -34,8 +34,8 @@ describe('difficulty of a level', () => {
     expect(climb('normal', LEVELS)).toBeLessThan(2 / 3);
     expect(climb('hard', 1)).toBeGreaterThan(climb('normal', LEVELS));
     expect(climb('hard', 1)).toBeLessThan(0.67);
-    for (const age of ['3-5', '6-8', '9-11'] as const) {
-      const [lo, hi] = BANDS[age];
+    for (const age of GRADE_BANDS) {
+      const [lo, hi] = bandRange(BANDS, age);
       expect(tierAt(BANDS, age, 'gentle', 1)).toBeCloseTo(lo, 9);
       expect(tierAt(BANDS, age, 'hard', LEVELS)).toBeCloseTo(hi, 9);
       let last = 0;
@@ -103,13 +103,13 @@ describe('the map of levels', () => {
 describe('stickers of the map', () => {
   it('one for each tenth level of each setting, never twice', () => {
     const col: Collection = {};
-    const a = awardMilestone(col, 'sums', 'gentle', 10, '6-8', 'girl');
+    const a = awardMilestone(col, 'sums', 'gentle', 10, '2-3', 'girl');
     expect(a).not.toBeNull();
-    expect(awardMilestone(col, 'sums', 'gentle', 10, '6-8', 'girl')).toBeNull();
-    expect(awardMilestone(col, 'sums', 'normal', 10, '6-8', 'girl')).not.toBeNull();
+    expect(awardMilestone(col, 'sums', 'gentle', 10, '2-3', 'girl')).toBeNull();
+    expect(awardMilestone(col, 'sums', 'normal', 10, '2-3', 'girl')).not.toBeNull();
     const all = new Set<string>();
     for (const c of CHALLENGES) for (let n = 10; n <= 100; n += 10) {
-      const s = awardMilestone(col, 'sums', c, n, '6-8', 'boy');
+      const s = awardMilestone(col, 'sums', c, n, '2-3', 'boy');
       if (s) all.add(`${s.sticker.theme}${s.sticker.v}`);
     }
     expect(col.sums.length).toBe(CHALLENGES.length * 10);

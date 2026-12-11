@@ -2,7 +2,7 @@
 // which games go well and which could use more practice. Nothing here knows
 // about the screen; it only sums up the rounds that were stored.
 import type { Progress, RoundRecord } from './db';
-import type { AgeBand, TierBands } from './levels';
+import { bandRange, normGrade, type TierBands } from './levels';
 
 /** What the summary needs to know about a game. */
 export interface GameInfo {
@@ -10,7 +10,7 @@ export interface GameInfo {
   island: string;
   /** games made of many small things (a letter, a number, a word, a times table): these are counted */
   picker?: boolean;
-  /** the steps of difficulty for each age level, where a game has them */
+  /** the steps of difficulty for each old age band (the grade band's steps are derived from them), where a game has them */
   bands?: TierBands;
   /** a game for two: winning or losing against a brother or sister says nothing about how the learning goes */
   fun?: boolean;
@@ -32,7 +32,7 @@ export interface GameReport {
   /** the part answered right at the first try over the last rounds, 0 to 1; null when unknown */
   accuracy: number | null;
   mood: Mood;
-  /** the step of difficulty of the last round, and the steps of that age level */
+  /** the step of difficulty of the last round, and the steps of that grade band */
   step?: { now: number; min: number; max: number };
   /** for such games: how many different letters, numbers, words or tables were done */
   items?: number;
@@ -113,7 +113,7 @@ export function report(rounds: RoundRecord[], progress: Progress[], games: GameI
       accuracy,
       mood: g.fun ? 'fun' : moodOf(mine.length, accuracy),
     };
-    const band = g.bands?.[last.age as AgeBand];
+    const band = g.bands ? bandRange(g.bands, normGrade(last.age)) : undefined;
     if (band && !g.picker) one.step = { now: Math.min(band[1], Math.max(band[0], Math.round(last.tier))), min: band[0], max: band[1] };
     if (g.picker && !g.fun) one.items = new Set([...progress.filter((p) => p.game === g.id).map((p) => p.item), ...mine.map((r) => r.item)]).size;
     let island = islands.find((i) => i.island === g.island);

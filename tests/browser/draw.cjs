@@ -73,7 +73,7 @@ const section = (name) => console.log(`- ${name}`);
     await toProfiles();
     const starsOf = () => app.hook('L.state.profile.stars');
 
-    for (const age of ['3-5', '9-11']) {
+    for (const age of ['1', '4-5']) {
       section(`the island, at ${age}`);
       await app.play('Toets', age, 'normal');
       check('the map has the drawing island', (await page.locator('[data-island="arts"]').count()) === 1);
@@ -91,7 +91,7 @@ const section = (name) => console.log(`- ${name}`);
       await toProfiles();
     }
 
-    await app.play('Toets', '6-8', 'normal');
+    await app.play('Toets', '2-3', 'normal');
     const stars0 = await starsOf();
 
     section('colouring: choosing a picture');

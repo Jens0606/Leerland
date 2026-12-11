@@ -238,6 +238,6 @@ export const countLines = (sh: SymShape): number => (sh.points ? symmetryAxes(sh
 export const mirrorQuiz: QuizSpec = {
   game: 'mirror',
   bands: MIRROR_BANDS,
-  length: (lv) => (lv.age === '3-5' ? 4 : 5),
+  length: (lv) => (lv.age === '1' ? 4 : 5),
   make: (tier, rnd) => (rnd() < mirrorStep(tier).count ? linesQuestion(tier, rnd) : mirrorQuestion(tier, rnd)),
 };
