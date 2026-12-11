@@ -320,7 +320,7 @@ const RAAISELS: Unit = {
     k(3, 'Ek het blomblare en ruik soet. Bye besoek my. Wat is ek?', '\'n blom', ['\'n klip', '\'n lepel', '\'n muur'], 'Bye besoek blomme.', 'tulip'),
     k(3, 'Ek is wit en koud. Kinders maak \'n man van my. Wat is ek?', 'sneeu', ['sand', 'sout', 'suiker'], 'Jy kan \'n sneeuman maak.', 'snowman'),
     k(3, 'Ek blaf. Ek swaai my stert. Ek pas die huis op. Watter leidraad wys dit is \'n dier?', 'Ek blaf', ['Ek pas op', 'Ek is geel', 'Ek is warm'], 'Net diere blaf.', 'dog'),
-    k(4, 'Ek is koud. Ek kom uit die vrieskas. Ek is nie warm nie. Watter antwoord kan dit NIE wees nie?', '\'n kers', ['ys', '\'n ysterlolly', 'bevrore ertjies'], '\'n Kers is nie koud nie.'),
+    k(4, 'Ek is koud. Ek kom uit die vrieskas. Ek is nie warm nie. Watter antwoord kan dit NIE wees nie?', '\'n kers', ['ys', 'bevrore groente', 'bevrore ertjies'], '\'n Kers is nie koud nie.'),
     k(4, 'Ek het wysters, maar nie hande nie. Ek vertel die tyd. Wat is ek?', '\'n horlosie', ['\'n liniaal', '\'n pen', '\'n klok-bord'], '\'n Horlosie het wysters.', 'alarm-clock'),
     k(4, 'Ek is nat en blou. Visse swem in my. Wat is ek?', 'die see', ['die berg', 'die lug', '\'n tafel'], 'Visse swem in die see.', 'water-wave'),
     k(5, 'Jy sien my in water. Ek word nie nat nie. Ek lyk soos jy. Wat is ek?', '\'n weerkaatsing', ['\'n vis', '\'n klip', '\'n boot op die water'], '\'n Weerkaatsing lyk soos jy en is nie nat nie.'),

@@ -37,8 +37,13 @@ const BEATS: Diagram = dg(
 <rect x="20" y="110" width="110" height="90" rx="12" fill="#ffd9d9" ${S}/>
 <rect x="145" y="110" width="110" height="90" rx="12" fill="#fff1b8" ${S}/>
 <rect x="270" y="110" width="110" height="90" rx="12" fill="#cfe8f7" ${S}/>
-<path d="M75 90 l-8 -20 M75 90 l8 -20 M200 90 l-8 -20 M200 90 l8 -20 M325 90 l-8 -20 M325 90 l8 -20" stroke="#333" stroke-width="3" stroke-linecap="round"/>
-<path d="M60 160 q15 -25 30 0 M185 160 q15 -25 30 0 M310 160 q15 -25 30 0" fill="none" stroke="#333" stroke-width="3"/>
+<g fill="#ffcf9f" ${S}>
+<ellipse cx="66" cy="80" rx="9" ry="16" transform="rotate(-25 66 80)"/><ellipse cx="84" cy="80" rx="9" ry="16" transform="rotate(25 84 80)"/>
+<ellipse cx="191" cy="80" rx="9" ry="16" transform="rotate(-25 191 80)"/><ellipse cx="209" cy="80" rx="9" ry="16" transform="rotate(25 209 80)"/>
+<ellipse cx="316" cy="80" rx="9" ry="16" transform="rotate(-25 316 80)"/><ellipse cx="334" cy="80" rx="9" ry="16" transform="rotate(25 334 80)"/>
+</g>
+<path d="M75 52 v-12 M55 58 l-9 -8 M95 58 l9 -8 M200 52 v-12 M180 58 l-9 -8 M220 58 l9 -8 M325 52 v-12 M305 58 l-9 -8 M345 58 l9 -8" stroke="#333" stroke-width="3" stroke-linecap="round"/>
+<circle cx="75" cy="170" r="16" fill="#e8743b" ${S}/><circle cx="200" cy="170" r="16" fill="#e8743b" ${S}/><circle cx="325" cy="170" r="16" fill="#e8743b" ${S}/>
 <path d="M75 230 v-12 M200 230 v-12 M325 230 v-12" stroke="#333" stroke-width="3"/>
 <path d="M75 232 h250" fill="none" stroke="#333" stroke-width="3"/>`,
   [

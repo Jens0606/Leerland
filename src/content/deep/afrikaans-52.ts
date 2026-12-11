@@ -121,7 +121,7 @@ const STORIE2: Unit = {
     k(3, 'Watter titel pas by die storie oor Ouma?', 'Ouma se tuin', ['Die verlore skoen', 'Die groot wedstryd', '\'n Reënerige dag'], 'Die storie gaan oor Ouma en haar tuin.'),
     k(3, 'Waar is Ouma as sy tamaties pluk?', 'in haar tuin', ['by die skool', 'by die see', '\'n winkel in die dorp'], 'Die tamaties groei in haar tuin.'),
     k(4, 'Wat het eerste gebeur? Neo het onder sy bed gesoek. Neo het sy skoen aangetrek.', 'Hy het onder sy bed gesoek.', ['Hy het sy skoen weer aangetrek.', 'Hy het gelag.', 'Hy het skool toe gegaan.'], 'Hy moes dit eers kry voor hy dit aantrek.'),
-    k(4, 'Die tamaties was groen en nou is hulle rooi. Wat het met hulle gebeur?', 'Hulle het ryp geword.', ['Hulle het kleiner geword.', 'Hulle het vrot geword.', 'Hulle is opgeëet.'], 'Hulle het met tyd ryp geword.'),
+    k(4, 'Die tamaties was groen en nou is hulle rooi. Wat het met hulle gebeur?', 'Hulle het ryp geword.', ['Hulle het kleiner geword.', 'Hulle het vrot geword.', 'Hulle is weggeneem.'], 'Hulle het met tyd ryp geword.'),
     k(4, 'Lebo het \'n doel aangeteken. Dink jy sy was bly?', 'ja, haar span het gewen', ['nee, dit het gereën', 'nee, sy het gegly en geval', 'ons kan nie weet nie'], 'Sy het geskop en haar span het gewen.'),
     k(5, 'Die veld was modderig. Hoekom het Lebo gegly?', 'Modder is glad.', ['Sy was moeg.', 'Sy was lank.', 'Sy het geen skoene gehad nie.'], 'Modder is nat en glad.'),
   ],
