@@ -485,5 +485,132 @@ const unitProcessedUses: Unit = {
   ],
 };
 
+// ---------- diagram: from clay to pot (five stages) ----------
+const potSvg =
+  `<rect width="400" height="300" fill="#fff8e1"/><rect x="0" y="236" width="400" height="64" fill="#d7b98e"/>` +
+  // 1 lump of clay
+  `<ellipse cx="44" cy="214" rx="30" ry="20" fill="#a1887f" ${S}/><path d="M26 208 q18 -10 36 0" fill="none" stroke="#795548" stroke-width="2"/>` +
+  // 2 coils
+  [0, 1, 2, 3].map((i) => `<rect x="${112 - i * 2 - 4 + (i === 3 ? 2 : 0)}" y="${222 - i * 16}" width="${48 + i * 4}" height="15" rx="7" fill="#a1887f" ${S}/>`).join('') +
+  // 3 smooth pot
+  `<path d="M178 156 Q170 190 182 222 H224 Q236 190 226 156 Q224 150 220 148 H184 Q180 150 178 156 Z" fill="#bc8f6f" ${S}/><ellipse cx="202" cy="148" rx="18" ry="5" fill="#8d6e63" ${S}/>` +
+  // 4 fire
+  `<rect x="248" y="226" width="64" height="10" rx="5" fill="#6d4c41" ${S}/><path d="M258 226 q-6 -24 6 -40 q4 14 12 8 q0 -14 8 -24 q16 22 10 56 z" fill="#ff9800" ${S}/><path d="M270 226 q-2 -16 8 -26 q10 12 4 26 z" fill="#ffeb3b"/>` +
+  `<ellipse cx="282" cy="170" rx="20" ry="22" fill="#a1887f" fill-opacity="0.85" ${S}/>` +
+  // 5 finished pot with pattern
+  `<path d="M336 150 Q326 188 340 224 H382 Q396 188 386 150 Q384 144 380 142 H342 Q338 144 336 150 Z" fill="#6d4c41" ${S}/><ellipse cx="361" cy="142" rx="19" ry="5" fill="#3e2723" ${S}/><path d="M334 176 L346 168 L358 176 L370 168 L382 176 L390 170 M336 192 L348 184 L360 192 L372 184 L384 192" stroke="#ffcc80" stroke-width="3" fill="none"/>` +
+  arrow(76, 206, 94, 206, '#666', 8) + arrow(144, 206, 166, 206, '#666', 8) + arrow(238, 206, 252, 206, '#666', 8) + arrow(318, 206, 332, 206, '#666', 8);
+
+// ---------- diagram: plain weave ----------
+let weaveSvg = `<rect width="400" height="300" fill="#fff8e1"/>`;
+for (let k = 0; k < 6; k++) weaveSvg += `<rect x="80" y="${30 + k * 40}" width="240" height="28" fill="#ffcc80" ${S}/>`;
+for (let k = 0; k < 6; k++) weaveSvg += `<rect x="${80 + k * 40}" y="30" width="28" height="240" fill="#a1887f" ${S}/>`;
+for (let r = 0; r < 6; r++) for (let c = 0; c < 6; c++) if ((r + c) % 2 === 1) {
+  const x0 = Math.max(80, 80 + c * 40 - 6), x1 = Math.min(320, 80 + c * 40 + 34);
+  weaveSvg += `<rect x="${x0}" y="${30 + r * 40}" width="${x1 - x0}" height="28" fill="#ffcc80" stroke="#333" stroke-width="2"/>`;
+}
+
+const unitTrad: Unit = {
+  id: 'tech-traditional-processing',
+  title: B('Tradisionele verwerking in Afrika', 'Traditional processing in Africa'),
+  blurb: B('Klei word ’n pot, gras word ’n hoed, riete word ’n mat. Leer hoe vaardige hande materiaal verander.', 'Clay becomes a pot, grass becomes a hat, reeds become a mat. Learn how skilled hands change materials.'),
+  pic: 'basket',
+  ages: ['6-8', '9-11'],
+  caps: [
+    cap(5, 2, 'Processing: Traditional processing (clay pots, baskets, hats, mats, grass roofs)'),
+    cap(5, 2, 'Processing: Objects made of plant fibre (weaving and stitching)'),
+    cap(5, 2, 'Processing: Modelling an object from clay'),
+  ],
+  pages: [
+    {
+      title: B('Slim hande en plaaslike materiaal', 'Clever hands and local materials'),
+      pic: 'handshake',
+      text: B(
+        'Al honderde jare verwerk mense in Afrika die materiaal rondom hulle. Klei word potte en bakstene. Gras, riete, palmblare en bas word mandjies, matte, hoede en dakke.\n\nDie materiaal is plaaslik, gewoonlik gratis en hernubaar: gras en riete groei weer. Die vaardighede word van ouers en grootouers aan kinders oorgedra. Wat ’n produk nodig het, bepaal hoe die materiaal verwerk word.',
+        'For hundreds of years people in Africa have processed the materials around them. Clay becomes pots and bricks. Grass, reeds, palm leaves and bark become baskets, mats, hats and roofs.\n\nThe materials are local, usually free and renewable: grass and reeds grow again. The skills are handed down from parents and grandparents to children. What a product needs decides how the material is processed.'),
+    },
+    {
+      title: B('Van klei tot pot', 'From clay to pot'),
+      pic: 'amphora',
+      text: B(
+        'Eers word klei gegrawe en skoongemaak. Dit word geknie, soms met sand of fyn gebreekte pot gemeng sodat dit nie kraak nie. Die pot word opgebou deur lang rolle klei in ’n spiraal op te staple (rolwerk), en dan glad gestryk.\n\nDie pot droog stadig in die skaduwee. Dan word dit met ’n gladde klip gepoleer en ure lank in ’n oop vuur of grondgat gebrand. Die vuur maak die klei hard en waterdig. Kleipotte hou water koel, kook kos en brou bier.',
+        'First clay is dug up and cleaned. It is kneaded, sometimes mixed with sand or crushed old pot so that it does not crack. The pot is built up by stacking long rolls of clay in a spiral (coiling) and then smoothed.\n\nThe pot dries slowly in the shade. Then it is polished with a smooth stone and fired for hours in an open fire or a pit. The fire makes the clay hard and waterproof. Clay pots keep water cool, cook food and brew beer.'),
+      diagram: {
+        svg: potSvg,
+        parts: [
+          { id: 'lump', x: 44, y: 206, name: B('Klei', 'Clay'), info: B('Geknie klei sonder lugborrels.', 'Kneaded clay with no air bubbles.') },
+          { id: 'coils', x: 112, y: 184, name: B('Rolwerk', 'Coiling'), info: B('Lang rolle klei word in ’n spiraal opgestapel.', 'Long rolls of clay are stacked in a spiral.') },
+          { id: 'smooth', x: 202, y: 188, name: B('Glad en droog', 'Smooth and dry'), info: B('Gladgestryk en stadig in die skaduwee gedroog.', 'Smoothed and dried slowly in the shade.') },
+          { id: 'fire', x: 282, y: 214, name: B('Brand', 'Firing'), info: B('Ure in die vuur: die klei word keramiek.', 'Hours in the fire: the clay becomes ceramic.') },
+          { id: 'done', x: 361, y: 188, name: B('Klaar pot', 'Finished pot'), info: B('Hard en waterdig, dikwels met ’n patroon versier.', 'Hard and waterproof, often decorated with a pattern.') },
+        ],
+      },
+    },
+    {
+      title: B('Weef, vleg en rol', 'Weaving, plaiting and coiling'),
+      pic: 'thread',
+      text: B(
+        'Plantvesels word op ’n paar maniere tot voorwerpe verwerk. By weef kruis een stel repies oor en onder ’n ander stel: so word matte en mandjies gemaak. By vleg word drie of meer repies oor mekaar gekruis tot ’n band of tou. By rolwerk word ’n bondel gras in ’n spiraal gedraai en met dun vesel vasgestik, soos ’n gedraaide mandjie of hoed.\n\nVesels kan ook tot string of tou gedraai word en met ’n naald aan mekaar gestik word.',
+        'Plant fibres are processed into objects in a few ways. In weaving, one set of strips crosses over and under another set: this makes mats and baskets. In plaiting, three or more strips are crossed over one another into a band or rope. In coiling, a bundle of grass is wound in a spiral and stitched with thin fibre, like a coiled basket or hat.\n\nFibres can also be twisted into string or rope and sewn together with a needle.'),
+      diagram: {
+        svg: weaveSvg,
+        parts: [
+          { id: 'warp', x: 214, y: 262, name: B('Skering (lengte-repies)', 'Warp (lengthwise strips)'), info: B('Die repies wat vasgehou word en op en af loop.', 'The strips that are held in place and run up and down.') },
+          { id: 'weft', x: 306, y: 124, name: B('Inslag (dwars-repies)', 'Weft (crosswise strips)'), info: B('Die repies wat oor en onder die skering gevleg word.', 'The strips that are woven over and under the warp.') },
+          { id: 'over', x: 94, y: 44, name: B('Oor', 'Over'), info: B('Hier lê die skeringrepie bo-oor.', 'Here the warp strip lies on top.') },
+          { id: 'under', x: 134, y: 44, name: B('Onder', 'Under'), info: B('Hier gaan dieselfde skeringrepie onder die inslag deur.', 'Here the warp strip passes under the weft.') },
+        ],
+      },
+      fun: B('Wanneer jy elke ry se patroon omkeer (oor-onder, dan onder-oor), sluit die weefsel styf aan mekaar.', 'When you swap the pattern in every row (over-under, then under-over), the weave locks tightly together.'),
+    },
+    {
+      title: B('Grasdakke, matte en hoede', 'Grass roofs, mats and hats'),
+      pic: 'house-with-garden',
+      text: B(
+        'Dekgras word gesny wanneer dit droog is, nadat dit sy saad laat val het, sodat dit weer kan groei. Dit word in bondels vasgebind en van onder na bo in oorvleuelende lae aan die dakraam vasgemaak. Die reën loop van laag tot laag af, en ’n dik laag droë gras hou die huis koel.\n\nVan riete word matte gevleg, soos die Nama-matjieshuis. Die Basotho-hoed (mokorotlo) word van gras gevleg, en palmblaarmandjies uit KwaZulu-Natal staan bekend vir hul patrone.',
+        'Thatching grass is cut when it is dry, after it has dropped its seed, so that it can grow again. It is tied in bundles and fixed to the roof frame from the bottom up in overlapping layers. Rain runs from layer to layer, and a thick layer of dry grass keeps the house cool.\n\nMats are woven from reeds, like the Nama matjieshuis. The Basotho hat (mokorotlo) is woven from grass, and palm-leaf baskets from KwaZulu-Natal are known for their patterns.'),
+    },
+    {
+      title: B('Ontwerp, evalueer en bewaar', 'Design, evaluate and preserve'),
+      pic: 'clipboard',
+      text: B(
+        'Probeer self ’n gevlegte mat of ’n kleipot maak. Ontwerp eers: waarvoor is dit, watter materiaal, watter grootte? Maak, toets en evalueer dan: Is dit sterk? Netjies? Hou dit sy vorm? Is die materiaal hernubaar?\n\nVergelyk tradisionele en moderne produkte. ’n Plastiekemmer is vinnig en goedkoop, maar plastiekafval bly lank. ’n Mandjie van gras is hernubaar en kan herstel word, maar neem langer om te maak. Vra oumas en oupas, wat die vaardighede nog ken. Dit is kennis wat bewaar moet word.',
+        'Try to make a plaited mat or a clay pot yourself. First design: what is it for, which material, what size? Then make, test and evaluate: is it strong? Neat? Does it keep its shape? Is the material renewable?\n\nCompare traditional and modern products. A plastic bucket is fast and cheap, but plastic waste lasts long. A grass basket is renewable and can be repaired, but takes longer to make. Ask grandmothers and grandfathers, who still know the skills. This is knowledge worth keeping.'),
+    },
+  ],
+  asks: [
+    A(1, ['Waaruit word tradisionele Afrika-potte gemaak?', 'What are traditional African pots made from?'], ['Klei', 'Clay'], [['Gras', 'Grass'], ['Glas', 'Glass'], ['Plastiek', 'Plastic']], ['Klei word gevorm en gebrand.', 'Clay is shaped and fired.']),
+    A(1, ['Waaruit word matte en mandjies gevleg?', 'What are mats and baskets woven from?'], ['Gras, riete, palmblare', 'Grass, reeds, palm leaves'], [['Sand en gebakte klei', 'Sand and baked clay bricks'], ['Gesmelte glas en plastiek', 'Melted glass and plastic'], ['Staal en koper uit die myn', 'Steel and copper from a mine']], ['Plantvesels is buigbaar en sterk.', 'Plant fibres are flexible and strong.']),
+    A(1, ['Waarmee word ’n tradisionele bye-korfhut gedek?', 'What is a traditional beehive hut covered with?'], ['Gras', 'Grass'], [['Glas', 'Glass'], ['Keramiekteëls', 'Ceramic tiles'], ['Gegolfde sink', 'Corrugated iron']], ['Die dak is van dekgras in lae.', 'The roof is thatching grass in layers.']),
+    A(1, ['Waaruit word die Basotho-hoed (mokorotlo) gevleg?', 'What is the Basotho hat (mokorotlo) woven from?'], ['Gras', 'Grass'], [['Klei', 'Clay'], ['Leer', 'Leather'], ['Wol', 'Wool']], ['Gras is hernubaar en plaaslik.', 'Grass is renewable and local.']),
+
+    A(2, ['Wat is weef?', 'What is weaving?'], ['Repies kruis oor en onder ’n ander stel', 'Strips cross over and under another set'], [['Klei in ’n spiraal opstapel en gladstryk', 'Stacking clay in a spiral and smoothing it'], ['Gras in bondels vasbind en op ’n dak sit', 'Tying grass in bundles and putting it on a roof'], ['Vesels met ’n magneet aan mekaar trek', 'Pulling fibres together with a magnet']], ['Oor-onder-weef maak ’n sterk, plat weefsel.', 'Over-under weaving makes a strong, flat fabric.']),
+    A(2, ['Wat is vleg (plaiting)?', 'What is plaiting?'], ['Drie of meer repies word tot ’n vlegsel gekruis', 'Three or more strips are crossed into a braid'], [['Een lang draad word om ’n pot gedraai en gebrand', 'One long thread is wound around a pot and fired'], ['Klei word gemeng en in ’n vorm gegiet', 'Clay is mixed and poured into a mould'], ['’n Lap word met ’n naald vasgestik', 'A cloth is stitched with a needle']], ['Dink aan ’n haarvlegsel.', 'Think of a braid of hair.']),
+    A(2, ['Wat is rolwerk (coiling)?', 'What is coiling?'], ['’n Bondel word in ’n spiraal gedraai en vasgestik', 'A bundle is wound in a spiral and stitched'], [['Papier word eers gekreukel en dan vasgeplak', 'Paper is first crumpled and then stuck down'], ['Kleredrade word saam in ’n hoop gegooi', 'Threads of clothing are thrown in a heap'], ['Water word stadig in ’n spiraal gegiet', 'Water is slowly poured in a spiral']], ['Potte en mandjies word so gebou.', 'Pots and baskets are built this way.']),
+    A(2, ['Hoekom word ’n kleipot gebrand?', 'Why is a clay pot fired?'], ['Dit word hard en waterdig', 'It becomes hard and waterproof'], [['Dit word sag en buigsaam', 'It becomes soft and bendy'], ['Dit word deurskynend soos glas', 'It becomes see-through like glass'], ['Dit word ligter as papier en dryf', 'It becomes lighter than paper and floats']], ['Hitte verander klei in keramiek.', 'Heat turns clay into ceramic.']),
+    A(2, ['Hoekom word dekgras in oorvleuelende lae gelê?', 'Why is thatching grass laid in overlapping layers?'], ['Reën loop van laag tot laag af', 'Rain runs from layer to layer'], [['Dit maak die dak swaarder sodat dit nie waai nie', 'It makes the roof heavier so that it does not blow away'], ['Dit maak die gras groen sodat dit mooi lyk', 'It turns the grass green so that it looks nice'], ['Dit laat sonlig deur die dak skyn', 'It lets sunlight shine through the roof']], ['Oorvleueling werk soos dakteëls.', 'Overlapping works like roof tiles.']),
+    A(2, ['Hoekom is gras en riete ’n goeie keuse as materiaal?', 'Why are grass and reeds a good choice of material?'], ['Dit groei weer, is plaaslik en dikwels gratis', 'They grow again, are local and are often free'], [['Dit is sterker as staal en breek nooit', 'They are stronger than steel and never break'], ['Dit moet van ver af ingevoer word', 'They must be imported from far away'], ['Dit brand glad nie en word nooit nat nie', 'They do not burn at all and never get wet']], ['Hernubare, plaaslike materiaal spaar geld en die omgewing.', 'Renewable local materials save money and the environment.']),
+
+    A(3, ['Wat is die regte volgorde vir ’n kleipot?', 'What is the right order for a clay pot?'], ['Klei knie, rolle opstapel, gladstryk, stadig droog, brand', 'Knead clay, stack coils, smooth, dry slowly, fire'], [['Brand, droog, rolle opstapel, klei knie, gladstryk', 'Fire, dry, stack coils, knead clay, smooth'], ['Gladstryk, brand, klei knie, rolle opstapel, droog', 'Smooth, fire, knead clay, stack coils, dry'], ['Droog, klei knie, brand, gladstryk, rolle opstapel', 'Dry, knead clay, fire, smooth, stack coils']], ['Eers die klei voorberei, dan vorm, dan droog, dan brand.', 'First prepare the clay, then shape, then dry, then fire.']),
+    A(3, ['Hoekom word soms sand of fyn gebreekte pot by die klei gemeng?', 'Why is sand or crushed old pot sometimes mixed into the clay?'], ['Dit help keer dat die pot kraak by droging en brand', 'It helps stop the pot cracking when drying and firing'], [['Dit maak die pot swaarder sodat dit nie omval nie', 'It makes the pot heavier so that it does not fall over'], ['Dit laat die pot in die vuur smelt tot glas', 'It makes the pot melt into glass in the fire'], ['Dit maak die klei klewerig sodat dit aan jou hande vassit', 'It makes the clay sticky so that it clings to your hands']], ['Die korrels maak die klei minder geneig om te krimp en te kraak.', 'The grains make the clay less likely to shrink and crack.']),
+    A(3, ['Hoekom word ’n pot stadig in die skaduwee gedroog?', 'Why is a pot dried slowly in the shade?'], ['Water verdamp nie te gou nie: geen krake', 'Water does not leave too fast, so no cracks'], [['Skaduwee verander die klei in ’n ander kleur', 'Shade changes the clay to a different colour'], ['Klei droog net as dit heeltemal donker is', 'Clay only dries when it is pitch dark'], ['Dit hou die klei vir altyd nat en sag', 'It keeps the clay soft and wet for ever']], ['Ewe stadige droging hou die pot heel.', 'Even, slow drying keeps the pot whole.']),
+    A(3, ['In ’n mat gaan ’n repie oor, onder, oor, onder. Hoe begin die volgende ry?', 'In a mat one strip goes over, under, over, under. How does the next row start?'], ['Onder, oor, onder, oor', 'Under, over, under, over'], [['Oor, onder, oor, onder', 'Over, under, over, under'], ['Oor, oor, onder, onder', 'Over, over, under, under'], ['Onder, onder, oor, oor', 'Under, under, over, over']], ['Elke ry omgekeer maak die weefsel vas.', 'Reversing each row locks the weave.']),
+    A(3, ['Watter tegniek bou ’n mandjie deur ’n bondel gras in ’n spiraal te draai en vas te stik?', 'Which technique builds a basket by winding a bundle of grass in a spiral and stitching it?'], ['Rolwerk', 'Coiling'], [['Vleg', 'Plaiting'], ['Gooi in ’n vorm', 'Casting in a mould'], ['Smelt', 'Melting']], ['Rolwerk draai en stik bondels.', 'Coiling winds and stitches bundles.']),
+    A(3, ['Watter paring is verkeerd?', 'Which pair is wrong?'], ['Klei → hoed', 'Clay → hat'], [['Riete → mat', 'Reeds → mat'], ['Palmblare → mandjie', 'Palm leaves → basket'], ['Klei → pot', 'Clay → pot']], ['’n Hoed word van gras gevleg, nie van klei nie.', 'A hat is woven from grass, not made from clay.']),
+    A(3, ['Hoekom word dekgras gesny nadat dit sy saad laat val het?', 'Why is thatching grass cut after it has dropped its seed?'], ['Sodat die gras volgende jaar weer kan groei', 'So that the grass can grow again next year'], [['Saad is giftig en maak die gras onbruikbaar', 'Seed is poisonous and makes the grass unusable'], ['Gras sonder saad is altyd groener as gras met saad', 'Grass without seed is always greener than grass with seed'], ['Dit maak die gras swaarder om te dra', 'It makes the grass heavier to carry']], ['Die saad gee nuwe gras vir die volgende seisoen.', 'The seed gives new grass for the next season.']),
+
+    A(4, ['Hoekom hou ’n dik grasdak ’n huis koel?', 'Why does a thick grass roof keep a house cool?'], ['Die dik laag droë gras vang lug vas en hou hitte uit', 'The thick dry grass traps air and keeps heat out'], [['Gras trek altyd ys uit die grond na bo', 'Grass always pulls ice up from the ground'], ['Gras is blink en weerkaats alle sonlig soos ’n spieël', 'Grass is shiny and reflects all sunlight like a mirror'], ['Gras maak die dak swaar en swaar dinge is koud', 'Grass makes the roof heavy and heavy things are cold']], ['Vasgevangde lug in gras is ’n goeie hitte-isoleerder.', 'Air trapped in grass is a good heat insulator.']),
+    A(4, ['’n Pottebakker wil hê haar pot moet water hou. Watter verbetering help die meeste?', 'A potter wants her pot to hold water. Which improvement helps most?'], ['Die klei goed knie, gladstryk en lank genoeg brand', 'Knead well, smooth and polish, and fire long enough'], [['Die pot net in die son droog laat word en nooit brand nie', 'Let the pot dry in the sun and never fire it'], ['Die wande so dun as papier maak sodat dit ligter is', 'Make the walls as thin as paper so that it is lighter'], ['Gate in die kant steek om dit te lug', 'Poke holes in the side to air it']], ['Goed gekniede, gebrande klei is die waterdigste.', 'Well kneaded, fired clay is the most waterproof.']),
+    A(4, ['Watter stelling oor ’n plastiekemmer en ’n grasmandjie is regverdig?', 'Which statement about a plastic bucket and a grass basket is fair?'], ['Plastiek is vinnig; gras is hernubaar en herstelbaar', 'Plastic is quick; grass is renewable and repairable'], [['Gras is altyd swakker en nutteloos teenoor plastiek', 'Grass is always weaker and useless compared with plastic'], ['Plastiek is hernubaar en gras is dit glad nie', 'Plastic is renewable and grass is not at all'], ['Albei is in elke opsig presies dieselfde en ewe goed', 'Both are exactly the same in every single way']], ['Elke materiaal het voor- en nadele.', 'Each material has advantages and disadvantages.']),
+    A(4, ['’n Wewer maak 2 matte per dag, elk met 60 riete. Hoeveel riete in 5 dae?', 'A weaver makes 2 mats a day, each with 60 reeds. How many reeds in 5 days?'], ['600', '600'], [['120', '120'], ['300', '300'], ['660', '660']], ['2 × 60 = 120 per dag; 120 × 5 = 600.', '2 × 60 = 120 per day; 120 × 5 = 600.']),
+    A(4, ['Hoekom is ’n styf gevlegte mandjie sterker as ’n los bondel gras?', 'Why is a tightly woven basket stronger than a loose bundle of grass?'], ['Baie repies grip aan mekaar en deel die las', 'Many strips grip each other and share the load'], [['Gevlegte gras is altyd van sterker plante gemaak', 'Woven grass is always made from stronger plants'], ['Elke repie is in die mandjie dikker as daarbuite', 'Every strip is thicker in the basket than outside it'], ['Los gras is hard en breek nie, maar ’n mandjie is sag', 'Loose grass is hard and does not break, but a basket is soft']], ['Een repie is swak; saam gevleg dra hulle baie.', 'One strip is weak; woven together they carry a lot.']),
+    A(4, ['Pot 1 is 1 dag in die son gedroog en kraak ná brand. Pot 2 is 5 dae in die skaduwee gedroog en is heel. Watter gevolgtrekking is die beste?', 'Pot 1 is dried 1 day in the sun and cracks after firing. Pot 2 is dried 5 days in the shade and is whole. Which conclusion is best?'], ['Stadige droging help waarskynlik; herhaal die toets', 'Slow drying probably helps; repeat it with more pots'], [['Skaduwee gee altyd heel potte, ongeag enigiets anders', 'Shade always gives whole pots, whatever else happens'], ['Die toets bewys niks, want dit was net twee potte', 'The test proves nothing, because it was only two pots'], ['Son maak potte sterker, maar die eerste pot was ongelukkig', 'Sun makes pots stronger, but the first pot was unlucky']], ['Een verandering is gemaak (droging), maar twee potte is min; herhaal.', 'One change was made (drying), but two pots is few; repeat.']),
+
+    A(5, ['’n Kooperasie wil mandjies aan toeriste verkoop en die tradisie lewendig hou. Watter plan is die beste?', 'A cooperative wants to sell baskets to tourists and keep the tradition alive. Which plan is best?'], ['Regverdig betaal, volhoubaar oes en jongmense leer', 'Pay fairly, harvest sustainably and teach the young'], [['Die goedkoopste plastiekmandjies invoer en die vaardighede vergeet', 'Import the cheapest plastic baskets and forget the skills'], ['Al die palmblare oes sodat meer mandjies gemaak word', 'Harvest all the palm leaves so that more baskets are made'], ['Die vaardighede geheim hou en aan niemand leer nie', 'Keep the skills secret and teach nobody']], ['Volhoubaar beteken dat die bron en die kennis bly.', 'Sustainable means the resource and the knowledge stay.']),
+    A(5, ['’n Ontwerper wil ’n beter dak vir ’n hut maak met plaaslike materiaal. Watter idee bou die beste op tradisionele verwerking?', 'A designer wants to make a better roof for a hut from local materials. Which idea builds best on traditional processing?'], ['Dik, oorvleuelende lae gras op ’n stewige raam', 'Thick overlapping layers of grass on a firm frame'], [['Een enkele laag los gras sonder enige raam gebruik', 'Use a single layer of loose grass without a frame'], ['Die dak van gewone papier maak en dit dan verf', 'Make the roof from ordinary paper and paint it'], ['Die gras plat uitsprei sonder enige oorvleueling', 'Spread the grass flat without any overlap']], ['Oorvleueling en ’n stewige raam hou die reën uit.', 'Overlap and a firm frame keep the rain out.']),
+    A(5, ['Waarom is dit nie genoeg om net ’n tradisionele produk in ’n boek te beskryf nie?', 'Why is it not enough just to describe a traditional product in a book?'], ['Die vaardigheid moet ook aan nuwe mense oorgedra word', 'The skill itself must also be passed on to new people'], [['’n Boek kan nooit iets beskryf nie en is daarom nutteloos', 'A book can never describe anything and is therefore useless'], ['Net oumas mag so ’n produk ooit aanraak', 'Only grandmothers may ever touch such a product'], ['Tradisionele produkte werk nie sonder ’n boek nie', 'Traditional products do not work without a book']], ['Vaardighede leer jy deur te doen en te kyk.', 'You learn skills by doing and watching.']),
+  ],
+};
+
 // =====================================================================
-export const UNITS_TECH30: Unit[] = [unitStrengthening, unitRaw, unitSkeleton, unitProcessedUses];
+export const UNITS_TECH30: Unit[] = [unitStrengthening, unitRaw, unitSkeleton, unitProcessedUses, unitTrad];
