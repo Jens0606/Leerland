@@ -33,6 +33,8 @@ jobs:
       - run: npm run build
         env:
           BASE_PATH: /${{ github.event.repository.name }}/
+          # '1' leaves the voice of the lessons and Bible stories out of the website (the full voice is about 1 GB: too big for Pages); '0' ships everything
+          LEERLAND_WEB_LITE: '1'
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

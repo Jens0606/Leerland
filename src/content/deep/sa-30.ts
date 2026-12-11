@@ -77,8 +77,8 @@ const farming: Unit = {
       title: B(`Vrugteboerdery: 'n gevallestudie`, `Fruit farming: a case study`),
       pic: 'tangerine',
       text: B(
-        `Suid-Afrika kweek vrugte vir eie gebruik en vir uitvoer. Sitrusvrugte (lemoene, suurlemoene, pomelo's) het warm weer en min ryp nodig. Hulle word in Limpopo, Mpumalanga, die Oos-Kaap en die Wes-Kaap gekweek, met besproeiing. Appels, pere en druiwe doen goed waar die winters koel en die somers sonnig is: in die Wes-Kaap.\n\nVrugteplase gee werk aan baie plukkers en pakkers. Die vrugte gaan in koelkamers en skepe na ver markte.`,
-        `South Africa grows fruit for itself and for export. Citrus fruits (oranges, lemons, grapefruit) need warm weather and little frost. They grow in Limpopo, Mpumalanga, the Eastern Cape and the Western Cape, with irrigation. Apples, pears and grapes do well where winters are cool and summers sunny: in the Western Cape.\n\nFruit farms give work to many pickers and packers. The fruit travels in cold stores and ships to faraway markets.`,
+        `Op die kaart sien jy: vrugte volg die klimaat. Sitrusvrugte (lemoene, suurlemoene, pomelo's) het warm weer en min ryp nodig, daarom groei hulle in die noordelike en oostelike dele (Limpopo, Mpumalanga, Oos-Kaap), met besproeiing. Appels, pere en druiwe hou van koel winters en sonnige somers: die Wes-Kaap.`,
+        `On the map you can see that fruit follows the climate. Citrus fruits (oranges, lemons, grapefruit) need warm weather and little frost, so they grow in the northern and eastern parts (Limpopo, Mpumalanga, Eastern Cape), with irrigation. Apples, pears and grapes like cool winters and sunny summers: the Western Cape.`,
       ),
       fun: B(`Rooibos-tee groei van nature net in 'n klein streek van die wêreld: die Sederberge in die Wes-Kaap.`, `Rooibos tea grows naturally in only one small region of the world: the Cederberg in the Western Cape.`),
     },
@@ -86,8 +86,8 @@ const farming: Unit = {
       title: B(`Vee: grootvee, kleinvee en pluimvee`, `Livestock: large stock, small stock and poultry`),
       pic: 'cow',
       text: B(
-        `Grootvee is beeste, wat vir vleis (beesvleis) en melk aangehou word. Kleinvee is skape en bokke, vir vleis, wol en mohair. Pluimvee is hoenders, eende en kalkoene, vir vleis en eiers.\n\nIn droë gebiede soos die Karoo is daar min gras en struike. Daarom gebruik boere groot plase vir skape en bokke. Beeste wei in die nattiger ooste en op die grasvelde. 'n Goeie boer gee sy diere skaduwee, skoon water, genoeg kos en 'n veearts se sorg wanneer hulle siek is.`,
-        `Large stock are cattle, kept for meat (beef) and milk. Small stock are sheep and goats, kept for meat, wool and mohair. Poultry are chickens, ducks and turkeys, kept for meat and eggs.\n\nIn dry areas such as the Karoo there is little grass and few shrubs. That is why farmers use big farms for sheep and goats. Cattle graze in the wetter east and on the grasslands. A good farmer gives animals shade, clean water, enough food and a vet's care when they are ill.`,
+        `Grootvee is beeste, wat vir vleis (beesvleis) en melk aangehou word. Kleinvee is skape en bokke, vir vleis, wol en mohair. Pluimvee is hoenders, eende en kalkoene, vir vleis en eiers.\n\nIn droë gebiede soos die Karoo is daar min gras en struike. Daarom gebruik boere groot plase vir skape en bokke. Beeste wei in die nattiger ooste en op die grasvelde. Goeie boere gee hulle skaduwee en skoon water.`,
+        `Large stock are cattle, kept for meat (beef) and milk. Small stock are sheep and goats, kept for meat, wool and mohair. Poultry are chickens, ducks and turkeys, kept for meat and eggs.\n\nIn dry areas such as the Karoo there is little grass and few shrubs. That is why farmers use big farms for sheep and goats. Cattle graze in the wetter east and on the grasslands. Good farmers give them shade and clean water.`,
       ),
     },
     {

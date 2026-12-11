@@ -176,8 +176,8 @@ const elections: Unit = {
         ],
       },
       text: B(
-        `Op verkiesingsdag gaan jy na jou stemlokaal, gewoonlik 'n skool of saal. Daar kyk 'n amptenaar jou ID en jou naam op die kieserslys na. Jou duim word met onuitwisbare ink gemerk sodat jy nie twee keer kan stem nie.\n\nJy kry 'n stembrief met die partye se name en emblems. In 'n stemhokkie, waar niemand kan kyk nie, maak jy een X langs jou keuse. Dit is 'n geheime stem. Jy vou die stembrief toe en gooi dit in die stembus. Niemand mag jou dwing nie.`,
-        `On election day you go to your voting station, usually a school or hall. There an official checks your ID and your name on the voters' roll. Your thumb is marked with indelible ink so that you cannot vote twice.\n\nYou get a ballot paper with the parties' names and logos. In a voting booth, where nobody can look, you make one X beside your choice. This is a secret ballot. You fold the ballot paper and put it in the ballot box. Nobody may force you.`,
+        `Op verkiesingsdag kyk 'n amptenaar by jou stemlokaal jou ID en jou naam op die kieserslys na, en jou duim kry onuitwisbare ink. Die res is dieselfde as in 1994: 'n geheime X langs die party van jou keuse, en die stembrief in die stembus. Vandag stem jy vir die nasionale en die provinsiale wetgewer.`,
+        `On election day an official at your voting station checks your ID and your name on the voters' roll, and your thumb gets indelible ink. The rest is the same as in 1994: a secret X beside the party of your choice, and the ballot paper into the ballot box. Today you vote for the national and the provincial legislature.`,
       ),
     },
     {

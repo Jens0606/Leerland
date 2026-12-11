@@ -12,13 +12,13 @@ A play-and-learn app for children from about 3 to 11, in **Afrikaans and English
 
 | | |
 |---|---|
-| **Five levels** | Easy, medium, hard, very hard, extremely hard. Medium opens after 3 rounds with three stars on easy, hard after 5 on medium, very hard after 8 on hard, extremely hard after 12 on very hard. Each level pays 0, 10, 20, 30 and 40 percent more, is judged more strictly, and from hard up the clock runs (if a parent allows it; shorter at the top). |
-| **Five kinds of points** | Letter and English games pay *plant* points (fields and trees); stories and Play Together pay *animal* points (animals and pens); Number Island pays *building* points (buildings, land, workers); Thinking Island pays *decoration* points; a few general stars come with a good round and buy anything. The shop shows the kind beside every price and the top bar shows what the child has. |
+| **Three tiers of 100 levels** | Every game and every lesson course has a map of levels: Easy, Medium and Hard (turtle, rabbit, leopard), 100 levels each, 300 in one climb. Each level is 0.25% harder than the one before (`difficulty = 1.0025^n`, see `src/levels.ts`). The next tier opens from level 50 of the one below (and Medium needs 3, Hard 6 rounds with three stars). Each tier pays more and is judged more strictly; on Hard the clock runs (if a parent allows it). The first level of a lesson unit shows the lesson (with a Skip button), the next levels ask more difficult questions about it. |
+| **Kinds of points** | Letter and English games pay *plant* points (fields and trees); stories and Play Together pay *animal* points (animals and pens); Number Island pays *building* points (buildings, land, workers); Thinking Island pays *decoration* points; a few general stars come with a good round and buy anything. The shop shows the kind beside every price and the top bar shows what the child has. |
 | **No grinding** | The same game again within twenty minutes pays less each time (100, 100, 80, 60, 40, 25 percent), but always at least one point. |
 | **Girl or boy** | Asked when a child is added (and changeable in the parents' area); it only picks which stickers are shown. |
-| **Stickers** | Only rounds with three stars give one. Every game has its own collection of 50; a full collection is made better by harder rounds. Four tiers: grey (easy), coloured (medium), gold (hard), shiny (very and extremely hard). Themes by age and gender: ice princesses, snowflake queens, pop idols, glowing singers, axolotls and cute animals; cars, trucks, robots, dinosaurs, rockets, heroes. All drawn in the app (`ui/sticker-art.ts`), none copied from anything. |
+| **Stickers** | A sticker for every tenth level. Every game has its own collection of 50; a full collection is made better by harder levels. Three tiers: grey (easy), coloured (medium), gold (hard); the top of the Hard map is shiny. Themes by age and gender: ice princesses, snowflake queens, pop idols, glowing singers, axolotls and cute animals; cars, trucks, robots, dinosaurs, rockets, heroes. All drawn in the app (`ui/sticker-art.ts`), none copied from anything. |
 | **My Sticker Book** | Beside My Farm on the map: guided pages (50 numbered slots per game) or a free board to place and drag stickers. |
-| **My Journey** | A trail of five stops for every game on the map button; a stop lights when there were three stars at that level. |
+| **My Journey** | A trail of stops for every game on the map button; a stop lights when its level has been passed. |
 
 ## Install the Android app (recommended)
 
@@ -49,13 +49,14 @@ The app has its own built-in voice, so it speaks on any tablet.
 2. Choose a **parent PIN** of four digits and enter it twice. It locks the parents' area. **Write it down**: it cannot be recovered. If it is forgotten, the app has to be uninstalled and installed again, and everyone starts from the beginning.
 3. Add each child: a first name, an animal and a colour. The name stays on the tablet.
 
-After that the app opens on **"Who is playing today?"**. A child taps their animal, chooses the **age level** (3–5, 6–8 or 9–11) and **how much of a challenge** (five levels: easy, medium, hard, very hard, extremely hard; a level is earned by rounds with three stars at the one before it), and taps **Play**. The choice of last time is already selected.
+After that the app opens on **"Who is playing today?"**. A child taps their animal, chooses the **age level** (3–5, 6–8 or 9–11), chooses a game and a level on its map (three tiers of 100 levels: easy, medium, hard), and plays. The choice of last time is already selected.
 
 ## What is in it now
 
 | | |
 |---|---|
-| **A map with islands** | Letter Island, Number Island, Thinking Island, English Island, Story Island, the Drawing and Colouring Island and the island for two (Play together), each with something for every age level, and the child's own farm. |
+| **A map with 16 islands** | Reading and Writing, Afrikaans, English, isiZulu, Mathematics, Natural Sciences, Life Sciences, Technology, Geography, History, Social Sciences, Life Skills, Creative Arts, Thinking, the Bible Island and Play together, each with something for every age level, and the child's own farm. The games described below sit on these islands. |
+| **Lesson courses** | 12 deep courses (body, space, earth, science, technology, South Africa, history, maths, English, Afrikaans, geography, life skills): 798 lesson units, 3 344 lesson pages and 17 554 questions (numbers from `npm run count`). A unit is a short lesson of 4 to 6 pages with pictures and diagrams, then a bank of at least 24 questions (14 for ages 6–8) of five degrees of difficulty. Also 148 Bible stories, 165 picture stories and 245 offline tasks. |
 | **Write letters** (3–5, 6–8) | Every letter, capital and small: the app shows how it is written, then the child traces it with the pen or a finger, starting at the green dot. The voice says the letter's **sound** and a word that starts with it, with a picture. |
 | **Hear the sound** (3–5, 6–8) | The voice says the sound of a letter; which picture starts with it? Tapping a picture says its word. Later the letter is no longer shown, and at the last step there is only the letter, without its sound. |
 | **First letter** (3–5, 6–8) | A picture and its word; which letter does the word start with? Tapping a letter says its sound. Later come letters that are easily mixed up (b d p, m n), and the last letter of a word. |
@@ -100,10 +101,10 @@ After that the app opens on **"Who is playing today?"**. A child taps their anim
 | **Gentle with mistakes** | No red crosses. A hint and a second try; then the answer is shown and the question comes back later. |
 | **Stars** | One to three stars for every round. Stars are only ever added, never taken away. They are the coins for the child's farm. |
 | **My Farm** | Every child has a farm of their own that grows only through the learning games (see below). |
-| **Challenge level** | At the leopard level (never for 3–5) a clock runs and there is a score to beat. A parent can switch the clock off. |
+| **Hard tier** | On the Hard tier (never for 3–5) a clock runs and there is a score to beat. A parent can switch the clock off. |
 | **Read to me** | A speaker button on every screen says what is written. |
 | **Two languages** | The AF / EN button switches between Afrikaans and English; the app remembers it for each child. |
-| **Parents' area** | Behind the PIN: add or change children, **progress** for each child, a **play-time limit** for each child, switch the voice, the sound effects, the music and the clock on or off, change the language and the PIN, and see when a newer version is ready. |
+| **Parents' area** | Behind the PIN: add or change children, a **test profile** (free stars and levels for trying things; never counted in reports), **progress** and a **term report card** (marks by subject with curriculum codes, printable) for each child, **offline tasks** that a parent marks, a **play-time limit** for each child, switch the voice, the sound effects, the music and the clock on or off, change the language and the PIN, and see when a newer version is ready. |
 
 ### The parents' area: progress and play time
 
@@ -150,6 +151,8 @@ The voice is made in advance by a speech engine ([Piper](https://github.com/OHF-
 
 ---
 
+For a guide in plain language (what each part does, what still needs a person), see [docs/README-for-parents.md](docs/README-for-parents.md).
+
 ## For developers
 
 One web app (Vite + TypeScript, an installable PWA), wrapped as an Android app with Capacitor. No server; everything is stored on the device (IndexedDB).
@@ -159,6 +162,8 @@ npm ci
 npm run dev          # the website, on this computer
 npm test             # unit tests
 npm run build        # the website (dist/)
+LEERLAND_WEB_LITE=1 npm run build   # the website without the voice of the lessons and Bible stories (what GitHub Pages gets)
+npm run count        # counts islands, lesson units, questions ...
 npm run build:app    # the web part of the Android app (dist-app/) and `cap sync`
 ```
 
@@ -175,10 +180,12 @@ node tests/browser/parents.cjs 1280 800       # progress, play-time limits and t
 node tests/browser/english.cjs 1280 800       # the games of English Island, every step of each
 node tests/browser/tales.cjs 1280 800         # Story Island: every page and every question of every story
 node tests/browser/draw.cjs 1280 800          # the Drawing and Colouring Island (DRAW_ALL=1 opens every colouring page)
-node tests/browser/levels.cjs 1280 800        # five levels, points, stickers, sticker book, journey
+node tests/browser/levels.cjs 1280 800        # levels, points, stickers, sticker book, journey
 node tests/browser/duel.cjs 1280 800          # Play together: who plays, face to face, all five games, two touches at once, stars, the end screen
 node tests/browser/walk.cjs tablet 1280 800   # a picture of every screen, in build/shots/
 ```
+
+**The voice and the size of the website.** The main voice of each language (`public/voice/af.bin`, `en.bin`, about 100 MB each) holds the games and menus; every Bible story and every lesson unit has a pack of its own (`voice/bible/<story>/`, `voice/deep/<unit>/`), loaded when it opens. With the real voice all of it is about 1 GB (the APK is 1.03 GB), too much for GitHub Pages (about 1 GB), so `deploy.yml` builds the website with `LEERLAND_WEB_LITE=1`, which leaves the story and lesson packs out (about 0.25 GB); a missing pack is skipped quietly and the app just does not speak that text. The Android app has everything. The service worker (`vite.config.ts`) precaches only the app shell (about 17 MB) and keeps the voice files (whole files, no range requests) in runtime caches the first time they are heard, so the website's voice also works offline afterwards.
 
 The voice clips are made in the GitHub build (`.github/actions/voice`, `scripts/make-voice.py`) from the list of everything the app can say (`src/voice/phrases.ts`), and cached until that list changes.
 
