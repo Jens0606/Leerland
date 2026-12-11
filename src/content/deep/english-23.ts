@@ -50,6 +50,7 @@ const U22: Unit = {
   blurb: B('Watter woord kom eerste? Leer om woorde in volgorde te sit.', 'Which word comes first? Learn to put words in order.'),
   pic: 'books',
   ages: ['6-8'],
+  caps: [{ grade: 1, term: 2, subject: 'English Home Language', topic: 'Writing: Word bank by first letter' }, { grade: 2, term: 4, subject: 'English Home Language', topic: 'Language Structure and Use: Alphabetical order and the dictionary' }, { grade: 3, term: 1, subject: 'English Home Language', topic: 'Phonics: Alphabetical order' }, { grade: 3, term: 3, subject: 'English Home Language', topic: 'Reading and Viewing: Using a dictionary' }],
   pages: [
     pg('The alphabet', 'The alphabet has 26 letters. They always come in the same order: a, b, c, d, and so on to z.\n\nThis is alphabet order.', { pic: 'input-latin-lowercase', fun: 'The word alphabet comes from the first two Greek letters, alpha and beta.' }),
     pg('Words in order', 'To put words in order, look at the first letter.\n\nant comes before bus, because a comes before b.\n\nIf the first letters are the same, look at the next letter. cat comes before cow, because a comes before o.', { pic: 'books' }),
@@ -114,6 +115,7 @@ const U23: Unit = {
   blurb: B('ŉ Hoofletter voor, ŉ punt agter: bou sinne soos ŉ trein.', 'A capital letter at the front, a full stop at the back: build sentences like a train.'),
   pic: 'memo',
   ages: ['6-8'],
+  caps: [{ grade: 1, term: 1, subject: 'English Home Language', topic: 'Listening and Speaking: The terms sentence, capital letter, full stop' }, { grade: 1, term: 4, subject: 'English Home Language', topic: 'Writing: Capital letter and full stop' }, { grade: 2, term: 2, subject: 'English Home Language', topic: 'Writing: Capital letters and punctuation' }],
   pages: [
     pg('A sentence', 'A sentence tells a whole idea.\n\nThe dog runs.\n\nIt says who or what, and what they do.', { pic: 'dog-face', fun: 'A sentence can be as short as one word: Run!' }),
     pg(
@@ -160,6 +162,7 @@ const U24: Unit = {
   blurb: B('Punt, vraagteken, uitroepteken en komma: kleinighede wat groot verskil maak.', 'Full stop, question mark, exclamation mark and comma: small marks that matter.'),
   pic: 'red-question-mark',
   ages: ['6-8'],
+  caps: [{ grade: 1, term: 1, subject: 'English Home Language', topic: 'Reading: Punctuation marks' }, { grade: 2, term: 2, subject: 'English Home Language', topic: 'Writing: Full stop, comma, question mark, exclamation mark' }, { grade: 3, term: 1, subject: 'English Home Language', topic: 'Writing: Inverted commas in direct speech' }],
   pages: [
     pg('Telling and asking', 'A telling sentence ends with a full stop.\n\nI like pap.\n\nA question ends with a question mark.\n\nDo you like pap?', { pic: 'red-question-mark', fun: 'The question mark was first used about 1 200 years ago.' }),
     pg('Shouting', 'An exclamation mark shows a shout or a big feeling.\n\nStop that taxi!\n\nWow, a lion!', { pic: 'red-exclamation-mark' }),
@@ -196,6 +199,7 @@ const U25: Unit = {
   blurb: B('Mense, diere, plekke en dinge het almal name.', 'People, animals, places and things all have names.'),
   pic: 'label',
   ages: ['6-8'],
+  caps: [{ grade: 1, term: 3, subject: 'English Home Language', topic: 'Writing: Nouns (with help)' }, { grade: 2, term: 3, subject: 'English Home Language', topic: 'Language Structure and Use: Nouns' }, { grade: 2, term: 4, subject: 'English Home Language', topic: 'Language Structure and Use: Nouns' }],
   pages: [
     pg('Naming words', 'A noun is a naming word.\n\nIt names a person, an animal, a place or a thing.\n\nteacher, hen, school, chair', { pic: 'teacher', fun: 'Nouns are the biggest group of words in English.' }),
     pg('Special names', 'Some nouns are special names. They start with a capital letter.\n\nSipho\nDurban\nTable Mountain', { pic: 'mountain' }),
@@ -241,6 +245,7 @@ const U26: Unit = {
   blurb: B('Gister, vandag, môre: wanneer gebeur dit?', 'Yesterday, today, tomorrow: when does it happen?'),
   pic: 'person-running',
   ages: ['6-8'],
+  caps: [{ grade: 1, term: 3, subject: 'English Home Language', topic: 'Writing: Past tense (with help)' }, { grade: 1, term: 4, subject: 'English Home Language', topic: 'Writing: Present and past tense' }, { grade: 2, term: 2, subject: 'English Home Language', topic: 'Writing: Present and past tense' }, { grade: 2, term: 3, subject: 'English Home Language', topic: 'Writing: Present, past and future tense' }, { grade: 3, term: 2, subject: 'English Home Language', topic: 'Writing: Present and past progressive' }],
   pages: [
     pg('Doing words', 'A verb is a doing word.\n\nrun, jump, eat, sleep\n\nZola kicks the ball.\n\nKicks is the verb.', { pic: 'person-running', fun: 'Every sentence needs a verb.' }),
     pg(
@@ -287,6 +292,7 @@ const U27: Unit = {
   blurb: B('Groot, rooi, sag, vinnig: maak sinne kleurryk.', 'Big, red, soft, quickly: make sentences colourful.'),
   pic: 'artist-palette',
   ages: ['6-8'],
+  caps: [{ grade: 2, term: 4, subject: 'English Home Language', topic: 'Language Structure and Use: Adjectives' }, { grade: 3, term: 2, subject: 'English Home Language', topic: 'Writing: Adjectives and adverbs' }, { grade: 3, term: 3, subject: 'English Home Language', topic: 'Writing: Adjectives and adverbs' }],
   pages: [
     pg('Describing words', 'An adjective is a describing word.\n\nIt tells us more about a noun.\n\na big dog\na red hat\na soft bed', { pic: 'elephant', fun: 'A good describing word can make a picture in your mind.' }),
     pg('How words', 'Some words tell us how something happens. They are adverbs.\n\nThe snail crawls slowly.\n\nThe cheetah runs quickly.', { pic: 'snail' }),
@@ -322,6 +328,7 @@ const U28: Unit = {
   blurb: B('Wie praat? Wie word bedoel? Kies die regte woordjie.', 'Who is talking? Who is meant? Pick the right small word.'),
   pic: 'busts-in-silhouette',
   ages: ['6-8'],
+  caps: [{ grade: 1, term: 3, subject: 'English Home Language', topic: 'Writing: Pronouns I, you, she, he, it (with help)' }, { grade: 2, term: 3, subject: 'English Home Language', topic: 'Language Structure and Use: Pronouns' }],
   pages: [
     pg('I and you', 'A pronoun is a small word that takes the place of a noun.\n\nI means me. You means the person I talk to.', { pic: 'speaking-head', fun: 'We use pronouns so we do not say the same name again and again.' }),
     pg('He, she, it', 'He is for one boy or man.\nShe is for one girl or woman.\nIt is for one thing or animal.\n\nZola is my sister. She is kind.', { pic: 'girl' }),
@@ -368,6 +375,7 @@ const U29: Unit = {
   blurb: B('In, op, onder, agter: waar is die bal?', 'In, on, under, behind: where is the ball?'),
   pic: 'round-pushpin',
   ages: ['6-8'],
+  caps: [{ grade: 1, term: 4, subject: 'English Home Language', topic: 'Writing: Prepositions' }, { grade: 2, term: 2, subject: 'English Home Language', topic: 'Writing: Prepositions' }, { grade: 2, term: 4, subject: 'English Home Language', topic: 'Language Structure and Use: Prepositions' }],
   pages: [
     pg('Where is it?', 'Place words tell us where something is.\n\nThe ball is on the table.\nThe ball is under the table.', { pic: 'soccer-ball', fun: 'Place words are tiny, but a sentence changes a lot if you swap one.' }),
     pg(
@@ -414,6 +422,7 @@ const U30: Unit = {
   blurb: B('Een kat, drie katte. Wat gebeur met die woord?', 'One cat, three cats. What happens to the word?'),
   pic: 'paw-prints',
   ages: ['6-8'],
+  caps: [{ grade: 1, term: 4, subject: 'English Home Language', topic: 'Writing: Plurals with s and es' }, { grade: 2, term: 3, subject: 'English Home Language', topic: 'Writing: Apostrophes in contractions' }, { grade: 2, term: 4, subject: 'English Home Language', topic: 'Reading: Apostrophes in contractions and possession' }, { grade: 3, term: 4, subject: 'English Home Language', topic: 'Writing: Apostrophes in contractions and possession' }],
   pages: [
     pg('One and many', 'Singular means one. Plural means more than one.\n\none cat, two cats\n\nMost words add s.', { pic: 'cat-face', fun: 'In English, the word sheep has the same plural as singular.' }),
     pg('es, ies and special words', 'After s, x, sh and ch we add es: box, boxes; dish, dishes.\n\nbaby, babies.\n\nSpecial words: child, children; mouse, mice; foot, feet.', { pic: 'package' }),
@@ -450,6 +459,7 @@ const U31: Unit = {
   blurb: B('Vertel, vra of beveel? En hoe bind ons twee idees?', 'Tell, ask or command? And how do we join two ideas?'),
   pic: 'link',
   ages: ['6-8'],
+  caps: [{ grade: 3, term: 3, subject: 'English Home Language', topic: 'Writing: Statements, questions and commands' }, { grade: 3, term: 3, subject: 'English Home Language', topic: 'Writing: Joining sentences with and and but' }, { grade: 3, term: 4, subject: 'English Home Language', topic: 'Language Structure and Use: Subject, verb, object; conjunctions' }],
   pages: [
     pg('Tell, ask, command', 'A statement tells something.\nA question asks something.\nA command tells someone to do something.\n\nThe sun is hot.\nIs it hot?\nDrink water.', { pic: 'speech-balloon', fun: 'A command can be only one word: Stop!' }),
     pg('Doer and doing', 'Most sentences have a doer and a doing word.\n\nTom kicks the ball.\n\nTom is the doer. Kicks is the doing word.', { pic: 'soccer-ball' }),

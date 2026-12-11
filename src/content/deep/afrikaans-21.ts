@@ -50,6 +50,7 @@ const U1: Unit = {
   blurb: B('Spring op die klanke en plak hulle aanmekaar tot een woord.', 'Hop on the sounds and glue them into one word.'),
   pic: 'cat-face',
   ages: ['6-8'],
+  caps: [{ grade: 1, term: 1, subject: 'Afrikaans Huistaal', topic: 'Phonics: Blending, segmenting and substituting sounds' }, { grade: 1, term: 2, subject: 'Afrikaans Huistaal', topic: 'Phonics: Beginning and ending sounds; onset and rime' }, { grade: 1, term: 3, subject: 'Afrikaans Huistaal', topic: 'Phonics: Building three-letter words' }],
   pages: [
     pg('Klanke maak woorde', 'Hoor die klanke: k, a, t. Plak hulle aanmekaar. Nou hoor jy: kat!', { pic: 'cat-face', fun: 'Jou mond maak die klanke een vir een.' }),
     pg('Spring op die klanke', 'Spring van klank tot klank. Plak hulle vinnig aanmekaar. Dan is dit een woord.', {
@@ -105,6 +106,7 @@ const U2: Unit = {
   blurb: B('Woorde wat dieselfde einde het, is familie en hulle rym.', 'Words with the same ending are a family, and they rhyme.'),
   pic: 'family',
   ages: ['6-8'],
+  caps: [{ grade: 1, term: 2, subject: 'Afrikaans Huistaal', topic: 'Phonics: Word families (-at, -ek, -op, -ut ...)' }, { grade: 2, term: 1, subject: 'Afrikaans Huistaal', topic: 'Phonics: Rhyming words and word families' }],
   pages: [
     pg('Kat, mat en vat', 'Kat, mat en vat is \'n woordfamilie. Hulle eindig almal op at. Hulle rym.', { pic: 'cat-face', fun: 'Rym beteken die einde klink dieselfde.' }),
     pg('Die ak-boom', 'Hierdie boom is die ak-familie. Sit \'n nuwe letter voor ak. Dan kry jy sak, tak, bak en rak.', {
@@ -151,6 +153,7 @@ const U3: Unit = {
   blurb: B('Twee dieselfde letters maak een lang klank.', 'Two of the same letter make one long sound.'),
   pic: 'cheese-wedge',
   ages: ['6-8'],
+  caps: [{ grade: 1, term: 3, subject: 'Afrikaans Huistaal', topic: 'Phonics: Dubbelklanke aa, ee, oo, uu' }, { grade: 2, term: 1, subject: 'Afrikaans Huistaal', topic: 'Phonics: Revision of dubbelklanke' }],
   pages: [
     pg('Twee dieselfde letters', 'Twee dieselfde letters maak een lang klank. Dit is dubbelklanke: aa, ee, oo en uu.', { pic: 'cheese-wedge', fun: 'Kaas het twee a\'s, maar jy hoor een lang klank.' }),
     pg('Vier woorde', 'Kaas het aa. Beer het ee. Loop het oo. Vuur het uu. Sê hulle hardop!', { pic: 'bear', fun: 'Beer het ee en vuur het uu.' }),
@@ -186,6 +189,7 @@ const U4: Unit = {
   blurb: B('ie, oe, ou, ui, eu, ei: twee verskillende letters, een klank.', 'ie, oe, ou, ui, eu, ei: two different letters, one sound.'),
   pic: 'ant',
   ages: ['6-8'],
+  caps: [{ grade: 1, term: 4, subject: 'Afrikaans Huistaal', topic: 'Phonics: Sounds with two vowels (ie, oe, ou, ui, eu, ei)' }, { grade: 2, term: 1, subject: 'Afrikaans Huistaal', topic: 'Phonics: Revision of two-vowel sounds' }],
   pages: [
     pg('Twee verskillende letters', 'Hier is twee verskillende vokale. Saam maak hulle een klank: ie, oe, ou, ui, eu en ei.', { pic: 'ant', fun: 'Die woord die het ook ie.' }),
     pg('ie, oe en ou', 'Mier het ie. Koek het oe. Kous het ou. Hoor die klank in elke woord.', { pic: 'cookie' }),
@@ -221,6 +225,7 @@ const U5: Unit = {
   blurb: B('Drie letters, een lang klank: braai, rooi, roei, sneeu.', 'Three letters, one long sound: braai, rooi, roei, sneeu.'),
   pic: 'cut-of-meat',
   ages: ['6-8'],
+  caps: [{ grade: 2, term: 2, subject: 'Afrikaans Huistaal', topic: 'Phonics: Tweeklanke aai, ooi, oei, eeu' }, { grade: 3, term: 1, subject: 'Afrikaans Huistaal', topic: 'Phonics: Revision of tweeklanke' }],
   pages: [
     pg('Drie letters, een klank', 'Soms maak drie letters een klank. Dit is tweeklanke: aai, ooi, oei en eeu.', { pic: 'cut-of-meat', fun: 'Braai het aai.' }),
     pg('Vier woorde', 'Braai het aai. Rooi het ooi. Roei het oei. Sneeu het eeu. Sê hulle hardop.', { pic: 'snowflake' }),
@@ -256,6 +261,7 @@ const U6: Unit = {
   blurb: B('Twee letters aan die begin van \'n woord: blom, brood, ster.', 'Two letters at the start of a word: blom, brood, ster.'),
   pic: 'blossom',
   ages: ['6-8'],
+  caps: [{ grade: 2, term: 2, subject: 'Afrikaans Huistaal', topic: 'Phonics: Beginning sounds bl-, br-' }, { grade: 2, term: 3, subject: 'Afrikaans Huistaal', topic: 'Phonics: Beginning sounds st-, sl-, pl-, kl-, pr-, kr- and others' }],
   pages: [
     pg('Twee letters begin', 'Party woorde begin met twee konsonante. Blom begin met bl. Brood begin met br. Ster begin met st.', { pic: 'blossom', fun: 'Die twee letters klink saam vinnig.' }),
     pg('Nog beginklanke', 'Slang het sl. Swem het sw. Gras het gr. Vlieg het vl. Trein het tr. Draak het dr.', { pic: 'snake' }),
@@ -291,6 +297,7 @@ const U7: Unit = {
   blurb: B('Drie letters aan die begin: spring, straat, skryf.', 'Three letters at the start: spring, straat, skryf.'),
   pic: 'beach-with-umbrella',
   ages: ['6-8'],
+  caps: [{ grade: 2, term: 3, subject: 'Afrikaans Huistaal', topic: 'Phonics: Three-letter beginnings spr-, str-, skr-' }, { grade: 3, term: 1, subject: 'Afrikaans Huistaal', topic: 'Phonics: Beginning sounds spr-, str-, skr-' }],
   pages: [
     pg('spr', 'Spring begin met spr. Spreek begin met spr. Sproet ook. Hoor die drie klanke.', { pic: 'person-running', fun: 'Sprinkaan begin ook met spr.' }),
     pg('str', 'Straat begin met str. Strand begin met str. Strik en straf ook.', { pic: 'beach-with-umbrella' }),
@@ -326,6 +333,7 @@ const U8: Unit = {
   blurb: B('Hoe eindig kers, warm, ketel en drink?', 'How do kers, warm, ketel and drink end?'),
   pic: 'teapot',
   ages: ['6-8'],
+  caps: [{ grade: 2, term: 4, subject: 'Afrikaans Huistaal', topic: 'Phonics: End combinations -rs, -lg, -ng, -rm, -lm, -el, -er, -mp, -nk' }, { grade: 3, term: 2, subject: 'Afrikaans Huistaal', topic: 'Phonics: Endings -er, -el, -lm, -ng, -nk' }],
   pages: [
     pg('Twee letters aan die einde', 'Kers eindig op rs. Warm eindig op rm. Berg eindig op rg. Vurk eindig op rk. Kalm eindig op lm.', { pic: 'candle', fun: 'Kers is ook \'n kers van \'n verjaarsdagkoek.' }),
     pg('el en er', 'Ketel eindig op el. Beker eindig op er. Hoor die einde van die woord.', { pic: 'teapot' }),
@@ -361,6 +369,7 @@ const U9: Unit = {
   blurb: B('Jy hoor t, maar die woord eindig soms op d.', 'You hear t, but the word sometimes ends in d.'),
   pic: 'bread',
   ages: ['6-8'],
+  caps: [{ grade: 2, term: 4, subject: 'Afrikaans Huistaal', topic: 'Phonics: d sounding like t (brood)' }, { grade: 3, term: 1, subject: 'Afrikaans Huistaal', topic: 'Phonics: Final -t and -d' }],
   pages: [
     pg('Hoor t, skryf d', 'Hond klink soos hont. Brood klink soos broot. Tog skryf ons d.', { pic: 'dog-face', fun: 'Baie woorde klink soos t, maar het d.' }),
     pg('Een en baie', 'Een hond, baie honde. Een bord, baie borde. Jy hoor die d in die baie-woord. Dan skryf jy d.', { pic: 'fork-and-knife-with-plate' }),
@@ -396,6 +405,7 @@ const U10: Unit = {
   blurb: B('ê, ô en ë: klein tekens wat \'n woord reg maak.', 'ê, ô and ë: little marks that make a word right.'),
   pic: 'cloud-with-rain',
   ages: ['6-8'],
+  caps: [{ grade: 3, term: 4, subject: 'Afrikaans Huistaal', topic: 'Phonics: Kappiewoorde and deeltekenwoorde' }],
   pages: [
     pg('Die kappie', 'Die kappie lyk soos \'n klein hoedjie: ê en ô. Dit staan in sê, môre en pêrel.', { pic: 'sunrise', fun: 'Môre het \'n kappie op die o.' }),
     pg('Die deelteken', 'Die deelteken is twee kolletjies: ë. Dit staan in seël, hoë en reën.', { pic: 'cloud-with-rain' }),
@@ -441,6 +451,7 @@ const U11: Unit = {
   blurb: B('Klap die woord in stukkies: o-li-fant.', 'Clap a word into pieces: o-li-fant.'),
   pic: 'elephant',
   ages: ['6-8'],
+  caps: [{ grade: 3, term: 1, subject: 'Afrikaans Huistaal', topic: 'Phonics: Dividing words into syllables' }, { grade: 3, term: 4, subject: 'Afrikaans Huistaal', topic: 'Phonics: Open and closed syllables' }],
   pages: [
     pg('Klap die woord', 'Elke klap is een lettergreep. Hond het een klap. Tafel het twee. Olifant het drie.', { pic: 'elephant', fun: 'Elke lettergreep het ten minste een vokaal.' }),
     pg('Olifant: o-li-fant', 'Klap saam: o, li, fant. Dit is drie lettergrepe. Elke blokkie is een lettergreep.', {

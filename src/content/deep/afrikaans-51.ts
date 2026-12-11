@@ -1,0 +1,265 @@
+// Deep course "afrikaans" (Afrikaans Huistaal, CAPS Gr 1-3), units 51+, ages 6-8 only: coverage gap-fill.
+// Taalstruktuur: vraagwoorde, onderwerp-werkwoord-voorwerp, bywoorde, vergelyking, verlede tyd, voorsetsels, aanhalingstekens.
+import { B, type Ask, type Both, type CapsRef, type Page, type Unit } from './kit';
+
+// Language course: lessons and questions are in Afrikaans ONLY (the same text sits in the `af` and `en` fields);
+// only the unit titles and blurbs are bilingual.
+const T = (s: string): Both => B(s, s);
+/** one question: hardness, question, right answer, three wrong answers, why, picture */
+const k = (hard: Ask['hard'], q: string, a: string, w: [string, string, string], why: string, pic?: string): Ask => ({
+  hard,
+  q: T(q),
+  a: T(a),
+  wrong: [T(w[0]), T(w[1]), T(w[2])],
+  why: T(why),
+  ...(pic ? { pic } : {}),
+});
+/** one page */
+const pg = (title: string, text: string, extra: { pic?: string; fun?: string } = {}): Page => ({
+  title: T(title),
+  text: T(text),
+  ...(extra.pic ? { pic: extra.pic } : {}),
+  ...(extra.fun ? { fun: T(extra.fun) } : {}),
+});
+const AF = 'Afrikaans Huistaal';
+const cap = (grade: number, term: CapsRef['term'], topic: string): CapsRef => ({ grade, term, subject: AF, topic });
+
+const VRAAG: Unit = {
+  id: 'afrikaans-g-vraagwoorde',
+  title: B('Wie, wat, waar, wanneer, hoekom en hoe', 'Who, what, where, when, why and how'),
+  blurb: B('Kies die regte vraagwoord.', 'Pick the right question word.'),
+  pic: 'red-question-mark',
+  ages: ['6-8'],
+  caps: [cap(1, 2, 'Listening and Speaking: open and closed questions'), cap(2, 4, 'Listening and Speaking: justify answers (Hoekom sê jy so?)'), cap(3, 1, 'Reading and Viewing: higher-order questions before, during and after reading')],
+  pages: [
+    pg('Wie en wat', 'Wie vra na \'n mens. Wat vra na \'n ding. Wie is by die deur? Wat is in die boks?', { pic: 'red-question-mark' }),
+    pg('Waar en wanneer', 'Waar vra na \'n plek. Wanneer vra na die tyd. Waar woon jy? Wanneer eet ons?', { pic: 'alarm-clock' }),
+    pg('Hoekom, hoe en hoeveel', 'Hoekom vra na die rede. Hoe vra na die manier. Hoeveel vra na \'n getal. Hoekom huil hy? Hoeveel katte is daar?', { pic: 'thinking-face' }),
+  ],
+  asks: [
+    k(1, 'Watter woord vra na \'n mens?', 'wie', ['waar', 'wat', 'hoe'], 'Wie vra na \'n mens.'),
+    k(1, 'Watter woord vra na \'n plek?', 'waar', ['wie', 'wat', 'hoe'], 'Waar vra na \'n plek.'),
+    k(1, 'Watter woord vra na die tyd?', 'wanneer', ['wie', 'hoeveel', 'waar'], 'Wanneer vra na die tyd.'),
+    k(1, 'Watter woord vra na \'n rede?', 'hoekom', ['wie', 'waar', 'hoe'], 'Hoekom vra na die rede.'),
+    k(2, 'Wie is by die deur? Watter antwoord pas?', 'Ouma', ['Die kamer', 'Môre', 'Omdat dit reën'], 'Wie vra na \'n mens.'),
+    k(2, 'Waar woon jy? Watter antwoord pas?', 'In Pretoria', ['Thabo', 'Om drie-uur', 'Omdat ek wil'], 'Waar vra na \'n plek.'),
+    k(2, 'Wanneer eet ons? Watter antwoord pas?', 'Om een-uur', ['In die kombuis', 'Ma', 'Omdat ons honger is'], 'Wanneer vra na die tyd.'),
+    k(2, 'Wat eet jy? Watter antwoord pas?', 'Pap', ['Ma', 'Om ses-uur', 'In \'n bak'], 'Wat vra na \'n ding.'),
+    k(2, 'Hoekom huil hy? Watter antwoord pas?', 'Omdat hy geval het.', ['In die tuin by die huis.', 'Môre.', 'Sipho en Thandi.'], 'Hoekom vra na die rede.', 'crying-face'),
+    k(3, 'Hoeveel katte is daar? Watter antwoord pas?', 'Drie', ['Ouma', 'In die huis', 'Gister'], 'Hoeveel vra na \'n getal.', 'cat'),
+    k(3, 'Watter vraag vra na \'n plek?', 'Waar is my hoed?', ['Wie is my maat?', 'Wat is my naam?', 'Wanneer is my verjaarsdag?'], 'Waar vra na \'n plek.'),
+    k(3, 'Watter vraag vra na die manier?', 'Hoe kom jy skool toe?', ['Wie kom skool toe?', 'Waar is die skool?', 'Wanneer is die skool uit?'], 'Hoe vra na die manier.', 'bus'),
+    k(3, 'Watter sin is \'n vraag?', 'Wie is daardie meisie?', ['Daardie meisie is lank.', 'Gaan staan daar.', 'Ek ken daardie meisie.'], 'Dit vra iets en het \'n vraagteken.'),
+    k(3, 'Ek wil weet om hoe laat die skool uitgaan. Watter vraagwoord pas?', 'Wanneer', ['Wie', 'Hoeveel', 'Hoekom'], 'Dit gaan oor die tyd.'),
+    k(4, 'Wat kan jy met ja of nee beantwoord?', 'Is jy honger?', ['Hoekom is jy honger?', 'Wanneer is jy honger?', 'Wat eet jy?'], '"Is jy honger?" vra vir ja of nee.'),
+    k(4, '___ kom jou ouma? Sy kom môre. Watter woord pas?', 'Wanneer', ['Wie', 'Waar', 'Hoeveel'], 'Môre sê wanneer.'),
+    k(4, '___ is die vrou wat daar staan? Dit is Mevrou Dube. Watter woord pas?', 'Wie', ['Wat', 'Waar', 'Hoeveel'], 'Mevrou Dube is \'n mens.'),
+    k(5, 'Hoekom het die kat op die tafel gespring? Omdat dit \'n voël gesien het. Watter woord gee die rede?', 'omdat', ['gespring', 'tafel', 'voël'], 'Omdat gee die rede.', 'cat'),
+  ],
+};
+
+const SVO: Unit = {
+  id: 'afrikaans-g-onderwerp-werkwoord-voorwerp',
+  title: B('Wie doen wat met wat?', 'Who does what to what?'),
+  blurb: B('Onderwerp, werkwoord en voorwerp.', 'Subject, verb and object.'),
+  pic: 'soccer-ball',
+  ages: ['6-8'],
+  caps: [cap(3, 4, 'Listening and Speaking: the terms onderwerp, werkwoord, voorwerp'), cap(3, 3, 'Writing: sentences with nouns, verbs and pronouns')],
+  pages: [
+    pg('Die onderwerp', 'Die onderwerp is die doener. Thabo skop die bal. Thabo is die onderwerp. Vra: wie skop?', { pic: 'boy' }),
+    pg('Die werkwoord', 'Die werkwoord is die doenwoord. Thabo skop die bal. Skop is die werkwoord. Vra: wat doen Thabo?', { pic: 'running-shoe' }),
+    pg('Die voorwerp', 'Die voorwerp is waarmee iets gedoen word. Thabo skop die bal. Die bal is die voorwerp. Vra: skop wat?', { pic: 'soccer-ball' }),
+  ],
+  asks: [
+    k(1, 'Thabo skop die bal. Wie is die onderwerp?', 'Thabo', ['skop', 'die bal', 'bal'], 'Thabo is die doener.', 'boy'),
+    k(1, 'Thabo skop die bal. Wat is die werkwoord?', 'skop', ['Thabo', 'die', 'bal'], 'Skop is die doenwoord.'),
+    k(1, 'Thabo skop die bal. Wat is die voorwerp?', 'die bal', ['Thabo', 'skop', 'Thabo skop'], 'Die bal word geskop.', 'soccer-ball'),
+    k(1, 'Die onderwerp is die ...', 'doener', ['doenwoord', 'punt', 'vraag'], 'Die onderwerp is die doener.'),
+    k(2, 'Ma bak brood. Wat is die werkwoord?', 'bak', ['Ma', 'brood', 'die'], 'Bak is die doenwoord.'),
+    k(2, 'Ma bak brood. Wie is die onderwerp?', 'Ma', ['bak', 'brood', 'bak brood'], 'Ma is die doener.'),
+    k(2, 'Ma bak brood. Wat is die voorwerp?', 'brood', ['Ma', 'bak', 'Ma bak'], 'Brood word gebak.', 'bread'),
+    k(2, 'Die hond jaag die kat. Wie is die onderwerp?', 'Die hond', ['Die kat', 'jaag', 'Die hond jaag'], 'Die hond doen die jaagwerk.', 'dog'),
+    k(2, 'Die hond jaag die kat. Wat is die voorwerp?', 'die kat', ['die hond', 'jaag', 'hond'], 'Die kat word gejaag.', 'cat'),
+    k(3, 'Lerato lees \'n boek. Watter woord is die voorwerp?', 'boek', ['Lerato', 'lees', '\'n'], 'Die boek word gelees.', 'closed-book'),
+    k(3, 'Sipho eet \'n appel. Watter woord is die werkwoord?', 'eet', ['Sipho', 'appel', '\'n'], 'Eet is die doenwoord.', 'red-apple'),
+    k(3, 'Die kat drink melk. Wat is die onderwerp?', 'Die kat', ['melk', 'drink', 'drink melk'], 'Die kat doen die drink.'),
+    k(3, 'Watter sin het \'n onderwerp, \'n werkwoord en \'n voorwerp?', 'Ouma maak tee.', ['Ouma slaap.', 'Die son is warm.', 'Loop vinnig.'], 'Ouma (onderwerp) maak (werkwoord) tee (voorwerp).'),
+    k(3, 'Watter sin het GEEN voorwerp nie?', 'Die baba slaap.', ['Ma skop die bal.', 'Tom eet rys.', 'Zola verf \'n prent.'], 'Niks word geslaap nie.', 'baby'),
+    k(4, 'Lerato skop die bal. Ons vra: skop wat? Die antwoord is die ...', 'voorwerp', ['onderwerp', 'werkwoord', 'punt'], 'Die antwoord is die voorwerp.'),
+    k(4, 'In Die leeu eet die sebra, wie eet?', 'Die leeu', ['Die sebra', 'eet', 'Die'], 'Die leeu is die onderwerp.', 'lion'),
+    k(4, 'In Die leeu eet die sebra, wat is die voorwerp?', 'die sebra', ['die leeu', 'eet', 'die leeu eet'], 'Die leeu eet die sebra.', 'zebra'),
+    k(5, 'Watter sin het die onderwerp en voorwerp omgeruil van Die hond byt die man?', 'Die man byt die hond.', ['Die hond is gebyt.', 'Die man is deur die hond gebyt.', 'Die hond byt die man twee keer.'], 'Nou is die man die doener.'),
+  ],
+};
+
+const BYWOORDE: Unit = {
+  id: 'afrikaans-g-bywoorde',
+  title: B('Hoe, wanneer en waar? Bywoorde', 'How, when and where? Adverbs'),
+  blurb: B('Woorde wat sê hoe, wanneer of waar iets gebeur.', 'Words that tell how, when or where.'),
+  pic: 'turtle',
+  ages: ['6-8'],
+  caps: [cap(3, 2, 'Writing: bywoorde'), cap(3, 3, 'Writing: byvoeglike naamwoorde and bywoorde')],
+  pages: [
+    pg('Hoe?', 'Sommige woorde sê hoe iets gebeur. Die skilpad loop stadig. Die renoster hardloop vinnig. Sy sing mooi.', { pic: 'turtle' }),
+    pg('Wanneer?', 'Sommige woorde sê wanneer. Ons speel vandag. Ek het gister geswem. Kom nou.', { pic: 'calendar' }),
+    pg('Waar?', 'Sommige woorde sê waar. Die hond is buite. Kom hier. Die vis is daar.', { pic: 'house' }),
+  ],
+  asks: [
+    k(1, 'Die skilpad loop stadig. Watter woord sê hoe?', 'stadig', ['skilpad', 'loop', 'die'], 'Stadig sê hoe hy loop.', 'turtle'),
+    k(1, 'Ons speel vandag. Watter woord sê wanneer?', 'vandag', ['speel', 'ons', 'speel vandag'], 'Vandag sê wanneer.'),
+    k(1, 'Die hond is buite. Watter woord sê waar?', 'buite', ['hond', 'is', 'die hond'], 'Buite sê waar.', 'dog'),
+    k(1, 'Watter woord sê hoe?', 'vinnig', ['gister', 'hier', 'buite'], 'Vinnig sê hoe.'),
+    k(2, 'Sy sing mooi. Watter woord sê hoe sy sing?', 'mooi', ['sy', 'sing', 'haar'], 'Mooi sê hoe sy sing.'),
+    k(2, 'Ek het gister geswem. Watter woord sê wanneer?', 'gister', ['swem', 'geswem', 'het'], 'Gister sê wanneer.', 'person-swimming'),
+    k(2, 'Kom hier! Watter woord sê waar?', 'hier', ['kom', 'nou', 'vinnig'], 'Hier sê waar.'),
+    k(2, 'Watter woord sê wanneer?', 'môre', ['mooi', 'daar', 'sag'], 'Môre sê wanneer.'),
+    k(2, 'Watter woord is die teenoorgestelde van stadig?', 'vinnig', ['vandag', 'buite', 'sag'], 'Stadig en vinnig is teenoorgesteldes.'),
+    k(3, 'Die vis is daar. Watter woord sê waar?', 'daar', ['vis', 'is', 'die vis'], 'Daar sê waar.', 'fish'),
+    k(3, 'Die baba slaap sag. Wat sê sag?', 'hoe sy slaap', ['wanneer sy slaap', 'waar sy slaap', 'wie slaap'], 'Sag sê hoe sy slaap.', 'baby'),
+    k(3, 'Ons eet nou. Wat sê nou?', 'wanneer', ['hoe', 'waar', 'hoeveel'], 'Nou sê wanneer.'),
+    k(3, 'Die kinders speel binne. Wat sê binne?', 'waar', ['hoe', 'wanneer', 'wie'], 'Binne sê waar.'),
+    k(3, 'Watter sin het \'n woord wat sê hoe?', 'Die seun hardloop vinnig.', ['Die seun is lank.', 'Die seun is my maat.', 'Die groot seun lag.'], 'Vinnig sê hoe hy hardloop.'),
+    k(4, 'Watter woord is NIE \'n bywoord nie?', 'hond', ['vandag', 'buite', 'stadig'], 'Hond is \'n naamwoord.'),
+    k(4, 'Watter sin het twee bywoorde?', 'Ons speel buite vandag.', ['Die rooi bal is groot.', 'Ek hou van groot honde.', 'My kat is sag en wit.'], 'Buite sê waar en vandag sê wanneer.'),
+    k(4, 'Watter sin sê wanneer EN waar?', 'Ons het gister hier gespeel.', ['Ons het vinnig in die park gespeel.', 'Ons het \'n vriend gesien.', 'Ons het stadig gespeel.'], 'Gister sê wanneer en hier sê waar.'),
+    k(5, 'Sy loop stadig huis toe. Watter vraag beantwoord stadig?', 'Hoe loop sy?', ['Wie loop?', 'Waar loop sy?', 'Wanneer loop sy?'], 'Stadig sê hoe sy loop.'),
+  ],
+};
+
+const VERGELYK: Unit = {
+  id: 'afrikaans-g-vergelyking',
+  title: B('Groot, groter, grootste', 'Big, bigger, biggest'),
+  blurb: B('Vergelyk dinge met -er en -ste.', 'Compare things with -er and -ste.'),
+  pic: 'giraffe',
+  ages: ['6-8'],
+  caps: [cap(3, 2, 'Writing: byvoeglike naamwoorde'), cap(3, 3, 'Writing: byvoeglike naamwoorde')],
+  pages: [
+    pg('-er en -ste', 'Vergelyk twee dinge met -er. Vergelyk baie dinge met -ste. lank, langer, langste. klein, kleiner, kleinste.', { pic: 'giraffe' }),
+    pg('Verdubbel of verander', 'dik, dikker, dikste. Ons verdubbel die k. mooi, mooier, mooiste. Ons voeg net -er of -ste by.', { pic: 'elephant' }),
+    pg('Spesiale woorde', 'goed, beter, beste. oud, ouer, oudste. jonk, jonger, jongste. Gebruik as: Thabo is langer as Sam.', { pic: 'trophy' }),
+  ],
+  asks: [
+    k(1, 'lank, langer, ___', 'langste', ['langtste', 'langer', 'lankste'], 'Voeg -ste by vir die meeste.'),
+    k(1, 'klein, kleiner, ___', 'kleinste', ['kleinter', 'kleinse', 'kleinest'], 'Voeg -ste by vir die meeste.'),
+    k(1, 'groot, groter, ___', 'grootste', ['grootere', 'groter', 'grootst'], 'Voeg -ste by vir die meeste.', 'elephant'),
+    k(1, 'Watter woord vergelyk TWEE dinge?', 'groter', ['groot', 'grootste', 'groots'], '-er vergelyk twee dinge.'),
+    k(2, 'dik, dikker, ___', 'dikste', ['diker', 'dikkest', 'dikter'], 'Verdubbel die k, dan -ste.'),
+    k(2, 'warm, warmer, ___', 'warmste', ['warmse', 'warmtes', 'warmer'], 'Voeg -ste by.'),
+    k(2, 'mooi, mooier, ___', 'mooiste', ['mooiste is', 'mooier', 'mooist'], 'Voeg -ste by mooi.'),
+    k(2, 'Thabo is ___ as Sam. (Thabo is een van twee.)', 'langer', ['lang', 'langste', 'lankter'], 'Twee mense: gebruik -er.'),
+    k(2, 'goed, beter, ___', 'beste', ['goedste', 'beterste', 'goeder'], 'Die spesiale woord is beste.'),
+    k(3, 'Tom is lank. Sam is langer. Lee is die langste. Wie is die kortste van almal?', 'Tom', ['Sam', 'Lee', 'Niemand'], 'Tom is die minste lank.'),
+    k(3, 'Die olifant is die ___ dier in die storie.', 'grootste', ['groter', 'groot', 'grootere'], 'Baie diere: -ste.', 'elephant'),
+    k(3, 'oud, ouer, ___', 'oudste', ['oudere', 'ouerste', 'oudst'], 'Die spesiale woord is oudste.'),
+    k(3, 'Watter woord is reg gespel?', 'dikker', ['diker', 'dikerr', 'dikkir'], 'Verdubbel die k.'),
+    k(3, 'Ma is ___ as my sussie.', 'ouer', ['oud', 'oudste', 'ouer is'], 'Twee mense: ouer.'),
+    k(4, 'Watter sin is reg?', 'Dit is die beste koek.', ['Dit is die goedste koek.', 'Dit is die beter koek.', 'Dit is die meer goeie koek.'], 'Beste is die spesiale woord.', 'shortcake'),
+    k(4, 'Ys is koud. Sneeu is kouer. Die berg se top is die ___.', 'koudste', ['kouer', 'koud', 'koudeste'], 'Drie dinge: -ste.', 'snowflake'),
+    k(4, 'jonk, jonger, ___', 'jongste', ['jongerste', 'jonkste', 'jongst'], 'Die ng bly: jongste.'),
+    k(5, 'Watter woord vergelyk NIE?', 'vinnig', ['vinniger', 'vinnigste', 'groter'], 'Vinnig beskryf net.'),
+  ],
+};
+
+const VERLEDE: Unit = {
+  id: 'afrikaans-g-verlede-tyd',
+  title: B('Ek het gespeel: die verlede tyd', 'Ek het gespeel: the past tense'),
+  blurb: B('Speel word gespeel. Wat word loop?', 'Speel becomes gespeel. What does loop become?'),
+  pic: 'alarm-clock',
+  ages: ['6-8'],
+  caps: [cap(1, 4, 'Writing: present and past tense (with help)'), cap(2, 2, 'Writing: present and past tense'), cap(2, 3, 'Writing: present, past and future tense'), cap(3, 2, 'Writing: present and past tense (Hulle het gister gesing)')],
+  pages: [
+    pg('het en ge', 'Vir die verlede tyd gebruik ons het en ge. Ek speel nou. Ek het gister gespeel. Hy loop nou. Hy het geloop.', { pic: 'running-shoe' }),
+    pg('Meer woorde', 'sing, het gesing. kyk, het gekyk. maak, het gemaak. sien, het gesien. gee, het gegee.', { pic: 'musical-notes' }),
+    pg('Geen ge nie', 'Woorde wat met be, ver of ge begin, kry nie nog \'n ge nie. begin, het begin. vergeet, het vergeet. Vir môre gebruik ons sal: Ek sal speel.', { pic: 'sunrise' }),
+  ],
+  asks: [
+    k(1, 'Ek speel nou. Gister het ek ___.', 'gespeel', ['speel', 'speelde', 'gespeeld'], 'Het plus ge-: gespeel.'),
+    k(1, 'Hy loop nou. Gister het hy ___.', 'geloop', ['loop', 'loopde', 'geloopt'], 'Het plus ge-: geloop.'),
+    k(1, 'Ons sing nou. Gister het ons ___.', 'gesing', ['sing', 'singde', 'gesingt'], 'Het plus ge-: gesing.'),
+    k(1, 'Watter woord wys die verlede tyd?', 'het', ['sal', 'nou', 'môre'], 'Het wys dit is verby.'),
+    k(2, 'Ek kyk nou. Gister het ek ___.', 'gekyk', ['kyk', 'kykte', 'gekykt'], 'Het plus ge-: gekyk.'),
+    k(2, 'Ma maak nou tee. Gister het sy tee ___.', 'gemaak', ['maak', 'maakte', 'gemaakt'], 'Het plus ge-: gemaak.'),
+    k(2, 'Ek sien nou \'n voël. Gister het ek \'n voël ___.', 'gesien', ['sien', 'siende', 'gesiene'], 'Het plus ge-: gesien.', 'bird'),
+    k(2, 'Ek gee nou \'n geskenk. Gister het ek \'n geskenk ___.', 'gegee', ['gee', 'geegee', 'gegeed'], 'Het plus ge-: gegee.', 'wrapped-gift'),
+    k(2, 'Watter woord wys dit gaan nog gebeur?', 'sal', ['het', 'gister', 'gesing'], 'Sal wys dit is vir môre.'),
+    k(3, 'Môre ___ ek speel.', 'sal', ['het', 'is', 'gaan'], 'Sal wys die toekoms.'),
+    k(3, 'Watter sin gaan oor gister?', 'Ek het gelees.', ['Ek sal lees.', 'Ek lees nou.', 'Ek sal môre lees.'], 'Het gelees is verby.', 'books'),
+    k(3, 'Watter sin gaan oor môre?', 'Ons sal swem.', ['Ons het geswem.', 'Ons swem nou.', 'Ons het gister geswem.'], 'Sal wys die toekoms.'),
+    k(3, 'Watter sin gaan oor nou?', 'Ek bak koek.', ['Ek het koek gebak.', 'Ek sal koek bak.', 'Ek het gister gebak.'], 'Bak is nou.', 'shortcake'),
+    k(3, 'Hulle ___ gister gesing.', 'het', ['sal', 'is', 'was'], 'Hulle het gister gesing.'),
+    k(4, 'Ek begin nou. Gister het ek ___.', 'begin', ['gebegin', 'begonne', 'begint'], 'Begin kry nie nog \'n ge nie.'),
+    k(4, 'Ek vergeet nou. Gister het ek ___.', 'vergeet', ['gevergeet', 'vergeette', 'vergeten'], 'Ver- kry nie nog \'n ge nie.'),
+    k(4, 'Watter sin is reg?', 'Ons het gister saam gespeel.', ['Ons het gister saam speel.', 'Ons het gister saam gespeelt.', 'Ons sal gister saam gespeel.'], 'Het plus ge- vir gister.'),
+    k(5, 'Watter sin is verkeerd?', 'Gister sal ek gaan swem.', ['Môre sal ek gaan swem.', 'Gister het ek gaan swem.', 'Nou swem ek.'], 'Gister is verby: nie sal nie.'),
+  ],
+};
+
+const VOORSETSEL2: Unit = {
+  id: 'afrikaans-g-voorsetsels-plek',
+  title: B('Waar is dit? op, in, onder, agter ...', 'Where is it? op, in, onder, agter ...'),
+  blurb: B('Voorsetsels sê waar iets is.', 'Prepositions tell where something is.'),
+  pic: 'package',
+  ages: ['6-8'],
+  caps: [cap(1, 4, 'Writing: voorsetsels (prepositions)'), cap(2, 2, 'Writing: prepositions'), cap(2, 4, 'Language Structure and Use: voorsetsel')],
+  pages: [
+    pg('op, in, onder', 'Die bal is op die tafel. Die bal is in die boks. Die bal is onder die tafel. Op, in en onder is voorsetsels.', { pic: 'package' }),
+    pg('voor, agter, langs', 'Thabo staan voor Zola. Sipho staan agter Zola. Die huis staan langs die skool.', { pic: 'house' }),
+    pg('tussen en bo', 'Die kat sit tussen die twee honde. Die voël vlieg bo die boom. Tussen en bo is ook voorsetsels.', { pic: 'bird' }),
+  ],
+  asks: [
+    k(1, 'Die bal is op die tafel. Watter woord sê waar?', 'op', ['bal', 'tafel', 'is'], 'Op is die voorsetsel.', 'soccer-ball'),
+    k(1, 'Die bal is in die boks. Watter woord sê waar?', 'in', ['bal', 'boks', 'die'], 'In is die voorsetsel.', 'package'),
+    k(1, 'Die kat slaap onder die bed. Watter woord sê waar?', 'onder', ['kat', 'slaap', 'bed'], 'Onder is die voorsetsel.', 'cat'),
+    k(1, 'Watter woord is \'n voorsetsel?', 'langs', ['bal', 'hond', 'groot'], 'Langs sê waar.'),
+    k(2, 'Die voël sit ___ die boom. (Hy sit bo-aan.)', 'in', ['onder', 'agter', 'voor'], 'In die boom is die voël binne die takke.', 'bird'),
+    k(2, 'Thabo staan ___ Zola. (Hy staan agter haar rug.)', 'agter', ['voor', 'langs', 'op'], 'Agter beteken aan die agterkant.'),
+    k(2, 'Sipho staan voor Zola. Zola staan ___ Sipho.', 'agter', ['voor', 'bo', 'tussen'], 'Sipho is voor, dus is Zola agter.'),
+    k(2, 'Die skool staan langs die winkel. Die skool is ___ die winkel.', 'langs', ['bo', 'onder', 'in'], 'Langs beteken langsaan.', 'school'),
+    k(2, 'Die hond lê ___ die tafel. (Onderkant.)', 'onder', ['op', 'bo', 'tussen'], 'Onder beteken aan die onderkant.', 'dog'),
+    k(3, 'Die kat sit tussen twee honde. Watter woord sê waar?', 'tussen', ['kat', 'sit', 'twee honde'], 'Tussen is die voorsetsel.'),
+    k(3, 'Die vlieënier vlieg bo die wolke. Watter woord sê waar?', 'bo', ['vlieg', 'wolke', 'die'], 'Bo is die voorsetsel.', 'cloud'),
+    k(3, 'Die vis swem ___ die water. Watter woord pas?', 'in', ['op', 'agter', 'tussen'], 'Die vis is binne die water.', 'fish'),
+    k(3, 'Die boek is ___ die tafel. (Dit lê bo-op.)', 'op', ['in', 'onder', 'agter'], 'Bo-op beteken op.', 'books'),
+    k(3, 'Zola staan tussen Tom en Sam. Waar staan sy?', 'in die middel', ['heel voor in die ry', 'heel agter', 'buite die ry'], 'Tussen beteken in die middel.'),
+    k(4, 'Die bal is in die boks. Die boks is op die tafel. Waar is die bal?', 'op die tafel in die boks', ['onder die tafel in die boks', 'agter die boks op die vloer', 'langs die tafel op die mat'], 'Die bal is in die boks en die boks is op die tafel.'),
+    k(4, 'Watter sin het \'n voorsetsel?', 'Die muis sit onder die stoel.', ['Die muis is klein.', 'Die muis eet kaas.', 'Die klein muis lag.'], 'Onder is die voorsetsel.', 'mouse'),
+    k(4, 'Tom is eerste. Sam is tweede. Lee is derde. Wie is voor Sam?', 'Tom', ['Lee', 'Niemand', 'Sam self'], 'Tom staan voor Sam.'),
+    k(5, 'Die kat is voor die hond. Die hond is voor die koei. Waar is die koei?', 'heel agter', ['heel voor', 'in die middel', 'langs die kat'], 'Die koei is agter die hond en die kat.'),
+  ],
+};
+
+const AANHAAL: Unit = {
+  id: 'afrikaans-g-aanhalingstekens',
+  title: B('Aanhalingstekens: wat iemand sê', 'Speech marks: what someone says'),
+  blurb: B('Ma sê: "Kom eet." Waar gaan die tekens?', 'Where do the speech marks go?'),
+  pic: 'speech-balloon',
+  ages: ['6-8'],
+  caps: [cap(3, 1, 'Reading and Viewing: aanhalingstekens in written stories'), cap(3, 1, 'Writing: sentences with aanhalingstekens')],
+  pages: [
+    pg('Aanhalingstekens', 'Aanhalingstekens staan om die woorde wat iemand sê. Ma sê: "Kom eet." Die tekens vang die woorde in.', { pic: 'speech-balloon' }),
+    pg('Dubbelpunt en hoofletter', 'Ná sê kom \'n dubbelpunt. Die woorde wat iemand sê, begin met \'n hoofletter. Die punt staan binne die tekens. Zola sê: "Ek is by die huis."', { pic: 'memo' }),
+    pg('Vraag en uitroep', 'Die vraagteken of uitroepteken staan ook binne die tekens. Sam vra: "Is jy gereed?" Zola skree: "Hardloop!"', { pic: 'megaphone' }),
+  ],
+  asks: [
+    k(1, 'Waarvoor is aanhalingstekens?', 'vir woorde wat iemand sê', ['vir die titel van \'n boek', 'vir die einde van \'n sin', 'vir \'n lys van kos'], 'Hulle staan om die woorde wat iemand sê.'),
+    k(1, 'Watter sin het aanhalingstekens?', 'Ma sê: "Kom hier."', ['Ma sê dat hy hier moet kom.', 'Ma sê: kom hier.', 'Ma sê kom hier'], 'Die gesproke woorde staan in tekens.'),
+    k(1, 'Watter teken kom ná sê?', 'dubbelpunt', ['vraagteken', 'uitroepteken', 'punt'], 'Ná sê kom \'n dubbelpunt.'),
+    k(1, 'Die woorde wat iemand sê, begin met \'n ...', 'hoofletter', ['kleinletter', 'komma', 'syfer'], 'Hulle begin met \'n hoofletter.'),
+    k(2, 'Tom sê: "Ek is honger." Watter woorde sê Tom?', 'Ek is honger.', ['Tom sê dat hy honger is', 'Tom sê', 'Tom sê: Ek'], 'Sy woorde staan in die tekens.'),
+    k(2, 'Watter sin is reg geskryf?', 'Tom sê: "Ek is honger."', ['Tom sê: "ek is honger."', 'Tom sê "Ek is honger".', 'Tom sê, Ek "is honger."'], 'Dubbelpunt, hoofletter en punt binne.'),
+    k(2, 'Sam vra: "Is jy gereed?" Watter teken eindig die vraag?', '?', ['.', ',', '!'], 'Die vraagteken staan binne die tekens.'),
+    k(2, 'Zola skree: "Hardloop!" Watter teken wys die uitroep?', '!', ['.', '?', ','], 'Die uitroepteken wys die uitroep.'),
+    k(2, 'Waar staan die punt in: Pa sê: "Kom eet."?', 'binne die tekens', ['buite die tekens', 'voor sê', 'nêrens'], 'Die punt staan binne.'),
+    k(3, 'Watter sin is reg geskryf?', 'Ouma sê: "Tyd vir bed."', ['Ouma sê: Tyd vir bed.', 'Ouma sê "tyd vir bed."', 'Ouma sê: "tyd vir bed."'], 'Hoofletter T en tekens om die woorde.'),
+    k(3, 'Watter sin het \'n fout?', 'Pa sê: "Eet jou kos".', ['Pa sê: "Eet jou kos."', 'Mia vra: "Waar is dit?"', 'Tom sê: "Hallo."'], 'Die punt moet binne die tekens staan.'),
+    k(3, 'Watter sin sê wie praat?', 'Thabo sê: "Hallo."', ['"Hallo."', '"Hallo," en totsiens.', 'Hallo sê Thabo.'], 'Thabo sê wys wie praat.'),
+    k(3, 'Watter woorde is gesê? Ma sê: "Kos is gereed." Pa glimlag.', 'Kos is gereed.', ['Ma sê: Kos is gereed.', 'Pa glimlag.', 'Ma sê Pa'], 'Net die woorde in die tekens.'),
+    k(3, 'Watter sin is reg geskryf?', 'Lerato vra: "Mag ek speel?"', ['Lerato vra: "Mag ek speel."', 'Lerato vra "Mag ek speel?"', 'Lerato vra: "mag ek speel?"'], 'Dit is \'n vraag: ? staan binne.'),
+    k(4, 'Hoeveel woorde staan binne die tekens? Tim sê: "Ek hou van koek."', '4', ['2', '3', '5'], 'Ek, hou, van, koek.'),
+    k(4, 'Watter sin het die tekens op die regte plek?', 'Mia sê: "Kyk na die maan."', ['"Mia sê: Kyk na die maan."', 'Mia "sê: Kyk na die maan."', 'Mia sê: Kyk "na die maan."'], 'Net die gesproke woorde in die tekens.'),
+    k(4, 'Ma sê: "Kom eet." Wie praat?', 'Ma', ['Kom', 'eet', 'niemand'], 'Ma praat.'),
+    k(5, '"Kom hier," sê Pa. Watter deel word gesê?', 'Kom hier', ['sê Pa', 'Kom hier, sê Pa', 'Pa'], 'Die woorde in die tekens word gesê.'),
+  ],
+};
+
+export const UNITS_AFRIKAANS51: Unit[] = [VRAAG, SVO, BYWOORDE, VERGELYK, VERLEDE, VOORSETSEL2, AANHAAL];

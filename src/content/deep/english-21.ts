@@ -37,6 +37,7 @@ const U21: Unit = {
   blurb: B('Elke letter het ŉ klank. Ken jy die klinkers?', 'Every letter has a sound. Do you know the vowels?'),
   pic: 'input-latin-lowercase',
   ages: ['6-8'],
+  caps: [{ grade: 1, term: 1, subject: 'English Home Language', topic: 'Phonics: Letter-sound knowledge of single letters' }, { grade: 1, term: 2, subject: 'English Home Language', topic: 'Phonics: Remaining single letters (vowels and consonants)' }, { grade: 3, term: 1, subject: 'English Home Language', topic: 'Phonics: Same letter, different sounds (hard and soft c and g)' }],
   pages: [
     pg('Letters make sounds', 'Every letter has a sound. The letter m says mmm, like moon. The letter s says sss, like sun. Say the sound, not the name.', { pic: 'full-moon', fun: 'The alphabet has 26 letters.' }),
     pg('Vowels', 'The letters a, e, i, o and u are called vowels. All the other letters are consonants. Every word has at least one vowel.', { pic: 'egg', fun: 'Egg starts with a vowel.' }),
@@ -74,6 +75,7 @@ const U22: Unit = {
   blurb: B('Voeg klanke saam, breek woorde op en maak nuwe woorde.', 'Join sounds, break words up and make new words.'),
   pic: 'link',
   ages: ['6-8'],
+  caps: [{ grade: 1, term: 1, subject: 'English Home Language', topic: 'Phonics: Blending, segmenting and substituting sounds' }, { grade: 1, term: 2, subject: 'English Home Language', topic: 'Phonics: Beginning and ending sounds; onset and rime' }],
   pages: [
     pg('Blend the sounds', 'Say the sounds c, a, t. Now say them fast, together. They make the word cat. This is called blending.', { pic: 'cat-face' }),
     pg('Break a word up', 'You can also go the other way. The word dog has three sounds: d, o, g. Break the word up to hear each sound.', { pic: 'dog-face' }),
@@ -121,6 +123,7 @@ const U23: Unit = {
   blurb: B('Woorde wat eindig soos mekaar, soos cat, hat en mat.', 'Words that end the same: cat, hat and mat.'),
   pic: 'house',
   ages: ['6-8'],
+  caps: [{ grade: 1, term: 2, subject: 'English Home Language', topic: 'Phonics: Word families (-at, -en, -ig, -og, -ug ...)' }],
   pages: [
     pg('The -at house', 'Words that end the same live in one word family. In the -at house live cat, hat, mat, bat and rat. They rhyme.', { diagram: dg(HOUSE, [['roof', 200, 78, 'The -at house', 'Every door is a word that ends in -at.'], ['d1', 128, 215, 'cat', 'c and at make cat.'], ['d2', 200, 215, 'hat', 'h and at make hat.'], ['d3', 272, 215, 'mat', 'm and at make mat.']]) }),
     pg('Make new words', 'Put a new first sound in front of the ending. Add f to -an and you get fan. Add r and you get ran. Add p and you get pan.', { pic: 'hand-with-fingers-splayed' }),
@@ -171,6 +174,7 @@ const U24: Unit = {
   blurb: B('Twee klanke wat saamgevoeg word, soos fr in frog.', 'Two sounds joined together, like fr in frog.'),
   pic: 'locomotive',
   ages: ['6-8'],
+  caps: [{ grade: 1, term: 3, subject: 'English Home Language', topic: 'Phonics: Consonant blends (l and r blends)' }, { grade: 1, term: 4, subject: 'English Home Language', topic: 'Phonics: New blends at the start and end of words' }, { grade: 2, term: 1, subject: 'English Home Language', topic: 'Phonics: Initial and final blends' }, { grade: 2, term: 2, subject: 'English Home Language', topic: 'Phonics: Three-letter blends' }],
   pages: [
     pg('The blend train', 'A blend is two letters whose sounds are joined, like train carriages. You can still hear both sounds. In frog, f and r are joined.', { diagram: dg(TRAIN, [['eng', 70, 170, 'The blend train', 'Blends are sounds joined together.'], ['c1', 180, 172, 'fl', 'fl-ag, fl-ip, fl-op.'], ['c2', 257, 172, 'st', 'st-op, st-ick, st-ar.'], ['c3', 334, 172, 'fr', 'fr-og, fr-esh.']]) }),
     pg('Blends at the start', 'Some blends start words. L blends: bl in black, fl in flag, sl in slip. R blends: dr in drum, tr in tree. S blends: sp in spot, st in stick.', { pic: 'deciduous-tree' }),
@@ -208,6 +212,7 @@ const U25: Unit = {
   blurb: B('sh, ch, th en wh: twee letters wat een klank maak.', 'sh, ch, th and wh: two letters that make one sound.'),
   pic: 'fish',
   ages: ['6-8'],
+  caps: [{ grade: 1, term: 3, subject: 'English Home Language', topic: 'Phonics: Consonant digraphs sh, ch, th at the start' }, { grade: 1, term: 4, subject: 'English Home Language', topic: 'Phonics: Consonant digraphs at the end' }, { grade: 2, term: 1, subject: 'English Home Language', topic: 'Phonics: Digraph wh' }, { grade: 3, term: 1, subject: 'English Home Language', topic: 'Phonics: Consonant digraphs in both positions' }],
   pages: [
     pg('sh and ch', 'Two letters can make one new sound. This is called a digraph. The letters s and h make sh, like in ship. The letters c and h make ch, like in chair.', { pic: 'ship' }),
     pg('th and wh', 'The letters t and h make th, like in thumb. The letters w and h make wh, like in whale.', { pic: 'whale', fun: 'Digraph means two letters, one sound.' }),
@@ -245,6 +250,7 @@ const U26: Unit = {
   blurb: B('Bell, kiss en buzz eindig met twee dieselfde letters.', 'Bell, kiss and buzz end with two of the same letter.'),
   pic: 'bell',
   ages: ['6-8'],
+  caps: [{ grade: 2, term: 3, subject: 'English Home Language', topic: 'Phonics: Double consonants ll, ss, zz at the end of words' }],
   pages: [
     pg('Double l', 'Some short words end in two l letters. A bell rings. A doll is a toy. A hill is a little mountain. Hear one l sound, but write two.', { pic: 'bell' }),
     pg('Double s and double z', 'Some words end in ss. Kiss and moss end in ss. Some end in zz. A bee goes buzz. Fizz is the sound of a cold drink.', { pic: 'honeybee', fun: 'A few little words, like bus and is, have just one s.' }),
@@ -282,6 +288,7 @@ const U27: Unit = {
   blurb: B('ee, oo, ea, ai, oa en ay: twee letters wat saam een klank maak.', 'ee, oo, ea, ai, oa and ay: two letters that say one sound together.'),
   pic: 'sailboat',
   ages: ['6-8'],
+  caps: [{ grade: 2, term: 1, subject: 'English Home Language', topic: 'Phonics: Vowel digraphs oo, ee' }, { grade: 2, term: 2, subject: 'English Home Language', topic: 'Phonics: Vowel digraphs oa, ea, ai, short oo' }, { grade: 3, term: 1, subject: 'English Home Language', topic: 'Phonics: Vowel digraphs oo, ee, ea, ai, oa, ay' }],
   pages: [
     pg('ee and ea', 'Two vowels can work together. The pair ee says eee, like in tree and feet. The pair ea says the same in eat and seal.', { pic: 'deciduous-tree' }),
     pg('ai and ay', 'The pair ai says ay, like in rain and snail. The pair ay says the same sound, like in day and play.', { pic: 'cloud-with-rain' }),
@@ -319,6 +326,7 @@ const U28: Unit = {
   blurb: B('Die letter r verander die klinker: car, fern, shirt, fork.', 'The letter r changes the vowel: car, fern, shirt, fork.'),
   pic: 'automobile',
   ages: ['6-8'],
+  caps: [{ grade: 2, term: 4, subject: 'English Home Language', topic: 'Phonics: ar, er, ir, or, ur' }],
   pages: [
     pg('ar and or', 'When r comes after a vowel, the sound changes. The pair ar says ar, like in car and farm. The pair or says or, like in fork and short.', { pic: 'automobile' }),
     pg('er, ir and ur', 'Three pairs say the same sound: er in fern, ir in shirt, and ur in church. They sound the same but are spelt differently.', { pic: 't-shirt', fun: 'Bird, fern and turn all have the same vowel sound.' }),
@@ -356,6 +364,7 @@ const U29: Unit = {
   blurb: B('Een e aan die einde maak die klinker lank: cap word cape.', 'One e at the end makes the vowel long: cap becomes cape.'),
   pic: 'magic-wand',
   ages: ['6-8'],
+  caps: [{ grade: 2, term: 2, subject: 'English Home Language', topic: 'Phonics: Silent e (split digraphs)' }, { grade: 2, term: 4, subject: 'English Home Language', topic: 'Phonics: Silent e (split digraphs)' }, { grade: 3, term: 1, subject: 'English Home Language', topic: 'Phonics: Split digraphs' }],
   pages: [
     pg('The magic e', 'Look at cap. Add an e and you get cape. The e at the end is silent, but it is magic. It makes the vowel say its own name.', { pic: 'magic-wand' }),
     pg('Short and long', 'Without the e the vowel is short: tap, kit, hop. With the e it is long: tape, kite, hope. Cube and tube have the same trick.', { pic: 'kite', fun: 'Cake, bike, note and cute all have a silent e.' }),
@@ -393,6 +402,7 @@ const U30: Unit = {
   blurb: B('Dieselfde klank kan op verskillende maniere gespel word.', 'The same sound can be spelt in different ways.'),
   pic: 'puzzle-piece',
   ages: ['6-8'],
+  caps: [{ grade: 3, term: 1, subject: 'English Home Language', topic: 'Phonics: Several spellings for one sound' }, { grade: 3, term: 2, subject: 'English Home Language', topic: 'Phonics: ow/ou, aw/au, ph and gh for f' }],
   pages: [
     pg('Long a and long e', 'The long a sound can be spelt ay, ai or a-e: play, pain, plate. The long e sound can be spelt ee, ea or ey: feet, eat, key.', { pic: 'key' }),
     pg('Long o and long i', 'The long o sound can be spelt oa, ow or o-e: boat, blow, note. The long i sound can be spelt igh, i-e, y or ie: night, like, sky, tie.', { pic: 'necktie' }),
@@ -431,6 +441,7 @@ const U31: Unit = {
   blurb: B('Stil letters, sagte c en g, en lastige eindes soos -ough.', 'Silent letters, soft c and g, and tricky endings like -ough.'),
   pic: 'ghost',
   ages: ['6-8'],
+  caps: [{ grade: 3, term: 3, subject: 'English Home Language', topic: 'Phonics: Silent letters' }, { grade: 3, term: 4, subject: 'English Home Language', topic: 'Phonics: Hard and soft c and g; tricky endings' }],
   pages: [
     pg('Silent letters', 'Some letters are written but not heard. In knife, the k is silent. In write, the w is silent. In comb, the b is silent. In half, the l is silent.', { pic: 'ghost' }),
     pg('Soft c and soft g', 'The letters c and g are soft before e, i or y. City and cent start with s. Giant and gem start with j. Before a, o or u they are hard.', { pic: 'giraffe' }),

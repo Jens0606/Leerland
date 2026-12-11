@@ -34,6 +34,7 @@ const U32: Unit = {
   blurb: B('Kort woordjies wat vir name staan.', 'Little words that stand in for names.'),
   pic: 'speaking-head',
   ages: ['6-8'],
+  caps: [{ grade: 1, term: 3, subject: 'Afrikaans Huistaal', topic: 'Writing: Personal pronouns ek, jy, hy, sy, my (with help)' }, { grade: 2, term: 3, subject: 'Afrikaans Huistaal', topic: 'Writing: Voornaamwoorde' }, { grade: 3, term: 3, subject: 'Afrikaans Huistaal', topic: 'Writing: Pronouns' }],
   pages: [
     pg('Woorde vir name', 'Thandi speel. Thandi lag. Ons kan sê: Thandi speel. Sy lag. Die woord "sy" staan in die plek van "Thandi". Dit is \'n voornaamwoord.', 'girl', '\'n Voornaamwoord staan in die plek van \'n naam.'),
     pg('Ek en jy', 'Ek is die een wat praat. Jy is die een met wie ek praat. "Ek" en "jy" is voornaamwoorde.', 'speaking-head'),
@@ -82,6 +83,7 @@ const U33: Unit = {
   blurb: B('Op, in, onder, en, maar, want.', 'On, in, under, and, but, because.'),
   pic: 'link',
   ages: ['6-8'],
+  caps: [{ grade: 1, term: 4, subject: 'Afrikaans Huistaal', topic: 'Writing: Voorsetsels (prepositions)' }, { grade: 2, term: 2, subject: 'Afrikaans Huistaal', topic: 'Writing: Prepositions' }, { grade: 3, term: 3, subject: 'Afrikaans Huistaal', topic: 'Writing: Joining sentences with voegwoorde (en, maar, want)' }],
   pages: [
     pg('Waar is die kat?', 'Die kat is op die boks. Die woord "op" sê waar die kat is. Dit is \'n voorsetsel.', 'cat', 'Voorsetsels sê waar iets is.'),
     pg('Op, in, onder, langs', 'Die rooi bal is op die tafel. Die blou bal is onder die tafel. Die groen bal is langs die tafel. Die geel bal is in die boks. Tik op die kolletjies.', undefined, undefined,
@@ -124,6 +126,7 @@ const U34: Unit = {
   blurb: B('Een hond, baie honde.', 'One dog, many dogs.'),
   pic: 'dog-face',
   ages: ['6-8'],
+  caps: [{ grade: 1, term: 4, subject: 'Afrikaans Huistaal', topic: 'Writing: Plurals with -s and -e' }, { grade: 3, term: 1, subject: 'Afrikaans Huistaal', topic: 'Phonics: Plurals of long-vowel words' }, { grade: 3, term: 3, subject: 'Afrikaans Huistaal', topic: 'Phonics: Plurals of words with doubled consonants, two vowels and tweeklanke' }],
   pages: [
     pg('Een en baie', 'Een hond is enkelvoud. Baie honde is meervoud. Ons maak die woord langer: hond, honde.', 'dog-face', 'Meervoud beteken meer as een.'),
     pg('-s of -e', 'Baie woorde kry -s: appel, appels. Baie kry -e: boek, boeke. Deur, deure. Mier, miere.', 'red-apple'),
@@ -161,6 +164,7 @@ const U35: Unit = {
   blurb: B('Hond word hondjie.', 'Hond becomes hondjie.'),
   pic: 'mouse-face',
   ages: ['6-8'],
+  caps: [{ grade: 3, term: 1, subject: 'Afrikaans Huistaal', topic: 'Phonics: Diminutives (-tjie, -jie, -pie, -ie)' }, { grade: 3, term: 3, subject: 'Afrikaans Huistaal', topic: 'Phonics: Diminutives (-etjie, -kie, doubled consonant)' }],
   pages: [
     pg('Iets kleins', 'Hond is groot. Hondjie is klein. \'n Woord vir iets kleins is \'n verkleinwoord. Ons maak \'n eindjie aan die woord vas.', 'dog-face', 'Verkleinwoorde klink soet en klein.'),
     pg('-tjie', 'Mat, matjie. Deur, deurtjie. Boot, bootjie. Haan, haantjie. Vlooi, vlooitjie. Koei, koeitjie.', 'rooster'),
@@ -197,6 +201,7 @@ const U36: Unit = {
   blurb: B('Groot en klein; mooi en pragtig.', 'Groot and klein; mooi and pragtig.'),
   pic: 'left-right-arrow',
   ages: ['6-8'],
+  caps: [{ grade: 2, term: 3, subject: 'Afrikaans Huistaal', topic: 'Reading and Viewing: Synonyms and antonyms' }, { grade: 3, term: 4, subject: 'Afrikaans Huistaal', topic: 'Listening and Speaking: The terms sinoniem and antoniem' }],
   pages: [
     pg('Teenoorgesteldes', 'Groot en klein is teenoorgesteldes. Hulle beteken die teenoorgestelde van mekaar. Warm en koud. Dag en nag.', 'left-right-arrow', 'Teenoorgesteldes is ook antonieme.'),
     pg('Nog paartjies', 'Oop en toe. Nat en droog. Vinnig en stadig. Hoog en laag. Jonk en oud. Vol en leeg.', 'sun'),
@@ -233,6 +238,7 @@ const U37: Unit = {
   blurb: B('Ek speel. Ek het gespeel. Ek sal speel.', 'Ek speel. Ek het gespeel. Ek sal speel.'),
   pic: 'calendar',
   ages: ['6-8'],
+  caps: [{ grade: 1, term: 3, subject: 'Afrikaans Huistaal', topic: 'Writing: Past tense (with help)' }, { grade: 1, term: 4, subject: 'Afrikaans Huistaal', topic: 'Writing: Present and past tense' }, { grade: 2, term: 2, subject: 'Afrikaans Huistaal', topic: 'Writing: Present and past tense' }, { grade: 2, term: 3, subject: 'Afrikaans Huistaal', topic: 'Writing: Present, past and future tense' }, { grade: 3, term: 2, subject: 'Afrikaans Huistaal', topic: 'Writing: Present and past tense' }],
   pages: [
     pg('Nou', 'Ek speel nou. Ons sing nou. Dit gebeur nou. Dit is die teenwoordige tyd.', 'child', 'Werkwoorde wys wanneer iets gebeur.'),
     pg('Gister', 'Ek het gister gespeel. Ons het gesing. Dit het al gebeur. Dit is die verlede tyd. Ons sê "het" en "ge-".', 'calendar'),
@@ -269,6 +275,7 @@ const U38: Unit = {
   blurb: B('Ek is nie bang nie.', 'Ek is nie bang nie.'),
   pic: 'prohibited',
   ages: ['6-8'],
+  caps: [{ grade: 3, term: 3, subject: 'Afrikaans Huistaal', topic: 'Language Structure and Use: Negation (app addition; not named in CAPS)' }],
   pages: [
     pg('Nie', 'Ek is bang. Ek is nie bang nie. Die woord "nie" maak die sin ontkennend. Dit sê "nee".', 'prohibited', 'In Afrikaans sê ons dikwels twee keer "nie".'),
     pg('Twee nies', 'Ek is nie bly nie. Die eerste "nie" kom by die werkwoord. Die tweede "nie" is heel agter in die sin.', 'speech-balloon'),
@@ -305,6 +312,7 @@ const U39: Unit = {
   blurb: B('Hoofletter, woorde in volgorde, punt.', 'Capital, words in order, full stop.'),
   pic: 'memo',
   ages: ['6-8'],
+  caps: [{ grade: 1, term: 1, subject: 'Afrikaans Huistaal', topic: 'Writing: Copying and writing sentences' }, { grade: 1, term: 3, subject: 'Afrikaans Huistaal', topic: 'Writing: Sentences with learned sounds and sight words' }, { grade: 2, term: 1, subject: 'Afrikaans Huistaal', topic: 'Writing: At least three sentences' }],
   pages: [
     pg('Hoofletter en punt', 'Die kat slaap. \'n Sin begin met \'n hoofletter. \'n Sin eindig met \'n punt.', 'cat', 'Die eerste letter van \'n sin is groot.'),
     pg('Woorde in volgorde', '"Slaap kat die" is nie \'n sin nie. "Die kat slaap" maak sin. Die woorde moet in die regte volgorde wees.', 'puzzle-piece'),
@@ -341,6 +349,7 @@ const U40: Unit = {
   blurb: B('Sinne wat saam oor een ding gaan.', 'Sentences that go together about one thing.'),
   pic: 'page-with-curl',
   ages: ['6-8'],
+  caps: [{ grade: 2, term: 2, subject: 'Afrikaans Huistaal', topic: 'Writing: A paragraph of at least five sentences' }, { grade: 2, term: 4, subject: 'Afrikaans Huistaal', topic: 'Writing: Two paragraphs; eendag and uiteindelik' }, { grade: 3, term: 1, subject: 'Afrikaans Huistaal', topic: 'Writing: One paragraph of eight sentences' }],
   pages: [
     pg('\'n Paragraaf', 'My hond heet Bokkie. Hy is bruin. Hy hou van bal speel. Ek is lief vir hom. Al die sinne gaan oor een ding. Dit is \'n paragraaf.', 'dog-face', '\'n Paragraaf begin op \'n nuwe reël.'),
     pg('Die eerste sin', 'Die eerste sin sê waaroor die paragraaf gaan. My ouma bak lekker koeke. Dan vertel die ander sinne meer.', 'old-woman'),
@@ -377,6 +386,7 @@ const U41: Unit = {
   blurb: B('Uitnodiging, dankie-kaartjie en resep.', 'Invitation, thank-you card and recipe.'),
   pic: 'envelope',
   ages: ['6-8'],
+  caps: [{ grade: 1, term: 3, subject: 'Afrikaans Huistaal', topic: 'Writing: Card message' }, { grade: 2, term: 2, subject: 'Afrikaans Huistaal', topic: 'Writing: Invitation, message, thank-you card, letter' }, { grade: 2, term: 4, subject: 'Afrikaans Huistaal', topic: 'Writing: Recipe' }, { grade: 3, term: 3, subject: 'Afrikaans Huistaal', topic: 'Writing: Diary entry, letter to a relative, description' }, { grade: 3, term: 4, subject: 'Afrikaans Huistaal', topic: 'Writing: Newspaper report, recipe' }],
   pages: [
     pg('Uitnodiging', 'Kom na my partytjie! Wanneer? Saterdag om 3. Waar? By my huis. Van Sipho. \'n Uitnodiging sê wie, wanneer en waar.', 'party-popper', '\'n Uitnodiging vra mense om te kom.'),
     pg('Kaartjies', 'Baie dankie vir die geskenk! Dit is \'n bedankingskaartjie. Word gou gesond! Dit is \'n beterskapkaartjie. Hallo van die see! Dit is \'n poskaart.', 'wrapped-gift'),
@@ -413,6 +423,7 @@ const U42: Unit = {
   blurb: B('Hoe \'n goeie storie groei.', 'How a good story grows.'),
   pic: 'pencil',
   ages: ['6-8'],
+  caps: [{ grade: 2, term: 2, subject: 'Afrikaans Huistaal', topic: 'Writing: The writing process (beplanning, skryf, redigeer)' }, { grade: 3, term: 1, subject: 'Afrikaans Huistaal', topic: 'Writing: Plan, write and edit' }, { grade: 3, term: 4, subject: 'Afrikaans Huistaal', topic: 'Writing: Pre-writing strategies and giving feedback' }],
   pages: [
     pg('Beplan', 'Eers dink ek. Waaroor gaan ek skryf? Ek maak \'n kopkaart. In die middel is my onderwerp. Rondom skryf ek my idees.', 'light-bulb', 'Beplanning kom eerste.'),
     pg('Skryf', 'Nou skryf ek my sinne. Ek begin met \'n hoofletter. Ek eindig met \'n punt. Ek gee my skrywe \'n opskrif.', 'pencil'),

@@ -47,6 +47,7 @@ const U32: Unit = {
   blurb: B('Titel, bladsy, woord en letter', 'Title, page, word and letter: how a book works'),
   pic: 'open-book',
   ages: ['6-8'],
+  caps: [{ grade: 1, term: 1, subject: 'English Home Language', topic: 'Reading and Viewing: Concepts of print and book handling' }, { grade: 3, term: 2, subject: 'English Home Language', topic: 'Reading and Viewing: Table of contents, index, page numbers, headings' }],
   pages: [
     pg('The front of a book', 'A book has a front cover and a back cover. The title is the name of the book. It is on the front cover. The author is the person who wrote the book.', { pic: 'closed-book', fun: 'Some books are read from right to left!' }),
     pg('Look at the cover', 'Tap the numbers on the cover. The cover shows the title, a picture and the author. The side that holds the pages together is called the spine.', {
@@ -91,6 +92,7 @@ const U33: Unit = {
   blurb: B('Lees, dink en antwoord', 'Read it, think about it, answer it'),
   pic: 'open-book',
   ages: ['6-8'],
+  caps: [{ grade: 1, term: 2, subject: 'English Home Language', topic: 'Reading and Viewing: Comprehension of short texts' }, { grade: 2, term: 1, subject: 'English Home Language', topic: 'Reading and Viewing: Key details and higher-order questions' }, { grade: 3, term: 1, subject: 'English Home Language', topic: 'Reading and Viewing: Main idea and characters' }],
   pages: [
     pg('Read, then ask', 'Read the story slowly. Look at the picture too. Then ask: Who? What? Where?', { pic: 'open-book' }),
     pg('Thandi and the kite', 'Thandi has a red kite. She runs in the wind. The kite goes up, up, up! Who is in the story? What does she have?', { pic: 'kite' }),
@@ -142,6 +144,7 @@ const U34: Unit = {
   blurb: B('Wie, waar en wat gaan fout?', 'Who is in it, where is it, and what goes wrong?'),
   pic: 'performing-arts',
   ages: ['6-8'],
+  caps: [{ grade: 1, term: 3, subject: 'English Home Language', topic: 'Reading and Viewing: Sequence and setting' }, { grade: 1, term: 4, subject: 'English Home Language', topic: 'Reading and Viewing: The problem that starts a story' }, { grade: 2, term: 2, subject: 'English Home Language', topic: 'Reading and Viewing: Main characters and setting' }, { grade: 3, term: 4, subject: 'English Home Language', topic: 'Reading and Viewing: Characters, problem, plot' }],
   pages: [
     pg('Characters', 'The characters are the people or animals in a story. Mama Duck loses an egg. Mama Duck is the main character. She is the one the story is about.', { pic: 'duck' }),
     pg('Setting', 'The setting is where and when the story happens. It may be a farm, a beach or a desert. It may be morning or night.', { pic: 'desert' }),
@@ -200,6 +203,7 @@ const U35: Unit = {
   blurb: B('Wat het eerste gebeur, en hoekom?', 'What happened first, and why did it happen?'),
   pic: 'right-arrow',
   ages: ['6-8'],
+  caps: [{ grade: 1, term: 3, subject: 'English Home Language', topic: 'Reading and Viewing: Cause and effect' }, { grade: 2, term: 4, subject: 'English Home Language', topic: 'Reading and Viewing: Sequence, cause and effect' }, { grade: 3, term: 2, subject: 'English Home Language', topic: 'Reading and Viewing: Sequence, setting, cause and effect' }],
   pages: [
     pg('First, next, finally', 'These words put things in order. First Dad mixes the dough. Next he bakes it. Finally we eat the bread.', { pic: 'bread', fun: 'The word then also shows order.' }),
     pg('Because', 'Because tells us why something happened. The road was wet because it rained. The rain is the cause. The wet road is the effect.', {
@@ -242,6 +246,7 @@ const U36: Unit = {
   blurb: B('Woorde wat dieselfde klink', 'Words that end with the same sound'),
   pic: 'musical-note',
   ages: ['6-8'],
+  caps: [{ grade: 1, term: 1, subject: 'English Home Language', topic: 'Reading and Viewing: Rhymes, poems and songs' }, { grade: 2, term: 2, subject: 'English Home Language', topic: 'Reading and Viewing: Nursery rhymes, poems and songs and their formats' }, { grade: 3, term: 3, subject: 'English Home Language', topic: 'Reading and Viewing: Different poem types' }],
   pages: [
     pg('Rhyming words', 'Words that end with the same sound rhyme. Cat and hat rhyme. Sun and run rhyme. Bed and red rhyme.', { pic: 'musical-note', fun: 'Poets love to use rhyme.' }),
     pg('A morning poem', 'The sun comes up, the sky is red. The birds all sing. I jump out of bed. The words red and bed rhyme.', { pic: 'sunrise' }),
@@ -302,6 +307,7 @@ const U37: Unit = {
   blurb: B('Lees prente, etikette en tabelle', 'Read labels, calendars and picture graphs'),
   pic: 'calendar',
   ages: ['6-8'],
+  caps: [{ grade: 1, term: 3, subject: 'English Home Language', topic: 'Reading and Viewing: Posters, pictures and a simple calendar' }, { grade: 2, term: 2, subject: 'English Home Language', topic: 'Reading and Viewing: Pictures, calendars, adverts and posters' }, { grade: 3, term: 3, subject: 'English Home Language', topic: 'Reading and Viewing: Graphs, charts and maps' }],
   pages: [
     pg('Labels and signs', 'A label tells what something is. A tin of beans has a label that says beans. A sign tells us what to do. A STOP sign says stop.', { pic: 'stop-sign' }),
     pg('A calendar', 'A calendar shows the days of a month. A week has seven days. Tap the calendar. The yellow box is the day of the party.', {
@@ -368,6 +374,7 @@ const U38: Unit = {
   blurb: B('Hoofletter, punt en nuus', 'Capital letter, full stop and telling your news'),
   pic: 'pencil',
   ages: ['6-8'],
+  caps: [{ grade: 1, term: 3, subject: 'English Home Language', topic: 'Writing: Sentences with capitals and full stops' }, { grade: 1, term: 4, subject: 'English Home Language', topic: 'Writing: At least three sentences of news or a story' }, { grade: 2, term: 1, subject: 'English Home Language', topic: 'Writing: Sentences about own news' }],
   pages: [
     pg('A sentence', 'A sentence tells who and what. It starts with a capital letter. It ends with a full stop. The dog runs.', { pic: 'dog' }),
     pg('A caption', 'A caption is a sentence under a picture. It tells what the picture shows. Tap the picture. A caption starts with a capital and ends with a full stop.', {
@@ -423,6 +430,7 @@ const U39: Unit = {
   blurb: B('Sinne wat saam oor een ding gaan', 'Sentences that belong together'),
   pic: 'page-facing-up',
   ages: ['6-8'],
+  caps: [{ grade: 2, term: 2, subject: 'English Home Language', topic: 'Writing: A paragraph of five sentences' }, { grade: 3, term: 1, subject: 'English Home Language', topic: 'Writing: One paragraph of eight sentences' }, { grade: 3, term: 2, subject: 'English Home Language', topic: 'Writing: Two paragraphs' }],
   pages: [
     pg('A paragraph', 'A paragraph is a group of sentences about one idea. I have a cat called Mimi. She is grey. She likes milk. All the sentences are about Mimi.', { pic: 'page-facing-up' }),
     pg('Parts of a paragraph', 'The first sentence tells the idea. The next sentences give details. The last sentence ends the paragraph. A title tells what it is about.', {
@@ -474,6 +482,7 @@ const U40: Unit = {
   blurb: B('Elke soort skryfwerk het ŉ plan', 'Each kind of writing has its own plan'),
   pic: 'envelope',
   ages: ['6-8'],
+  caps: [{ grade: 1, term: 3, subject: 'English Home Language', topic: 'Writing: Get-well card message' }, { grade: 2, term: 2, subject: 'English Home Language', topic: 'Writing: Thank-you card and letter format' }, { grade: 2, term: 4, subject: 'English Home Language', topic: 'Writing: Recipe' }, { grade: 3, term: 2, subject: 'English Home Language', topic: 'Writing: One-week weather diary' }, { grade: 3, term: 3, subject: 'English Home Language', topic: 'Writing: Diary entry and letter to a relative' }],
   pages: [
     pg('Cards', 'A card says something kind. A get-well card says: Get well soon! A thank-you card says: Thank you for the gift. An invitation says: Please come to my party!', { pic: 'birthday-cake' }),
     pg('A letter', 'A letter has a date, a greeting, a message and a goodbye with your name. The greeting says Dear Gogo.', {
@@ -532,6 +541,7 @@ const U41: Unit = {
   blurb: B('Lang, kort en met stertjies', 'Tall, short and tailed letters, and spaces'),
   pic: 'writing-hand',
   ages: ['6-8'],
+  caps: [{ grade: 1, term: 1, subject: 'English Home Language', topic: 'Handwriting: Pre-writing patterns and lower-case letters' }, { grade: 1, term: 3, subject: 'English Home Language', topic: 'Handwriting: Capital letters and numerals' }, { grade: 2, term: 3, subject: 'English Home Language', topic: 'Handwriting: Start of joined script' }, { grade: 3, term: 2, subject: 'English Home Language', topic: 'Handwriting: Joined script' }],
   pages: [
     pg('Letters sit on the line', 'Letters sit on the line. Tall letters reach the top: b, d, h, l, t. Short letters stay small: a, c, e, m, o. Some letters have a tail: g, j, p, q, y.', {
       diagram: dg(LINES, [
