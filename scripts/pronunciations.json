@@ -1,0 +1,7072 @@
+{
+ "_about": "Pronunciation layer for scripts/make-voice.py (see scripts/voice_overrides.py). Made by scripts/gen-pronunciations.py from the hand tables there; edit the file freely: a native speaker's correction is the most valuable change. 'ipa' is written with the phoneme symbols the voice was trained on (those of espeak-ng); 'text' is ordinary text given to espeak. A recording in voice-recordings/ always wins over everything here.",
+ "categories": {
+  "letter-name": {
+   "lengthScale": 1.25,
+   "noiseScale": 0.45,
+   "noiseW": 0.45,
+   "echo": true,
+   "minMs": 350
+  },
+  "letter-sound": {
+   "lengthScale": 1.35,
+   "noiseScale": 0.45,
+   "noiseW": 0.4,
+   "echo": true,
+   "minMs": 300
+  },
+  "grapheme": {
+   "lengthScale": 1.3,
+   "noiseScale": 0.45,
+   "noiseW": 0.45,
+   "echo": true,
+   "minMs": 300
+  },
+  "short-word": {
+   "lengthScale": 1.15,
+   "noiseScale": 0.55,
+   "noiseW": 0.55,
+   "echo": true,
+   "minMs": 260
+  }
+ },
+ "af": {
+  "inventory": "abcdefhijklmnoprstuvwxyzæøŋœɐɑɒɔəɛɡɪɬɹʃʊʒʔʲˈˌː̃θ",
+  "names": {
+   "a": {
+    "ipa": "ˈɑː"
+   },
+   "b": {
+    "ipa": "bˈiə"
+   },
+   "c": {
+    "ipa": "sˈiə"
+   },
+   "d": {
+    "ipa": "dˈiə"
+   },
+   "e": {
+    "ipa": "ˈiə"
+   },
+   "f": {
+    "ipa": "ˈɛf"
+   },
+   "g": {
+    "ipa": "xˈiə"
+   },
+   "h": {
+    "ipa": "hˈɑː"
+   },
+   "i": {
+    "ipa": "ˈi"
+   },
+   "j": {
+    "ipa": "jˈiə"
+   },
+   "k": {
+    "ipa": "kˈiə"
+   },
+   "l": {
+    "ipa": "ˈɛl"
+   },
+   "m": {
+    "ipa": "ˈɛm"
+   },
+   "n": {
+    "ipa": "ˈɛn"
+   },
+   "o": {
+    "ipa": "ˈʊə"
+   },
+   "p": {
+    "ipa": "pˈiə"
+   },
+   "q": {
+    "ipa": "kˈu"
+   },
+   "r": {
+    "ipa": "ˈɛr"
+   },
+   "s": {
+    "ipa": "ˈɛs"
+   },
+   "t": {
+    "ipa": "tˈiə"
+   },
+   "u": {
+    "ipa": "ˈy"
+   },
+   "v": {
+    "ipa": "fˈiə"
+   },
+   "w": {
+    "ipa": "vˈiə"
+   },
+   "x": {
+    "ipa": "ˈɛks"
+   },
+   "y": {
+    "ipa": "ˈɛɪ"
+   },
+   "z": {
+    "ipa": "zˈɛt"
+   }
+  },
+  "sounds": {
+   "a": {
+    "ipa": "ˈɐ"
+   },
+   "b": {
+    "ipa": "bˈə"
+   },
+   "c": {
+    "ipa": "kˈə"
+   },
+   "d": {
+    "ipa": "dˈə"
+   },
+   "e": {
+    "ipa": "ˈɛ"
+   },
+   "f": {
+    "ipa": "f"
+   },
+   "g": {
+    "ipa": "x"
+   },
+   "h": {
+    "ipa": "hˈə"
+   },
+   "i": {
+    "ipa": "ˈə"
+   },
+   "j": {
+    "ipa": "jˈə"
+   },
+   "k": {
+    "ipa": "kˈə"
+   },
+   "l": {
+    "ipa": "l"
+   },
+   "m": {
+    "ipa": "m"
+   },
+   "n": {
+    "ipa": "n"
+   },
+   "o": {
+    "ipa": "ˈɔ"
+   },
+   "p": {
+    "ipa": "pˈə"
+   },
+   "q": {
+    "ipa": "kwˈə"
+   },
+   "r": {
+    "ipa": "r"
+   },
+   "s": {
+    "ipa": "s"
+   },
+   "t": {
+    "ipa": "tˈə"
+   },
+   "u": {
+    "ipa": "ˈœ"
+   },
+   "v": {
+    "ipa": "f"
+   },
+   "w": {
+    "ipa": "v"
+   },
+   "x": {
+    "ipa": "ks"
+   },
+   "y": {
+    "ipa": "ˈɛɪ"
+   },
+   "z": {
+    "ipa": "z"
+   }
+  },
+  "graphemes": {
+   "aa": {
+    "ipa": "ˈɑː"
+   },
+   "ee": {
+    "ipa": "ˈiə"
+   },
+   "oo": {
+    "ipa": "ˈʊə"
+   },
+   "uu": {
+    "ipa": "ˈy"
+   },
+   "ie": {
+    "ipa": "ˈi"
+   },
+   "oe": {
+    "ipa": "ˈu"
+   },
+   "ou": {
+    "ipa": "ˈəʊ"
+   },
+   "ui": {
+    "ipa": "ˈøy"
+   },
+   "eu": {
+    "ipa": "ˈøə"
+   },
+   "ei": {
+    "ipa": "ˈɛɪ"
+   },
+   "aai": {
+    "ipa": "ˈɑɪ"
+   },
+   "ooi": {
+    "ipa": "ˈʊɪ"
+   },
+   "oei": {
+    "ipa": "ˈuɪ"
+   },
+   "eeu": {
+    "ipa": "ˈiu"
+   },
+   "ê": {
+    "ipa": "ˈeː"
+   },
+   "ë": {
+    "ipa": "ˈɛ"
+   },
+   "ô": {
+    "ipa": "ˈɔː"
+   },
+   "û": {
+    "ipa": "ˈœː"
+   },
+   "ai": {
+    "ipa": "ˈaɪ"
+   },
+   "au": {
+    "ipa": "ˈəʊ"
+   },
+   "y": {
+    "ipa": "ˈɛɪ"
+   },
+   "sj": {
+    "ipa": "ʃ"
+   },
+   "tj": {
+    "ipa": "tʃ"
+   },
+   "ng": {
+    "ipa": "ŋ"
+   },
+   "sk": {
+    "ipa": "sk"
+   },
+   "ch": {
+    "ipa": "x"
+   },
+   "gh": {
+    "ipa": "ɡ"
+   }
+  },
+  "words": {
+   "die": {
+    "ipa": "dˈi"
+   },
+   "het": {
+    "ipa": "hˈɛt"
+   },
+   "is": {
+    "ipa": "ˈəs"
+   },
+   "n": {
+    "ipa": "ˈə"
+   },
+   "en": {
+    "ipa": "ˈɛn"
+   },
+   "wat": {
+    "ipa": "vˈɐt"
+   },
+   "in": {
+    "ipa": "ˈən"
+   },
+   "van": {
+    "ipa": "fˈɐn"
+   },
+   "op": {
+    "ipa": "ˈɔp"
+   },
+   "dit": {
+    "ipa": "dˈət"
+   },
+   "nie": {
+    "ipa": "nˈi"
+   },
+   "deel": {
+    "ipa": "dˈiəl"
+   },
+   "vir": {
+    "ipa": "fˈər"
+   },
+   "tik": {
+    "ipa": "tˈək"
+   },
+   "heet": {
+    "ipa": "hˈiət"
+   },
+   "met": {
+    "ipa": "mˈɛt"
+   },
+   "jy": {
+    "ipa": "jˈɛɪ"
+   },
+   "ons": {
+    "ipa": "ˈɔns"
+   },
+   "sy": {
+    "ipa": "sˈɛɪ"
+   },
+   "te": {
+    "ipa": "tˈə"
+   },
+   "hy": {
+    "ipa": "hˈɛɪ"
+   },
+   "om": {
+    "ipa": "ˈɔm"
+   },
+   "ŉ": {
+    "ipa": "ˈə"
+   },
+   "as": {
+    "ipa": "ˈɐs"
+   },
+   "was": {
+    "ipa": "vˈɐs"
+   },
+   "een": {
+    "ipa": "ˈiən"
+   },
+   "by": {
+    "ipa": "bˈɛɪ"
+   },
+   "na": {
+    "ipa": "nˈɑː"
+   },
+   "word": {
+    "ipa": "vˈɔrt"
+   },
+   "ek": {
+    "ipa": "ˈɛk"
+   },
+   "se": {
+    "ipa": "sˈə"
+   },
+   "gesê": {
+    "ipa": "xəsˈeː"
+   },
+   "of": {
+    "ipa": "ˈɔf"
+   },
+   "hoe": {
+    "ipa": "hˈu"
+   },
+   "jou": {
+    "ipa": "jˈəʊ"
+   },
+   "toe": {
+    "ipa": "tˈu"
+   },
+   "kan": {
+    "ipa": "kˈɐn"
+   },
+   "daar": {
+    "ipa": "dˈɑːr"
+   },
+   "oor": {
+    "ipa": "ˈʊər"
+   },
+   "sê": {
+    "ipa": "sˈeː"
+   },
+   "aan": {
+    "ipa": "ˈɑːn"
+   },
+   "maak": {
+    "ipa": "mˈɑːk"
+   },
+   "waar": {
+    "ipa": "vˈɑːr"
+   },
+   "here": {
+    "ipa": "hˈiərə"
+   },
+   "uit": {
+    "ipa": "ˈøyt"
+   },
+   "kom": {
+    "ipa": "kˈɔm"
+   },
+   "soos": {
+    "ipa": "sˈʊəs"
+   },
+   "baie": {
+    "ipa": "bˈaɪʲə"
+   },
+   "maar": {
+    "ipa": "mˈɑːr"
+   },
+   "my": {
+    "ipa": "mˈɛɪ"
+   },
+   "twee": {
+    "ipa": "twˈiə"
+   },
+   "gaan": {
+    "ipa": "xˈɑːn"
+   },
+   "sal": {
+    "ipa": "sˈɐl"
+   },
+   "elke": {
+    "ipa": "ˈælkə"
+   },
+   "wie": {
+    "ipa": "vˈi"
+   },
+   "hom": {
+    "ipa": "hˈɔm"
+   },
+   "ook": {
+    "ipa": "ˈʊək"
+   },
+   "god": {
+    "ipa": "xˈɔt"
+   },
+   "meer": {
+    "ipa": "mˈiər"
+   },
+   "net": {
+    "ipa": "nˈɛt"
+   },
+   "doen": {
+    "ipa": "dˈun"
+   },
+   "dat": {
+    "ipa": "dˈɐt"
+   },
+   "wys": {
+    "ipa": "vˈɛɪs"
+   },
+   "deur": {
+    "ipa": "dˈøər"
+   },
+   "tot": {
+    "ipa": "tˈɔt"
+   },
+   "kos": {
+    "ipa": "kˈɔs"
+   },
+   "sien": {
+    "ipa": "sˈin"
+   },
+   "so": {
+    "ipa": "sˈʊə"
+   },
+   "moet": {
+    "ipa": "mˈut"
+   },
+   "laat": {
+    "ipa": "lˈɑːt"
+   },
+   "dag": {
+    "ipa": "dˈɐx"
+   },
+   "jaar": {
+    "ipa": "jˈɑːr"
+   },
+   "lank": {
+    "ipa": "lˈɐŋk"
+   },
+   "kry": {
+    "ipa": "krˈɛɪ"
+   },
+   "gee": {
+    "ipa": "xˈiə"
+   },
+   "al": {
+    "ipa": "ˈɐl"
+   },
+   "keer": {
+    "ipa": "kˈiər"
+   },
+   "eet": {
+    "ipa": "ˈiət"
+   },
+   "af": {
+    "ipa": "ˈɐf"
+   },
+   "plek": {
+    "ipa": "plˈæk"
+   },
+   "voor": {
+    "ipa": "fˈʊər"
+   },
+   "bly": {
+    "ipa": "blˈɛɪ"
+   },
+   "wees": {
+    "ipa": "vˈiəs"
+   },
+   "saam": {
+    "ipa": "sˈɑːm"
+   },
+   "drie": {
+    "ipa": "drˈi"
+   },
+   "land": {
+    "ipa": "lˈɐnt"
+   },
+   "dan": {
+    "ipa": "dˈɐn"
+   },
+   "dier": {
+    "ipa": "dˈiːr"
+   },
+   "huis": {
+    "ipa": "hˈøys"
+   },
+   "hou": {
+    "ipa": "hˈəʊ"
+   },
+   "pas": {
+    "ipa": "pˈɐs"
+   },
+   "suid": {
+    "ipa": "sˈøyt"
+   },
+   "iets": {
+    "ipa": "ˈits"
+   },
+   "kyk": {
+    "ipa": "kˈɛɪk"
+   },
+   "sin": {
+    "ipa": "sˈən"
+   },
+   "dae": {
+    "ipa": "dˈɑːə"
+   },
+   "son": {
+    "ipa": "sˈɔn"
+   },
+   "help": {
+    "ipa": "hˈælp"
+   },
+   "man": {
+    "ipa": "mˈɐn"
+   },
+   "werk": {
+    "ipa": "vˈærk"
+   },
+   "haar": {
+    "ipa": "hˈɑːr"
+   },
+   "want": {
+    "ipa": "vˈɐnt"
+   },
+   "teen": {
+    "ipa": "tˈiən"
+   },
+   "warm": {
+    "ipa": "vˈɐrəm"
+   },
+   "weer": {
+    "ipa": "vˈiər"
+   },
+   "vorm": {
+    "ipa": "fˈɔrəm"
+   },
+   "reën": {
+    "ipa": "rˈiən"
+   },
+   "reg": {
+    "ipa": "rˈæx"
+   },
+   "woon": {
+    "ipa": "vˈʊən"
+   },
+   "nog": {
+    "ipa": "nˈɔx"
+   },
+   "lê": {
+    "ipa": "lˈeː"
+   },
+   "geen": {
+    "ipa": "xˈiən"
+   },
+   "tyd": {
+    "ipa": "tˈɛɪt"
+   },
+   "seun": {
+    "ipa": "sˈøən"
+   },
+   "lig": {
+    "ipa": "lˈəx"
+   },
+   "lug": {
+    "ipa": "lˈœx"
+   },
+   "bo": {
+    "ipa": "bˈʊə"
+   },
+   "naam": {
+    "ipa": "nˈɑːm"
+   },
+   "u": {
+    "ipa": "ˈy"
+   },
+   "noem": {
+    "ipa": "nˈum"
+   },
+   "tel": {
+    "ipa": "tˈæl"
+   },
+   "nou": {
+    "ipa": "nˈəʊ"
+   },
+   "leer": {
+    "ipa": "lˈiər"
+   },
+   "loop": {
+    "ipa": "lˈʊəp"
+   },
+   "see": {
+    "ipa": "sˈiə"
+   },
+   "eers": {
+    "ipa": "ˈiərs"
+   },
+   "a": {
+    "ipa": "ˈɑː"
+   },
+   "stad": {
+    "ipa": "stˈɐt"
+   },
+   "vra": {
+    "ipa": "frˈɑː"
+   },
+   "sit": {
+    "ipa": "sˈət"
+   },
+   "rooi": {
+    "ipa": "rˈʊɪ"
+   },
+   "lees": {
+    "ipa": "lˈiəs"
+   },
+   "pad": {
+    "ipa": "pˈɐt"
+   },
+   "hele": {
+    "ipa": "hˈiələ"
+   },
+   "hier": {
+    "ipa": "hˈiːr"
+   },
+   "weg": {
+    "ipa": "vˈæx"
+   },
+   "maan": {
+    "ipa": "mˈɑːn"
+   },
+   "kon": {
+    "ipa": "kˈɔn"
+   },
+   "vier": {
+    "ipa": "fˈiːr"
+   },
+   "ver": {
+    "ipa": "fˈæːr"
+   },
+   "wil": {
+    "ipa": "vˈəl"
+   },
+   "lyk": {
+    "ipa": "lˈɛɪk"
+   },
+   "per": {
+    "ipa": "pˈər"
+   },
+   "dra": {
+    "ipa": "drˈɑː"
+   },
+   "goed": {
+    "ipa": "xˈut"
+   },
+   "kind": {
+    "ipa": "kˈənt"
+   },
+   "weet": {
+    "ipa": "vˈiət"
+   },
+   "ry": {
+    "ipa": "rˈɛɪ"
+   },
+   "sou": {
+    "ipa": "sˈəʊ"
+   },
+   "hul": {
+    "ipa": "hˈœl"
+   },
+   "lang": {
+    "ipa": "lˈɐŋ"
+   },
+   "nuwe": {
+    "ipa": "nˈyvə"
+   },
+   "eie": {
+    "ipa": "ˈɛɪʲə"
+   },
+   "lewe": {
+    "ipa": "lˈiəvə"
+   },
+   "kant": {
+    "ipa": "kˈɐnt"
+   },
+   "pa": {
+    "ipa": "pˈɑː"
+   },
+   "neem": {
+    "ipa": "nˈiəm"
+   },
+   "meet": {
+    "ipa": "mˈiət"
+   },
+   "vind": {
+    "ipa": "fˈənt"
+   },
+   "vrou": {
+    "ipa": "frˈəʊ"
+   },
+   "hond": {
+    "ipa": "hˈɔnt"
+   },
+   "dele": {
+    "ipa": "dˈiələ"
+   },
+   "stap": {
+    "ipa": "stˈɐp"
+   },
+   "gras": {
+    "ipa": "xrˈɐs"
+   },
+   "ma": {
+    "ipa": "mˈɑː"
+   },
+   "uur": {
+    "ipa": "ˈyr"
+   },
+   "min": {
+    "ipa": "mˈən"
+   },
+   "bou": {
+    "ipa": "bˈəʊ"
+   },
+   "trek": {
+    "ipa": "trˈæk"
+   },
+   "boek": {
+    "ipa": "bˈuk"
+   },
+   "hoor": {
+    "ipa": "hˈʊər"
+   },
+   "leef": {
+    "ipa": "lˈiəf"
+   },
+   "vis": {
+    "ipa": "fˈəs"
+   },
+   "lyn": {
+    "ipa": "lˈɛɪn"
+   },
+   "mooi": {
+    "ipa": "mˈʊɪ"
+   },
+   "kat": {
+    "ipa": "kˈɐt"
+   },
+   "naby": {
+    "ipa": "nˈɑːbɛɪ"
+   },
+   "ken": {
+    "ipa": "kˈɛn"
+   },
+   "kort": {
+    "ipa": "kˈɔrt"
+   },
+   "blou": {
+    "ipa": "blˈəʊ"
+   },
+   "boom": {
+    "ipa": "bˈʊəm"
+   },
+   "sewe": {
+    "ipa": "sˈiəvə"
+   },
+   "mag": {
+    "ipa": "mˈɐx"
+   },
+   "berg": {
+    "ipa": "bˈærx"
+   },
+   "kaap": {
+    "ipa": "kˈɑːp"
+   },
+   "sak": {
+    "ipa": "sˈɐk"
+   },
+   "dink": {
+    "ipa": "dˈəŋk"
+   },
+   "soek": {
+    "ipa": "sˈuk"
+   },
+   "reël": {
+    "ipa": "rˈiəl"
+   },
+   "volk": {
+    "ipa": "fˈɔlk"
+   },
+   "kies": {
+    "ipa": "kˈis"
+   },
+   "self": {
+    "ipa": "sˈælf"
+   },
+   "tien": {
+    "ipa": "tˈin"
+   },
+   "hê": {
+    "ipa": "hˈeː"
+   },
+   "bal": {
+    "ipa": "bˈɐl"
+   },
+   "bene": {
+    "ipa": "bˈiənə"
+   },
+   "wind": {
+    "ipa": "vˈənt"
+   },
+   "val": {
+    "ipa": "fˈɐl"
+   },
+   "vyf": {
+    "ipa": "fˈɛɪf"
+   },
+   "rots": {
+    "ipa": "rˈɔts"
+   },
+   "vol": {
+    "ipa": "fˈɔl"
+   },
+   "dorp": {
+    "ipa": "dˈɔrp"
+   },
+   "sand": {
+    "ipa": "sˈɐnt"
+   },
+   "oud": {
+    "ipa": "ˈəʊt"
+   },
+   "nag": {
+    "ipa": "nˈɐx"
+   },
+   "goud": {
+    "ipa": "xˈəʊt"
+   },
+   "regs": {
+    "ipa": "rˈæxs"
+   },
+   "bang": {
+    "ipa": "bˈɐŋ"
+   },
+   "saul": {
+    "ipa": "sˈəʊl"
+   },
+   "dus": {
+    "ipa": "dˈœs"
+   },
+   "stof": {
+    "ipa": "stˈɔf"
+   },
+   "bome": {
+    "ipa": "bˈʊəmə"
+   },
+   "hand": {
+    "ipa": "hˈɐnt"
+   },
+   "vuur": {
+    "ipa": "fˈyr"
+   },
+   "droë": {
+    "ipa": "drˈuːə"
+   },
+   "ding": {
+    "ipa": "dˈəŋ"
+   },
+   "krag": {
+    "ipa": "krˈɐx"
+   },
+   "moes": {
+    "ipa": "mˈus"
+   },
+   "sye": {
+    "ipa": "sˈɛɪʲə"
+   },
+   "elk": {
+    "ipa": "ˈælk"
+   },
+   "paar": {
+    "ipa": "pˈɑːr"
+   },
+   "laag": {
+    "ipa": "lˈɑːx"
+   },
+   "ewe": {
+    "ipa": "ˈiəvə"
+   },
+   "kop": {
+    "ipa": "kˈɔp"
+   },
+   "gooi": {
+    "ipa": "xˈɔɪ"
+   },
+   "hard": {
+    "ipa": "hˈɐrt"
+   },
+   "wou": {
+    "ipa": "vˈəʊ"
+   },
+   "alle": {
+    "ipa": "ˈɐlə"
+   },
+   "dood": {
+    "ipa": "dˈʊət"
+   },
+   "niks": {
+    "ipa": "nˈəks"
+   },
+   "melk": {
+    "ipa": "mˈælk"
+   },
+   "jare": {
+    "ipa": "jˈɑːrə"
+   },
+   "los": {
+    "ipa": "lˈɔs"
+   },
+   "wit": {
+    "ipa": "vˈət"
+   },
+   "gees": {
+    "ipa": "xˈiəs"
+   },
+   "ouer": {
+    "ipa": "ˈəʊər"
+   },
+   "voel": {
+    "ipa": "fˈul"
+   },
+   "geld": {
+    "ipa": "xˈælt"
+   },
+   "hoog": {
+    "ipa": "hˈʊəx"
+   },
+   "hart": {
+    "ipa": "hˈɐrt"
+   },
+   "hout": {
+    "ipa": "hˈəʊt"
+   },
+   "punt": {
+    "ipa": "pˈœnt"
+   },
+   "mens": {
+    "ipa": "mˈɛns"
+   },
+   "oop": {
+    "ipa": "ˈʊəp"
+   },
+   "dik": {
+    "ipa": "dˈək"
+   },
+   "wet": {
+    "ipa": "vˈɛt"
+   },
+   "stem": {
+    "ipa": "stˈɛm"
+   },
+   "anna": {
+    "ipa": "ˈɐnɐ"
+   },
+   "plat": {
+    "ipa": "plˈɐt"
+   },
+   "dun": {
+    "ipa": "dˈœn"
+   },
+   "hoek": {
+    "ipa": "hˈuk"
+   },
+   "oos": {
+    "ipa": "ˈʊəs"
+   },
+   "sout": {
+    "ipa": "sˈəʊt"
+   },
+   "nat": {
+    "ipa": "nˈɐt"
+   },
+   "klip": {
+    "ipa": "klˈəp"
+   },
+   "koud": {
+    "ipa": "kˈəʊt"
+   },
+   "koop": {
+    "ipa": "kˈʊəp"
+   },
+   "koue": {
+    "ipa": "kˈəʊə"
+   },
+   "ses": {
+    "ipa": "sˈɛs"
+   },
+   "volg": {
+    "ipa": "fˈɔlx"
+   },
+   "elia": {
+    "ipa": "ˈiəliʲɐ"
+   },
+   "klei": {
+    "ipa": "klˈɛɪ"
+   },
+   "baba": {
+    "ipa": "bˈɑːbɐ"
+   },
+   "taal": {
+    "ipa": "tˈɑːl"
+   },
+   "mans": {
+    "ipa": "mˈɐns"
+   },
+   "rede": {
+    "ipa": "rˈiədə"
+   },
+   "druk": {
+    "ipa": "drˈœk"
+   },
+   "oë": {
+    "ipa": "ˈuːə"
+   },
+   "nee": {
+    "ipa": "nˈiə"
+   },
+   "leeu": {
+    "ipa": "lˈiuː"
+   },
+   "ster": {
+    "ipa": "stˈær"
+   },
+   "boer": {
+    "ipa": "bˈuːr"
+   },
+   "skip": {
+    "ipa": "skˈəp"
+   },
+   "vas": {
+    "ipa": "fˈɐs"
+   },
+   "rond": {
+    "ipa": "rˈɔnt"
+   },
+   "lys": {
+    "ipa": "lˈɛɪs"
+   },
+   "raak": {
+    "ipa": "rˈɑːk"
+   },
+   "geel": {
+    "ipa": "xˈiəl"
+   },
+   "muur": {
+    "ipa": "mˈyr"
+   },
+   "gas": {
+    "ipa": "xˈɐs"
+   },
+   "ja": {
+    "ipa": "jˈɑː"
+   },
+   "vel": {
+    "ipa": "fˈæl"
+   },
+   "wes": {
+    "ipa": "vˈɛs"
+   },
+   "hoed": {
+    "ipa": "hˈut"
+   },
+   "pot": {
+    "ipa": "pˈɔt"
+   },
+   "aalwyn": {
+    "ipa": "ˈɑːlvɛɪn"
+   },
+   "aand": {
+    "ipa": "ˈɑːnt"
+   },
+   "aap": {
+    "ipa": "ˈɑːp"
+   },
+   "aarbei": {
+    "ipa": "ˈɑːrbɛɪ"
+   },
+   "aarde": {
+    "ipa": "ˈɑːrdə"
+   },
+   "addo": {
+    "ipa": "ˈɐdu"
+   },
+   "afrika": {
+    "ipa": "ˈɑːfrikˌɐ"
+   },
+   "afrond": {
+    "ipa": "ˈɐfrˌɔnt"
+   },
+   "agra": {
+    "ipa": "ˈɐxrɐ"
+   },
+   "agt": {
+    "ipa": "ˈɐxt"
+   },
+   "agter": {
+    "ipa": "ˈɐxtər"
+   },
+   "akker": {
+    "ipa": "ˈɐkər"
+   },
+   "album": {
+    "ipa": "ˈɐlbœm"
+   },
+   "alles": {
+    "ipa": "ˈɐləs"
+   },
+   "alt": {
+    "ipa": "ˈɐlt"
+   },
+   "amanzi": {
+    "ipa": "ɐmˈɐnzi"
+   },
+   "ametis": {
+    "ipa": "ɐmiətˈəs"
+   },
+   "anker": {
+    "ipa": "ˈɐŋkər"
+   },
+   "appel": {
+    "ipa": "ˈɐpəl"
+   },
+   "appels": {
+    "ipa": "ˈɐpəls"
+   },
+   "april": {
+    "ipa": "ɐprˈəl"
+   },
+   "apteek": {
+    "ipa": "ɐptˈiək"
+   },
+   "arend": {
+    "ipa": "ˈɑːrənt"
+   },
+   "arm": {
+    "ipa": "ˈɐrəm"
+   },
+   "asblik": {
+    "ipa": "ˈɐsblək"
+   },
+   "asië": {
+    "ipa": "ˈɑːsiəiəə"
+   },
+   "athena": {
+    "ipa": "ˈɐthiənˌɐ"
+   },
+   "athene": {
+    "ipa": "ɐtˈiənə"
+   },
+   "atlas": {
+    "ipa": "ˈɐtlɐs"
+   },
+   "baai": {
+    "ipa": "bˈɑɪ"
+   },
+   "bach": {
+    "ipa": "bˈɐx"
+   },
+   "bad": {
+    "ipa": "bˈɐt"
+   },
+   "bak": {
+    "ipa": "bˈɐk"
+   },
+   "bakker": {
+    "ipa": "bˈɐkər"
+   },
+   "bakkie": {
+    "ipa": "bˈɐki"
+   },
+   "balk": {
+    "ipa": "bˈɐlk"
+   },
+   "balke": {
+    "ipa": "bˈɐlkə"
+   },
+   "balle": {
+    "ipa": "bˈɐlə"
+   },
+   "ballon": {
+    "ipa": "bɐlˈɔn"
+   },
+   "band": {
+    "ipa": "bˈɐnt"
+   },
+   "bande": {
+    "ipa": "bˈɐndə"
+   },
+   "banjo": {
+    "ipa": "bˈɐnju"
+   },
+   "bank": {
+    "ipa": "bˈɐŋk"
+   },
+   "bas": {
+    "ipa": "bˈɐs"
+   },
+   "basalt": {
+    "ipa": "bɐsˈɐlt"
+   },
+   "bed": {
+    "ipa": "bˈɛt"
+   },
+   "been": {
+    "ipa": "bˈiən"
+   },
+   "beer": {
+    "ipa": "bˈiər"
+   },
+   "beker": {
+    "ipa": "bˈiəkər"
+   },
+   "ben": {
+    "ipa": "bˈɛn"
+   },
+   "berge": {
+    "ipa": "bˈærɡə"
+   },
+   "berlyn": {
+    "ipa": "bærlˈɛɪn"
+   },
+   "besem": {
+    "ipa": "bˈiəsəm"
+   },
+   "bewolk": {
+    "ipa": "bəvˈɔlk"
+   },
+   "bhisho": {
+    "ipa": "bhˈəshu"
+   },
+   "binne": {
+    "ipa": "bˈənə"
+   },
+   "blaar": {
+    "ipa": "blˈɑːr"
+   },
+   "blaf": {
+    "ipa": "blˈɐf"
+   },
+   "blare": {
+    "ipa": "blˈɑːrə"
+   },
+   "blew": {
+    "ipa": "blˈuː"
+   },
+   "blik": {
+    "ipa": "blˈək"
+   },
+   "blink": {
+    "ipa": "blˈəŋk"
+   },
+   "blom": {
+    "ipa": "blˈɔm"
+   },
+   "blomme": {
+    "ipa": "blˈɔmə"
+   },
+   "blêr": {
+    "ipa": "blˈæːr"
+   },
+   "boeke": {
+    "ipa": "bˈukə"
+   },
+   "boekie": {
+    "ipa": "bˈuki"
+   },
+   "bok": {
+    "ipa": "bˈɔk"
+   },
+   "bokkie": {
+    "ipa": "bˈɔki"
+   },
+   "boks": {
+    "ipa": "bˈɔks"
+   },
+   "bomvu": {
+    "ipa": "bˈɔmfy"
+   },
+   "bonus": {
+    "ipa": "bˈʊənœs"
+   },
+   "boog": {
+    "ipa": "bˈʊəx"
+   },
+   "boor": {
+    "ipa": "bˈʊər"
+   },
+   "boos": {
+    "ipa": "bˈʊəs"
+   },
+   "boot": {
+    "ipa": "bˈʊət"
+   },
+   "bord": {
+    "ipa": "bˈɔrt"
+   },
+   "bote": {
+    "ipa": "bˈʊətə"
+   },
+   "bouer": {
+    "ipa": "bˈəʊər"
+   },
+   "braai": {
+    "ipa": "brˈɑɪ"
+   },
+   "brein": {
+    "ipa": "brˈɛɪn"
+   },
+   "breuke": {
+    "ipa": "brˈøəkə"
+   },
+   "bril": {
+    "ipa": "brˈəl"
+   },
+   "broer": {
+    "ipa": "brˈuːr"
+   },
+   "brood": {
+    "ipa": "brˈʊət"
+   },
+   "bruin": {
+    "ipa": "brˈøyn"
+   },
+   "brul": {
+    "ipa": "brˈœl"
+   },
+   "buffel": {
+    "ipa": "bˈœfəl"
+   },
+   "buite": {
+    "ipa": "bˈøytə"
+   },
+   "bul": {
+    "ipa": "bˈœl"
+   },
+   "burger": {
+    "ipa": "bˈœrɡər"
+   },
+   "bus": {
+    "ipa": "bˈœs"
+   },
+   "busse": {
+    "ipa": "bˈœsə"
+   },
+   "bussie": {
+    "ipa": "bˈœsi"
+   },
+   "bye": {
+    "ipa": "bˈɛɪʲə"
+   },
+   "byl": {
+    "ipa": "bˈɛɪl"
+   },
+   "bê": {
+    "ipa": "bˈeː"
+   },
+   "bêre": {
+    "ipa": "bˈæːrə"
+   },
+   "cha": {
+    "ipa": "xˈɑː"
+   },
+   "china": {
+    "ipa": "ʃˈinɐ"
+   },
+   "ciao": {
+    "ipa": "tʃˈɑʊ"
+   },
+   "cowboy": {
+    "ipa": "kˈaʊbɔɪ"
+   },
+   "dam": {
+    "ipa": "dˈɐm"
+   },
+   "dankie": {
+    "ipa": "dˈɐŋki"
+   },
+   "danser": {
+    "ipa": "dˈɐnsər"
+   },
+   "das": {
+    "ipa": "dˈɐs"
+   },
+   "data": {
+    "ipa": "dˈɑːtɐ"
+   },
+   "david": {
+    "ipa": "dˈeɪvɪd"
+   },
+   "deeg": {
+    "ipa": "dˈiəx"
+   },
+   "deer": {
+    "ipa": "dˈiər"
+   },
+   "delta": {
+    "ipa": "dˈæltɐ"
+   },
+   "diepte": {
+    "ipa": "dˈiptə"
+   },
+   "diere": {
+    "ipa": "dˈiːrə"
+   },
+   "dig": {
+    "ipa": "dˈəx"
+   },
+   "diketo": {
+    "ipa": "dˈikiətu"
+   },
+   "diktee": {
+    "ipa": "dˈəktiə"
+   },
+   "diwali": {
+    "ipa": "dˈivɑːlˌi"
+   },
+   "djembe": {
+    "ipa": "dʒˈɛmbə"
+   },
+   "do": {
+    "ipa": "dˈʊə"
+   },
+   "doek": {
+    "ipa": "dˈuk"
+   },
+   "dogter": {
+    "ipa": "dˈɔxtər"
+   },
+   "dokter": {
+    "ipa": "dˈɔktər"
+   },
+   "dolfyn": {
+    "ipa": "dɔlfˈɛɪn"
+   },
+   "donder": {
+    "ipa": "dˈɔnər"
+   },
+   "donkie": {
+    "ipa": "dˈɔŋki"
+   },
+   "dop": {
+    "ipa": "dˈɔp"
+   },
+   "dou": {
+    "ipa": "dˈəʊ"
+   },
+   "drom": {
+    "ipa": "drˈɔm"
+   },
+   "droog": {
+    "ipa": "drˈʊəx"
+   },
+   "druiwe": {
+    "ipa": "drˈøyvə"
+   },
+   "duet": {
+    "ipa": "duːwˈɛt"
+   },
+   "duits": {
+    "ipa": "dˈøyts"
+   },
+   "dumela": {
+    "ipa": "dˈymiəlɐ"
+   },
+   "durban": {
+    "ipa": "dˈœrbɐn"
+   },
+   "eend": {
+    "ipa": "ˈiənt"
+   },
+   "eerste": {
+    "ipa": "ˈiərstə"
+   },
+   "eggo": {
+    "ipa": "ˈæxu"
+   },
+   "egipte": {
+    "ipa": "iəxˈəptə"
+   },
+   "eid": {
+    "ipa": "ˈɛɪt"
+   },
+   "eier": {
+    "ipa": "ˈɛɪʲər"
+   },
+   "eiers": {
+    "ipa": "ˈɛɪʲərs"
+   },
+   "eiland": {
+    "ipa": "ˈɛɪlɐnt"
+   },
+   "emmer": {
+    "ipa": "ˈɛmər"
+   },
+   "engels": {
+    "ipa": "ˈɛŋəls"
+   },
+   "enjin": {
+    "ipa": "ˈɛnjən"
+   },
+   "enkosi": {
+    "ipa": "ˈɛŋkʊəsˌi"
+   },
+   "erosie": {
+    "ipa": "iərˈʊəsi"
+   },
+   "esel": {
+    "ipa": "ˈiəsəl"
+   },
+   "europa": {
+    "ipa": "øərˈʊəpɐ"
+   },
+   "fa": {
+    "ipa": "fˈɑː"
+   },
+   "farao": {
+    "ipa": "fˈɑːrʊə"
+   },
+   "fiets": {
+    "ipa": "fˈits"
+   },
+   "flour": {
+    "ipa": "flˈəʊr"
+   },
+   "fluit": {
+    "ipa": "flˈøyt"
+   },
+   "frans": {
+    "ipa": "frˈɑns"
+   },
+   "fynbos": {
+    "ipa": "fˈɛɪnbɔs"
+   },
+   "gans": {
+    "ipa": "xˈɐns"
+   },
+   "ganse": {
+    "ipa": "xˈɐnsə"
+   },
+   "garing": {
+    "ipa": "xˈɑːrəŋ"
+   },
+   "gebak": {
+    "ipa": "xəbˈɐk"
+   },
+   "geboue": {
+    "ipa": "xəbˈəʊə"
+   },
+   "gebêre": {
+    "ipa": "xəbˈæːrə"
+   },
+   "gegee": {
+    "ipa": "xəxˈiə"
+   },
+   "geheue": {
+    "ipa": "xəhˈøəə"
+   },
+   "gekies": {
+    "ipa": "xəkˈis"
+   },
+   "gemaak": {
+    "ipa": "xəmˈɑːk"
+   },
+   "geraas": {
+    "ipa": "xərˈɑːs"
+   },
+   "gesien": {
+    "ipa": "xəsˈin"
+   },
+   "gesin": {
+    "ipa": "xəsˈən"
+   },
+   "geswem": {
+    "ipa": "xəswˈɛm"
+   },
+   "getye": {
+    "ipa": "xətˈɛɪʲə"
+   },
+   "gevang": {
+    "ipa": "xəfˈɐŋ"
+   },
+   "geëet": {
+    "ipa": "xəˈiət"
+   },
+   "gil": {
+    "ipa": "xˈəl"
+   },
+   "gister": {
+    "ipa": "xˈəstər"
+   },
+   "glad": {
+    "ipa": "xlˈɐt"
+   },
+   "glas": {
+    "ipa": "xlˈɐs"
+   },
+   "golf": {
+    "ipa": "xˈɔlf"
+   },
+   "gom": {
+    "ipa": "xˈɔm"
+   },
+   "graan": {
+    "ipa": "xrˈɑːn"
+   },
+   "grag": {
+    "ipa": "xrˈɐx"
+   },
+   "gram": {
+    "ipa": "xrˈɐm"
+   },
+   "grawe": {
+    "ipa": "xrˈɑːvə"
+   },
+   "groen": {
+    "ipa": "xrˈun"
+   },
+   "grof": {
+    "ipa": "xrˈɔf"
+   },
+   "grond": {
+    "ipa": "xrˈɔːnt"
+   },
+   "groot": {
+    "ipa": "xrˈʊət"
+   },
+   "groter": {
+    "ipa": "xrˈʊətər"
+   },
+   "grys": {
+    "ipa": "xrˈɛɪs"
+   },
+   "haai": {
+    "ipa": "hˈɑɪ"
+   },
+   "haan": {
+    "ipa": "hˈɑːn"
+   },
+   "hael": {
+    "ipa": "hˈɑːl"
+   },
+   "hamer": {
+    "ipa": "hˈɑːmər"
+   },
+   "harnas": {
+    "ipa": "hˈɐrnɐs"
+   },
+   "harp": {
+    "ipa": "hˈɐrp"
+   },
+   "hek": {
+    "ipa": "hˈæk"
+   },
+   "hemp": {
+    "ipa": "hˈɛmp"
+   },
+   "hen": {
+    "ipa": "hˈɛn"
+   },
+   "herfs": {
+    "ipa": "hˈærfs"
+   },
+   "herwin": {
+    "ipa": "hærvˈən"
+   },
+   "hindi": {
+    "ipa": "hˈəndi"
+   },
+   "hings": {
+    "ipa": "hˈəŋs"
+   },
+   "hitte": {
+    "ipa": "hˈətə"
+   },
+   "hola": {
+    "ipa": "hˈʊəlɐ"
+   },
+   "honde": {
+    "ipa": "hˈɔndə"
+   },
+   "horing": {
+    "ipa": "hˈʊərəŋ"
+   },
+   "hoër": {
+    "ipa": "hˈuːər"
+   },
+   "huil": {
+    "ipa": "hˈøyl"
+   },
+   "hut": {
+    "ipa": "hˈœt"
+   },
+   "hysbak": {
+    "ipa": "hˈɛɪsbɐk"
+   },
+   "iapula": {
+    "ipa": "ˈiʲɑːpˌylɐ"
+   },
+   "ibhola": {
+    "ipa": "ˈəbhʊəlɐ"
+   },
+   "ibhuku": {
+    "ipa": "ˈəbhykˌy"
+   },
+   "idube": {
+    "ipa": "idˈybə"
+   },
+   "ikati": {
+    "ipa": "ˈikɑːtˌi"
+   },
+   "ikhala": {
+    "ipa": "ˈəkhɑːlɐ"
+   },
+   "ilanga": {
+    "ipa": "ˈilɐŋˌɑː"
+   },
+   "imbuzi": {
+    "ipa": "ˈəmbyzˌi"
+   },
+   "imoto": {
+    "ipa": "ˈimʊətu"
+   },
+   "imvu": {
+    "ipa": "ˈəmfy"
+   },
+   "imvubu": {
+    "ipa": "ˈəmfybˌy"
+   },
+   "imvula": {
+    "ipa": "ˈəmfylɐ"
+   },
+   "indië": {
+    "ipa": "ˈəndiəiəə"
+   },
+   "indlu": {
+    "ipa": "ˈəntly"
+   },
+   "ingalo": {
+    "ipa": "ˈənxɑːlu"
+   },
+   "ingwe": {
+    "ipa": "ˈənxvə"
+   },
+   "inja": {
+    "ipa": "ˈənjɑː"
+   },
+   "inkawu": {
+    "ipa": "ˈəŋkɑːvˌy"
+   },
+   "inkomo": {
+    "ipa": "ˈəŋkʊəmu"
+   },
+   "inkvis": {
+    "ipa": "ˈəŋkfəs"
+   },
+   "insek": {
+    "ipa": "ˈənsæk"
+   },
+   "intaba": {
+    "ipa": "ˈəntɑːbɐ"
+   },
+   "inyama": {
+    "ipa": "ˈinɛɪʲˌɑːmɐ"
+   },
+   "inyoka": {
+    "ipa": "ˈinɛɪʲˌʊəkɐ"
+   },
+   "inyoni": {
+    "ipa": "ˈinɛɪʲˌʊəni"
+   },
+   "iqanda": {
+    "ipa": "ˈikwɐndɐ"
+   },
+   "ishumi": {
+    "ipa": "ˈəshymˌi"
+   },
+   "isisu": {
+    "ipa": "ˈisisˌy"
+   },
+   "iso": {
+    "ipa": "ˈisʊə"
+   },
+   "italië": {
+    "ipa": "itˈɑːliʲə"
+   },
+   "itiye": {
+    "ipa": "ˈitiʲˌɛɪʲə"
+   },
+   "izinyo": {
+    "ipa": "ˈizinˌɛɪʲʊə"
+   },
+   "jambo": {
+    "ipa": "jˈɐmbu"
+   },
+   "jammer": {
+    "ipa": "jˈɐmər"
+   },
+   "japan": {
+    "ipa": "jɐpˈɐn"
+   },
+   "jas": {
+    "ipa": "jˈɐs"
+   },
+   "jojo": {
+    "ipa": "jˈʊəju"
+   },
+   "julie": {
+    "ipa": "jˈuli"
+   },
+   "junie": {
+    "ipa": "jˈuni"
+   },
+   "kaart": {
+    "ipa": "kˈɑːrt"
+   },
+   "kaas": {
+    "ipa": "kˈɑːs"
+   },
+   "kaktus": {
+    "ipa": "kˈɐktœs"
+   },
+   "kalf": {
+    "ipa": "kˈɐlf"
+   },
+   "kameel": {
+    "ipa": "kɐmˈiəl"
+   },
+   "kamera": {
+    "ipa": "kˈɐmərˌɐ"
+   },
+   "kampie": {
+    "ipa": "kˈɐmpi"
+   },
+   "kanada": {
+    "ipa": "kˈɐnɐdɐ"
+   },
+   "karoo": {
+    "ipa": "kɐrˈʊə"
+   },
+   "katjie": {
+    "ipa": "kˈaɪci"
+   },
+   "katrol": {
+    "ipa": "kɐtrˈɔl"
+   },
+   "katte": {
+    "ipa": "kˈɐtə"
+   },
+   "kaïro": {
+    "ipa": "kɐˈiru"
+   },
+   "keiser": {
+    "ipa": "kˈɛɪzər"
+   },
+   "kerk": {
+    "ipa": "kˈærk"
+   },
+   "kerrie": {
+    "ipa": "kˈæri"
+   },
+   "kers": {
+    "ipa": "kˈærs"
+   },
+   "keël": {
+    "ipa": "kˈiəl"
+   },
+   "kieue": {
+    "ipa": "kˈiuə"
+   },
+   "kimono": {
+    "ipa": "kimˈʊənu"
+   },
+   "kitaar": {
+    "ipa": "kitˈɑːr"
+   },
+   "klaar": {
+    "ipa": "klˈɑːr"
+   },
+   "klank": {
+    "ipa": "klˈɐŋk"
+   },
+   "klein": {
+    "ipa": "klˈɛɪn"
+   },
+   "klere": {
+    "ipa": "klˈiərə"
+   },
+   "klim": {
+    "ipa": "klˈəm"
+   },
+   "klippe": {
+    "ipa": "klˈəpə"
+   },
+   "klok": {
+    "ipa": "klˈɔk"
+   },
+   "kloof": {
+    "ipa": "klˈʊəf"
+   },
+   "knap": {
+    "ipa": "knˈɐp"
+   },
+   "knight": {
+    "ipa": "nˈaɪt"
+   },
+   "knor": {
+    "ipa": "knˈɔr"
+   },
+   "know": {
+    "ipa": "nˈəʊ"
+   },
+   "koala": {
+    "ipa": "kˈʊəɑːlɐ"
+   },
+   "koedoe": {
+    "ipa": "kˈudu"
+   },
+   "koei": {
+    "ipa": "kˈuɪ"
+   },
+   "koek": {
+    "ipa": "kˈuk"
+   },
+   "koer": {
+    "ipa": "kˈur"
+   },
+   "kok": {
+    "ipa": "kˈɔk"
+   },
+   "komeet": {
+    "ipa": "kumˈiət"
+   },
+   "komma": {
+    "ipa": "kˈɔmɐ"
+   },
+   "kompas": {
+    "ipa": "kˈɔmpɐs"
+   },
+   "koning": {
+    "ipa": "kˈʊənəŋ"
+   },
+   "konyn": {
+    "ipa": "kunˈɛɪn"
+   },
+   "kook": {
+    "ipa": "kˈʊək"
+   },
+   "kool": {
+    "ipa": "kˈʊəl"
+   },
+   "koor": {
+    "ipa": "kˈʊər"
+   },
+   "koring": {
+    "ipa": "kˈʊərəŋ"
+   },
+   "krale": {
+    "ipa": "krˈɑːlə"
+   },
+   "krap": {
+    "ipa": "krˈɐp"
+   },
+   "krater": {
+    "ipa": "krˈɑːtər"
+   },
+   "kreef": {
+    "ipa": "krˈiəf"
+   },
+   "kroon": {
+    "ipa": "krˈʊən"
+   },
+   "kruis": {
+    "ipa": "krˈøys"
+   },
+   "kryt": {
+    "ipa": "krˈɛɪt"
+   },
+   "kubili": {
+    "ipa": "kˈybilˌi"
+   },
+   "kudde": {
+    "ipa": "kˈœdə"
+   },
+   "kuiken": {
+    "ipa": "kˈøykən"
+   },
+   "kune": {
+    "ipa": "kˈynə"
+   },
+   "kunste": {
+    "ipa": "kˈœnstə"
+   },
+   "kunye": {
+    "ipa": "kˈynɛɪʲə"
+   },
+   "kus": {
+    "ipa": "kˈœs"
+   },
+   "kwaad": {
+    "ipa": "kwˈɑːt"
+   },
+   "kwaak": {
+    "ipa": "kwˈɑːk"
+   },
+   "kwarts": {
+    "ipa": "kwˈɐrts"
+   },
+   "kwas": {
+    "ipa": "kwˈɐs"
+   },
+   "kwela": {
+    "ipa": "kwˈɛːlɐ"
+   },
+   "la": {
+    "ipa": "lˈɑː"
+   },
+   "laaste": {
+    "ipa": "lˈɑːstə"
+   },
+   "lag": {
+    "ipa": "lˈɐx"
+   },
+   "lam": {
+    "ipa": "lˈɐm"
+   },
+   "lama": {
+    "ipa": "lˈɑːmɐ"
+   },
+   "lamp": {
+    "ipa": "lˈɐmp"
+   },
+   "larwe": {
+    "ipa": "lˈɐrvə"
+   },
+   "las": {
+    "ipa": "lˈɐs"
+   },
+   "latyn": {
+    "ipa": "lɐtˈɛɪn"
+   },
+   "lawa": {
+    "ipa": "lˈɑːvɑː"
+   },
+   "leeg": {
+    "ipa": "lˈiəx"
+   },
+   "lekker": {
+    "ipa": "lˈækər"
+   },
+   "lemoen": {
+    "ipa": "ləmˈun"
+   },
+   "lengte": {
+    "ipa": "lˈɛŋtə"
+   },
+   "lens": {
+    "ipa": "lˈɛːns"
+   },
+   "lente": {
+    "ipa": "lˈɛntə"
+   },
+   "lepel": {
+    "ipa": "lˈiəpəl"
+   },
+   "lewer": {
+    "ipa": "lˈiəvər"
+   },
+   "links": {
+    "ipa": "lˈəŋks"
+   },
+   "liter": {
+    "ipa": "lˈitər"
+   },
+   "loei": {
+    "ipa": "lˈuɪ"
+   },
+   "londen": {
+    "ipa": "lˈɔndən"
+   },
+   "longe": {
+    "ipa": "lˈɔŋə"
+   },
+   "loper": {
+    "ipa": "lˈʊəpər"
+   },
+   "lumela": {
+    "ipa": "lˈymiəlɐ"
+   },
+   "lyf": {
+    "ipa": "lˈɛɪf"
+   },
+   "maag": {
+    "ipa": "mˈɑːx"
+   },
+   "maal": {
+    "ipa": "mˈɑːl"
+   },
+   "maande": {
+    "ipa": "mˈɑːndə"
+   },
+   "maat": {
+    "ipa": "mˈɑːt"
+   },
+   "madiba": {
+    "ipa": "mɐdˈibɐ"
+   },
+   "madrid": {
+    "ipa": "mɐdrˈət"
+   },
+   "magma": {
+    "ipa": "mˈɐxmɑː"
+   },
+   "maklik": {
+    "ipa": "mˈɐklək"
+   },
+   "mango": {
+    "ipa": "mˈɐŋɡu"
+   },
+   "mark": {
+    "ipa": "mˈɐrk"
+   },
+   "marmer": {
+    "ipa": "mˈɐrmər"
+   },
+   "mars": {
+    "ipa": "mˈɐrs"
+   },
+   "massa": {
+    "ipa": "mˈɐsɐ"
+   },
+   "mbira": {
+    "ipa": "mbˈirɐ"
+   },
+   "medium": {
+    "ipa": "mˈiːdiʲˌœm"
+   },
+   "mei": {
+    "ipa": "mˈɛɪ"
+   },
+   "meisie": {
+    "ipa": "mˈɛɪsi"
+   },
+   "merrie": {
+    "ipa": "mˈɛri"
+   },
+   "mes": {
+    "ipa": "mˈɛs"
+   },
+   "messe": {
+    "ipa": "mˈɛsə"
+   },
+   "metaal": {
+    "ipa": "mətˈɑːl"
+   },
+   "metale": {
+    "ipa": "mətˈɑːlə"
+   },
+   "meter": {
+    "ipa": "mˈiətər"
+   },
+   "mexiko": {
+    "ipa": "mˈɛksiku"
+   },
+   "mi": {
+    "ipa": "mˈi"
+   },
+   "miaau": {
+    "ipa": "miʲˈaʊː"
+   },
+   "middag": {
+    "ipa": "mˈədɐx"
+   },
+   "mielie": {
+    "ipa": "mˈili"
+   },
+   "mier": {
+    "ipa": "mˈiːr"
+   },
+   "minder": {
+    "ipa": "mˈəndər"
+   },
+   "minus": {
+    "ipa": "mˈinœs"
+   },
+   "minute": {
+    "ipa": "mənˈytə"
+   },
+   "mis": {
+    "ipa": "mˈəs"
+   },
+   "mistig": {
+    "ipa": "mˈəstəx"
+   },
+   "mite": {
+    "ipa": "mˈitə"
+   },
+   "mnyama": {
+    "ipa": "mnˈɛɪʲɑːmɐ"
+   },
+   "moai": {
+    "ipa": "mˈʊəaɪ"
+   },
+   "moe": {
+    "ipa": "mˈu"
+   },
+   "moeg": {
+    "ipa": "mˈux"
+   },
+   "mol": {
+    "ipa": "mˈɔl"
+   },
+   "molo": {
+    "ipa": "mˈʊəlu"
+   },
+   "mond": {
+    "ipa": "mˈɔnt"
+   },
+   "motor": {
+    "ipa": "mˈʊətər"
+   },
+   "motors": {
+    "ipa": "mˈʊətərs"
+   },
+   "mozart": {
+    "ipa": "mˈʊətsɐrt"
+   },
+   "muis": {
+    "ipa": "mˈøys"
+   },
+   "muise": {
+    "ipa": "mˈøysə"
+   },
+   "mummie": {
+    "ipa": "mˈœmi"
+   },
+   "museum": {
+    "ipa": "mysˈøəm"
+   },
+   "musiek": {
+    "ipa": "mœsˈik"
+   },
+   "myn": {
+    "ipa": "mˈɛɪn"
+   },
+   "myner": {
+    "ipa": "mˈɛɪnər"
+   },
+   "mynkar": {
+    "ipa": "mˈɛɪŋkɐr"
+   },
+   "môre": {
+    "ipa": "mˈɔːrə"
+   },
+   "namib": {
+    "ipa": "nˈɑːməp"
+   },
+   "ndaa": {
+    "ipa": "ndˈɑː"
+   },
+   "nege": {
+    "ipa": "nˈiəxə"
+   },
+   "nektar": {
+    "ipa": "nˈɛktɐr"
+   },
+   "netbal": {
+    "ipa": "nˈɛtbɐl"
+   },
+   "neus": {
+    "ipa": "nˈøəs"
+   },
+   "neut": {
+    "ipa": "nˈøət"
+   },
+   "neute": {
+    "ipa": "nˈøətə"
+   },
+   "newton": {
+    "ipa": "nˈɛvtɔn"
+   },
+   "niere": {
+    "ipa": "nˈiːrə"
+   },
+   "nooit": {
+    "ipa": "nˈʊɪt"
+   },
+   "noord": {
+    "ipa": "nˈʊərt"
+   },
+   "note": {
+    "ipa": "nˈʊətə"
+   },
+   "nsundu": {
+    "ipa": "nsˈœndy"
+   },
+   "nuut": {
+    "ipa": "nˈyt"
+   },
+   "oggend": {
+    "ipa": "ˈɔxənt"
+   },
+   "olá": {
+    "ipa": "ˈʊəlɐ"
+   },
+   "omtrek": {
+    "ipa": "ˈɔmtræk"
+   },
+   "onder": {
+    "ipa": "ˈɔnər"
+   },
+   "onewe": {
+    "ipa": "ɔnˈiəvə"
+   },
+   "ontbyt": {
+    "ipa": "ɔntbˈɛɪt"
+   },
+   "oog": {
+    "ipa": "ˈʊəx"
+   },
+   "oom": {
+    "ipa": "ˈʊəm"
+   },
+   "oond": {
+    "ipa": "ˈʊənt"
+   },
+   "oprit": {
+    "ipa": "ˈɔprˌət"
+   },
+   "oranje": {
+    "ipa": "ʊərˈɐnjə"
+   },
+   "ore": {
+    "ipa": "ˈʊərə"
+   },
+   "orkes": {
+    "ipa": "ɔrkˈɛs"
+   },
+   "os": {
+    "ipa": "ˈɔs"
+   },
+   "oseaan": {
+    "ipa": "ʊəʃiʲˈɑːn"
+   },
+   "otter": {
+    "ipa": "ˈɔtər"
+   },
+   "ouma": {
+    "ipa": "ˈəʊmɐ"
+   },
+   "oumens": {
+    "ipa": "ˈəʊmens"
+   },
+   "oupa": {
+    "ipa": "ˈəʊpɐ"
+   },
+   "ovaal": {
+    "ipa": "ʊəfˈɑːl"
+   },
+   "paaie": {
+    "ipa": "pˈɑɪʲə"
+   },
+   "padda": {
+    "ipa": "pˈɐdɐ"
+   },
+   "pair": {
+    "ipa": "pˈaɪr"
+   },
+   "pakkie": {
+    "ipa": "pˈɐki"
+   },
+   "palet": {
+    "ipa": "pɐlˈɛt"
+   },
+   "panda": {
+    "ipa": "pˈɐndɐ"
+   },
+   "pap": {
+    "ipa": "pˈɐp"
+   },
+   "papie": {
+    "ipa": "pˈɑːpi"
+   },
+   "papier": {
+    "ipa": "pɐpˈiːr"
+   },
+   "parys": {
+    "ipa": "pɐrˈɛɪs"
+   },
+   "pasta": {
+    "ipa": "pˈɐstɐ"
+   },
+   "pastei": {
+    "ipa": "pɐstˈɛɪ"
+   },
+   "peer": {
+    "ipa": "pˈiər"
+   },
+   "pen": {
+    "ipa": "pˈɛn"
+   },
+   "penne": {
+    "ipa": "pˈɛnə"
+   },
+   "perd": {
+    "ipa": "pˈært"
+   },
+   "pers": {
+    "ipa": "pˈærs"
+   },
+   "perske": {
+    "ipa": "pˈærskə"
+   },
+   "pet": {
+    "ipa": "pˈɛt"
+   },
+   "pianis": {
+    "ipa": "pˌiʲɑːnˈəs"
+   },
+   "pienk": {
+    "ipa": "pˈiŋk"
+   },
+   "pikke": {
+    "ipa": "pˈəkə"
+   },
+   "pion": {
+    "ipa": "pijˈɔn"
+   },
+   "pisa": {
+    "ipa": "pˈisɐ"
+   },
+   "pizza": {
+    "ipa": "pˈitsɐ"
+   },
+   "plan": {
+    "ipa": "plˈɐn"
+   },
+   "planke": {
+    "ipa": "plˈɐŋkə"
+   },
+   "plante": {
+    "ipa": "plˈɐntə"
+   },
+   "plate": {
+    "ipa": "plˈɑːtə"
+   },
+   "plato": {
+    "ipa": "plˈɑːtu"
+   },
+   "plus": {
+    "ipa": "plˈœs"
+   },
+   "pole": {
+    "ipa": "pˈʊələ"
+   },
+   "pou": {
+    "ipa": "pˈəʊ"
+   },
+   "praat": {
+    "ipa": "prˈɑːt"
+   },
+   "pret": {
+    "ipa": "prˈɛt"
+   },
+   "prop": {
+    "ipa": "prˈɔp"
+   },
+   "put": {
+    "ipa": "pˈœt"
+   },
+   "quiz": {
+    "ipa": "kwˈɪz"
+   },
+   "radio": {
+    "ipa": "rˈɑːdiuː"
+   },
+   "ram": {
+    "ipa": "rˈɐm"
+   },
+   "rand": {
+    "ipa": "rˈɐnt"
+   },
+   "ratkas": {
+    "ipa": "rˈɐtkɐs"
+   },
+   "re": {
+    "ipa": "rˈiə"
+   },
+   "regter": {
+    "ipa": "rˈæxtər"
+   },
+   "remme": {
+    "ipa": "rˈɛmə"
+   },
+   "ridder": {
+    "ipa": "rˈədər"
+   },
+   "riet": {
+    "ipa": "rˈit"
+   },
+   "right": {
+    "ipa": "ɹˈaɪt"
+   },
+   "ring": {
+    "ipa": "rˈəŋ"
+   },
+   "ritme": {
+    "ipa": "rˈətmə"
+   },
+   "rivier": {
+    "ipa": "rəfˈiːr"
+   },
+   "rob": {
+    "ipa": "rˈɔp"
+   },
+   "robot": {
+    "ipa": "rˈʊəbɔt"
+   },
+   "robyn": {
+    "ipa": "rubˈɛɪn"
+   },
+   "rok": {
+    "ipa": "rˈɔk"
+   },
+   "rome": {
+    "ipa": "rˈʊəmə"
+   },
+   "room": {
+    "ipa": "rˈʊəm"
+   },
+   "roomys": {
+    "ipa": "rˈʊəmɛɪs"
+   },
+   "roos": {
+    "ipa": "rˈʊəs"
+   },
+   "rot": {
+    "ipa": "rˈɔt"
+   },
+   "rotse": {
+    "ipa": "rˈɔtsə"
+   },
+   "rubber": {
+    "ipa": "rˈœbər"
+   },
+   "rugby": {
+    "ipa": "rˈœɡbi"
+   },
+   "ruiker": {
+    "ipa": "rˈøykər"
+   },
+   "ruimte": {
+    "ipa": "rˈøymtə"
+   },
+   "ruit": {
+    "ipa": "rˈøyt"
+   },
+   "ruiter": {
+    "ipa": "rˈøytər"
+   },
+   "runnik": {
+    "ipa": "rˈœnək"
+   },
+   "rus": {
+    "ipa": "rˈœs"
+   },
+   "ruspe": {
+    "ipa": "rˈœspə"
+   },
+   "ryk": {
+    "ipa": "rˈɛɪk"
+   },
+   "ryp": {
+    "ipa": "rˈɛɪp"
+   },
+   "saad": {
+    "ipa": "sˈɑːt"
+   },
+   "sag": {
+    "ipa": "sˈɐx"
+   },
+   "sahara": {
+    "ipa": "sɐhˈɑːrɐ"
+   },
+   "samba": {
+    "ipa": "sɐmbˈɑː"
+   },
+   "sanger": {
+    "ipa": "sˈɐŋər"
+   },
+   "sap": {
+    "ipa": "sˈɐp"
+   },
+   "sari": {
+    "ipa": "sˈɑːri"
+   },
+   "sebra": {
+    "ipa": "sˈiəbrɐ"
+   },
+   "seekat": {
+    "ipa": "sˈiəkɐt"
+   },
+   "seep": {
+    "ipa": "sˈiəp"
+   },
+   "sent": {
+    "ipa": "sˈɛnt"
+   },
+   "serp": {
+    "ipa": "sˈærp"
+   },
+   "sfinks": {
+    "ipa": "sfˈəŋks"
+   },
+   "silo": {
+    "ipa": "sˈilu"
+   },
+   "sipho": {
+    "ipa": "sˈəphu"
+   },
+   "sirkel": {
+    "ipa": "sˈərkəl"
+   },
+   "skaak": {
+    "ipa": "skˈɑːk"
+   },
+   "skaal": {
+    "ipa": "skˈɑːl"
+   },
+   "skaap": {
+    "ipa": "skˈɑːp"
+   },
+   "skets": {
+    "ipa": "skˈɛts"
+   },
+   "skild": {
+    "ipa": "skˈəlt"
+   },
+   "skoen": {
+    "ipa": "skˈun"
+   },
+   "skool": {
+    "ipa": "skˈʊəl"
+   },
+   "skoon": {
+    "ipa": "skˈʊən"
+   },
+   "skrif": {
+    "ipa": "skrˈəf"
+   },
+   "skryf": {
+    "ipa": "skrˈɛɪf"
+   },
+   "skubbe": {
+    "ipa": "skˈœbə"
+   },
+   "skuif": {
+    "ipa": "skˈøyf"
+   },
+   "skulp": {
+    "ipa": "skˈœlp"
+   },
+   "skuur": {
+    "ipa": "skˈyr"
+   },
+   "skêr": {
+    "ipa": "skˈæːr"
+   },
+   "slaai": {
+    "ipa": "slˈɑɪ"
+   },
+   "slaap": {
+    "ipa": "slˈɑːp"
+   },
+   "slak": {
+    "ipa": "slˈɐk"
+   },
+   "slang": {
+    "ipa": "slˈɐŋ"
+   },
+   "slot": {
+    "ipa": "slˈɔt"
+   },
+   "slurp": {
+    "ipa": "slˈœrp"
+   },
+   "smarag": {
+    "ipa": "smɐrˈɐx"
+   },
+   "smelt": {
+    "ipa": "smˈælt"
+   },
+   "smid": {
+    "ipa": "smˈət"
+   },
+   "snags": {
+    "ipa": "snˈɐxs"
+   },
+   "sneeu": {
+    "ipa": "snˈiuː"
+   },
+   "snel": {
+    "ipa": "snˈæl"
+   },
+   "soet": {
+    "ipa": "sˈut"
+   },
+   "sog": {
+    "ipa": "sˈɔx"
+   },
+   "sokker": {
+    "ipa": "sˈɔkər"
+   },
+   "sokkie": {
+    "ipa": "sˈɔki"
+   },
+   "solo": {
+    "ipa": "sˈʊəlu"
+   },
+   "somer": {
+    "ipa": "sˈʊəmər"
+   },
+   "somme": {
+    "ipa": "sˈɔmə"
+   },
+   "sondag": {
+    "ipa": "sˈɔndɐx"
+   },
+   "sonnig": {
+    "ipa": "sˈɔnəx"
+   },
+   "sonto": {
+    "ipa": "sˈɔntu"
+   },
+   "sotho": {
+    "ipa": "sˈuːtu"
+   },
+   "spaans": {
+    "ipa": "spˈɑns"
+   },
+   "spanje": {
+    "ipa": "spˈɐnjə"
+   },
+   "speel": {
+    "ipa": "spˈiəl"
+   },
+   "spier": {
+    "ipa": "spˈiːr"
+   },
+   "spiere": {
+    "ipa": "spˈiːrə"
+   },
+   "spieël": {
+    "ipa": "spˈiːʲəl"
+   },
+   "spits": {
+    "ipa": "spˈəts"
+   },
+   "spons": {
+    "ipa": "spˈɔns"
+   },
+   "spring": {
+    "ipa": "sprˈəŋ"
+   },
+   "staan": {
+    "ipa": "stˈɑːn"
+   },
+   "stadig": {
+    "ipa": "stˈɑːdəx"
+   },
+   "stam": {
+    "ipa": "stˈɐm"
+   },
+   "stasie": {
+    "ipa": "stˈɑːsi"
+   },
+   "step": {
+    "ipa": "stˈɛp"
+   },
+   "sterk": {
+    "ipa": "stˈærk"
+   },
+   "sterre": {
+    "ipa": "stˈærə"
+   },
+   "stil": {
+    "ipa": "stˈəl"
+   },
+   "stilte": {
+    "ipa": "stˈəltə"
+   },
+   "stoel": {
+    "ipa": "stˈul"
+   },
+   "stoom": {
+    "ipa": "stˈʊəm"
+   },
+   "stoor": {
+    "ipa": "stˈʊər"
+   },
+   "store": {
+    "ipa": "stˈʊərə"
+   },
+   "strepe": {
+    "ipa": "strˈiəpə"
+   },
+   "suiker": {
+    "ipa": "sˈøykər"
+   },
+   "suiwel": {
+    "ipa": "sˈøyvəl"
+   },
+   "sushi": {
+    "ipa": "sˈœshi"
+   },
+   "suster": {
+    "ipa": "sˈœstər"
+   },
+   "suur": {
+    "ipa": "sˈyr"
+   },
+   "swaai": {
+    "ipa": "swˈɑɪ"
+   },
+   "swaan": {
+    "ipa": "swˈɑːn"
+   },
+   "swaar": {
+    "ipa": "swˈɑːr"
+   },
+   "swak": {
+    "ipa": "swˈɐk"
+   },
+   "swart": {
+    "ipa": "swˈɐrt"
+   },
+   "swede": {
+    "ipa": "swˈiədə"
+   },
+   "swem": {
+    "ipa": "swˈɛm"
+   },
+   "swerm": {
+    "ipa": "swˈærəm"
+   },
+   "sydney": {
+    "ipa": "sˈɪdni"
+   },
+   "syfers": {
+    "ipa": "sˈɛɪfərs"
+   },
+   "taai": {
+    "ipa": "tˈɑɪ"
+   },
+   "taco": {
+    "ipa": "tˈɑːku"
+   },
+   "tacos": {
+    "ipa": "tˈɑːkɔs"
+   },
+   "tafel": {
+    "ipa": "tˈɑːfəl"
+   },
+   "tafels": {
+    "ipa": "tˈɑːfəls"
+   },
+   "takbok": {
+    "ipa": "tˈɐkbɔk"
+   },
+   "take": {
+    "ipa": "tˈɑːkə"
+   },
+   "tale": {
+    "ipa": "tˈɑːlə"
+   },
+   "talk": {
+    "ipa": "tˈɐlk"
+   },
+   "tand": {
+    "ipa": "tˈɐnt"
+   },
+   "tande": {
+    "ipa": "tˈɐndə"
+   },
+   "tango": {
+    "ipa": "tˈɐŋxu"
+   },
+   "tannie": {
+    "ipa": "tˈɐni"
+   },
+   "tante": {
+    "ipa": "tˈɑntə"
+   },
+   "tas": {
+    "ipa": "tˈɐs"
+   },
+   "taxi": {
+    "ipa": "tˈɐksi"
+   },
+   "tee": {
+    "ipa": "tˈiə"
+   },
+   "teepot": {
+    "ipa": "tˈiəpɔt"
+   },
+   "teiken": {
+    "ipa": "tˈɛɪkən"
+   },
+   "teken": {
+    "ipa": "tˈiəkən"
+   },
+   "tempo": {
+    "ipa": "tˈɛmpu"
+   },
+   "tenoor": {
+    "ipa": "tənˈʊər"
+   },
+   "tent": {
+    "ipa": "tˈɛnt"
+   },
+   "terug": {
+    "ipa": "trˈœx"
+   },
+   "thandi": {
+    "ipa": "tˈɐndi"
+   },
+   "ti": {
+    "ipa": "tˈi"
+   },
+   "tiene": {
+    "ipa": "tˈinə"
+   },
+   "tier": {
+    "ipa": "tˈiːr"
+   },
+   "titel": {
+    "ipa": "tˈitəl"
+   },
+   "toeter": {
+    "ipa": "tˈutər"
+   },
+   "tokio": {
+    "ipa": "tˈʊəkiu"
+   },
+   "tong": {
+    "ipa": "tˈɔŋ"
+   },
+   "topaas": {
+    "ipa": "tupˈɑːs"
+   },
+   "toring": {
+    "ipa": "tˈʊərəŋ"
+   },
+   "trein": {
+    "ipa": "trˈɛɪn"
+   },
+   "trio": {
+    "ipa": "trˈiːʲu"
+   },
+   "trofee": {
+    "ipa": "trufˈiə"
+   },
+   "trom": {
+    "ipa": "trˈɔm"
+   },
+   "troon": {
+    "ipa": "trˈʊən"
+   },
+   "trop": {
+    "ipa": "trˈɔp"
+   },
+   "trou": {
+    "ipa": "trˈəʊ"
+   },
+   "tulp": {
+    "ipa": "tˈœlp"
+   },
+   "tydlyn": {
+    "ipa": "tˈɛɪtlɛɪn"
+   },
+   "ubaba": {
+    "ipa": "ˈybɑːbˌɐ"
+   },
+   "ubisi": {
+    "ipa": "ˈybisˌi"
+   },
+   "ubuntu": {
+    "ipa": "ˈybœntˌy"
+   },
+   "ugogo": {
+    "ipa": "ˈyxʊəxu"
+   },
+   "uil": {
+    "ipa": "ˈøyl"
+   },
+   "ulimi": {
+    "ipa": "ˈylimˌi"
+   },
+   "umama": {
+    "ipa": "ˈymɑːmɐ"
+   },
+   "umbila": {
+    "ipa": "ˈœmbilɐ"
+   },
+   "umfana": {
+    "ipa": "ˈœmfɑːnˌɐ"
+   },
+   "umlomo": {
+    "ipa": "ˈœmlʊəmu"
+   },
+   "unjani": {
+    "ipa": "ˈœnjɑːnˌi"
+   },
+   "unyawo": {
+    "ipa": "ˈynɛɪʲˌɑːvu"
+   },
+   "uranus": {
+    "ipa": "yrˈɑːnœs"
+   },
+   "ure": {
+    "ipa": "ˈyrə"
+   },
+   "uxolo": {
+    "ipa": "ˈyksʊəlu"
+   },
+   "vakuum": {
+    "ipa": "vɐkˈym"
+   },
+   "vallei": {
+    "ipa": "fɐlˈɛɪ"
+   },
+   "vandag": {
+    "ipa": "fɐndˈɐx"
+   },
+   "vang": {
+    "ipa": "fˈɐŋ"
+   },
+   "vark": {
+    "ipa": "fˈɐrk"
+   },
+   "varkie": {
+    "ipa": "fˈɐrki"
+   },
+   "veer": {
+    "ipa": "fˈiər"
+   },
+   "veld": {
+    "ipa": "fˈælt"
+   },
+   "venus": {
+    "ipa": "vˈiənœs"
+   },
+   "vere": {
+    "ipa": "fˈiərə"
+   },
+   "verras": {
+    "ipa": "fərrˈɐs"
+   },
+   "vinne": {
+    "ipa": "fˈənə"
+   },
+   "vinnig": {
+    "ipa": "fˈənəx"
+   },
+   "violet": {
+    "ipa": "fiʲulˈɛt"
+   },
+   "violis": {
+    "ipa": "fiʲʊəlˈəs"
+   },
+   "viool": {
+    "ipa": "fiʲˈʊəl"
+   },
+   "visse": {
+    "ipa": "fˈəsə"
+   },
+   "vlak": {
+    "ipa": "flˈɐk"
+   },
+   "vlakte": {
+    "ipa": "flˈɐktə"
+   },
+   "vleis": {
+    "ipa": "flˈɛɪs"
+   },
+   "vlerke": {
+    "ipa": "flˈærkə"
+   },
+   "vlieg": {
+    "ipa": "flˈix"
+   },
+   "vlieër": {
+    "ipa": "flˈiːʲər"
+   },
+   "voet": {
+    "ipa": "fˈut"
+   },
+   "voete": {
+    "ipa": "fˈutə"
+   },
+   "volume": {
+    "ipa": "vɔlˈymə"
+   },
+   "vorms": {
+    "ipa": "fˈɔrəms"
+   },
+   "voël": {
+    "ipa": "fˈuːəl"
+   },
+   "voëls": {
+    "ipa": "fˈuːəls"
+   },
+   "vroeg": {
+    "ipa": "frˈux"
+   },
+   "vroue": {
+    "ipa": "frˈəʊə"
+   },
+   "vrugte": {
+    "ipa": "frˈœxtə"
+   },
+   "vrydag": {
+    "ipa": "frˈɛɪdɐx"
+   },
+   "vuil": {
+    "ipa": "fˈøyl"
+   },
+   "vul": {
+    "ipa": "fˈœl"
+   },
+   "vulpen": {
+    "ipa": "fˈœlpɛn"
+   },
+   "wakker": {
+    "ipa": "vˈɐkər"
+   },
+   "walvis": {
+    "ipa": "vˈɐlfəs"
+   },
+   "water": {
+    "ipa": "vˈɑːtər"
+   },
+   "web": {
+    "ipa": "vˈɛb"
+   },
+   "weef": {
+    "ipa": "vˈiəf"
+   },
+   "ween": {
+    "ipa": "vˈiən"
+   },
+   "wekker": {
+    "ipa": "vˈækər"
+   },
+   "wenk": {
+    "ipa": "vˈɛŋk"
+   },
+   "wiel": {
+    "ipa": "vˈil"
+   },
+   "winkel": {
+    "ipa": "vˈəŋkəl"
+   },
+   "winter": {
+    "ipa": "vˈəntər"
+   },
+   "wol": {
+    "ipa": "vˈɔl"
+   },
+   "wolf": {
+    "ipa": "vˈɔlf"
+   },
+   "wolk": {
+    "ipa": "vˈɔlk"
+   },
+   "wortel": {
+    "ipa": "vˈɔrtəl"
+   },
+   "wurm": {
+    "ipa": "vˈœrəm"
+   },
+   "xhosa": {
+    "ipa": "kˈɔːsɐ"
+   },
+   "yebo": {
+    "ipa": "ˈɛɪʲiəbu"
+   },
+   "ys": {
+    "ipa": "ˈɛɪs"
+   },
+   "ysbeer": {
+    "ipa": "ˈɛɪsbiər"
+   },
+   "yster": {
+    "ipa": "ˈɛɪstər"
+   },
+   "zeus": {
+    "ipa": "zˈøəs"
+   },
+   "zoeloe": {
+    "ipa": "zˈulu"
+   },
+   "zoem": {
+    "ipa": "zˈum"
+   }
+  }
+ },
+ "en": {
+  "inventory": "abdefhijklmnpstuvwzæðŋɐɑɒɔəɛɜɡɪɹʃʊʌʒʲˈˌːθ",
+  "names": {
+   "a": {
+    "ipa": "ˈeɪ"
+   },
+   "b": {
+    "ipa": "bˈiː"
+   },
+   "c": {
+    "ipa": "sˈiː"
+   },
+   "d": {
+    "ipa": "dˈiː"
+   },
+   "e": {
+    "ipa": "ˈiː"
+   },
+   "f": {
+    "ipa": "ˈɛf"
+   },
+   "g": {
+    "ipa": "dʒˈiː"
+   },
+   "h": {
+    "ipa": "ˈeɪtʃ"
+   },
+   "i": {
+    "ipa": "ˈaɪ"
+   },
+   "j": {
+    "ipa": "dʒˈeɪ"
+   },
+   "k": {
+    "ipa": "kˈeɪ"
+   },
+   "l": {
+    "ipa": "ˈɛl"
+   },
+   "m": {
+    "ipa": "ˈɛm"
+   },
+   "n": {
+    "ipa": "ˈɛn"
+   },
+   "o": {
+    "ipa": "ˈəʊ"
+   },
+   "p": {
+    "ipa": "pˈiː"
+   },
+   "q": {
+    "ipa": "kjˈuː"
+   },
+   "r": {
+    "ipa": "ˈɑː"
+   },
+   "s": {
+    "ipa": "ˈɛs"
+   },
+   "t": {
+    "ipa": "tˈiː"
+   },
+   "u": {
+    "ipa": "jˈuː"
+   },
+   "v": {
+    "ipa": "vˈiː"
+   },
+   "w": {
+    "ipa": "dˈʌbəljˈuː"
+   },
+   "x": {
+    "ipa": "ˈɛks"
+   },
+   "y": {
+    "ipa": "wˈaɪ"
+   },
+   "z": {
+    "ipa": "zˈɛd"
+   }
+  },
+  "sounds": {
+   "a": {
+    "ipa": "ˈæ"
+   },
+   "b": {
+    "ipa": "bˈə"
+   },
+   "c": {
+    "ipa": "kˈə"
+   },
+   "d": {
+    "ipa": "dˈə"
+   },
+   "e": {
+    "ipa": "ˈɛ"
+   },
+   "f": {
+    "ipa": "f"
+   },
+   "g": {
+    "ipa": "ɡˈə"
+   },
+   "h": {
+    "ipa": "hˈə"
+   },
+   "i": {
+    "ipa": "ˈɪ"
+   },
+   "j": {
+    "ipa": "dʒˈə"
+   },
+   "k": {
+    "ipa": "kˈə"
+   },
+   "l": {
+    "ipa": "l"
+   },
+   "m": {
+    "ipa": "m"
+   },
+   "n": {
+    "ipa": "n"
+   },
+   "o": {
+    "ipa": "ˈɒ"
+   },
+   "p": {
+    "ipa": "pˈə"
+   },
+   "q": {
+    "ipa": "kwˈə"
+   },
+   "r": {
+    "ipa": "ɹ"
+   },
+   "s": {
+    "ipa": "s"
+   },
+   "t": {
+    "ipa": "tˈə"
+   },
+   "u": {
+    "ipa": "ˈʌ"
+   },
+   "v": {
+    "ipa": "v"
+   },
+   "w": {
+    "ipa": "wˈə"
+   },
+   "x": {
+    "ipa": "ks"
+   },
+   "y": {
+    "ipa": "jˈə"
+   },
+   "z": {
+    "ipa": "z"
+   }
+  },
+  "graphemes": {
+   "sh": {
+    "ipa": "ʃ"
+   },
+   "ch": {
+    "ipa": "tʃ"
+   },
+   "th": {
+    "ipa": "θ"
+   },
+   "ck": {
+    "ipa": "k"
+   },
+   "ng": {
+    "ipa": "ŋ"
+   },
+   "wh": {
+    "ipa": "w"
+   },
+   "ph": {
+    "ipa": "f"
+   },
+   "kn": {
+    "ipa": "n"
+   },
+   "wr": {
+    "ipa": "ɹ"
+   },
+   "ee": {
+    "ipa": "ˈiː"
+   },
+   "oo": {
+    "ipa": "ˈuː"
+   },
+   "ai": {
+    "ipa": "ˈeɪ"
+   },
+   "ay": {
+    "ipa": "ˈeɪ"
+   },
+   "oa": {
+    "ipa": "ˈəʊ"
+   },
+   "ow": {
+    "ipa": "ˈaʊ"
+   },
+   "oy": {
+    "ipa": "ˈɔɪ"
+   },
+   "oi": {
+    "ipa": "ˈɔɪ"
+   },
+   "ar": {
+    "ipa": "ˈɑː"
+   },
+   "or": {
+    "ipa": "ˈɔː"
+   },
+   "er": {
+    "ipa": "ˈɜː"
+   },
+   "ir": {
+    "ipa": "ˈɜː"
+   },
+   "ur": {
+    "ipa": "ˈɜː"
+   },
+   "air": {
+    "ipa": "ˈeə"
+   },
+   "ear": {
+    "ipa": "ˈɪə"
+   },
+   "igh": {
+    "ipa": "ˈaɪ"
+   },
+   "ie": {
+    "ipa": "ˈaɪ"
+   },
+   "ea": {
+    "ipa": "ˈiː"
+   },
+   "ou": {
+    "ipa": "ˈaʊ"
+   },
+   "ew": {
+    "ipa": "ˈuː"
+   },
+   "aw": {
+    "ipa": "ˈɔː"
+   },
+   "au": {
+    "ipa": "ˈɔː"
+   }
+  },
+  "words": {
+   "the": {
+    "ipa": "ðˈə"
+   },
+   "a": {
+    "ipa": "ˈeɪ"
+   },
+   "is": {
+    "ipa": "ˈɪz"
+   },
+   "and": {
+    "ipa": "ˈænd"
+   },
+   "in": {
+    "ipa": "ˈɪn"
+   },
+   "of": {
+    "ipa": "ˈɒv"
+   },
+   "to": {
+    "ipa": "tˈuː"
+   },
+   "what": {
+    "ipa": "wˈɒt"
+   },
+   "it": {
+    "ipa": "ˈɪt"
+   },
+   "you": {
+    "ipa": "jˈuː"
+   },
+   "part": {
+    "ipa": "pˈɑːt"
+   },
+   "tap": {
+    "ipa": "tˈæp"
+   },
+   "do": {
+    "ipa": "dˈuː"
+   },
+   "with": {
+    "ipa": "wˈɪð"
+   },
+   "how": {
+    "ipa": "hˈaʊ"
+   },
+   "on": {
+    "ipa": "ˈɒn"
+   },
+   "for": {
+    "ipa": "fˈɔː"
+   },
+   "that": {
+    "ipa": "ðˈæt"
+   },
+   "are": {
+    "ipa": "ˈɑː"
+   },
+   "he": {
+    "ipa": "hˈiː"
+   },
+   "was": {
+    "ipa": "wˈɒz"
+   },
+   "does": {
+    "ipa": "dˈʌz"
+   },
+   "has": {
+    "ipa": "hˈæz"
+   },
+   "not": {
+    "ipa": "nˈɒt"
+   },
+   "from": {
+    "ipa": "fɹˈɒm"
+   },
+   "one": {
+    "ipa": "wˈɒn"
+   },
+   "we": {
+    "ipa": "wˈiː"
+   },
+   "at": {
+    "ipa": "ˈæt"
+   },
+   "many": {
+    "ipa": "mˈɛnɪ"
+   },
+   "they": {
+    "ipa": "ðˈeɪ"
+   },
+   "why": {
+    "ipa": "wˈaɪ"
+   },
+   "I": {
+    "ipa": "ˈaɪ"
+   },
+   "have": {
+    "ipa": "hˈæv"
+   },
+   "did": {
+    "ipa": "dˈɪd"
+   },
+   "an": {
+    "ipa": "ˈæn"
+   },
+   "said": {
+    "ipa": "sˈɛd"
+   },
+   "when": {
+    "ipa": "wˈɛn"
+   },
+   "his": {
+    "ipa": "hˈɪz"
+   },
+   "who": {
+    "ipa": "hˈuː"
+   },
+   "as": {
+    "ipa": "ˈæz"
+   },
+   "can": {
+    "ipa": "kˈæn"
+   },
+   "your": {
+    "ipa": "jˈɔː"
+   },
+   "this": {
+    "ipa": "ðˈɪs"
+   },
+   "lord": {
+    "ipa": "lˈɔːd"
+   },
+   "but": {
+    "ipa": "bˈʌt"
+   },
+   "two": {
+    "ipa": "tˈuː"
+   },
+   "word": {
+    "ipa": "wˈɜːd"
+   },
+   "be": {
+    "ipa": "bˈiː"
+   },
+   "will": {
+    "ipa": "wˈɪl"
+   },
+   "had": {
+    "ipa": "hˈæd"
+   },
+   "them": {
+    "ipa": "ðˈɛm"
+   },
+   "him": {
+    "ipa": "hˈɪm"
+   },
+   "by": {
+    "ipa": "bˈaɪ"
+   },
+   "so": {
+    "ipa": "sˈəʊ"
+   },
+   "all": {
+    "ipa": "ˈɔːl"
+   },
+   "then": {
+    "ipa": "ðˈɛn"
+   },
+   "out": {
+    "ipa": "ˈaʊt"
+   },
+   "day": {
+    "ipa": "dˈeɪ"
+   },
+   "more": {
+    "ipa": "mˈɔː"
+   },
+   "each": {
+    "ipa": "ˈiːtʃ"
+   },
+   "were": {
+    "ipa": "wˈɜː"
+   },
+   "up": {
+    "ipa": "ˈʌp"
+   },
+   "its": {
+    "ipa": "ˈɪts"
+   },
+   "if": {
+    "ipa": "ˈɪf"
+   },
+   "into": {
+    "ipa": "ˈɪntʊ"
+   },
+   "make": {
+    "ipa": "mˈeɪk"
+   },
+   "god": {
+    "ipa": "ɡˈɒd"
+   },
+   "long": {
+    "ipa": "lˈɒŋ"
+   },
+   "she": {
+    "ipa": "ʃˈiː"
+   },
+   "like": {
+    "ipa": "lˈaɪk"
+   },
+   "also": {
+    "ipa": "ˈɔːlsəʊ"
+   },
+   "same": {
+    "ipa": "sˈeɪm"
+   },
+   "say": {
+    "ipa": "sˈeɪ"
+   },
+   "than": {
+    "ipa": "ðˈɐn"
+   },
+   "my": {
+    "ipa": "mˈaɪ"
+   },
+   "see": {
+    "ipa": "sˈiː"
+   },
+   "go": {
+    "ipa": "ɡˈəʊ"
+   },
+   "no": {
+    "ipa": "nˈəʊ"
+   },
+   "food": {
+    "ipa": "fˈuːd"
+   },
+   "time": {
+    "ipa": "tˈaɪm"
+   },
+   "made": {
+    "ipa": "mˈeɪd"
+   },
+   "us": {
+    "ipa": "ˈʌs"
+   },
+   "only": {
+    "ipa": "ˈəʊnlɪ"
+   },
+   "use": {
+    "ipa": "jˈuːs"
+   },
+   "me": {
+    "ipa": "mˈiː"
+   },
+   "went": {
+    "ipa": "wˈɛnt"
+   },
+   "king": {
+    "ipa": "kˈɪŋ"
+   },
+   "says": {
+    "ipa": "sˈɛz"
+   },
+   "left": {
+    "ipa": "lˈɛft"
+   },
+   "her": {
+    "ipa": "hˈɜː"
+   },
+   "down": {
+    "ipa": "dˈaʊn"
+   },
+   "look": {
+    "ipa": "lˈʊk"
+   },
+   "away": {
+    "ipa": "ɐwˈeɪ"
+   },
+   "sun": {
+    "ipa": "sˈʌn"
+   },
+   "back": {
+    "ipa": "bˈæk"
+   },
+   "very": {
+    "ipa": "vˈɛɹɪ"
+   },
+   "best": {
+    "ipa": "bˈɛst"
+   },
+   "mean": {
+    "ipa": "mˈiːn"
+   },
+   "most": {
+    "ipa": "mˈəʊst"
+   },
+   "days": {
+    "ipa": "dˈeɪz"
+   },
+   "over": {
+    "ipa": "ˈəʊvɐ"
+   },
+   "came": {
+    "ipa": "kˈeɪm"
+   },
+   "rain": {
+    "ipa": "ɹˈeɪn"
+   },
+   "come": {
+    "ipa": "kˈʌm"
+   },
+   "much": {
+    "ipa": "mˈʌtʃ"
+   },
+   "big": {
+    "ipa": "bˈɪɡ"
+   },
+   "way": {
+    "ipa": "wˈeɪ"
+   },
+   "man": {
+    "ipa": "mˈæn"
+   },
+   "good": {
+    "ipa": "ɡˈʊd"
+   },
+   "line": {
+    "ipa": "lˈaɪn"
+   },
+   "get": {
+    "ipa": "ɡˈɛt"
+   },
+   "must": {
+    "ipa": "mˈʌst"
+   },
+   "show": {
+    "ipa": "ʃˈəʊ"
+   },
+   "sea": {
+    "ipa": "sˈiː"
+   },
+   "let": {
+    "ipa": "lˈɛt"
+   },
+   "our": {
+    "ipa": "ˈaʊə"
+   },
+   "work": {
+    "ipa": "wˈɜːk"
+   },
+   "give": {
+    "ipa": "ɡˈɪv"
+   },
+   "land": {
+    "ipa": "lˈænd"
+   },
+   "moon": {
+    "ipa": "mˈuːn"
+   },
+   "live": {
+    "ipa": "lˈaɪv"
+   },
+   "cape": {
+    "ipa": "kˈeɪp"
+   },
+   "know": {
+    "ipa": "nˈəʊ"
+   },
+   "red": {
+    "ipa": "ɹˈɛd"
+   },
+   "put": {
+    "ipa": "pˈʊt"
+   },
+   "call": {
+    "ipa": "kˈɔːl"
+   },
+   "name": {
+    "ipa": "nˈeɪm"
+   },
+   "old": {
+    "ipa": "ˈəʊld"
+   },
+   "take": {
+    "ipa": "tˈeɪk"
+   },
+   "year": {
+    "ipa": "jˈiə"
+   },
+   "town": {
+    "ipa": "tˈaʊn"
+   },
+   "now": {
+    "ipa": "nˈaʊ"
+   },
+   "new": {
+    "ipa": "njˈuː"
+   },
+   "eat": {
+    "ipa": "ˈiːt"
+   },
+   "side": {
+    "ipa": "sˈaɪd"
+   },
+   "told": {
+    "ipa": "tˈəʊld"
+   },
+   "tell": {
+    "ipa": "tˈɛl"
+   },
+   "city": {
+    "ipa": "sˈɪtɪ"
+   },
+   "may": {
+    "ipa": "mˈeɪ"
+   },
+   "home": {
+    "ipa": "hˈəʊm"
+   },
+   "too": {
+    "ipa": "tˈuː"
+   },
+   "rock": {
+    "ipa": "ɹˈɒk"
+   },
+   "some": {
+    "ipa": "sˈʌm"
+   },
+   "such": {
+    "ipa": "sˈʌtʃ"
+   },
+   "fish": {
+    "ipa": "fˈɪʃ"
+   },
+   "saw": {
+    "ipa": "sˈɔː"
+   },
+   "am": {
+    "ipa": "ˈæm"
+   },
+   "find": {
+    "ipa": "fˈaɪnd"
+   },
+   "next": {
+    "ipa": "nˈɛkst"
+   },
+   "here": {
+    "ipa": "hˈiə"
+   },
+   "men": {
+    "ipa": "mˈɛn"
+   },
+   "full": {
+    "ipa": "fˈʊl"
+   },
+   "far": {
+    "ipa": "fˈɑː"
+   },
+   "hand": {
+    "ipa": "hˈænd"
+   },
+   "son": {
+    "ipa": "sˈʌn"
+   },
+   "four": {
+    "ipa": "fˈɔː"
+   },
+   "eats": {
+    "ipa": "ˈiːts"
+   },
+   "both": {
+    "ipa": "bˈəʊθ"
+   },
+   "used": {
+    "ipa": "jˈuːzd"
+   },
+   "need": {
+    "ipa": "nˈiːd"
+   },
+   "dry": {
+    "ipa": "dɹˈaɪ"
+   },
+   "half": {
+    "ipa": "hˈɑːf"
+   },
+   "own": {
+    "ipa": "ˈəʊn"
+   },
+   "hot": {
+    "ipa": "hˈɒt"
+   },
+   "cold": {
+    "ipa": "kˈəʊld"
+   },
+   "keep": {
+    "ipa": "kˈiːp"
+   },
+   "read": {
+    "ipa": "ɹˈiːd"
+   },
+   "tree": {
+    "ipa": "tɹˈiː"
+   },
+   "ask": {
+    "ipa": "ˈɑːsk"
+   },
+   "book": {
+    "ipa": "bˈʊk"
+   },
+   "end": {
+    "ipa": "ˈɛnd"
+   },
+   "gave": {
+    "ipa": "ɡˈeɪv"
+   },
+   "top": {
+    "ipa": "tˈɒp"
+   },
+   "last": {
+    "ipa": "lˈɑːst"
+   },
+   "past": {
+    "ipa": "pˈɑːst"
+   },
+   "map": {
+    "ipa": "mˈæp"
+   },
+   "life": {
+    "ipa": "lˈaɪf"
+   },
+   "true": {
+    "ipa": "tɹˈuː"
+   },
+   "body": {
+    "ipa": "bˈɒdɪ"
+   },
+   "been": {
+    "ipa": "bˈiːn"
+   },
+   "turn": {
+    "ipa": "tˈɜːn"
+   },
+   "just": {
+    "ipa": "dʒˈʌst"
+   },
+   "blue": {
+    "ipa": "blˈuː"
+   },
+   "goes": {
+    "ipa": "ɡˈəʊz"
+   },
+   "add": {
+    "ipa": "ˈæd"
+   },
+   "soil": {
+    "ipa": "sˈɔɪl"
+   },
+   "dog": {
+    "ipa": "dˈɒɡ"
+   },
+   "off": {
+    "ipa": "ˈɒf"
+   },
+   "gold": {
+    "ipa": "ɡˈəʊld"
+   },
+   "fits": {
+    "ipa": "fˈɪts"
+   },
+   "kind": {
+    "ipa": "kˈaɪnd"
+   },
+   "once": {
+    "ipa": "wˈʌns"
+   },
+   "help": {
+    "ipa": "hˈɛlp"
+   },
+   "verb": {
+    "ipa": "vˈɜːb"
+   },
+   "well": {
+    "ipa": "wˈɛl"
+   },
+   "gets": {
+    "ipa": "ɡˈɛts"
+   },
+   "high": {
+    "ipa": "hˈaɪ"
+   },
+   "wind": {
+    "ipa": "wˈɪnd"
+   },
+   "fire": {
+    "ipa": "fˈaɪə"
+   },
+   "warm": {
+    "ipa": "wˈɔːm"
+   },
+   "ten": {
+    "ipa": "tˈɛn"
+   },
+   "took": {
+    "ipa": "tˈʊk"
+   },
+   "near": {
+    "ipa": "nˈiə"
+   },
+   "grow": {
+    "ipa": "ɡɹˈəʊ"
+   },
+   "five": {
+    "ipa": "fˈaɪv"
+   },
+   "even": {
+    "ipa": "ˈiːvən"
+   },
+   "stay": {
+    "ipa": "stˈeɪ"
+   },
+   "test": {
+    "ipa": "tˈɛst"
+   },
+   "hard": {
+    "ipa": "hˈɑːd"
+   },
+   "road": {
+    "ipa": "ɹˈəʊd"
+   },
+   "uses": {
+    "ipa": "jˈuːsɪz"
+   },
+   "play": {
+    "ipa": "plˈeɪ"
+   },
+   "ball": {
+    "ipa": "bˈɔːl"
+   },
+   "walk": {
+    "ipa": "wˈɔːk"
+   },
+   "sand": {
+    "ipa": "sˈænd"
+   },
+   "lies": {
+    "ipa": "lˈaɪz"
+   },
+   "sent": {
+    "ipa": "sˈɛnt"
+   },
+   "saul": {
+    "ipa": "sˈɔːl"
+   },
+   "east": {
+    "ipa": "ˈiːst"
+   },
+   "step": {
+    "ipa": "stˈɛp"
+   },
+   "row": {
+    "ipa": "ɹˈəʊ"
+   },
+   "ends": {
+    "ipa": "ˈɛndz"
+   },
+   "move": {
+    "ipa": "mˈuːv"
+   },
+   "run": {
+    "ipa": "ɹˈʌn"
+   },
+   "area": {
+    "ipa": "ˈeəɹiə"
+   },
+   "draw": {
+    "ipa": "dɹˈɔː"
+   },
+   "bar": {
+    "ipa": "bˈɑː"
+   },
+   "want": {
+    "ipa": "wˈɒnt"
+   },
+   "cat": {
+    "ipa": "kˈæt"
+   },
+   "clay": {
+    "ipa": "klˈeɪ"
+   },
+   "ago": {
+    "ipa": "ɐɡˈəʊ"
+   },
+   "less": {
+    "ipa": "lˈɛs"
+   },
+   "wall": {
+    "ipa": "wˈɔːl"
+   },
+   "heat": {
+    "ipa": "hˈiːt"
+   },
+   "per": {
+    "ipa": "pˈɜː"
+   },
+   "milk": {
+    "ipa": "mˈɪlk"
+   },
+   "cut": {
+    "ipa": "kˈʌt"
+   },
+   "text": {
+    "ipa": "tˈɛkst"
+   },
+   "shop": {
+    "ipa": "ʃˈɒp"
+   },
+   "flat": {
+    "ipa": "flˈæt"
+   },
+   "law": {
+    "ipa": "lˈɔː"
+   },
+   "rule": {
+    "ipa": "ɹˈuːl"
+   },
+   "bag": {
+    "ipa": "bˈæɡ"
+   },
+   "main": {
+    "ipa": "mˈeɪn"
+   },
+   "lot": {
+    "ipa": "lˈɒt"
+   },
+   "form": {
+    "ipa": "fˈɔːm"
+   },
+   "car": {
+    "ipa": "kˈɑː"
+   },
+   "open": {
+    "ipa": "ˈəʊpən"
+   },
+   "john": {
+    "ipa": "dʒˈɒn"
+   },
+   "six": {
+    "ipa": "sˈɪks"
+   },
+   "thin": {
+    "ipa": "θˈɪn"
+   },
+   "boy": {
+    "ipa": "bˈɔɪ"
+   },
+   "west": {
+    "ipa": "wˈɛst"
+   },
+   "stop": {
+    "ipa": "stˈɒp"
+   },
+   "mary": {
+    "ipa": "mˈeəɹɪ"
+   },
+   "ice": {
+    "ipa": "ˈaɪs"
+   },
+   "salt": {
+    "ipa": "sˈɒlt"
+   },
+   "ran": {
+    "ipa": "ɹˈæn"
+   },
+   "noun": {
+    "ipa": "nˈaʊn"
+   },
+   "set": {
+    "ipa": "sˈɛt"
+   },
+   "fast": {
+    "ipa": "fˈɑːst"
+   },
+   "few": {
+    "ipa": "fjˈuː"
+   },
+   "iron": {
+    "ipa": "ˈaɪən"
+   },
+   "pair": {
+    "ipa": "pˈeə"
+   },
+   "hour": {
+    "ipa": "ˈaʊɐ"
+   },
+   "kept": {
+    "ipa": "kˈɛpt"
+   },
+   "wood": {
+    "ipa": "wˈʊd"
+   },
+   "hat": {
+    "ipa": "hˈæt"
+   },
+   "bus": {
+    "ipa": "bˈʌs"
+   },
+   "baby": {
+    "ipa": "bˈeɪbɪ"
+   },
+   "dark": {
+    "ipa": "dˈɑːk"
+   },
+   "star": {
+    "ipa": "stˈɑː"
+   },
+   "gas": {
+    "ipa": "ɡˈæs"
+   },
+   "done": {
+    "ipa": "dˈʌn"
+   },
+   "love": {
+    "ipa": "lˈʌv"
+   },
+   "seen": {
+    "ipa": "sˈiːn"
+   },
+   "face": {
+    "ipa": "fˈeɪs"
+   },
+   "lion": {
+    "ipa": "lˈaɪən"
+   },
+   "box": {
+    "ipa": "bˈɒks"
+   },
+   "any": {
+    "ipa": "ˈɛnɪ"
+   },
+   "list": {
+    "ipa": "lˈɪst"
+   },
+   "oil": {
+    "ipa": "ˈɔɪl"
+   },
+   "door": {
+    "ipa": "dˈɔː"
+   },
+   "rest": {
+    "ipa": "ɹˈɛst"
+   },
+   "abacus": {
+    "ipa": "ˈæbækəs"
+   },
+   "addo": {
+    "ipa": "ˈædəʊ"
+   },
+   "adult": {
+    "ipa": "ˈædʌlt"
+   },
+   "africa": {
+    "ipa": "ˈæfɹɪkɐ"
+   },
+   "after": {
+    "ipa": "ˈɑːftɐ"
+   },
+   "again": {
+    "ipa": "ɐɡˈɛn"
+   },
+   "agra": {
+    "ipa": "ˈæɡɹɐ"
+   },
+   "album": {
+    "ipa": "ˈælbəm"
+   },
+   "alien": {
+    "ipa": "ˈeɪliən"
+   },
+   "aloe": {
+    "ipa": "ˈæləʊ"
+   },
+   "alto": {
+    "ipa": "ˈæltəʊ"
+   },
+   "amanzi": {
+    "ipa": "ˈæmænzɪ"
+   },
+   "anchor": {
+    "ipa": "ˈæŋkɐ"
+   },
+   "angry": {
+    "ipa": "ˈæŋɡɹɪ"
+   },
+   "anna": {
+    "ipa": "ˈænɐ"
+   },
+   "ant": {
+    "ipa": "ˈænt"
+   },
+   "apple": {
+    "ipa": "ˈæpəl"
+   },
+   "apples": {
+    "ipa": "ˈæpəlz"
+   },
+   "april": {
+    "ipa": "ˈeɪpɹəl"
+   },
+   "arch": {
+    "ipa": "ˈɑːtʃ"
+   },
+   "arm": {
+    "ipa": "ˈɑːm"
+   },
+   "armour": {
+    "ipa": "ˈɑːmɐ"
+   },
+   "artist": {
+    "ipa": "ˈɑːtɪst"
+   },
+   "asia": {
+    "ipa": "ˈeɪʃɐ"
+   },
+   "asleep": {
+    "ipa": "ɐslˈiːp"
+   },
+   "ate": {
+    "ipa": "ˈeɪt"
+   },
+   "athena": {
+    "ipa": "æθˈiːnɐ"
+   },
+   "athens": {
+    "ipa": "ˈæθɪnz"
+   },
+   "atlas": {
+    "ipa": "ˈætləs"
+   },
+   "aunt": {
+    "ipa": "ˈɑːnt"
+   },
+   "autumn": {
+    "ipa": "ˈɔːtʌm"
+   },
+   "awake": {
+    "ipa": "ɐwˈeɪk"
+   },
+   "axe": {
+    "ipa": "ˈæks"
+   },
+   "baa": {
+    "ipa": "bˈɑː"
+   },
+   "babies": {
+    "ipa": "bˈeɪbɪz"
+   },
+   "bach": {
+    "ipa": "bˈɑːk"
+   },
+   "bake": {
+    "ipa": "bˈeɪk"
+   },
+   "baked": {
+    "ipa": "bˈeɪkt"
+   },
+   "baker": {
+    "ipa": "bˈeɪkɐ"
+   },
+   "bakery": {
+    "ipa": "bˈeɪkəɹɪ"
+   },
+   "bakes": {
+    "ipa": "bˈeɪks"
+   },
+   "balls": {
+    "ipa": "bˈɔːlz"
+   },
+   "bamboo": {
+    "ipa": "bæmbˈuː"
+   },
+   "banana": {
+    "ipa": "bɐnˈɑːnɐ"
+   },
+   "band": {
+    "ipa": "bˈænd"
+   },
+   "banjo": {
+    "ipa": "bˈændʒəʊ"
+   },
+   "bank": {
+    "ipa": "bˈæŋk"
+   },
+   "baobab": {
+    "ipa": "bˈeɪəbˌæb"
+   },
+   "bark": {
+    "ipa": "bˈɑːk"
+   },
+   "barn": {
+    "ipa": "bˈɑːn"
+   },
+   "basalt": {
+    "ipa": "bˈæsɒlt"
+   },
+   "basket": {
+    "ipa": "bˈɑːskɪt"
+   },
+   "bass": {
+    "ipa": "bˈeɪs"
+   },
+   "bat": {
+    "ipa": "bˈæt"
+   },
+   "bath": {
+    "ipa": "bˈɑːθ"
+   },
+   "bay": {
+    "ipa": "bˈeɪ"
+   },
+   "beach": {
+    "ipa": "bˈiːtʃ"
+   },
+   "beads": {
+    "ipa": "bˈiːdz"
+   },
+   "beam": {
+    "ipa": "bˈiːm"
+   },
+   "beams": {
+    "ipa": "bˈiːmz"
+   },
+   "bear": {
+    "ipa": "bˈeə"
+   },
+   "beat": {
+    "ipa": "bˈiːt"
+   },
+   "bed": {
+    "ipa": "bˈɛd"
+   },
+   "bee": {
+    "ipa": "bˈiː"
+   },
+   "bees": {
+    "ipa": "bˈiːz"
+   },
+   "behind": {
+    "ipa": "bɪhˈaɪnd"
+   },
+   "bell": {
+    "ipa": "bˈɛl"
+   },
+   "below": {
+    "ipa": "bɪlˈəʊ"
+   },
+   "ben": {
+    "ipa": "bˈɛn"
+   },
+   "bench": {
+    "ipa": "bˈɛntʃ"
+   },
+   "berlin": {
+    "ipa": "bɜːlˈɪn"
+   },
+   "bhisho": {
+    "ipa": "bˈiːʃəʊ"
+   },
+   "bigger": {
+    "ipa": "bˈɪɡɐ"
+   },
+   "bin": {
+    "ipa": "bˈɪn"
+   },
+   "bird": {
+    "ipa": "bˈɜːd"
+   },
+   "birds": {
+    "ipa": "bˈɜːdz"
+   },
+   "bishop": {
+    "ipa": "bˈɪʃəp"
+   },
+   "black": {
+    "ipa": "blˈæk"
+   },
+   "bleat": {
+    "ipa": "blˈiːt"
+   },
+   "blew": {
+    "ipa": "blˈuː"
+   },
+   "blocks": {
+    "ipa": "blˈɒks"
+   },
+   "boat": {
+    "ipa": "bˈəʊt"
+   },
+   "boats": {
+    "ipa": "bˈəʊts"
+   },
+   "bomvu": {
+    "ipa": "bˈɒmvuː"
+   },
+   "bone": {
+    "ipa": "bˈəʊn"
+   },
+   "bones": {
+    "ipa": "bˈəʊnz"
+   },
+   "bonus": {
+    "ipa": "bˈəʊnəs"
+   },
+   "books": {
+    "ipa": "bˈʊks"
+   },
+   "boots": {
+    "ipa": "bˈuːts"
+   },
+   "bottom": {
+    "ipa": "bˈɒtəm"
+   },
+   "bought": {
+    "ipa": "bˈɔːt"
+   },
+   "boys": {
+    "ipa": "bˈɔɪz"
+   },
+   "braai": {
+    "ipa": "bɹˈɑːɹɪ"
+   },
+   "brain": {
+    "ipa": "bɹˈeɪn"
+   },
+   "brakes": {
+    "ipa": "bɹˈeɪks"
+   },
+   "brass": {
+    "ipa": "bɹˈɑːs"
+   },
+   "brazil": {
+    "ipa": "bɹɐzˈɪl"
+   },
+   "bread": {
+    "ipa": "bɹˈɛd"
+   },
+   "brick": {
+    "ipa": "bɹˈɪk"
+   },
+   "bricks": {
+    "ipa": "bɹˈɪks"
+   },
+   "bright": {
+    "ipa": "bɹˈaɪt"
+   },
+   "broom": {
+    "ipa": "bɹˈuːm"
+   },
+   "brown": {
+    "ipa": "bɹˈaʊn"
+   },
+   "brush": {
+    "ipa": "bɹˈʌʃ"
+   },
+   "bucket": {
+    "ipa": "bˈʌkɪt"
+   },
+   "bug": {
+    "ipa": "bˈʌɡ"
+   },
+   "build": {
+    "ipa": "bˈɪld"
+   },
+   "bull": {
+    "ipa": "bˈʊl"
+   },
+   "bun": {
+    "ipa": "bˈʌn"
+   },
+   "bunch": {
+    "ipa": "bˈʌntʃ"
+   },
+   "burger": {
+    "ipa": "bˈɜːɡɐ"
+   },
+   "burns": {
+    "ipa": "bˈɜːnz"
+   },
+   "buses": {
+    "ipa": "bˈʌsɪz"
+   },
+   "buy": {
+    "ipa": "bˈaɪ"
+   },
+   "buzz": {
+    "ipa": "bˈʌz"
+   },
+   "cactus": {
+    "ipa": "kˈæktəs"
+   },
+   "cairo": {
+    "ipa": "kˈaɪɹəʊ"
+   },
+   "cake": {
+    "ipa": "kˈeɪk"
+   },
+   "calf": {
+    "ipa": "kˈɑːf"
+   },
+   "calves": {
+    "ipa": "kˈɑːvz"
+   },
+   "camel": {
+    "ipa": "kˈæməl"
+   },
+   "camera": {
+    "ipa": "kˈæmɹɐ"
+   },
+   "canada": {
+    "ipa": "kˈænədɐ"
+   },
+   "candle": {
+    "ipa": "kˈændəl"
+   },
+   "canvas": {
+    "ipa": "kˈænvəs"
+   },
+   "canyon": {
+    "ipa": "kˈænɪʲən"
+   },
+   "cap": {
+    "ipa": "kˈæp"
+   },
+   "carrot": {
+    "ipa": "kˈæɹət"
+   },
+   "carry": {
+    "ipa": "kˈæɹɪ"
+   },
+   "cars": {
+    "ipa": "kˈɑːz"
+   },
+   "castle": {
+    "ipa": "kˈɑːsəl"
+   },
+   "catch": {
+    "ipa": "kˈætʃ"
+   },
+   "cats": {
+    "ipa": "kˈæts"
+   },
+   "caught": {
+    "ipa": "kˈɔːt"
+   },
+   "cents": {
+    "ipa": "sˈɛnts"
+   },
+   "cha": {
+    "ipa": "tʃˈɑː"
+   },
+   "chair": {
+    "ipa": "tʃˈeə"
+   },
+   "change": {
+    "ipa": "tʃˈeɪndʒ"
+   },
+   "cheese": {
+    "ipa": "tʃˈiːz"
+   },
+   "chess": {
+    "ipa": "tʃˈɛs"
+   },
+   "chick": {
+    "ipa": "tʃˈɪk"
+   },
+   "child": {
+    "ipa": "tʃˈaɪld"
+   },
+   "china": {
+    "ipa": "tʃˈaɪnɐ"
+   },
+   "chip": {
+    "ipa": "tʃˈɪp"
+   },
+   "chips": {
+    "ipa": "tʃˈɪps"
+   },
+   "choir": {
+    "ipa": "kwˈaɪə"
+   },
+   "chorus": {
+    "ipa": "kˈɔːɹəs"
+   },
+   "chose": {
+    "ipa": "tʃˈəʊz"
+   },
+   "church": {
+    "ipa": "tʃˈɜːtʃ"
+   },
+   "ciao": {
+    "ipa": "tʃˈaʊ"
+   },
+   "circle": {
+    "ipa": "sˈɜːkəl"
+   },
+   "clean": {
+    "ipa": "klˈiːn"
+   },
+   "climb": {
+    "ipa": "klˈaɪm"
+   },
+   "climbs": {
+    "ipa": "klˈaɪmz"
+   },
+   "clinic": {
+    "ipa": "klˈɪnɪk"
+   },
+   "clock": {
+    "ipa": "klˈɒk"
+   },
+   "close": {
+    "ipa": "klˈəʊs"
+   },
+   "closed": {
+    "ipa": "klˈəʊzd"
+   },
+   "cloud": {
+    "ipa": "klˈaʊd"
+   },
+   "clouds": {
+    "ipa": "klˈaʊdz"
+   },
+   "cloudy": {
+    "ipa": "klˈaʊdɪ"
+   },
+   "coal": {
+    "ipa": "kˈəʊl"
+   },
+   "coast": {
+    "ipa": "kˈəʊst"
+   },
+   "coat": {
+    "ipa": "kˈəʊt"
+   },
+   "cog": {
+    "ipa": "kˈɒɡ"
+   },
+   "coin": {
+    "ipa": "kˈɔɪn"
+   },
+   "comet": {
+    "ipa": "kˈɒmɪt"
+   },
+   "comma": {
+    "ipa": "kˈɒmɐ"
+   },
+   "cook": {
+    "ipa": "kˈʊk"
+   },
+   "corn": {
+    "ipa": "kˈɔːn"
+   },
+   "cough": {
+    "ipa": "kˈɒf"
+   },
+   "count": {
+    "ipa": "kˈaʊnt"
+   },
+   "cousin": {
+    "ipa": "kˈʌzən"
+   },
+   "cow": {
+    "ipa": "kˈaʊ"
+   },
+   "cowboy": {
+    "ipa": "kˈaʊbɔɪ"
+   },
+   "cows": {
+    "ipa": "kˈaʊz"
+   },
+   "crab": {
+    "ipa": "kɹˈæb"
+   },
+   "crater": {
+    "ipa": "kɹˈeɪtɐ"
+   },
+   "crayon": {
+    "ipa": "kɹˈeɪɒn"
+   },
+   "cross": {
+    "ipa": "kɹˈɒs"
+   },
+   "crown": {
+    "ipa": "kɹˈaʊn"
+   },
+   "cry": {
+    "ipa": "kɹˈaɪ"
+   },
+   "crying": {
+    "ipa": "kɹˈaɪɪŋ"
+   },
+   "cub": {
+    "ipa": "kˈʌb"
+   },
+   "cup": {
+    "ipa": "kˈʌp"
+   },
+   "curry": {
+    "ipa": "kˈʌɹɪ"
+   },
+   "dad": {
+    "ipa": "dˈæd"
+   },
+   "dairy": {
+    "ipa": "dˈeəɹɪ"
+   },
+   "dam": {
+    "ipa": "dˈæm"
+   },
+   "dancer": {
+    "ipa": "dˈɑːnsɐ"
+   },
+   "dankie": {
+    "ipa": "dˈæŋkɪ"
+   },
+   "data": {
+    "ipa": "dˈeɪtɐ"
+   },
+   "david": {
+    "ipa": "dˈeɪvɪd"
+   },
+   "deer": {
+    "ipa": "dˈiə"
+   },
+   "defeat": {
+    "ipa": "dɪfˈiːt"
+   },
+   "delta": {
+    "ipa": "dˈɛltɐ"
+   },
+   "depart": {
+    "ipa": "dɪpˈɑːt"
+   },
+   "depth": {
+    "ipa": "dˈɛpθ"
+   },
+   "desert": {
+    "ipa": "dˈɛzət"
+   },
+   "dew": {
+    "ipa": "djˈuː"
+   },
+   "dice": {
+    "ipa": "dˈaɪs"
+   },
+   "dig": {
+    "ipa": "dˈɪɡ"
+   },
+   "digits": {
+    "ipa": "dˈɪdʒɪts"
+   },
+   "diketo": {
+    "ipa": "dˈaɪktəʊ"
+   },
+   "dirty": {
+    "ipa": "dˈɜːtɪ"
+   },
+   "dish": {
+    "ipa": "dˈɪʃ"
+   },
+   "diwali": {
+    "ipa": "dɪwˈɑːlɪ"
+   },
+   "djembe": {
+    "ipa": "dʒˈɛmb"
+   },
+   "doctor": {
+    "ipa": "dˈɒktɐ"
+   },
+   "dogs": {
+    "ipa": "dˈɒɡz"
+   },
+   "donkey": {
+    "ipa": "dˈɒŋkɪ"
+   },
+   "double": {
+    "ipa": "dˈʌbəl"
+   },
+   "dough": {
+    "ipa": "dˈəʊ"
+   },
+   "drake": {
+    "ipa": "dɹˈeɪk"
+   },
+   "drank": {
+    "ipa": "dɹˈæŋk"
+   },
+   "dress": {
+    "ipa": "dɹˈɛs"
+   },
+   "drill": {
+    "ipa": "dɹˈɪl"
+   },
+   "drink": {
+    "ipa": "dɹˈɪŋk"
+   },
+   "drinks": {
+    "ipa": "dɹˈɪŋks"
+   },
+   "drum": {
+    "ipa": "dɹˈʌm"
+   },
+   "duck": {
+    "ipa": "dˈʌk"
+   },
+   "duet": {
+    "ipa": "djuːˈɛt"
+   },
+   "dumela": {
+    "ipa": "djuːmˈɛlɐ"
+   },
+   "durban": {
+    "ipa": "dˈɜːbən"
+   },
+   "eagle": {
+    "ipa": "ˈiːɡəl"
+   },
+   "early": {
+    "ipa": "ˈɜːlɪ"
+   },
+   "ears": {
+    "ipa": "ˈiəz"
+   },
+   "earth": {
+    "ipa": "ˈɜːθ"
+   },
+   "easel": {
+    "ipa": "ˈiːzəl"
+   },
+   "easter": {
+    "ipa": "ˈiːstɐ"
+   },
+   "easy": {
+    "ipa": "ˈiːzɪ"
+   },
+   "echo": {
+    "ipa": "ˈɛkəʊ"
+   },
+   "egg": {
+    "ipa": "ˈɛɡ"
+   },
+   "eggs": {
+    "ipa": "ˈɛɡz"
+   },
+   "egypt": {
+    "ipa": "ˈiːdʒɪpt"
+   },
+   "ei": {
+    "ipa": "ˈaɪ"
+   },
+   "eid": {
+    "ipa": "ˈiːd"
+   },
+   "eight": {
+    "ipa": "ˈeɪt"
+   },
+   "elder": {
+    "ipa": "ˈɛldɐ"
+   },
+   "empty": {
+    "ipa": "ˈɛmptɪ"
+   },
+   "engine": {
+    "ipa": "ˈɛndʒɪn"
+   },
+   "enkosi": {
+    "ipa": "ɪŋkˈəʊsɪ"
+   },
+   "enough": {
+    "ipa": "ɪnˈʌf"
+   },
+   "eraser": {
+    "ipa": "ɪɹˈeɪzɐ"
+   },
+   "europe": {
+    "ipa": "jˈɔːɹəp"
+   },
+   "every": {
+    "ipa": "ˈɛvɹɪ"
+   },
+   "ewe": {
+    "ipa": "jˈuː"
+   },
+   "eye": {
+    "ipa": "ˈaɪ"
+   },
+   "eyes": {
+    "ipa": "ˈaɪz"
+   },
+   "fa": {
+    "ipa": "fˈɑː"
+   },
+   "family": {
+    "ipa": "fˈæmɪlɪ"
+   },
+   "farm": {
+    "ipa": "fˈɑːm"
+   },
+   "farmer": {
+    "ipa": "fˈɑːmɐ"
+   },
+   "faster": {
+    "ipa": "fˈɑːstɐ"
+   },
+   "feeds": {
+    "ipa": "fˈiːdz"
+   },
+   "feet": {
+    "ipa": "fˈiːt"
+   },
+   "fell": {
+    "ipa": "fˈɛl"
+   },
+   "fence": {
+    "ipa": "fˈɛns"
+   },
+   "field": {
+    "ipa": "fˈiːld"
+   },
+   "fins": {
+    "ipa": "fˈɪnz"
+   },
+   "first": {
+    "ipa": "fˈɜːst"
+   },
+   "fix": {
+    "ipa": "fˈɪks"
+   },
+   "flag": {
+    "ipa": "flˈæɡ"
+   },
+   "flies": {
+    "ipa": "flˈaɪz"
+   },
+   "flock": {
+    "ipa": "flˈɒk"
+   },
+   "floor": {
+    "ipa": "flˈɔː"
+   },
+   "flour": {
+    "ipa": "flˈaʊɐ"
+   },
+   "flower": {
+    "ipa": "flˈaʊɐ"
+   },
+   "flute": {
+    "ipa": "flˈuːt"
+   },
+   "fly": {
+    "ipa": "flˈaɪ"
+   },
+   "foal": {
+    "ipa": "fˈəʊl"
+   },
+   "fog": {
+    "ipa": "fˈɒɡ"
+   },
+   "foggy": {
+    "ipa": "fˈɒɡɪ"
+   },
+   "foot": {
+    "ipa": "fˈʊt"
+   },
+   "forge": {
+    "ipa": "fˈɔːdʒ"
+   },
+   "fossil": {
+    "ipa": "fˈɒsəl"
+   },
+   "fox": {
+    "ipa": "fˈɒks"
+   },
+   "france": {
+    "ipa": "fɹˈɑːns"
+   },
+   "french": {
+    "ipa": "fɹˈɛntʃ"
+   },
+   "friday": {
+    "ipa": "fɹˈaɪdeɪ"
+   },
+   "friend": {
+    "ipa": "fɹˈɛnd"
+   },
+   "frog": {
+    "ipa": "fɹˈɒɡ"
+   },
+   "frost": {
+    "ipa": "fɹˈɒst"
+   },
+   "fruit": {
+    "ipa": "fɹˈuːt"
+   },
+   "fuel": {
+    "ipa": "fjˈuːəl"
+   },
+   "fun": {
+    "ipa": "fˈʌn"
+   },
+   "fynbos": {
+    "ipa": "fˈɪnbəʊz"
+   },
+   "gaggle": {
+    "ipa": "ɡˈæɡəl"
+   },
+   "galaxy": {
+    "ipa": "ɡˈælɐksɪ"
+   },
+   "garden": {
+    "ipa": "ɡˈɑːdən"
+   },
+   "gate": {
+    "ipa": "ɡˈeɪt"
+   },
+   "gears": {
+    "ipa": "ɡˈiəz"
+   },
+   "geese": {
+    "ipa": "ɡˈiːs"
+   },
+   "gems": {
+    "ipa": "dʒˈɛmz"
+   },
+   "german": {
+    "ipa": "dʒˈɜːmən"
+   },
+   "gift": {
+    "ipa": "ɡˈɪft"
+   },
+   "gills": {
+    "ipa": "ɡˈɪlz"
+   },
+   "girl": {
+    "ipa": "ɡˈɜːl"
+   },
+   "gives": {
+    "ipa": "ɡˈɪvz"
+   },
+   "glass": {
+    "ipa": "ɡlˈɑːs"
+   },
+   "globe": {
+    "ipa": "ɡlˈəʊb"
+   },
+   "gloves": {
+    "ipa": "ɡlˈʌvz"
+   },
+   "glue": {
+    "ipa": "ɡlˈuː"
+   },
+   "goat": {
+    "ipa": "ɡˈəʊt"
+   },
+   "gogo": {
+    "ipa": "ɡˈəʊɡəʊ"
+   },
+   "going": {
+    "ipa": "ɡˈəʊɪŋ"
+   },
+   "goose": {
+    "ipa": "ɡˈuːs"
+   },
+   "grain": {
+    "ipa": "ɡɹˈeɪn"
+   },
+   "grams": {
+    "ipa": "ɡɹˈæmz"
+   },
+   "grapes": {
+    "ipa": "ɡɹˈeɪps"
+   },
+   "graphs": {
+    "ipa": "ɡɹˈɑːfz"
+   },
+   "grass": {
+    "ipa": "ɡɹˈɑːs"
+   },
+   "greece": {
+    "ipa": "ɡɹˈiːs"
+   },
+   "green": {
+    "ipa": "ɡɹˈiːn"
+   },
+   "grey": {
+    "ipa": "ɡɹˈeɪ"
+   },
+   "guitar": {
+    "ipa": "ɡɪtˈɑː"
+   },
+   "hail": {
+    "ipa": "hˈeɪl"
+   },
+   "hammer": {
+    "ipa": "hˈæmɐ"
+   },
+   "hands": {
+    "ipa": "hˈændz"
+   },
+   "happy": {
+    "ipa": "hˈæpɪ"
+   },
+   "harp": {
+    "ipa": "hˈɑːp"
+   },
+   "hats": {
+    "ipa": "hˈæts"
+   },
+   "head": {
+    "ipa": "hˈɛd"
+   },
+   "heart": {
+    "ipa": "hˈɑːt"
+   },
+   "heavy": {
+    "ipa": "hˈɛvɪ"
+   },
+   "hen": {
+    "ipa": "hˈɛn"
+   },
+   "hens": {
+    "ipa": "hˈɛnz"
+   },
+   "herd": {
+    "ipa": "hˈɜːd"
+   },
+   "herder": {
+    "ipa": "hˈɜːdɐ"
+   },
+   "hides": {
+    "ipa": "hˈaɪdz"
+   },
+   "higher": {
+    "ipa": "hˈaɪɐ"
+   },
+   "hindi": {
+    "ipa": "hˈɪndɪ"
+   },
+   "hint": {
+    "ipa": "hˈɪnt"
+   },
+   "hippo": {
+    "ipa": "hˈɪpəʊ"
+   },
+   "hola": {
+    "ipa": "ˈəʊlæ"
+   },
+   "honey": {
+    "ipa": "hˈʌnɪ"
+   },
+   "hoot": {
+    "ipa": "hˈuːt"
+   },
+   "horn": {
+    "ipa": "hˈɔːn"
+   },
+   "horse": {
+    "ipa": "hˈɔːs"
+   },
+   "hours": {
+    "ipa": "ˈaʊəz"
+   },
+   "house": {
+    "ipa": "hˈaʊs"
+   },
+   "hug": {
+    "ipa": "hˈʌɡ"
+   },
+   "hut": {
+    "ipa": "hˈʌt"
+   },
+   "i": {
+    "ipa": "ˈaɪ"
+   },
+   "iapula": {
+    "ipa": "aɪʲˈæpjʊlɐ"
+   },
+   "ibhola": {
+    "ipa": "ɪbhˈəʊlɐ"
+   },
+   "ibhuku": {
+    "ipa": "ˈɪbhuːkˌuː"
+   },
+   "idube": {
+    "ipa": "ˈaɪdjuːb"
+   },
+   "ikati": {
+    "ipa": "ɪkˈɑːtɪ"
+   },
+   "ikhala": {
+    "ipa": "ɪkhˈɑːlɐ"
+   },
+   "ilanga": {
+    "ipa": "ɪlˈæŋɡɐ"
+   },
+   "imbuzi": {
+    "ipa": "ɪmbjˈuːzɪ"
+   },
+   "imoto": {
+    "ipa": "ɪmˈəʊtəʊ"
+   },
+   "imvu": {
+    "ipa": "ɪmvˈuː"
+   },
+   "imvubu": {
+    "ipa": "ɪmvˈuːbuː"
+   },
+   "imvula": {
+    "ipa": "ɪmvjˈʊlæ"
+   },
+   "india": {
+    "ipa": "ˈɪndɪʲɐ"
+   },
+   "indlu": {
+    "ipa": "ɪndlˈuː"
+   },
+   "ingalo": {
+    "ipa": "ɪŋɡˈɑːləʊ"
+   },
+   "ingwe": {
+    "ipa": "ɪŋɡwˈɪ"
+   },
+   "inja": {
+    "ipa": "ɪnjˈɑː"
+   },
+   "inkawu": {
+    "ipa": "ɪŋkˈæwuː"
+   },
+   "inkomo": {
+    "ipa": "ɪŋkˈəʊməʊ"
+   },
+   "insect": {
+    "ipa": "ˈɪnsɛkt"
+   },
+   "inside": {
+    "ipa": "ɪnsˈaɪd"
+   },
+   "intaba": {
+    "ipa": "ɪntˈɑːbɐ"
+   },
+   "inyama": {
+    "ipa": "ɪnjˈɑːmɐ"
+   },
+   "inyoka": {
+    "ipa": "ɪnjˈəʊkɐ"
+   },
+   "inyoni": {
+    "ipa": "ɪnjˈəʊnɪ"
+   },
+   "iqanda": {
+    "ipa": "ɪkˈændɐ"
+   },
+   "ishumi": {
+    "ipa": "ˈɪʃjuːmɪ"
+   },
+   "isisu": {
+    "ipa": "ɪsˈɪsuː"
+   },
+   "island": {
+    "ipa": "ˈaɪlənd"
+   },
+   "iso": {
+    "ipa": "ˈaɪzəʊ"
+   },
+   "italy": {
+    "ipa": "ˈɪtəlɪ"
+   },
+   "itiye": {
+    "ipa": "ˈɪtɪʲˌaɪ"
+   },
+   "izinyo": {
+    "ipa": "ˈɪzɪnɪʲˌəʊ"
+   },
+   "jambo": {
+    "ipa": "dʒˈæmbəʊ"
+   },
+   "japan": {
+    "ipa": "dʒəpˈæn"
+   },
+   "jar": {
+    "ipa": "dʒˈɑː"
+   },
+   "jigsaw": {
+    "ipa": "dʒˈɪɡsɔː"
+   },
+   "jobs": {
+    "ipa": "dʒˈɒbz"
+   },
+   "joey": {
+    "ipa": "dʒˈəʊɪ"
+   },
+   "judge": {
+    "ipa": "dʒˈʌdʒ"
+   },
+   "juice": {
+    "ipa": "dʒˈuːs"
+   },
+   "july": {
+    "ipa": "dʒuːlˈaɪ"
+   },
+   "jump": {
+    "ipa": "dʒˈʌmp"
+   },
+   "jumped": {
+    "ipa": "dʒˈʌmpt"
+   },
+   "jumps": {
+    "ipa": "dʒˈʌmps"
+   },
+   "june": {
+    "ipa": "dʒˈuːn"
+   },
+   "karoo": {
+    "ipa": "kˈæɹuː"
+   },
+   "key": {
+    "ipa": "kˈiː"
+   },
+   "kick": {
+    "ipa": "kˈɪk"
+   },
+   "kicks": {
+    "ipa": "kˈɪks"
+   },
+   "kid": {
+    "ipa": "kˈɪd"
+   },
+   "kimono": {
+    "ipa": "kɪmˈəʊnəʊ"
+   },
+   "kite": {
+    "ipa": "kˈaɪt"
+   },
+   "kitten": {
+    "ipa": "kˈɪtən"
+   },
+   "knee": {
+    "ipa": "nˈiː"
+   },
+   "knife": {
+    "ipa": "nˈaɪf"
+   },
+   "knight": {
+    "ipa": "nˈaɪt"
+   },
+   "knives": {
+    "ipa": "nˈaɪvz"
+   },
+   "koala": {
+    "ipa": "kəʊˈɑːlɐ"
+   },
+   "kubili": {
+    "ipa": "kjˈuːbɪlɪ"
+   },
+   "kudu": {
+    "ipa": "kˈuːduː"
+   },
+   "kune": {
+    "ipa": "kjˈuːn"
+   },
+   "kunye": {
+    "ipa": "kˈʌnaɪ"
+   },
+   "kwela": {
+    "ipa": "kwˈɛlɐ"
+   },
+   "la": {
+    "ipa": "lˈæ"
+   },
+   "ladder": {
+    "ipa": "lˈædɐ"
+   },
+   "lake": {
+    "ipa": "lˈeɪk"
+   },
+   "lamb": {
+    "ipa": "lˈæm"
+   },
+   "lambs": {
+    "ipa": "lˈæmz"
+   },
+   "lamp": {
+    "ipa": "lˈæmp"
+   },
+   "larva": {
+    "ipa": "lˈɑːvɐ"
+   },
+   "late": {
+    "ipa": "lˈeɪt"
+   },
+   "latin": {
+    "ipa": "lˈætɪn"
+   },
+   "laugh": {
+    "ipa": "lˈɑːf"
+   },
+   "lava": {
+    "ipa": "lˈɑːvɐ"
+   },
+   "leaf": {
+    "ipa": "lˈiːf"
+   },
+   "leaves": {
+    "ipa": "lˈiːvz"
+   },
+   "leg": {
+    "ipa": "lˈɛɡ"
+   },
+   "lekker": {
+    "ipa": "lˈɛkɐ"
+   },
+   "lemon": {
+    "ipa": "lˈɛmən"
+   },
+   "length": {
+    "ipa": "lˈɛŋθ"
+   },
+   "lens": {
+    "ipa": "lˈɛnz"
+   },
+   "level": {
+    "ipa": "lˈɛvəl"
+   },
+   "lever": {
+    "ipa": "lˈiːvɐ"
+   },
+   "light": {
+    "ipa": "lˈaɪt"
+   },
+   "liquid": {
+    "ipa": "lˈɪkwɪd"
+   },
+   "listen": {
+    "ipa": "lˈɪsən"
+   },
+   "litre": {
+    "ipa": "lˈiːtɐ"
+   },
+   "litres": {
+    "ipa": "lˈiːtəz"
+   },
+   "little": {
+    "ipa": "lˈɪtəl"
+   },
+   "liver": {
+    "ipa": "lˈɪvɐ"
+   },
+   "llama": {
+    "ipa": "lˈɑːmɐ"
+   },
+   "load": {
+    "ipa": "lˈəʊd"
+   },
+   "loam": {
+    "ipa": "lˈəʊm"
+   },
+   "lock": {
+    "ipa": "lˈɒk"
+   },
+   "log": {
+    "ipa": "lˈɒɡ"
+   },
+   "london": {
+    "ipa": "lˈʌndən"
+   },
+   "lose": {
+    "ipa": "lˈuːz"
+   },
+   "loud": {
+    "ipa": "lˈaʊd"
+   },
+   "loudly": {
+    "ipa": "lˈaʊdlɪ"
+   },
+   "low": {
+    "ipa": "lˈəʊ"
+   },
+   "luck": {
+    "ipa": "lˈʌk"
+   },
+   "lumela": {
+    "ipa": "luːmˈɛlɐ"
+   },
+   "lunch": {
+    "ipa": "lˈʌntʃ"
+   },
+   "lungs": {
+    "ipa": "lˈʌŋz"
+   },
+   "lyrics": {
+    "ipa": "lˈɪɹɪks"
+   },
+   "madiba": {
+    "ipa": "mædˈiːbɐ"
+   },
+   "madrid": {
+    "ipa": "mədɹˈɪd"
+   },
+   "magma": {
+    "ipa": "mˈæɡmɐ"
+   },
+   "magnet": {
+    "ipa": "mˈæɡnɪt"
+   },
+   "maize": {
+    "ipa": "mˈeɪz"
+   },
+   "makes": {
+    "ipa": "mˈeɪks"
+   },
+   "mammal": {
+    "ipa": "mˈæməl"
+   },
+   "mango": {
+    "ipa": "mˈæŋɡəʊ"
+   },
+   "marble": {
+    "ipa": "mˈɑːbəl"
+   },
+   "mare": {
+    "ipa": "mˈeə"
+   },
+   "market": {
+    "ipa": "mˈɑːkɪt"
+   },
+   "mars": {
+    "ipa": "mˈɑːz"
+   },
+   "mass": {
+    "ipa": "mˈæs"
+   },
+   "maths": {
+    "ipa": "mˈæθs"
+   },
+   "max": {
+    "ipa": "mˈæks"
+   },
+   "maze": {
+    "ipa": "mˈeɪz"
+   },
+   "mbira": {
+    "ipa": "ˈɛmbˈiəɹɐ"
+   },
+   "meat": {
+    "ipa": "mˈiːt"
+   },
+   "medals": {
+    "ipa": "mˈɛdəlz"
+   },
+   "medium": {
+    "ipa": "mˈiːdiəm"
+   },
+   "meet": {
+    "ipa": "mˈiːt"
+   },
+   "melody": {
+    "ipa": "mˈɛlədɪ"
+   },
+   "memory": {
+    "ipa": "mˈɛməɹɪ"
+   },
+   "meow": {
+    "ipa": "mɪʲˈaʊ"
+   },
+   "metal": {
+    "ipa": "mˈɛtəl"
+   },
+   "metals": {
+    "ipa": "mˈɛtəlz"
+   },
+   "metres": {
+    "ipa": "mˈiːtəz"
+   },
+   "mexico": {
+    "ipa": "mˈɛksɪkˌəʊ"
+   },
+   "mi": {
+    "ipa": "mˈaɪ"
+   },
+   "mice": {
+    "ipa": "mˈaɪs"
+   },
+   "midday": {
+    "ipa": "mˌɪddˈeɪ"
+   },
+   "milks": {
+    "ipa": "mˈɪlks"
+   },
+   "mine": {
+    "ipa": "mˈaɪn"
+   },
+   "miner": {
+    "ipa": "mˈaɪnɐ"
+   },
+   "minim": {
+    "ipa": "mˈɪnɪm"
+   },
+   "minus": {
+    "ipa": "mˈaɪnəs"
+   },
+   "mirror": {
+    "ipa": "mˈɪɹɐ"
+   },
+   "mnyama": {
+    "ipa": "ˈɛmnaɪʲˈɑːmɐ"
+   },
+   "moai": {
+    "ipa": "mˈəʊɪ"
+   },
+   "moat": {
+    "ipa": "mˈəʊt"
+   },
+   "molo": {
+    "ipa": "mˈəʊləʊ"
+   },
+   "mom": {
+    "ipa": "mˈɒm"
+   },
+   "monday": {
+    "ipa": "mˈʌndeɪ"
+   },
+   "money": {
+    "ipa": "mˈʌnɪ"
+   },
+   "monkey": {
+    "ipa": "mˈʌŋkɪ"
+   },
+   "months": {
+    "ipa": "mˈʌnθs"
+   },
+   "moo": {
+    "ipa": "mˈuː"
+   },
+   "mosaic": {
+    "ipa": "məsˈeɪɪk"
+   },
+   "mother": {
+    "ipa": "mˈʌðɐ"
+   },
+   "mouse": {
+    "ipa": "mˈaʊs"
+   },
+   "mouth": {
+    "ipa": "mˈaʊθ"
+   },
+   "mozart": {
+    "ipa": "mˈəʊtsɑːt"
+   },
+   "mum": {
+    "ipa": "mˈʌm"
+   },
+   "mummy": {
+    "ipa": "mˈʌmɪ"
+   },
+   "muscle": {
+    "ipa": "mˈʌsəl"
+   },
+   "museum": {
+    "ipa": "mjuːzˈiəm"
+   },
+   "music": {
+    "ipa": "mjˈuːzɪk"
+   },
+   "myth": {
+    "ipa": "mˈɪθ"
+   },
+   "namib": {
+    "ipa": "nˈæmɪb"
+   },
+   "narrow": {
+    "ipa": "nˈæɹəʊ"
+   },
+   "nature": {
+    "ipa": "nˈeɪtʃɐ"
+   },
+   "ndaa": {
+    "ipa": "ˈɛndˈɑː"
+   },
+   "necks": {
+    "ipa": "nˈɛks"
+   },
+   "nectar": {
+    "ipa": "nˈɛktɐ"
+   },
+   "neigh": {
+    "ipa": "nˈeɪ"
+   },
+   "net": {
+    "ipa": "nˈɛt"
+   },
+   "never": {
+    "ipa": "nˈɛvɐ"
+   },
+   "night": {
+    "ipa": "nˈaɪt"
+   },
+   "nine": {
+    "ipa": "nˈaɪn"
+   },
+   "noise": {
+    "ipa": "nˈɔɪz"
+   },
+   "none": {
+    "ipa": "nˈɒn"
+   },
+   "north": {
+    "ipa": "nˈɔːθ"
+   },
+   "nose": {
+    "ipa": "nˈəʊz"
+   },
+   "note": {
+    "ipa": "nˈəʊt"
+   },
+   "notes": {
+    "ipa": "nˈəʊts"
+   },
+   "nsundu": {
+    "ipa": "ˈɛnsˈʌnduː"
+   },
+   "nurse": {
+    "ipa": "nˈɜːs"
+   },
+   "nut": {
+    "ipa": "nˈʌt"
+   },
+   "nuts": {
+    "ipa": "nˈʌts"
+   },
+   "ocean": {
+    "ipa": "ˈəʊʃən"
+   },
+   "odd": {
+    "ipa": "ˈɒd"
+   },
+   "oink": {
+    "ipa": "ˈɔɪŋk"
+   },
+   "older": {
+    "ipa": "ˈəʊldɐ"
+   },
+   "olá": {
+    "ipa": "ɒlˈɑː"
+   },
+   "onion": {
+    "ipa": "ˈʌniən"
+   },
+   "opaque": {
+    "ipa": "əʊpˈeɪk"
+   },
+   "orange": {
+    "ipa": "ˈɒɹɪndʒ"
+   },
+   "orders": {
+    "ipa": "ˈɔːdəz"
+   },
+   "otter": {
+    "ipa": "ˈɒtɐ"
+   },
+   "oval": {
+    "ipa": "ˈəʊvəl"
+   },
+   "oven": {
+    "ipa": "ˈʌvən"
+   },
+   "owl": {
+    "ipa": "ˈaʊl"
+   },
+   "owls": {
+    "ipa": "ˈaʊlz"
+   },
+   "ox": {
+    "ipa": "ˈɒks"
+   },
+   "pack": {
+    "ipa": "pˈæk"
+   },
+   "pal": {
+    "ipa": "pˈæl"
+   },
+   "panda": {
+    "ipa": "pˈændɐ"
+   },
+   "pap": {
+    "ipa": "pˈæp"
+   },
+   "paper": {
+    "ipa": "pˈeɪpɐ"
+   },
+   "parcel": {
+    "ipa": "pˈɑːsəl"
+   },
+   "paris": {
+    "ipa": "pˈæɹɪs"
+   },
+   "park": {
+    "ipa": "pˈɑːk"
+   },
+   "parrot": {
+    "ipa": "pˈæɹət"
+   },
+   "pasta": {
+    "ipa": "pˈɑːstɐ"
+   },
+   "path": {
+    "ipa": "pˈɑːθ"
+   },
+   "pawn": {
+    "ipa": "pˈɔːn"
+   },
+   "peach": {
+    "ipa": "pˈiːtʃ"
+   },
+   "peak": {
+    "ipa": "pˈiːk"
+   },
+   "pear": {
+    "ipa": "pˈeə"
+   },
+   "pears": {
+    "ipa": "pˈeəz"
+   },
+   "pen": {
+    "ipa": "pˈɛn"
+   },
+   "pencil": {
+    "ipa": "pˈɛnsəl"
+   },
+   "phone": {
+    "ipa": "fˈəʊn"
+   },
+   "piano": {
+    "ipa": "pɪʲˈænəʊ"
+   },
+   "pie": {
+    "ipa": "pˈaɪ"
+   },
+   "pig": {
+    "ipa": "pˈɪɡ"
+   },
+   "piglet": {
+    "ipa": "pˈɪɡlɪt"
+   },
+   "pilot": {
+    "ipa": "pˈaɪlət"
+   },
+   "pink": {
+    "ipa": "pˈɪŋk"
+   },
+   "pisa": {
+    "ipa": "pˈiːsɐ"
+   },
+   "pitch": {
+    "ipa": "pˈɪtʃ"
+   },
+   "pizza": {
+    "ipa": "pˈiːtsɐ"
+   },
+   "plain": {
+    "ipa": "plˈeɪn"
+   },
+   "plan": {
+    "ipa": "plˈæn"
+   },
+   "plane": {
+    "ipa": "plˈeɪn"
+   },
+   "planet": {
+    "ipa": "plˈænɪt"
+   },
+   "planks": {
+    "ipa": "plˈæŋks"
+   },
+   "plants": {
+    "ipa": "plˈɑːnts"
+   },
+   "plate": {
+    "ipa": "plˈeɪt"
+   },
+   "plates": {
+    "ipa": "plˈeɪts"
+   },
+   "played": {
+    "ipa": "plˈeɪd"
+   },
+   "plays": {
+    "ipa": "plˈeɪz"
+   },
+   "please": {
+    "ipa": "plˈiːz"
+   },
+   "plug": {
+    "ipa": "plˈʌɡ"
+   },
+   "plus": {
+    "ipa": "plˈʌs"
+   },
+   "pod": {
+    "ipa": "pˈɒd"
+   },
+   "poles": {
+    "ipa": "pˈəʊlz"
+   },
+   "poor": {
+    "ipa": "pˈɔː"
+   },
+   "pot": {
+    "ipa": "pˈɒt"
+   },
+   "potato": {
+    "ipa": "pətˈeɪtəʊ"
+   },
+   "pride": {
+    "ipa": "pɹˈaɪd"
+   },
+   "pull": {
+    "ipa": "pˈʊl"
+   },
+   "pulley": {
+    "ipa": "pˈʊlɪ"
+   },
+   "pumice": {
+    "ipa": "pjˈuːmɪs"
+   },
+   "puppy": {
+    "ipa": "pˈʌpɪ"
+   },
+   "purple": {
+    "ipa": "pˈɜːpəl"
+   },
+   "push": {
+    "ipa": "pˈʊʃ"
+   },
+   "puts": {
+    "ipa": "pˈʊts"
+   },
+   "quack": {
+    "ipa": "kwˈæk"
+   },
+   "quarry": {
+    "ipa": "kwˈɒɹɪ"
+   },
+   "quartz": {
+    "ipa": "kwˈɔːts"
+   },
+   "quaver": {
+    "ipa": "kwˈeɪvɐ"
+   },
+   "queen": {
+    "ipa": "kwˈiːn"
+   },
+   "quiet": {
+    "ipa": "kwˈaɪət"
+   },
+   "quiz": {
+    "ipa": "kwˈɪz"
+   },
+   "rabbit": {
+    "ipa": "ɹˈæbɪt"
+   },
+   "radio": {
+    "ipa": "ɹˈeɪdɪʲˌəʊ"
+   },
+   "rained": {
+    "ipa": "ɹˈeɪnd"
+   },
+   "rains": {
+    "ipa": "ɹˈeɪnz"
+   },
+   "rainy": {
+    "ipa": "ɹˈeɪnɪ"
+   },
+   "ram": {
+    "ipa": "ɹˈæm"
+   },
+   "ramp": {
+    "ipa": "ɹˈæmp"
+   },
+   "rand": {
+    "ipa": "ɹˈænd"
+   },
+   "rat": {
+    "ipa": "ɹˈæt"
+   },
+   "re": {
+    "ipa": "ɹˈiː"
+   },
+   "reads": {
+    "ipa": "ɹˈiːdz"
+   },
+   "ready": {
+    "ipa": "ɹˈɛdɪ"
+   },
+   "real": {
+    "ipa": "ɹˈiəl"
+   },
+   "reduce": {
+    "ipa": "ɹɪdjˈuːs"
+   },
+   "reed": {
+    "ipa": "ɹˈiːd"
+   },
+   "reuse": {
+    "ipa": "ɹiːjˈuːz"
+   },
+   "rhino": {
+    "ipa": "ɹˈaɪnəʊ"
+   },
+   "rhythm": {
+    "ipa": "ɹˈɪðəm"
+   },
+   "rich": {
+    "ipa": "ɹˈɪtʃ"
+   },
+   "rides": {
+    "ipa": "ɹˈaɪdz"
+   },
+   "right": {
+    "ipa": "ɹˈaɪt"
+   },
+   "ring": {
+    "ipa": "ɹˈɪŋ"
+   },
+   "rings": {
+    "ipa": "ɹˈɪŋz"
+   },
+   "river": {
+    "ipa": "ɹˈɪvɐ"
+   },
+   "roads": {
+    "ipa": "ɹˈəʊdz"
+   },
+   "roar": {
+    "ipa": "ɹˈɔː"
+   },
+   "roars": {
+    "ipa": "ɹˈɔːz"
+   },
+   "robot": {
+    "ipa": "ɹˈəʊbɒt"
+   },
+   "rocket": {
+    "ipa": "ɹˈɒkɪt"
+   },
+   "rocks": {
+    "ipa": "ɹˈɒks"
+   },
+   "rome": {
+    "ipa": "ɹˈəʊm"
+   },
+   "rook": {
+    "ipa": "ɹˈʊk"
+   },
+   "roots": {
+    "ipa": "ɹˈuːts"
+   },
+   "rose": {
+    "ipa": "ɹˈəʊz"
+   },
+   "rough": {
+    "ipa": "ɹˈʌf"
+   },
+   "round": {
+    "ipa": "ɹˈaʊnd"
+   },
+   "rubber": {
+    "ipa": "ɹˈʌbɐ"
+   },
+   "ruby": {
+    "ipa": "ɹˈuːbɪ"
+   },
+   "rug": {
+    "ipa": "ɹˈʌɡ"
+   },
+   "rugby": {
+    "ipa": "ɹˈʌɡbɪ"
+   },
+   "ruler": {
+    "ipa": "ɹˈuːlɐ"
+   },
+   "runoff": {
+    "ipa": "ɹˈʌnɒf"
+   },
+   "runs": {
+    "ipa": "ɹˈʌnz"
+   },
+   "rusks": {
+    "ipa": "ɹˈʌsks"
+   },
+   "russia": {
+    "ipa": "ɹˈʌʃɐ"
+   },
+   "sad": {
+    "ipa": "sˈæd"
+   },
+   "sahara": {
+    "ipa": "sɐhˈɑːɹɐ"
+   },
+   "salad": {
+    "ipa": "sˈæləd"
+   },
+   "samba": {
+    "ipa": "sˈæmbɐ"
+   },
+   "sang": {
+    "ipa": "sˈæŋ"
+   },
+   "sari": {
+    "ipa": "sˈɑːɹɪ"
+   },
+   "sat": {
+    "ipa": "sˈæt"
+   },
+   "saturn": {
+    "ipa": "sˈætɜːn"
+   },
+   "scale": {
+    "ipa": "skˈeɪl"
+   },
+   "scales": {
+    "ipa": "skˈeɪlz"
+   },
+   "scared": {
+    "ipa": "skˈeəd"
+   },
+   "scarf": {
+    "ipa": "skˈɑːf"
+   },
+   "school": {
+    "ipa": "skˈuːl"
+   },
+   "scroll": {
+    "ipa": "skɹˈəʊl"
+   },
+   "seal": {
+    "ipa": "sˈiːl"
+   },
+   "seat": {
+    "ipa": "sˈiːt"
+   },
+   "second": {
+    "ipa": "sˈɛkənd"
+   },
+   "seed": {
+    "ipa": "sˈiːd"
+   },
+   "seeds": {
+    "ipa": "sˈiːdz"
+   },
+   "sell": {
+    "ipa": "sˈɛl"
+   },
+   "seven": {
+    "ipa": "sˈɛvən"
+   },
+   "shapes": {
+    "ipa": "ʃˈeɪps"
+   },
+   "share": {
+    "ipa": "ʃˈeə"
+   },
+   "shark": {
+    "ipa": "ʃˈɑːk"
+   },
+   "sharp": {
+    "ipa": "ʃˈɑːp"
+   },
+   "sheep": {
+    "ipa": "ʃˈiːp"
+   },
+   "shell": {
+    "ipa": "ʃˈɛl"
+   },
+   "shield": {
+    "ipa": "ʃˈiːld"
+   },
+   "shines": {
+    "ipa": "ʃˈaɪnz"
+   },
+   "shiny": {
+    "ipa": "ʃˈaɪnɪ"
+   },
+   "ship": {
+    "ipa": "ʃˈɪp"
+   },
+   "shirt": {
+    "ipa": "ʃˈɜːt"
+   },
+   "shoe": {
+    "ipa": "ʃˈuː"
+   },
+   "shoes": {
+    "ipa": "ʃˈuːz"
+   },
+   "short": {
+    "ipa": "ʃˈɔːt"
+   },
+   "silk": {
+    "ipa": "sˈɪlk"
+   },
+   "silo": {
+    "ipa": "sˈaɪləʊ"
+   },
+   "sing": {
+    "ipa": "sˈɪŋ"
+   },
+   "singer": {
+    "ipa": "sˈɪŋɐ"
+   },
+   "sipho": {
+    "ipa": "sˈaɪfəʊ"
+   },
+   "sister": {
+    "ipa": "sˈɪstɐ"
+   },
+   "sit": {
+    "ipa": "sˈɪt"
+   },
+   "sits": {
+    "ipa": "sˈɪts"
+   },
+   "sketch": {
+    "ipa": "skˈɛtʃ"
+   },
+   "skin": {
+    "ipa": "skˈɪn"
+   },
+   "skip": {
+    "ipa": "skˈɪp"
+   },
+   "sleep": {
+    "ipa": "slˈiːp"
+   },
+   "sleeps": {
+    "ipa": "slˈiːps"
+   },
+   "slide": {
+    "ipa": "slˈaɪd"
+   },
+   "slow": {
+    "ipa": "slˈəʊ"
+   },
+   "slower": {
+    "ipa": "slˈəʊɐ"
+   },
+   "small": {
+    "ipa": "smˈɔːl"
+   },
+   "smart": {
+    "ipa": "smˈɑːt"
+   },
+   "smelt": {
+    "ipa": "smˈɛlt"
+   },
+   "smooth": {
+    "ipa": "smˈuːð"
+   },
+   "snail": {
+    "ipa": "snˈeɪl"
+   },
+   "snake": {
+    "ipa": "snˈeɪk"
+   },
+   "snow": {
+    "ipa": "snˈəʊ"
+   },
+   "snowy": {
+    "ipa": "snˈəʊɪ"
+   },
+   "soap": {
+    "ipa": "sˈəʊp"
+   },
+   "soccer": {
+    "ipa": "sˈɒkɐ"
+   },
+   "sock": {
+    "ipa": "sˈɒk"
+   },
+   "socks": {
+    "ipa": "sˈɒks"
+   },
+   "soft": {
+    "ipa": "sˈɒft"
+   },
+   "soh": {
+    "ipa": "sˈəʊ"
+   },
+   "solid": {
+    "ipa": "sˈɒlɪd"
+   },
+   "solo": {
+    "ipa": "sˈəʊləʊ"
+   },
+   "song": {
+    "ipa": "sˈɒŋ"
+   },
+   "sonto": {
+    "ipa": "sˈɒntəʊ"
+   },
+   "sorry": {
+    "ipa": "sˈɒɹɪ"
+   },
+   "sotho": {
+    "ipa": "sˈɒθəʊ"
+   },
+   "sound": {
+    "ipa": "sˈaʊnd"
+   },
+   "soup": {
+    "ipa": "sˈuːp"
+   },
+   "sour": {
+    "ipa": "sˈaʊɐ"
+   },
+   "south": {
+    "ipa": "sˈaʊθ"
+   },
+   "sow": {
+    "ipa": "sˈəʊ"
+   },
+   "space": {
+    "ipa": "spˈeɪs"
+   },
+   "spain": {
+    "ipa": "spˈeɪn"
+   },
+   "sphinx": {
+    "ipa": "sfˈɪŋks"
+   },
+   "spider": {
+    "ipa": "spˈaɪdɐ"
+   },
+   "spines": {
+    "ipa": "spˈaɪnz"
+   },
+   "splash": {
+    "ipa": "splˈæʃ"
+   },
+   "sponge": {
+    "ipa": "spˈʌndʒ"
+   },
+   "spoon": {
+    "ipa": "spˈuːn"
+   },
+   "spring": {
+    "ipa": "spɹˈɪŋ"
+   },
+   "square": {
+    "ipa": "skwˈeə"
+   },
+   "squid": {
+    "ipa": "skwˈɪd"
+   },
+   "staff": {
+    "ipa": "stˈɑːf"
+   },
+   "stand": {
+    "ipa": "stˈænd"
+   },
+   "stars": {
+    "ipa": "stˈɑːz"
+   },
+   "statue": {
+    "ipa": "stˈætʃuː"
+   },
+   "steam": {
+    "ipa": "stˈiːm"
+   },
+   "stem": {
+    "ipa": "stˈɛm"
+   },
+   "sticky": {
+    "ipa": "stˈɪkɪ"
+   },
+   "stone": {
+    "ipa": "stˈəʊn"
+   },
+   "stops": {
+    "ipa": "stˈɒps"
+   },
+   "store": {
+    "ipa": "stˈɔː"
+   },
+   "story": {
+    "ipa": "stˈɔːɹɪ"
+   },
+   "strong": {
+    "ipa": "stɹˈɒŋ"
+   },
+   "studio": {
+    "ipa": "stjˈuːdɪʲˌəʊ"
+   },
+   "sugar": {
+    "ipa": "ʃˈʊɡɐ"
+   },
+   "summer": {
+    "ipa": "sˈʌmɐ"
+   },
+   "sums": {
+    "ipa": "sˈʌmz"
+   },
+   "sunday": {
+    "ipa": "sˈʌndeɪ"
+   },
+   "sunny": {
+    "ipa": "sˈʌnɪ"
+   },
+   "sunset": {
+    "ipa": "sˈʌnsɛt"
+   },
+   "sushi": {
+    "ipa": "sˈuːʃɪ"
+   },
+   "swam": {
+    "ipa": "swˈæm"
+   },
+   "swan": {
+    "ipa": "swˈɒn"
+   },
+   "swarm": {
+    "ipa": "swˈɔːm"
+   },
+   "sweden": {
+    "ipa": "swˈiːdən"
+   },
+   "sweet": {
+    "ipa": "swˈiːt"
+   },
+   "swim": {
+    "ipa": "swˈɪm"
+   },
+   "swing": {
+    "ipa": "swˈɪŋ"
+   },
+   "sydney": {
+    "ipa": "sˈɪdnɪ"
+   },
+   "symbol": {
+    "ipa": "sˈɪmbəl"
+   },
+   "table": {
+    "ipa": "tˈeɪbəl"
+   },
+   "tables": {
+    "ipa": "tˈeɪbəlz"
+   },
+   "taco": {
+    "ipa": "tˈɑːkəʊ"
+   },
+   "tacos": {
+    "ipa": "tˈɑːkəʊz"
+   },
+   "tag": {
+    "ipa": "tˈæɡ"
+   },
+   "talc": {
+    "ipa": "tˈælk"
+   },
+   "tale": {
+    "ipa": "tˈeɪl"
+   },
+   "talk": {
+    "ipa": "tˈɔːk"
+   },
+   "tall": {
+    "ipa": "tˈɔːl"
+   },
+   "taller": {
+    "ipa": "tˈɔːlɐ"
+   },
+   "tango": {
+    "ipa": "tˈæŋɡəʊ"
+   },
+   "target": {
+    "ipa": "tˈɑːɡɪt"
+   },
+   "taxi": {
+    "ipa": "tˈæksɪ"
+   },
+   "tea": {
+    "ipa": "tˈiː"
+   },
+   "teapot": {
+    "ipa": "tˈiːpɒt"
+   },
+   "teeth": {
+    "ipa": "tˈiːθ"
+   },
+   "tells": {
+    "ipa": "tˈɛlz"
+   },
+   "tempo": {
+    "ipa": "tˈɛmpəʊ"
+   },
+   "tenor": {
+    "ipa": "tˈɛnɐ"
+   },
+   "tens": {
+    "ipa": "tˈɛnz"
+   },
+   "tent": {
+    "ipa": "tˈɛnt"
+   },
+   "thandi": {
+    "ipa": "thˈændɪ"
+   },
+   "there": {
+    "ipa": "ðˈeə"
+   },
+   "thick": {
+    "ipa": "θˈɪk"
+   },
+   "think": {
+    "ipa": "θˈɪŋk"
+   },
+   "though": {
+    "ipa": "ðˈəʊ"
+   },
+   "thread": {
+    "ipa": "θɹˈɛd"
+   },
+   "three": {
+    "ipa": "θɹˈiː"
+   },
+   "throne": {
+    "ipa": "θɹˈəʊn"
+   },
+   "throw": {
+    "ipa": "θɹˈəʊ"
+   },
+   "thumb": {
+    "ipa": "θˈʌm"
+   },
+   "ti": {
+    "ipa": "tˈaɪ"
+   },
+   "tides": {
+    "ipa": "tˈaɪdz"
+   },
+   "tie": {
+    "ipa": "tˈaɪ"
+   },
+   "tiger": {
+    "ipa": "tˈaɪɡɐ"
+   },
+   "times": {
+    "ipa": "tˈaɪmz"
+   },
+   "tin": {
+    "ipa": "tˈɪn"
+   },
+   "tired": {
+    "ipa": "tˈaɪəd"
+   },
+   "tissue": {
+    "ipa": "tˈɪʃuː"
+   },
+   "title": {
+    "ipa": "tˈaɪtəl"
+   },
+   "today": {
+    "ipa": "tədˈeɪ"
+   },
+   "toes": {
+    "ipa": "tˈəʊz"
+   },
+   "tokyo": {
+    "ipa": "tˈəʊkɪʲˌəʊ"
+   },
+   "tomato": {
+    "ipa": "təmˈɑːtəʊ"
+   },
+   "tongue": {
+    "ipa": "tˈʌŋ"
+   },
+   "tooth": {
+    "ipa": "tˈuːθ"
+   },
+   "topaz": {
+    "ipa": "tˈəʊpæz"
+   },
+   "torch": {
+    "ipa": "tˈɔːtʃ"
+   },
+   "towel": {
+    "ipa": "tˈaʊəl"
+   },
+   "toys": {
+    "ipa": "tˈɔɪz"
+   },
+   "train": {
+    "ipa": "tɹˈeɪn"
+   },
+   "trees": {
+    "ipa": "tɹˈiːz"
+   },
+   "trio": {
+    "ipa": "tɹˈiːʲəʊ"
+   },
+   "trophy": {
+    "ipa": "tɹˈəʊfɪ"
+   },
+   "truck": {
+    "ipa": "tɹˈʌk"
+   },
+   "trunk": {
+    "ipa": "tɹˈʌŋk"
+   },
+   "tulip": {
+    "ipa": "tjˈuːlɪp"
+   },
+   "turkey": {
+    "ipa": "tˈɜːkɪ"
+   },
+   "turtle": {
+    "ipa": "tˈɜːtəl"
+   },
+   "tusks": {
+    "ipa": "tˈʌsks"
+   },
+   "tyres": {
+    "ipa": "tˈaɪəz"
+   },
+   "ubaba": {
+    "ipa": "juːbˈɑːbɐ"
+   },
+   "ubisi": {
+    "ipa": "jˈuːbɪsɪ"
+   },
+   "ubuntu": {
+    "ipa": "uːbˈuːntuː"
+   },
+   "ugogo": {
+    "ipa": "juːɡˈəʊɡəʊ"
+   },
+   "ulimi": {
+    "ipa": "ˈuːlɪmɪ"
+   },
+   "umama": {
+    "ipa": "juːmˈɑːmɐ"
+   },
+   "umbila": {
+    "ipa": "ʌmbˈɪlɐ"
+   },
+   "umfana": {
+    "ipa": "ʌmfˈɑːnɐ"
+   },
+   "umlomo": {
+    "ipa": "ʌmlˈəʊməʊ"
+   },
+   "uncle": {
+    "ipa": "ˈʌŋkəl"
+   },
+   "under": {
+    "ipa": "ˈʌndɐ"
+   },
+   "units": {
+    "ipa": "jˈuːnɪts"
+   },
+   "unjani": {
+    "ipa": "ʌndʒˈænɪ"
+   },
+   "unyawo": {
+    "ipa": "ʌnjˈæwəʊ"
+   },
+   "uranus": {
+    "ipa": "jˈɔːɹænəs"
+   },
+   "uxolo": {
+    "ipa": "ˈʌksəlˌəʊ"
+   },
+   "vacuum": {
+    "ipa": "vˈækjuːm"
+   },
+   "valley": {
+    "ipa": "vˈælɪ"
+   },
+   "van": {
+    "ipa": "vˈæn"
+   },
+   "veld": {
+    "ipa": "vˈɛld"
+   },
+   "venus": {
+    "ipa": "vˈiːnəs"
+   },
+   "violet": {
+    "ipa": "vˈaɪəlɪt"
+   },
+   "violin": {
+    "ipa": "vaɪəlˈɪn"
+   },
+   "voice": {
+    "ipa": "vˈɔɪs"
+   },
+   "volume": {
+    "ipa": "vˈɒljuːm"
+   },
+   "wants": {
+    "ipa": "wˈɒnts"
+   },
+   "wash": {
+    "ipa": "wˈɒʃ"
+   },
+   "water": {
+    "ipa": "wˈɔːtɐ"
+   },
+   "wave": {
+    "ipa": "wˈeɪv"
+   },
+   "weak": {
+    "ipa": "wˈiːk"
+   },
+   "wear": {
+    "ipa": "wˈeə"
+   },
+   "web": {
+    "ipa": "wˈɛb"
+   },
+   "wedge": {
+    "ipa": "wˈɛdʒ"
+   },
+   "weep": {
+    "ipa": "wˈiːp"
+   },
+   "wet": {
+    "ipa": "wˈɛt"
+   },
+   "whale": {
+    "ipa": "wˈeɪl"
+   },
+   "whales": {
+    "ipa": "wˈeɪlz"
+   },
+   "wheat": {
+    "ipa": "wˈiːt"
+   },
+   "wheel": {
+    "ipa": "wˈiːl"
+   },
+   "where": {
+    "ipa": "wˈeə"
+   },
+   "white": {
+    "ipa": "wˈaɪt"
+   },
+   "window": {
+    "ipa": "wˈɪndəʊ"
+   },
+   "windy": {
+    "ipa": "wˈɪndɪ"
+   },
+   "wings": {
+    "ipa": "wˈɪŋz"
+   },
+   "winter": {
+    "ipa": "wˈɪntɐ"
+   },
+   "wipers": {
+    "ipa": "wˈaɪpəz"
+   },
+   "wish": {
+    "ipa": "wˈɪʃ"
+   },
+   "wolf": {
+    "ipa": "wˈʊlf"
+   },
+   "woman": {
+    "ipa": "wˈʊmən"
+   },
+   "women": {
+    "ipa": "wˈɪmɪn"
+   },
+   "wool": {
+    "ipa": "wˈʊl"
+   },
+   "worm": {
+    "ipa": "wˈɜːm"
+   },
+   "wrap": {
+    "ipa": "ɹˈæp"
+   },
+   "write": {
+    "ipa": "ɹˈaɪt"
+   },
+   "wrong": {
+    "ipa": "ɹˈɒŋ"
+   },
+   "wrote": {
+    "ipa": "ɹˈəʊt"
+   },
+   "xhosa": {
+    "ipa": "kˈɔːsɐ"
+   },
+   "yarn": {
+    "ipa": "jˈɑːn"
+   },
+   "years": {
+    "ipa": "jˈiəz"
+   },
+   "yebo": {
+    "ipa": "jˈiːbəʊ"
+   },
+   "yell": {
+    "ipa": "jˈɛl"
+   },
+   "yellow": {
+    "ipa": "jˈɛləʊ"
+   },
+   "yes": {
+    "ipa": "jˈɛs"
+   },
+   "yummy": {
+    "ipa": "jˈʌmɪ"
+   },
+   "zebra": {
+    "ipa": "zˈɛbɹɐ"
+   },
+   "zeus": {
+    "ipa": "zjˈuːs"
+   },
+   "zoo": {
+    "ipa": "zˈuː"
+   },
+   "zulu": {
+    "ipa": "zˈuːluː"
+   }
+  }
+ }
+}

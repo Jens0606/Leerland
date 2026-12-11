@@ -75,6 +75,36 @@ export const LETTER_INFO: Record<Lang, Record<string, LetterInfo>> = {
   },
 };
 
+/**
+ * What a letter is CALLED ("bee", "ef"), in the phonetic alphabet of the voice. Afrikaans: a, bee, see, dee, ee,
+ * ef, gee, haa, ie, jee, kee, el, em, en, oo, pee, koe, er, es, tee, uu, fee, wee, eks, ei, zet. English: ay, bee, see...
+ * (scripts/pronunciations.json holds the version that is really spoken; this one is the clip's key.)
+ */
+export const LETTER_NAME_IPA: Record<Lang, Record<string, string>> = {
+  af: {
+    a: 'ˈɑː', b: 'bˈiə', c: 'sˈiə', d: 'dˈiə', e: 'ˈiə', f: 'ˈɛf', g: 'xˈiə', h: 'hˈɑː', i: 'ˈi', j: 'jˈiə', k: 'kˈiə', l: 'ˈɛl', m: 'ˈɛm',
+    n: 'ˈɛn', o: 'ˈʊə', p: 'pˈiə', q: 'kˈu', r: 'ˈɛr', s: 'ˈɛs', t: 'tˈiə', u: 'ˈy', v: 'fˈiə', w: 'vˈiə', x: 'ˈɛks', y: 'ˈɛɪ', z: 'zˈɛt',
+  },
+  en: {
+    a: 'ˈeɪ', b: 'bˈiː', c: 'sˈiː', d: 'dˈiː', e: 'ˈiː', f: 'ˈɛf', g: 'dʒˈiː', h: 'ˈeɪtʃ', i: 'ˈaɪ', j: 'dʒˈeɪ', k: 'kˈeɪ', l: 'ˈɛl', m: 'ˈɛm',
+    n: 'ˈɛn', o: 'ˈəʊ', p: 'pˈiː', q: 'kjˈuː', r: 'ˈɑː', s: 'ˈɛs', t: 'tˈiː', u: 'jˈuː', v: 'vˈiː', w: 'dˈʌbəljˈuː', x: 'ˈɛks', y: 'wˈaɪ', z: 'zˈɛd',
+  },
+};
+
+/**
+ * Letter combinations that are said as one sound on their own (the tiles of the spelling units). Each has a
+ * pronunciation in scripts/pronunciations.json (the voice would spell some of them out as letter names).
+ */
+export const VOWEL_SOUNDS: Record<Lang, string[]> = {
+  af: ['aa', 'ee', 'oo', 'uu', 'ie', 'oe', 'ou', 'ui', 'eu', 'ei', 'aai', 'ooi', 'oei', 'eeu', 'ê', 'ë', 'ô', 'û'],
+  en: ['sh', 'ch', 'th', 'ck', 'ng', 'ph', 'kn', 'wr', 'wh', 'ee', 'oo', 'ai', 'oa', 'ow', 'oy', 'ar', 'or', 'er', 'igh'],
+};
+
+/** The clip text for a letter's NAME ("bee"): raw phonemes in a [[ ]] block. */
+export function letterNameClip(lang: Lang, letter: string): string {
+  return `[[${LETTER_NAME_IPA[lang][letter]}]]`;
+}
+
 /** The clip text for a letter's sound: raw phonemes in a [[ ]] block. */
 export function letterSoundClip(lang: Lang, letter: string): string {
   return `[[${LETTER_INFO[lang][letter].sound}]]`;

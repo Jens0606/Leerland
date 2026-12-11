@@ -14,6 +14,8 @@ import hashlib
 import json
 import time
 import os
+import shutil
+import subprocess
 import sys
 from pathlib import Path
 
@@ -21,6 +23,9 @@ import lameenc
 import numpy as np
 from piper_tts import PiperVoice, SynthesisConfig
 from piper_tts.download_voices import download_voice
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import voice_overrides as ov  # recordings and the pronunciation layer
 
 # The first voice in each list that can be downloaded is used.
 VOICES = {
@@ -72,8 +77,11 @@ def trim(audio: np.ndarray, rate: int) -> np.ndarray:
     return audio
 
 
-def speak(voice: PiperVoice, text: str, length_scale: float | None) -> tuple[np.ndarray, int]:
-    config = SynthesisConfig(length_scale=length_scale) if length_scale else None
+def speak(voice: PiperVoice, text: str, length_scale: float | None, noise_scale: float | None = None,
+          noise_w: float | None = None) -> tuple[np.ndarray, int]:
+    config = None
+    if length_scale or noise_scale or noise_w:
+        config = SynthesisConfig(length_scale=length_scale, noise_scale=noise_scale, noise_w_scale=noise_w)
     parts = []
     rate = voice.config.sample_rate
     for chunk in voice.synthesize(text, config):
@@ -101,6 +109,72 @@ def to_mp3(audio: np.ndarray, rate: int, bitrate: int = BITRATE) -> bytes:
     return bytes(encoder.encode(pcm)) + bytes(encoder.flush())
 
 
+def normalise(audio: np.ndarray) -> np.ndarray:
+    peak = float(np.max(np.abs(audio))) if audio.size else 0.0
+    return audio * (0.89 / peak) if peak > 1e-6 else audio
+
+
+def synth_clip(voice: PiperVoice, item: dict, plan: dict) -> tuple[np.ndarray, int, str]:
+    """Makes the clip of a phrase with the settings of the pronunciation layer. Returns audio, rate and a note."""
+    cfg = plan.get("settings", {})
+    scale, noise, noise_w = cfg.get("lengthScale"), cfg.get("noiseScale"), cfg.get("noiseW")
+    text = plan["text"]
+    is_sound = item["key"].startswith("[[")
+    min_ms = int(cfg.get("minMs") or (SOUND_MIN_MS if is_sound else 0))
+    note = ""
+
+    def ms_of(a: np.ndarray, r: int) -> int:
+        return round(1000 * a.size / r)
+
+    audio, rate = speak(voice, text, scale, noise, noise_w)
+    ms = ms_of(audio, rate)
+    # a very short sound is made again, more slowly each time, until it can be heard
+    tries = 1
+    # (a word is slowed down less often than a sound: a very short word does not become a drawl)
+    while min_ms and ms < min_ms and tries < (SOUND_TRIES if is_sound else 3):
+        scale = (scale or 1.0) * (1.5 if is_sound else 1.25)
+        audio, rate = speak(voice, text, scale, noise, noise_w)
+        ms = ms_of(audio, rate)
+        tries += 1
+    # The echo: the phonemes said twice in one breath ("kat, kat"). The model then has a context to settle the
+    # vowel and does not cut the end, and the second one (it ends the way a word ends) is cut out. It is kept
+    # only when it is not shorter than the plain clip.
+    echo = ov.echo_text(text) if cfg.get("echo") else None
+    if echo:
+        longer, r2 = speak(voice, echo, scale, noise, noise_w)
+        # (speak() cuts the quiet off both ends of the chunk, the pause between the two is inside it)
+        second = ov.cut_second(longer, r2)
+        if second is not None and second.size:
+            second = normalise(trim(second, r2))
+            if second.size and ms_of(second, r2) >= 0.9 * ms:
+                audio, rate, ms = second, r2, ms_of(second, r2)
+                note = "echo"
+    return audio, rate, note
+
+
+def clip_from_recording(path: Path, rate: int, bitrate: int) -> tuple[bytes, int]:
+    """A recording made into a clip like the others: mono, quiet cut off, same loudness, same MP3 settings.
+    With no ffmpeg only an MP3 file can be used (as it is)."""
+    ffmpeg = shutil.which("ffmpeg")
+    if ffmpeg:
+        run = subprocess.run([ffmpeg, "-v", "error", "-i", str(path), "-f", "f32le", "-ac", "1", "-ar", str(rate), "-"],
+                             capture_output=True)
+        if run.returncode != 0:
+            raise ValueError(" ".join(run.stderr.decode(errors="replace").split())[-160:] or "ffmpeg could not read it")
+        audio = trim(np.frombuffer(run.stdout, dtype=np.float32).copy(), rate)
+        if audio.size == 0:
+            raise ValueError("there is nothing to hear in it")
+        audio = normalise(audio)
+        return to_mp3(audio, rate, bitrate), round(1000 * audio.size / rate)
+    if path.suffix.lower() != ".mp3":
+        raise ValueError("ffmpeg is not installed here: only .mp3 recordings can be used")
+    data = path.read_bytes()
+    ms = ov.mp3_duration_ms(data)
+    if ms < 60:
+        raise ValueError("it is not a readable MP3 file")
+    return data, ms
+
+
 def main() -> None:
     # A time budget (minutes): when it is used up, the packs that are not made yet are left for the next run
     # (the finished ones are kept in the Actions cache). The exit code 75 tells that the work is not finished.
@@ -111,6 +185,10 @@ def main() -> None:
     out_dir.mkdir(parents=True, exist_ok=True)
     problems = []
     voices = {}
+    pron = ov.Pron()
+    recs = ov.Recordings()
+    ffmpeg_note = "" if shutil.which("ffmpeg") else " (no ffmpeg: only .mp3 recordings can be used)"
+    print(f"recordings in {recs.folder}{ffmpeg_note}", flush=True)
     # "af" is the main pack of a language; "af@bible-1" a pack of its own, made into voice/bible-1/af.bin
     for pack_id, items in phrases.items():
         lang, _, pack = pack_id.partition("@")
@@ -121,7 +199,10 @@ def main() -> None:
         target.mkdir(parents=True, exist_ok=True)
         bitrate = PACK_BITRATE if pack else BITRATE
         # a pack that was made before from the same phrases and voice is kept as it is
-        digest = hashlib.sha256(json.dumps([name, bitrate, items], ensure_ascii=False, sort_keys=True).encode()).hexdigest()
+        # (the digest also holds how each clip is made: a changed recording or pronunciation makes the pack again)
+        plans = [ov.plan_item(lang, it, pron, recs) for it in items]
+        digest = hashlib.sha256(json.dumps([name, bitrate, items, [p["fingerprint"] for p in plans]], ensure_ascii=False,
+                                           sort_keys=True).encode()).hexdigest()
         done = target / f"{lang}.json"
         if done.exists() and (target / f"{lang}.bin").exists():
             try:
@@ -138,22 +219,28 @@ def main() -> None:
         index = {}
         seconds = 0.0
         for n, item in enumerate(items):
-            scale = item.get("lengthScale")
+            plan = plans[n]
+            if plan["source"] == "recording":
+                try:
+                    mp3, ms = clip_from_recording(Path(plan["file"]), voice.config.sample_rate, bitrate)
+                    index[item["key"]] = [len(blob), len(mp3), ms]
+                    blob += mp3
+                    seconds += ms / 1000
+                    print(f"  recording {Path(plan['file']).name} for {item['key']!r}: {ms} ms", flush=True)
+                    continue
+                except ValueError as error:
+                    # a bad recording must not break the build: the synthetic voice says it, and the build says why
+                    print(f"  WARNING recording {plan['file']} is not used: {error}", flush=True)
+                    plan = ov.plan_item(lang, item, pron, ov.Recordings(root / "no-recordings"))
             is_sound = item["key"].startswith("[[")
-            audio, rate = speak(voice, item["text"], scale)
+            audio, rate, note = synth_clip(voice, item, plan)
             ms = round(1000 * audio.size / rate)
-            tries = 1
-            while is_sound and ms < SOUND_MIN_MS and tries < SOUND_TRIES:
-                scale = (scale or 1.0) * 1.5
-                audio, rate = speak(voice, item["text"], scale)
-                ms = round(1000 * audio.size / rate)
-                tries += 1
             rms = float(np.sqrt(np.mean(audio**2))) if audio.size else 0.0
             if ms < 60 or rms < 0.01:
                 problems.append(f"{lang}: nothing to hear for {item['key']!r} ({ms} ms)")
                 continue
             if is_sound:
-                print(f"  sound {item['key']}: {ms} ms at speed {scale:.2f}", flush=True)
+                print(f"  sound {item['key']}: {ms} ms{' (' + note + ')' if note else ''}", flush=True)
                 if ms < 180:
                     problems.append(f"{lang}: the sound {item['key']} is too short to hear ({ms} ms)")
             mp3 = to_mp3(audio, rate, bitrate)

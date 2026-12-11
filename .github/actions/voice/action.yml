@@ -43,7 +43,7 @@ runs:
       uses: actions/cache/save@v4
       with:
         path: public/voice
-        key: voice-v2-${{ hashFiles('build/phrases.json', 'scripts/make-voice.py') }}-${{ github.run_id }}-${{ github.run_attempt }}
+        key: voice-v2-${{ hashFiles('build/phrases.json', 'scripts/make-voice.py', 'scripts/voice_overrides.py', 'scripts/pronunciations.json', 'voice-recordings/**') }}-${{ github.run_id }}-${{ github.run_attempt }}
     - name: Check that every phrase has a clip
       shell: bash
       run: |

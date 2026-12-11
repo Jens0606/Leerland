@@ -11,6 +11,7 @@
     "preview": "vite preview",
     "test": "vitest run",
     "voice:list": "vite-node scripts/voice-phrases.ts",
+    "voice:recordings": "vite-node scripts/recording-list-write.ts",
     "build:app": "node scripts/copy-assets.mjs && tsc --noEmit && vite build --mode app && cap sync android"
   },
   "dependencies": {
