@@ -46,6 +46,7 @@ const U12: Unit = {
   blurb: B('Bou nuwe woorde met klein stukkies', 'Build new words with small bits: un-, re-, -ful, -ing'),
   pic: 'brick',
   ages: ['6-8'],
+  caps: [{ grade: 1, term: 4, subject: 'English Home Language', topic: 'Phonics: Word endings -ing and -ed' }, { grade: 3, term: 4, subject: 'English Home Language', topic: 'Phonics: Prefixes and suffixes; syllables' }],
   pages: [
     pg('Word endings -ing and -ed', 'Words can grow. Play and ing make playing. It is happening now. Play and ed make played. It is finished.', 'basketball'),
     pg('Word beginnings un- and re-', 'un- means not. Happy and un make unhappy: not happy. re- means again. Do and re make redo: do it again.', 'brick', 'Unhappiness has three parts: un, happy and ness.', BRICKS),
@@ -82,6 +83,7 @@ const U13: Unit = {
   blurb: B('Woorde wat jy sommer net ken', 'Little words you can know at a glance'),
   pic: 'open-book',
   ages: ['6-8'],
+  caps: [{ grade: 1, term: 2, subject: 'English Home Language', topic: 'Reading: Sight vocabulary (high-frequency words)' }, { grade: 1, term: 4, subject: 'English Home Language', topic: 'Reading: Sight vocabulary (high-frequency words)' }],
   pages: [
     pg('Sight words', 'Some words we see again and again. We learn to know them at a glance. They are called sight words.', 'eyes'),
     pg('Words to know', 'The, a, and, to, I, is, it, in. Say each word. Look at each word. Find them in a book.', 'open-book', 'The word the is the most used word in English.'),
@@ -117,6 +119,7 @@ const U14: Unit = {
   blurb: B('Meer woorde wat jy op sig moet ken', 'More words to know at a glance: were, they, because'),
   pic: 'books',
   ages: ['6-8'],
+  caps: [{ grade: 2, term: 1, subject: 'English Home Language', topic: 'Reading: Sight vocabulary (high-frequency words)' }, { grade: 2, term: 3, subject: 'English Home Language', topic: 'Reading: Sight vocabulary (high-frequency words)' }],
   pages: [
     pg('New sight words', 'Here are some more. They, were, was, are, have, from, what, when, there, their. Say them. Spell them.', 'speaking-head'),
     pg('More tricky ones', 'One, two, would, could, been, because, again. Some are spelt in a strange way. Look at the letters.', 'books', 'Said and again are not spelt the way they sound.'),
@@ -152,6 +155,7 @@ const U15: Unit = {
   blurb: B('Moeilike woorde soos friend, people en through', 'Tricky words like friend, people and through'),
   pic: 'star',
   ages: ['6-8'],
+  caps: [{ grade: 3, term: 1, subject: 'English Home Language', topic: 'Reading: Sight vocabulary (high-frequency words)' }, { grade: 3, term: 3, subject: 'English Home Language', topic: 'Reading: Sight vocabulary (high-frequency words)' }],
   pages: [
     pg('Tricky words', 'Some words are spelt in odd ways. Friend. People. Laugh. Look at the letters. Say them slowly.', 'face-with-tears-of-joy'),
     pg('More tricky words', 'Always, another, around, together, answer, whole. Which part is hard? Learn that part by heart.', 'star', 'The gh in laugh sounds like f.'),
@@ -187,6 +191,7 @@ const U16: Unit = {
   blurb: B('Sê die klanke en skryf die woord', 'Say the sounds, then write the word'),
   pic: 'writing-hand',
   ages: ['6-8'],
+  caps: [{ grade: 1, term: 4, subject: 'English Home Language', topic: 'Spelling: ten words a week from phonics' }],
   pages: [
     pg('Say the sounds', 'Say a word slowly. c, a, t. Write a letter for each sound. That spells cat.', 'cat-face'),
     pg('Word families', 'Words in a family end the same. cat, hat, mat. hen, pen, ten. We change only the first sound.', 'books', 'Cat, hat and mat are in the same family.'),
@@ -222,6 +227,7 @@ const U17: Unit = {
   blurb: B('Letterpatrone soos wh, tch, silent e en ar', 'Letter patterns: wh, tch, silent e, ai, oy, ar, or'),
   pic: 'memo',
   ages: ['6-8'],
+  caps: [{ grade: 2, term: 1, subject: 'English Home Language', topic: 'Spelling: ten words a week from phonics and sight words' }, { grade: 2, term: 3, subject: 'English Home Language', topic: 'Spelling: ten words a week from phonics and sight words' }],
   pages: [
     pg('Patterns in words', 'Words with the same sound often share letters. when, why, what, wheel all start with wh.', 'memo'),
     pg('Silent e and pairs', 'Silent e: cake, tape, time, note, hope, bike. Pairs: rain, tail, boat, goat, boy, toy, coin, play, day.', 'birthday-cake', 'Silent e makes the vowel say its name.'),
@@ -257,6 +263,7 @@ const U18: Unit = {
   blurb: B('Stilletters, ph, gh en harde en sagte c en g', 'Silent letters, ph, gh, and hard and soft c and g'),
   pic: 'sparkles',
   ages: ['6-8'],
+  caps: [{ grade: 3, term: 1, subject: 'English Home Language', topic: 'Spelling: formal spelling programme' }, { grade: 3, term: 3, subject: 'English Home Language', topic: 'Spelling: formal spelling programme' }],
   pages: [
     pg('Silent letters', 'Some letters make no sound. knee, knit, write, comb, half, hour. The k, w, b, l and h are quiet.', 'see-no-evil-monkey', 'The k in knee was once said out loud.'),
     pg('Different spellings', 'ph says f in phone and elephant. gh says f in laugh. igh says eye in high and night. aw is in draw. ow is in cow and ou is in found.', 'elephant'),
@@ -293,6 +300,7 @@ const U19: Unit = {
   blurb: B('Groepeer woorde: kos, diere, klere, weer en meer', 'Sort words into sets: food, animals, clothes, weather and more'),
   pic: 'shopping-bags',
   ages: ['6-8'],
+  caps: [{ grade: 1, term: 2, subject: 'English Home Language', topic: 'Writing: Word lists and word banks by theme' }, { grade: 2, term: 1, subject: 'English Home Language', topic: 'Writing: Personal dictionary and word lists' }],
   pages: [
     pg('Words in sets', 'Words about the same thing make a theme. Food is a theme. Animals is a theme. We can make a list for each theme.', 'shopping-bags'),
     pg('Food and animals', 'Food: bread, mango, carrot, milk. Animals: lion, zebra, goat, frog. Which theme is each word in?', 'mango', 'The word braai comes from Afrikaans.'),
@@ -329,6 +337,7 @@ const U20: Unit = {
   blurb: B('Woorde met dieselfde of teenoorgestelde betekenis', 'Words that mean the same, and words that mean the opposite'),
   pic: 'link',
   ages: ['6-8'],
+  caps: [{ grade: 2, term: 3, subject: 'English Home Language', topic: 'Language Structure and Use: Synonyms and antonyms' }, { grade: 3, term: 4, subject: 'English Home Language', topic: 'Phonics: Synonyms and antonyms' }],
   pages: [
     pg('Same meaning', 'Some words mean the same. Big and large. Happy and glad. They are called synonyms.', 'smiling-face-with-smiling-eyes'),
     pg('Opposites', 'Some words mean the opposite. Hot and cold. Up and down. They are called antonyms.', 'snowflake', 'Big has many friends: large, huge, giant.'),
@@ -364,6 +373,7 @@ const U21: Unit = {
   blurb: B('Pair of pear? Hair of hare? Kies die regte woord', 'Pair or pear? Hair or hare? Pick the right word'),
   pic: 'pear',
   ages: ['6-8'],
+  caps: [{ grade: 3, term: 2, subject: 'English Home Language', topic: 'Phonics: Homophones and words spelt the same' }, { grade: 3, term: 3, subject: 'English Home Language', topic: 'Phonics: Words that sound the same but are spelt differently' }],
   pages: [
     pg('Same sound, new meaning', 'Some words sound the same but are spelt differently. A pear is a fruit. A pair is two things.', 'pear', 'Hare and hair sound the same, but one hops.'),
     pg('More pairs', 'Hair grows on your head. A hare is an animal. Sun is in the sky. Son is a boy in a family. See with your eyes. The sea is water.', 'rabbit'),

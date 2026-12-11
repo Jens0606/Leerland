@@ -38,6 +38,7 @@ const U22: Unit = {
   blurb: A('Sommige letters dra \'n dakkie of twee kolletjies. Wat sê hulle?'),
   pic: 'house',
   ages: ['6-8'],
+  caps: [{ grade: 3, term: 4, subject: 'Afrikaans Huistaal', topic: 'Phonics: Kappiewoorde and deeltekenwoorde' }],
   pages: [
     pg('Die kappie', `Die kappie is 'n klein dakkie bo 'n letter.\n\nOns skryf: ê en ô.\n\nsê, pêrel, môre`, { pic: 'house', fun: `Die kappie is soos 'n klein dak bo die letter.` }),
     pg('Die deelteken', `Die deelteken is twee kolletjies bo 'n letter: ë.\n\nDit wys: hier begin 'n nuwe klank.\n\nseël, hoë, reën`, { pic: 'cloud-with-rain' }),
@@ -91,6 +92,7 @@ const U23: Unit = {
   blurb: A('Klap jou hande en tel die dele van \'n woord.'),
   pic: 'clapping-hands',
   ages: ['6-8'],
+  caps: [{ grade: 3, term: 1, subject: 'Afrikaans Huistaal', topic: 'Phonics: Dividing words into syllables' }, { grade: 3, term: 4, subject: 'Afrikaans Huistaal', topic: 'Phonics: Open and closed syllables' }],
   pages: [
     pg('Klap die woord', `'n Lettergreep is een klap van 'n woord.\n\nhond: 1 klap\ntafel: ta-fel, 2 klappe\nolifant: o-li-fant, 3 klappe`, { pic: 'clapping-hands', fun: `Elke lettergreep het ten minste een vokaal: a, e, i, o of u.` }),
     pg('Olifant', `Kyk hoe ons olifant in blokkies breek.\n\nTik die genommerde kolletjies.`, {
@@ -134,6 +136,7 @@ const U24: Unit = {
   blurb: A('hart en hard klink eenders. Hoe weet jy watter een?'),
   pic: 'ear',
   ages: ['6-8'],
+  caps: [{ grade: 3, term: 4, subject: 'Afrikaans Huistaal', topic: 'Phonics: The same sound spelled differently (homophones)' }],
   pages: [
     pg('Hoor die klank', `Sommige woorde klink dieselfde, maar hulle het ander spelling en ander betekenis.\n\nDie sin sê vir ons watter woord reg is.`, { pic: 'ear', fun: `Hierdie woorde heet homofone.` }),
     pg('hart en hard', `My hart klop.\n\nDie klip is hard.\n\nhart: in jou bors\nhard: nie sag nie`, { pic: 'red-heart' }),
@@ -181,6 +184,7 @@ const U25: Unit = {
   blurb: A('Sewe dae in \'n week en twaalf maande in \'n jaar.'),
   pic: 'calendar',
   ages: ['6-8'],
+  caps: [{ grade: 3, term: 1, subject: 'Afrikaans Huistaal', topic: 'Phonics: Writing the days of the week and the months of the year' }],
   pages: [
     pg('Die dae van die week', `Daar is sewe dae in 'n week.\n\nMaandag, Dinsdag, Woensdag, Donderdag, Vrydag, Saterdag, Sondag.\n\nOns skryf elke dag met 'n hoofletter.`, { pic: 'calendar', fun: `Saterdag en Sondag is die naweek.` }),
     pg('Een week', `Kyk na die sewe dae. Die blou dae is skooldae. Die oranje dae is die naweek.\n\nTik die genommerde kolletjies.`, {
@@ -238,6 +242,7 @@ const U26: Unit = {
   blurb: A('Waar kom aap, bos en dam in die woordeboek?'),
   pic: 'books',
   ages: ['6-8'],
+  caps: [{ grade: 1, term: 2, subject: 'Afrikaans Huistaal', topic: 'Writing: Word bank by beginning letter' }, { grade: 2, term: 4, subject: 'Afrikaans Huistaal', topic: 'Writing: Using a dictionary (alphabetical order)' }, { grade: 3, term: 1, subject: 'Afrikaans Huistaal', topic: 'Phonics: Alphabetical order of letters and words' }, { grade: 3, term: 3, subject: 'Afrikaans Huistaal', topic: 'Reading and Viewing: Using a dictionary' }],
   pages: [
     pg('Die alfabet', `Die alfabet het 26 letters.\n\na b c d e f g h i j k l m n o p q r s t u v w x y z\n\nDie eerste letter is a. Die laaste is z.`, { pic: 'input-latin-lowercase', fun: `Die alfabet het 26 letters.` }),
     pg('Woorde in volgorde', `Woorde in 'n woordeboek staan in alfabetvolgorde.\n\naap, bos, dam\n\nHet twee woorde dieselfde eerste letter? Kyk na die tweede letter: aap, appel.`, { pic: 'monkey-face' }),
@@ -291,6 +296,7 @@ const U27: Unit = {
   blurb: A(`Hoe begin en eindig 'n sin?`),
   pic: 'memo',
   ages: ['6-8'],
+  caps: [{ grade: 1, term: 4, subject: 'Afrikaans Huistaal', topic: 'Listening and Speaking: The terms sin, hoofletter, punt' }, { grade: 2, term: 2, subject: 'Afrikaans Huistaal', topic: 'Writing: Capital letter at the start of a sentence and for proper names' }, { grade: 1, term: 3, subject: 'Afrikaans Huistaal', topic: 'Writing: Capitals and full stops, capitals for names' }],
   pages: [
     pg(`'n Sin`, `'n Sin sê iets wat sin maak.\n\nDie kat slaap.\n\nDit begin met 'n hoofletter. Dit eindig met 'n punt.`, { pic: 'memo', fun: `Die kleinletter is die klein letter, soos a. Die hoofletter is die groot letter, soos A.` }),
     pg('Hoofletter en punt', `Kyk na die sin. Die oranje blokkie is die hoofletter. Die ronde kolletjie is die punt.\n\nTik die genommerde kolletjies.`, {
@@ -342,6 +348,7 @@ const U28: Unit = {
   blurb: A('Punt, komma, vraagteken en uitroepteken: wat doen hulle?'),
   pic: 'red-question-mark',
   ages: ['6-8'],
+  caps: [{ grade: 1, term: 1, subject: 'Afrikaans Huistaal', topic: 'Reading: Punctuation marks' }, { grade: 2, term: 1, subject: 'Afrikaans Huistaal', topic: 'Writing: Comma in a list' }, { grade: 2, term: 2, subject: 'Afrikaans Huistaal', topic: 'Writing: Full stops, commas, question marks, exclamation marks' }, { grade: 3, term: 1, subject: 'Afrikaans Huistaal', topic: 'Writing: Quotation marks (aanhalingstekens)' }],
   pages: [
     pg('Die punt en die vraagteken', `Die punt . sluit 'n gewone sin af.\n\nDie vraagteken ? kom ná 'n vraag.\n\nWaar is my skoen?`, { pic: 'red-question-mark' }),
     pg('Die uitroepteken', `Die uitroepteken ! wys jy skree of is bly of skrik.\n\nPasop!\nHoera!\n\nDit lyk soos 'n streepie met 'n kolletjie.`, { pic: 'red-exclamation-mark' }),
@@ -391,6 +398,7 @@ const U29: Unit = {
   blurb: A('Sinne vertel, vra of gee opdragte.'),
   pic: 'speech-balloon',
   ages: ['6-8'],
+  caps: [{ grade: 3, term: 3, subject: 'Afrikaans Huistaal', topic: 'Writing: Statements, questions and commands (stelsinne, vraagsinne, bevelsinne)' }, { grade: 3, term: 4, subject: 'Afrikaans Huistaal', topic: 'Listening and Speaking: The terms onderwerp, werkwoord, voorwerp' }],
   pages: [
     pg('Stelling', `'n Stelling vertel iets.\n\nDie son skyn.\nEk is agt jaar oud.\n\nDit eindig met 'n punt.`, { pic: 'sun' }),
     pg('Vraag en bevel', `'n Vraag vra iets: Waar is jou skoen?\n\n'n Bevel sê wat iemand moet doen: Maak die deur toe.\n\nVraag: vraagteken. Bevel: punt of uitroepteken.`, { pic: 'megaphone' }),
@@ -442,6 +450,7 @@ const U30: Unit = {
   blurb: A('Watter woorde is dinge en watter doen iets?'),
   pic: 'dog-face',
   ages: ['6-8'],
+  caps: [{ grade: 1, term: 3, subject: 'Afrikaans Huistaal', topic: 'Writing: Nouns (with help)' }, { grade: 2, term: 3, subject: 'Afrikaans Huistaal', topic: 'Writing: Selfstandige naamwoorde and werkwoorde' }, { grade: 2, term: 4, subject: 'Afrikaans Huistaal', topic: 'Language Structure and Use: Selfstandige naamwoord, werkwoord' }],
   pages: [
     pg('Naamwoord', `'n Naamwoord is die naam van 'n mens, 'n dier of 'n ding.\n\nhond, Ma, bal, tafel\n\nDie volle naam is selfstandige naamwoord.`, { pic: 'dog-face' }),
     pg('Werkwoord', `'n Werkwoord sê wat iemand doen.\n\nloop, eet, slaap, lees\n\nJy kan dit doen.`, { pic: 'person-running', fun: `Eiename soos Sipho en Durban is ook naamwoorde.` }),
@@ -489,6 +498,7 @@ const U31: Unit = {
   blurb: A('Maak jou sinne ryker met woorde wat beskryf.'),
   pic: 'artist-palette',
   ages: ['6-8'],
+  caps: [{ grade: 2, term: 4, subject: 'Afrikaans Huistaal', topic: 'Language Structure and Use: Byvoeglike naamwoord' }, { grade: 3, term: 2, subject: 'Afrikaans Huistaal', topic: 'Writing: Byvoeglike naamwoorde and bywoorde' }],
   pages: [
     pg('Byvoeglike naamwoord', `'n Byvoeglike naamwoord sê hoe 'n ding lyk.\n\nDie groot huis.\nDie rooi bal.\n\nDit beskryf 'n naamwoord.`, { pic: 'red-circle' }),
     pg('Bywoord', `'n Bywoord sê hoe, wanneer of waar iets gebeur.\n\nDie kat loop vinnig. (hoe)\nHy kom gister. (wanneer)\nKom hier. (waar)`, { pic: 'high-voltage' }),
