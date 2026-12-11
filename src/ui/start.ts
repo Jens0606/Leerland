@@ -7,7 +7,7 @@ import { saveProfile } from '../db';
 import { t, ui } from '../i18n';
 import { AGE_BANDS, AGE_LABEL, AGE_SAY, CHALLENGES, CHALLENGE_PIC, CHALLENGE_SAY, UNLOCK_THREES, levelsOpen, type AgeBand, type Challenge } from '../levels';
 import { say } from '../voice/player';
-import { button, h, pic } from './dom';
+import { button, h, icon, pic } from './dom';
 import { avatar, langSwitch, speaker, topBar } from './common';
 
 const AGE_PIC: Record<AgeBand, string> = { '3-5': 'baby-chick', '6-8': 'monkey', '9-11': 'owl' };
@@ -54,7 +54,7 @@ export function startScreen(): Screen {
     p.challenge = challenge;
     await saveProfile(p);
     go('/map');
-  }, t('play'));
+  }, h('span', {}, t('play')), icon('next'));
   draw();
   const el = h('main', { class: 'screen start' },
     topBar({ right: [langSwitch()] }),
