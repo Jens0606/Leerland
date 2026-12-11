@@ -1,4 +1,4 @@
-// Deep course "english", coverage units 35–39 (kinds of poems and four reading-practice units with original passages).
+// Deep course "english", coverage units 6–10 (kinds of poems and four reading-practice units with original passages).
 // The lesson language is English only (same text in `af` and `en`).
 import { B, type Unit } from './kit';
 import { cap, dg, k, pg, S } from './english-helpers';

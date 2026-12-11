@@ -1,4 +1,4 @@
-// Deep course "english", coverage units 30–34 (reading strategies, context clues, text structures,
+// Deep course "english", coverage units 1–5 (reading strategies, context clues, text structures,
 // folklore, narrative techniques). The lesson language is English only (same text in `af` and `en`).
 import { B, type Unit } from './kit';
 import { cap, dg, k, pg, S } from './english-helpers';
