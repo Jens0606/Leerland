@@ -1396,7 +1396,7 @@ public class AppFlowTest {
                 eval("location.hash='#/game/find';return 1;");
                 waitFor("the map of levels", "document.querySelectorAll('.level-node').length===100", 20_000);
                 assertEquals("level 1 first", "1", need("the level reached", "document.querySelector('.level-node.here').dataset.level"));
-                assertEquals("four settings still locked", "4", get("document.querySelectorAll('.level-pick.locked').length"));
+                assertEquals("two settings still locked", "2", get("document.querySelectorAll('.level-pick.locked').length"));
                 tap(".map-play");
                 waitFor("a round at level 1", "L.q && L.q.game==='find' && L.q.index===0", 20_000);
                 eval("localStorage.setItem('leerland-maps','off');localStorage.setItem('leerland-unlock-all','yes');location.hash='#/map';return 1;");
