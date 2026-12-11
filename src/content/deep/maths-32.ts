@@ -355,4 +355,112 @@ const u63: Unit = {
   ],
 };
 
-export const UNITS_MATHS32: Unit[] = [u61, u62, u63];
+
+// ───────────────────────── 64: reading data critically ─────────────────────────
+const TWO_AXES = (() => {
+  let s = line(25, 40, 25, 250, 3) + line(25, 250, 175, 250, 3) + line(215, 40, 215, 250, 3) + line(215, 250, 375, 250, 3);
+  s += rect(45, 250 - 138, 45, 138, COL.blue) + rect(105, 250 - 150, 45, 150, COL.grn);
+  s += rect(235, 250 - 30, 45, 30, COL.blue) + rect(305, 250 - 150, 45, 150, COL.grn);
+  s += `<path d="M205 232 l20 -8 l-20 -8 l20 -8" fill="none" stroke="#e0453a" stroke-width="3"/>`;
+  return s;
+})();
+const TREND = (() => {
+  let s = line(30, 40, 30, 250, 3) + line(30, 250, 380, 250, 3);
+  [40, 60, 80, 100].forEach((v, i) => (s += rect(55 + i * 70, 250 - v * 1.4, 50, v * 1.4, [COL.blue, COL.grn, COL.yel, COL.pnk][i])));
+  s += rect(335, 250 - 120 * 1.4, 45, 120 * 1.4, 'none', 0, 'stroke-dasharray="6 4"').replace('stroke="#333"', 'stroke="#e0453a"');
+  s += line(80, 250 - 40 * 1.4 - 8, 358, 250 - 120 * 1.4 - 8, 2, '#e0453a', 'stroke-dasharray="6 4"');
+  return s;
+})();
+
+const u64: Unit = {
+  id: 'maths-data-critical-reading',
+  title: B('Data krities lees: bronne, afleidings en voorspellings', 'Reading data critically: sources, conclusions and predictions'),
+  blurb: B('Kan jy ŉ misleidende grafiek raaksien?', 'Can you spot a misleading graph?'),
+  pic: 'magnifying-glass-tilted-left',
+  ages: ['9-11'],
+  caps: [cap(4, 1, 'Interpret, analyse and report data'), cap(5, 3, 'Interpret, analyse and report data'), cap(6, 3, 'Interpret, analyse and report data')],
+  pages: [
+    pg(
+      ['Lees die hele grafiek', 'Read the whole graph'],
+      [
+        'Voor jy ŉ grafiek glo, lees alles daarop. Die titel sê waaroor dit gaan. Die byskrifte by die asse sê wat die staafies en getalle beteken (leerders? rand? kilogram?). Die skaal wys hoe groot elke stap is. Die bron sê wie die data versamel het en wanneer.\n\nDan beantwoord jy vrae oor kategorieë: watter staaf is die hoogste (die modus)? Hoeveel meer is staaf A as staaf B? Dit is net aftrekking: 25 − 9 = 16.\n\nTel op om die totaal te kry: 12 + 15 + 9 = 36.',
+        'Before you believe a graph, read everything on it. The title says what it is about. The labels at the axes say what the bars and numbers mean (learners? rand? kilograms?). The scale shows how big each step is. The source says who collected the data and when.\n\nThen you answer questions about categories: which bar is the tallest (the mode)? How many more is bar A than bar B? That is just subtraction: 25 − 9 = 16.\n\nAdd to get the total: 12 + 15 + 9 = 36.',
+      ],
+      { pic: 'bar-chart' },
+    ),
+    pg(
+      ['Misleidende grafieke', 'Misleading graphs'],
+      [
+        'Sommige grafieke wys ŉ ander storie as die syfers. Die gewone truuk: die skaal begin nie by nul nie.\n\nKlas A het gemiddeld 92% en klas B 100%. Die verskil is net 8 punte. Maar as die skaal by 90 begin, is A se staaf 2 hoog en B s’n 10: B lyk 5 keer so goed!\n\nKyk altyd waar die as begin. Pasop ook vir ongelyke stappe op die skaal, en vir prentjies wat groter geteken word: die oppervlakte groei vinniger as die hoogte.',
+        'Some graphs tell a different story than the numbers. The usual trick: the scale does not start at zero.\n\nClass A averages 92% and class B 100%. The difference is only 8 points. But if the scale starts at 90, A’s bar is 2 high and B’s is 10: B looks 5 times as good!\n\nAlways check where the axis starts. Beware of unequal steps on the scale, and of pictures drawn bigger: the area grows faster than the height.',
+      ],
+      {
+        diagram: {
+          svg: TWO_AXES,
+          parts: [
+            part('a1', 67, 200, ['Eerlike grafiek: A', 'Honest graph: A'], ['Die skaal begin by 0: A is 92.', 'The scale starts at 0: A is 92.']),
+            part('b1', 127, 190, ['Eerlike grafiek: B', 'Honest graph: B'], ['B is 100: net effens hoër as A.', 'B is 100: only slightly higher than A.']),
+            part('a2', 257, 235, ['Mislei: A', 'Misleading: A'], ['Die skaal begin by 90, so A lyk baie klein.', 'The scale starts at 90, so A looks very small.']),
+            part('b2', 327, 190, ['Mislei: B', 'Misleading: B'], ['B lyk 5 keer so hoog, al is die verskil net 8.', 'B looks 5 times as tall, although the difference is only 8.']),
+            part('break', 215, 224, ['Gebroke as', 'Broken axis'], ['Die geskeurde lyn wys dat die as nie by 0 begin nie.', 'The zigzag shows that the axis does not start at 0.']),
+          ],
+        },
+      },
+    ),
+    pg(
+      ['Bron, steekproef en konteks', 'Source, sample and context'],
+      [
+        'Vra altyd: wie het die data versamel, hoeveel mense is gevra en wie? ŉ Opname by ŉ rugbystadion wat vra “Is rugby jou gunstelingsport?” sal baie ja’s kry, maar dit sê niks oor alle Suid-Afrikaners nie. Die steekproef (die mense wat gevra is) moet verskillende mense insluit.\n\nVergelyk ook regverdig: skool A het 400 leerders en 100 stap; skool B het 100 leerders en 50 stap. Meer leerders in A, maar 100 ÷ 400 × 100 = 25% teenoor 50% by B.\n\nGebruik persentasies of breuke om groepe van verskillende groottes te vergelyk.',
+        'Always ask: who collected the data, how many people were asked and who? A survey at a rugby stadium asking “Is rugby your favourite sport?” will get many yeses, but it says nothing about all South Africans. The sample (the people who were asked) must include different people.\n\nCompare fairly too: school A has 400 learners and 100 walk; school B has 100 learners and 50 walk. More learners walk at A, but 100 ÷ 400 × 100 = 25% versus 50% at B.\n\nUse percentages or fractions to compare groups of different sizes.',
+      ],
+      { pic: 'stadium' },
+    ),
+    pg(
+      ['Afleidings en voorspellings', 'Conclusions and predictions'],
+      [
+        'ŉ Gevolgtrekking moet uit die data kom, nie uit jou wense nie. “Meer leerders het honde gekies as enige ander dier” is ondersteun; “almal ter wêreld hou van honde” is nie.\n\nOm te voorspel, soek die patroon. Verkope (in honderde rand): Okt 40, Nov 60, Des 80, Jan 100. Elke maand 20 meer. As die patroon voortgaan, is Feb 100 + 20 = 120.\n\nŉ Voorspelling is ŉ goeie skatting, nie ŉ sekerheid nie: iets kan die patroon verander, soos die weer of vakansies.',
+        'A conclusion must come from the data, not from your wishes. “More learners chose dogs than any other animal” is supported; “everybody in the world likes dogs” is not.\n\nTo predict, look for the pattern. Sales (in hundreds of rand): Oct 40, Nov 60, Dec 80, Jan 100. Each month 20 more. If the pattern continues, Feb is 100 + 20 = 120.\n\nA prediction is a good estimate, not a certainty: something can change the pattern, such as the weather or holidays.',
+      ],
+      {
+        diagram: {
+          svg: TREND,
+          parts: [
+            part('oct', 80, 215, ['Oktober: 40', 'October: 40'], ['Die begin van die patroon.', 'The start of the pattern.']),
+            part('dec', 220, 175, ['Desember: 80', 'December: 80'], ['Twee maande later: 40 meer.', 'Two months later: 40 more.']),
+            part('jan', 290, 150, ['Januarie: 100', 'January: 100'], ['Die laaste bekende waarde.', 'The last known value.']),
+            part('feb', 357, 120, ['Voorspelling: 120', 'Prediction: 120'], ['Die stippelstaaf: as die patroon aanhou, 100 + 20 = 120.', 'The dashed bar: if the pattern continues, 100 + 20 = 120.']),
+            part('trend', 220, 110, ['Die tendens', 'The trend'], ['Die rooi stippellyn wys dat elke maand ongeveer ewe veel hoër is.', 'The red dashed line shows that each month is about the same amount higher.']),
+          ],
+        },
+      },
+    ),
+  ],
+  asks: [
+    k(1, ['Watter deel van ŉ grafiek sê waaroor dit gaan?', 'Which part of a graph tells you what it is about?'], ['Die titel', 'The title'], [['Die kleur van die staafies', 'The colour of the bars'], ['Die laaste staaf', 'The last bar'], ['Die hoek van die bladsy', 'The corner of the page']], ['Die titel vertel waaroor die data gaan.', 'The title tells you what the data is about.']),
+    c(1, ['ŉ Staafgrafiek het staafies van 12, 15 en 9. Hoeveel altesaam?', 'A bar graph has bars of 12, 15 and 9. How many altogether?'], '12 + 15 + 9', '#', ['=12 + 15', '=A−6', '=A+6'], ['12 + 15 = 27 en 27 + 9 = 36.', '12 + 15 = 27 and 27 + 9 = 36.']),
+    k(1, ['Hoekom het elke as op ŉ grafiek ŉ byskrif nodig?', 'Why does every axis on a graph need a label?'], ['Sodat lesers weet wat die getalle beteken', 'So readers know what the numbers mean'], [['Net om die leë deel van die bladsy te vul', 'Just to fill the empty part of the page'], ['Om die grafiek vir lesers moeiliker te maak', 'To make the graph harder for readers'], ['Omdat staafies nooit getalle het nie', 'Because bars never have numbers on them']], ['Sonder byskrifte weet jy nie of dit leerders, rand of kilogram is nie.', 'Without labels you do not know whether it is learners, rand or kilograms.']),
+    c(1, ['Die hoogste staaf is 25 en die laagste 9. Wat is die verskil?', 'The tallest bar is 25 and the shortest 9. What is the difference?'], '25 − 9', '#', ['=25 + 9', '=A+2', '=A−2'], ['25 − 9 = 16.', '25 − 9 = 16.']),
+    k(2, ['ŉ Staafgrafiek se vertikale as begin by 90 en nie by 0 nie. Wat is die gevolg?', 'The vertical axis of a bar graph starts at 90, not 0. What is the effect?'], ['Klein verskille lyk veel groter.', 'Small differences look much bigger.'], [['Alle staafies lyk presies ewe hoog.', 'All the bars look exactly equally tall.'], ['Die grafiek word ewe korrek soos tevore.', 'The graph becomes just as correct as before.'], ['Die data self verander in die tabel.', 'The data itself changes in the table.']], ['Die staafies wys net wat bo 90 is, so hulle oordryf die verskil.', 'The bars show only what is above 90, so they exaggerate the difference.']),
+    c(2, ['Klas A het 92 en klas B 100. Op ŉ grafiek wat by 90 begin, is die staafies 2 en 10 hoog. Hoeveel keer so hoog lyk B se staaf as A s’n?', 'Class A has 92 and class B 100. On a graph starting at 90 the bars are 2 and 10 tall. How many times as tall does B’s bar look as A’s?'], '10 ÷ 2', '#', ['=A+1', '=A×2', '=A−1'], ['10 ÷ 2 = 5, maar die ware verskil is net 100 − 92 = 8 punte.', '10 ÷ 2 = 5, but the real difference is only 100 − 92 = 8 points.']),
+    k(2, ['ŉ Piktogram gebruik groter prentjies vir groter getalle. Hoekom kan dit mislei?', 'A pictogram uses bigger pictures for bigger numbers. Why can that mislead?', ], ['Oppervlakte groei vinniger as hoogte.', 'Area grows faster than height.'], [['Prentjies kan nie getalle behoorlik wys nie.', 'Pictures cannot show numbers properly.'], ['Groter prentjies is altyd presies korrek.', 'Bigger pictures are always exactly correct.'], ['Dit mislei nooit omdat prentjies mooi is.', 'It never misleads because pictures are nice.']], ['Verdubbel jy hoogte en breedte, is die prentjie vier keer so groot.', 'If you double the height and the width, the picture is four times as big.']),
+    c(2, ['In ŉ opname van 50 leerders hou 35 van appels. Watter persentasie is dit?', 'In a survey of 50 learners, 35 like apples. What percentage is that?'], '35 ÷ 50 × 100', '#%', ['=35 ÷ 50', '=A÷2', '=50 − 35'], ['35 ÷ 50 = 0,7 en 0,7 × 100 = 70%.', '35 ÷ 50 = 0,7 and 0,7 × 100 = 70%.']),
+    k(2, ['By ŉ rugbystadion sê 90% van die mense gevra ja op “Is rugby jou gunstelingsport?”. Hoekom kan ons nie sê 90% van alle Suid-Afrikaners hou van rugby nie?', 'At a rugby stadium 90% of the people asked say yes to “Is rugby your favourite sport?”. Why can we not say 90% of all South Africans love rugby?'], ['Die steekproef was net rugby-ondersteuners.', 'The sample was only rugby fans.'], [['Rugby is nie ŉ sport nie.', 'Rugby is not a sport.'], ['Persentasies bestaan nie by opnames nie.', 'Percentages do not exist in surveys.'], ['Mense by stadions praat nie die waarheid nie.', 'People at stadiums do not tell the truth.']], ['Die mense wat gevra is, verteenwoordig nie almal nie.', 'The people who were asked do not represent everyone.']),
+    c(2, ['Skool A het 400 leerders en 100 stap. Watter persentasie stap?', 'School A has 400 learners and 100 walk. What percentage walk?'], '100 ÷ 400 × 100', '#%', ['=100 ÷ 400', '=A×2', '=A+5'], ['100 ÷ 400 = 0,25 = 25%. Skool B (50 uit 100) is 50%.', '100 ÷ 400 = 0,25 = 25%. School B (50 out of 100) is 50%.']),
+    c(3, ['Verkope (honderde rand): Okt 40, Nov 60, Des 80, Jan 100. Elke maand dieselfde stygging. Voorspel Februarie.', 'Sales (hundreds of rand): Oct 40, Nov 60, Dec 80, Jan 100. The same rise each month. Predict February.'], '100 + (100 − 80)', '#', ['=100', '=100 + 40', '=A+10'], ['Die verskil is 20 per maand: 100 + 20 = 120.', 'The difference is 20 per month: 100 + 20 = 120.']),
+    k(3, ['Honde 8, katte 6, vis 4, voëls 2 (20 leerders). Watter gevolgtrekking word deur die data ondersteun?', 'Dogs 8, cats 6, fish 4, birds 2 (20 learners). Which conclusion is supported by the data?'], ['Meer leerders het honde as enige ander dier gekies.', 'More learners chose dogs than any other animal.'], [['Almal ter wêreld verkies honde bo alle ander diere.', 'Everybody in the world prefers dogs above all pets.'], ['Vis sal altyd en oral gewilder as katte wees.', 'Fish will always be more popular than cats everywhere.'], ['Voëls is ŉ slegte troeteldier vir elke mens.', 'Birds are a bad pet for every single person.']], ['Net dit wat die syfers wys, mag ons sê.', 'We may only say what the numbers show.']),
+    c(3, ['Temperature: Ma 24 °C, Di 26 °C, Wo 28 °C, Do 30 °C. Elke dag 2 grade warmer. Voorspel Saterdag as die patroon aanhou (Vr en Sa).', 'Temperatures: Mon 24 °C, Tue 26 °C, Wed 28 °C, Thu 30 °C. Each day 2 degrees warmer. Predict Saturday if the pattern continues (Fri and Sat).'], '30 + 2 + 2', '# °C', ['=A−4', '=A+2', '=A−2'], ['Vrydag 32 °C en Saterdag 34 °C. ŉ Voorspelling is nie ŉ sekerheid nie.', 'Friday 32 °C and Saturday 34 °C. A prediction is not a certainty.']),
+    c(3, ['Verkope in Maart was 50 en in April 100. Met watter faktor het dit gegroei?', 'Sales in March were 50 and in April 100. By what factor did they grow?'], '100 ÷ 50', '#', ['=A+1', '=100 − 50', '=A×10'], ['100 ÷ 50 = 2: dit het verdubbel.', '100 ÷ 50 = 2: it doubled.']),
+    k(3, ['Watter inligting hoort in ŉ grafiek se brontekst?', 'What information belongs in a graph’s source note?'], ['Wie die data versamel het en wanneer', 'Who collected the data and when'], [['Die kleur van die potlood', 'The colour of the pencil'], ['Die naam van die grafiek-tekenaar se hond', 'The name of the graph-maker’s dog'], ['Hoe lank die bladsy is', 'How long the page is']], ['Die bron help ons besluit of ons die data kan vertrou.', 'The source helps us decide whether we can trust the data.']),
+    c(3, ['ŉ Sirkeldiagram het 360°. ŉ Sektor van 90° verteenwoordig watter persentasie?', 'A pie chart has 360°. A sector of 90° represents what percentage?'], '90 ÷ 360 × 100', '#%', ['=90 ÷ 360', '=A×2', '=90 ÷ 10'], ['90° is ŉ kwart van 360°: 25%.', '90° is a quarter of 360°: 25%.']),
+    k(4, ['Mia sê staaf A (90) is twee keer so hoog as staaf B (70), want die as begin by 50. Wat is verkeerd?', 'Mia says bar A (90) is twice as tall as bar B (70) because the axis starts at 50. What is wrong?'], ['Die werklike waardes is 90 en 70: A is net 20 meer.', 'The real values are 90 and 70: A is only 20 more.'], [['Staaf A is regtig twee keer so hoog soos staaf B.', 'Bar A really is twice as tall as bar B.'], ['Staaf B is eintlik hoër, want die as begin by 50.', 'Bar B is actually taller, because the axis starts at 50.'], ['Albei staafies het eintlik presies dieselfde waarde.', 'Both bars actually have exactly the same value.']], ['90 − 50 = 40 en 70 − 50 = 20: dis hoe die staafies lyk (2 keer). Maar die ware getalle is 90 en 70.', '90 − 50 = 40 and 70 − 50 = 20: that is how the bars look (2 times). But the real numbers are 90 and 70.']),
+    c(4, ['ŉ Sirkeldiagram wys 80 leerders in 360°. Hoeveel graad verteenwoordig 20 leerders?', 'A pie chart shows 80 learners in 360°. How many degrees represent 20 learners?'], '20 ÷ 80 × 360', '# °', ['=20 ÷ 80', '=A÷2', '=20 × 4'], ['20 is ŉ kwart van 80 en ŉ kwart van 360° is 90°.', '20 is a quarter of 80 and a quarter of 360° is 90°.']),
+    c(4, ['ŉ Staaf op ŉ skaal in 5’s eindig halfpad tussen 20 en 25. Watter waarde is dit?', 'A bar on a scale in 5s ends halfway between 20 and 25. What value is that?'], '(20 + 25) ÷ 2', '#', ['=20', '=25', '=A+5'], ['Halfpad tussen 20 en 25: (20 + 25) ÷ 2 = 22,5.', 'Halfway between 20 and 25: (20 + 25) ÷ 2 = 22,5.']),
+    k(4, ['Watter grafiek is die beste om seuns en meisies langs mekaar vir verskillende kategorieë te vergelyk?', 'Which graph is best for comparing boys and girls side by side for different categories?'], ['ŉ Dubbel staafgrafiek', 'A double bar graph'], [['ŉ Piktogram met een prentjie', 'A pictogram with one picture'], ['ŉ Tellingstabel sonder getalle', 'A tally table without numbers'], ['ŉ Landkaart', 'A map']], ['Elke kategorie kry twee staafies langs mekaar: een vir elke groep.', 'Each category gets two bars next to each other: one for each group.']),
+    c(4, ['Graad 5: 12 seuns en 15 meisies. Graad 6: 18 seuns en 9 meisies. Hoeveel leerders in albei grade saam?', 'Grade 5: 12 boys and 15 girls. Grade 6: 18 boys and 9 girls. How many learners in both grades together?'], '12 + 15 + 18 + 9', '#', ['=27', '=12 + 15 + 18', '=A+9'], ['12 + 15 = 27 en 18 + 9 = 27: 54 altesaam.', '12 + 15 = 27 and 18 + 9 = 27: 54 altogether.']),
+    c(5, ['Dorp A het 2 400 van 8 000 mense wat die biblioteek gebruik; dorp B het 1 500 van 3 000. Met hoeveel persentasiepunte is B se aandeel groter?', 'Town A has 2 400 of 8 000 people using the library; town B has 1 500 of 3 000. By how many percentage points is B’s share bigger?'], '1 500 ÷ 3 000 × 100 − 2 400 ÷ 8 000 × 100', '#', ['=A+10', '=A×2', '=A−5'], ['A: 2 400 ÷ 8 000 = 0,3 oftewel 30%; B: 1 500 ÷ 3 000 = 0,5 oftewel 50%; 50 − 30 = 20 punte.', 'A: 2 400 ÷ 8 000 = 0,3 or 30%; B: 1 500 ÷ 3 000 = 0,5 or 50%; 50 − 30 = 20 points.']),
+    c(5, ['ŉ Grafiek wat by R120 begin wys R150 as 1,5 cm en R180 as 6 cm hoog. Met watter persentasie is R180 meer as R150?', 'A graph starting at R120 shows R150 as 1,5 cm and R180 as 6 cm tall. By what percentage is R180 more than R150?'], '(180 − 150) ÷ 150 × 100', '#%', ['=6 ÷ 1,5 × 100', '=180 − 150', '=A×2'], ['Die verskil is R30, en 30 ÷ 150 = 0,2: 20%. Die staafies lyk 4 keer so hoog (400%).', 'The difference is R30, and 30 ÷ 150 = 0,2: 20%. The bars look 4 times as tall (400%).']),
+    k(5, ['ŉ Opname van 20 leerders in een klas wys sokker as die modus. Watter gevolgtrekking is die beste?', 'A survey of 20 learners in one class shows football as the mode. Which conclusion is best?'], ['In hierdie klas het sokker gewen; ander klasse kan anders wees.', 'In this class football won; other classes may differ.'], [['Sokker is die gewildste sport in al die skole van die hele wêreld.', 'Football is the most popular sport in all the schools of the whole world.'], ['Niemand in enige klas hou van ander sporte as sokker nie.', 'Nobody in any class likes other sports apart from football.'], ['Sokker sal volgende jaar nog baie gewilder as vandag wees.', 'Football will be even more popular next year than it is today.']], ['ŉ Klein steekproef gee net inligting oor daardie groep.', 'A small sample gives information only about that group.']),
+  ],
+};
+
+export const UNITS_MATHS32: Unit[] = [u61, u62, u63, u64];
