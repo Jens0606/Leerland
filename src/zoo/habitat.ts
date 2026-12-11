@@ -1,0 +1,117 @@
+// What an animal needs from its enclosure, and how happy it should be as a result. Pure.
+import { ITEM } from './catalogue';
+import { speciesOf } from './data';
+import type { Exhibit, Layout } from './layout';
+import type { Habitat, Species, Terrain, Zoo, ZooAnimal } from './types';
+
+/** Which ground suits a habitat, and how well (1 is perfect). */
+export const SUITS: Record<Habitat, Partial<Record<Terrain, number>>> = {
+  savanna: { savanna: 1, grass: 0.5, sand: 0.3 },
+  forest: { forest: 1, grass: 0.5, jungle: 0.5 },
+  jungle: { jungle: 1, forest: 0.6, mud: 0.3 },
+  desert: { sand: 1, rock: 0.5, savanna: 0.4 },
+  arctic: { snow: 1, rock: 0.3 },
+  ocean: { ocean: 1 },
+  wetland: { mud: 1, water: 0.9, grass: 0.4 },
+  grass: { grass: 1, forest: 0.5, savanna: 0.5 },
+  rock: { rock: 1, grass: 0.4, sand: 0.3 },
+  aviary: { forest: 1, jungle: 1, grass: 0.8, savanna: 0.5 },
+  reptile: { sand: 1, rock: 1, jungle: 0.6, savanna: 0.6 },
+  farm: { grass: 1, savanna: 0.6, forest: 0.4 },
+};
+
+/** How well the ground of an enclosure suits a species, 0..1. Water tiles do not count against land animals (up to a third of the tiles). */
+export function groundFit(sp: Species, ex: Exhibit): number {
+  const suits = SUITS[sp.habitat];
+  const total = ex.tiles.length;
+  if (!total) return 0;
+  const wet = (ex.terrain.water ?? 0) + (ex.terrain.ocean ?? 0);
+  const aquatic = sp.habitat === 'ocean';
+  const denom = aquatic ? total : Math.max(1, total - Math.min(wet, Math.floor(total / 3)));
+  let sum = 0;
+  for (const [t, n] of Object.entries(ex.terrain) as Array<[Terrain, number]>) sum += (suits[t] ?? 0) * n;
+  return Math.min(1, sum / denom);
+}
+
+export function aviaryOk(ex: Exhibit): boolean {
+  const total = Object.values(ex.fence).reduce((a, b) => a + (b ?? 0), 0);
+  return total > 0 && (ex.fence.mesh ?? 0) === total;
+}
+
+export interface Needs {
+  /** 0..1 how well the ground suits */
+  fit: number;
+  /** free tiles per tile needed, capped at 1 */
+  space: number;
+  water: boolean;
+  shelter: boolean;
+  /** 0..1 */
+  social: number;
+  enrich: number;
+  /** a predator shares the enclosure with animals that are not predators */
+  mixed: boolean;
+  weakFence: boolean;
+  noMesh: boolean;
+  /** (for the card) the most important thing that is wrong, or null */
+  worst: null | 'ground' | 'space' | 'water' | 'shelter' | 'social' | 'mixed' | 'fence' | 'mesh' | 'enrich';
+}
+
+/** Tiles of an enclosure that are not covered by a thing. */
+export function freeTiles(ex: Exhibit): number {
+  let covered = 0;
+  for (const it of ex.items) {
+    const d = ITEM.get(it.kind);
+    if (d) covered += d.w * d.h;
+  }
+  return Math.max(0, ex.tiles.length - covered);
+}
+
+export function animalsIn(zoo: Zoo, L: Layout, ex: Exhibit): ZooAnimal[] {
+  return zoo.animals.filter((a) => {
+    const j = (Math.floor(a.y) - L.minY) * L.w + (Math.floor(a.x) - L.minX);
+    return j >= 0 && j < L.ex.length && L.ex[j] === ex.id;
+  });
+}
+
+/** The space an animal takes (a baby takes half). */
+export const room = (sp: Species, baby: boolean): number => sp.space * (baby ? 0.5 : 1);
+
+export function needsOf(_zoo: Zoo, ex: Exhibit, sp: Species, all: ZooAnimal[]): Needs {
+  const mine = all.filter((a) => a.sp === sp.id);
+  const needRoom = all.reduce((n, a) => n + room(speciesOf(a.sp) ?? sp, a.baby), 0);
+  const space = needRoom <= 0 ? 1 : Math.min(1, freeTiles(ex) / needRoom);
+  const water = !sp.needsWater || ex.water || sp.habitat === 'ocean';
+  const shelter = sp.habitat === 'ocean' || ex.shelters > 0;
+  const adults = mine.filter((a) => !a.baby).length || mine.length;
+  const social = adults >= sp.social[0] ? (adults >= sp.social[1] ? 1 : 0.9) : Math.max(0.2, (0.6 * adults) / Math.max(1, sp.social[0]));
+  const enrich = Math.min(1, ex.enrich / (3 + all.length));
+  const predators = all.some((a) => speciesOf(a.sp)?.predator);
+  const prey = all.some((a) => !speciesOf(a.sp)?.predator);
+  const mixed = predators && prey;
+  const weakFence = (sp.predator || sp.size >= 3) && ex.weakest < 3;
+  const noMesh = sp.habitat === 'aviary' && !aviaryOk(ex);
+  let fit = groundFit(sp, ex);
+  if (noMesh) fit *= 0.4;
+  let worst: Needs['worst'] = null;
+  if (mixed) worst = 'mixed';
+  else if (fit < 0.5) worst = noMesh ? 'mesh' : 'ground';
+  else if (!water) worst = 'water';
+  else if (space < 0.7) worst = 'space';
+  else if (!shelter) worst = 'shelter';
+  else if (social < 0.7) worst = 'social';
+  else if (weakFence) worst = 'fence';
+  else if (enrich < 0.3) worst = 'enrich';
+  return { fit, space, water, shelter, social, enrich, mixed, weakFence, noMesh, worst };
+}
+
+/** How happy the animal should be, 0..100, given what it needs and how it is right now. */
+export function targetHappy(a: ZooAnimal, n: Needs): number {
+  let v = 0.22 * (a.food / 100) + 0.22 * n.fit + 0.14 * n.space + 0.1 * n.social + 0.07 * (n.shelter ? 1 : 0) + 0.07 * (n.water ? 1 : 0) + 0.08 * n.enrich + 0.1 * (1 - a.dirt / 100);
+  v *= 0.6 + 0.4 * (a.health / 100);
+  if (n.mixed) v -= 0.35;
+  if (n.weakFence) v -= 0.05;
+  return Math.max(0, Math.min(100, Math.round(v * 100)));
+}
+
+/** What a visitor sees in an animal: its appeal, more when it is happy (and cute babies). */
+export const sightOf = (a: ZooAnimal, sp: Species): number => sp.appeal * (a.happy / 100) * (a.baby ? 1.3 : 1);

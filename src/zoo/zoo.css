@@ -1,0 +1,108 @@
+/* My Zoo (see view.ts). It borrows the farm's top bar, chips, tool bar, panels, cards and toasts. */
+.screen.zoo { background: linear-gradient(#bfe6f7, #d6efc0 20%, #c3e3a0); }
+.zoo-canvas { cursor: crosshair; }
+.zoo-corner { position: absolute; left: 0.6rem; bottom: 0.6rem; z-index: 5; display: flex; gap: 0.5rem; align-items: center; }
+.zoo-price-chip { min-height: 3rem; padding: 0.2rem 0.8rem 0.2rem 0.5rem; gap: 0.35rem; font-weight: 700; background: #fff7d6; }
+.zoo-price-chip img { width: 1.7rem !important; height: 1.7rem !important; }
+.value-dot { width: 0.9rem; height: 0.9rem; border-radius: 50%; background: #9e9e9e; display: inline-block; }
+.value-dot.free, .value-dot.cheap { background: #4caf50; }
+.value-dot.fair { background: #8bc34a; }
+.value-dot.pricey { background: #ffb300; }
+.value-dot.toomuch { background: #e53935; }
+.zoo-speed { min-height: 3rem; padding: 0.2rem 0.8rem; font-weight: 700; }
+.zoo-banner { position: absolute; top: 0.6rem; left: 50%; transform: translateX(-50%); z-index: 6; display: flex; align-items: center; gap: 0.6rem; background: #fffbe6; border: 3px solid #ffd54f; border-radius: 1.2rem; padding: 0.5rem 0.8rem; max-width: min(40rem, calc(100% - 7rem)); box-shadow: 0 0.4rem 1rem rgba(0, 0, 0, 0.2); }
+.zoo-banner[hidden] { display: none; }
+.zoo-banner { pointer-events: none; }
+.zoo-banner button { pointer-events: auto; }
+.zoo-banner .hint-pic { width: 2.2rem; height: 2.2rem; flex: none; }
+.hint-text { font-size: 1.1rem; line-height: 1.25; }
+.zoo-chip .chip-day { font-size: 0.8rem; opacity: 0.8; margin-left: 0.3rem; }
+.zoo-stars .star { font-size: 1.2rem; color: #cfd8dc; }
+.zoo-stars .star.on { color: #ffb300; }
+.zoo-tools { justify-content: safe center; }
+.zoo-tool { min-width: 4.2rem; }
+.zoo-modebar .mode-note { color: #c62828; font-weight: 700; max-width: 14rem; font-size: 0.95rem; }
+.zoo-modebar .btn.act.on, .zoo-tab.on { background: var(--sun); font-weight: 700; }
+.zoo-thumb { display: block; margin: 0 auto; }
+.zoo-swatch { display: inline-flex; align-items: center; justify-content: center; width: 3.6rem; height: 3.6rem; border-radius: 0.8rem; border: 3px solid rgba(0, 0, 0, 0.18); font-size: 1.6rem; }
+.swatch-pic { width: 2rem !important; height: 2rem !important; }
+.zoo-menu-body { overflow-y: auto; flex: 1; min-height: 0; padding-top: 0.5rem; }
+.zoo-panel.zoo-menu { height: min(46rem, 92dvh); display: flex; flex-direction: column; }
+.zoo-tabs { overflow-x: auto; scrollbar-width: none; flex: none; }
+.zoo-tabs .tab { flex: none; min-width: 5.2rem; flex-direction: column; font-size: 0.8rem; min-height: 3.6rem; }
+.zoo-groups { display: flex; gap: 0.4rem; overflow-x: auto; padding-bottom: 0.4rem; scrollbar-width: none; }
+.zoo-groups .btn { flex: none; }
+.zoo-grid { grid-template-columns: repeat(auto-fill, minmax(7.5rem, 1fr)); }
+.zoo-card { min-height: 9.5rem; }
+.zoo-card .about { font-size: 0.72rem; color: var(--soft); max-height: 3.5em; overflow: hidden; }
+.zoo-card .upkeep { color: var(--soft); font-size: 0.75rem; }
+.zoo-card.level { background: #f3ecd9; }
+.zoo-card.short .zoo-thumb { opacity: 0.75; }
+.zoo-card-head { display: flex; gap: 0.8rem; align-items: center; margin-bottom: 0.5rem; }
+.zoo-fact { font-size: 1.05rem; line-height: 1.3; margin: 0 0 0.3rem; }
+.zoo-sub { color: var(--soft); margin: 0.2rem 0 0.5rem; }
+.zoo-meters { display: grid; gap: 0.3rem; margin: 0.4rem 0 0.6rem; }
+.zoo-meter { display: grid; grid-template-columns: 7.5rem 1fr; align-items: center; gap: 0.5rem; }
+.meter-label { font-size: 0.95rem; }
+.meter-bar { display: block; height: 0.9rem; background: #e5e0cf; border-radius: 999px; overflow: hidden; }
+.meter-fill { display: block; height: 100%; border-radius: 999px; }
+.meter-fill.good { background: #66bb6a; }
+.meter-fill.mid { background: #ffca28; }
+.meter-fill.bad { background: #ef5350; }
+.zoo-needs { list-style: none; padding: 0; margin: 0.3rem 0; display: grid; gap: 0.15rem; }
+.zoo-needs .need { display: flex; gap: 0.4rem; align-items: baseline; flex-wrap: wrap; }
+.zoo-needs .need.ok .need-mark { color: #2e7d32; }
+.zoo-needs .need.bad { color: #b71c1c; }
+.zoo-needs .need.bad .need-mark { color: #c62828; font-weight: 700; }
+.zoo-needs small { color: var(--soft); }
+.zoo-ex-row { display: grid; grid-template-columns: 3rem 1fr; gap: 0.2rem 0.6rem; align-items: center; padding: 0.4rem 0; border-top: 1px solid #e6dfc8; }
+.zoo-ex-row .zoo-needs { grid-column: 1 / -1; }
+.zoo-actions { flex-wrap: wrap; justify-content: center; gap: 0.5rem; margin-top: 0.5rem; }
+.zoo-price-row { display: flex; align-items: center; justify-content: center; gap: 1rem; margin: 0.5rem 0; }
+.zoo-price-big { display: flex; align-items: center; gap: 0.5rem; font-size: 2.4rem; }
+.zoo-price-big img { width: 3rem !important; height: 3rem !important; }
+.zoo-price { width: 100%; height: 2.6rem; }
+.zoo-steps { display: flex; flex-wrap: wrap; gap: 0.4rem; justify-content: center; margin: 0.6rem 0; }
+.zoo-value { font-size: 1.15rem; font-weight: 700; text-align: center; padding: 0.4rem; border-radius: 0.8rem; background: #eef3e6; }
+.zoo-value.pricey { background: #fff3d1; }
+.zoo-value.toomuch { background: #fde0dd; }
+.zoo-staff-list { display: grid; gap: 0.4rem; margin: 0.4rem 0 0.8rem; }
+.zoo-staff-row { display: flex; align-items: center; gap: 0.6rem; padding: 0.4rem 0.8rem; border-radius: 1rem; min-height: 3.2rem; }
+.zoo-staff-row img { width: 2rem !important; height: 2rem !important; }
+.zoo-staff-row .price { margin-left: auto; }
+.panel-note.strike { background: #fff3d1; border-radius: 0.8rem; padding: 0.5rem; }
+.zoo-goals { display: grid; gap: 0.35rem; }
+.zoo-goal { display: grid; grid-template-columns: 1.4rem 1fr 6rem auto; align-items: center; gap: 0.5rem; padding: 0.3rem 0.5rem; border-radius: 0.8rem; background: #f6f1e0; }
+.zoo-goal.paid { opacity: 0.6; }
+.zoo-goal.ready { background: #fff3c4; }
+.goal-mark { color: #2e7d32; font-weight: 700; }
+.zoo-facts { display: grid; grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr)); gap: 0.3rem 1rem; margin: 0.6rem 0; }
+.zoo-fact-row { display: flex; justify-content: space-between; border-bottom: 1px dotted #d5cdb2; }
+.zoo-hist { display: flex; gap: 0.5rem; align-items: flex-end; height: 7rem; }
+.hist-bar { display: flex; flex-direction: column; justify-content: flex-end; align-items: center; flex: 1; height: 100%; }
+.hist-fill { display: block; width: 70%; background: #66bb6a; border-radius: 0.3rem 0.3rem 0 0; min-height: 2px; }
+.zoo-toast.zoo-no { background: #fdeceb; }
+.zoo-toast.zoo-yes { background: #eefae8; }
+.zoo-toast.zoo-warn { background: #fff3d1; }
+.dollars-won { background: #e8f5e9; }
+.island-stars.dollars img { display: inline-block; width: 1.1rem !important; height: 1.1rem !important; }
+@media (max-width: 40rem) {
+  .zoo .bar-mid > * { display: none; }
+  .zoo .bar-side { gap: 0.3rem; }
+  .zoo-chip { padding: 0.2rem 0.45rem 0.2rem 0.35rem; }
+  .zoo-chip .chip-day { display: none; }
+  .zoo-tool { min-width: 3.6rem; padding: 0.3rem 0.3rem; }
+  .zoo-tool .tool-name { font-size: 0.7rem; }
+  .zoo-meter { grid-template-columns: 5.5rem 1fr; }
+  .zoo-goal { grid-template-columns: 1.2rem 1fr auto; }
+  .zoo-goal .goal-bar { display: none; }
+  .zoo-banner { width: calc(100% - 4.5rem); max-width: none; left: 0.4rem; transform: none; flex-wrap: wrap; padding: 0.4rem 0.6rem; gap: 0.3rem 0.5rem; }
+  .zoo-banner .hint-text { flex: 1 1 10rem; font-size: 0.9rem; }
+  .zoo-banner .hint-pic { width: 1.6rem; height: 1.6rem; }
+  .zoo .bar-side { flex-wrap: nowrap; min-width: 0; }
+  .zoo-chip { font-size: 0.9rem; gap: 0.2rem; }
+  .star-chip { min-width: 3rem; }
+  .zoo-chip .pic { width: 1.4rem; height: 1.4rem; }
+  .zoo-stars .star { font-size: 0.95rem; }
+  .zoo-stars .star:not(.on) { display: none; }
+}
