@@ -305,4 +305,121 @@ const u58: Unit = {
   ],
 };
 
-export const UNITS_MATHS31: Unit[] = [u56, u57, u58];
+
+// ───────────────────────── 59: views of objects ─────────────────────────
+/** an isometric stair of cubes: columns of 1, 2 and 3 in a row going back to the right */
+const STAIR_ISO = (() => {
+  const s = 42, dx = s * Math.cos(Math.PI / 6), dy = s / 2;
+  let out = '';
+  for (let i = 2; i >= 0; i--) {
+    const X = 120 + i * dx, Y = 250 - i * dy;
+    for (let z = 0; z <= i; z++) {
+      const yb = Y - z * s;
+      out += poly([[X, yb], [X + dx, yb - dy], [X + dx, yb - dy - s], [X, yb - s]], '#a9d3f5'); // front-facing (right) face
+      out += poly([[X, yb], [X - dx, yb - dy], [X - dx, yb - dy - s], [X, yb - s]], '#7fb2e5'); // end (left) face
+      out += poly([[X, yb - s], [X + dx, yb - s - dy], [X, yb - s - 2 * dy], [X - dx, yb - s - dy]], '#ffe7a8'); // top
+    }
+  }
+  return out;
+})();
+const THREE_VIEWS = (() => {
+  const q = 36;
+  let o = '';
+  for (let i = 0; i < 3; i++) o += rect(40 + i * q, 40, q, q, COL.yel);
+  for (let i = 0; i < 3; i++) for (let j = 0; j <= i; j++) o += rect(40 + i * q, 200 - (j + 1) * q, q, q, COL.blue);
+  for (let j = 0; j < 3; j++) o += rect(250, 200 - (j + 1) * q, q, q, COL.grn);
+  return o;
+})();
+
+const u59: Unit = {
+  id: 'maths-views-of-objects',
+  title: B('Aansigte van voorwerpe', 'Views of objects'),
+  blurb: B('Hoe lyk ŉ blikkie van bo? En van die kant?', 'What does a tin look like from above? And from the side?'),
+  pic: 'eyes',
+  ages: ['9-11'],
+  caps: [cap(4, 3, 'Views of objects'), cap(5, 3, 'Views of objects'), cap(6, 1, 'Views of objects')],
+  pages: [
+    pg(
+      ['Een voorwerp, baie aansigte', 'One object, many views'],
+      [
+        'ŉ Voorwerp lyk anders as jy van ŉ ander plek daarna kyk. Ons praat van die voor-aansig, sy-aansig en die bo-aansig (van direk bo af, soos ŉ voël sou sien).\n\nŉ Bal lyk van elke kant soos ŉ sirkel. ŉ Blikkie wat regop staan: van bo ŉ sirkel, van die kant ŉ reghoek. ŉ Keël (soos ŉ ysroomhoringetjie) wat op sy basis staan: van bo ŉ sirkel met ŉ kolletjie in die middel, van die kant ŉ driehoek. ŉ Kubus lyk van enige kant soos ŉ vierkant.',
+        'An object looks different when you look at it from another place. We talk about the front view, the side view and the top view (from straight above, as a bird would see it).\n\nA ball looks like a circle from every side. A tin standing upright: from above a circle, from the side a rectangle. A cone (like an ice-cream cone) standing on its base: from above a circle with a dot in the middle, from the side a triangle. A cube looks like a square from any side.',
+      ],
+      { pic: 'eyes', fun: ['ŉ Vliegtuig se foto van bo af word ŉ lugfoto genoem: dit is ŉ bo-aansig van ŉ hele dorp.', 'A photograph taken from an aeroplane is called an aerial photograph: it is a top view of a whole town.'] },
+    ),
+    pg(
+      ['Blokkies stapel', 'Stacking cubes'],
+      [
+        'Bou ŉ rytjie van drie kolomme blokkies: 1, 2 en 3 blokkies hoog.\n\nVan die voorkant sien jy ŉ trap: kolomme van 1, 2 en 3 vierkante. Van bo sien jy 3 vierkante in ŉ ry, want jy kyk reg af. Van die regterkant sien jy net die langste kolom van 3 vierkante, want dit versteek die ander.\n\nOm die blokkies te tel: 1 + 2 + 3 = 6 blokkies.',
+        'Build a row of three columns of cubes: 1, 2 and 3 cubes high.\n\nFrom the front you see a staircase: columns of 1, 2 and 3 squares. From above you see 3 squares in a row, because you look straight down. From the right-hand side you see only the tallest column of 3 squares, because it hides the others.\n\nTo count the cubes: 1 + 2 + 3 = 6 cubes.',
+      ],
+      {
+        diagram: {
+          svg: STAIR_ISO,
+          parts: [
+            part('c1', 122, 195, ['Kolom van 1', 'Column of 1'], ['Die voorste, laagste kolom: een blokkie.', 'The front, lowest column: one cube.']),
+            part('c2', 164, 152, ['Kolom van 2', 'Column of 2'], ['Die middelste kolom: twee blokkies op mekaar.', 'The middle column: two cubes on top of each other.']),
+            part('c3', 206, 110, ['Kolom van 3', 'Column of 3'], ['Die agterste kolom: drie blokkies hoog.', 'The back column: three cubes high.']),
+            part('top', 206, 38, ['Bo-vlakke', 'Top faces'], ['Wat jy van direk bo sien: drie vierkante in ŉ ry.', 'What you see from directly above: three squares in a row.']),
+            part('front', 140, 232, ['Voor-vlakke', 'Front faces'], ['Wat jy van voor sien: ŉ trap van 1, 2 en 3 vierkante.', 'What you see from the front: a staircase of 1, 2 and 3 squares.']),
+          ],
+        },
+      },
+    ),
+    pg(
+      ['Bo, voor en kant', 'Top, front and side'],
+      [
+        'Ons teken die drie aansigte plat langs mekaar.\n\nBo-aansig (geel): drie vierkante in ŉ ry.\nVoor-aansig (blou): ŉ trap van 1, 2 en 3 vierkante.\nSy-aansig (groen): ŉ kolom van 3 vierkante.\n\nElke aansig wys net twee afmetings. Die voor-aansig wys lengte en hoogte; die bo-aansig lengte en diepte; die sy-aansig diepte en hoogte. Saam vertel hulle die hele storie van die vorm.',
+        'We draw the three views flat next to each other.\n\nTop view (yellow): three squares in a row.\nFront view (blue): a staircase of 1, 2 and 3 squares.\nSide view (green): a column of 3 squares.\n\nEach view shows only two dimensions. The front view shows length and height; the top view length and depth; the side view depth and height. Together they tell the whole story of the shape.',
+      ],
+      {
+        diagram: {
+          svg: THREE_VIEWS,
+          parts: [
+            part('top', 94, 58, ['Bo-aansig', 'Top view'], ['Drie vierkante in ŉ ry: so lank is die rytjie en een blokkie diep.', 'Three squares in a row: the row is that long and one cube deep.']),
+            part('front', 76, 182, ['Voor-aansig', 'Front view'], ['ŉ Trap: kolomme van 1, 2 en 3 blokkies.', 'A staircase: columns of 1, 2 and 3 cubes.']),
+            part('side', 268, 146, ['Sy-aansig', 'Side view'], ['Een kolom van 3 vierkante: die hoogste kolom versteek die ander.', 'One column of 3 squares: the tallest column hides the others.']),
+            part('tall', 130, 128, ['Die hoogste kolom', 'The tallest column'], ['Dit bepaal die hoogte van die sy-aansig.', 'It decides the height of the side view.']),
+            part('row', 58, 58, ['Die ry', 'The row'], ['Die bo-aansig wys die voetspoor van die stapel.', 'The top view shows the footprint of the stack.']),
+          ],
+        },
+      },
+    ),
+    pg(
+      ['Plekke, versamelings en planne', 'Places, collections and plans'],
+      [
+        'Die aansig hang af van waar jy staan. As jy agter ŉ bus staan, sien jy sy agterkant; langs hom sien jy die sykant.\n\nŉ Versameling voorwerpe kan mekaar versteek: ŉ hoë blikkie voor ŉ lae boks versteek dit van voor, maar van bo sien jy albei.\n\nŉ Plan is ŉ bo-aansig van ŉ kamer of gebou: banke is reghoeke, ŉ ronde tafel is ŉ sirkel. Landkaarte en lugfoto’s is ook bo-aansigte.\n\nŉ Gekombineerde voorwerp: ŉ bal bo-op ŉ kubus lyk van voor soos ŉ sirkel op ŉ vierkant; van bo ŉ sirkel binne ŉ vierkant.',
+        'The view depends on where you stand. If you stand behind a bus, you see its back; beside it you see the side.\n\nA collection of objects can hide each other: a tall tin in front of a low box hides it from the front, but from above you see both.\n\nA plan is a top view of a room or a building: desks are rectangles, a round table is a circle. Maps and aerial photographs are also top views.\n\nA combined object: a ball on top of a cube looks from the front like a circle on a square; from above a circle inside a square.',
+      ],
+      { pic: 'house-with-garden' },
+    ),
+  ],
+  asks: [
+    k(1, ['Jy kyk reg af op ŉ blikkie boontjies wat regop staan. Watter vorm sien jy?', 'You look straight down at a tin of beans standing upright. Which shape do you see?'], ['ŉ Sirkel', 'A circle'], [['ŉ Vierkant', 'A square'], ['ŉ Driehoek', 'A triangle'], ['ŉ Reghoek', 'A rectangle']], ['Die bokant van ŉ blikkie is ŉ sirkel.', 'The top of a tin is a circle.'], 'canned-food'),
+    k(1, ['ŉ Bal lyk van voor, van die kant en van bo soos ŉ…', 'A ball looks from the front, the side and the top like a…'], ['sirkel', 'circle'], [['vierkant', 'square'], ['driehoek', 'triangle'], ['reghoek', 'rectangle']], ['ŉ Bal is rond van alle kante.', 'A ball is round from all sides.'], 'soccer-ball'),
+    k(1, ['Wat noem ons die aansig van direk bo af?', 'What do we call the view from directly above?'], ['Die bo-aansig', 'The top view'], [['Die voor-aansig', 'The front view'], ['Die sy-aansig', 'The side view'], ['Die agter-aansig', 'The back view']], ['Dit is wat ŉ voël sou sien terwyl dit bo die voorwerp vlieg.', 'It is what a bird would see flying above the object.']),
+    k(1, ['Jy kyk van die kant af na ŉ keël wat op sy basis staan. Wat sien jy?', 'You look from the side at a cone standing on its base. What do you see?'], ['ŉ Driehoek', 'A triangle'], [['ŉ Sirkel', 'A circle'], ['ŉ Vierkant', 'A square'], ['ŉ Reghoek', 'A rectangle']], ['Die kant van ŉ keël loop na ŉ punt, soos ŉ driehoek.', 'The side of a cone runs up to a point, like a triangle.']),
+    k(2, ['Jy kyk van bo af na ŉ keël wat op sy basis staan. Wat sien jy?', 'You look from above at a cone standing on its base. What do you see?'], ['ŉ Sirkel met ŉ kolletjie in die middel', 'A circle with a dot in the middle'], [['ŉ Driehoek met ŉ kolletjie in die middel', 'A triangle with a dot in the middle'], ['ŉ Vierkant met ŉ kolletjie in die middel', 'A square with a dot in the middle'], ['ŉ Reghoek met ŉ kolletjie in die middel', 'A rectangle with a dot in the middle']], ['Die basis is ŉ sirkel en die punt is reg bo die middel.', 'The base is a circle and the point is right above the middle.']),
+    k(2, ['Watter voorwerp lyk van voor, van die kant én van bo soos ŉ vierkant?', 'Which object looks like a square from the front, the side AND the top?'], ['ŉ Kubus', 'A cube'], [['ŉ Silinder', 'A cylinder'], ['ŉ Keël', 'A cone'], ['ŉ Bol', 'A sphere']], ['Al ses vlakke van ŉ kubus is vierkante.', 'All six faces of a cube are squares.']),
+    k(2, ['ŉ Baksteen lê plat. Wat sien jy van bo?', 'A brick lies flat. What do you see from above?'], ['ŉ Lang reghoek', 'A long rectangle'], [['ŉ Groot vierkant', 'A big square'], ['ŉ Klein sirkel', 'A small circle'], ['ŉ Skerp driehoek', 'A sharp triangle']], ['Die grootste vlak van ŉ baksteen is ŉ lang reghoek.', 'The biggest face of a brick is a long rectangle.'], 'brick'),
+    k(2, ['ŉ Tent het die vorm van ŉ driehoekige prisma. As jy na die driehoekige punt kyk, wat sien jy?', 'A tent is shaped like a triangular prism. If you look at its triangular end, what do you see?'], ['ŉ Driehoek', 'A triangle'], [['ŉ Lang reghoek', 'A long rectangle'], ['ŉ Ronde sirkel', 'A round circle'], ['ŉ Vyfhoek', 'A pentagon']], ['Die punte van ŉ driehoekige prisma is driehoeke.', 'The ends of a triangular prism are triangles.'], 'tent'),
+    c(2, ['ŉ Ry blokkies het kolomme van 1, 2 en 3 blokkies. Hoeveel blokkies altesaam?', 'A row of cubes has columns of 1, 2 and 3 cubes. How many cubes altogether?'], '1 + 2 + 3', '#', ['=3', '=A+1', '=A−1'], ['1 + 2 + 3 = 6.', '1 + 2 + 3 = 6.']),
+    k(2, ['Hoe lyk die voor-aansig van kolomme van 1, 2 en 3 blokkies (links na regs)?', 'What does the front view of columns of 1, 2 and 3 cubes (left to right) look like?'], ['ŉ Trap wat van links na regs opgaan', 'A staircase going up from left to right'], [['Drie vierkante in ŉ ry', 'Three squares in a row'], ['ŉ Enkele vierkant', 'A single square'], ['ŉ Trap wat van links na regs afgaan', 'A staircase going down from left to right']], ['Die kolomme word hoër na regs: 1, 2, 3.', 'The columns get taller towards the right: 1, 2, 3.']),
+    k(3, ['Jy kyk na dieselfde stapel (1, 2, 3) van die regterkant. Wat sien jy?', 'You look at the same stack (1, 2, 3) from the right-hand side. What do you see?'], ['ŉ Kolom van 3 vierkante', 'A column of 3 squares'], [['ŉ Kolom van 1 enkele vierkant', 'A column of 1 single square'], ['ŉ Ry van 3 vierkante', 'A row of 3 squares'], ['ŉ Trap van 1, 2 en 3', 'A staircase of 1, 2 and 3']], ['Die hoogste kolom is die naaste en versteek die ander twee.', 'The tallest column is the nearest and hides the other two.']),
+    k(3, ['Hoe lyk dieselfde stapel van direk bo?', 'What does the same stack look like from directly above?'], ['ŉ Ry van drie vierkante', 'A row of three squares'], [['ŉ Trap van vierkante', 'A staircase of squares'], ['Net een enkele vierkant', 'Just one single square'], ['ŉ Kolom van 3 vierkante', 'A column of 3 squares']], ['Van bo sien jy net die voetspoor: 3 kolomme in ŉ ry.', 'From above you see only the footprint: 3 columns in a row.']),
+    c(3, ['ŉ Bo-aansig wys hoeveel blokkies op elke vierkant gestapel is: boonste ry 2 en 3, onderste ry 1 en 2. Hoeveel blokkies altesaam?', 'A top view shows how many cubes are stacked on each square: top row 2 and 3, bottom row 1 and 2. How many cubes altogether?'], '2 + 3 + 1 + 2', '#', ['=2 × 2', '=3', '=A+1'], ['2 + 3 = 5 in die boonste ry en 1 + 2 = 3 in die onderste ry: 8.', '2 + 3 = 5 in the top row and 1 + 2 = 3 in the bottom row: 8.']),
+    k(3, ['ŉ Blikkie sop staan op ŉ vierkantige boks (die blikkie is smaller as die boks). Wat sien jy van bo?', 'A tin of soup stands on a square box (the tin is narrower than the box). What do you see from above?'], ['ŉ Sirkel binne ŉ vierkant', 'A circle inside a square'], [['ŉ Vierkant binne ŉ sirkel', 'A square inside a circle'], ['Net ŉ sirkel', 'Only a circle'], ['Twee vierkante', 'Two squares']], ['Die sirkel van die blikkie sit binne die vierkant van die boks.', 'The circle of the tin sits inside the square of the box.']),
+    c(3, ['Die voor-aansig van ŉ enkele ry stapels wys kolomhoogtes van 2, 4 en 1. Hoeveel blokkies is dit?', 'The front view of a single row of stacks shows column heights of 2, 4 and 1. How many cubes is that?'], '2 + 4 + 1', '#', ['=4', '=2 × 4 × 1', '=A−1'], ['2 + 4 + 1 = 7.', '2 + 4 + 1 = 7.']),
+    k(3, ['ŉ Tent (driehoekige prisma) lê op sy reghoekige kant. Jy kyk na die lang sy van die tent. Wat sien jy?', 'A tent (triangular prism) lies on its rectangular side. You look at the long side of the tent. What do you see?'], ['ŉ Reghoek', 'A rectangle'], [['ŉ Groot driehoek', 'A big triangle'], ['ŉ Klein sirkel', 'A small circle'], ['ŉ Vyfhoek', 'A pentagon']], ['Die lang vlakke van ŉ prisma is reghoeke.', 'The long faces of a prism are rectangles.'], 'tent'),
+    k(4, ['ŉ Voorwerp lyk van bo soos ŉ sirkel en van voor soos ŉ reghoek. Watter een is dit moontlik?', 'An object looks like a circle from above and a rectangle from the front. Which could it be?'], ['ŉ Regop silinder', 'An upright cylinder'], [['ŉ Keël met sy punt na bo', 'A cone with its point up'], ['ŉ Bol, soos ŉ bal', 'A sphere, like a ball'], ['ŉ Kubus, soos ŉ dobbelsteen', 'A cube, like a dice']], ['Net ŉ silinder het ŉ sirkel bo-aansig en ŉ reghoek voor-aansig.', 'Only a cylinder has a circle top view and a rectangle front view.']),
+    k(4, ['ŉ Voorwerp lyk van voor soos ŉ driehoek en van bo soos ŉ vierkant (met lyne van die hoeke na die middel). Watter een is dit?', 'An object looks like a triangle from the front and like a square from above (with lines from the corners to the middle). Which one is it?'], ['ŉ Piramide met ŉ vierkantige basis', 'A pyramid with a square base'], [['ŉ Keël met ŉ ronde basis', 'A cone with a round base'], ['ŉ Driehoekige prisma (ŉ tent)', 'A triangular prism (a tent)'], ['ŉ Kubus met ses vierkantige vlakke', 'A cube with six square faces']], ['Die vier driehoekige sye kom by die punt bymekaar, so jy sien lyne van die hoeke na die middel.', 'The four triangular sides meet at the point, so you see lines from the corners to the middle.']),
+    c(4, ['Die voor-aansig van vier kolomme (1, 3, 2 en 3 blokkies) in ŉ ry. Uit hoeveel vierkante bestaan die voor-aansig?', 'The front view of four columns (1, 3, 2 and 3 cubes) in a row. How many squares does the front view show?'], '1 + 3 + 2 + 3', '#', ['=4', '=3', '=A−1'], ['Elke kolom wys sy hoogte: 1 + 3 + 2 + 3 = 9 vierkante.', 'Each column shows its height: 1 + 3 + 2 + 3 = 9 squares.']),
+    k(4, ['ŉ Blikkie lê op sy kant. Wat sien jy van bo?', 'A tin lies on its side. What do you see from above?'], ['ŉ Reghoek', 'A rectangle'], [['ŉ Ronde sirkel', 'A round circle'], ['ŉ Skerp driehoek', 'A sharp triangle'], ['ŉ Ovaal vorm', 'An oval shape']], ['ŉ Silinder wat lê, lyk van bo soos sy kant: ŉ reghoek.', 'A cylinder lying down looks from above like its side: a rectangle.'], 'canned-food'),
+    c(4, ['ŉ Soliede blok is 3 blokkies lank, 3 wyd en 2 hoog. Een hoekkolom van 2 blokkies word verwyder. Hoeveel blokkies bly oor?', 'A solid block is 3 cubes long, 3 wide and 2 high. One corner column of 2 cubes is removed. How many cubes are left?'], '3 × 3 × 2 − 2', '#', ['=3 × 3 × 2', '=A−1', '=3 × 3 × 2 − 1'], ['3 × 3 × 2 = 18 blokkies; 18 − 2 = 16.', '3 × 3 × 2 = 18 cubes; 18 − 2 = 16.']),
+    c(5, ['Die voor-aansig toon kolomhoogtes van 3, 2 en 1. Wat is die kleinste aantal blokkies waaruit die stapel kan bestaan?', 'The front view shows column heights of 3, 2 and 1. What is the smallest number of cubes the stack can be made of?'], '3 + 2 + 1', '#', ['=3', '=3 × 3', '=A+1'], ['Elke kolom het ten minste die hoogte wat jy sien: 3 + 2 + 1 = 6.', 'Each column has at least the height you see: 3 + 2 + 1 = 6.']),
+    c(5, ['Die voor-aansig toon kolomhoogtes van 3, 2 en 1 en die stapel is presies 2 blokkies diep. Wat is die grootste aantal blokkies?', 'The front view shows column heights of 3, 2 and 1 and the stack is exactly 2 cubes deep. What is the largest number of cubes?'], '2 × (3 + 2 + 1)', '#', ['=3 + 2 + 1', '=2 × 3 + 2 + 1', '=A+2'], ['As beide rye vol is: 2 × 6 = 12 blokkies.', 'If both rows are full: 2 × 6 = 12 cubes.']),
+    c(5, ['ŉ Kubus van 4 × 4 × 4 klein blokkies word van buite geverf. Hoeveel klein blokkies het geen verf nie?', 'A cube of 4 × 4 × 4 small cubes is painted on the outside. How many small cubes have no paint?'], '(4 − 2) × (4 − 2) × (4 − 2)', '#', ['=4 × 4 × 4', '=A×2', '=A−2'], ['Net die binneste 2 × 2 × 2 blokkies is nêrens van buite sigbaar nie: 8.', 'Only the inner 2 × 2 × 2 cubes are not visible from outside anywhere: 8.']),
+  ],
+};
+
+export const UNITS_MATHS31: Unit[] = [u56, u57, u58, u59];
