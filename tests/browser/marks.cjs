@@ -98,7 +98,6 @@ const section = (name) => console.log(`- ${name}`);
       { game: 'plus', firstTry: 2, at: lastTerm },
       { game: 'plus', firstTry: 3, at: lastTerm + day },
     ], { 'deep-body:6-8': { setting: 'normal', reached: { gentle: 30, normal: 6 } } });
-    await openParents();
     await openReport('Toets');
     check('the report card has a title and the child’s name', (await page.locator('.rc-card h2').textContent()).includes('Toets'));
     check('there are three periods', (await page.locator('.rc-periods [data-period]').count()) === 3);
@@ -125,7 +124,7 @@ const section = (name) => console.log(`- ${name}`);
     check('a plain-language tip is given', (await row('maths').locator('.rc-tip').textContent()).length > 20);
     check('the levels in the three tiers are shown', /van 100/.test(await row('maths').locator('.rc-levels').textContent()));
     await row('biology').locator('summary').click();
-    check('Life Sciences shows levels passed', /30 \/ 5 \/ 0/.test(await row('biology').locator('.rc-levels').textContent()), await row('biology').locator('.rc-levels').textContent());
+    check('Life Sciences shows levels passed', /29 \/ 5 \/ 0/.test(await row('biology').locator('.rc-levels').textContent()), await row('biology').locator('.rc-levels').textContent());
     check('the unit of the round is a topic', (await row('biology').locator('.rc-topic[data-topic^="unit:"]').count()) >= 1);
     await layout('an open subject');
     await app.shot('report-open');

@@ -99,9 +99,11 @@ export function tasksSection(p: Profile, initial: TaskStore, onChange: (store: T
   const card = h('section', { class: 'card rc-tasks', 'data-section': 'tasks' });
   let open: string | null = null;
 
-  const taskRow = (task: OfflineTask): HTMLElement => {
+  const taskRow = (task: OfflineTask, inWaiting: boolean): HTMLElement => {
+    // (a task that waits for a mark is in both lists: its form opens in the first one only)
+    const isWaiting = task.id in store.shown && !(task.id in store.marked);
     const row = h('div', { class: 'task-row', 'data-task': task.id, 'data-done': String(task.id in store.marked), 'data-waiting': String(task.id in store.shown && !(task.id in store.marked)) });
-    if (open === task.id) {
+    if (open === task.id && (inWaiting || !isWaiting)) {
       row.append(h('strong', {}, task.title[l]), h('small', {}, task.say[l]), rubricForm(task, store, async (scores) => {
         store = withMark(store, task, scores, Date.now());
         await saveTaskStore(p.id, store);
@@ -133,15 +135,15 @@ export function tasksSection(p: Profile, initial: TaskStore, onChange: (store: T
     const waiting = waitingTasks(store, taskById);
     const wait = h('div', { class: 'task-list waiting', 'data-count': waiting.length });
     if (waiting.length === 0) wait.append(h('p', { class: 'empty' }, ui('tasksNoneWaiting')));
-    for (const x of waiting) wait.append(taskRow(x));
+    for (const x of waiting) wait.append(taskRow(x, true));
     const subjects = h('div', { class: 'task-subjects' });
     for (const s of MARK_SUBJECTS) {
       const list = tasksFor(s, p.age);
       if (list.length === 0) continue;
       const done = list.filter((x) => x.id in store.marked).length;
-      const det = h('details', { class: 'task-subject', 'data-subject': s, open: list.some((x) => x.id === open) },
+      const det = h('details', { class: 'task-subject', 'data-subject': s, open: list.some((x) => x.id === open && !(x.id in store.shown && !(x.id in store.marked))) },
         h('summary', {}, `${MARK_SUBJECT_NAME[s as MarkSubject][l]} · ${done}/${list.length}`),
-        h('div', { class: 'task-list' }, ...list.map((x) => taskRow(x))));
+        h('div', { class: 'task-list' }, ...list.map((x) => taskRow(x, false))));
       subjects.append(det);
     }
     card.replaceChildren(h('h2', {}, ui('tasksTitle')), h('small', {}, ui('tasksIntro')), h('h3', {}, ui('tasksWaiting')), wait, subjects);

@@ -99,7 +99,8 @@ export async function reportScreen(args: string[]): Promise<Screen> {
   box.hidden = true;
   let text = '';
 
-  const reportOf = (period: Period): PeriodReport => periodReport(data.rounds, markedTasks(store), data.ctx, now, period, data.progress);
+  // (a mark that was just saved is later than the moment the screen opened, so the clock is read again)
+  const reportOf = (period: Period): PeriodReport => periodReport(data.rounds, markedTasks(store), data.ctx, Math.max(now, Date.now()), period, data.progress);
 
   const draw = () => {
     const period = periods.find((x) => x.id === current)!;

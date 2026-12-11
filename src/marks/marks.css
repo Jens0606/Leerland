@@ -69,10 +69,12 @@
 .offline-card[data-state="waiting"] { border-style: solid; }
 
 @media (max-width: 40rem) {
-  .rc-subject > summary { grid-template-columns: minmax(0, 1fr) 3.4rem 2rem 1.4rem; }
-  .rc-subject .rc-bar { grid-column: 1 / 4; }
-  .rc-subject .rc-meta { grid-column: 4 / 5; grid-row: 2; text-align: right; font-size: 0.75rem; }
-  .rc-subject > summary { row-gap: 0.1rem; }
+  .rc-subject > summary { grid-template-columns: minmax(0, 1fr) auto auto auto; row-gap: 0.15rem; column-gap: 0.4rem; }
+  .rc-name { overflow-wrap: anywhere; font-size: 0.95rem; }
+  .rc-mark { min-width: 2.6rem; }
+  .rc-subject .rc-bar { grid-column: 1 / 5; }
+  .rc-subject .rc-meta { grid-column: 1 / 5; text-align: left; font-size: 0.78rem; }
+  .rc-subject .rc-meta:empty { display: none; }
   .rc-detail { padding-left: 0.4rem; }
   .rc-cover-subject > summary { grid-template-columns: 1fr; gap: 0.2rem; }
   .offline-card { flex-wrap: wrap; }
