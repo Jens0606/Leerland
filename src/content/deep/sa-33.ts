@@ -326,4 +326,120 @@ const elections: Unit = {
     Q(5, `'n Land hou 'n verkiesing, maar net vriende van die regering mag stem. Watter beginsel faal?`, `A country holds an election, but only friends of the government may vote. Which principle fails?`, `Dat die verkiesing vry en regverdig is`, `That the election is free and fair`, [`Dat daar 'n stembrief gedruk word`, `Dat daar 'n stembus op die tafel is`, `Dat daar 'n datum in die kalender is`], [`That a ballot paper has been printed`, `That there is a ballot box on the table`, `That there is a date on the calendar`], `Almal moet kan stem.`, `Everyone must be able to vote.`),
   ],
 };
-export const UNITS_SA33: Unit[] = [meetings, sailor, elections];
+
+// ───────────── Rules, laws and the courts ─────────────
+const box = (x: number, y: number, w: number, h: number, fill: string) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" fill="${fill}" stroke="#333" stroke-width="2.5"/>`;
+const arrow = (x1: number, y1: number, x2: number, y2: number) => `<path d="M${x1} ${y1} L${x2} ${y2}" stroke="#333" stroke-width="3"/><polygon points="${x2},${y2} ${x2 - 9},${y2 - 6} ${x2 - 9},${y2 + 6}" fill="#333"/>`;
+const justice: Unit = {
+  id: 'sa-justice-system',
+  title: B(`Reëls, wette en die howe: hoe werk die regstelsel?`, `Rules, laws and the courts: how the justice system works`),
+  blurb: B(`Van polisie tot regter: hoe kry mense regverdigheid?`, `From police to judge: how do people get justice?`),
+  pic: 'balance-scale',
+  ages: ['9-11'],
+  caps: [
+    { grade: 6, term: 3, subject: 'Social Sciences', topic: 'Importance of rules and laws; the legal system; equality before the law' },
+    { grade: 6, term: 3, subject: 'Social Sciences', topic: 'The Constitutional Court and the courts of South Africa' },
+  ],
+  pages: [
+    {
+      title: B(`Van huisreëls tot wette`, `From house rules to laws`),
+      pic: 'house',
+      text: B(
+        `Waar mense saamleef, is reëls nodig. By die huis is daar huisreëls, by die skool skoolreëls, en vir die hele land is daar wette. Wette word deur die Parlement gemaak en geld vir almal. Hulle sê wat toegelaat is, soos om by 'n rooi robot te stop, en wat verbode is, soos diefstal.\n\nAs jy 'n wet oortree, is daar gevolge. 'n Persoon wat daarvan beskuldig word, kry nie dadelik straf nie. Dit word eers deur die howe beslis, sodat dit regverdig is. Almal is gelyk voor die wet: die president en 'n skoolkind val onder dieselfde wette.`,
+        `Where people live together, rules are needed. At home there are house rules, at school school rules, and for the whole country there are laws. Laws are made by Parliament and apply to everyone. They say what is allowed, like stopping at a red traffic light, and what is forbidden, like stealing.\n\nIf you break a law there are consequences. A person who is accused is not punished at once. First the courts decide, so that it is fair. Everyone is equal before the law: the president and a schoolchild fall under the same laws.`,
+      ),
+    },
+    {
+      title: B(`Van misdaad tot hof`, `From crime to court`),
+      pic: 'police-officer',
+      diagram: {
+        svg:
+          `<rect x="0" y="0" width="400" height="300" fill="#f1f5f9"/>` +
+          box(14, 60, 70, 50, '#cfe0f5') + box(110, 60, 70, 50, '#fde7a8') + box(206, 60, 70, 50, '#d9efc9') + box(302, 60, 84, 50, '#f2d4c6') +
+          arrow(84, 85, 108, 85) + arrow(180, 85, 204, 85) + arrow(276, 85, 300, 85) +
+          box(206, 170, 70, 50, '#e6d3f0') + `<path d="M241 112 L241 168" stroke="#333" stroke-width="3" stroke-dasharray="5 4"/>` +
+          box(110, 170, 70, 50, '#fdf3d6') +
+          `<circle cx="49" cy="85" r="10" fill="#4a90c9" stroke="#333" stroke-width="2"/><rect x="132" y="74" width="26" height="22" fill="#fff" stroke="#333" stroke-width="2"/><polygon points="226,96 241,70 256,96" fill="#a56d3b" stroke="#333" stroke-width="2"/><circle cx="344" cy="82" r="11" fill="#fff" stroke="#333" stroke-width="2"/>`,
+        parts: [
+          { id: 'police', x: 49, y: 85, name: B(`Polisie`, `Police`), info: B(`Hulle ondersoek die misdaad en maak 'n verdagte vas as daar bewyse is.`, `They investigate the crime and arrest a suspect if there is evidence.`) },
+          { id: 'prosecutor', x: 145, y: 85, name: B(`Aanklaer (NVO)`, `Prosecutor (NPA)`), info: B(`Die Nasionale Vervolgingsgesag besluit of die saak voor 'n hof kom en lei die saak vir die staat.`, `The National Prosecuting Authority decides whether the case goes to court and presents it for the state.`) },
+          { id: 'court', x: 241, y: 85, name: B(`Hof`, `Court`), info: B(`'n Magistraat of regter luister na albei kante en beslis.`, `A magistrate or judge listens to both sides and decides.`) },
+          { id: 'verdict', x: 344, y: 82, name: B(`Uitspraak`, `Verdict`), info: B(`Skuldig of onskuldig. As iemand skuldig is, volg 'n vonnis.`, `Guilty or not guilty. If a person is guilty, a sentence follows.`) },
+          { id: 'defence', x: 241, y: 195, name: B(`Verdediging`, `Defence`), info: B(`'n Regsverteenwoordiger verdedig die beskuldigde. Regshulp help mense wat dit nie kan bekostig nie.`, `A lawyer defends the accused. Legal Aid helps people who cannot afford it.`) },
+          { id: 'witness', x: 145, y: 195, name: B(`Getuies en bewyse`, `Witnesses and evidence`), info: B(`Mense en voorwerpe wat wys wat gebeur het.`, `People and objects that show what happened.`) },
+        ],
+      },
+      text: B(
+        `Wanneer 'n misdaad gepleeg word, ondersoek die polisie. As daar genoeg bewyse is, besluit 'n aanklaer van die Nasionale Vervolgingsgesag (NVO) of die saak voor 'n hof moet kom. In die hof luister 'n magistraat of regter na die staat se kant en na die verdediging. 'n Regsverteenwoordiger verdedig die beskuldigde. As die persoon skuldig bevind word, volg 'n vonnis; as nie, gaan hy of sy vry. Regshulp Suid-Afrika help mense wat nie vir 'n prokureur kan betaal nie.\n\nTik op die diagram om elke stap te sien.`,
+        `When a crime is committed, the police investigate. If there is enough evidence, a prosecutor of the National Prosecuting Authority (NPA) decides whether the case should go to court. In court a magistrate or judge listens to the state's side and to the defence. A lawyer defends the accused. If the person is found guilty a sentence follows; if not, he or she goes free. Legal Aid South Africa helps people who cannot pay for a lawyer.\n\nTap the diagram to see each step.`,
+      ),
+    },
+    {
+      title: B(`Howe op verskillende vlakke`, `Courts at different levels`),
+      pic: 'classical-building',
+      diagram: {
+        svg:
+          `<rect x="0" y="0" width="400" height="300" fill="#f6f1e6"/>` +
+          `<polygon points="30,270 30,222 130,222 130,270" fill="#d9c19a" stroke="#333" stroke-width="2.5"/>` +
+          `<polygon points="130,270 130,176 230,176 230,270" fill="#e9b872" stroke="#333" stroke-width="2.5"/>` +
+          `<polygon points="230,270 230,130 310,130 310,270" fill="#e0925a" stroke="#333" stroke-width="2.5"/>` +
+          `<polygon points="310,270 310,84 390,84 390,270" fill="#c9693a" stroke="#333" stroke-width="2.5"/>` +
+          `<path d="M345 76 L345 40 M330 56 L345 40 L360 56" fill="none" stroke="#333" stroke-width="3"/>`,
+        parts: [
+          { id: 'mag', x: 80, y: 246, name: B(`Landdroshowe`, `Magistrates' courts`), info: B(`Die meeste sake begin hier. Daar is landdroshowe in byna elke dorp.`, `Most cases start here. There are magistrates' courts in almost every town.`) },
+          { id: 'high', x: 180, y: 222, name: B(`Hoë howe`, `High Courts`), info: B(`Hanteer ernstiger sake en appèlle uit landdroshowe. Daar is hoë howe in elke provinsie.`, `Handle more serious cases and appeals from magistrates' courts. There are High Courts in every province.`) },
+          { id: 'sca', x: 270, y: 190, name: B(`Hoogste Hof van Appèl (Bloemfontein)`, `Supreme Court of Appeal (Bloemfontein)`), info: B(`Hoor appèlle uit die hoë howe.`, `Hears appeals from the High Courts.`) },
+          { id: 'cc', x: 350, y: 150, name: B(`Konstitusionele Hof (Johannesburg)`, `Constitutional Court (Johannesburg)`), info: B(`Die hoogste hof oor vrae van die Grondwet. Dit besluit of wette en optrede by die Grondwet pas.`, `The highest court on questions of the Constitution. It decides whether laws and actions fit the Constitution.`) },
+          { id: 'appeal', x: 345, y: 62, name: B(`Appèl`, `Appeal`), info: B(`Wie nie tevrede is nie, kan die uitspraak aan 'n hoër hof voorlê.`, `Whoever is not satisfied can ask a higher court to look at the decision.`) },
+        ],
+      },
+      text: B(
+        `Daar is verskillende howe, soos treetjies. Die meeste sake begin in 'n landdroshof. Ernstiger sake gaan na die Hoë Hof van die provinsie. As iemand nie tevrede is met die uitspraak nie, kan hy appelleer by 'n hoër hof: die Hoogste Hof van Appèl in Bloemfontein. Die Konstitusionele Hof in Johannesburg is die hoogste hof oor Grondwetlike vrae.\n\nDie Konstitusionele Hof staan op Constitution Hill, waar daar eens 'n tronk was. Dit het in 2004 oopgegaan. Daar het mense soos Gandhi en Mandela vasgehou geword.`,
+        `There are different courts, like steps. Most cases start in a magistrate's court. More serious cases go to the provincial High Court. If someone is not satisfied with the decision, he or she can appeal to a higher court: the Supreme Court of Appeal in Bloemfontein. The Constitutional Court in Johannesburg is the highest court on constitutional questions.\n\nThe Constitutional Court stands on Constitution Hill, where there used to be a prison. It opened in 2004. People such as Gandhi and Mandela were held there.`,
+      ),
+    },
+    {
+      title: B(`'n Regverdige verhoor`, `A fair trial`),
+      pic: 'balance-scale',
+      text: B(
+        `Die Grondwet gee elke beskuldigde die reg op 'n regverdige verhoor. Jy word as onskuldig beskou totdat die hof jou skuldig bevind. Jy het die reg om te swyg, die reg op 'n regsverteenwoordiger en die reg dat die verhoor in die openbaar plaasvind, sodat mense kan sien dat dit regverdig is. Niemand mag sonder 'n wet gestraf word nie.\n\nRegters moet onafhanklik wees. Hulle besluit volgens die wet, nie omdat die regering of 'n belangrike persoon dit wil hê nie. Vir kinders wat in die moeilikheid is, is daar spesiale reëls wat hulle help om te leer en te verander, omdat hulle nog groei.`,
+        `The Constitution gives every accused person the right to a fair trial. You are regarded as innocent until the court finds you guilty. You have the right to remain silent, the right to a lawyer and the right that the trial takes place in public, so that people can see that it is fair. Nobody may be punished without a law.\n\nJudges must be independent. They decide according to the law, not because the government or an important person wants it. For children who are in trouble there are special rules that help them to learn and change, because they are still growing.`,
+      ),
+    },
+    {
+      title: B(`Almal is gelyk voor die wet`, `Everyone is equal before the law`),
+      pic: 'handshake',
+      text: B(
+        `Gelykheid voor die wet beteken dieselfde wet geld vir almal, ongeag ryk of arm, president of burger. As 'n minister 'n verkeerswet oortree, moet hy of sy ook 'n boete betaal. Die howe moet almal ewe regverdig behandel.\n\nDie Grondwet is die hoogste wet. As die Konstitusionele Hof beslis dat 'n wet teen die Grondwet is, kan dit nie bly staan nie en moet die Parlement dit verander. So beskerm die howe ons regte, selfs teen die regering. 'n Goeie Grondwet help net as die howe, polisie en mense die reëls respekteer.`,
+        `Equality before the law means the same law applies to everyone, rich or poor, president or citizen. If a minister breaks a traffic law, he or she must pay a fine too. The courts must treat everyone equally fairly.\n\nThe Constitution is the highest law. If the Constitutional Court decides that a law is against the Constitution, it cannot stand and Parliament must change it. This is how the courts protect our rights, even against the government. A good Constitution only helps if the courts, police and people respect the rules.`,
+      ),
+    },
+  ],
+  asks: [
+    Q(1, `Wie ondersoek 'n misdaad?`, `Who investigates a crime?`, `Die polisie`, `The police`, [`Die onderwyser`, `Die brandweer`, `Die dokter`], [`The teacher`, `The fire brigade`, `The doctor`], `Hulle kry die bewyse.`, `They get the evidence.`),
+    Q(1, `Wie luister na 'n saak in die hof en besluit?`, `Who listens to a case in court and decides?`, `'n Landdros of regter`, `A magistrate or judge`, [`'n Verkoopsman by die mark`, `'n Skoolhoof van 'n dorp`, `'n Rugbyskeidsregter op die veld`], [`A salesman at the market`, `A principal of a school`, `A rugby referee on the field`], `Hulle beslis volgens die wet.`, `They decide according to the law.`),
+    Q(1, `Waar word 'n regssaak aangehoor?`, `Where is a court case heard?`, `In 'n hof`, `In a court`, [`In 'n winkel`, `In 'n kerk`, `In 'n park`], [`In a shop`, `In a church`, `In a park`], `Howe is vir regssake.`, `Courts are for legal cases.`),
+    Q(1, `Watter hof besluit oor die Grondwet?`, `Which court decides on the Constitution?`, `Die Konstitusionele Hof`, `The Constitutional Court`, [`Die landdroshof van 'n dorp`, `'n Skoolhof van die onderwysers`, `'n Tennishof by 'n klub`], [`The magistrate's court of a town`, `A school court of the teachers`, `A tennis court at a club`], `Dit is die hoogste hof oor Grondwetlike vrae.`, `It is the highest court on constitutional questions.`),
+    Q(2, `Wie besluit of 'n saak voor 'n hof kom?`, `Who decides whether a case goes to court?`, `Die aanklaer van die NVO`, `The NPA prosecutor`, [`Die rugbyspan`, `Die skoolhoof`, `Die koerant`], [`The rugby team`, `The school principal`, `The newspaper`], `Die aanklaer vertolk die staat.`, `The prosecutor represents the state.`),
+    Q(2, `Watter hof sit in Bloemfontein?`, `Which court sits in Bloemfontein?`, `Die Hoogste Hof van Appèl`, `The Supreme Court of Appeal`, [`Die Konstitusionele Hof`, `Die landdroshof van Durban`, `Die Hoë Hof van Pretoria`], [`The Constitutional Court`, `The Durban magistrate's court`, `The Pretoria High Court`], `Dit hoor appèlle uit die hoë howe.`, `It hears appeals from the High Courts.`),
+    Q(2, `In watter stad is die Konstitusionele Hof?`, `In which city is the Constitutional Court?`, `Johannesburg`, `Johannesburg`, [`Kaapstad`, `Durban`, `Bloemfontein`], [`Cape Town`, `Durban`, `Bloemfontein`], `Dit staan op Constitution Hill.`, `It stands on Constitution Hill.`),
+    Q(2, `Wat beteken "onskuldig totdat die teendeel bewys is"?`, `What does "innocent until proven guilty" mean?`, `Onskuldig totdat 'n hof anders besluit`, `Innocent until a court decides otherwise`, [`Skuldig totdat jy jou onskuld bewys`, `Net ryk mense kan onskuldig wees`, `Almal is altyd en oral skuldig`], [`Guilty until you prove your innocence`, `Only rich people can be innocent`, `Everyone is always and everywhere guilty`], `Die staat moet skuld bewys.`, `The state has to prove guilt.`),
+    Q(2, `Wie verdedig 'n beskuldigde in die hof?`, `Who defends an accused person in court?`, `'n Regsverteenwoordiger`, `A lawyer`, [`'n Getuie`, `'n Polisieman`, `'n Aanklaer`], [`A witness`, `A police officer`, `A prosecutor`], `Die verdediging praat vir die beskuldigde.`, `The defence speaks for the accused.`),
+    Q(2, `Wat is 'n appèl?`, `What is an appeal?`, `Om 'n hoër hof te vra om weer te kyk`, `Asking a higher court to take another look`, [`'n Boete wat die polisie uitskryf`, `'n Soort vonnis na 'n verhoor`, `'n Stuk bewys wat 'n getuie bring`], [`A fine that the police write out`, `A kind of sentence after a trial`, `A piece of proof that a witness brings`], `Wie nie tevrede is nie, kan appelleer.`, `Whoever is not satisfied may appeal.`),
+    Q(3, `Hoekom moet regters onafhanklik wees?`, `Why must judges be independent?`, `Hulle besluit volgens die wet, nie onder druk nie`, `They decide by the law, not under pressure`, [`Hulle moet altyd die regering se kant kies`, `Hulle moet vir geld en geskenke besluit`, `Hulle mag nooit in die hof praat nie`], [`They must always take the government's side`, `They must decide for money and gifts`, `They may never speak in the court`], `Onafhanklikheid beskerm regverdigheid.`, `Independence protects fairness.`),
+    Q(3, `Hoekom is Regshulp belangrik?`, `Why is Legal Aid important?`, `Dit help mense wat nie 'n prokureur kan betaal nie`, `It helps those who cannot pay a lawyer`, [`Dit betaal die boetes van almal self`, `Dit bou nuwe tronke in die land`, `Dit maak al die wette vir die land`], [`It pays everybody's fines for them`, `It builds new prisons in the country`, `It makes all the laws for the country`], `Sodat reg nie net vir ryk mense is nie.`, `So that justice is not only for rich people.`),
+    Q(3, `Hoekom is verhore oop vir die publiek?`, `Why are trials open to the public?`, `Sodat mense kan sien dit is regverdig`, `So people can see that it is fair`, [`Om geld uit kaartjies te maak`, `Om die beskuldigde te laat skaam voel`, `Om die getuies te laat vermaak word`], [`To make money from selling tickets`, `To make the accused feel ashamed`, `To have the witnesses entertained`], `Openheid skep vertroue.`, `Openness creates trust.`),
+    Q(3, `In watter hof begin die meeste sake?`, `In which court do most cases start?`, `Die landdroshof`, `The magistrate's court`, [`Die Konstitusionele Hof`, `Die Hoogste Hof van Appèl`, `Die hoërskool`], [`The Constitutional Court`, `The Supreme Court of Appeal`, `The high school`], `Landdroshowe is in byna elke dorp.`, `Magistrates' courts are in almost every town.`),
+    Q(3, `Hoekom geld die wet ook vir die president?`, `Why does the law apply to the president too?`, `Almal is gelyk voor die wet`, `Everyone is equal before the law`, [`Die president is 'n regter`, `Die president maak nie wette nie`, `Die wet is net vir kinders`], [`The president is a judge`, `The president does not make laws`, `The law is only for children`], `Niemand staan bó die wet nie.`, `Nobody stands above the law.`),
+    Q(3, `Waarom word kinders in die moeilikheid anders behandel?`, `Why are children in trouble treated differently?`, `Hulle groei nog en kan leer en verander`, `They are still growing and can change`, [`Hulle is nooit ooit skuldig aan iets nie`, `Hulle mag nooit 'n regter sien nie`, `Hulle is sterker as die meeste grootmense`], [`They are never ever guilty of anything`, `They are never allowed to see a judge`, `They are stronger than most grown-ups`], `Die doel is om hulle te help.`, `The aim is to help them.`),
+    Q(4, `Watter volgorde is korrek?`, `Which order is correct?`, `Misdaad, polisie, aanklaer, verhoor, uitspraak`, `Crime, police, prosecutor, trial, verdict`, [`Uitspraak, verhoor, polisie, misdaad, aanklaer`, `Verhoor, aanklaer, misdaad, uitspraak, polisie`, `Aanklaer, uitspraak, misdaad, polisie, verhoor`], [`Verdict, trial, police, crime, prosecutor`, `Trial, prosecutor, crime, verdict, police`, `Prosecutor, verdict, crime, police, trial`], `Die proses volg 'n logiese reeks.`, `The process follows a logical sequence.`),
+    Q(4, `Watter stelling wys gelykheid voor die wet?`, `Which statement shows equality before the law?`, `'n Minister betaal dieselfde boete as ander`, `A minister pays the same fine as others`, [`Ryk mense betaal nooit enige boetes nie`, `Net kinders hoef die wet te volg`, `Die president kies watter wette geld`], [`Rich people never have to pay any fines`, `Only children have to follow the law`, `The president chooses which laws apply`], `Dieselfde wet, dieselfde reël.`, `Same law, same rule.`),
+    Q(4, `'n Beskuldigde het geen geld nie. Wat kan help?`, `An accused person has no money. What can help?`, `Regshulp kan 'n regsverteenwoordiger gee`, `Legal Aid can supply a lawyer`, [`Hy moet sonder 'n verdediging praat`, `Die saak word eenvoudig weggegooi`, `Die aanklaer word sy eie prokureur`], [`He must speak without any defence`, `The case is simply thrown away`, `The prosecutor becomes his own lawyer`], `Reg moet vir almal wees.`, `Justice must be for everyone.`),
+    Q(4, `Hoekom het 'n beskuldigde die reg om te swyg?`, `Why does an accused have the right to remain silent?`, `Hy word nie gedwing om teen homself te praat nie`, `He is not forced to speak against himself`, [`Hy het beslis niks anders om te sê nie, nooit`, `Die regter wil dit altyd so hê, om te begin`, `Dit is 'n baie goedkoper manier om te verhoor`], [`He certainly has nothing else to say, ever`, `The judge always wants it this way, to begin`, `It is a much cheaper way to run a trial`], `Dit beskerm hom teen druk.`, `It protects him from pressure.`),
+    Q(4, `Die Konstitusionele Hof beslis dat 'n wet teen die Grondwet is. Wat gebeur?`, `The Constitutional Court decides that a law is against the Constitution. What happens?`, `Die wet kan nie bly staan nie`, `The law cannot be left standing`, [`Die Grondwet word weggegooi en verbrand`, `Die wet geld dan vir ewig en altyd`, `Die hof word daarna vir goed gesluit`], [`The Constitution is thrown away and burned`, `The law then applies for ever and ever`, `The court is closed down for good afterwards`], `Die Grondwet is die hoogste wet.`, `The Constitution is the highest law.`),
+    Q(5, `'n Hof hoor 6 sake per dag, Maandag tot Vrydag, vir 4 weke. Hoeveel sake is dit?`, `A court hears 6 cases a day, Monday to Friday, for 4 weeks. How many cases is that?`, `120`, `120`, [`24`, `30`, `240`], [`24`, `30`, `240`], `6 × 5 × 4 = 120.`, `6 × 5 × 4 = 120.`),
+    Q(5, `Hoekom kan 'n goeie Grondwet probleme hê as die howe en polisie swak is?`, `Why can a good Constitution still have problems if the courts and police are weak?`, `Instellings moet regte toepas en beskerm`, `Institutions must apply and protect rights`, [`Grondwette werk altyd heeltemal vanself`, `Howe is eintlik glad nie nodig nie`, `Die polisie maak nie regtig saak nie`], [`Constitutions always work entirely by themselves`, `Courts are really not needed at all`, `The police do not really matter`], `Papier alleen beskerm niemand nie.`, `Paper alone protects nobody.`),
+    Q(5, `Hoekom is dit belangrik dat regters redes vir hul uitspraak gee?`, `Why is it important that judges give reasons for their decisions?`, `Redes kan nagegaan en geappelleer word`, `Reasons can be checked and appealed`, [`Dit maak die uitspraak baie korter`, `Niemand lees ooit die regters se redes nie`, `Dit verander die wet self en vir altyd`], [`It makes the verdict much shorter`, `Nobody ever reads the judges' reasons`, `It changes the law itself for good`], `Duidelike redes laat die stelsel deursigtig wees.`, `Clear reasons make the system transparent.`),
+  ],
+};
+export const UNITS_SA33: Unit[] = [meetings, sailor, elections, justice];
