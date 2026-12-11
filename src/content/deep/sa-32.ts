@@ -215,4 +215,123 @@ const chiefdom: Unit = {
     Q(5, `Hoekom het opperhoofde wat die handel in ivoor en yster beheer het, dikwels magtig geword?`, `Why did chiefs who controlled the trade in ivory and iron often become powerful?`, `Rykdom het volgelinge help versorg`, `Wealth helped to support followers`, [`Hulle het geen volgelinge nodig gehad nie`, `Handel het nooit iemand ryk gemaak nie`, `Niemand het ivoor of yster gewil nie`], [`They did not need any followers`, `Trade never made anybody rich`, `Nobody wanted ivory or iron at all`], `Wie rykdom het, kan ander help en gesag kry.`, `Those with wealth can help others and gain authority.`),
   ],
 };
-export const UNITS_SA32: Unit[] = [san, chiefdom];
+
+// ───────────── Mapungubwe: the rise ─────────────
+const mapRise: Unit = {
+  id: 'sa-mapungubwe-rise',
+  title: B(`Mapungubwe 1: van Schroda en K2 tot die heuwel`, `Mapungubwe 1: from Schroda and K2 to the hill`),
+  blurb: B(`Hoe het kleiner dorpe in die Limpopovallei in die eerste staat van Suider-Afrika verander?`, `How did small settlements in the Limpopo valley grow into the first state of southern Africa?`),
+  pic: 'castle',
+  ages: ['9-11'],
+  caps: [
+    { grade: 6, term: 1, subject: 'Social Sciences', topic: 'An African kingdom long ago: Mapungubwe, 900–1300' },
+    { grade: 6, term: 1, subject: 'Social Sciences', topic: 'Settlements before Mapungubwe: K2 and Schroda; the first state, king, palace and social classes' },
+  ],
+  pages: [
+    {
+      title: B(`'n Vallei verander`, `A valley changes`),
+      pic: 'national-park',
+      diagram: {
+        svg:
+          `<rect x="0" y="0" width="400" height="300" fill="#fbf4e2"/>` +
+          `<line x1="30" y1="250" x2="378" y2="250" stroke="#333" stroke-width="3"/>` +
+          [0, 100, 200, 300, 400].map((k) => `<line x1="${30 + k * 0.62}" y1="244" x2="${30 + k * 0.62}" y2="256" stroke="#333" stroke-width="2"/>`).join('') +
+          `<rect x="30" y="100" width="62" height="34" fill="#f1d28a" stroke="#333" stroke-width="2"/>` +
+          `<rect x="92" y="100" width="136" height="34" fill="#e9b872" stroke="#333" stroke-width="2"/>` +
+          `<rect x="228" y="100" width="50" height="34" fill="#c97b3d" stroke="#333" stroke-width="2"/>` +
+          `<rect x="154" y="168" width="216" height="34" fill="#9dc4a0" stroke="#333" stroke-width="2"/>` +
+          `<line x1="278" y1="60" x2="278" y2="250" stroke="#8a2b2b" stroke-width="2" stroke-dasharray="5 4"/>`,
+        parts: [
+          { id: 'schroda', x: 61, y: 117, name: B(`Schroda (ongeveer 900–1000)`, `Schroda (about 900–1000)`), info: B(`'n Vroeë nedersetting aan die Limpopo met ivoor, glaskrale en klei-figuurtjies.`, `An early settlement on the Limpopo with ivory, glass beads and clay figurines.`) },
+          { id: 'k2', x: 160, y: 117, name: B(`K2 (ongeveer 1000–1220)`, `K2 (about 1000–1220)`), info: B(`'n Groter dorp met baie vee en handel.`, `A bigger town with many cattle and trade.`) },
+          { id: 'map', x: 253, y: 117, name: B(`Mapungubwe (ongeveer 1220–1300)`, `Mapungubwe (about 1220–1300)`), info: B(`Die eerste staat in Suider-Afrika, met 'n koning op die heuwel.`, `The first state in southern Africa, with a king on the hill.`) },
+          { id: 'gz', x: 262, y: 185, name: B(`Groot Zimbabwe (ongeveer 1100–1450)`, `Great Zimbabwe (about 1100–1450)`), info: B(`Dit het langer gebly en na Mapungubwe die belangrikste sentrum geword.`, `It lasted longer and became the most important centre after Mapungubwe.`) },
+          { id: 'end', x: 278, y: 68, name: B(`Omstreeks 1300: verandering`, `Around 1300: a change`), info: B(`Die klimaat het droër en kouer geraak en handel het na Groot Zimbabwe verskuif.`, `The climate turned drier and cooler, and trade moved towards Great Zimbabwe.`) },
+        ],
+      },
+      text: B(
+        `Tussen ongeveer 900 en 1300 het groepe in die Limpopovallei groter, beter georganiseerd en ingewikkelder geword. Hulle het sorghum en giers geplant, beeste aangehou en ivoor en goud verhandel. Dit het die vallei verander, van klein dorpe na 'n koninkryk.\n\nDie tydlyn wys wat gebeur het: eers Schroda, dan K2, dan Mapungubwe. Groot Zimbabwe het later die belangrikste sentrum geword. Elke streepie onderaan is honderd jaar, van 900 tot 1300.`,
+        `Between about 900 and 1300 groups in the Limpopo valley became bigger, better organised and more complex. They grew sorghum and millet, kept cattle and traded ivory and gold. This changed the valley, from small villages to a kingdom.\n\nThe timeline shows what happened: first Schroda, then K2, then Mapungubwe. Great Zimbabwe later became the most important centre. Each tick at the bottom is one hundred years, from 900 to 1300.`,
+      ),
+    },
+    {
+      title: B(`Schroda en K2`, `Schroda and K2`),
+      pic: 'bone',
+      text: B(
+        `Argeoloë het twee nedersettings voor Mapungubwe ondersoek. Schroda (ongeveer 900–1000) het ivoor-afval, glaskrale uit die Indiese Oseaan-handel en klein klei-diere en -mense gehad. Dit wys dat mense reeds met die kus handel gedryf het.\n\nK2 (ongeveer 1000–1220) was groter. Daar is baie beeste-misafsetting, krale, ivoor en klip-ysterwerk gevind. Mense het vee gehou en in groepe georganiseer. Die vroeë dorpe het baie van Mapungubwe se gebruike voorberei.`,
+        `Archaeologists have studied two settlements before Mapungubwe. Schroda (about 900–1000) had ivory waste, glass beads from the Indian Ocean trade and little clay animals and people. This shows that people were already trading with the coast.\n\nK2 (about 1000–1220) was bigger. Many layers of cattle dung, beads, ivory and ironwork were found. People kept herds and were organised in groups. These early towns prepared much of what Mapungubwe became.`,
+      ),
+    },
+    {
+      title: B(`Die koning op die heuwel`, `The king on the hill`),
+      pic: 'crown',
+      diagram: {
+        svg:
+          `<rect x="0" y="0" width="400" height="300" fill="#e6f3fb"/>` +
+          `<rect x="0" y="230" width="400" height="70" fill="#d3e8b8" stroke="#333" stroke-width="2"/>` +
+          `<path d="M0 270 Q100 255 200 275 Q300 290 400 265 L400 300 L0 300 Z" fill="#8ec3e6" stroke="#2b7bb9" stroke-width="2"/>` +
+          `<polygon points="110,232 134,118 158,100 262,100 286,118 312,232" fill="#d7a76a" stroke="#333" stroke-width="2.5" stroke-linejoin="round"/>` +
+          `<path d="M148 110 h28 v-12 h20 v12 h30 M230 110 v-14 h24 v14" fill="none" stroke="#6b5a3a" stroke-width="4"/>` +
+          `<polygon points="198,96 210,96 214,84 202,76 190,84" fill="#f2c230" stroke="#333" stroke-width="1.5"/>` +
+          `<g fill="#a56d3b" stroke="#333" stroke-width="1.5"><polygon points="40,238 56,222 72,238"/><polygon points="76,244 92,228 108,244"/><polygon points="20,246 36,232 52,246"/></g>` +
+          `<rect x="330" y="236" width="56" height="22" fill="#8fd16f" stroke="#333" stroke-width="2"/>` +
+          `<circle cx="325" cy="222" r="14" fill="none" stroke="#333" stroke-width="2.5"/>`,
+        parts: [
+          { id: 'palace', x: 190, y: 106, name: B(`Paleis bo-op die heuwel`, `Palace on top of the hill`), info: B(`Die koning en sy naaste mense het bo gewoon, met klipmure. Dit is die eerste paleis van sy soort in Suider-Afrika.`, `The king and his closest people lived on top, with stone walls. It is the first palace of its kind in southern Africa.`) },
+          { id: 'graves', x: 205, y: 82, name: B(`Koninklike grafte`, `Royal graves`), info: B(`Hier is goue voorwerpe soos die goue renoster gevind. Dit wys hoe belangrik die leiers was.`, `Golden objects such as the golden rhino were found here. They show how important the leaders were.`) },
+          { id: 'cliff', x: 150, y: 170, name: B(`Klipkranse`, `Sandstone cliffs`), info: B(`Die steil heuwel was maklik om te verdedig en het mense bokant die res geplaas.`, `The steep hill was easy to defend and placed the rulers above everyone else.`) },
+          { id: 'town', x: 72, y: 236, name: B(`Die dorp onder`, `The town below`), info: B(`Gewone mense het by die voet gewoon. Dit is die eerste dorp in Suider-Afrika.`, `Ordinary people lived at the foot. This is the first town in southern Africa.`) },
+          { id: 'fields', x: 358, y: 246, name: B(`Lande en kraal`, `Fields and kraal`), info: B(`Sorghum, giers en beeste het die dorp gevoed.`, `Sorghum, millet and cattle fed the town.`) },
+          { id: 'river', x: 200, y: 280, name: B(`Limpoporivier`, `Limpopo River`), info: B(`Water, vrugbare grond en 'n handelsroete.`, `Water, fertile soil and a trade route.`) },
+        ],
+      },
+      text: B(
+        `Omtrent 1220 het Mapungubwe die eerste staat in Suider-Afrika geword. Die koning het op die heuwel gewoon, in 'n paleis met klipmure, en was 'n heilige leier. Mense het geglo hy het 'n band met die voorouers en met die reën. Gewone mense het in 'n dorp aan die voet gewoon, die eerste dorp in Suider-Afrika. Daar was duidelike klasse: leiers bo, ander onder.\n\nTik op die diagram om die dele te sien.`,
+        `Around 1220 Mapungubwe became the first state in southern Africa. The king lived on the hill, in a palace with stone walls, and was a sacred leader. People believed he had a link with the ancestors and the rain. Ordinary people lived in a town at the foot, the first town in southern Africa. There were clear classes: rulers above, others below.\n\nTap the diagram to see the parts.`,
+      ),
+    },
+    {
+      title: B(`Klasse en rykdom`, `Classes and wealth`),
+      pic: 'gem-stone',
+      text: B(
+        `Hoe weet ons dat daar klasse was? Op die heuwel is leiers met goue krale, armbande en die goue renoster begrawe. In die dorp onder is gewone mense met baie minder voorwerpe begrawe. Die verskil wys dat die samelewing in klasse verdeel was.\n\nDie leiers het rykdom uit beeste, ivoor, goud en handel gekry. Mense het hulle gedien, en hulle het beskerming gegee. 'n Staat het dus 'n leier, 'n hoofstad en klasse. Plaaslike mense het die heuwel lank as 'n besonderse plek gerespekteer.`,
+        `How do we know there were classes? On the hill leaders were buried with golden beads, bracelets and the golden rhino. In the town below, ordinary people were buried with far fewer objects. The difference shows that society was divided into classes.\n\nThe rulers got wealth from cattle, ivory, gold and trade. People served them, and they gave protection. A state therefore has a leader, a capital and classes. Local people had respected the hill for a long time as a special place.`,
+      ),
+    },
+    {
+      title: B(`Hoekom het dit verander?`, `Why did it change?`),
+      pic: 'sun',
+      text: B(
+        `Omstreeks 1300 het Mapungubwe se mag afgeneem. Een rede is die klimaat: die lug het droër en kouer geword, en gewasse en weiding in die vallei het gesukkel. 'n Ander rede is handel: die roetes het na Groot Zimbabwe, verder noord, verskuif. Mense het weggetrek.\n\nMaar dit was nie die einde van die storie nie. Mense en hul gebruike het voortgegaan, ook in Groot Zimbabwe. Verandering en kontinuïteit is saam: iets verdwyn, iets bly. Vandag is Mapungubwe 'n Wêrelderfenisgebied (sedert 2003) en 'n nasionale park.`,
+        `Around 1300 Mapungubwe's power faded. One reason is the climate: the air turned drier and cooler, and crops and grazing in the valley struggled. Another reason is trade: the routes shifted towards Great Zimbabwe, further north. People moved away.\n\nBut it was not the end of the story. People and their customs carried on, including at Great Zimbabwe. Change and continuity go together: something disappears, something stays. Today Mapungubwe is a World Heritage Site (since 2003) and a national park.`,
+      ),
+    },
+  ],
+  asks: [
+    Q(1, `Watter was die eerste staat in Suider-Afrika?`, `Which was the first state in southern Africa?`, `Mapungubwe`, `Mapungubwe`, [`Soweto`, `Kimberley`, `Pietermaritzburg`], [`Soweto`, `Kimberley`, `Pietermaritzburg`], `Dit het omstreeks 1220 ontstaan.`, `It arose around 1220.`),
+    Q(1, `In watter riviervallei lê Mapungubwe?`, `In which river valley does Mapungubwe lie?`, `Die Limpopo`, `The Limpopo`, [`Die Thukela`, `Die Vaal`, `Die Oranje`], [`The Thukela`, `The Vaal`, `The Orange`], `Die Limpopo vorm die noordgrens.`, `The Limpopo forms the northern border.`),
+    Q(1, `Watter goue voorwerp is by Mapungubwe gevind?`, `Which golden object was found at Mapungubwe?`, `Die goue renoster`, `The golden rhino`, [`Die goue leeu`, `Die goue olifant`, `Die goue kroon`], [`The golden lion`, `The golden elephant`, `The golden crown`], `Dit is 'n simbool van koninklike mag.`, `It is a symbol of royal power.`),
+    Q(1, `Wie het op die heuwel gewoon?`, `Who lived on top of the hill?`, `Die koning en sy naaste familie`, `The king and his close family`, [`Al die gewone mense van die dorp`, `Net die diere van die koning`, `Net die handelaars van die kus`], [`All the ordinary people of the town`, `Only the animals of the king`, `Only the traders from the coast`], `Die leiers het bo gewoon.`, `The rulers lived above.`),
+    Q(2, `Wanneer was Mapungubwe op sy hoogtepunt?`, `When was Mapungubwe at its height?`, `Ongeveer 1220 tot 1300`, `About 1220 to 1300`, [`Ongeveer 1652 tot 1700`, `Ongeveer 1900 tot 1950`, `Ongeveer 100 tot 200`], [`About 1652 to 1700`, `About 1900 to 1950`, `About 100 to 200`], `Dit was in die Middeleeue.`, `It was in the Middle Ages.`),
+    Q(2, `Watter twee nedersettings het voor Mapungubwe gekom?`, `Which two settlements came before Mapungubwe?`, `Schroda en K2`, `Schroda and K2`, [`Kimberley en Soweto`, `Durban en Kaapstad`, `Pretoria en Pilgrim's Rest`], [`Kimberley and Soweto`, `Durban and Cape Town`, `Pretoria and Pilgrim's Rest`], `Hulle het die weg voorberei.`, `They prepared the way.`),
+    Q(2, `Waar het gewone mense by Mapungubwe gewoon?`, `Where did ordinary people live at Mapungubwe?`, `In die dorp by die voet van die heuwel`, `In the town at the hill's foot`, [`Bo-op die heuwel by die koning`, `In 'n kasteel van klip en hout`, `Op groot skepe wat in die rivier lê`], [`On top of the hill with the king`, `In a castle of stone and wood`, `On large ships lying in the river`], `Die dorp was onder.`, `The town lay below.`),
+    Q(2, `Watter handelsgoed het van die kus af gekom?`, `Which trade goods came from the coast?`, `Glaskrale uit die Indiese Oseaan`, `Glass beads from the Indian Ocean`, [`Mielies uit die ooste van die land`, `Beeste uit die suide van die land`, `Yster uit die hoë berge in die ooste`], [`Maize from the east of the country`, `Cattle from the south of the country`, `Iron from the high mountains in the east`], `Hulle is in die Indiese Oseaan-handel verruil.`, `They were traded in the Indian Ocean trade.`),
+    Q(2, `Watter gewasse is in die vallei gekweek?`, `Which crops were grown in the valley?`, `Sorghum en giers`, `Sorghum and millet`, [`Rys en tee`, `Koffie en kakao`, `Suikerriet en katoen`], [`Rice and tea`, `Coffee and cocoa`, `Sugarcane and cotton`], `Dit was gewasse wat in droë weer kon groei.`, `They were crops that could grow in dry weather.`),
+    Q(2, `Wat is 'n staat?`, `What is a state?`, `'n Samelewing met 'n leier en klasse`, `A society with a leader and classes`, [`'n Klein gesin met net twee mense`, `'n Groot skip wat oor die see vaar`, `'n Boer se klein plaas met skape`], [`A small family with only two people`, `A big ship that sails across the sea`, `A farmer's small farm with sheep`], `Mapungubwe het dit gehad.`, `Mapungubwe had these.`),
+    Q(3, `Hoekom was 'n steil heuwel 'n goeie plek vir 'n paleis?`, `Why was a steep hill a good place for a palace?`, `Dit was veilig en het mag gewys`, `It was safe and showed power`, [`Dit was reg langs die see geleë`, `Dit het die meeste reën gevang`, `Dit was die enigste plek met klip`], [`It was situated right beside the sea`, `It caught the most rain of all places`, `It was the only place that had stone`], `Die heuwel het mag gewys.`, `The hill showed power.`),
+    Q(3, `Watter vonds wys dat daar klasse was?`, `Which finds show there were classes?`, `Ryk grafte wat op die heuwel gevind is`, `Rich graves found on the hill`, [`Presies dieselfde in elke graf`, `Geen grafte is ooit gevind nie`, `Net potskerwe en 'n paar bene`], [`Exactly the same in every grave`, `No graves were ever found at all`, `Only pot pieces and a few bones`], `Verskil in grafgawes wys verskil in status.`, `A difference in grave goods shows a difference in status.`),
+    Q(3, `Hoekom was ivoor waardevol vir handel?`, `Why was ivory valuable for trade?`, `Mense ver weg het dit gewil`, `People far away wanted it`, [`Dit was net 'n nuttelose afval`, `Niemand het dit ooit gebruik nie`, `Dit was die enigste kos daar`], [`It was just a useless waste product`, `Nobody ever used it for anything`, `It was the only food they had there`], `Handel in skaars goedere maak ryk.`, `Trade in scarce goods makes people rich.`),
+    Q(3, `K2 was groter as Schroda. Wat wys dit?`, `K2 was bigger than Schroda. What does this show?`, `Gemeenskappe het groter en ryker geword`, `Communities became larger and richer`, [`Mense het uit die vallei getrek`, `Die vallei was heeltemal leeg`, `Daar was geen handel meer nie`], [`People moved out of the valley`, `The valley was completely empty`, `There was no trade any more`], `Groei was die patroon van 900 tot 1300.`, `Growth was the pattern from 900 to 1300.`),
+    Q(3, `Hoekom was beeste vir Mapungubwe se mense belangrik?`, `Why were cattle important to the people of Mapungubwe?`, `Hulle was kos en 'n teken van rykdom`, `They were food and a sign of wealth`, [`Hulle was net troeteldiere vir kinders`, `Hulle het glad geen waarde gehad nie`, `Hulle is nooit vir iets gebruik nie`], [`They were only pets for children`, `They had absolutely no value at all`, `They were never used for anything`], `Beeste het koninkryke gevoed en gebou.`, `Cattle fed and built kingdoms.`),
+    Q(3, `Wat het omstreeks 1300 verander?`, `What changed around 1300?`, `Die klimaat het droër en kouer geword`, `The climate turned drier and colder`, [`Die vallei het onder water gekom`, `Die koning het na Europa gevaar`, `'n Groot oorlog het uitgebreek`], [`The valley went under the water`, `The king sailed away to Europe`, `A great war broke out in the valley`], `Albei het die staat verswak.`, `Both weakened the state.`),
+    Q(4, `Watter volgorde is korrek, van vroegste tot laaste?`, `Which order is correct, from earliest to latest?`, `Schroda, K2, Mapungubwe, Groot Zimbabwe`, `Schroda, K2, Mapungubwe, Great Zimbabwe`, [`K2, Schroda, Groot Zimbabwe, Mapungubwe`, `Mapungubwe, K2, Schroda, Groot Zimbabwe`, `Groot Zimbabwe, Mapungubwe, K2, Schroda`], [`K2, Schroda, Great Zimbabwe, Mapungubwe`, `Mapungubwe, K2, Schroda, Great Zimbabwe`, `Great Zimbabwe, Mapungubwe, K2, Schroda`], `Dit volg die tydlyn.`, `It follows the timeline.`),
+    Q(4, `By Schroda word ivoor-afval en glaskrale gevind. Wat dui dit aan?`, `At Schroda ivory waste and glass beads are found. What does this suggest?`, `Mense het met die kus gehandel`, `People traded with the coast`, [`Daar was glad geen handel nie`, `Die dorp was 'n groot skool`, `Hulle het net eie kos gekweek`], [`There was no trade at all`, `The town was a big school`, `They only grew their own food`], `Krale kom van ver oor die see.`, `Beads come from far across the sea.`),
+    Q(4, `Hoekom is dit verkeerd om te sê almal het gesterf toe Mapungubwe verval het?`, `Why is it wrong to say that everyone died when Mapungubwe declined?`, `Gebruike en mense het voortgegaan`, `Customs and people carried on`, [`Niemand het ooit in die vallei gewoon nie`, `Die koning was eintlik 'n koningin`, `Die dorp het in die lug verdwyn`], [`Nobody ever lived in the valley at all`, `The king was really a queen`, `The town vanished into thin air`], `Dit is kontinuïteit: iets bly oor.`, `This is continuity: something remains.`),
+    Q(4, `Wat is die beste beskrywing van die goue renoster?`, `What is the best description of the golden rhino?`, `'n Simbool van koninklike mag en rykdom`, `A symbol of royal power and wealth`, [`'n Speelding wat kinders gebruik het`, `'n Muntstuk wat uit Europa gekom het`, `'n Kos wat by 'n feesmaal gedien is`], [`A toy that children used to play with`, `A coin that came from Europe long ago`, `A food that was served at a feast`], `Dit is gemaak van dun goudfoelie oor hout.`, `It is made of thin gold foil over wood.`),
+    Q(4, `Hoekom kan 'n droër klimaat 'n koninkryk van beeste en gewasse benadeel?`, `Why can a drier climate hurt a kingdom of cattle and crops?`, `Minder gras en water gee minder kos`, `Less grass and water gives less food`, [`Dit maak die rivier baie dieper`, `Dit gee ekstra reën vir die lande`, `Dit het geen uitwerking op mense nie`], [`It makes the river much deeper`, `It gives extra rain for the fields`, `It has no effect at all on people`], `Voedsel bepaal of 'n samelewing kan voortbestaan.`, `Food decides whether a society can carry on.`),
+    Q(5, `K2 het ongeveer 220 jaar geduur (1000–1220) en Mapungubwe ongeveer 80 jaar (1220–1300). Hoeveel keer langer was K2?`, `K2 lasted about 220 years (1000–1220) and Mapungubwe about 80 years (1220–1300). About how many times longer was K2?`, `Ongeveer 3 keer`, `About 3 times`, [`Ongeveer 10 keer`, `Ongeveer 2 keer`, `Ongeveer 6 keer`], [`About 10 times`, `About 2 times`, `About 6 times`], `220 ÷ 80 = 2,75.`, `220 ÷ 80 = 2.75.`),
+    Q(5, `Groot Zimbabwe het omstreeks 1100 begin en Mapungubwe was sterk van 1220 tot 1300. Vir hoeveel jaar het albei bestaan?`, `Great Zimbabwe began around 1100 and Mapungubwe was strong from 1220 to 1300. For how many years did both exist?`, `80 jaar`, `80 years`, [`120 jaar`, `200 jaar`, `1 jaar`], [`120 years`, `200 years`, `1 year`], `1300 − 1220 = 80.`, `1300 − 1220 = 80.`),
+    Q(5, `Watter stelling verklaar die beste waarom Mapungubwe se mag afgeneem het?`, `Which statement best explains why Mapungubwe's power declined?`, `Klimaat het verander en handel het verskuif`, `Climate changed and trade shifted`, [`Die vallei het te vrugbaar geword`, `Mense het besluit om skool toe te gaan`, `Die koning het sy kroon verloor`], [`The valley became far too fertile`, `The people decided to go off to school`, `The king lost his royal crown`], `Verskeie oorsake kan saamwerk.`, `Several causes can work together.`),
+  ],
+};
+export const UNITS_SA32: Unit[] = [san, chiefdom, mapRise];
