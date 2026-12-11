@@ -1,0 +1,218 @@
+// South Africa course, coverage round: San society, chiefdoms, Mapungubwe in two parts.
+import { B } from './kit';
+import type { Ask, Unit } from './kit';
+
+type W3 = [string, string, string];
+/** Q(hard, q af, q en, right af, right en, wrong af ×3, wrong en ×3, why af, why en, pic?) */
+const Q = (
+  hard: 1 | 2 | 3 | 4 | 5,
+  qa: string, qe: string, aa: string, ae: string,
+  wa: W3, we: W3, ya: string, ye: string, pic?: string,
+): Ask => ({
+  q: B(qa, qe),
+  a: B(aa, ae),
+  wrong: [B(wa[0], we[0]), B(wa[1], we[1]), B(wa[2], we[2])],
+  why: B(ya, ye),
+  hard,
+  ...(pic ? { pic } : {}),
+});
+
+// ───────────── San society ─────────────
+const san: Unit = {
+  id: 'sa-san-society',
+  title: B(`Die San: lewe met die seisoene, deel en genees`, `The San: living with the seasons, sharing and healing`),
+  blurb: B(`Hoe het jagters-versamelaars en herders eeue lank saam in Suider-Afrika gewoon?`, `How did hunter-gatherers and herders live side by side in southern Africa for centuries?`),
+  pic: 'seedling',
+  ages: ['6-8', '9-11'],
+  caps: [
+    { grade: 5, term: 1, subject: 'Social Sciences', topic: 'Hunter-gatherers and herders in southern Africa: the Later Stone Age' },
+    { grade: 5, term: 1, subject: 'Social Sciences', topic: 'San society: seasonal resources, bow and arrow, sharing, plant medicine, beliefs' },
+    { grade: 5, term: 1, subject: 'Social Sciences', topic: 'Khoikhoi herders; how San and Khoikhoi shared the land' },
+  ],
+  pages: [
+    {
+      title: B(`'n Baie lang tyd`, `A very long time`),
+      pic: 'hourglass-not-done',
+      diagram: {
+        svg:
+          `<rect x="0" y="0" width="400" height="300" fill="#fbf4e2"/>` +
+          `<rect x="20" y="132" width="200" height="36" fill="#d6c7a8" stroke="#333" stroke-width="2"/>` +
+          `<path d="M222 126 L232 150 L222 174 M232 126 L242 150 L232 174" fill="none" stroke="#333" stroke-width="2"/>` +
+          `<rect x="250" y="132" width="130" height="36" fill="#e9b872" stroke="#333" stroke-width="2"/>` +
+          `<line x1="340" y1="120" x2="340" y2="180" stroke="#333" stroke-width="2.5"/>` +
+          `<line x1="352" y1="120" x2="352" y2="180" stroke="#333" stroke-width="2.5" stroke-dasharray="4 3"/>` +
+          `<line x1="378" y1="112" x2="378" y2="188" stroke="#333" stroke-width="3"/>`,
+        parts: [
+          { id: 'older', x: 120, y: 150, name: B(`Vroeër Steentydperke`, `Earlier Stone Ages`), info: B(`Honderde duisende jare lank het mense klipwerktuie gemaak. Dit is nie op skaal geteken nie.`, `For hundreds of thousands of years people made stone tools. This bar is not drawn to scale.`) },
+          { id: 'lsa', x: 300, y: 150, name: B(`Latere Steentydperk (laaste 10 000 jaar)`, `Later Stone Age (last 10 000 years)`), info: B(`Hierdie les kyk na die jagters-versamelaars en herders van hierdie tyd.`, `This lesson looks at the hunter-gatherers and herders of this time.`) },
+          { id: 'herders', x: 340, y: 120, name: B(`Khoikhoi-herders (ongeveer 2 000 jaar gelede)`, `Khoikhoi herders (about 2 000 years ago)`), info: B(`Herders met skape en beeste kom in die suidwes aan.`, `Herders with sheep and cattle arrive in the south-west.`) },
+          { id: 'farmers', x: 352, y: 180, name: B(`Eerste landbouers (ongeveer 1 700 jaar gelede)`, `First farmers (about 1 700 years ago)`), info: B(`Hulle deel die land met die jagters-versamelaars en herders.`, `They share the land with the hunter-gatherers and herders.`) },
+          { id: 'today', x: 378, y: 112, name: B(`Vandag`, `Today`), info: B(`Die jongste punt op die tydlyn.`, `The latest point on the timeline.`) },
+        ],
+      },
+      text: B(
+        `Die Steentydperk in Suider-Afrika het honderde duisende jare geduur. Die Latere Steentydperk is die laaste deel, en ons kyk na die laaste 10 000 jaar. Toe het jagters-versamelaars, die San, in klein groepe geleef. Ongeveer 2 000 jaar gelede het herders met skape en beeste, die Khoikhoi, bygekom. Ongeveer 1 700 jaar gelede het die eerste landbouers aangekom. Al drie groepe het lank saam die land gedeel.\n\nWe leer hiervan uit klipwerktuie, krale, rotskuns en die verhale wat mense vertel het.`,
+        `The Stone Age in southern Africa lasted hundreds of thousands of years. The Later Stone Age is the last part, and we look at the last 10 000 years. Then hunter-gatherers, the San, lived in small groups. About 2 000 years ago herders with sheep and cattle, the Khoikhoi, arrived. About 1 700 years ago the first farmers came. All three groups shared the land for a long time.\n\nWe learn about this from stone tools, beads, rock art and the stories people told.`,
+      ),
+    },
+    {
+      title: B(`Met die seisoene saam`, `Moving with the seasons`),
+      pic: 'sunrise-over-mountains',
+      text: B(
+        `Die San was jagters-versamelaars: hulle het wild gejag en plantvoedsel versamel. Wortels, bolle, bessies, heuning en tsamma-waatlemoene was dikwels meer van hul kos as vleis. Gewoonlik het hulle in klein groepe van families gewoon.\n\nKos het nie dwarsdeur die jaar op een plek gebly nie. Plante het in verskillende seisoene ryp geword en diere het na ander weiding getrek. Daarom het die groepe met die seisoene saamgetrek. Hulle het water in strussie-eierdoppe gedra. Hulle het die veld, plante en diere baie goed geken.`,
+        `The San were hunter-gatherers: they hunted game and gathered plant food. Roots, bulbs, berries, honey and tsamma melons were often more of their food than meat. They usually lived in small groups of families.\n\nFood did not stay in one place all year. Plants ripened in different seasons and animals moved to other grazing. So the groups moved with the seasons. They carried water in ostrich eggshells. They knew the veld, plants and animals very well.`,
+      ),
+      fun: B(`'n Strussie-eier hou ongeveer net soveel as twee dosyn hoendereiers.`, `An ostrich egg holds about as much as two dozen hen's eggs.`),
+    },
+    {
+      title: B(`Pyl en boog, deel en behoort`, `Bow and arrow, sharing and belonging`),
+      pic: 'bow-and-arrow',
+      text: B(
+        `Die boog en pyl was 'n belangrike uitvinding. 'n Jagter kon 'n dier van ver af tref, sonder om te naby te kom. Pyle het stuk- of beenpunte gehad, en soms is plantgif gebruik.\n\nIn San-gemeenskappe was deel belangrik. Vleis is deur die hele groep gedeel, en die persoon wat die dier geskiet het, was nie die baas van die vleis nie. Groepe het besluite deur te praat geneem, en niemand was 'n al-magtige leier nie. Kinders het deur te kyk, te luister en te help geleer.`,
+        `The bow and arrow was an important invention. A hunter could hit an animal from far away, without coming too close. Arrows had stone or bone points, and sometimes plant poison was used.\n\nIn San communities sharing was important. Meat was shared by the whole group, and the person who shot the animal was not the boss of the meat. Groups took decisions by talking, and no one was an all-powerful leader. Children learned by watching, listening and helping.`,
+      ),
+    },
+    {
+      title: B(`Genesing en geloof`, `Healing and belief`),
+      pic: 'herb',
+      text: B(
+        `Die San het baie plante vir medisyne gebruik: wortels, blare en bas. Hulle het gesnuif, gedrink of aan die vel gesmeer. Kennis van plante is van ouers na kinders oorgedra.\n\nHul geloof het ook plek gemaak vir 'n geesteswêreld. By 'n genesingsdans het 'n genesers in 'n trans gegaan, 'n diep, droomagtige toestand. Hy het geglo hy kon siekes genees en reën bring. Baie rotskunste wys sulke dansers, en die eland is 'n belangrike dier in hierdie geloof. Natuurlike kennis en geloof het saamgewerk.`,
+        `The San used many plants for medicine: roots, leaves and bark. They sniffed, drank or rubbed them on the skin. Knowledge of plants was passed from parents to children.\n\nTheir belief also made room for a spirit world. At a healing dance a healer went into a trance, a deep, dreamlike state. He believed he could heal the sick and bring rain. Many rock paintings show such dancers, and the eland is an important animal in this belief. Natural knowledge and belief worked together.`,
+      ),
+    },
+    {
+      title: B(`Jagters en herders saam`, `Hunters and herders together`),
+      pic: 'ewe',
+      text: B(
+        `Die Khoikhoi was herders (pastoraliste). Hulle het skape en beeste aangehou en met hul diere saamgetrek om weiding en water te vind. Hul rykdom was hul vee.\n\nDie San het geen vee aangehou nie en het van die veld geleef. Tog het hulle dikwels dieselfde streke gedeel en soms voordeel uit mekaar se kennis getrek. Die woord Khoisan sluit albei groepe in. Later het die land onder druk gekom toe meer landbouers en, later, koloniste aangekom het. Albei groepe het toe grond verloor. Dit is deel van ons geskiedenis wat ons eerlik moet vertel.`,
+        `The Khoikhoi were herders (pastoralists). They kept sheep and cattle and moved with their animals to find grazing and water. Their wealth was their livestock.\n\nThe San kept no livestock and lived off the veld. Yet they often shared the same regions and sometimes gained from each other's knowledge. The word Khoisan includes both groups. Later the land came under pressure when more farmers and, later, colonists arrived. Both groups then lost land. This is part of our history that we must tell honestly.`,
+      ),
+    },
+  ],
+  asks: [
+    Q(1, `Hoe het die San hul kos gekry?`, `How did the San get their food?`, `Deur te jag en plantkos te versamel`, `By hunting and gathering plant food`, [`Deur saad te plant en gewasse te oes`, `Deur hul vee aan te hou en te melk`, `Deur hul kos by die winkels te koop`], [`By planting seeds and harvesting crops`, `By keeping and milking their livestock`, `By buying their food from the shops`], `Jagters-versamelaars het van die veld geleef.`, `Hunter-gatherers lived off the veld.`),
+    Q(1, `Die Latere Steentydperk wat ons bestudeer, is die laaste ...`, `The Later Stone Age that we study is the last...`, `10 000 jaar`, `10 000 years`, [`100 jaar`, `1 000 000 jaar`, `500 jaar`], [`100 years`, `1 000 000 years`, `500 years`], `Die Steentydperk was baie langer; ons kyk na die laaste deel.`, `The Stone Age was much longer; we look at its last part.`),
+    Q(1, `Watter wapen het die San gebruik om van ver af te jag?`, `Which weapon did the San use to hunt from far away?`, `Boog en pyl`, `Bow and arrow`, [`'n Geweer`, `'n Swaard`, `'n Kanon`], [`A rifle`, `A sword`, `A cannon`], `Die boog en pyl was 'n belangrike uitvinding.`, `The bow and arrow was an important invention.`),
+    Q(1, `Watter diere het die Khoikhoi aangehou?`, `Which animals did the Khoikhoi keep?`, `Skape en beeste`, `Sheep and cattle`, [`Perde en kamele`, `Leeus en olifante`, `Varke en kalkoene`], [`Horses and camels`, `Lions and elephants`, `Pigs and turkeys`], `Hulle was herders.`, `They were herders.`),
+    Q(2, `Hoekom het San-groepe met die seisoene getrek?`, `Why did San groups move with the seasons?`, `Plante het op verskillende tye ryp geword`, `Plants ripened at different times of year`, [`Hulle het elke jaar graag nuwe hutte gebou`, `Hulle wou die hele jaar naby die see bly`, `Hulle was bang vir die koue winters`], [`They enjoyed building new huts every year`, `They wanted to live near the sea all year`, `They were frightened of the cold winters`], `Hulle moes die kos volg.`, `They had to follow the food.`),
+    Q(2, `Waarvoor het die San strussie-eierdoppe gebruik?`, `What did the San use ostrich eggshells for?`, `Om water te dra`, `To carry water`, [`Om in te bak`, `Om op te sit`, `Om gifstowwe te vang`], [`To bake in`, `To sit on`, `To catch poisons`], `Die doppe is groot en sterk genoeg vir water.`, `The shells are big and strong enough for water.`),
+    Q(2, `Hoe is vleis in San-groepe verdeel?`, `How was meat shared in San groups?`, `Die hele groep het dit gedeel`, `The whole group shared it`, [`Net die jagter het dit gekry`, `Net die leier het dit geëet`, `Dit is aan vreemdelinge verkoop`], [`Only the hunter got to eat it`, `Only the leader ate it all`, `It was sold to strangers`], `Deel was baie belangrik.`, `Sharing was very important.`),
+    Q(2, `Watter vonds vertel ons van mense uit die Latere Steentydperk?`, `Which finds tell us about people of the Later Stone Age?`, `Klipwerktuie en eierdop-krale`, `Stone tools and eggshell beads`, [`Kruit en kanonne uit staal`, `Treinspore en yster-brûe`, `Plastiek en glas-bottels`], [`Gunpowder and steel cannons`, `Railway lines and iron bridges`, `Plastic and glass bottles`], `Dit is dinge wat in die grond bly.`, `These are things that last in the ground.`),
+    Q(2, `Ongeveer hoe lank gelede het die eerste landbouers in Suid-Afrika aangekom?`, `About how long ago did the first farmers arrive in South Africa?`, `1 700 jaar`, `1 700 years`, [`170 jaar`, `17 000 jaar`, `700 jaar`], [`170 years`, `17 000 years`, `700 years`], `Dit was ongeveer 1 700 jaar gelede.`, `It was about 1 700 years ago.`),
+    Q(2, `Wat is 'n herder (pastoralis)?`, `What is a herder (pastoralist)?`, `Iemand wat vee aanhou en met hulle trek`, `Someone who keeps livestock and moves with it`, [`Iemand wat net wilde kos in die veld versamel`, `Iemand wat tente vir ander bou en dit verkoop`, `Iemand wat net visse in die riviere vang en droog`], [`Someone who only gathers wild food in the veld`, `Someone who builds tents for others and sells them`, `Someone who only catches fish in rivers and dries them`], `Die Khoikhoi was herders.`, `The Khoikhoi were herders.`),
+    Q(3, `Waarom was 'n boog en pyl dikwels beter as 'n spies?`, `Why was a bow and arrow often better than a spear?`, `Die jagter kon van 'n afstand af tref`, `The hunter could hit from a distance`, [`Pyle is baie swaarder as spiese`, `Pyle het geen punte nodig om te tref nie`, `Spiese is deur die San nooit gebruik nie`], [`Arrows are much heavier than spears`, `Arrows need no points to hit anything`, `Spears were never used by the San at all`], `Die dier word nie so gou gewaarsku nie.`, `The animal is not alerted as quickly.`),
+    Q(3, `Hoekom was deel belangrik vir klein jagters-versamelaar-groepe?`, `Why was sharing important for small hunter-gatherer groups?`, `'n Jag kon misluk, maar deel het almal gevoed`, `A hunt could fail, but sharing fed everyone`, [`Hulle het baie vleis gehad wat oorgebly het`, `Hulle het in die winter nooit honger gely nie`, `Hulle kon alles in 'n winkel gaan koop`], [`They always had a lot of meat left over`, `They never went hungry in the winter`, `They could buy everything in a shop`], `Deel het die groep teen honger beskerm.`, `Sharing protected the group against hunger.`),
+    Q(3, `Waarom het 'n genesers in 'n genesingsdans in 'n trans gegaan?`, `Why did a healer go into a trance at a healing dance?`, `Hy het geglo hy kon siekes genees`, `He believed he could heal the sick`, [`Hy was moeg en wou net gaan slaap`, `Hy het 'n nuwe pyl probeer maak`, `Hy het probeer om kos te gaan kook`], [`He was tired and just wanted to sleep`, `He was trying to make a new arrow`, `He was trying to go and cook food`], `Die trans was deel van hul geloof.`, `The trance was part of their belief.`),
+    Q(3, `Waar het die San medisyne gekry?`, `Where did the San find medicine?`, `Uit wortels, blare en bas van plante`, `From roots, leaves and bark of plants`, [`Uit apteke in die naaste dorp af`, `Uit plastiekbottels wat hulle gekoop het`, `Uit klippe wat hulle fyn gemaal het`], [`From pharmacies in the nearest town`, `From plastic bottles that they bought`, `From stones that they ground to powder`], `Plantkennis is van ouers na kinders oorgedra.`, `Knowledge of plants was passed from parents to children.`),
+    Q(3, `Wat help ons om meer van die San te leer?`, `What helps us learn more about the San?`, `Rotskuns en verhale wat hulle vertel het`, `Rock art and the stories they told`, [`Rekenaar-opnames van hul gesprekke self`, `Verslae wat 'n lugredery oor hulle skryf`, `Die uitslae van verkiesings in die land`], [`Computer recordings of their own talk`, `Reports that an airline wrote about them`, `The results of elections in the country`], `Albei is bronne uit hul eie wêreld.`, `Both are sources from their own world.`),
+    Q(3, `Wat bedoel ons as ons sê die San en die eerste landbouers het die landskap gedeel?`, `What do we mean when we say the San and the first farmers shared the landscape?`, `Hulle het in dieselfde streek gelewe`, `They lived in the same region`, [`Hulle het saam in een groot huis gewoon`, `Hulle het presies dieselfde werk gedoen`, `Hulle het mekaar nooit ooit ontmoet nie`], [`They lived together in one big house`, `They did exactly the same kind of work`, `They never ever met one another`], `Hulle het langs mekaar gewoon.`, `They lived next to one another.`),
+    Q(4, `Watter stelling is waar?`, `Which statement is true?`, `Die Khoikhoi het vee aangehou; die San nie`, `The Khoikhoi kept livestock; the San did not`, [`Die San het beeste gehad; die Khoikhoi het gejag`, `Albei het groot plase met heinings gehad`, `Nie een van hulle het ooit diere gebruik nie`], [`The San had cattle; the Khoikhoi only hunted`, `Both had big farms with fences around them`, `Neither of them ever used animals at all`], `Dit is die belangrikste verskil in hul lewenswyse.`, `This is the main difference in their way of life.`),
+    Q(4, `Waarom moes Khoikhoi-herders met hul vee saamtrek?`, `Why did Khoikhoi herders have to move with their livestock?`, `Die diere het vars gras en water nodig gehad`, `The animals needed fresh grass and water`, [`Die diere kon nie meer self loop nie`, `Hulle wou saam by die see gaan woon`, `Daar was geen grond meer oor om op te bly nie`], [`The animals could no longer walk by themselves`, `They wanted to go and live together at the sea`, `There was no ground left on which to live`], `Weiding raak op.`, `Grazing runs out.`),
+    Q(4, `Waarom is die verhale wat San-mense vertel het 'n goeie bron?`, `Why are the stories that San people told a good source?`, `Dit wys hul eie lewe en gelowe`, `They show their own life and beliefs`, [`Dit is deur koloniste geskryf wat nooit met hulle gepraat het nie`, `Dit bestaan net uit lyste getalle en datums`, `Dit is net vir klein kinders geskep om te onthou`], [`They were written by colonists who never spoke to them`, `They consist only of lists of numbers and dates`, `They were created only for little children to remember`], `Eie woorde help ons hul perspektief verstaan.`, `Their own words help us understand their perspective.`),
+    Q(4, `Waarom is dit verkeerd om die San "primitief" te noem?`, `Why is it wrong to call the San "primitive"?`, `Hulle het groot kennis van plante en diere gehad`, `They had great knowledge of plants and animals`, [`Hulle het elke dag selfone en rekenaars gebruik`, `Hulle het wolkekrabbers en groot brûe gebou`, `Hulle het in groot stede met baie mense gewoon`], [`They used cell phones and computers every day`, `They built skyscrapers and big bridges`, `They lived in big cities with many people`], `Hulle samelewing was ingewikkeld en vindingryk.`, `Their society was complex and inventive.`),
+    Q(4, `By 'n plek vind jy ystererts-slak en stukke pot, maar geen strussie-eierdop-krale nie. Wie het hier gewoon?`, `At a site you find iron slag and pot pieces, but no ostrich-eggshell beads. Who lived here?`, `Waarskynlik landbouers uit die Ystertydperk`, `Probably Iron Age farmers`, [`Jagters-versamelaars uit die Steentydperk`, `Dieselfde mense wat in die Kaap gebly het`, `Niemand ooit nie`], [`Hunter-gatherers of the Stone Age`, `The same people who lived at the Cape`, `Nobody at all`], `Slak is die afval van ystersmelt.`, `Slag is the waste from iron smelting.`),
+    Q(5, `Die eerste landbouers het ongeveer 1 700 jaar gelede aangekom. Watter deel van die laaste 10 000 jaar is dit ongeveer?`, `The first farmers arrived about 1 700 years ago. About what part of the last 10 000 years is that?`, `Ongeveer 'n sesde`, `About a sixth`, [`Ongeveer die helfte`, `Ongeveer 'n tiende`, `Ongeveer 'n kwart`], [`About a half`, `About a tenth`, `About a quarter`], `1 700 is ongeveer 17 % van 10 000.`, `1 700 is about 17% of 10 000.`),
+    Q(5, `Waarom was versamel van plante dikwels 'n meer betroubare bron van kos as jag?`, `Why was gathering plants often a more dependable source of food than hunting?`, `Plante bly op een plek; 'n jag kan misluk`, `Plants stay in one place; a hunt can fail`, [`Plante loop van mense af weg as hulle nader kom`, `Plante groei net snags wanneer niemand kyk nie`, `'n Jag het nog nooit in die geskiedenis misluk nie`], [`Plants run away from people when they come close`, `Plants grow only at night when nobody is looking`, `A hunt has never once failed in all of history`], `Versamel gee 'n bestendige basis.`, `Gathering gives a steady base.`),
+    Q(5, `Watter volgorde is korrek, van vroegste tot laaste?`, `Which order is correct, from earliest to latest?`, `Jagters-versamelaars, Khoikhoi-herders, eerste landbouers, Dias in 1488`, `Hunter-gatherers, Khoikhoi herders, first farmers, Dias in 1488`, [`Dias in 1488, eerste landbouers, Khoikhoi-herders, jagters-versamelaars`, `Eerste landbouers, jagters-versamelaars, Dias in 1488, Khoikhoi-herders`, `Khoikhoi-herders, Dias in 1488, jagters-versamelaars, eerste landbouers`], [`Dias in 1488, first farmers, Khoikhoi herders, hunter-gatherers`, `First farmers, hunter-gatherers, Dias in 1488, Khoikhoi herders`, `Khoikhoi herders, Dias in 1488, hunter-gatherers, first farmers`], `Elke groep het na die ander in die land aangekom of daar gebly.`, `Each group arrived or lived after the other in the land.`),
+  ],
+};
+
+// ───────────── Life in a chiefdom ─────────────
+const chiefdom: Unit = {
+  id: 'sa-chiefdom-life',
+  title: B(`Lewe in 'n opperhoofskap: leier, werk en inwyding`, `Life in a chiefdom: leader, work and initiation`),
+  blurb: B(`Wie het besluit, wie het gewerk en hoe het jongmense volwasse geword?`, `Who decided, who worked and how did young people grow up?`),
+  pic: 'hut',
+  ages: ['9-11'],
+  caps: [
+    { grade: 5, term: 2, subject: 'Social Sciences', topic: 'First farmers: chiefdoms, role of the chief, roles of men, women, boys and girls' },
+    { grade: 5, term: 2, subject: 'Social Sciences', topic: 'First farmers: initiation, cooperation, trade, metalwork, pottery and healing' },
+  ],
+  pages: [
+    {
+      title: B(`Die leier en sy raad`, `The leader and the council`),
+      pic: 'crown',
+      diagram: {
+        svg:
+          `<rect x="0" y="0" width="400" height="300" fill="#f6efe0"/>` +
+          `<polygon points="200,22 238,82 162,82" fill="#f2c230" stroke="#333" stroke-width="2"/>` +
+          `<polygon points="156,92 244,92 276,152 124,152" fill="#e9b872" stroke="#333" stroke-width="2"/>` +
+          `<polygon points="120,162 280,162 312,222 88,222" fill="#d9c19a" stroke="#333" stroke-width="2"/>` +
+          `<polygon points="84,232 316,232 350,284 50,284" fill="#cfe0b8" stroke="#333" stroke-width="2"/>` +
+          [0, 1, 2, 3, 4, 5].map((i) => `<circle cx="${100 + i * 40}" cy="258" r="9" fill="#a56d3b" stroke="#333" stroke-width="1.5"/>`).join('') +
+          [0, 1, 2, 3].map((i) => `<circle cx="${140 + i * 40}" cy="192" r="8" fill="#a56d3b" stroke="#333" stroke-width="1.5"/>`).join('') +
+          [0, 1].map((i) => `<circle cx="${180 + i * 40}" cy="124" r="8" fill="#a56d3b" stroke="#333" stroke-width="1.5"/>`).join('') +
+          `<circle cx="200" cy="58" r="9" fill="#a56d3b" stroke="#333" stroke-width="1.5"/>`,
+        parts: [
+          { id: 'chief', x: 200, y: 58, name: B(`Die opperhoof`, `The chief`), info: B(`Het leiding gegee, regspraak gedoen, oor die grond gewaak en seremonies gelei. Die opperhoof was nie alleen nie: raadgewers het gehelp.`, `Gave leadership, judged disputes, looked after the land and led ceremonies. The chief was not alone: councillors helped.`) },
+          { id: 'council', x: 200, y: 124, name: B(`Raadgewers`, `Councillors`), info: B(`Ouer, ervare mense wat die opperhoof raad gee. Hulle bespreek belangrike sake.`, `Older, experienced people who advise the chief. They discuss important matters.`) },
+          { id: 'headmen', x: 200, y: 192, name: B(`Onderhoofde en families se leiers`, `Headmen and family heads`), info: B(`Hulle lei kleiner dorpe of ruimtes en bring die mense se sake na die raad.`, `They lead smaller villages or wards and bring the people's matters to the council.`) },
+          { id: 'people', x: 200, y: 258, name: B(`Gesinne en huishoudings`, `Families and households`), info: B(`Die meeste mense werk op die lande, met die vee en in die handwerk. Hulle kan praat by 'n vergadering.`, `Most people work in the fields, with the cattle and at crafts. They can speak at a meeting.`) },
+        ],
+      },
+      text: B(
+        `'n Opperhoofskap is 'n gemeenskap onder 'n opperhoof (inkosi, kgosi, morena, hosi of khosi). Die opperhoof het regspraak gedoen, oor die grond gewaak, seremonies gelei en die gemeenskap beskerm. Maar hy of sy het nie alleen besluit nie. Raadgewers en ouer mense het raad gegee.\n\nMense kon by 'n openbare vergadering praat, soos 'n kgotla of imbizo. As 'n opperhoof onregverdig was, kon mense na 'n ander leier trek. Ons gebruik die woord opperhoofskap, nie "stam" nie.`,
+        `A chiefdom is a community under a chief (inkosi, kgosi, morena, hosi or khosi). The chief judged disputes, looked after the land, led ceremonies and protected the community. But the chief did not decide alone. Councillors and older people gave advice.\n\nPeople could speak at a public meeting, such as a kgotla or imbizo. If a chief was unfair, people could move to another leader. We use the word chiefdom, not "tribe".`,
+      ),
+    },
+    {
+      title: B(`Wie het wat gedoen?`, `Who did what?`),
+      pic: 'farmer',
+      text: B(
+        `In baie gemeenskappe het mans en seuns na die beeste omgesien en jag, ystergemaak en kralle gebou. Vroue en meisies het die lande bewerk, kos gemaak, potte gemaak en gesorg vir die huis. Presies wat wie gedoen het, het van plek tot plek verskil.\n\nKinders het ook gewerk. Hulle het bokke opgepas, voëls van die gewasse weggejaag, water gehaal en die ouers gehelp. So het hulle geleer wat hulle later self sou doen. Hulle het ook stories, spreekwoorde en liedjies geleer wat waardes oorgedra het.`,
+        `In many communities men and boys looked after the cattle, hunted, worked iron and built kraals. Women and girls worked the fields, prepared food, made pots and looked after the home. Exactly who did what differed from place to place.\n\nChildren worked too. They minded goats, chased birds from the crops, fetched water and helped their parents. In this way they learned what they would later do themselves. They also learned stories, proverbs and songs that passed on values.`,
+      ),
+    },
+    {
+      title: B(`Op pad na volwassenheid`, `On the way to adulthood`),
+      pic: 'seedling',
+      text: B(
+        `Wanneer jongmense tieners was, is hulle in baie gemeenskappe ingewy. Inwyding was 'n tyd waarin hulle van kinders na volwassenes beweeg het. Hulle het geleer van hul verantwoordelikhede, die gemeenskap se waardes, respek vir ouer mense en die reëls van die samelewing.\n\nJongmense van dieselfde ouderdom is dikwels saam ingewy, en dit het bande tussen hulle gebou. Die gebruike het van gemeenskap tot gemeenskap verskil, en baie dele is privaat. Daarom noem ons net wat algemeen bekend is. Vandag word inwyding in sommige gemeenskappe steeds met respek gehou.`,
+        `When young people were teenagers, in many communities they were initiated. Initiation was a time in which they moved from being children to being adults. They learned about their responsibilities, the community's values, respect for older people and the rules of society.\n\nYoung people of the same age were often initiated together, and this built bonds between them. The customs differed from community to community, and many parts are private. That is why we mention only what is publicly known. Today initiation is still practised with respect in some communities.`,
+      ),
+    },
+    {
+      title: B(`Beeste, handel en samewerking`, `Cattle, trade and cooperation`),
+      pic: 'ox',
+      text: B(
+        `Beeste het melk, vleis en velle gegee en was 'n teken van rykdom. Hulle is ook by troues en seremonies gebruik. Iemand kon 'n kalf aan 'n familielid leen, en dit het vertroue gebou. Buurmanne het by werkpartye saamgewerk om te ploeg, 'n kraal te bou of te oes.\n\nOpperhoofskappe het ook handel gedryf. Yster-houe en kopersieraad is verruil vir sout, graan, vel en ivoor. Handelaars het ver gereis, selfs tot by die kus. Die opperhoof wat die handel beheer het, het dikwels ryk en magtig geword.`,
+        `Cattle gave milk, meat and hides and were a sign of wealth. They were also used at weddings and ceremonies. Someone could lend a calf to a relative, and this built trust. Neighbours worked together at work parties to plough, build a kraal or harvest.\n\nChiefdoms also traded. Iron hoes and copper ornaments were swapped for salt, grain, skins and ivory. Traders travelled far, even to the coast. The chief who controlled the trade often became rich and powerful.`,
+      ),
+    },
+    {
+      title: B(`Genesers en pottebakkers`, `Healers and potters`),
+      pic: 'herb',
+      text: B(
+        `Genesers het kruie, wortels en bas gebruik om siekes te help. Sommige was kruiedokters (soos 'n inyanga) en ander waarsêers wat gelei het oor gesondheid en geloof (soos 'n isangoma). Hulle het by ouer genesers geleer.\n\nPottebakkers, gewoonlik vroue, het klei in potte gevorm: vir kos, water en bier, en vir seremonies. Sewe groot klei-koppe, die Lydenburg-koppe, is naby Lydenburg gevind en is ongeveer 1 500 jaar oud. Dit wys hoe vaardig mense was. Niemand weet seker waarvoor hulle gebruik is nie.`,
+        `Healers used herbs, roots and bark to help the sick. Some were herbalists (like an inyanga) and others diviners who guided on health and belief (like an isangoma). They learned from older healers.\n\nPotters, usually women, shaped clay into pots: for food, water and beer, and for ceremonies. Seven large clay heads, the Lydenburg Heads, were found near Lydenburg and are about 1 500 years old. They show how skilled people were. Nobody knows for sure what they were used for.`,
+      ),
+    },
+  ],
+  asks: [
+    Q(1, `Hoe noem ons 'n gemeenskap onder 'n opperhoof?`, `What do we call a community under a chief?`, `'n Opperhoofskap`, `A chiefdom`, [`'n Stam`, `'n Stad`, `'n Provinsie`], [`A tribe`, `A city`, `A province`], `CAPS gebruik "opperhoofskap", nie "stam" nie.`, `CAPS uses "chiefdom", not "tribe".`),
+    Q(1, `Wie het in baie gemeenskappe na die beeste omgesien?`, `Who looked after the cattle in many communities?`, `Mans en seuns`, `Men and boys`, [`Net die opperhoof`, `Net ou vroue`, `Net vreemdelinge`], [`Only the chief`, `Only old women`, `Only strangers`], `Dit was gewoonlik mans- en seunswerk.`, `This was usually men's and boys' work.`),
+    Q(1, `Waarvan is potte gemaak?`, `What were pots made from?`, `Klei`, `Clay`, [`Yster`, `Hout`, `Leer`], [`Iron`, `Wood`, `Leather`], `Klei is gevorm en gebak.`, `Clay was shaped and fired.`),
+    Q(1, `Waarvan was beeste 'n teken?`, `What were cattle a sign of?`, `Rykdom`, `Wealth`, [`Oorlog`, `Siekte`, `Honger`], [`War`, `Illness`, `Hunger`], `Wie baie beeste gehad het, was ryk.`, `Whoever had many cattle was rich.`),
+    Q(2, `Wie het die opperhoof van raad gedien?`, `Who advised the chief?`, `Raadgewers en ouer mense`, `Councillors and older people`, [`Net die kinders van die dorp`, `Net die vreemdelinge in die land`, `Niemand uit die gemeenskap nie`], [`Only the children of the village`, `Only the strangers in the country`, `Nobody from the community at all`], `Die opperhoof het nie alleen besluit nie.`, `The chief did not decide alone.`),
+    Q(2, `Wat is 'n kgotla of imbizo?`, `What is a kgotla or imbizo?`, `'n Vergadering waar mense kon praat`, `A meeting where people could speak`, [`'n Groot kleipot om bier in te brou`, `'n Swaar wapen wat in oorloë gebruik is`, `'n Dik kos wat van gemaalde mielies gekook is`], [`A large clay pot used for brewing beer`, `A heavy weapon that was used in wars`, `A thick food cooked from ground maize`], `Dit is 'n plek van bespreking.`, `It is a place for discussion.`),
+    Q(2, `Wat het die smid van yster gemaak?`, `What did the blacksmith make from iron?`, `Houe, byle, spiese en pylpunte`, `Hoes, axes, spears and arrow tips`, [`Papier, penne en boeke vir die skool`, `Treine, skepe en vragmotors`, `Glas, plastiek en rubber`], [`Paper, pens and books for the school`, `Trains, ships and trucks`, `Glass, plastic and rubber`], `Yster is hard en kon gevorm word.`, `Iron is hard and could be shaped.`),
+    Q(2, `Wat het kinders in baie gemeenskappe gedoen?`, `What did children do in many communities?`, `Bokke opgepas en water gehaal`, `Minded goats and fetched water`, [`Treine bestuur en kaartjies verkoop`, `Winkels besit en geld tel`, `Net in die klaskamer sit en luister`], [`Drove trains and sold tickets`, `Owned shops and counted money`, `Only sat in the classroom and listened`], `Hulle het ook gewerk en so geleer.`, `They also worked and so learned.`),
+    Q(2, `Wat was inwyding?`, `What was initiation?`, `'n Tyd om na volwassenheid te beweeg`, `A time to move towards adulthood`, [`'n Soort handel in sout en yster`, `'n Lang reis na die see toe`, `'n Fees om die oes te vier`], [`A kind of trade in salt and iron`, `A long journey down to the sea`, `A festival to celebrate the harvest`], `Hulle het hul pligte en waardes geleer.`, `They learned their duties and values.`),
+    Q(2, `Waarvan het genesers medisyne gemaak?`, `What did healers make medicine from?`, `Kruie, wortels, blare en bas`, `Herbs, roots, leaves and bark`, [`Plastiek en glas wat gekoop is`, `Sement en sand wat gemeng is`, `Goud en silwer wat gemyn is`], [`Plastic and glass that was bought`, `Cement and sand that were mixed`, `Gold and silver that was mined`], `Dit is plante-medisyne.`, `This is plant medicine.`),
+    Q(3, `Hoekom het 'n opperhoof na raadgewers geluister?`, `Why did a chief listen to councillors?`, `Om wyse en regverdige besluite te neem`, `To make wise and fair decisions`, [`Omdat die raadgewers die vyand was`, `Omdat hy nie kon praat nie`, `Omdat dit verbode was om te besluit`], [`Because the councillors were the enemy`, `Because he could not speak`, `Because it was forbidden to decide`], `Meer stemme gee beter besluite.`, `More voices make better decisions.`),
+    Q(3, `Hoekom was kinders se werk belangrik?`, `Why was children's work important?`, `Dit het die gesin gehelp en hulle het geleer`, `It helped the family; they learned`, [`Dit is net vir pret gedoen, nooit vir werk nie`, `Dit het die kinders net moeg en siek gemaak`, `Dit het geen nuttige doel vir enigiemand gehad nie`], [`It was only done for fun, never for work`, `It only made the children tired and ill`, `It had no useful purpose for anybody`], `Werk was ook opvoeding.`, `Work was also education.`),
+    Q(3, `Hoekom was handel nuttig?`, `Why was trade useful?`, `Dit het mense dinge gegee soos sout`, `It gave people things like salt`, [`Dit het alle werk onnodig gemaak`, `Dit het die reën laat kom`, `Dit het beeste vinniger laat groei`], [`It made all work unnecessary`, `It made the rain come down`, `It made cattle grow much faster`], `Verskillende plekke het verskillende dinge.`, `Different places have different things.`),
+    Q(3, `Wat wys die Lydenburg-koppe ons?`, `What do the Lydenburg Heads show us?`, `Dat pottebakkers baie vaardig was`, `That potters were very skilled`, [`Dat daar geen klei was nie`, `Dat mense nie kuns kon maak nie`, `Dat hulle geen ambagte gehad het nie`], [`That there was no clay`, `That people could not make art`, `That they had no crafts`], `Hulle is mooi en ingewikkeld gemaak.`, `They are made beautifully and in a complex way.`),
+    Q(3, `Hoekom was werkpartye 'n goeie idee?`, `Why were work parties a good idea?`, `Baie hande het gou klaargemaak`, `Many hands finished the job fast`, [`Niemand het enige werk gehad nie`, `Dit het net die opperhoof gehelp`, `Dit was 'n manier om te baklei`], [`Nobody had any work to do`, `It helped only the chief himself`, `It was just a way of fighting`], `Samewerking is sterk.`, `Cooperation is strong.`),
+    Q(3, `Hoekom vermy ons die woord "stam" vir hierdie gemeenskappe?`, `Why do we avoid the word "tribe" for these communities?`, `Dit wys mense as vas en baie eenvoudig`, `It shows people as fixed and very simple`, [`Omdat dit 'n Engelse woord is wat ons nie hou nie`, `Omdat die woord veels te kort is vir gebruik`, `Omdat dit hier net 'n baie nuwe woord is`], [`Because it is an English word we dislike`, `Because the word is far too short for use`, `Because it is only a very new word here`], `Opperhoofskappe het verander en gemeng.`, `Chiefdoms changed and mixed.`),
+    Q(4, `Watter stelling oor 'n opperhoof is korrek?`, `Which statement about a chief is correct?`, `Hy het raad gevra; mense kon trek`, `He asked advice; people could leave`, [`Hy het elke saak altyd heeltemal alleen besluit`, `Niemand kon ooit wegtrek sodra hy regeer het nie`, `Hy het nooit enige van die mense se sake beoordeel nie`], [`He always decided every matter entirely alone`, `Nobody could ever leave once a chief ruled`, `He never judged any of the people's cases`], `Mag was gedeel en moes regverdig wees.`, `Power was shared and had to be fair.`),
+    Q(4, `'n Gesin leen 'n kalf aan 'n familielid. Wat bou dit?`, `A family lends a calf to a relative. What does this build?`, `Vertroue en bande tussen mense`, `Trust and bonds between people`, [`Ongelykheid en rusies tussen die mense`, `Niks nuuts tussen die mense nie`, `Net verlies vir die een wat leen`], [`Inequality and quarrels between the people`, `Nothing new between the people`, `Only loss for the one who lends`], `Lenings was deel van samewerking.`, `Lending was part of cooperation.`),
+    Q(4, `Hoekom was yster- en koperhandel waardevol?`, `Why was trade in iron and copper valuable?`, `Dit vra vaardigheid en is nuttig`, `They take skill and are useful`, [`Hulle was vir niemand nuttig nie`, `Enigiemand kon dit in 'n uur maak`, `Niemand in die land wou dit hê nie`], [`They were not useful to anybody`, `Anyone could make them in an hour`, `Nobody in the country wanted them`], `Skaars vaardigheid maak goedere kosbaar.`, `Scarce skill makes goods valuable.`),
+    Q(4, `Hoekom is kennis deur stories en liedjies oorgedra?`, `Why was knowledge passed on through stories and songs?`, `Daar was nie skrif in daardie tyd nie`, `There was no writing back then`, [`Boeke was baie te duur om te koop`, `Stories was deur die hoof verbied`, `Niemand kon praat of sing nie`], [`Books were far too dear to buy`, `Stories were forbidden by the chief`, `Nobody could speak or sing a song`], `Mondelinge oordrag hou kennis lewend.`, `Oral teaching keeps knowledge alive.`),
+    Q(4, `Hoekom was inwyding vir die gemeenskap belangrik?`, `Why was initiation important for the community?`, `Dit het jongmense voorberei op pligte`, `It prepared the young for duties`, [`Dit het die gemeenskap kleiner gemaak`, `Dit was net 'n spel sonder doel`, `Dit het niemand iets geleer nie`], [`It made the community a lot smaller`, `It was only a game without a purpose`, `It taught nobody a single thing`], `Samelewings het nuwe volwassenes nodig.`, `Societies need new adults.`),
+    Q(5, `Nege bure werk vier uur lank by 'n werkparty. Hoeveel uur werk is dit saam?`, `Nine neighbours work four hours at a work party. How many hours of work is that altogether?`, `36 uur`, `36 hours`, [`13 uur`, `4 uur`, `9 uur`], [`13 hours`, `4 hours`, `9 hours`], `9 × 4 = 36.`, `9 × 4 = 36.`),
+    Q(5, `Yster-houe het houtgraafstokke vervang. Wat was die waarskynlike gevolg?`, `Iron hoes replaced wooden digging sticks. What was the likely effect?`, `Die grond kon beter bewerk word`, `The soil could be worked better`, [`Daar was minder kos vir mense`, `Mense het heeltemal opgehou ploeg`, `Die houe was sagter as hout`], [`There was less food for the people`, `People stopped ploughing completely`, `The hoes were softer than the wood`], `Beter gereedskap beteken meer kos.`, `Better tools mean more food.`),
+    Q(5, `Hoekom het opperhoofde wat die handel in ivoor en yster beheer het, dikwels magtig geword?`, `Why did chiefs who controlled the trade in ivory and iron often become powerful?`, `Rykdom het volgelinge help versorg`, `Wealth helped to support followers`, [`Hulle het geen volgelinge nodig gehad nie`, `Handel het nooit iemand ryk gemaak nie`, `Niemand het ivoor of yster gewil nie`], [`They did not need any followers`, `Trade never made anybody rich`, `Nobody wanted ivory or iron at all`], `Wie rykdom het, kan ander help en gesag kry.`, `Those with wealth can help others and gain authority.`),
+  ],
+};
+export const UNITS_SA32: Unit[] = [san, chiefdom];
