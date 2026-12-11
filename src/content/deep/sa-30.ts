@@ -341,4 +341,249 @@ const features: Unit = {
     Q(5, `Swaar somerreën val in die Lesotho-hooglande. Wat gebeur ná 'n paar dae by die Augrabies-waterval?`, `Heavy summer rain falls in the Lesotho highlands. What happens a few days later at the Augrabies Falls?`, `Ekstra water stort oor, en die gebrul groei`, `Extra water pours over, so the roar grows`, [`Die waterval droog skielik heeltemal op`, `Die water begin eerder teen die helling op vloei`, `Die rivier verander in 'n droë sandwoestyn`], [`The waterfall suddenly dries up completely`, `The water begins to flow uphill instead`, `The river changes into a dry sandy desert`], `Die Oranjerivier dra reën uit sy opvanggebied stroomaf.`, `The Orange River carries rain from its catchment downstream.`),
   ],
 };
-export const UNITS_SA30: Unit[] = [farming, placeNames, features];
+
+// ───────────── River systems ─────────────
+const rivers: Unit = {
+  id: 'sa-river-systems',
+  title: B(`Riviere, sytakke en opvanggebiede`, `Rivers, tributaries and catchments`),
+  blurb: B(`Volg 'n druppel reën van die berg tot by die see.`, `Follow a drop of rain from the mountain to the sea.`),
+  pic: 'national-park',
+  ages: ['9-11'],
+  caps: [
+    { grade: 5, term: 2, subject: 'Social Sciences', topic: 'Rivers: source and mouth, direction of flow, river systems, tributaries and catchment areas' },
+    { grade: 5, term: 2, subject: 'Social Sciences', topic: 'Main rivers of South Africa' },
+  ],
+  pages: [
+    {
+      title: B(`Van bron tot mond`, `From source to mouth`),
+      pic: 'national-park',
+      diagram: {
+        svg:
+          `<rect x="0" y="0" width="400" height="300" fill="#f3ead2"/>` +
+          `<polygon points="40,40 180,24 350,48 376,140 340,232 302,256 250,246 150,204 60,134" fill="#dcebc8" stroke="#9a7b56" stroke-width="3" stroke-dasharray="9 6"/>` +
+          `<rect x="0" y="256" width="400" height="44" fill="#cfe8f7"/>` +
+          `<polygon points="44,74 62,40 80,74" fill="#c9b79c" stroke="#333" stroke-width="2"/><polygon points="72,78 88,52 104,78" fill="#d8c9ae" stroke="#333" stroke-width="2"/>` +
+          `<path d="M150 58 Q162 100 150 140" fill="none" stroke="#4a90c9" stroke-width="4" stroke-linecap="round"/>` +
+          `<path d="M332 88 Q300 140 270 160 Q256 174 240 190" fill="none" stroke="#4a90c9" stroke-width="4" stroke-linecap="round"/>` +
+          `<path d="M72 78 Q110 122 150 140 Q200 165 240 190 Q285 214 300 256" fill="none" stroke="#2b7bb9" stroke-width="6" stroke-linecap="round"/>`,
+        parts: [
+          { id: 'source', x: 74, y: 80, name: B(`Bron`, `Source`), info: B(`Waar 'n rivier begin, dikwels hoog in die berge by 'n fontein, reën of smeltende sneeu.`, `Where a river begins, often high in the mountains at a spring, rain or melting snow.`) },
+          { id: 'tribA', x: 152, y: 96, name: B(`Sytak`, `Tributary`), info: B(`'n Kleiner rivier wat by 'n groter een inloop.`, `A smaller river that flows into a bigger one.`) },
+          { id: 'conf', x: 150, y: 140, name: B(`Samevloeiing`, `Confluence`), info: B(`Die plek waar twee riviere saamvloei.`, `The place where two rivers meet.`) },
+          { id: 'tribB', x: 300, y: 132, name: B(`Tweede sytak`, `Second tributary`), info: B(`Elke sytak voeg water by die hoofrivier.`, `Every tributary adds water to the main river.`) },
+          { id: 'main', x: 198, y: 165, name: B(`Hoofrivier`, `Main river`), info: B(`Hoe verder stroomaf, hoe wyer en dieper is dit gewoonlik.`, `The further downstream, the wider and deeper it usually is.`) },
+          { id: 'mouth', x: 300, y: 254, name: B(`Mond`, `Mouth`), info: B(`Waar die rivier in die see (of 'n meer) eindig.`, `Where the river ends in the sea (or a lake).`) },
+          { id: 'catch', x: 240, y: 90, name: B(`Opvanggebied`, `Catchment area`), info: B(`Al die land waarvan die water in hierdie riviersisteem invloei.`, `All the land whose water flows into this river system.`) },
+          { id: 'ridge', x: 350, y: 48, name: B(`Waterskeiding`, `Watershed`), info: B(`Die hoë rant wat een opvanggebied van 'n ander skei.`, `The high ridge that separates one catchment from another.`) },
+        ],
+      },
+      text: B(
+        `'n Rivier vloei altyd van hoë grond af na laer grond, tot by die see. Waar dit begin, is die bron. Waar dit eindig, in die see of 'n meer, is die mond.\n\nOnderweg loop kleiner riviere in. Elkeen is 'n sytak. Die plek waar twee riviere saamvloei, is 'n samevloeiing. Op 'n kaart lyk dit soos 'n Y wat stroomaf wys. Die hoofrivier en al sy sytakke is saam 'n riviersisteem.`,
+        `A river always flows from higher land to lower land, until it reaches the sea. Where it begins is the source. Where it ends, in the sea or a lake, is the mouth.\n\nOn the way, smaller rivers flow into it. Each one is a tributary. The place where two rivers meet is a confluence. On a map it looks like a Y pointing downstream. The main river and all its tributaries together are a river system.`,
+      ),
+    },
+    {
+      title: B(`Opvanggebiede en waterskeidings`, `Catchments and watersheds`),
+      pic: 'cloud-with-rain',
+      text: B(
+        `Reën wat val, vloei afdraend. Die opvanggebied van 'n rivier is al die grond waarvan die water in daardie riviersisteem invloei. Tussen twee opvanggebiede lê hoë grond, die waterskeiding.\n\nDie Witwatersrand-rant by Johannesburg is 'n bekende waterskeiding. Reën wat suid daarvan val, vloei na die Vaal en die Oranjerivier en eindig in die Atlantiese Oseaan. Reën aan die noordekant vloei na die Limpopo en eindig in die Indiese Oseaan. Twee druppels, 'n paar kilometer van mekaar, kom in verskillende oseane uit.`,
+        `Rain that falls flows downhill. A river's catchment is all the land whose water flows into that river system. Between two catchments lies high ground, the watershed.\n\nThe Witwatersrand ridge at Johannesburg is a well-known watershed. Rain that falls south of it flows to the Vaal and the Orange River and ends in the Atlantic Ocean. Rain on the northern side flows to the Limpopo and ends in the Indian Ocean. Two drops, a few kilometres apart, end up in different oceans.`,
+      ),
+      fun: B(`Een bekende riviertak van die Vaal, die Klip, vloei in die suide van Johannesburg.`, `One tributary of the Vaal, the Klip, flows in the south of Johannesburg.`),
+    },
+    {
+      title: B(`Suid-Afrika se belangrikste riviere`, `South Africa's main rivers`),
+      pic: 'water-wave',
+      diagram: {
+        svg:
+          sea + land('#e9efd8') +
+          `<path d="M268 178 Q240 170 205 162 Q165 152 118 152 L30 157" fill="none" stroke="#2b7bb9" stroke-width="3.5"/>` +
+          `<path d="M300 112 Q265 118 240 130 Q205 150 168 153" fill="none" stroke="#4a90c9" stroke-width="3"/>` +
+          `<path d="M246 64 L250 58 L270 45 L294 34 L334 38 Q362 38 400 52" fill="none" stroke="#2b7bb9" stroke-width="3.5"/>` +
+          `<path d="M308 152 Q325 150 350 158" fill="none" stroke="#2b7bb9" stroke-width="3"/>` +
+          `<path d="M285 98 Q310 88 335 80 Q352 70 372 58" fill="none" stroke="#4a90c9" stroke-width="3"/>` +
+          `<path d="M92 249 Q76 236 59 226" fill="none" stroke="#2b7bb9" stroke-width="3"/>` +
+          `<polygon points="258,170 284,166 292,184 280,196 262,194 254,182" fill="#f7d9a8" stroke="#333" stroke-width="1.5"/>`,
+        parts: [
+          { id: 'orange', x: 205, y: 162, name: B(`Oranjerivier (Gariep)`, `Orange River (Gariep)`), info: B(`Ons langste rivier, ongeveer 2 200 km. Dit begin in die Lesotho-hooglande en vloei weswaarts na die Atlantiese Oseaan.`, `Our longest river, about 2 200 km. It begins in the Lesotho highlands and flows west to the Atlantic Ocean.`) },
+          { id: 'vaal', x: 240, y: 130, name: B(`Vaalrivier`, `Vaal River`), info: B(`Die Oranjerivier se grootste sytak. Die Vaaldam voorsien water aan Gauteng.`, `The Orange River's biggest tributary. The Vaal Dam supplies water to Gauteng.`) },
+          { id: 'limpopo', x: 294, y: 34, name: B(`Limpopo`, `Limpopo`), info: B(`Vloei langs ons noordgrens en dan deur Mosambiek na die Indiese Oseaan.`, `Flows along our northern border and then through Mozambique to the Indian Ocean.`) },
+          { id: 'thukela', x: 330, y: 153, name: B(`Thukela`, `Thukela`), info: B(`Begin in die Drakensberg en vloei kort en vinnig na die Indiese Oseaan.`, `Begins in the Drakensberg and flows short and fast to the Indian Ocean.`) },
+          { id: 'olifants', x: 335, y: 80, name: B(`Olifantsrivier`, `Olifants River`), info: B(`Vloei deur die Krugerwildtuin en loop in Mosambiek by die Limpopo in.`, `Flows through the Kruger National Park and joins the Limpopo in Mozambique.`) },
+          { id: 'berg', x: 76, y: 236, name: B(`Bergrivier`, `Berg River`), info: B(`'n Kort rivier in die Wes-Kaap wat in die Atlantiese Oseaan eindig.`, `A short river in the Western Cape that ends in the Atlantic Ocean.`) },
+          { id: 'les', x: 272, y: 180, name: B(`Lesotho-hooglande`, `Lesotho highlands`), info: B(`Hier begin die Oranjerivier, hoog in die berge.`, `The Orange River begins here, high in the mountains.`) },
+        ],
+      },
+      text: B(
+        `Die Oranjerivier (Gariep) is die langste en vloei van die Lesotho-hooglande na die Atlantiese Oseaan in die weste. Die Vaal is sy grootste sytak. Die Limpopo vloei langs die noordgrens en deur Mosambiek na die Indiese Oseaan. Die Thukela begin in die Drakensberg en loop kort en vinnig na die Indiese Oseaan. Die Olifantsrivier loop deur Kruger en vloei in Mosambiek by die Limpopo in. Die Bergrivier is 'n kort rivier in die Wes-Kaap.\n\nTik op die kaart om elke rivier te sien.`,
+        `The Orange River (Gariep) is the longest and flows from the Lesotho highlands to the Atlantic Ocean in the west. The Vaal is its biggest tributary. The Limpopo flows along the northern border and through Mozambique to the Indian Ocean. The Thukela begins in the Drakensberg and runs short and fast to the Indian Ocean. The Olifants River runs through Kruger and joins the Limpopo in Mozambique. The Berg River is a short river in the Western Cape.\n\nTap the map to see each river.`,
+      ),
+    },
+    {
+      title: B(`Riviere oor grense heen`, `Rivers that cross borders`),
+      pic: 'handshake',
+      text: B(
+        `Riviere hou nie by landsgrense op nie. Die Oranjerivier begin in Lesotho, vloei deur Suid-Afrika en vorm 'n deel van die grens met Namibië. Die Limpopo raak aan Suid-Afrika, Botswana, Zimbabwe en Mosambiek. Daarom moet lande saamwerk oor water.\n\nWater uit die Lesotho-hooglande word deur tonnels en damme na die Vaalrivier gelei en help Gauteng aan water. Wat die een land met 'n rivier doen, raak lande stroomaf. As jy rivierwater besoedel, voel mense stroomaf dit.`,
+        `Rivers do not stop at country borders. The Orange River begins in Lesotho, flows through South Africa and forms part of the border with Namibia. The Limpopo touches South Africa, Botswana, Zimbabwe and Mozambique. That is why countries must work together on water.\n\nWater from the Lesotho highlands is sent through tunnels and dams to the Vaal River and helps supply Gauteng. What one country does to a river affects the countries downstream. If you pollute river water, people downstream feel it.`,
+      ),
+    },
+    {
+      title: B(`Lees 'n rivier op 'n kaart`, `Read a river on a map`),
+      pic: 'world-map',
+      text: B(
+        `Hoe weet jy op 'n kaart in watter rigting 'n rivier vloei? Kyk hoe riviere saamvloei: sytakke vorm 'n Y wat stroomaf wys. Rivierlyne word dikker na die mond toe, want daar is meer water. Die bron lê by hoër grond, bv. die berge. Die mond lê by die laagste grond, die see.\n\nVolg met jou vinger die rivier van sy bron na sy mond en sê watter land of oseaan dit bereik.`,
+        `How do you tell on a map which way a river flows? Look at how rivers join: tributaries make a Y that points downstream. River lines get thicker towards the mouth, because there is more water. The source lies at higher ground, such as the mountains. The mouth lies at the lowest ground, the sea.\n\nUse your finger to follow a river from its source to its mouth and say which country or ocean it reaches.`,
+      ),
+    },
+  ],
+  asks: [
+    Q(1, `Hoe word die plek genoem waar 'n rivier begin?`, `What is the place where a river begins called?`, `Die bron`, `The source`, [`Die mond`, `Die sytak`, `Die opvanggebied`], [`The mouth`, `The tributary`, `The catchment`], `Die bron is die begin van die rivier.`, `The source is the start of the river.`),
+    Q(1, `Hoe word die plek genoem waar 'n rivier in die see eindig?`, `What is the place where a river ends in the sea called?`, `Die mond`, `The mouth`, [`Die bron`, `Die waterskeiding`, `Die vallei`], [`The source`, `The watershed`, `The valley`], `Die mond is die einde van die rivier.`, `The mouth is the end of the river.`),
+    Q(1, `'n Kleiner rivier wat by 'n groter een inloop, is 'n...`, `A smaller river that flows into a bigger one is a...`, `sytak`, `tributary`, [`waterval`, `waterskeiding`, `meer`], [`waterfall`, `watershed`, `lake`], `Sytakke voeg water by die hoofrivier.`, `Tributaries add water to the main river.`),
+    Q(1, `Watter een is Suid-Afrika se langste rivier?`, `Which is South Africa's longest river?`, `Die Oranjerivier`, `The Orange River`, [`Die Limpopo`, `Die Thukela`, `Die Vaalrivier`], [`The Limpopo`, `The Thukela`, `The Vaal River`], `Die Oranjerivier is ongeveer 2 200 km lank.`, `The Orange River is about 2 200 km long.`),
+    Q(2, `Watter rivier is die Oranjerivier se grootste sytak?`, `Which river is the Orange River's biggest tributary?`, `Die Vaalrivier`, `The Vaal River`, [`Die Limpopo`, `Die Olifantsrivier`, `Die Bergrivier`], [`The Limpopo`, `The Olifants River`, `The Berg River`], `Die Vaal loop by die Oranje in.`, `The Vaal joins the Orange.`),
+    Q(2, `In watter oseaan eindig die Thukela?`, `In which ocean does the Thukela end?`, `Die Indiese Oseaan`, `The Indian Ocean`, [`Die Atlantiese Oseaan`, `Die Suidelike Oseaan`, `Die Stille Oseaan`], [`The Atlantic Ocean`, `The Southern Ocean`, `The Pacific Ocean`], `Dit vloei oos na die Indiese Oseaan.`, `It flows east to the Indian Ocean.`),
+    Q(2, `Watter rivier vloei langs ons noordgrens en dan na die Indiese Oseaan?`, `Which river flows along our northern border and then to the Indian Ocean?`, `Die Limpopo`, `The Limpopo`, [`Die Oranjerivier`, `Die Bergrivier`, `Die Vaalrivier`], [`The Orange River`, `The Berg River`, `The Vaal River`], `Die Limpopo loop deur Mosambiek.`, `The Limpopo runs through Mozambique.`),
+    Q(2, `Wat is 'n opvanggebied?`, `What is a catchment area?`, `Al die land wat in een riviersisteem dreineer`, `All land that drains into one river system`, [`Die plek waar 'n rivier uiteindelik in die see eindig`, `'n Dam wat water vir 'n groot stad bêre en hou`, `Die plek waar twee klein riviertjies saamvloei`], [`The spot where a river finally ends in the sea`, `A dam that stores water for a big city`, `The place where two small streams join together`], `Reën vloei afdraend na die rivier toe.`, `Rain flows downhill towards the river.`),
+    Q(2, `In watter rigting vloei riviere altyd?`, `In which direction do rivers always flow?`, `Van hoër na laer grond`, `From higher to lower ground`, [`Van laer na hoër grond`, `Altyd van noord na suid`, `Altyd na die weste`], [`From lower to higher ground`, `Always from north to south`, `Always to the west`], `Water vloei afdraend deur die swaartekrag.`, `Water flows downhill because of gravity.`),
+    Q(2, `By watter oseaan kom die Oranjerivier uit?`, `Which ocean does the Orange River reach?`, `Die Atlantiese Oseaan`, `The Atlantic Ocean`, [`Die Indiese Oseaan`, `Die Suidelike Oseaan`, `Die Noordpoolsee`], [`The Indian Ocean`, `The Southern Ocean`, `The Arctic Ocean`], `Die rivier eindig by Alexanderbaai aan die weskus.`, `The river ends at Alexander Bay on the west coast.`),
+    Q(3, `Wat is 'n waterskeiding?`, `What is a watershed?`, `Hoë grond wat tussen twee opvanggebiede lê`, `High ground lying between two catchments`, [`'n Dam waarin 'n rivier sy water bêre`, `Die plek waar 'n rivier in die see inloop`, `'n Rivier wat in die winter nie opdroog nie`], [`A dam in which a river stores its water`, `The place where a river runs into the sea`, `A river that never dries up in winter`], `Water aan weerskante vloei in verskillende rigtings.`, `Water on either side flows in different directions.`),
+    Q(3, `Reën val suid van die Witwatersrand-rant. In watter oseaan eindig dit uiteindelik?`, `Rain falls south of the Witwatersrand ridge. In which ocean will it finally end?`, `Die Atlantiese, deur middel van die Vaal en Oranje`, `The Atlantic, by way of the Vaal and Orange`, [`Die Indiese Oseaan, via die Thukela-rivier`, `Die Indiese Oseaan, via die Limpopo-rivier`, `Geen oseaan nie, want alles verdamp eers`], [`The Indian Ocean, by way of the Thukela River`, `The Indian Ocean, by way of the Limpopo River`, `No ocean at all, since all of it evaporates`], `Die suidekant van die rant dreineer na die Vaal.`, `The southern side of the ridge drains to the Vaal.`),
+    Q(3, `Waarom is riviere wat oos van die Drakensberg vloei dikwels kort en vinnig?`, `Why are rivers that flow east from the Drakensberg often short and fast?`, `Die kus is naby en die land daal steil`, `The coast is close and the land drops steeply`, [`Die ooskus lê ver weg en die land is plat`, `Die riviere kry nooit enige reën nie`, `Die riviere vloei teen die helling op`], [`The east coast lies far away and the land is flat`, `The rivers never get any rain at all`, `The rivers flow uphill against the slope`], `Min afstand en groot daling gee 'n steil rivier.`, `A short distance and a big drop give a steep river.`),
+    Q(3, `Wat is 'n samevloeiing?`, `What is a confluence?`, `Die plek waar twee riviere saamvloei`, `The place where two rivers meet`, [`Die plek waar 'n rivier begin`, `Die plek waar 'n rivier die see bereik`, `'n Plek waar 'n rivier oor 'n rots val`], [`The place where a river begins`, `The place where a river reaches the sea`, `A place where a river falls over a rock`], `Sytakke vloei by die hoofrivier saam.`, `Tributaries flow together with the main river.`),
+    Q(3, `Waarvandaan kry 'n hoofrivier sy water?`, `Where does a main river get its water from?`, `Van sy sytakke en reën in sy opvanggebied`, `From its tributaries and rain in its catchment`, [`Net van die see waarin die rivier vloei`, `Net van die rotse diep onder die grond`, `Net van warm droë winde uit 'n woestyn`], [`Only from the sea that the river flows into`, `Only from the rocks that lie deep underground`, `Only from hot dry winds blowing off a desert`], `Die opvanggebied voed die rivier met reënwater.`, `The catchment feeds the river with rainwater.`),
+    Q(3, `In watter oseaan eindig die Bergrivier van die Wes-Kaap?`, `In which ocean does the Berg River of the Western Cape end?`, `Die Atlantiese Oseaan`, `The Atlantic Ocean`, [`Die Indiese Oseaan`, `Die Suidelike Oseaan`, `Die Stille Oseaan`], [`The Indian Ocean`, `The Southern Ocean`, `The Pacific Ocean`], `Die Wes-Kaap het 'n kus aan die Atlantiese Oseaan.`, `The Western Cape has a coast on the Atlantic Ocean.`),
+    Q(4, `Op 'n kaart vorm 'n sytak 'n Y wat na die ooste wys. In watter rigting vloei die hoofrivier daar?`, `On a map a tributary makes a Y that points east. Which way does the main river flow there?`, `Na die ooste`, `Towards the east`, [`Na die weste`, `Na die noorde`, `Dit staan stil`], [`Towards the west`, `Towards the north`, `It stands still`], `Die Y wys stroomaf.`, `The Y points downstream.`),
+    Q(4, `Twee dorpe lê aan dieselfde rivier: een by die bron, een by die mond. Waar is die rivier waarskynlik wyer?`, `Two towns lie on the same river: one near the source, one near the mouth. Where is the river probably wider?`, `By die dorp naby die mond`, `At the town near the mouth`, [`By die dorp naby die bron`, `Dit is oral ewe wyd`, `Dit is wyer by die bron omdat dit koud is`], [`At the town near the source`, `It is equally wide everywhere`, `It is wider at the source because it is cold`], `Stroomaf het die rivier al sytakke ontvang.`, `Downstream, the river has already received tributaries.`),
+    Q(4, `Die Olifantsrivier loop in Mosambiek by die Limpopo in. By watter see eindig die water?`, `The Olifants River joins the Limpopo in Mozambique. In which sea or ocean does its water end?`, `Die Indiese Oseaan`, `The Indian Ocean`, [`Die Atlantiese Oseaan`, `Die Rooi See`, `Die Middellandse See`], [`The Atlantic Ocean`, `The Red Sea`, `The Mediterranean Sea`], `Die Limpopo loop na die Indiese Oseaan.`, `The Limpopo runs to the Indian Ocean.`),
+    Q(4, `Waarom kan besoedeling hoog in 'n opvanggebied mense ver stroomaf benadeel?`, `Why can pollution high in a catchment harm people far downstream?`, `Die rivier dra dit saam met hom stroomaf`, `The river carries the pollution along with it`, [`Besoedeling het nooit enige uitwerking op water nie`, `Water in riviere vloei altyd eerder teen die helling op`, `Niemand stroomaf drink ooit enige rivierwater nie`], [`Pollution never has any effect on river water`, `Water in rivers always flows uphill instead`, `Nobody downstream ever drinks any river water`], `Alles wat in die water kom, vloei saam met die rivier.`, `Everything that gets into the water flows along with the river.`),
+    Q(4, `Watter stelling oor 'n opvanggebied is korrek?`, `Which statement about a catchment is correct?`, `Wat bo-op gebeur, raak die water verder onder`, `What happens upstream affects the water further below`, [`Net die plek waar die rivier die see ontmoet, bepaal dit`, `Net wat reg langs die see gebeur, maak ooit saak`, `Mense in 'n opvanggebied kan niks aan 'n rivier doen nie`], [`Only the place where the river meets the sea decides it`, `Only what happens right beside the sea ever matters`, `People living in a catchment can do nothing to a river`], `Die hele opvanggebied voed die rivier.`, `The whole catchment feeds the river.`),
+    Q(5, `Twee reëndruppels val 2 km van mekaar, een aan weerskante van die Witwatersrand-rant. Waar eindig hulle?`, `Two raindrops fall 2 km apart, one on each side of the Witwatersrand ridge. Where do they end?`, `In twee verskillende oseane, ver van mekaar`, `In two different oceans, far from each other`, [`Albei in een dam naby die stad Johannesburg self`, `Albei in die Atlantiese Oseaan, net 2 km uitmekaar`, `Een in 'n rivier en een in die lug vir altyd`], [`Both in a single dam near the city of Johannesburg`, `Both in the Atlantic Ocean, just 2 km apart`, `One in a river and one in the sky for ever`], `Die rant is 'n waterskeiding tussen die Atlantiese en Indiese oseaan-opvanggebiede.`, `The ridge is a watershed between the Atlantic and Indian Ocean catchments.`),
+    Q(5, `'n Dam word dwarsoor 'n rivier gebou, net onder 'n sytak se samevloeiing. Watter water berg dit?`, `A dam is built across a river just below a tributary's confluence. Which water does it store?`, `Water van die hoofrivier en die sytak`, `Water from the main river and the tributary`, [`Net die water wat van die hoofrivier af kom`, `Net die water wat van die sytak af kom`, `Net water wat van die see af terugvloei`], [`Only the water that comes from the main river`, `Only the water that comes from the tributary`, `Only water that flows back up from the sea`], `Onder die samevloeiing het die rivier albei se water.`, `Below the confluence the river has water from both.`),
+    Q(5, `'n Boer aan die Oranjerivier in die Noord-Kaap hang af van reën in die Drakensberg se opvanggebied. Hoekom?`, `A farmer on the Orange River in the Northern Cape depends on rain in the Drakensberg's catchment. Why?`, `Sy water kom uit 'n opvanggebied ver weg in die ooste`, `Its water comes from a catchment far away to the east`, [`Reën in die Noord-Kaap val net gedurende die somer`, `Die see stoot sy water terug teen die rivier op na plase`, `Die Oranjerivier vloei eintlik van wes na oos`], [`Rain in the Northern Cape only falls during the summer`, `The sea pushes its water back up the river to farms`, `The Orange River actually flows from west to east`], `Die water reis honderde kilometers stroomaf na die plase.`, `The water travels hundreds of kilometres downstream to the farms.`),
+  ],
+};
+
+// ───────────── Land and people ─────────────
+const landPeople: Unit = {
+  id: 'sa-land-and-people',
+  title: B(`Die land en sy mense: damme, paaie en plekke`, `Land and people: dams, roads and places`),
+  blurb: B(`Hoekom bly ons waar ons bly, en hoe verander mense die landskap?`, `Why do we live where we live, and how do people change the landscape?`),
+  pic: 'building-construction',
+  ages: ['9-11'],
+  caps: [
+    { grade: 5, term: 2, subject: 'Social Sciences', topic: 'Links between physical features, where people live and what they do' },
+    { grade: 5, term: 2, subject: 'Social Sciences', topic: 'How human activities change landscapes: dams and road building' },
+  ],
+  pages: [
+    {
+      title: B(`Die land bepaal ons werk`, `The land shapes our work`),
+      pic: 'mountain',
+      diagram: {
+        svg:
+          `<rect x="0" y="0" width="400" height="300" fill="#e6f3fb"/>` +
+          `<rect x="0" y="206" width="40" height="94" fill="#cfe8f7"/>` +
+          `<polygon points="40,210 100,206 118,170 128,150 142,168 165,186 230,184 250,130 262,100 400,100 400,300 40,300" fill="#d3e8b8" stroke="#333" stroke-width="2" stroke-linejoin="round"/>` +
+          `<polygon points="118,172 128,150 142,170" fill="#c9b79c" stroke="#333" stroke-width="1.5"/>` +
+          `<polygon points="14,200 34,200 30,208 18,208" fill="#fff" stroke="#333" stroke-width="1.5"/>` +
+          `<rect x="62" y="198" width="30" height="6" fill="#8fd16f" stroke="#333"/>` +
+          `<rect x="290" y="82" width="10" height="18" fill="#bbb" stroke="#333"/><rect x="302" y="74" width="10" height="26" fill="#aaa" stroke="#333"/><rect x="314" y="86" width="10" height="14" fill="#ccc" stroke="#333"/>` +
+          `<rect x="350" y="92" width="36" height="8" fill="#f6dc6a" stroke="#333"/>` +
+          `<ellipse cx="190" cy="180" rx="14" ry="5" fill="#f2f2f2" stroke="#333"/><ellipse cx="212" cy="181" rx="12" ry="5" fill="#f2f2f2" stroke="#333"/>`,
+        parts: [
+          { id: 'harbour', x: 24, y: 198, name: B(`Hawe en visvang`, `Harbour and fishing`), info: B(`Aan die kus werk mense by hawens en in visvang en toerisme.`, `On the coast people work in harbours, fishing and tourism.`) },
+          { id: 'coastfarm', x: 77, y: 196, name: B(`Kusvlakte`, `Coastal plain`), info: B(`Warm en nat in die ooste: suikerriet en subtropiese vrugte. In die weste: wingerde en koring.`, `Warm and wet in the east: sugarcane and subtropical fruit. In the west: vineyards and wheat.`) },
+          { id: 'mount', x: 128, y: 152, name: B(`Berge`, `Mountains`), info: B(`Berge vang reën vir riviere, het mooi uitsigte vir toeriste, en paaie gaan deur passe of tonnels.`, `Mountains catch rain for rivers, offer views for tourists, and roads go through passes or tunnels.`) },
+          { id: 'karoo', x: 198, y: 176, name: B(`Karoo`, `Karoo`), info: B(`Droog: min mense en groot skaapplase.`, `Dry: few people and large sheep farms.`) },
+          { id: 'esc', x: 246, y: 134, name: B(`Platorand`, `Escarpment`), info: B(`Riviere ontspring hier en dam-mure word dikwels in die kloofe gebou.`, `Rivers begin here, and dam walls are often built in the gorges.`) },
+          { id: 'cities', x: 306, y: 76, name: B(`Hoëveld: stede en myne`, `Highveld: cities and mines`), info: B(`Op die plato lê groot stede en myne.`, `On the plateau lie big cities and mines.`) },
+          { id: 'maize', x: 368, y: 94, name: B(`Hoëveld: mieliegrond`, `Highveld: maize land`), info: B(`Die plat grasland met somerreën is goed vir mielies.`, `The flat grassland with summer rain is good for maize.`) },
+        ],
+      },
+      text: B(
+        `Die vorm van die land help bepaal waar mense woon en wat hulle doen. Aan die kus werk mense by hawens, in visvang en toerisme. Die warm kusvlakte is goed vir suikerriet en vrugte. Berge vang reën vir riviere. In die droë Karoo is daar min mense en groot skaapplase. Op die plat Hoëveld lê groot stede, myne en mielielande.\n\nTik op die deursnee om te sien wat in elke deel gebeur.`,
+        `The shape of the land helps decide where people live and what they do. On the coast people work in harbours, fishing and tourism. The warm coastal plain suits sugarcane and fruit. Mountains catch rain for rivers. In the dry Karoo there are few people and big sheep farms. On the flat Highveld lie big cities, mines and maize lands.\n\nTap the cross-section to see what happens in each part.`,
+      ),
+    },
+    {
+      title: B(`Damme verander riviere`, `Dams change rivers`),
+      pic: 'droplet',
+      diagram: {
+        svg:
+          `<rect x="0" y="0" width="400" height="300" fill="#e6f3fb"/>` +
+          `<polygon points="0,110 60,100 140,125 190,150 190,262 0,262" fill="#d3e8b8" stroke="#333" stroke-width="2"/>` +
+          `<polygon points="20,150 190,150 190,252 20,252" fill="#4a90c9" fill-opacity="0.85" stroke="#2b7bb9" stroke-width="2"/>` +
+          `<polygon points="190,132 216,132 238,252 190,252" fill="#b9b9b9" stroke="#333" stroke-width="2.5"/>` +
+          `<rect x="0" y="252" width="400" height="48" fill="#c9a97a" stroke="#333" stroke-width="2"/>` +
+          `<rect x="248" y="214" width="34" height="36" fill="#f1e6c8" stroke="#333" stroke-width="2"/><polygon points="244,214 265,196 286,214" fill="#d9b36a" stroke="#333" stroke-width="2"/>` +
+          `<path d="M238 246 Q300 248 400 240" fill="none" stroke="#4a90c9" stroke-width="5"/>` +
+          `<rect x="318" y="214" width="74" height="22" fill="#8fd16f" stroke="#333" stroke-width="2"/>` +
+          `<rect x="40" y="226" width="14" height="12" fill="#f1e6c8" stroke="#333"/><polygon points="38,226 47,218 56,226" fill="#c9a97a" stroke="#333"/>`,
+        parts: [
+          { id: 'res', x: 110, y: 195, name: B(`Dammeer (reservoir)`, `Reservoir`), info: B(`Die meer van gestoorde water agter die damwal.`, `The lake of stored water behind the dam wall.`) },
+          { id: 'wall', x: 214, y: 195, name: B(`Damwal`, `Dam wall`), info: B(`Die muur oor die rivier. Dit moet baie sterk wees.`, `The wall across the river. It has to be very strong.`) },
+          { id: 'spill', x: 203, y: 134, name: B(`Oorloop`, `Spillway`), info: B(`Wanneer die dam vol is, vloei oortollige water hier oor.`, `When the dam is full, extra water flows over here.`) },
+          { id: 'power', x: 265, y: 230, name: B(`Kragstasie`, `Power station`), info: B(`Vallende water kan turbines draai en elektrisiteit opwek.`, `Falling water can turn turbines and make electricity.`) },
+          { id: 'down', x: 290, y: 247, name: B(`Rivier stroomaf`, `River downstream`), info: B(`Die dam beheer hoeveel water verder stroomaf vloei.`, `The dam controls how much water flows further downstream.`) },
+          { id: 'farm', x: 355, y: 225, name: B(`Besproeide lande`, `Irrigated fields`), info: B(`Die gestoorde water word met kanale of pype na lande gelei.`, `The stored water is led by canals or pipes to the fields.`) },
+          { id: 'old', x: 47, y: 232, name: B(`Ondergedompelde plaas`, `Drowned farm`), info: B(`Land en huise in die vallei le nou onder die water.`, `Land and houses in the valley now lie under the water.`) },
+        ],
+      },
+      text: B(
+        `'n Dam is 'n muur dwarsoor 'n rivier wat water in 'n dammeer (reservoir) stoor. Dit gee water vir stede en plase in droë maande, kan elektrisiteit opwek en help teen vloede. Die Gariepdam in die Oranjerivier is die grootste dam in die land volgens volume. Die Oranje-Visrivier-tonnel (ongeveer 80 km lank) lei water na die Oos-Kaap.\n\nMaar daar is ook koste. Die vallei word oorstroom, mense en plase moet trek, plante en diere verloor hul tuiste, en minder water vloei stroomaf.`,
+        `A dam is a wall across a river that stores water in a reservoir. It gives water to cities and farms in dry months, can make electricity and helps against floods. The Gariep Dam on the Orange River is the biggest dam in the country by volume. The Orange–Fish tunnel (about 80 km long) leads water to the Eastern Cape.\n\nBut there are also costs. The valley is flooded, people and farms must move, plants and animals lose their homes, and less water flows downstream.`,
+      ),
+    },
+    {
+      title: B(`Paaie deur die berge`, `Roads through the mountains`),
+      pic: 'motorway',
+      text: B(
+        `Paaie verbind plekke en bring handel en toeriste. Maar om 'n pad deur berge te bou, verander die land. Mense maak voorsnitte in heuwels, bou brûe oor kranse en boor tonnels. Die Huguenot-tonnel deur die Du Toitskloof-berge in die Wes-Kaap is byna 4 km lank.\n\nPaaie het ook nadele. Kaal grond langs 'n voorsnit spoel in die reën weg (erosie) en vul riviere met slik. 'n Pad kan dier-roetes sny. Dit maak lawaai en pak plantegroei weg. Ingenieurs moet daarom noukeurig beplan.`,
+        `Roads link places and bring trade and tourists. But building a road through mountains changes the land. People cut into hillsides, build bridges over gorges and drill tunnels. The Huguenot Tunnel through the Du Toitskloof Mountains in the Western Cape is almost 4 km long.\n\nRoads also have downsides. Bare soil beside a cutting washes away in the rain (erosion) and fills rivers with silt. A road can cut animal routes. It makes noise and clears plants. That is why engineers must plan carefully.`,
+      ),
+    },
+    {
+      title: B(`Hoekom lê stede waar hulle lê?`, `Why are cities where they are?`),
+      pic: 'cityscape',
+      text: B(
+        `Elke stad het 'n rede vir sy plek. Kaapstad lê aan 'n beskutte baai met varswater uit Tafelberg. Durban het een van die beste natuurlike hawens. Bloemfontein het 'n fontein en lê in die middel van die land. Johannesburg lê nie by 'n see of groot rivier nie. Hier is goud in 1886 gevind, en dit het die stad laat groei.\n\nHawens, water, vrugbare grond, minerale en kruispaaie is dikwels die redes waarom nedersettings ontstaan en groei.`,
+        `Every city has a reason for its place. Cape Town lies on a sheltered bay with fresh water from Table Mountain. Durban has one of the best natural harbours. Bloemfontein had a spring and lies in the middle of the country. Johannesburg is not beside a sea or a big river. Gold was found here in 1886, and that made the city grow.\n\nHarbours, water, fertile soil, minerals and crossroads are often the reasons why settlements begin and grow.`,
+      ),
+    },
+    {
+      title: B(`Sorg vir die land`, `Caring for the land`),
+      pic: 'seedling',
+      text: B(
+        `Mense kan die land verander, maar ons moet versigtig wees. Voor 'n groot dam of pad gebou word, ondersoek kundiges wat dit aan mense en die natuur sal doen. Dit heet 'n omgewingsimpakstudie. Die publiek mag ook sê wat hulle dink.\n\nMens kan skade beperk: plante weer plant waar grond kaal is, damme met sorg bestuur, en paaie so bou dat diere kan oorsteek. So beskerm ons die land vir mense wat ná ons kom.`,
+        `People can change the land, but we must be careful. Before a big dam or road is built, experts study what it will do to people and nature. This is called an environmental impact assessment. The public may also say what they think.\n\nDamage can be limited: plant again where the soil is bare, manage dams with care, and build roads so that animals can cross. That is how we protect the land for the people who come after us.`,
+      ),
+    },
+  ],
+  asks: [
+    Q(1, `Wat is 'n dam?`, `What is a dam?`, `'n Muur oor 'n rivier wat water stoor`, `A wall across a river that stores water`, [`'n Diep gat waarin 'n rivier verdwyn`, `'n Pad wat oor 'n hoë bergpas loop`, `'n Hoë plek waar riviere begin vloei`], [`A deep hole in which a river disappears`, `A road built over a high mountain pass`, `A place high up where rivers begin to flow`], `Die water agter die muur is die dammeer.`, `The water behind the wall is the reservoir.`),
+    Q(1, `Watter dam in die Oranjerivier is die grootste in die land volgens volume?`, `Which dam on the Orange River is the biggest in the country by volume?`, `Die Gariepdam`, `The Gariep Dam`, [`Die Vaaldam`, `Die Midmardam`, `Die Theewaterskloof-dam`], [`The Vaal Dam`, `The Midmar Dam`, `The Theewaterskloof Dam`], `Gariep is die grootste dam volgens volume.`, `Gariep is the biggest dam by volume.`),
+    Q(1, `Wat is 'n padtonnel?`, `What is a road tunnel?`, `'n Gat deur 'n berg waardeur voertuie ry`, `A passage through a mountain for vehicles`, [`'n Brug wat oor 'n diep rivierkloof loop`, `'n Pad wat om die berg kronkel`, `'n Parkeerarea in 'n stil bergvallei`], [`A bridge built over a deep river gorge`, `A road that winds around the mountain`, `A parking area in a quiet mountain valley`], `Die Huguenot-tonnel is 'n voorbeeld.`, `The Huguenot Tunnel is an example.`),
+    Q(1, `Watter boerdery is gewoon op die droë Karoo-vlaktes?`, `Which farming is common on the dry Karoo plains?`, `Skaapboerdery`, `Sheep farming`, [`Suikerrietboerdery`, `Rysboerdery`, `Bosbou`], [`Sugarcane farming`, `Rice farming`, `Forestry`], `Skape wei op die harde struike.`, `Sheep graze on the hardy shrubs.`),
+    Q(2, `Watter een is 'n voordeel van 'n dam?`, `Which one is a benefit of a dam?`, `Dit stoor water vir droë maande`, `It stores water for dry months`, [`Dit maak die rivier altyd vinniger`, `Dit laat dit nooit weer reën nie`, `Dit verwyder alle vis uit die rivier`], [`It always makes the river faster`, `It means it never rains again`, `It removes all fish from the river`], `'n Dam hou water vir tye as dit droog is.`, `A dam keeps water for when it is dry.`),
+    Q(2, `Watter een is 'n koste van 'n dam?`, `Which one is a cost of a dam?`, `Die vallei word oorstroom`, `The valley is flooded`, [`Die rivier raak vinniger as ooit`, `Die weer word altyd warmer`, `Daar is nie meer water nie`], [`The river becomes faster than ever`, `The weather always gets warmer`, `There is no more water`], `Land bokant die damwal gaan onder water.`, `Land above the dam wall goes under water.`),
+    Q(2, `In watter provinsie is die Huguenot-tonnel?`, `In which province is the Huguenot Tunnel?`, `Wes-Kaap`, `Western Cape`, [`Limpopo`, `KwaZulu-Natal`, `Vrystaat`], [`Limpopo`, `KwaZulu-Natal`, `Free State`], `Dit gaan deur die Du Toitskloof-berge.`, `It goes through the Du Toitskloof Mountains.`),
+    Q(2, `Watter landskap is die beste vir mielies?`, `Which landscape is best for maize?`, `Die plat Hoëveld-grasland met somerreën`, `The flat Highveld grassland with summer rain`, [`Die droë Karoo-halfwoestyn met skaars struike`, `Die steil, koue Drakensberg-bergpieke`, `Die warm, droë Richtersveld-woestyn in die noordweste`], [`The dry Karoo semi-desert with scarce shrubs`, `The steep, cold Drakensberg mountain peaks`, `The hot, dry Richtersveld desert far north-west`], `Mielies het genoeg somerreën en plat grond nodig.`, `Maize needs enough summer rain and flat ground.`),
+    Q(2, `Wat is 'n dammeer (reservoir)?`, `What is a reservoir?`, `Die meer van gestoorde water agter 'n damwal`, `The lake of stored water behind a dam wall`, [`Die hoë muur wat oor 'n rivier gebou word`, `Die kanaal wat water na die plaas lei`, `Die kragstasie wat langs die dam staan`], [`The tall wall that is built across a river`, `The canal that leads water to the farm`, `The power station that stands beside the dam`], `Die damwal hou die water in die reservoir.`, `The dam wall holds the water in the reservoir.`),
+    Q(2, `Waarom is Durban 'n belangrike hawestad?`, `Why is Durban an important port city?`, `Dit het 'n groot natuurlike baai wat skepe beskut`, `It has a large natural bay that shelters ships`, [`Dit lê in die middel van die droë Karoo-vlaktes`, `Dit het geen see nie, maar 'n groot meer`, `Dit het 'n hoë berg bo-op die hawe self`], [`It lies in the middle of the dry Karoo plains`, `It has no sea, but a very big lake instead`, `It has a tall mountain on top of the harbour`], `'n Beskutte baai gee 'n goeie hawe.`, `A sheltered bay makes a good harbour.`),
+    Q(3, `Waarheen lei die Oranje-Visrivier-tonnel water?`, `Where does the Orange–Fish tunnel lead water?`, `Na die Oos-Kaap`, `To the Eastern Cape`, [`Na Namibië`, `Na Johannesburg`, `Na Lesotho`], [`To Namibia`, `To Johannesburg`, `To Lesotho`], `Dit lei water uit die Oranjerivier na die Groot Visrivier.`, `It leads water from the Orange River to the Great Fish River.`),
+    Q(3, `Waarom woon daar minder mense in die Karoo as op die Hoëveld?`, `Why do fewer people live in the Karoo than on the Highveld?`, `Dit is droog en plante is skaars, so plase is groot`, `It is dry and plants are sparse, so farms are large`, [`Dit reën elke enkele dag so hard dat mense wegtrek`, `Die Karoo kry nooit sonskyn in die hele jaar nie`, `Daar is geen grond in die Karoo om op te bou nie`], [`It rains so heavily every single day that people leave`, `The Karoo never receives any sunshine in the whole year`, `There is no soil in the Karoo in which to build`], `Min water beteken min mense per kilometer.`, `Little water means few people per kilometre.`),
+    Q(3, `Waarom kan 'n dam stroomaf se boere minder water gee?`, `Why can a dam give farmers downstream less water?`, `Die dam hou water terug in die dammeer`, `The dam holds water back in the reservoir`, [`Dammuur laat water uit die lug verdwyn`, `Riviere vloei stroomaf net as dit nie reën nie`, `Damme maak alle water vuil en gevaarlik`], [`Dam walls make water vanish into the air`, `Rivers only flow downstream when it does not rain`, `Dams make all water dirty and dangerous`], `Wat gestoor word, vloei nie dadelik verder nie.`, `What is stored does not flow on at once.`),
+    Q(3, `Waarom kan 'n voorsnit by 'n pad erosie veroorsaak?`, `Why can a road cutting cause erosion?`, `Kaal grond spoel in die reën weg`, `Bare soil washes away in the rain`, [`Reën hou op val waar pad gebou word`, `Beton laat grond opswel en opstyg`, `Wind kan nie oor 'n pad waai nie`], [`Rain stops falling where a road is built`, `Concrete makes the soil swell and rise`, `Wind cannot blow across a road`], `Sonder plante hou niks die grond vas nie.`, `Without plants nothing holds the soil.`),
+    Q(3, `Wat moet gebeur voor 'n groot dam of pad gebou word?`, `What must happen before a big dam or road is built?`, `Kundiges ondersoek die uitwerking op mense en natuur`, `Experts study the effect on people and nature`, [`Al die ou kaarte van die streek word eers verbrand`, `Net die bouer besluit alles op sy eie`, `Daar word van niemand enige vrae gevra nie`], [`All the old maps of the area are burned first`, `Only the builder decides everything on his own`, `No questions are asked of anybody at all`], `Dit is 'n omgewingsimpakstudie.`, `This is an environmental impact assessment.`),
+    Q(3, `Waarom lê Johannesburg nie by 'n see of groot rivier nie, maar tog het dit gegroei?`, `Why did Johannesburg grow although it lies by no sea or big river?`, `Goud is daar gevind`, `Gold was found there`, [`Dit het 'n baai`, `Dit is die suidelikste punt van Afrika`, `Dit het 'n groot hawe vir skepe`], [`It has a bay`, `It is the southernmost point of Africa`, `It has a large harbour for ships`], `Die goudvelde het mense gelok.`, `The goldfields attracted people.`),
+    Q(4, `'n Dorp bo-op 'n rivier bou 'n dam. 'n Boer stroomaf kla. Wat is sy beste rede?`, `A town high on a river builds a dam. A farmer downstream complains. What is his best reason?`, `Daar vloei nou minder water by sy lande verby`, `Less water now flows past his fields`, [`Die rivier vloei nou teen die helling op`, `Die dam het die see verskuif`, `Die dorp het die reën gebêre en ontken`], [`The river now flows uphill`, `The dam has moved the sea`, `The town has stored the rain and denies it`], `Gestoorde water vloei nie dadelik verder nie.`, `Stored water does not flow on at once.`),
+    Q(4, `Watter stelling noem een voordeel én een koste van 'n bergpad?`, `Which statement gives one benefit and one cost of a mountain road?`, `Vinniger reis, maar erosie en verlore habitat`, `Quicker travel, but erosion and lost habitat`, [`Meer water in die rivier en ook meer reën`, `Koeler weer en ook baie minder wind`, `Meer dassies wat daar woon en geen erosie`], [`More water in the river and also more rain`, `Cooler weather and also a lot less wind`, `More hyraxes living there and no erosion`], `'n Pad bring toegang, maar verander die natuur.`, `A road brings access, but changes nature.`),
+    Q(4, `'n Stad ontstaan ver van die see op 'n rant sonder groot rivier. Wat is die waarskynlikste rede?`, `A city begins far from the sea on a ridge with no big river. What is the most likely reason?`, `Minerale, soos goud, is daar gevind`, `Minerals, such as gold, were found there`, [`Die rant het 'n groot, beskutte natuurlike baai`, `Riviere vloei van die see af na die rant toe`, `Skepe kan van die oseaan af tot daar vaar`], [`The ridge has a large, sheltered natural bay`, `Rivers flow uphill to the ridge from the sea`, `Ships can sail up to it from the ocean`], `Minerale kan 'n stad laat ontstaan waar daar geen hawe is nie.`, `Minerals can make a city appear where there is no harbour.`),
+    Q(4, `Watter soort plek is goed vir 'n hawe en visvang?`, `Which kind of place is good for a harbour and fishing?`, `'n Beskutte baai aan die kus`, `A sheltered bay on the coast`, [`'n Droë Karoo-vlakte`, `'n Hoë bergtop`, `'n Dorp in die middel van die Kalahari`], [`A dry Karoo plain`, `A high mountain top`, `A town in the middle of the Kalahari`], `Skepe en visserbote het beskutting nodig.`, `Ships and fishing boats need shelter.`),
+    Q(4, `Wat is 'n menslike koste wanneer 'n vallei vir 'n dam oorstroom word?`, `What is a human cost when a valley is flooded for a dam?`, `Gesinne in die vallei moet trek`, `Families in the valley have to move`, [`Die rivier hou op vloei vir ewig`, `Die maan raak kleiner`, `Alle werk in die stad verdwyn`], [`The river stops flowing for ever`, `The moon gets smaller`, `All the work in the city disappears`], `Mense verloor hul huise en grond.`, `People lose their homes and land.`),
+    Q(5, `'n Dam hou 7 300 miljoen liter. 'n Dorp gebruik 20 miljoen liter per dag. Vir hoe lank is daar water sonder reën?`, `A dam holds 7 300 million litres. A town uses 20 million litres a day. For how long is there water without rain?`, `365 dae`, `365 days`, [`36,5 dae`, `146 dae`, `3 650 dae`], [`36.5 days`, `146 days`, `3 650 days`], `7 300 ÷ 20 = 365, een jaar.`, `7 300 ÷ 20 = 365, one year.`),
+    Q(5, `Watter volgorde is korrek? Voorsnit by pad, ...`, `Which order is correct? Road cutting, ...`, `Kaal grond, reën spoel dit weg, rivier raak modderig, vis ly`, `bare soil, rain washes it away, river turns muddy, fish suffer`, [`Rivier raak modderig, kaal grond, reën spoel dit weg, vis ly`, `Vis ly, rivier raak modderig, kaal grond, reën spoel dit weg`, `Reën spoel dit weg, vis ly, kaal grond, rivier raak modderig`], [`river turns muddy, bare soil, rain washes it away, fish suffer`, `fish suffer, river turns muddy, bare soil, rain washes it away`, `rain washes it away, fish suffer, bare soil, river turns muddy`], `Oorsaak en gevolg: elke stap volg uit die vorige.`, `Cause and effect: each step follows from the one before.`),
+    Q(5, `'n Boer wil sy lande langs 'n rivier besproei. Watter plan beskerm sowel die boer as die rivier die beste?`, `A farmer wants to irrigate his fields beside a river. Which plan protects both the farmer and the river best?`, `Neem net wat nodig is en hou die reën dop`, `Take only what is needed and watch the rain`, [`Neem elke druppel water en laat niks verder vloei nie`, `Ignoreer hoeveel water die rivier dra`, `Laat afvalwater reguit in die rivier loop`], [`Take every drop of water and let none flow on`, `Ignore how much water the river is carrying`, `Let waste water run straight into the river`], `Alles wat stroomaf is, het ook water nodig.`, `Everything downstream also needs water.`),
+  ],
+};
+export const UNITS_SA30: Unit[] = [farming, placeNames, features, rivers, landPeople];
