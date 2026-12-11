@@ -25,6 +25,7 @@ export const UNITS_SA2: Unit[] = [
     blurb: B('Ossewaens, \'n laer by \'n rivier en twee kante van dieselfde storie.', 'Ox wagons, a laager by a river and two sides of the same story.'),
     pic: 'ox',
     ages: ['9-11'],
+    caps: [{ grade: 7, term: 4, subject: 'Social Sciences', topic: 'British rule, the Great Trek and the frontier in the 1800s (enrichment beyond Grade 6)' }],
     pages: [
       {
         title: B('Die Britte neem die Kaap oor', 'The British take over the Cape'),
@@ -102,6 +103,7 @@ export const UNITS_SA2: Unit[] = [
     blurb: B('\'n Blink klip, \'n rant van wit waters en die stad wat uit tente gegroei het.', 'A shiny stone, a ridge of white waters and the city that grew from tents.'),
     pic: 'hammer-and-pick',
     ages: ['9-11'],
+    caps: [{ grade: 5, term: 4, subject: 'Social Sciences', topic: 'Minerals and mining in South Africa: mining settlements and migrant labour' }],
     pages: [
       {
         title: B('Die Groot Gat by Kimberley', 'The Big Hole at Kimberley'),
@@ -200,6 +202,7 @@ export const UNITS_SA2: Unit[] = [
     blurb: B('\'n Swaar hoofstuk: kommando\'s, beleërings en kampe waar mense gely het.', 'A hard chapter: commandos, sieges and camps where people suffered.'),
     pic: 'scroll',
     ages: ['9-11'],
+    caps: [{ grade: 6, term: 3, subject: 'Social Sciences', topic: 'Background to democracy: how South Africa became one country (enrichment beyond Grade 6)' }],
     pages: [
       {
         title: B('Waarom die oorlog begin het', 'Why the war began'),
@@ -276,6 +279,7 @@ export const UNITS_SA2: Unit[] = [
     blurb: B('Vier kolonies word een land, maar nie almal het \'n stem nie.', 'Four colonies become one country, but not everyone has a voice.'),
     pic: 'flag-in-hole',
     ages: ['9-11'],
+    caps: [{ grade: 6, term: 3, subject: 'Social Sciences', topic: 'Background to democracy: the Union of 1910 and who could take part (enrichment beyond Grade 6)' }],
     pages: [
       {
         title: B('Vier kolonies word een', 'Four colonies become one'),
@@ -352,6 +356,7 @@ export const UNITS_SA2: Unit[] = [
     blurb: B('Wette wat mense deur ras geskei het: 1948 tot 1994.', 'Laws that separated people by race: 1948 to 1994.'),
     pic: 'chains',
     ages: ['9-11'],
+    caps: [{ grade: 6, term: 3, subject: 'Social Sciences', topic: 'Background to democracy: apartheid and why it was unjust (enrichment beyond Grade 6)' }],
     pages: [
       {
         title: B('1948: die Nasionale Party', '1948: the National Party'),
@@ -429,6 +434,7 @@ export const UNITS_SA2: Unit[] = [
     blurb: B('Vrouemars, Sharpeville, Soweto en mense wat nie opgegee het nie.', 'The women\'s march, Sharpeville, Soweto and people who never gave up.'),
     pic: 'candle',
     ages: ['9-11'],
+    caps: [{ grade: 6, term: 3, subject: 'Social Sciences', topic: 'Background to democracy: the struggle against apartheid and the road to 1994 (enrichment beyond Grade 6)' }],
     pages: [
       {
         title: B('Vreedsame verset', 'Peaceful resistance'),

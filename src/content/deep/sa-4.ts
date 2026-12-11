@@ -25,6 +25,7 @@ export const UNITS_SA4: Unit[] = [
     blurb: B(`Die hoogste wet van die land en die regte wat jou beskerm.`, `The highest law of the land and the rights that protect you.`),
     pic: 'scroll',
     ages: ['6-8', '9-11'],
+    caps: [{ grade: 6, term: 3, subject: 'Social Sciences', topic: 'Democracy and citizenship: the Constitution and the Bill of Rights' }],
     pages: [
       {
         title: B(`Die hoogste wet`, `The highest law`),
@@ -124,6 +125,7 @@ export const UNITS_SA4: Unit[] = [
     blurb: B(`Wie maak die wette, wie voer hulle uit en wie besluit as iemand dit oortree?`, `Who makes the laws, who carries them out and who decides when someone breaks them?`),
     pic: 'classical-building',
     ages: ['9-11'],
+    caps: [{ grade: 6, term: 3, subject: 'Social Sciences', topic: 'Democracy and citizenship: Parliament, laws, the legal system and the Constitutional Court' }],
     pages: [
       {
         title: B(`Waarom het ons wette?`, `Why do we have laws?`),
@@ -215,6 +217,7 @@ export const UNITS_SA4: Unit[] = [
     blurb: B(`Wat jy mag eis, wat jy moet doen, en hoe die twee mekaar in balans hou.`, `What you may claim, what you must do, and how the two keep each other in balance.`),
     pic: 'balance-scale',
     ages: ['6-8', '9-11'],
+    caps: [{ grade: 6, term: 3, subject: 'Social Sciences', topic: 'Democracy and citizenship: rights and responsibilities of citizens and children' }],
     pages: [
       {
         title: B(`Die weegskaal`, `The scale`),
@@ -312,6 +315,7 @@ export const UNITS_SA4: Unit[] = [
     blurb: B(`Die vlag, die volkslied, die wapen en ander simbole wat ons saambind.`, `The flag, the anthem, the coat of arms and other symbols that bind us together.`),
     pic: 'triangular-flag',
     ages: ['6-8', '9-11'],
+    caps: [{ grade: 6, term: 3, subject: 'Social Sciences', topic: 'Democracy and citizenship: national symbols since 1994 (flag, anthem, coat of arms)' }],
     pages: [
       {
         title: B(`Wat is 'n simbool?`, `What is a symbol?`),
@@ -405,6 +409,7 @@ export const UNITS_SA4: Unit[] = [
     blurb: B(`Drie lewens, drie maniere om 'n regverdiger land te bou.`, `Three lives, three ways of building a fairer country.`),
     pic: 'person-raising-hand',
     ages: ['9-11'],
+    caps: [{ grade: 6, term: 3, subject: 'Social Sciences', topic: 'Democracy and citizenship: builders of democracy (Fatima Meer, Pius Langa) and the biography project' }],
     pages: [
       {
         title: B(`Nelson Mandela`, `Nelson Mandela`),
@@ -499,6 +504,7 @@ export const UNITS_SA4: Unit[] = [
     blurb: B(`Wie hou jou straat skoon, jou water aan die loop en jou ligte aan?`, `Who keeps your street clean, your water running and your lights on?`),
     pic: 'house-with-garden',
     ages: ['6-8', '9-11'],
+    caps: [{ grade: 6, term: 3, subject: 'Social Sciences', topic: 'Democracy and citizenship: how people govern themselves (spheres of government)' }],
     pages: [
       {
         title: B(`Drie sfere van regering`, `Three spheres of government`),
@@ -583,6 +589,7 @@ export const UNITS_SA4: Unit[] = [
     blurb: B(`Baie tale, een land: hoe ons mekaar respekteer en saam bou.`, `Many languages, one country: how we respect each other and build together.`),
     pic: 'handshake',
     ages: ['6-8', '9-11'],
+    caps: [{ grade: 6, term: 3, subject: 'Social Sciences', topic: 'Democracy and citizenship: Ubuntu, reconciliation, prejudice and xenophobia' }],
     pages: [
       {
         title: B(`Baie stemme, een land`, `Many voices, one country`),
