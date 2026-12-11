@@ -5,11 +5,15 @@ import { audio } from '../audio';
 import { duckMusic } from '../music';
 import { BASE } from '../platform';
 import type { Lang } from '../i18n';
+import { clampSpeed, type VoiceSpeed } from './speed';
+import { stretchChannels } from './stretch';
 
 interface Pack {
   clips: Record<string, [offset: number, length: number, ms: number]>;
   data: ArrayBuffer;
   decoded: Map<string, AudioBuffer>;
+  /** the same clips stretched to the voice speed in use (`speed|key`), so that the pitch stays natural */
+  stretched: Map<string, AudioBuffer>;
 }
 
 const packs = new Map<Lang, Promise<Pack | null>>();
@@ -22,6 +26,10 @@ let enabled = true;
 let currentLang: Lang = 'af';
 let playing: AudioBufferSourceNode | null = null;
 let turn = 0;
+/** How fast the voice talks (1 is as recorded). Set from the active child's profile. */
+let speed: VoiceSpeed = 1;
+/** What the last clip that went to the loudspeaker was like (used by the automatic tests). */
+export const lastPlayed: { speed: number; recordedMs: number; playedMs: number; recorded: AudioBuffer | null; buffer: AudioBuffer | null } = { speed: 1, recordedMs: 0, playedMs: 0, recorded: null, buffer: null };
 /** How many things have been asked for, and how often the voice was told to be quiet. */
 let asked = 0;
 let stops = 0;
@@ -41,7 +49,7 @@ async function load(lang: Lang): Promise<Pack | null> {
       fetch(`${BASE}voice/${lang}.json`).then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status))))),
       fetch(`${BASE}voice/${lang}.bin`).then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(String(r.status))))),
     ]);
-    return { clips: (index as { clips: Pack['clips'] }).clips, data, decoded: new Map() };
+    return { clips: (index as { clips: Pack['clips'] }).clips, data, decoded: new Map(), stretched: new Map() };
   } catch (e) {
     console.warn(`Leerland: the ${lang} voice could not be loaded`, e);
     return null;
@@ -54,7 +62,7 @@ async function loadExtra(name: string, lang: Lang): Promise<Pack | null> {
       fetch(`${BASE}voice/${name}/${lang}.json`).then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status))))),
       fetch(`${BASE}voice/${name}/${lang}.bin`).then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(String(r.status))))),
     ]);
-    return { clips: (index as { clips: Pack['clips'] }).clips, data, decoded: new Map() };
+    return { clips: (index as { clips: Pack['clips'] }).clips, data, decoded: new Map(), stretched: new Map() };
   } catch (e) {
     console.warn(`Leerland: the ${lang} voice pack ${name} could not be loaded`, e);
     return null;
@@ -94,6 +102,18 @@ export function loadVoice(lang: Lang): Promise<boolean> {
 export function setVoiceLang(lang: Lang): void {
   currentLang = lang;
   void loadVoice(lang);
+}
+
+/** Sets the voice speed (one of 0.5, 0.75, 1, 1.25, 1.5, 2; anything else is snapped to the nearest). */
+export function setVoiceSpeed(s: number): void {
+  speed = clampSpeed(s);
+}
+
+/** True while a clip is coming out of the loudspeaker. */
+export const isSpeaking = (): boolean => playing !== null;
+
+export function getVoiceSpeed(): VoiceSpeed {
+  return speed;
 }
 
 export function setVoiceEnabled(on: boolean): void {
@@ -151,6 +171,22 @@ async function buffer(pack: Pack, key: string): Promise<AudioBuffer | null> {
   }
 }
 
+/** The clip as it is to be played at a speed: stretched without changing the pitch (cached; speed 1 is the clip itself). */
+function atSpeed(ctx: AudioContext, pack: Pack, key: string, buf: AudioBuffer, s: number): AudioBuffer {
+  if (s === 1) return buf;
+  const id = `${s}|${key}`;
+  const cached = pack.stretched.get(id);
+  if (cached) return cached;
+  const channels: Float32Array[] = [];
+  for (let c = 0; c < buf.numberOfChannels; c++) channels.push(buf.getChannelData(c));
+  const out = stretchChannels(channels, s, buf.sampleRate);
+  const made = ctx.createBuffer(out.length, out[0].length, buf.sampleRate);
+  out.forEach((data, c) => made.copyToChannel(data as Float32Array<ArrayBuffer>, c));
+  pack.stretched.set(id, made);
+  if (pack.stretched.size > 150) pack.stretched.delete(pack.stretched.keys().next().value as string);
+  return made;
+}
+
 const wait = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 
 function play(ctx: AudioContext, buf: AudioBuffer, myTurn: number): Promise<void> {
@@ -185,6 +221,8 @@ export interface SayOptions {
   lang?: Lang;
   /** wait for what is being said to finish, instead of cutting it off */
   after?: boolean;
+  /** say it at this voice speed instead of the child's own (for the sample in the parents' area) */
+  speed?: number;
 }
 
 let lastSpeech: Promise<void> = Promise.resolve();
@@ -241,14 +279,23 @@ async function speak(keys: string | string[], options: SayOptions): Promise<void
     }
     playedLog.push(`${lang}:${key}`);
     if (playedLog.length > LOG_LENGTH) playedLog.shift();
-    await play(ctx, buf, myTurn);
+    const use = options.speed === undefined ? speed : clampSpeed(options.speed);
+    const slowed = pack ? atSpeed(ctx, pack, key, buf, use) : buf;
+    if (myTurn !== turn) return;
+    lastPlayed.speed = use;
+    lastPlayed.recordedMs = Math.round(buf.duration * 1000);
+    lastPlayed.playedMs = Math.round(slowed.duration * 1000);
+    lastPlayed.recorded = buf;
+    lastPlayed.buffer = slowed;
+    await play(ctx, slowed, myTurn);
     if (i < list.length - 1 && myTurn === turn) await wait(options.gap ?? 220);
   }
 }
 
-/** How long a clip lasts, in milliseconds (0 if unknown). */
+/** How long a clip lasts at the voice speed in use, in milliseconds (0 if unknown). */
 export async function clipLength(key: string, lang: Lang = currentLang): Promise<number> {
   const c = clipLang(key, lang);
   const pack = await holder(c.lang, c.key);
-  return pack?.clips[c.key]?.[2] ?? 0;
+  const ms = pack?.clips[c.key]?.[2] ?? 0;
+  return Math.round(ms / speed);
 }

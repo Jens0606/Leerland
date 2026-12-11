@@ -7,7 +7,8 @@ import type { AgeBand } from './levels';
 import { musicFor, setMusicEnabled } from './music';
 import { PLAY_SCREENS, clockFor, clockIsUp, clockScreen } from './playclock';
 import { setSfxEnabled } from './sfx';
-import { setVoiceEnabled, setVoiceLang, stopVoice } from './voice/player';
+import { setVoiceEnabled, setVoiceLang, setVoiceSpeed, stopVoice } from './voice/player';
+import { speedFor } from './voice/speed';
 
 export interface Screen {
   el: HTMLElement;
@@ -105,11 +106,18 @@ export function chooseProfile(p: Profile | null): void {
     else sessionStorage.removeItem(PROFILE_KEY);
   } catch { /* private mode: the child is simply asked again after a reload */ }
   if (p) applyLang(p.lang);
+  applySpeed();
+}
+
+/** The voice talks at the speed of the child who is playing (or the global one when nobody is). */
+export function applySpeed(): void {
+  setVoiceSpeed(speedFor(state.profile, state.settings.voiceSpeed));
 }
 
 export async function reloadProfiles(): Promise<void> {
   state.profiles = await listProfiles();
   if (state.profile) state.profile = state.profiles.find((p) => p.id === state.profile!.id) ?? null;
+  applySpeed();
 }
 
 function applyLang(l: Lang): void {
@@ -141,6 +149,7 @@ export async function updateSettings(patch: Partial<Settings>): Promise<void> {
   setVoiceEnabled(state.settings.voice);
   setSfxEnabled(state.settings.sfx);
   setMusicEnabled(state.settings.music);
+  applySpeed();
 }
 
 export function parentIsUnlocked(): boolean {
@@ -213,6 +222,7 @@ export async function startApp(el: HTMLElement): Promise<void> {
   setSfxEnabled(state.settings.sfx);
   setMusicEnabled(state.settings.music);
   applyLang(state.settings.lang);
+  applySpeed();
   state.profiles = await listProfiles();
   let remembered: string | null = null;
   try { remembered = sessionStorage.getItem(PROFILE_KEY); } catch { /* ignore */ }

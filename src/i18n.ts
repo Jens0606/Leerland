@@ -589,6 +589,7 @@ export const SAY = {
   ...WRITING_SAY,
   ...MINE_SAY,
   ...MARKS_SAY,
+  voiceSample: { af: 'Hallo! Dit is hoe vinnig ek praat.', en: 'Hello! This is how fast I talk.' },
 } satisfies Record<string, Pair>;
 
 export type SayKey = keyof typeof SAY;
@@ -1066,6 +1067,10 @@ export const UI = {
   testHave: { af: 'Nou: {n}', en: 'Now: {n}' },
   testNoReport: { af: 'Geen verslag vir die toetsprofiel nie.', en: 'No report for the test profile.' },
   ...MARKS_UI,
+  voiceSpeed: { af: 'Stemspoed', en: 'Voice speed' },
+  voiceSpeedHint: { af: 'Hoe vinnig die stem vir hierdie kind praat. Die toonhoogte bly dieselfde.', en: 'How fast the voice talks to this child. The pitch stays the same.' },
+  voiceSpeedGlobal: { af: 'Stemspoed (as geen kind speel nie)', en: 'Voice speed (when no child is playing)' },
+  voiceListen: { af: 'Luister na ’n voorbeeld', en: 'Listen to a sample' },
 } satisfies Record<string, Pair>;
 
 export type UiKey = keyof typeof UI;

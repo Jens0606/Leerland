@@ -15,6 +15,8 @@ export interface Profile {
   lang: Lang;
   /** the level chosen last time */
   age: AgeBand;
+  /** how fast the voice talks to this child (0.5 to 2); missing means the default of their band */
+  voiceSpeed?: number;
   challenge: Challenge;
   /** stars earned in total (the coins for the animal park) */
   stars: number;
@@ -46,6 +48,8 @@ export interface Settings {
   timers: boolean;
   /** soft background music on the map and the farm */
   music: boolean;
+  /** the voice speed when no child is active (0.5 to 2); missing means 1 */
+  voiceSpeed?: number;
   pinHash?: string;
   pinSalt?: string;
 }
