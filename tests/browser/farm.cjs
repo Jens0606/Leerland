@@ -175,7 +175,7 @@ const section = (name) => console.log(`- ${name}`);
     await app.seed('Toets', { farm: { jobs: [
       { id: 900, type: 'games', goal: 1, done: 0, games: [], water: 3, xp: 6 },
       { id: 901, type: 'stars', goal: 30, done: 0, water: 30, xp: 60 },
-      { id: 902, type: 'island', island: 'letters', goal: 2, done: 0, water: 6, xp: 12 },
+      { id: 902, type: 'island', island: 'reading', goal: 2, done: 0, water: 6, xp: 12 },
     ] } });
     await app.play('Toets', '6-8', 'normal');
     await app.openGame('maths', 'count');
