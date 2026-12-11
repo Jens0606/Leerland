@@ -1,6 +1,6 @@
 // The parents' view of one child: how long they played, which games go well,
 // and the limit on play time. Behind the PIN; nothing here is for the child.
-import { back, parentIsUnlocked, reloadProfiles, replace, state, unlockParent, type Screen } from '../app';
+import { back, go, parentIsUnlocked, reloadProfiles, replace, state, unlockParent, type Screen } from '../app';
 import { listProgress, listRounds, saveProfile, type Profile } from '../db';
 import { GAMES, ISLANDS, game as gameOf } from '../games/registry';
 import { lang, t, ui, type UiKey } from '../i18n';
@@ -9,6 +9,7 @@ import { LIMITS, dayOf, lastDays, loadPlayTime, minutesText, secondsLeft, usedTo
 import { report, type GameReport, type Mood } from '../progress';
 import { button, h, pic } from './dom';
 import { avatar, topBar, walletBadge } from './common';
+import { isTestProfile } from '../marks/data';
 import { subjectCard } from './subjects';
 
 const WEEKDAYS: Record<string, string[]> = {
@@ -118,7 +119,12 @@ export async function progressScreen(args: string[]): Promise<Screen> {
     h('div', { class: 'child-head-text' },
       h('h2', {}, p.name),
       h('p', {}, `${AGE_LABEL[p.age]} · ${t(CHALLENGE_SAY[p.challenge])} · ${lang().toUpperCase()}`),
-      walletBadge(p)));
+      walletBadge(p),
+      isTestProfile(p) ? null : (() => {
+        const b = button('primary report-link', () => go(`/report/${p.id}`), ui('reportCard'));
+        b.dataset.action = 'report';
+        return b;
+      })()));
 
   const glance = h('section', { class: 'card glance' }, h('h2', {}, ui('summary')));
   if (r.rounds === 0) glance.append(h('p', { class: 'empty' }, ui('nothingYet')));

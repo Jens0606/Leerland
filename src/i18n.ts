@@ -11,6 +11,7 @@ export const LANGS: Lang[] = ['af', 'en'];
 export const LANG_NAME: Record<Lang, string> = { af: 'Afrikaans', en: 'English' };
 
 import { MINE_SAY } from './farm/mine-text';
+import { MARKS_SAY, MARKS_UI } from './marks/say';
 
 type Pair = { af: string; en: string };
 type Many = { af: string[]; en: string[] };
@@ -584,6 +585,7 @@ export const SAY = {
   filterAll: { af: 'Alles', en: 'All' },
   ...WRITING_SAY,
   ...MINE_SAY,
+  ...MARKS_SAY,
 } satisfies Record<string, Pair>;
 
 export type SayKey = keyof typeof SAY;
@@ -1017,6 +1019,7 @@ export const UI = {
   deepTapPart: { af: 'Tik op die regte deel van die prent.', en: 'Tap the right part of the picture.' },
   deepUnitOf: { af: 'Eenheid {n} van {m}: {title}', en: 'Unit {n} of {m}: {title}' },
   deepLessonLevel: { af: 'Hierdie vlak begin met ’n les.', en: 'This level starts with a lesson.' },
+  ...MARKS_UI,
 } satisfies Record<string, Pair>;
 
 export type UiKey = keyof typeof UI;
