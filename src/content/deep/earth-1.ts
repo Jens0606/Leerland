@@ -29,6 +29,7 @@ export const UNITS_EARTH1: Unit[] = [
     blurb: B('Duik af deur kors, mantel en kern!', 'Dive down through crust, mantle and core!'),
     pic: 'globe-showing-europe-africa',
     ages: ['6-8', '9-11'],
+    caps: [{ grade: 5, term: 4, subject: 'Natural Sciences and Technology', topic: 'Planet Earth and Beyond: Surface of the Earth (the crust of rock)' }],
     pages: [
       pg(
         ['Die Aarde het lae', 'The Earth has layers'],
@@ -132,6 +133,7 @@ export const UNITS_EARTH1: Unit[] = [
     blurb: B(`Die grond onder jou voete beweeg!`, `The ground under your feet is moving!`),
     pic: 'world-map',
     ages: ['9-11'],
+    caps: [{ grade: 4, term: 4, subject: 'Natural Sciences and Technology', topic: 'Planet Earth and Beyond: Planet Earth (land: continents)' }],
     pages: [
       pg(
         [`Die Aarde se kors is gebreek`, `The Earth's crust is broken`],
@@ -424,6 +426,7 @@ export const UNITS_EARTH1: Unit[] = [
     blurb: B(`Elke klip het 'n storie, en dit verander altyd.`, `Every stone has a story, and it is always changing.`),
     pic: 'rock',
     ages: ['6-8', '9-11'],
+    caps: [{ grade: 5, term: 4, subject: 'Natural Sciences and Technology', topic: 'Planet Earth and Beyond: Surface of the Earth (rock)' }, { grade: 5, term: 4, subject: 'Natural Sciences and Technology', topic: 'Planet Earth and Beyond: Sedimentary rocks' }],
     pages: [
       pg(
         [`Drie soorte gesteente`, `Three kinds of rock`],
@@ -521,6 +524,7 @@ export const UNITS_EARTH1: Unit[] = [
     blurb: B(`Goud, diamante en platinum: skatte onder ons voete.`, `Gold, diamonds and platinum: treasures under our feet.`),
     pic: 'gem-stone',
     ages: ['9-11'],
+    caps: [{ grade: 5, term: 2, subject: 'Natural Sciences and Technology', topic: 'Matter and Materials: Uses of metals (metals are mined)' }],
     pages: [
       pg(
         [`Wat is 'n mineraal?`, `What is a mineral?`],
