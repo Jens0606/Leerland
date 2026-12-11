@@ -223,4 +223,107 @@ const sailor: Unit = {
     Q(5, `Watter ketting is korrek?`, `Which chain is correct?`, `Haarlem stuk 1647, verslag, Van Riebeeck 1652, Khoikhoi verloor weiveld`, `Haarlem wrecked 1647, report, Van Riebeeck 1652, Khoikhoi lose grazing`, [`Van Riebeeck 1652, Haarlem stuk 1647, verslag, Khoikhoi verloor weiveld`, `Verslag, Khoikhoi verloor weiveld, Haarlem stuk 1647, Van Riebeeck 1652`, `Khoikhoi verloor weiveld, verslag, Van Riebeeck 1652, Haarlem stuk 1647`], [`Van Riebeeck 1652, Haarlem wrecked 1647, report, Khoikhoi lose grazing`, `Report, Khoikhoi lose grazing, Haarlem wrecked 1647, Van Riebeeck 1652`, `Khoikhoi lose grazing, report, Van Riebeeck 1652, Haarlem wrecked 1647`], `Elke gebeurtenis het die volgende gelei.`, `Each event led to the next.`),
   ],
 };
-export const UNITS_SA33: Unit[] = [meetings, sailor];
+
+// ───────────── Elections and parties ─────────────
+const elections: Unit = {
+  id: 'sa-elections-parties',
+  title: B(`Politieke partye en 'n nasionale verkiesing`, `Political parties and a national election`),
+  blurb: B(`Van registrasie tot stembrief: hoe kies Suid-Afrikaners hul regering?`, `From registering to the ballot paper: how do South Africans choose their government?`),
+  pic: 'ballot-box-with-ballot',
+  ages: ['6-8', '9-11'],
+  caps: [
+    { grade: 6, term: 3, subject: 'Social Sciences', topic: 'Democracy and citizenship: political parties and voting in national elections' },
+    { grade: 6, term: 3, subject: 'Social Sciences', topic: 'How people govern themselves in a democracy: national government and the vote' },
+  ],
+  pages: [
+    {
+      title: B(`Wat is 'n politieke party?`, `What is a political party?`),
+      pic: 'megaphone',
+      text: B(
+        `'n Politieke party is 'n groep mense met dieselfde idees oor hoe die land bestuur moet word. Elke party skryf 'n manifes, 'n lys van sy planne en beloftes oor onderwerpe soos skole, werk, gesondheid en veiligheid. Voor 'n verkiesing doen partye veldtogte: hulle hou vergaderings, plak plakkate op en praat in die media.\n\nIn 'n demokrasie is daar baie partye, en mense mag vry kies. Jy hoef nie by 'n party aan te sluit om te stem nie. Jy moet net op die dag kies watter party se planne jou die beste pas.`,
+        `A political party is a group of people with the same ideas about how the country should be run. Each party writes a manifesto, a list of its plans and promises about subjects such as schools, jobs, health and safety. Before an election parties campaign: they hold meetings, put up posters and speak in the media.\n\nIn a democracy there are many parties, and people may choose freely. You do not have to join a party to vote. You just have to choose, on the day, whose plans suit you best.`,
+      ),
+    },
+    {
+      title: B(`Wie mag stem?`, `Who may vote?`),
+      pic: 'identification-card',
+      text: B(
+        `Elke Suid-Afrikaanse burger wat 18 jaar of ouer is, het die reg om te stem. Jy moet eers by die Onafhanklike Verkiesingskommissie (IEC) registreer, sodat jou naam op die kieserslys is. Jy het 'n geldige ID nodig: 'n groen ID-boekie of 'n slim-ID-kaart.\n\nDie IEC is onafhanklik: dit behoort nie aan 'n party of die regering nie. Dit reël die verkiesing, sodat dit vry en regverdig is. Stem is 'n reg, nie 'n verpligting nie, maar dit is ook 'n verantwoordelikheid wat 'n demokrasie sterk hou.`,
+        `Every South African citizen aged 18 or older has the right to vote. You must first register with the Independent Electoral Commission (IEC), so that your name is on the voters' roll. You need a valid ID: a green ID book or a smart ID card.\n\nThe IEC is independent: it does not belong to a party or the government. It organises the election so that it is free and fair. Voting is a right, not a duty, but it is also a responsibility that keeps a democracy strong.`,
+      ),
+      fun: B(`Verkiesings vir die nasionale en provinsiale wetgewers is elke vyf jaar.`, `Elections for the national and provincial legislatures take place every five years.`),
+    },
+    {
+      title: B(`Verkiesingsdag`, `Election day`),
+      pic: 'ballot-box-with-ballot',
+      diagram: {
+        svg:
+          `<rect x="0" y="0" width="400" height="300" fill="#eef3f8"/>` +
+          `<rect x="30" y="20" width="200" height="260" rx="6" fill="#ffffff" stroke="#333" stroke-width="2.5"/>` +
+          `<rect x="44" y="30" width="172" height="26" fill="#d9e4f1" stroke="#333" stroke-width="1.5"/>` +
+          [0, 1, 2, 3, 4].map((i) => `<g><circle cx="62" cy="${84 + i * 38}" r="12" fill="${['#e8573d', '#f2c230', '#4a90c9', '#5fb58a', '#8c6bc8'][i]}" stroke="#333" stroke-width="1.5"/><rect x="84" y="${76 + i * 38}" width="84" height="16" fill="#e6e6e6" stroke="#999"/><rect x="180" y="${70 + i * 38}" width="30" height="28" fill="#fff" stroke="#333" stroke-width="2"/></g>`).join('') +
+          `<path d="M188 153 l14 14 m0 -14 l-14 14" stroke="#c0392b" stroke-width="4" stroke-linecap="round"/>` +
+          `<rect x="270" y="150" width="100" height="110" fill="#c9b79c" stroke="#333" stroke-width="2.5"/>` +
+          `<rect x="290" y="146" width="60" height="10" fill="#8a7a5a" stroke="#333" stroke-width="2"/>` +
+          `<path d="M310 118 L310 146 M296 132 L310 146 L324 132" fill="none" stroke="#333" stroke-width="3"/>` +
+          `<rect x="262" y="30" width="110" height="80" rx="8" fill="#dfe8c8" stroke="#333" stroke-width="2.5"/>` +
+          `<rect x="300" y="42" width="32" height="62" rx="15" fill="#f1c9a5" stroke="#333" stroke-width="2"/><rect x="300" y="42" width="32" height="26" rx="13" fill="#4a3a7a" stroke="#333" stroke-width="2"/>`,
+        parts: [
+          { id: 'header', x: 130, y: 43, name: B(`Stembrief: bokant`, `Ballot paper: the top`), info: B(`Die stembrief wys die verkiesing se naam en die datum.`, `The ballot paper shows the name of the election and the date.`) },
+          { id: 'logo', x: 62, y: 122, name: B(`Party-embleem`, `Party logo`), info: B(`Elke party het 'n embleem en naam om jou te help kies.`, `Each party has a logo and a name to help you choose.`) },
+          { id: 'name', x: 126, y: 122, name: B(`Party-naam`, `Party name`), info: B(`Die party se naam staan langs sy embleem.`, `The party's name is beside its logo.`) },
+          { id: 'x', x: 195, y: 160, name: B(`Jou kruisie (X)`, `Your cross (X)`), info: B(`Jy maak een X in die blokkie langs die party van jou keuse.`, `You make one X in the box beside the party of your choice.`) },
+          { id: 'ink', x: 316, y: 56, name: B(`Duim met ink`, `Thumb with ink`), info: B(`Na jy gestem het, merk die verkiesingswerker jou duim met ink. Dit wys dat jy gestem het.`, `After you vote, the election worker marks your thumb with ink. It shows that you have voted.`) },
+          { id: 'box', x: 320, y: 205, name: B(`Stembus`, `Ballot box`), info: B(`Jy vou jou stembrief toe en gooi dit in die verseëlde stembus.`, `You fold your ballot paper and put it in the sealed ballot box.`) },
+        ],
+      },
+      text: B(
+        `Op verkiesingsdag gaan jy na jou stemlokaal, gewoonlik 'n skool of saal. Daar kyk 'n amptenaar jou ID en jou naam op die kieserslys na. Jou duim word met onuitwisbare ink gemerk sodat jy nie twee keer kan stem nie.\n\nJy kry 'n stembrief met die partye se name en emblems. In 'n stemhokkie, waar niemand kan kyk nie, maak jy een X langs jou keuse. Dit is 'n geheime stem. Jy vou die stembrief toe en gooi dit in die stembus. Niemand mag jou dwing nie.`,
+        `On election day you go to your voting station, usually a school or hall. There an official checks your ID and your name on the voters' roll. Your thumb is marked with indelible ink so that you cannot vote twice.\n\nYou get a ballot paper with the parties' names and logos. In a voting booth, where nobody can look, you make one X beside your choice. This is a secret ballot. You fold the ballot paper and put it in the ballot box. Nobody may force you.`,
+      ),
+    },
+    {
+      title: B(`Stemme word setels`, `Votes become seats`),
+      pic: 'balance-scale',
+      text: B(
+        `Nadat die stemlokale sluit, tel amptenare die stemme in die teenwoordigheid van party-verteenwoordigers. Die IEC kondig die uitslae aan.\n\nDie Nasionale Vergadering het 400 lede. Suid-Afrika gebruik proporsionele verteenwoordiging: elke party kry setels volgens sy deel van die stemme. As 'n party 25 % van die stemme kry, kry dit ongeveer 25 % van die 400 setels, dus 100. 'n Party het 'n meerderheid as dit meer as die helfte het, dus ten minste 201 setels. Die Nasionale Vergadering kies die President.`,
+        `After the voting stations close, officials count the votes in the presence of party representatives. The IEC announces the results.\n\nThe National Assembly has 400 members. South Africa uses proportional representation: each party gets seats according to its share of the votes. If a party gets 25% of the votes, it gets about 25% of the 400 seats, so 100. A party has a majority if it has more than half, so at least 201 seats. The National Assembly elects the President.`,
+      ),
+    },
+    {
+      title: B(`Vry, regverdig en verantwoordelik`, `Free, fair and responsible`),
+      pic: 'handshake',
+      text: B(
+        `'n Verkiesing is vry as almal sonder vrees kan kies, en regverdig as die reëls vir alle partye dieselfde is en die tel eerlik gedoen word. As die uitslag nie jou keuse is nie, respekteer ons dit en probeer weer volgende keer. Dit is wat 'n demokrasie van 'n onregverdige stelsel onderskei.\n\nBurgers kan ook op ander maniere deelneem: by openbare vergaderings praat, petisies teken, vir 'n raadslid skryf en in plaaslike verkiesings stem. Elke reg het 'n verantwoordelikheid: jy mag stem, en jy behoort ander se keuses te respekteer.`,
+        `An election is free if everyone can choose without fear, and fair if the rules are the same for all parties and the counting is done honestly. If the result is not your choice, we respect it and try again next time. This is what separates a democracy from an unfair system.\n\nCitizens can also take part in other ways: speak at public meetings, sign petitions, write to a councillor and vote in local elections. Every right comes with a responsibility: you may vote, and you should respect other people's choices.`,
+      ),
+    },
+  ],
+  asks: [
+    Q(1, `Hoe oud moet jy wees om in Suid-Afrika te stem?`, `How old must you be to vote in South Africa?`, `Agtien jaar of ouer`, `Eighteen years or older`, [`Tien jaar of ouer`, `Sestien jaar of ouer`, `Een-en-twintig jaar of ouer`], [`Ten years or older`, `Sixteen years or older`, `Twenty-one years or older`], `Burgers van 18 jaar en ouer mag stem.`, `Citizens aged 18 and older may vote.`),
+    Q(1, `Wie reël verkiesings in Suid-Afrika?`, `Who organises elections in South Africa?`, `Die IEC`, `The IEC`, [`Die polisie`, `'n Politieke party`, `Die weerdiens`], [`The police`, `A political party`, `The weather service`], `Dit is die Onafhanklike Verkiesingskommissie.`, `It is the Independent Electoral Commission.`),
+    Q(1, `Wat maak jy op die stembrief?`, `What do you make on the ballot paper?`, `'n X langs jou keuse`, `An X beside your choice`, [`'n Tekening van die party`, `Jou handtekening onderaan`, `'n Stempel van die polisie`], [`A drawing of the party`, `Your signature at the bottom`, `A stamp from the police`], `Een X vir een party.`, `One X for one party.`),
+    Q(1, `Wat is 'n politieke party?`, `What is a political party?`, `Mense met dieselfde idees oor regeer`, `People who share ideas on governing`, [`'n Partytjie vir iemand se verjaardag`, `'n Sportspan van 'n plaaslike skool`, `'n Nuwe soort wet vir die hele land`], [`A party for someone's birthday`, `A sports team of a local school`, `A new kind of law for the whole country`], `Partye wil die land help bestuur.`, `Parties want to help run the country.`),
+    Q(2, `Wat is 'n manifes?`, `What is a manifesto?`, `'n Party se lys planne en beloftes`, `A party's list of plans and promises`, [`'n Houtkis waarin stemme gaan`, `Die datum van die verkiesing self`, `'n Soort kaart wat jou naam bewys`], [`A wooden box that votes go into`, `The date of the election itself`, `A kind of card that proves your name`], `Dit wys wat die party sal doen.`, `It shows what the party will do.`),
+    Q(2, `Waar stem mense?`, `Where do people vote?`, `By 'n stemlokaal`, `At a voting station`, [`By 'n groot hawe vir skepe`, `By 'n dierentuin in die stad`, `By 'n kragstasie in die veld`], [`At a big harbour for ships`, `At a zoo in the city`, `At a power station in the veld`], `Dit is dikwels 'n skool of saal.`, `It is often a school or hall.`),
+    Q(2, `Waarom moet jy eers registreer?`, `Why must you register first?`, `Sodat jou naam op die kieserslys is`, `So your name is on the voters' roll`, [`Om 'n eie politieke party te begin`, `Om 'n eie stembrief te laat druk`, `Om geld aan die regering te betaal`], [`To start a political party of your own`, `To have your own ballot paper printed`, `To pay money to the government`], `Die lys wys wie mag stem.`, `The roll shows who may vote.`),
+    Q(2, `Waarom word jou duim met ink gemerk?`, `Why is your thumb marked with ink?`, `Om te wys jy het gestem`, `To show that you have voted`, [`Om jou naam daarop te skryf`, `Om jou ouderdom te wys aan almal`, `Om jou party se kleur te wys`], [`To write your name on it`, `To show your age to everyone`, `To show the colour of your party`], `Dit keer dat jy twee keer stem.`, `It stops you voting twice.`),
+    Q(2, `Wat beteken 'n geheime stem?`, `What does a secret ballot mean?`, `Niemand sien vir wie jy stem`, `Nobody sees who you vote for`, [`Jy stem net in die donker nag`, `Jy mag glad nie stem nie`, `Net die president weet jou keuse`], [`You only vote in the dark night`, `You are not allowed to vote at all`, `Only the president knows your choice`], `Dit beskerm jou keuse.`, `It protects your choice.`),
+    Q(2, `Hoe gereeld is nasionale verkiesings?`, `How often are national elections held?`, `Elke vyf jaar`, `Every five years`, [`Elke maand`, `Elke twintig jaar`, `Nooit`], [`Every month`, `Every twenty years`, `Never`], `Vyf jaar is die termyn.`, `Five years is the term.`),
+    Q(3, `Hoeveel lede het die Nasionale Vergadering?`, `How many members does the National Assembly have?`, `400`, `400`, [`40`, `4 000`, `100`], [`40`, `4 000`, `100`], `Dit is waar partye hul setels kry.`, `This is where parties get their seats.`),
+    Q(3, `Wat is proporsionele verteenwoordiging?`, `What is proportional representation?`, `Setels volg 'n party se deel van die stemme`, `Seats follow a party's share of the vote`, [`Die grootste party kry al die setels self`, `Elke party kry presies ewe veel setels`, `Setels word met 'n lukrake trekking gegee`], [`The biggest party gets all of the seats`, `Every party gets exactly the same seats`, `Seats are given out by a random draw`], `Meer stemme beteken meer setels.`, `More votes mean more seats.`),
+    Q(3, `Wie kies die President?`, `Who elects the President?`, `Die Nasionale Vergadering self`, `The National Assembly itself`, [`Die IEC op sy eie, sonder iemand anders`, `Die kabinet wat uit ministers bestaan`, `Die howe van die hele land saam`], [`The IEC on its own, with nobody else`, `The Cabinet that is made of ministers`, `The courts of the whole country together`], `Die lede stem vir 'n President.`, `The members vote for a President.`),
+    Q(3, `Watter ID mag jy gebruik om te stem?`, `Which ID may you use to vote?`, `'n Groen ID-boekie of slim-ID`, `A green ID book or a smart ID`, [`'n Biblioteekkaart van die dorp`, `'n Skoolrapport van laas jaar`, `'n Treinkaartjie na Pretoria`], [`A library card from the town`, `A school report from last year`, `A train ticket to Pretoria`], `Dit bewys wie jy is.`, `It proves who you are.`),
+    Q(3, `Is dit verpligtend om te stem?`, `Is it compulsory to vote?`, `Nee, dis 'n reg en 'n verantwoordelikheid`, `No, it is a right and a responsibility`, [`Ja, jy gaan tronk toe as jy nie stem nie`, `Ja, net vir wit mense`, `Nee, dis 'n misdaad om te stem`], [`Yes, you go to prison if you do not vote`, `Yes, only for white people`, `No, it is a crime to vote`], `Stem is vrywillig.`, `Voting is voluntary.`),
+    Q(3, `Hoekom is die IEC onafhanklik?`, `Why is the IEC independent?`, `Sodat die verkiesing vry en regverdig is`, `So the election is free and fair`, [`Sodat dit die uitslag kan verander`, `Sodat dit net een party kan help`, `Omdat dit geen werk het om te doen nie`], [`So that it can change the result`, `So that it can help only one party`, `Because it has no job to do at all`], `Dit behoort aan niemand se party nie.`, `It belongs to nobody's party.`),
+    Q(4, `'n Party kry 25 % van die stemme. Ongeveer hoeveel van die 400 setels kry dit?`, `A party gets 25% of the votes. About how many of the 400 seats does it get?`, `100`, `100`, [`25`, `40`, `250`], [`25`, `40`, `250`], `25 % van 400 is 100.`, `25% of 400 is 100.`),
+    Q(4, `Hoeveel setels is die minimum vir 'n meerderheid van 400?`, `What is the minimum number of seats for a majority of 400?`, `201`, `201`, [`200`, `199`, `150`], [`200`, `199`, `150`], `Meer as die helfte.`, `More than half.`),
+    Q(4, `'n Stemmer merk twee partye op een stembrief. Wat gebeur?`, `A voter marks two parties on one ballot paper. What happens?`, `Die stembrief is bederf en tel nie`, `The ballot paper is spoilt and invalid`, [`Albei partye kry 'n stem elk`, `Die IEC kies in die stemmer se plek`, `Die stem tel dubbeld vir albei partye`], [`Both parties get one vote each`, `The IEC chooses in the voter's place`, `The vote counts double for both parties`], `Net een X is toegelaat.`, `Only one X is allowed.`),
+    Q(4, `Hoekom is 'n geheime stem belangrik?`, `Why is a secret ballot important?`, `Mense kan sonder vrees kies`, `People can choose without fear`, [`Dit maak stemming vinniger`, `Dit spaar papier`, `Dit hou die uitslag geheim vir ewig`], [`It makes voting faster`, `It saves paper`, `It keeps the result secret for ever`], `Niemand kan jou straf vir jou keuse nie.`, `Nobody can punish you for your choice.`),
+    Q(4, `Watter een is 'n verantwoordelikheid van 'n kieser?`, `Which one is a responsibility of a voter?`, `Om ander se keuses te respekteer`, `To respect others' choices`, [`Om ander mense te dwing om te stem`, `Om die stemme van mense te koop`, `Om die ink van jou duim af te was`], [`To force other people to vote`, `To buy the votes of other people`, `To wash the ink off your own thumb`], `Vryheid vra respek.`, `Freedom asks for respect.`),
+    Q(5, `Van 20 miljoen geldige stemme kry party X 5 miljoen. Hoeveel van die 400 setels kry party X?`, `Of 20 million valid votes party X gets 5 million. How many of the 400 seats does party X get?`, `100`, `100`, [`50`, `200`, `5`], [`50`, `200`, `5`], `5 ÷ 20 = 25 %, en 25 % van 400 is 100.`, `5 ÷ 20 = 25%, and 25% of 400 is 100.`),
+    Q(5, `Party A het 180 van die 400 setels. Hoeveel meer het dit vir 'n meerderheid nodig?`, `Party A has 180 of the 400 seats. How many more does it need for a majority?`, `21`, `21`, [`20`, `220`, `180`], [`20`, `220`, `180`], `201 − 180 = 21.`, `201 − 180 = 21.`),
+    Q(5, `'n Land hou 'n verkiesing, maar net vriende van die regering mag stem. Watter beginsel faal?`, `A country holds an election, but only friends of the government may vote. Which principle fails?`, `Dat die verkiesing vry en regverdig is`, `That the election is free and fair`, [`Dat daar 'n stembrief gedruk word`, `Dat daar 'n stembus op die tafel is`, `Dat daar 'n datum in die kalender is`], [`That a ballot paper has been printed`, `That there is a ballot box on the table`, `That there is a date on the calendar`], `Almal moet kan stem.`, `Everyone must be able to vote.`),
+  ],
+};
+export const UNITS_SA33: Unit[] = [meetings, sailor, elections];
