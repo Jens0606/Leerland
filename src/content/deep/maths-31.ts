@@ -422,4 +422,112 @@ const u59: Unit = {
   ],
 };
 
-export const UNITS_MATHS31: Unit[] = [u56, u57, u58, u59];
+
+// ───────────────────────── 60: solids, nets and models ─────────────────────────
+const CUBE_ISO = (() => {
+  const dx = 86.6, dy = 50, X = 200, Y = 250, s = 100;
+  let o = poly([[X, Y], [X + dx, Y - dy], [X + dx, Y - dy - s], [X, Y - s]], '#a9d3f5');
+  o += poly([[X, Y], [X - dx, Y - dy], [X - dx, Y - dy - s], [X, Y - s]], '#7fb2e5');
+  o += poly([[X, Y - s], [X + dx, Y - s - dy], [X, Y - s - 2 * dy], [X - dx, Y - s - dy]], '#ffe7a8');
+  return o;
+})();
+const CUBE_NET = (() => {
+  const q = 62;
+  let o = rect(80, 120, q, q, COL.blue) + rect(80 + q, 120, q, q, COL.blue) + rect(80 + 2 * q, 120, q, q, COL.blue) + rect(80 + 3 * q, 120, q, q, COL.blue);
+  o += rect(80 + q, 120 - q, q, q, COL.grn) + rect(80 + q, 120 + q, q, q, COL.pnk);
+  return o;
+})();
+
+const u60: Unit = {
+  id: 'maths-solids-nets-models',
+  title: B('Soliede vorms: vlakke, rande, hoekpunte en nette', 'Solids: faces, edges, vertices and nets'),
+  blurb: B('Tel, bou en vou: kubusse, prismas en piramides.', 'Count, build and fold: cubes, prisms and pyramids.'),
+  pic: 'package',
+  ages: ['9-11'],
+  caps: [cap(4, 2, 'Properties of 3-D objects'), cap(5, 2, 'Properties of 3-D objects'), cap(6, 2, 'Properties of 3-D objects')],
+  pages: [
+    pg(
+      ['Vlakke, rande en hoekpunte', 'Faces, edges and vertices'],
+      [
+        'ŉ Vlak is ŉ plat kant van ŉ voorwerp. ŉ Rand is waar twee vlakke ontmoet. ŉ Hoekpunt (vertex) is waar rande bymekaarkom.\n\nKubus: 6 vlakke, 12 rande, 8 hoekpunte.\nReghoekige prisma: 6 vlakke, 12 rande, 8 hoekpunte.\nDriehoekige prisma: 5 vlakke, 9 rande, 6 hoekpunte.\nPiramide met vierkantige basis: 5 vlakke, 8 rande, 5 hoekpunte.\nViervlak (tetraëder): 4 vlakke, 6 rande, 4 hoekpunte.',
+        'A face is a flat side of an object. An edge is where two faces meet. A vertex (corner) is where edges come together.\n\nCube: 6 faces, 12 edges, 8 vertices.\nRectangular prism: 6 faces, 12 edges, 8 vertices.\nTriangular prism: 5 faces, 9 edges, 6 vertices.\nSquare-based pyramid: 5 faces, 8 edges, 5 vertices.\nTetrahedron: 4 faces, 6 edges, 4 vertices.',
+      ],
+      {
+        diagram: {
+          svg: CUBE_ISO,
+          parts: [
+            part('face', 243, 175, ['Vlak', 'Face'], ['ŉ Plat vierkant: ŉ kubus het 6 daarvan.', 'A flat square: a cube has 6 of them.']),
+            part('edge', 200, 200, ['Rand', 'Edge'], ['Waar twee vlakke ontmoet: ŉ kubus het 12 rande.', 'Where two faces meet: a cube has 12 edges.']),
+            part('vertex', 200, 150, ['Hoekpunt', 'Vertex'], ['Waar drie rande bymekaarkom: ŉ kubus het 8 hoekpunte.', 'Where three edges meet: a cube has 8 vertices.']),
+            part('top', 200, 100, ['Boonste vlak', 'Top face'], ['Hierdie vlak is ewe groot as die onderste vlak wat jy nie sien nie.', 'This face is as big as the bottom face that you cannot see.']),
+            part('left', 157, 175, ['Linker vlak', 'Left face'], ['Nog ŉ vierkant: al die vlakke van ŉ kubus is ewe groot.', 'Another square: all the faces of a cube are equal.']),
+          ],
+        },
+      },
+    ),
+    pg(
+      ['Patrone in prismas en piramides', 'Patterns in prisms and pyramids'],
+      [
+        'ŉ Prisma met ŉ n-sydige basis (n sye): vlakke n + 2, rande 3 × n, hoekpunte 2 × n. Die heksagonale prisma (n = 6): 8 vlakke, 18 rande, 12 hoekpunte.\n\nŉ Piramide met ŉ n-sydige basis: vlakke n + 1, rande 2 × n, hoekpunte n + 1. Die vyfhoekige piramide (n = 5): 6 vlakke, 10 rande, 6 hoekpunte.\n\nEuler se reël vir hierdie vorms: hoekpunte − rande + vlakke = 2. Kubus: 8 − 12 + 6 = 2.',
+        'A prism with an n-sided base (n sides): faces n + 2, edges 3 × n, vertices 2 × n. The hexagonal prism (n = 6): 8 faces, 18 edges, 12 vertices.\n\nA pyramid with an n-sided base: faces n + 1, edges 2 × n, vertices n + 1. The pentagonal pyramid (n = 5): 6 faces, 10 edges, 6 vertices.\n\nEuler’s rule for these solids: vertices − edges + faces = 2. Cube: 8 − 12 + 6 = 2.',
+      ],
+      { pic: 'abacus', fun: ['Leonhard Euler het hierdie verband in die 1750’s opgemerk, en dit werk vir amper alle vaste vorms sonder gate.', 'Leonhard Euler noticed this link in the 1750s, and it works for almost all solids without holes.'] },
+    ),
+    pg(
+      ['Kubus teenoor reghoekige prisma; viervlak teenoor piramide', 'Cube versus rectangular prism; tetrahedron versus pyramid'],
+      [
+        'ŉ Kubus en ŉ reghoekige prisma het albei 6 vlakke, 12 rande en 8 hoekpunte. Die verskil: al die vlakke van ŉ kubus is ewe groot vierkante, en al die rande ewe lank. By ŉ reghoekige prisma is teenoorstaande vlakke ewe groot reghoeke.\n\nŉ Piramide het een basis en driehoekige sy-vlakke wat by die punt (apeks) ontmoet. ŉ Viervlak is ŉ piramide met ŉ driehoekige basis: al 4 vlakke is driehoeke. By ŉ piramide met ŉ vierkantige basis is die basis ŉ vierkant en die ander 4 vlakke driehoeke.',
+        'A cube and a rectangular prism both have 6 faces, 12 edges and 8 vertices. The difference: all the faces of a cube are equal squares and all the edges equally long. In a rectangular prism opposite faces are equal rectangles.\n\nA pyramid has one base and triangular side faces that meet at the point (apex). A tetrahedron is a pyramid with a triangular base: all 4 faces are triangles. In a pyramid with a square base the base is a square and the other 4 faces are triangles.',
+      ],
+      { pic: 'package' },
+    ),
+    pg(
+      ['Nette en modelle', 'Nets and models'],
+      [
+        'ŉ Net is ŉ vorm se vlakke plat uitgevou. Die kruis-net vir ŉ kubus het 4 vierkante in ŉ ry met een vierkant bo en een onder. Vou die ry in ŉ ring: dit is die vier mure; die boonste en onderste vierkant is die dak en die vloer.\n\nNie elke 6 vierkante vou in ŉ kubus nie: ses in ŉ ry, of ŉ blok van 2 × 3, werk nie.\n\nOm ŉ model te bou: strooitjies is die rande en klei die hoekpunte. Vir ŉ kubus met sye van 8 cm het jy 12 strooitjies van 8 cm nodig: 12 × 8 = 96 cm.',
+        'A net is the faces of a shape folded out flat. The cross net for a cube has 4 squares in a row with one square above and one below. Fold the row into a ring: these are the four walls; the top and bottom squares are the roof and the floor.\n\nNot every 6 squares fold into a cube: six in a row, or a block of 2 × 3, does not work.\n\nTo build a model: straws are the edges and clay balls are the vertices. For a cube with sides of 8 cm you need 12 straws of 8 cm: 12 × 8 = 96 cm.',
+      ],
+      {
+        diagram: {
+          svg: CUBE_NET,
+          parts: [
+            part('roof', 173, 151, ['Boonste vierkant', 'Top square'], ['Vou dit na onder: dit is die dak.', 'Fold it down: it becomes the roof.']),
+            part('wall1', 111, 182, ['Muur 1', 'Wall 1'], ['Die eerste vierkant in die ry.', 'The first square in the row.']),
+            part('wall2', 173, 182, ['Muur 2', 'Wall 2'], ['Die tweede vierkant: die dak en vloer is hieraan vas.', 'The second square: the roof and floor are attached to it.']),
+            part('wall4', 297, 182, ['Muur 4', 'Wall 4'], ['Die vierde vierkant is teenoor muur 2.', 'The fourth square is opposite wall 2.']),
+            part('floor', 173, 244, ['Onderste vierkant', 'Bottom square'], ['Dit is die vloer, teenoor die dak.', 'This is the floor, opposite the roof.']),
+            part('fold', 142, 182, ['Vou-rand', 'Fold edge'], ['Waar twee vierkante vas is, vou jy.', 'Where two squares are joined, you fold.']),
+          ],
+        },
+      },
+    ),
+  ],
+  asks: [
+    k(1, ['Hoeveel vlakke het ŉ kubus?', 'How many faces does a cube have?'], ['6', '6'], [['4', '4'], ['8', '8'], ['12', '12']], ['Bo, onder en vier kante: 6 vierkante.', 'Top, bottom and four sides: 6 squares.']),
+    k(1, ['Hoeveel rande het ŉ kubus?', 'How many edges does a cube have?'], ['12', '12'], [['6', '6'], ['8', '8'], ['16', '16']], ['4 bo, 4 onder en 4 regop: 12.', '4 on top, 4 on the bottom and 4 upright: 12.']),
+    k(1, ['Hoeveel hoekpunte het ŉ kubus?', 'How many vertices does a cube have?'], ['8', '8'], [['6', '6'], ['12', '12'], ['4', '4']], ['4 bo en 4 onder: 8.', '4 on top and 4 on the bottom: 8.']),
+    k(1, ['Waaruit bestaan die vlakke van ŉ viervlak (tetraëder)?', 'What are the faces of a tetrahedron?'], ['Vier driehoeke', 'Four triangles'], [['Vier vierkante', 'Four squares'], ['Een vierkant en vier driehoeke', 'One square and four triangles'], ['Ses driehoeke', 'Six triangles']], ['ŉ Viervlak is ŉ piramide met ŉ driehoekige basis: 4 driehoeke.', 'A tetrahedron is a pyramid with a triangular base: 4 triangles.']),
+    k(2, ['ŉ Kubus en ŉ reghoekige prisma het dieselfde aantal vlakke, rande en hoekpunte. Wat is anders?', 'A cube and a rectangular prism have the same number of faces, edges and vertices. What is different?'], ['By ŉ kubus is al die vlakke vierkante.', 'In a cube all the faces are squares.'], [['ŉ Kubus het meer rande as ŉ prisma.', 'A cube has more edges than a prism.'], ['ŉ Prisma het meer hoekpunte as ŉ kubus.', 'A prism has more vertices than a cube.'], ['ŉ Kubus het geen hoekpunte, net rande.', 'A cube has no vertices, only edges.']], ['Die aantalle is dieselfde; net die vorm en grootte van die vlakke verskil.', 'The numbers are the same; only the shape and size of the faces differ.']),
+    c(2, ['ŉ Driehoekige prisma het 5 vlakke en 6 hoekpunte. Hoeveel rande? (hoekpunte − rande + vlakke = 2)', 'A triangular prism has 5 faces and 6 vertices. How many edges? (vertices − edges + faces = 2)'], '6 + 5 − 2', '#', ['=6 + 5', '=A−1', '=A+3'], ['6 − R + 5 = 2 gee R = 9 rande.', '6 − E + 5 = 2 gives E = 9 edges.']),
+    k(2, ['Hoeveel vlakke het ŉ piramide met ŉ vierkantige basis?', 'How many faces does a pyramid with a square base have?'], ['5', '5'], [['4', '4'], ['6', '6'], ['8', '8']], ['Een vierkantige basis en 4 driehoekige sye.', 'One square base and 4 triangular sides.']),
+    c(2, ['ŉ Vyfhoekige prisma het 2 vyfhoekige eindvlakke en 5 reghoekige sye. Hoeveel vlakke?', 'A pentagonal prism has 2 pentagon ends and 5 rectangular sides. How many faces?'], '2 + 5', '#', ['=5', '=2 × 5', '=A+1'], ['2 + 5 = 7 vlakke (n + 2 met n = 5).', '2 + 5 = 7 faces (n + 2 with n = 5).']),
+    k(2, ['Watter net vou in ŉ kubus?', 'Which net folds into a cube?'], ['Vier vierkante in ŉ ry, een bo en een onder', 'Four squares in a row, one above and one below'], [['Ses vierkante in ŉ ry langs mekaar', 'Six squares in a row next to each other'], ['ŉ Blok van 2 by 3 vierkante, soos ŉ vloer', 'A block of 2 by 3 squares, like a floor'], ['Vyf vierkante in ŉ ry met een bo die eerste een', 'Five squares in a row with one above the first one']], ['Die ry vorm vier mure; die ander twee is dak en vloer.', 'The row forms four walls; the other two are the roof and floor.']),
+    c(2, ['ŉ Kubusmodel het 8 hoekpunte en by elkeen kom 3 rande bymekaar. Elke rand het twee hoekpunte. Hoeveel strooitjies?', 'A cube model has 8 vertices and 3 edges meet at each. Every edge has two vertices. How many straws?'], '8 × 3 ÷ 2', '#', ['=8 × 3', '=8 + 3', '=A−4'], ['8 × 3 = 24 eindpunte; elke strooitjie het 2: 24 ÷ 2 = 12.', '8 × 3 = 24 ends; each straw has 2: 24 ÷ 2 = 12.']),
+    c(3, ['ŉ Heksagonale prisma het twee seshoekige eindvlakke. Elke seshoek het 6 rande en 6 regop rande verbind hulle. Hoeveel rande altesaam?', 'A hexagonal prism has two hexagon ends. Each hexagon has 6 edges and 6 upright edges join them. How many edges altogether?'], '6 + 6 + 6', '#', ['=6 × 2', '=6 × 6', '=A+2'], ['6 + 6 + 6 = 18, dit is 3 × 6.', '6 + 6 + 6 = 18, which is 3 × 6.']),
+    c(3, ['ŉ Vyfhoekige piramide het ŉ vyfhoekige basis en ŉ punt bo. Hoeveel hoekpunte?', 'A pentagonal pyramid has a pentagon base and a point on top. How many vertices?'], '5 + 1', '#', ['=5', '=5 + 5', '=A+2'], ['5 by die basis + 1 punt = 6.', '5 at the base + 1 point = 6.']),
+    k(3, ['Watter vorm het 6 vlakke, 12 rande en 8 hoekpunte, maar nie al die vlakke is vierkante nie?', 'Which solid has 6 faces, 12 edges and 8 vertices, but not all its faces are squares?'], ['Reghoekige prisma', 'Rectangular prism'], [['Kubus', 'Cube'], ['Driehoekige prisma', 'Triangular prism'], ['Piramide met vierkantige basis', 'Pyramid with a square base']], ['ŉ Baksteen-vorm het reghoekige vlakke wat nie vierkante is nie.', 'A brick shape has rectangular faces that are not squares.']),
+    c(3, ['ŉ Vorm het 12 hoekpunte en 8 vlakke. Hoeveel rande? (hoekpunte − rande + vlakke = 2)', 'A solid has 12 vertices and 8 faces. How many edges? (vertices − edges + faces = 2)'], '12 + 8 − 2', '#', ['=12 + 8', '=A−2', '=A+4'], ['12 − R + 8 = 2, so R = 18. (Dit is ŉ heksagonale prisma.)', '12 − E + 8 = 2, so E = 18. (It is a hexagonal prism.)']),
+    k(3, ['In die kruis-net vir ŉ kubus: watter vierkant is teenoor die vierkant bo die ry?', 'In the cross net for a cube: which square is opposite the square above the row?'], ['Die vierkant onder die ry', 'The square below the row'], [['Die eerste vierkant van die ry', 'The first square of the row'], ['Die tweede vierkant van die ry', 'The second square of the row'], ['Die vierde vierkant van die ry', 'The fourth square of the row']], ['Die boonste en onderste vierkant word die dak en die vloer.', 'The top and bottom squares become the roof and the floor.']),
+    c(3, ['ŉ Kubus se sye is 8 cm. Hoeveel cm strooitjies vir al 12 rande?', 'A cube has sides of 8 cm. How many cm of straws for all 12 edges?'], '12 × 8', '# cm', ['=6 × 8', '=8 × 8', '=A+8'], ['12 × 8 = 96 cm.', '12 × 8 = 96 cm.']),
+    k(4, ['Mia sê ŉ kubus en ŉ reghoekige prisma het verskillende aantalle vlakke. Is sy reg?', 'Mia says a cube and a rectangular prism have different numbers of faces. Is she right?'], ['Nee: albei het 6 vlakke; net die vorm van die vlakke verskil.', 'No: both have 6 faces; only the shape of the faces differs.'], [['Ja: ŉ prisma het 8 vlakke, maar ŉ kubus het net 6 vlakke.', 'Yes: a prism has 8 faces, but a cube has only 6 faces.'], ['Ja: ŉ kubus het 12 vlakke, maar ŉ prisma het net 6 vlakke.', 'Yes: a cube has 12 faces, but a prism has only 6 faces.'], ['Ja: ŉ kubus het geen vlakke, net 12 rande en 8 hoekpunte.', 'Yes: a cube has no faces, only 12 edges and 8 vertices.']], ['Tel: bo, onder en vier kante by albei.', 'Count: top, bottom and four sides on both.']),
+    c(4, ['ŉ Prisma het eindvlakke met 10 sye. Hoeveel rande het dit? (3 × die aantal sye)', 'A prism has ends with 10 sides. How many edges does it have? (3 × the number of sides)'], '3 × 10', '#', ['=2 × 10', '=10 + 2', '=A+10'], ['10 rande bo, 10 onder en 10 regop: 30.', '10 edges on top, 10 on the bottom and 10 upright: 30.']),
+    c(4, ['ŉ Piramide het ŉ basis met 7 sye. Hoeveel rande? (2 × die aantal sye)', 'A pyramid has a base with 7 sides. How many edges? (2 × the number of sides)'], '2 × 7', '#', ['=7', '=7 + 1', '=3 × 7'], ['7 rande in die basis en 7 wat na die punt loop: 14.', '7 edges in the base and 7 running up to the point: 14.']),
+    c(4, ['ŉ Prisma het 20 hoekpunte. Hoeveel vlakke het dit?', 'A prism has 20 vertices. How many faces does it have?'], '20 ÷ 2 + 2', '#', ['=20 ÷ 2', '=20', '=20 ÷ 2 + 1'], ['Elke eindvlak het 20 ÷ 2 = 10 hoekpunte, so 10 sye en 10 + 2 = 12 vlakke.', 'Each end has 20 ÷ 2 = 10 vertices, so 10 sides and 10 + 2 = 12 faces.']),
+    k(4, ['ŉ Vorm het 5 vlakke: 4 driehoeke en 1 vierkant. Wat is dit?', 'A solid has 5 faces: 4 triangles and 1 square. What is it?'], ['Piramide met vierkantige basis', 'Pyramid with a square base'], [['Driehoekige prisma met 2 driehoeke', 'Triangular prism with 2 triangles'], ['Viervlak met vier driehoeke', 'Tetrahedron with four triangles'], ['Kubus met ses vierkante', 'Cube with six squares']], ['Die vierkant is die basis en die vier driehoeke is die sye.', 'The square is the base and the four triangles are the sides.']),
+    c(5, ['ŉ Vorm het 14 rande en 8 vlakke. Hoeveel hoekpunte? (hoekpunte − rande + vlakke = 2)', 'A solid has 14 edges and 8 faces. How many vertices? (vertices − edges + faces = 2)'], '2 + 14 − 8', '#', ['=14 + 8', '=14 − 8', '=A+2'], ['H − 14 + 8 = 2 gee H = 8. (Dit is ŉ piramide met ŉ 7-sydige basis.)', 'V − 14 + 8 = 2 gives V = 8. (It is a pyramid with a 7-sided base.)']),
+    c(5, ['Jy het 40 strooitjies. Jy bou ŉ kubus (12 rande) en ŉ piramide met vierkantige basis (8 rande). Hoeveel strooitjies bly oor?', 'You have 40 straws. You build a cube (12 edges) and a pyramid with a square base (8 edges). How many straws are left?'], '40 − 12 − 8', '#', ['=12 + 8 + 5', '=40 − 12', '=A+4'], ['12 + 8 = 20 gebruik; 40 − 20 = 20 oor.', '12 + 8 = 20 used; 40 − 20 = 20 left.'], 'straight-ruler'),
+    c(5, ['ŉ Draadraam vir ŉ boks van 5 cm by 4 cm by 3 cm het 4 rande van elke lengte. Hoeveel cm draad?', 'A wire frame for a box of 5 cm by 4 cm by 3 cm has 4 edges of each length. How many cm of wire?'], '4 × (5 + 4 + 3)', '# cm', ['=5 + 4 + 3', '=2 × (5 + 4 + 3)', '=5 × 4 × 3'], ['Een van elke: 5 + 4 + 3 = 12 cm; × 4 = 48 cm.', 'One of each: 5 + 4 + 3 = 12 cm; × 4 = 48 cm.']),
+  ],
+};
+
+export const UNITS_MATHS31: Unit[] = [u56, u57, u58, u59, u60];
