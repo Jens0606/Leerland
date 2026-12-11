@@ -133,3 +133,30 @@ export function bars(vals: number[], colours: string[], unitH = 22, x0 = 60, gap
 }
 
 export const D = (svg: string, parts: ReturnType<typeof part>[]): Diagram => ({ svg, parts });
+
+/** a half-circle dial (bathroom scale): marks 0…max, needle at `value`; the tip is returned for the dot */
+export function dial(value: number, max: number, every = 1) {
+  const cx = 200, cy = 240, r = 150;
+  const ang = (v: number) => Math.PI - (v / max) * Math.PI;
+  let s = path(`M${cx - r} ${cy} A${r} ${r} 0 0 1 ${cx + r} ${cy} Z`, '#fffdf2', 'stroke-width="4"');
+  for (let v = 0; v <= max; v += every) {
+    const a = ang(v), big = v % (every * 5) === 0;
+    s += line(cx + (r - 6) * Math.cos(a), cy - (r - 6) * Math.sin(a), cx + (r - (big ? 28 : 16)) * Math.cos(a), cy - (r - (big ? 28 : 16)) * Math.sin(a), `stroke-width="${big ? 4 : 2}"`);
+  }
+  const a = ang(value);
+  s += line(cx, cy, cx + 112 * Math.cos(a), cy - 112 * Math.sin(a), `stroke="${RED}" stroke-width="6" stroke-linecap="round"`);
+  s += circ(cx, cy, 10, '#333');
+  const at = (v: number, len: number): [number, number] => [Math.round(cx + len * Math.cos(ang(v))), Math.round(cy - len * Math.sin(ang(v)))];
+  return { svg: s, at };
+}
+
+/** a measuring jug with `max` equal marks and water up to `level` */
+export function jug(level: number, max: number) {
+  const top = 50, bottom = 260, h = bottom - top;
+  const y = (v: number) => bottom - (v / max) * h;
+  let s = rect(130, y(level), 140, bottom - y(level), '#9fd3ff', 'stroke-width="0"');
+  s += path('M115 50 L285 50 L270 260 L130 260 Z', 'none', 'stroke-width="4"');
+  s += path('M285 80 Q335 80 335 130 Q335 180 275 190', 'none', 'stroke-width="5"');
+  for (let v = 1; v <= max; v++) s += line(130, y(v), 160, y(v), 'stroke-width="3"');
+  return { svg: s, y };
+}
