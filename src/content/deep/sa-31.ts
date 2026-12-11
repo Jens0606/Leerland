@@ -393,4 +393,105 @@ const savanna: Unit = {
     Q(5, `Die savanne lê in die noorde en fynbos in die Wes-Kaap. Watter klimaatverskil verklaar die verskillende plante?`, `The savanna lies in the north and fynbos in the Western Cape. Which climate difference explains the different plants?`, `Savanne: somerreën; fynbos: winterreën, droë somers`, `Savanna: summer rain; fynbos: winter rain, dry summers`, [`Savanne het sneeu in die winter; fynbos het woestynklimaat`, `Savanne het geen reën; fynbos het reën die hele jaar rond`, `Albei het presies dieselfde klimaat in elke maand`], [`Savanna has snow in winter; fynbos has a desert climate`, `Savanna has no rain; fynbos has rain all year round`, `Both have exactly the same climate in every month`], `Verskillende reënpatrone gee verskillende plante.`, `Different rain patterns give different plants.`),
   ],
 };
-export const UNITS_SA31: Unit[] = [rain, climateKinds, savanna];
+
+// ───────────── Mines on the map ─────────────
+const mines: Unit = {
+  id: 'sa-mines-map',
+  title: B(`Myne op die kaart: waar is die minerale en watter dorpe het gegroei?`, `Mines on the map: where the minerals are and the towns that grew`),
+  blurb: B(`Van Witwatersrand-goud tot Mpumalanga-steenkool: lees die mynkaart.`, `From Witwatersrand gold to Mpumalanga coal: read the mining map.`),
+  pic: 'pick',
+  ages: ['9-11'],
+  caps: [
+    { grade: 5, term: 4, subject: 'Social Sciences', topic: 'Minerals and mining in South Africa: location of mineral and coal mines and settlement patterns' },
+    { grade: 5, term: 4, subject: 'Social Sciences', topic: 'Coal as a non-renewable resource; mining, health and safety rules' },
+  ],
+  pages: [
+    {
+      title: B(`Minerale op die kaart`, `Minerals on the map`),
+      pic: 'pick',
+      diagram: {
+        svg:
+          sea + outline('#efe9d4') +
+          `<ellipse cx="262" cy="100" rx="20" ry="7" fill="#f2c230" stroke="#333" stroke-width="1.5" transform="rotate(-18 262 100)"/>` +
+          `<ellipse cx="252" cy="78" rx="22" ry="12" fill="#d3d8e0" stroke="#333" stroke-width="1.5"/>` +
+          `<ellipse cx="300" cy="104" rx="22" ry="12" fill="#5a5a5a" fill-opacity="0.85" stroke="#333" stroke-width="1.5"/>` +
+          `<ellipse cx="162" cy="132" rx="12" ry="9" fill="#c46a4a" stroke="#333" stroke-width="1.5"/>` +
+          `<circle cx="195" cy="151" r="7" fill="#9fd8f0" stroke="#333" stroke-width="1.5"/>` +
+          `<circle cx="326" cy="62" r="6" fill="#d98a3f" stroke="#333" stroke-width="1.5"/>` +
+          `<path d="M300 104 L330 120 L352 148" fill="none" stroke="#333" stroke-width="2" stroke-dasharray="5 4"/>`,
+        parts: [
+          { id: 'gold', x: 262, y: 100, name: B(`Goud: Witwatersrand`, `Gold: the Witwatersrand`), info: B(`'n Lang rif van goudmyne by Johannesburg. Daar is ook goud in die Vrystaat (Welkom).`, `A long reef of gold mines at Johannesburg. There is also gold in the Free State (Welkom).`) },
+          { id: 'platinum', x: 248, y: 82, name: B(`Platinum en chroom: Bosveld`, `Platinum and chrome: the Bushveld`), info: B(`Rustenburg en omgewing in Noordwes en Limpopo. Suid-Afrika het meeste van die wêreld se platinum.`, `Rustenburg and surroundings in the North West and Limpopo. South Africa has most of the world's platinum.`) },
+          { id: 'coal', x: 300, y: 104, name: B(`Steenkool: Mpumalanga`, `Coal: Mpumalanga`), info: B(`eMalahleni (Witbank) en Secunda. Daar is ook steenkool in Limpopo en KwaZulu-Natal.`, `eMalahleni (Witbank) and Secunda. There is also coal in Limpopo and KwaZulu-Natal.`) },
+          { id: 'iron', x: 162, y: 132, name: B(`Ystererts en mangaan: Kathu en Hotazel`, `Iron ore and manganese: Kathu and Hotazel`), info: B(`In die Noord-Kaap. Sishen is een van die grootste ystererts-myne.`, `In the Northern Cape. Sishen is one of the biggest iron ore mines.`) },
+          { id: 'diamond', x: 195, y: 151, name: B(`Diamante: Kimberley`, `Diamonds: Kimberley`), info: B(`Die Groot Gat is 'n ou diamantmyn. Daar is ook diamante by Cullinan.`, `The Big Hole is an old diamond mine. There are also diamonds at Cullinan.`) },
+          { id: 'copper', x: 326, y: 62, name: B(`Koper: Phalaborwa`, `Copper: Phalaborwa`), info: B(`In Limpopo, naby die Krugerwildtuin.`, `In Limpopo, near the Kruger National Park.`) },
+          { id: 'rbay', x: 352, y: 148, name: B(`Richardsbaai`, `Richards Bay`), info: B(`'n Groot hawe waar steenkool uitgevoer word.`, `A big harbour where coal is exported.`) },
+        ],
+      },
+      text: B(
+        `Minerale lê nie oral nie. Goud lê in 'n lang rif by die Witwatersrand. Platinum en chroom is in die Bosveld by Rustenburg. Steenkool is in Mpumalanga. Diamante is by Kimberley, ystererts en mangaan by Kathu en Hotazel in die Noord-Kaap, en koper by Phalaborwa in Limpopo.\n\nTik op die kaart om elke myngebied te sien.`,
+        `Minerals do not lie everywhere. Gold lies in a long reef at the Witwatersrand. Platinum and chrome are in the Bushveld at Rustenburg. Coal is in Mpumalanga. Diamonds are at Kimberley, iron ore and manganese at Kathu and Hotazel in the Northern Cape, and copper at Phalaborwa in Limpopo.\n\nTap the map to see each mining area.`,
+      ),
+    },
+    {
+      title: B(`Myne en die dorpe wat groei`, `Mines and the towns that grow`),
+      pic: 'cityscape',
+      text: B(
+        `Waar 'n myn oopmaak, kom werkers, winkels, skole en paaie. So het dorpe ontstaan: Kimberley rondom die diamante, Johannesburg rondom die goud, Welkom in die Vrystaat, Rustenburg by die platinum, Phalaborwa by die koper en eMalahleni by die steenkool.\n\nMaar minerale raak op, want hulle is nie hernubaar nie. Wanneer 'n myn sluit, verdwyn werk en mense trek weg. Pilgrim's Rest in Mpumalanga het in die 1870's 'n goudkoors-dorp geword. Vandag is dit 'n erfenisdorp wat toeriste lok.`,
+        `Where a mine opens, workers, shops, schools and roads arrive. That is how towns began: Kimberley around the diamonds, Johannesburg around the gold, Welkom in the Free State, Rustenburg at the platinum, Phalaborwa at the copper and eMalahleni at the coal.\n\nBut minerals run out, because they are not renewable. When a mine closes, jobs disappear and people move away. Pilgrim's Rest in Mpumalanga became a gold-rush town in the 1870s. Today it is a heritage town that attracts tourists.`,
+      ),
+    },
+    {
+      title: B(`Spoorlyne en hawens`, `Railways and harbours`),
+      pic: 'train',
+      text: B(
+        `Erts en steenkool is swaar. Daarom word dit met treine na hawens vervoer en op skepe uitgevoer. Ystererts reis meer as 800 km per spoor van Sishen in die Noord-Kaap na Saldanhabaai aan die weskus. Steenkool reis per spoor na Richardsbaai aan die ooskus. Goud, platinum en ander metale gaan na lughawens en hawens.\n\nOp 'n kaart wys 'n spoorlyn van 'n myn na 'n hawe die uitvoerroete. Mynbou het ons land se spoorlyne en hawens gevorm.`,
+        `Ore and coal are heavy. That is why they are carried by train to harbours and exported by ship. Iron ore travels more than 800 km by rail from Sishen in the Northern Cape to Saldanha Bay on the west coast. Coal travels by rail to Richards Bay on the east coast. Gold, platinum and other metals go to airports and harbours.\n\nOn a map a railway line from a mine to a harbour shows the export route. Mining has shaped our country's railways and harbours.`,
+      ),
+    },
+    {
+      title: B(`Steenkool en elektrisiteit`, `Coal and electricity`),
+      pic: 'electric-plug',
+      text: B(
+        `Steenkool is nie 'n mineraal nie. Dit het miljoene jare gelede uit plantreste gevorm. Dit is 'n nie-hernubare brandstof. Die meeste van Suid-Afrika se elektrisiteit word uit steenkool opgewek: dit word in kragstasies gebrand om water te kook, en die stoom draai turbines.\n\nBaie kragstasies staan in Mpumalanga, naby die steenkoolmyne, omdat steenkool swaar is om ver te vervoer. Hoogspanningslyne dra die krag na stede. Steenkool brand maak ook rook en gasse wat die lug besoedel. Daarom bou ons ook wind- en sonkragaanlegte, veral in die sonnige Noord-Kaap.`,
+        `Coal is not a mineral. It formed millions of years ago from plant remains. It is a non-renewable fuel. Most of South Africa's electricity is made from coal: it is burnt in power stations to boil water, and the steam turns turbines.\n\nMany power stations stand in Mpumalanga, near the coal mines, because coal is heavy to carry far. High-voltage lines carry the power to cities. Burning coal also makes smoke and gases that pollute the air. That is why we also build wind and solar plants, especially in the sunny Northern Cape.`,
+      ),
+    },
+    {
+      title: B(`Veilige mynbou en die wet`, `Safe mining and the law`),
+      pic: 'safety-vest',
+      text: B(
+        `Mynwerk is gevaarlik. Rotsvalle, hitte, stof en gesteentes in die lug kan werkers beseer of siek maak. Stof kan longsiekte soos silikose veroorsaak. Daarom is daar wette, soos die Wet op Mynbou-gesondheid en -veiligheid van 1996.\n\nMynwerkers moet helms, stofmaskers en ligte dra, gereeld mediese toetse kry en deur reddingspanne beskerm word. Die wet gee werkers die reg om gevaarlike werk te weier. Mynbou-inspekteurs kontroleer myne, en 'n myn wat nie veilig is nie, kan gesluit word.`,
+        `Mining work is dangerous. Rock falls, heat, dust and gases in the air can hurt or sicken workers. Dust can cause lung disease such as silicosis. That is why there are laws, such as the Mine Health and Safety Act of 1996.\n\nMiners must wear helmets, dust masks and lamps, have regular medical checks and be protected by rescue teams. The law gives workers the right to refuse dangerous work. Mine inspectors check mines, and a mine that is not safe can be closed.`,
+      ),
+    },
+  ],
+  asks: [
+    Q(1, `Waar word goud rondom Johannesburg gemyn?`, `Where is gold mined around Johannesburg?`, `Op die Witwatersrand`, `On the Witwatersrand`, [`In die Kalahari-woestyn`, `Bo-op Tafelberg`, `Langs die Limpoporivier`], [`In the Kalahari desert`, `On top of Table Mountain`, `Along the Limpopo River`], `Die Witwatersrand is 'n lang goudrif.`, `The Witwatersrand is a long gold reef.`),
+    Q(1, `Watter mineraal word by Kimberley gemyn?`, `Which mineral is mined at Kimberley?`, `Diamante`, `Diamonds`, [`Steenkool`, `Koper`, `Platinum`], [`Coal`, `Copper`, `Platinum`], `Die Groot Gat was 'n diamantmyn.`, `The Big Hole was a diamond mine.`),
+    Q(1, `Watter brandstof word in Mpumalanga gemyn om elektrisiteit te maak?`, `Which fuel is mined in Mpumalanga to make electricity?`, `Steenkool`, `Coal`, [`Goud`, `Diamante`, `Koper`], [`Gold`, `Diamonds`, `Copper`], `Steenkool word in kragstasies gebrand.`, `Coal is burnt in power stations.`),
+    Q(1, `Uit watter hawe aan die ooskus word steenkool uitgevoer?`, `From which harbour on the east coast is coal exported?`, `Richardsbaai`, `Richards Bay`, [`Saldanhabaai`, `Mosselbaai`, `Walvisbaai`], [`Saldanha Bay`, `Mossel Bay`, `Walvis Bay`], `Richardsbaai is 'n groot steenkoolhawe.`, `Richards Bay is a big coal harbour.`),
+    Q(2, `Waar word platinum hoofsaaklik gemyn?`, `Where is platinum mainly mined?`, `By Rustenburg in die Bosveld`, `Near Rustenburg in the Bushveld`, [`By Kimberley in die Noord-Kaap`, `By Phalaborwa in Limpopo`, `By Welkom in die Vrystaat`], [`Near Kimberley in the Northern Cape`, `Near Phalaborwa in Limpopo`, `Near Welkom in the Free State`], `Die Bosveld het die meeste platinum.`, `The Bushveld has the most platinum.`),
+    Q(2, `Watter erts word by Sishen en Kathu gemyn?`, `Which ore is mined at Sishen and Kathu?`, `Ystererts`, `Iron ore`, [`Goud`, `Diamante`, `Steenkool`], [`Gold`, `Diamonds`, `Coal`], `Ystererts word tot staal gemaak.`, `Iron ore is made into steel.`),
+    Q(2, `By watter dorp in Limpopo word koper gemyn?`, `At which town in Limpopo is copper mined?`, `Phalaborwa`, `Phalaborwa`, [`Rustenburg`, `Welkom`, `Kimberley`], [`Rustenburg`, `Welkom`, `Kimberley`], `Phalaborwa lê naby Kruger.`, `Phalaborwa lies near Kruger.`),
+    Q(2, `In watter provinsie staan die meeste kragstasies wat steenkool brand?`, `In which province do most of the coal-burning power stations stand?`, `Mpumalanga`, `Mpumalanga`, [`Wes-Kaap`, `Noord-Kaap`, `Oos-Kaap`], [`Western Cape`, `Northern Cape`, `Eastern Cape`], `Hulle staan naby die steenkoolmyne.`, `They stand near the coal mines.`),
+    Q(2, `Welke een is 'n dorp wat om 'n myn gegroei het?`, `Which one is a town that grew around a mine?`, `Kimberley`, `Kimberley`, [`Kaapstad`, `Mosselbaai`, `Durban`], [`Cape Town`, `Mossel Bay`, `Durban`], `Kimberley het by die diamante ontstaan.`, `Kimberley began at the diamonds.`),
+    Q(2, `In watter provinsie lê die diamantmyn by Cullinan?`, `In which province is the diamond mine at Cullinan?`, `Gauteng`, `Gauteng`, [`Limpopo`, `Vrystaat`, `Noord-Kaap`], [`Limpopo`, `Free State`, `Northern Cape`], `Cullinan lê oos van Pretoria.`, `Cullinan lies east of Pretoria.`),
+    Q(3, `Waarom word ystererts na Saldanhabaai gespoor?`, `Why is iron ore railed to Saldanha Bay?`, `Dit word daar op skepe gelaai om uit te voer`, `It is put onto ships there to be exported`, [`Dit word daar in tente op die strand gebêre`, `Dit word daar tot tafelsout vir winkels gemaak`, `Dit word daar vir die visse in die see gestort`], [`It is stored in tents on the beach there`, `It is turned into table salt for the shops`, `It is thrown into the sea there for fish`], `Skepe vervoer die erts oor see.`, `Ships carry the ore across the sea.`),
+    Q(3, `Waarom is spoorlyne na myne gebou?`, `Why were railways built to mines?`, `Om swaar erts, steenkool en werkers te vervoer`, `To carry heavy ore, coal and workers`, [`Om reën vir die mynwerkersdorpe te vang`, `Om toeriste af te neem na die see`, `Om wilde diere van die myne weg te hou`], [`To catch rain for the mining towns`, `To take tourists down to the sea`, `To keep wild animals away from mines`], `Treine kan swaar vrag ver en goedkoop vervoer.`, `Trains can carry heavy loads far and cheaply.`),
+    Q(3, `Wat gebeur dikwels met 'n mynwerkersdorp wanneer die myn sluit?`, `What often happens to a mining town when the mine closes?`, `Werk verdwyn en baie mense trek weg`, `Jobs disappear and many people move away`, [`Dit verander in 'n hawe aan die kus`, `Splinternuwe diamante word presies daar gevind`, `Dit beweeg stadig terug af see toe`], [`It turns into a harbour on the coast`, `Brand new diamonds are found right there`, `It slowly moves back down to the sea`], `Sonder die myn is daar min ander werk.`, `Without the mine there is little other work.`),
+    Q(3, `Waarom staan baie kragstasies naby die Mpumalanga-steenkoolmyne?`, `Why do many power stations stand near the Mpumalanga coal mines?`, `Steenkool is baie swaar en moeilik om ver te vervoer`, `Coal is very heavy and hard to carry far`, [`Daar is nêrens anders elektrisiteit nie`, `Steenkool brand net behoorlik in Mpumalanga`, `Dis reg langs die Indiese Oseaan`], [`There is no electricity anywhere else`, `Coal only burns properly in Mpumalanga`, `It is right next to the Indian Ocean`], `Dis goedkoper om krag te vervoer as steenkool.`, `It is cheaper to carry power than coal.`),
+    Q(3, `Wat het gebeur met Pilgrim's Rest toe die goud opraak?`, `What happened to Pilgrim's Rest when the gold ran out?`, `Dit het 'n erfenis- en toeristedorp geword`, `It became a heritage and tourist town`, [`Dit het die grootste stad in die land geword`, `Dit het 'n hawe geword`, `Dit het verdwyn in 'n dam`], [`It became the biggest city in the country`, `It became a harbour`, `It vanished into a dam`], `Dit bewaar die storie van die goudkoors.`, `It preserves the story of the gold rush.`),
+    Q(3, `Is steenkool 'n mineraal?`, `Is coal a mineral?`, `Nee, dit het uit plantreste gevorm`, `No, it formed from plant remains`, [`Ja, dis 'n sagte, blink soort metaal`, `Ja, want dit het uit warm lawa gevorm`, `Nee, dis 'n soort kosbare edelsteen`], [`Yes, it is a soft, shiny kind of metal`, `Yes, because it formed from hot lava`, `No, it is a type of precious gemstone`], `Minerale is nie uit plante gemaak nie.`, `Minerals are not made from plants.`),
+    Q(4, `Op 'n kaart lê myne in 'n lang, geboë strook by Johannesburg. Wat sê dit vir jou?`, `On a map mines lie in a long, curved strip at Johannesburg. What does this tell you?`, `Die rif loop in 'n lang, geboë band`, `The reef runs in a long, curved band`, [`Die myne is bloot toevallig daar gebou`, `Daar is net een enkele, baie groot myn`, `Die strook is eintlik 'n ou rivierbedding`], [`The mines were built there by pure chance`, `There is only one single, very big mine`, `The strip is really an old river bed`], `Myne volg die rif onder die grond.`, `Mines follow the reef underground.`),
+    Q(4, `Watter bron van elektrisiteit is hernubaar, in plaas van steenkool?`, `Which source of electricity is renewable, instead of coal?`, `Sonkrag en windkrag`, `Solar and wind power`, [`Al meer en meer steenkool brand`, `Dieselenjins in groot vragmotors`, `Goud uit die diep myne`], [`More and more coal burning`, `Diesel engines in big trucks`, `Gold from the deep mines`], `Son en wind raak nie op nie.`, `Sun and wind do not run out.`),
+    Q(4, `'n Kaartlyn verbind 'n myn aan 'n hawe. Wat wys dit?`, `A map line joins a mine to a harbour. What does it show?`, `Die roete om minerale uit te voer`, `The route used to export the minerals`, [`Die rigting waarin die rivier vloei`, `Die grens tussen twee groot provinsies`, `Die patroon van reënval in die gebied`], [`The direction in which the river flows`, `The border between two big provinces`, `The pattern of rainfall in the area`], `Dit is gewoonlik 'n spoorlyn.`, `It is usually a railway line.`),
+    Q(4, `Watter rede help om te verklaar waarom baie mense in Johannesburg bly?`, `Which reason helps explain why many people live in Johannesburg?`, `Die goudmyne het baie werk geskep`, `The gold mines created a lot of work`, [`Dit het die grootste hawe ter wêreld`, `Dit lê reg aan die rand van die see`, `Daar was nog nooit 'n droogte daar nie`], [`It has the biggest harbour in the world`, `It lies right on the shore of the sea`, `There has never been a drought there`], `Werk trek mense aan.`, `Work attracts people.`),
+    Q(4, `Waarom is 'n wet oor mynveiligheid nodig?`, `Why is a law about mine safety needed?`, `Mynbou is riskant en werkers moet beskerm word`, `Mining is risky, so workers need protection`, [`Myne is so veilig dat geen reëls ooit nodig is nie`, `Net die myneienaar mag veiligheidsreëls maak`, `Werkers wil glad nie enige werk doen nie`], [`Mines are so safe that no rules are ever needed`, `Only the mine owner is allowed to make safety rules`, `Workers simply do not want to do any work at all`], `Reëls verminder beserings en siektes.`, `Rules reduce injuries and diseases.`),
+    Q(5, `'n Ystererts-trein het 200 trokke met elk 100 ton. Hoeveel ton dra drie sulke treine?`, `An iron-ore train has 200 wagons with 100 tons each. How many tons do three such trains carry?`, `60 000 ton`, `60 000 tons`, [`20 000 ton`, `6 000 ton`, `30 000 ton`], [`20 000 tons`, `6 000 tons`, `30 000 tons`], `200 × 100 = 20 000, en 3 × 20 000 = 60 000.`, `200 × 100 = 20 000, and 3 × 20 000 = 60 000.`),
+    Q(5, `Steenkool kan 20 km of 600 km na 'n kragstasie vervoer word. Watter keuse is gewoonlik beter?`, `Coal can be carried 20 km or 600 km to a power station. Which choice is usually better?`, `20 km: dit is goedkoper en vra minder brandstof`, `20 km: it is cheaper and needs less fuel`, [`600 km, want dit is vinniger daar`, `Albei kos presies dieselfde bedrag geld`, `600 km, want dit is veel veiliger vir treine`], [`600 km, because it is quicker to get there`, `Both cost exactly the same amount of money`, `600 km, because it is much safer for trains`], `Hoe korter die pad, hoe minder koste.`, `The shorter the road, the lower the cost.`),
+    Q(5, `Watter volgorde is korrek? Die goudprys val ...`, `Which order is correct? The gold price falls ...`, `Myn sluit, werkers verloor werk, winkels verloor kopers, bevolking daal`, `mine closes, workers lose jobs, shops lose customers, population falls`, [`Bevolking daal, myn sluit, winkels verloor kopers, werkers verloor werk`, `Winkels verloor kopers, bevolking daal, myn sluit, werkers verloor werk`, `Werkers verloor werk, bevolking daal, winkels verloor kopers, myn sluit`], [`population falls, mine closes, shops lose customers, workers lose jobs`, `shops lose customers, population falls, mine closes, workers lose jobs`, `workers lose jobs, population falls, shops lose customers, mine closes`], `Oorsaak-en-gevolg: elke stap volg uit die vorige.`, `Cause and effect: each step follows from the one before.`),
+  ],
+};
+export const UNITS_SA31: Unit[] = [rain, climateKinds, savanna, mines];
