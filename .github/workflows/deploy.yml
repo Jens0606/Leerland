@@ -27,6 +27,9 @@ jobs:
       - run: npm test
       - name: Voice clips
         uses: ./.github/actions/voice
+        with:
+          # a big update has tens of thousands of new phrases: each run makes what it can and keeps it
+          budget-minutes: '320'
       - run: npm run build
         env:
           BASE_PATH: /${{ github.event.repository.name }}/

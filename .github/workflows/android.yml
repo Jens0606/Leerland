@@ -61,6 +61,9 @@ jobs:
       - run: npm test
       - name: Voice clips
         uses: ./.github/actions/voice
+        with:
+          # a big update has tens of thousands of new phrases: each run makes what it can and keeps it
+          budget-minutes: '320'
       - name: Build the web app for Android
         run: npm run build:app
       - name: Build the APK
