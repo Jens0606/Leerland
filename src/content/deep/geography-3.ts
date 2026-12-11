@@ -38,6 +38,7 @@ export const UNITS_GEOGRAPHY3: Unit[] = [
     blurb: B('Wie kry hoeveel as jy \'n sjokolade koop? Leer wat regverdig is.', 'Who gets how much when you buy a chocolate? Learn what is fair.'),
     pic: 'handshake',
     ages: ['6-8', '9-11'],
+    caps: [{ grade: 6, term: 2, subject: 'Social Sciences', topic: 'Geography: Trade (fair and unfair trade)' }],
     pages: [
       {
         title: B('Wat is regverdig?', 'What is fair?'),
@@ -135,6 +136,7 @@ export const UNITS_GEOGRAPHY3: Unit[] = [
     blurb: B('Waarom is dit somer in Desember by ons maar winter in Kanada?', 'Why is it summer in December here but winter in Canada?'),
     pic: 'thermometer',
     ages: ['9-11'],
+    caps: [{ grade: 6, term: 3, subject: 'Social Sciences', topic: 'Geography: Climate and vegetation around the world' }],
     pages: [
       {
         title: B('Weer of klimaat?', 'Weather or climate?'),
@@ -247,6 +249,7 @@ export const UNITS_GEOGRAPHY3: Unit[] = [
     blurb: B('Warm, nat en vol lewe: die digste woude op aarde.', 'Warm, wet and full of life: the thickest forests on Earth.'),
     pic: 'palm-tree',
     ages: ['6-8', '9-11'],
+    caps: [{ grade: 6, term: 3, subject: 'Social Sciences', topic: 'Geography: Climate and vegetation around the world (tropical rainforests)' }],
     pages: [
       {
         title: B('Warm en nat die hele jaar', 'Warm and wet all year'),
@@ -358,6 +361,7 @@ export const UNITS_GEOGRAPHY3: Unit[] = [
     blurb: B('Die droogste en die koudste woude: hoe oorleef plante, diere en mense daar?', 'The driest places and the coldest forests: how do plants, animals and people survive there?'),
     pic: 'cactus',
     ages: ['9-11'],
+    caps: [{ grade: 6, term: 3, subject: 'Social Sciences', topic: 'Geography: Climate and vegetation around the world (hot deserts and coniferous forests)' }],
     pages: [
       {
         title: B('Warm woestyne', 'Hot deserts'),
@@ -475,6 +479,7 @@ export const UNITS_GEOGRAPHY3: Unit[] = [
     blurb: B('Hoeveel mense woon waar, en hoekom? Leer om digtheid te bereken.', 'How many people live where, and why? Learn to work out density.'),
     pic: 'busts-in-silhouette',
     ages: ['9-11'],
+    caps: [{ grade: 6, term: 4, subject: 'Social Sciences', topic: 'Geography: Population: why people live where they do (South Africa)' }],
     pages: [
       {
         title: B('Verspreiding en digtheid', 'Distribution and density'),
@@ -589,6 +594,7 @@ export const UNITS_GEOGRAPHY3: Unit[] = [
     blurb: B('Agt miljard mense: waar is dit dig en waar leeg, en hoekom lê stede waar hulle lê?', 'Eight billion people: where is it crowded and where empty, and why are cities where they are?'),
     pic: 'cityscape',
     ages: ['9-11'],
+    caps: [{ grade: 6, term: 4, subject: 'Social Sciences', topic: 'Geography: Population: why people live where they do (the world)' }],
     pages: [
       {
         title: B('Die wêreld se mense', 'The world\'s people'),

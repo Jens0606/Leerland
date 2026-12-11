@@ -178,6 +178,7 @@ export const UNITS_GEOGRAPHY2: Unit[] = [
     blurb: B("Hoe kom water by jou kraan, en waarheen gaan dit daarna?", "How does water get to your tap, and where does it go afterwards?"),
     pic: "potable-water",
     ages: ["6-8", "9-11"],
+    caps: [{ grade: 4, term: 4, subject: 'Social Sciences', topic: 'Geography: Water in South Africa (getting water, pollution, waste water)' }],
     pages: [
       {
         title: B("Waar kry mense water?", "Where do people get water?"),
@@ -266,6 +267,7 @@ export const UNITS_GEOGRAPHY2: Unit[] = [
     blurb: B("Ons kontinent het 54 lande. Kan jy hulle lees soos 'n kaart?", "Our continent has 54 countries. Can you read them like a map?"),
     pic: "globe-showing-europe-africa",
     ages: ["9-11"],
+    caps: [{ grade: 5, term: 1, subject: 'Social Sciences', topic: 'Geography: Map skills, focus Africa (countries, cities, capitals)' }],
     pages: [
       {
         title: B("Afrika op die wêreldkaart", "Africa on the world map"),
@@ -346,6 +348,7 @@ export const UNITS_GEOGRAPHY2: Unit[] = [
     blurb: B("Van Kilimandjaro tot die Sahara: die natuurlike kenmerke van ons kontinent.", "From Kilimanjaro to the Sahara: the natural features of our continent."),
     pic: "snow-capped-mountain",
     ages: ["9-11"],
+    caps: [{ grade: 5, term: 1, subject: 'Social Sciences', topic: 'Geography: Map skills, focus Africa (physical features)' }],
     pages: [
       {
         title: B("Hoe wys 'n kaart hoogte?", "How does a map show height?"),
@@ -430,6 +433,7 @@ export const UNITS_GEOGRAPHY2: Unit[] = [
     blurb: B("Termometers, reënmeters en windwysers: wees jou eie weerman.", "Thermometers, rain gauges and wind vanes: be your own weather forecaster."),
     pic: "sun-behind-rain-cloud",
     ages: ["6-8", "9-11"],
+    caps: [{ grade: 5, term: 3, subject: 'Social Sciences', topic: 'Geography: Weather, climate and vegetation of South Africa (elements of weather, measuring)' }],
     pages: [
       {
         title: B("Wat is weer?", "What is weather?"),
@@ -509,6 +513,7 @@ export const UNITS_GEOGRAPHY2: Unit[] = [
     blurb: B("Wat lê onder ons voete, hoe kom ons daaraan, en wat kos dit?", "What lies under our feet, how do we get it, and what does it cost?"),
     pic: "pick",
     ages: ["9-11"],
+    caps: [{ grade: 5, term: 4, subject: 'Social Sciences', topic: 'Geography: Minerals and mining in South Africa' }],
     pages: [
       {
         title: B("Minerale en steenkool", "Minerals and coal"),
@@ -589,6 +594,7 @@ export const UNITS_GEOGRAPHY2: Unit[] = [
     blurb: B("Gee enige plek op aarde 'n adres met twee getalle.", "Give any place on Earth an address with two numbers."),
     pic: "globe-showing-americas",
     ages: ["9-11"],
+    caps: [{ grade: 6, term: 1, subject: 'Social Sciences', topic: 'Geography: Map skills, focus World (latitude, longitude, hemispheres)' }],
     pages: [
       {
         title: B("Lyne op die aardbol", "Lines on the globe"),
@@ -668,6 +674,7 @@ export const UNITS_GEOGRAPHY2: Unit[] = [
     blurb: B("Meet die pad tussen twee stede met 'n liniaal, en lees die atlas soos 'n kenner.", "Measure the distance between two cities with a ruler, and read the atlas like an expert."),
     pic: "straight-ruler",
     ages: ["9-11"],
+    caps: [{ grade: 6, term: 1, subject: 'Social Sciences', topic: 'Geography: Map skills, focus World (scale, distance, atlas)' }],
     pages: [
       {
         title: B("Wat is skaal?", "What is scale?"),
@@ -748,6 +755,7 @@ export const UNITS_GEOGRAPHY2: Unit[] = [
     blurb: B("Waarom ruil mense dinge, en hoe kom Suid-Afrika se goedere oor die see?", "Why do people trade, and how do South Africa's goods cross the sea?"),
     pic: "ship",
     ages: ["6-8", "9-11"],
+    caps: [{ grade: 6, term: 2, subject: 'Social Sciences', topic: 'Geography: Trade (focus South Africa and the world)' }],
     pages: [
       {
         title: B("Ruil en koop", "Swapping and buying"),
@@ -836,6 +844,7 @@ export const UNITS_GEOGRAPHY2: Unit[] = [
     blurb: B("Van kakaoboon tot sjokoladeblok: waar word die geld gemaak?", "From cocoa bean to chocolate bar: where is the money made?"),
     pic: "chocolate-bar",
     ages: ["9-11"],
+    caps: [{ grade: 6, term: 2, subject: 'Social Sciences', topic: 'Geography: Trade (raw materials, manufactured goods and value)' }],
     pages: [
       {
         title: B("Grondstowwe en vervaardigde goedere", "Raw materials and manufactured goods"),

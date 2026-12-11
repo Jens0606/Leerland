@@ -18,6 +18,7 @@ const u1: Unit = {
   blurb: B('Bronne, tydlyne en spore in die grond: hoe weet ons wat lank gelede gebeur het?', 'Sources, timelines and clues in the soil: how do we know what happened long ago?'),
   pic: 'books',
   ages: ['6-8', '9-11'],
+  caps: [{ grade: 4, term: 1, subject: 'Social Sciences', topic: 'History: Local history (finding out about the past)' }, { grade: 4, subject: 'Social Sciences', topic: 'History skills: sources, chronology and timelines' }, { grade: 5, subject: 'Social Sciences', topic: 'History skills: sources, chronology and timelines' }, { grade: 6, subject: 'Social Sciences', topic: 'History skills: sources, chronology and timelines' }],
   pages: [
     {
       title: B('Wat is geskiedenis?', 'What is history?'),
@@ -117,6 +118,7 @@ const u2: Unit = {
   blurb: B('Suid-Afrika se grotte bewaar die storie van ons verste voorouers en verwante.', 'South Africa’s caves keep the story of our most distant relatives.'),
   pic: 'bone',
   ages: ['6-8', '9-11'],
+  caps: [{ grade: 5, term: 1, subject: 'Social Sciences', topic: 'History: Hunter-gatherers and herders in southern Africa (the longer Stone Age background)' }],
   pages: [
     {
       title: B('Afrika: die wieg van die mensdom', 'Africa: the cradle of humankind'),
@@ -205,6 +207,7 @@ const u3: Unit = {
   blurb: B('’n Saadjie het die wêreld verander: die eerste boere en dorpe.', 'A tiny seed changed the world: the first farmers and villages.'),
   pic: 'seedling',
   ages: ['6-8', '9-11'],
+  caps: [{ grade: 5, term: 2, subject: 'Social Sciences', topic: 'History: The first farmers in southern Africa (early farming background)' }],
   pages: [
     {
       title: B('Die groot verandering', 'The great change'),
@@ -292,6 +295,7 @@ const u4: Unit = {
   blurb: B('Die Nyl, farao’s, piramiedes en mummies: ’n beskawing in die woestyn.', 'The Nile, pharaohs, pyramids and mummies: a civilisation in the desert.'),
   pic: 'crocodile',
   ages: ['6-8', '9-11'],
+  caps: [{ grade: 5, term: 3, subject: 'Social Sciences', topic: 'History: An ancient African society: Egypt' }],
   pages: [
     {
       title: B('’n Geskenk van die Nyl', 'A gift of the Nile'),
@@ -467,6 +471,7 @@ const u6: Unit = {
   blurb: B('Demokrasie, Olimpiese Spele en mense wat gevra het: hoekom?', 'Democracy, the Olympic Games and people who asked: why?'),
   pic: 'classical-building',
   ages: ['6-8', '9-11'],
+  caps: [{ grade: 6, term: 3, subject: 'Social Sciences', topic: 'History: Democracy and citizenship in South Africa (comparison with democracy in Athens)' }],
   pages: [
     {
       title: B('Stadstate by die see', 'City-states by the sea'),

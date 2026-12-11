@@ -71,6 +71,7 @@ const settlementsUnit: Unit = {
   blurb: B('Plaas, dorpie, dorp of stad: waar woon jy?', 'Farm, village, town or city: where do you live?'),
   pic: 'houses',
   ages: ['6-8', '9-11'],
+  caps: [{ grade: 4, term: 1, subject: 'Social Sciences', topic: 'Geography: Places where people live (settlements)' }],
   pages: [
     pg(
       ['Waar mense woon', 'Where people live'],
@@ -188,6 +189,7 @@ const routesUnit: Unit = {
   blurb: B('Kry die pad van jou huis na die skool met woorde en \'n skets.', 'Find the way from home to school in words and in a sketch.'),
   pic: 'person-walking',
   ages: ['6-8', '9-11'],
+  caps: [{ grade: 4, term: 1, subject: 'Social Sciences', topic: 'Geography: Places where people live (landmarks, routes and directions)' }],
   pages: [
     pg(
       ['Bakens help ons die pad vind', 'Landmarks help us find the way'],
@@ -299,6 +301,7 @@ const needsUnit: Unit = {
   blurb: B('Water, kos, skuiling, gesondheid en energie: hoe kry mense dit?', 'Water, food, shelter, health and energy: how do people get them?'),
   pic: 'droplet',
   ages: ['6-8', '9-11'],
+  caps: [{ grade: 4, term: 1, subject: 'Social Sciences', topic: 'Geography: Places where people live (people’s needs)' }],
   pages: [
     pg(
       ['Behoeftes en wense', 'Needs and wants'],
@@ -425,6 +428,7 @@ const planUnit: Unit = {
   blurb: B('Kyk soos \'n voël: hoe kaarte van bo af gemaak word.', 'Look like a bird: how maps are drawn from above.'),
   pic: 'compass',
   ages: ['6-8', '9-11'],
+  caps: [{ grade: 4, term: 2, subject: 'Social Sciences', topic: 'Geography: Map skills (plan view, symbols and keys)' }],
   pages: [
     pg(
       ['Van die sy en van bo', 'From the side and from above'],
@@ -556,6 +560,7 @@ const gridUnit: Unit = {
   blurb: B('Vind enige plek op \'n kaart met \'n letter en \'n syfer.', 'Find any place on a map with a letter and a number.'),
   pic: 'compass',
   ages: ['6-8', '9-11'],
+  caps: [{ grade: 4, term: 2, subject: 'Social Sciences', topic: 'Geography: Map skills (grid references and compass directions)' }, { grade: 5, term: 1, subject: 'Social Sciences', topic: 'Geography: Map skills, focus Africa (eight compass points)' }],
   pages: [
     pg(
       ['Die ruitnet', 'The grid'],
@@ -667,6 +672,7 @@ const worldUnit: Unit = {
   blurb: B('Sewe vastelande, vyf oseane en een rond planeet.', 'Seven continents, five oceans and one round planet.'),
   pic: 'globe-showing-europe-africa',
   ages: ['6-8', '9-11'],
+  caps: [{ grade: 4, term: 2, subject: 'Social Sciences', topic: 'Geography: Map skills (globe, continents and oceans)' }, { grade: 5, term: 1, subject: 'Social Sciences', topic: 'Geography: Map skills, focus Africa (Equator, poles, continents)' }],
   pages: [
     pg(
       ['Die Aarde is rond', 'The Earth is round'],
@@ -786,6 +792,7 @@ const farmUnit: Unit = {
   blurb: B('Waar kom jou ontbyt vandaan? Van die plaas!', 'Where does your breakfast come from? From the farm!'),
   pic: 'tractor',
   ages: ['6-8', '9-11'],
+  caps: [{ grade: 4, term: 3, subject: 'Social Sciences', topic: 'Geography: Food and farming in South Africa' }],
   pages: [
     pg(
       ['Waar kos vandaan kom', 'Where food comes from'],
@@ -894,6 +901,7 @@ const processedUnit: Unit = {
   blurb: B('Hoe word koringkorrels \'n toebroodjie?', 'How do grains of wheat become a sandwich?'),
   pic: 'bread',
   ages: ['6-8', '9-11'],
+  caps: [{ grade: 4, term: 3, subject: 'Social Sciences', topic: 'Geography: Food and farming in South Africa (unprocessed and processed food)' }],
   pages: [
     pg(
       ['Vars en verwerk', 'Fresh and processed'],
@@ -1002,6 +1010,7 @@ const waterUnit: Unit = {
   blurb: B('Waar kom reën vandaan en waar gaan dit heen?', 'Where does rain come from and where does it go?'),
   pic: 'cloud-with-rain',
   ages: ['6-8', '9-11'],
+  caps: [{ grade: 4, term: 4, subject: 'Social Sciences', topic: 'Geography: Water in South Africa (water as a resource)' }],
   pages: [
     pg(
       ['Waarvoor gebruik ons water?', 'What do we use water for?'],
