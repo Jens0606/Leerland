@@ -116,7 +116,7 @@ export function deepSpec(game: string, r: DeepRound): QuizSpec {
             rereadButton()));
         },
         say: [clip(v.q)],
-        answer: { kind: 'choice', options: v.answers.map((text) => ({ text })), correct: v.correct, cls: 'deep-options' },
+        answer: { kind: 'choice', options: v.answers.map((text) => ({ text, read: clip(text) })), correct: v.correct, cls: 'deep-options' },
         note: (right) => note(right, v.why, v.answers[v.correct]),
       };
     }

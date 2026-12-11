@@ -101,6 +101,16 @@ export function setVoiceEnabled(on: boolean): void {
   if (!on) stopVoice();
 }
 
+/** True when the voice is switched on (a parent can switch it off). */
+export const voiceEnabled = (): boolean => enabled;
+
+/** How many clips really went to the loudspeaker so far (does not stop at the length of the log). */
+let heard = 0;
+export const heardCount = (): number => heard;
+
+/** Changes whenever anything is asked of the voice or it is told to be quiet: whoever speaks can see if someone else broke in. */
+export const voiceEpoch = (): number => asked + stops;
+
 export function stopVoice(): void {
   stops++;
   cut();
@@ -239,6 +249,7 @@ async function speak(keys: string | string[], options: SayOptions): Promise<void
       // Not unlocked by a touch yet: nothing can be heard, so do not hold things up.
       continue;
     }
+    heard++;
     playedLog.push(`${lang}:${key}`);
     if (playedLog.length > LOG_LENGTH) playedLog.shift();
     await play(ctx, buf, myTurn);

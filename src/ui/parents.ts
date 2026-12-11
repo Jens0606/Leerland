@@ -1,5 +1,6 @@
 // The parents' area, behind the PIN: the children, sound, language, the
 // clock, the PIN itself, and the notice of a newer version.
+import { READ_MODES, readMode, type ReadMode } from './readopts';
 import { back, go, lockParent, parentIsUnlocked, refresh, state, switchLang, unlockParent, updateSettings, type Screen } from '../app';
 import { LANGS, LANG_NAME, lang, ui } from '../i18n';
 import { isApp } from '../platform';
@@ -25,6 +26,21 @@ function toggle(name: string, label: string, on: boolean, onChange: (on: boolean
     onChange(on);
   });
   return h('label', { class: 'setting' }, h('span', { class: 'setting-text' }, h('span', {}, label), hint ? h('small', {}, hint) : null), sw);
+}
+
+/** "Read the answers aloud": Always / Grades 1–3 only / Off. */
+function readAnswersSetting(): HTMLElement {
+  const row = h('div', { class: 'segmented read-answers' });
+  const names: Record<ReadMode, string> = { always: ui('readAlways'), young: ui('readYoung'), off: ui('readOff') };
+  for (const m of READ_MODES) {
+    const b = button(m === readMode() ? 'seg on' : 'seg', () => {
+      for (const x of row.children) x.classList.toggle('on', x === b);
+      void updateSettings({ readAnswers: m });
+    }, names[m]);
+    b.dataset.readMode = m;
+    row.append(b);
+  }
+  return h('div', { class: 'setting-block' }, h('h2', {}, ui('readAnswers')), row, h('small', {}, ui('readAnswersHint')));
 }
 
 function updateCard(): HTMLElement {
@@ -158,6 +174,7 @@ export function parentsScreen(): Screen {
         h('h2', {}, ui('language')),
         langs,
         h('small', {}, ui('languageHint')),
+        readAnswersSetting(),
         toggle('timers', ui('timers'), state.settings.timers, (on) => void updateSettings({ timers: on }), ui('timersHint'))),
       h('section', { class: 'card' },
         h('h2', {}, ui('about')),

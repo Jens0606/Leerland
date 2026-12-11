@@ -46,6 +46,8 @@ export interface Settings {
   timers: boolean;
   /** soft background music on the map and the farm */
   music: boolean;
+  /** read the options of a question aloud: always, for Grades 1–3 only (the default), or never (src/ui/readopts.ts) */
+  readAnswers?: 'always' | 'young' | 'off';
   pinHash?: string;
   pinSalt?: string;
 }
