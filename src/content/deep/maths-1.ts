@@ -42,6 +42,7 @@ const U1: Unit = {
   blurb: B('Dieselfde syfer kan 7 of 700 beteken. Hoe weet jy?', 'The same digit can mean 7 or 700. How do you know?'),
   pic: 'abacus',
   ages: ['6-8', '9-11'],
+  caps: [{ grade: 4, term: 1, subject: 'Mathematics', topic: 'Whole numbers: counting, ordering, comparing, representing and place value' }, { grade: 4, term: 2, subject: 'Mathematics', topic: 'Whole numbers: counting, ordering, comparing, representing and place value' }, { grade: 5, term: 1, subject: 'Mathematics', topic: 'Whole numbers: counting, ordering, comparing, representing and place value' }],
   pages: [
     {
       title: B('Vier plekke', 'Four places'),
@@ -152,6 +153,7 @@ const U2: Unit = {
   blurb: B('Spring in 25s, 50s en 100s, en leer watter getalle in die tafels woon.', 'Hop in 25s, 50s and 100s, and find which numbers live in the tables.'),
   pic: 'keycap-10',
   ages: ['6-8', '9-11'],
+  caps: [{ grade: 4, term: 1, subject: 'Mathematics', topic: 'Whole numbers: counting, ordering, comparing, representing and place value' }, { grade: 4, term: 1, subject: 'Mathematics', topic: 'Multiples and factors' }, { grade: 5, term: 1, subject: 'Mathematics', topic: 'Properties of whole numbers' }],
   pages: [
     {
       title: B('Spring-tel', 'Skip counting'),
@@ -249,6 +251,7 @@ const U3: Unit = {
   blurb: B('Watter getal is groter, en wanneer is "ongeveer" goed genoeg?', 'Which number is bigger, and when is "about" good enough?'),
   pic: 'balance-scale',
   ages: ['6-8', '9-11'],
+  caps: [{ grade: 4, term: 1, subject: 'Mathematics', topic: 'Whole numbers: counting, ordering, comparing, representing and place value' }, { grade: 4, term: 2, subject: 'Mathematics', topic: 'Whole numbers: counting, ordering, comparing, representing and place value' }, { grade: 5, term: 2, subject: 'Mathematics', topic: 'Whole numbers: counting, ordering, comparing, representing and place value' }],
   pages: [
     {
       title: B('Watter een is groter?', 'Which one is bigger?'),
@@ -345,6 +348,7 @@ const U4: Unit = {
   blurb: B('Leer slim kortpaaie sodat jy nie al die somme op papier hoef te doen nie.', 'Learn clever shortcuts so you need not write out every sum.'),
   pic: 'brain',
   ages: ['6-8', '9-11'],
+  caps: [{ grade: 4, term: 1, subject: 'Mathematics', topic: 'Mental Mathematics' }, { grade: 5, term: 1, subject: 'Mathematics', topic: 'Mental Mathematics' }, { grade: 6, term: 1, subject: 'Mathematics', topic: 'Mental Mathematics' }],
   pages: [
     {
       title: B('Rond af en vergoed', 'Round and compensate'),
@@ -434,6 +438,7 @@ const U5: Unit = {
   blurb: B('Groot getalle, netjies onder mekaar, en geen sommetjie raak weg nie.', 'Big numbers, neatly lined up, and no digit goes missing.'),
   pic: 'plus',
   ages: ['6-8', '9-11'],
+  caps: [{ grade: 4, term: 2, subject: 'Mathematics', topic: 'Whole numbers: addition and subtraction' }, { grade: 5, term: 1, subject: 'Mathematics', topic: 'Whole numbers: addition and subtraction' }, { grade: 6, term: 1, subject: 'Mathematics', topic: 'Whole numbers: addition and subtraction' }],
   pages: [
     {
       title: B('Skryf onder mekaar', 'Line them up'),
@@ -523,6 +528,7 @@ const U6: Unit = {
   blurb: B('Die = teken is ŉ ewewig, en rekenreëls laat jou slim uitwerk.', 'The = sign is a balance, and the rules of arithmetic help you work cleverly.'),
   pic: 'balance-scale',
   ages: ['9-11'],
+  caps: [{ grade: 4, term: 1, subject: 'Mathematics', topic: 'Number sentences' }, { grade: 4, term: 1, subject: 'Mathematics', topic: 'Properties of whole numbers' }, { grade: 5, term: 1, subject: 'Mathematics', topic: 'Number sentences' }, { grade: 6, term: 1, subject: 'Mathematics', topic: 'Number sentences' }],
   pages: [
     {
       title: B('Die gelykteken as ŉ ewewig', 'The equals sign as a balance'),
@@ -609,6 +615,7 @@ const U7: Unit = {
   blurb: B('Een tafel-feit is ŉ sleutel wat honderde ander somme oopsluit.', 'One times-table fact is a key that unlocks hundreds of other sums.'),
   pic: 'multiply',
   ages: ['6-8', '9-11'],
+  caps: [{ grade: 4, term: 1, subject: 'Mathematics', topic: 'Mental Mathematics' }, { grade: 4, term: 1, subject: 'Mathematics', topic: 'Whole numbers: multiplication' }, { grade: 5, term: 1, subject: 'Mathematics', topic: 'Whole numbers: multiplication' }],
   pages: [
     {
       title: B('Tafels as skikkings', 'Tables as arrays'),
@@ -695,6 +702,7 @@ const U8: Unit = {
   blurb: B('Sny ŉ groot som in stukke wat jy kan hanteer.', 'Cut a big sum into pieces you can handle.'),
   pic: 'brick',
   ages: ['9-11'],
+  caps: [{ grade: 4, term: 2, subject: 'Mathematics', topic: 'Whole numbers: multiplication' }, { grade: 4, term: 3, subject: 'Mathematics', topic: 'Whole numbers: multiplication' }, { grade: 5, term: 1, subject: 'Mathematics', topic: 'Whole numbers: multiplication' }],
   pages: [
     {
       title: B('Breek die vermenigvuldiger op', 'Break up the multiplier'),
@@ -785,6 +793,7 @@ const U9: Unit = {
   blurb: B('Wat doen jy met wat oorbly? Dit hang af van die storie.', 'What do you do with what is left over? It depends on the story.'),
   pic: 'cookie',
   ages: ['6-8', '9-11'],
+  caps: [{ grade: 4, term: 1, subject: 'Mathematics', topic: 'Whole numbers: division' }, { grade: 4, term: 2, subject: 'Mathematics', topic: 'Whole numbers: division' }, { grade: 4, term: 3, subject: 'Mathematics', topic: 'Whole numbers: division' }],
   pages: [
     {
       title: B('Verdeel en groepeer', 'Sharing and grouping'),
@@ -878,6 +887,7 @@ const U10: Unit = {
   blurb: B('Elke storie versteek ŉ bewerking. Vind dit, en die som los homself op.', 'Every story hides an operation. Find it and the sum solves itself.'),
   pic: 'shopping-cart',
   ages: ['6-8', '9-11'],
+  caps: [{ grade: 4, term: 1, subject: 'Mathematics', topic: 'Problem solving: sharing, grouping, comparing, ratio and rate' }, { grade: 5, term: 2, subject: 'Mathematics', topic: 'Problem solving: sharing, grouping, comparing, ratio and rate' }, { grade: 6, term: 2, subject: 'Mathematics', topic: 'Problem solving: sharing, grouping, comparing, ratio and rate' }],
   pages: [
     {
       title: B('Wat versteek in die storie?', 'What is hiding in the story?'),

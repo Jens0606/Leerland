@@ -51,6 +51,7 @@ const U31: Unit = {
   blurb: B('Maal 3- en 4-syfer-getalle met die rooster- en kolommetode en kyk of jou antwoord kan klop.', 'Multiply 3- and 4-digit numbers with the grid and column methods, and check that your answer can be right.'),
   pic: 'multiply',
   ages: ['9-11'],
+  caps: [{ grade: 5, term: 2, subject: 'Mathematics', topic: 'Whole numbers: multiplication' }, { grade: 6, term: 2, subject: 'Mathematics', topic: 'Whole numbers: multiplication' }, { grade: 6, term: 4, subject: 'Mathematics', topic: 'Whole numbers: multiplication' }],
   pages: [
     {
       title: B('Skat eers, maal dan', 'Estimate first, then multiply'),
@@ -149,6 +150,7 @@ const U32: Unit = {
   blurb: B('Verdeel groot getalle in stukke en kry die antwoord én die res.', 'Break big numbers into chunks and find the answer and the remainder.'),
   pic: 'divide',
   ages: ['9-11'],
+  caps: [{ grade: 5, term: 4, subject: 'Mathematics', topic: 'Whole numbers: division' }, { grade: 6, term: 3, subject: 'Mathematics', topic: 'Whole numbers: division' }, { grade: 6, term: 4, subject: 'Mathematics', topic: 'Whole numbers: division' }],
   pages: [
     {
       title: B('Deel en kyk wat oorbly', 'Divide and see what is left'),
@@ -275,6 +277,7 @@ const U33: Unit = {
   blurb: B('Vind alle faktore, die GGF en KGV, en leer hoe jy sonder deling sien of ŉ getal deelbaar is.', 'Find all the factors, the HCF and LCM, and see without dividing whether a number is divisible.'),
   pic: 'link',
   ages: ['9-11'],
+  caps: [{ grade: 5, term: 1, subject: 'Mathematics', topic: 'Multiples and factors' }, { grade: 6, term: 1, subject: 'Mathematics', topic: 'Multiples and factors' }, { grade: 6, term: 1, subject: 'Mathematics', topic: 'Properties of whole numbers' }],
   pages: [
     {
       title: B('Faktore: getalle wat presies deel', 'Factors: numbers that divide exactly'),
@@ -372,6 +375,7 @@ const U34: Unit = {
   blurb: B('Vind 3/4 van 120, skakel tussen onegte breuke en gemengde getalle, en los winkel-probleme op.', 'Find 3/4 of 120, switch between improper fractions and mixed numbers, and solve shopping problems.'),
   pic: 'chocolate-bar',
   ages: ['9-11'],
+  caps: [{ grade: 4, term: 3, subject: 'Mathematics', topic: 'Common fractions' }, { grade: 5, term: 3, subject: 'Mathematics', topic: 'Common fractions' }, { grade: 6, term: 1, subject: 'Mathematics', topic: 'Common fractions' }],
   pages: [
     {
       title: B('ŉ Breuk van ŉ hoeveelheid', 'A fraction of an amount'),
@@ -496,6 +500,7 @@ const U35: Unit = {
   blurb: B('ŉ Hoek is hoeveel iets draai: leer skerp, stomp, gestrekte en inspringende hoeke ken, en meet draaie op ŉ horlosie.', 'An angle is how much something turns: learn acute, obtuse, straight and reflex angles, and measure turns on a clock.'),
   pic: 'triangular-ruler',
   ages: ['9-11'],
+  caps: [{ grade: 4, term: 1, subject: 'Mathematics', topic: 'Properties of 2-D shapes' }, { grade: 5, term: 1, subject: 'Mathematics', topic: 'Properties of 2-D shapes' }, { grade: 6, term: 1, subject: 'Mathematics', topic: 'Properties of 2-D shapes' }],
   pages: [
     {
       title: B('ŉ Hoek is ŉ draai', 'An angle is a turn'),
@@ -645,6 +650,7 @@ const U36: Unit = {
   blurb: B('Skuif, spieël en draai vorms, kyk watter vorms sonder gapings pas, en ontdek wat vergroting met oppervlakte doen.', 'Slide, flip and turn shapes, see which shapes fit without gaps, and find out what enlarging does to area.'),
   pic: 'artist-palette',
   ages: ['9-11'],
+  caps: [{ grade: 4, term: 3, subject: 'Mathematics', topic: 'Transformations' }, { grade: 5, term: 4, subject: 'Mathematics', topic: 'Transformations' }, { grade: 6, term: 3, subject: 'Mathematics', topic: 'Transformations' }],
   pages: [
     {
       title: B('Skuif, spieël en draai', 'Slide, flip and turn'),
@@ -759,6 +765,7 @@ const U37: Unit = {
   blurb: B('Vergelyk twee groepe op een grafiek en kies die "gemiddelde" wat die beste by die data pas.', 'Compare two groups on one graph and choose the "average" that fits the data best.'),
   pic: 'bar-chart',
   ages: ['9-11'],
+  caps: [{ grade: 5, term: 3, subject: 'Mathematics', topic: 'Interpret, analyse and report data' }, { grade: 6, term: 3, subject: 'Mathematics', topic: 'Represent data' }, { grade: 6, term: 3, subject: 'Mathematics', topic: 'Interpret, analyse and report data' }],
   pages: [
     {
       title: B('Dubbele staafgrafieke', 'Double bar graphs'),
@@ -861,6 +868,7 @@ const U38: Unit = {
   blurb: B('Lees termometers, vergelyk warm en koud, en reken hoeveel die temperatuur styg of daal.', 'Read thermometers, compare hot and cold, and work out how much the temperature rises or falls.'),
   pic: 'thermometer',
   ages: ['6-8', '9-11'],
+  caps: [{ grade: 5, term: 3, subject: 'Mathematics', topic: 'Temperature' }, { grade: 6, term: 3, subject: 'Mathematics', topic: 'Temperature' }],
   pages: [
     {
       title: B('Hoe warm is dit?', 'How hot is it?'),
@@ -962,6 +970,7 @@ const U39: Unit = {
   blurb: B('Tel blokkies in lae, ontdek die reël lengte × breedte × hoogte en vergelyk die oppervlak van bokse.', 'Count cubes in layers, discover the rule length × breadth × height and compare the surfaces of boxes.'),
   pic: 'package',
   ages: ['9-11'],
+  caps: [{ grade: 4, term: 4, subject: 'Mathematics', topic: 'Perimeter, area and volume' }, { grade: 5, term: 4, subject: 'Mathematics', topic: 'Perimeter, area and volume' }, { grade: 6, term: 4, subject: 'Mathematics', topic: 'Perimeter, area and volume' }],
   pages: [
     {
       title: B('Hoeveel ruimte binne?', 'How much space inside?'),
@@ -1073,6 +1082,7 @@ const U40: Unit = {
   blurb: B('Tiendes en honderdstes na die komma: lees, vergelyk en orden desimale breuke en skakel hulle na gewone breuke.', 'Tenths and hundredths after the comma: read, compare and order decimal fractions and change them to common fractions.'),
   pic: 'input-numbers',
   ages: ['9-11'],
+  caps: [{ grade: 6, term: 1, subject: 'Mathematics', topic: 'Decimal fractions' }, { grade: 6, term: 4, subject: 'Mathematics', topic: 'Decimal fractions' }],
   pages: [
     {
       title: B('Tiendes en honderdstes', 'Tenths and hundredths'),
