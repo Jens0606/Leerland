@@ -83,6 +83,8 @@ export interface RoundRecord {
   firstTry: number;
   stars: number;
   score?: number;
+  /** the level of the map that was played (rounds from before the report card do not have it) */
+  level?: number;
   /** milliseconds the round took */
   duration: number;
   at: number;
@@ -196,6 +198,7 @@ export async function deleteProfile(id: string): Promise<void> {
   await tx.objectStore('kv').delete(`farm2:${id}`);
   await tx.objectStore('kv').delete(`time:${id}`);
   await tx.objectStore('kv').delete(`chess:${id}`);
+  await tx.objectStore('kv').delete(`tasks:${id}`);
   for (const store of ['progress', 'rounds'] as const) {
     let cursor = await tx.objectStore(store).index('byProfile').openCursor(id);
     while (cursor) {
@@ -226,6 +229,11 @@ export async function listGameLevels(profileId: string, age: AgeBand): Promise<R
   const out: Record<string, GameLevels> = {};
   for (const [k, v] of Object.entries(all)) if (k.endsWith(`:${age}`)) out[k.slice(0, -(age.length + 1))] = normGameLevels(v);
   return out;
+}
+
+/** The levels of every activity of a child at every age, by "<game>:<age>" (for the report card). */
+export async function listAllGameLevels(profileId: string): Promise<Record<string, GameLevels>> {
+  return ((await (await db()).get('kv', levelsKey(profileId))) as Record<string, GameLevels> | undefined) ?? {};
 }
 
 /** Remembers the setting last used in an activity. */
@@ -311,7 +319,7 @@ export async function saveRound(o: RoundOutcome): Promise<RoundSaved> {
   const recent = before.filter((r) => r.game === o.game && now - r.at < REPEAT_WINDOW_MS).length;
   const storedProfile = await tx.objectStore('profiles').get(o.profileId);
   const profile = storedProfile ? normProfile(storedProfile) : undefined;
-  await tx.objectStore('rounds').add({ ...o.record, profileId: o.profileId, game: o.game, item: o.item, stars: o.stars, score: o.score, at: now, ...(profile?.test ? { test: true } : {}) });
+  await tx.objectStore('rounds').add({ ...o.record, profileId: o.profileId, game: o.game, item: o.item, stars: o.stars, score: o.score, ...(o.level !== undefined ? { level: o.level } : {}), at: now, ...(profile?.test ? { test: true } : {}) });
   let totalStars = o.stars;
   let paid: Payout | undefined;
   let unlocked: Challenge | undefined;

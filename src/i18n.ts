@@ -11,6 +11,7 @@ export const LANGS: Lang[] = ['af', 'en'];
 export const LANG_NAME: Record<Lang, string> = { af: 'Afrikaans', en: 'English' };
 
 import { MINE_SAY } from './farm/mine-text';
+import { MARKS_SAY, MARKS_UI } from './marks/say';
 
 type Pair = { af: string; en: string };
 type Many = { af: string[]; en: string[] };
@@ -587,6 +588,7 @@ export const SAY = {
   filterAll: { af: 'Alles', en: 'All' },
   ...WRITING_SAY,
   ...MINE_SAY,
+  ...MARKS_SAY,
 } satisfies Record<string, Pair>;
 
 export type SayKey = keyof typeof SAY;
@@ -1063,6 +1065,7 @@ export const UI = {
   testDone: { af: 'Gedoen', en: 'Done' },
   testHave: { af: 'Nou: {n}', en: 'Now: {n}' },
   testNoReport: { af: 'Geen verslag vir die toetsprofiel nie.', en: 'No report for the test profile.' },
+  ...MARKS_UI,
 } satisfies Record<string, Pair>;
 
 export type UiKey = keyof typeof UI;
