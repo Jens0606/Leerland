@@ -33,15 +33,19 @@ const GAMES = {
     await app.firstRun({ lang: 'af', children: [['Toets', 'lion']] });
     await toProfiles();
 
-    section('the games are on the story island, for the right ages');
+    section('the games are on the island of their subject, for the right ages');
+    const HOME = { body: 'biology', nature: 'biology', space: 'science', cars: 'technology', geo: 'geography' };
     for (const age of ['3-5', '6-8', '9-11']) {
       await app.play('Toets', age, 'normal');
-      await toIsland('story');
-      const shown = await gamesShown();
-      const want = Object.keys(GAMES).filter((g) => GAMES[g][age]);
-      check(`${age}: the world games are there`, want.every((g) => shown.includes(g)), shown.join(' '));
-      check(`${age}: no game of another age`, !(age === '3-5' && shown.includes('geo')), shown.join(' '));
-      await layout(`the story island for ${age}`);
+      for (const island of new Set(Object.values(HOME))) {
+        const want = Object.keys(GAMES).filter((g) => GAMES[g][age] && HOME[g] === island);
+        if (want.length === 0) continue;
+        await toIsland(island);
+        const shown = await gamesShown();
+        check(`${age}: the games of the ${island} island are there`, want.every((g) => shown.includes(g)), shown.join(' '));
+        check(`${age}: no game of another age`, !(age === '3-5' && shown.includes('geo')), shown.join(' '));
+        await layout(`the ${island} island for ${age}`);
+      }
       await toProfiles();
     }
 

@@ -162,19 +162,15 @@ const section = (name) => console.log(`- ${name}`);
     check('the sticker book has the streak page', (await page.locator('.sticker-page[data-game="daily"]').count()) === 1);
 
     // ----- the island filter -----
-    section('a big island can be narrowed down to one subject');
-    await toHash('/island/world');
+    section('an island is one subject: all its games are of that subject');
+    await toHash('/island/social');
     await app.waitScreen('island');
     const all = await page.locator('.game-card:visible').count();
-    check('chips for the subjects are there', (await page.locator('[data-action="filter"]').count()) >= 3);
-    await page.locator('[data-action="filter"][data-subject="social"]').click();
-    const some = await page.locator('.game-card:visible').count();
-    check('only the games of that subject stay', some > 0 && some < all, `${some} of ${all}`);
+    check('the social sciences island has its games', all >= 2, String(all));
     check('and they are all of that subject', (await page.locator('.game-card:visible').evaluateAll((e) => e.every((x) => x.dataset.subject === 'social'))) === true);
-    await page.locator('[data-action="filter"][data-subject=""]').click();
-    check('"All" shows everything again', (await page.locator('.game-card:visible').count()) === all);
-    await layout('the world island');
-    await app.shot('world-filter');
+    check('so there is nothing to filter', (await page.locator('[data-action="filter"]').count()) === 0);
+    await layout('the social sciences island');
+    await app.shot('subject-island');
 
     // ----- the parents' report by subject -----
     await toHash('/map');

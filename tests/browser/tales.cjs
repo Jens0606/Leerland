@@ -100,7 +100,7 @@ const TRY_AGAIN = /robeer|Amper|Kyk mooi|Try|Almost|Look/;
     await app.firstRun({ lang: 'af', children: [['Toets', 'lion']] });
     await toProfiles();
 
-    section('the map: Story Island is there, and everything still fits');
+    section('the map: the Reading and Writing island is there, and everything still fits');
     await app.play('Toets', '3-5', 'normal');
     {
       const r = await page.evaluate(() => {
@@ -111,7 +111,7 @@ const TRY_AGAIN = /robeer|Amper|Kyk mooi|Try|Almost|Look/;
         const rows = new Set(boxes.map((b) => Math.round(b.r.top / 40)));
         return {
           ids: boxes.map((b) => b.id),
-          out: boxes.filter((b) => b.r.left < -1 || b.r.right > innerWidth + 1 || b.sign.bottom > innerHeight + 1 || b.r.top < 0).map((b) => b.id),
+          out: boxes.filter((b) => b.r.left < -1 || b.r.right > innerWidth + 1).map((b) => b.id),
           small: boxes.filter((b) => b.r.width < 100).map((b) => `${b.id} ${Math.round(b.r.width)}`),
           covered,
           rows: rows.size,
@@ -120,15 +120,15 @@ const TRY_AGAIN = /robeer|Amper|Kyk mooi|Try|Almost|Look/;
           tiles: document.querySelector('.sea').dataset.tiles,
         };
       });
-      check('six islands, the farm and the sticker book are on the map', ['letters', 'numbers', 'thinking', 'english', 'story', 'together', 'farm'].every((i) => r.ids.includes(i)) && r.tiles === '8', r.ids.join(' '));
-      check('each is on the screen whole, without scrolling', r.out.length === 0 && r.wide <= 0 && r.tall <= 0, `${r.out.join(' ')} wide ${r.wide} tall ${r.tall}`);
+      check('the islands with games for the little ones, the farm and the sticker book are on the map', ['reading', 'maths', 'thinking', 'english', 'biology', 'together', 'farm'].every((i) => r.ids.includes(i)) && !r.ids.includes('zulu') && r.tiles === '13', r.ids.join(' ') + ' ' + r.tiles);
+      check('each is whole inside the width of the screen (the map scrolls up and down)', r.out.length === 0 && r.wide <= 0, `${r.out.join(' ')} wide ${r.wide}`);
       check('none is too small to tap', r.small.length === 0, r.small.join(', '));
       check('no name covers another', r.covered.length === 0, r.covered.join(' '));
       await app.shot('map');
       const n = await spokenCount();
-      await page.locator('[data-island="story"]').click();
+      await page.locator('[data-island="reading"]').click();
       await app.waitScreen('island');
-      check('the island says its name', await spokenHas(n, /Verhaal- en wêreld-eiland/));
+      check('the island says its name', await spokenHas(n, /Lees en skryf/));
       await page.locator('[data-game="hear"]').click();
       await app.waitScreen('game');
       check('the stories to listen to are one of its games', (await page.evaluate(() => location.hash)) === '#/game/hear');
@@ -312,7 +312,7 @@ const TRY_AGAIN = /robeer|Amper|Kyk mooi|Try|Almost|Look/;
     await app.play('Toets', '6-8', 'normal');
     let youngIds;
     {
-      await page.locator('[data-island="story"]').click();
+      await page.locator('[data-island="reading"]').click();
       await app.waitScreen('island');
       const games = await page.locator('[data-game]').evaluateAll((els) => els.map((e) => e.dataset.game));
       check('the island offers both story games, and the games about the world', games.includes('hear') && games.includes('read') && games.includes('body') && games.includes('geo'), games.join(' '));
@@ -409,7 +409,7 @@ const TRY_AGAIN = /robeer|Amper|Kyk mooi|Try|Almost|Look/;
     await toProfiles();
     await app.play('Toets', '9-11', 'hard');
     {
-      await page.locator('[data-island="story"]').click();
+      await page.locator('[data-island="reading"]').click();
       await app.waitScreen('island');
       await page.locator('[data-game="read"]').click();
       await app.waitScreen('game');
@@ -499,7 +499,7 @@ const TRY_AGAIN = /robeer|Amper|Kyk mooi|Try|Almost|Look/;
     await page.locator('.child-row', { hasText: 'Toets' }).locator('[data-action="progress"]').click();
     await app.waitScreen('progress');
     {
-      const rows = await page.locator('.island-report[data-island="story"] .game-row').evaluateAll((els) => els.map((e) => `${e.dataset.game}:${e.dataset.rounds}:${e.textContent}`));
+      const rows = await page.locator('.island-report[data-island="reading"] .game-row').evaluateAll((els) => els.map((e) => `${e.dataset.game}:${e.dataset.rounds}:${e.textContent}`));
       check('both story games are listed under Story Island, with their rounds', rows.length === 2 && rows.some((r) => r.startsWith('hear:') && Number(r.split(':')[1]) >= 9) && rows.some((r) => r.startsWith('read:') && Number(r.split(':')[1]) >= 14), rows.join(' | ').slice(0, 300));
       await app.shot('progress');
     }

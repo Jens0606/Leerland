@@ -245,13 +245,14 @@ describe('"Write the word"', () => {
 });
 
 describe('the islands', () => {
-  it('every island has a game for every age level', () => {
+  it('the island of the little ones has games at every age level, and every island has some game', () => {
     registerGames();
-    for (const island of ISLANDS.filter((i) => !i.optional)) for (const age of AGE_BANDS) expect(gamesFor(island.id, age).length, `${island.id} ${age}`).toBeGreaterThan(0);
-    expect(gamesFor('letters', '3-5').map((g) => g.id)).toEqual(['letters', 'first', 'search', 'last', 'build', 'common', 'write', 'penpattern']);
-    expect(gamesFor('letters', '9-11').map((g) => g.id)).toEqual(['search', 'last', 'build', 'common', 'freehand', 'write', 'cursive', 'joinwrite']);
-    expect(gamesFor('letters', '6-8').map((g) => g.id)).toEqual(['letters', 'first', 'search', 'last', 'build', 'common', 'freehand', 'write', 'cursive', 'joinwrite', 'penpattern']);
-    expect(gamesFor('letters', '6-8').map((g) => g.id)).not.toContain('sounds');
+    for (const id of ['reading', 'maths', 'thinking', 'english', 'bible', 'together'] as const) for (const age of AGE_BANDS) expect(gamesFor(id, age).length, `${id} ${age}`).toBeGreaterThan(0);
+    for (const island of ISLANDS) expect(AGE_BANDS.some((age) => gamesFor(island.id, age).length > 0), island.id).toBe(true);
+    expect(gamesFor('reading', '3-5').map((g) => g.id)).toEqual(expect.arrayContaining(['letters', 'first', 'search', 'last', 'build', 'common', 'write', 'penpattern']));
+    expect(gamesFor('reading', '9-11').map((g) => g.id)).toEqual(expect.arrayContaining(['search', 'last', 'build', 'common', 'freehand', 'write', 'cursive', 'joinwrite']));
+    expect(gamesFor('reading', '6-8').map((g) => g.id)).toEqual(expect.arrayContaining(['letters', 'first', 'search', 'last', 'build', 'common', 'freehand', 'write', 'cursive', 'joinwrite', 'penpattern']));
+    expect(gamesFor('reading', '6-8').map((g) => g.id)).not.toContain('sounds');
   });
 });
 

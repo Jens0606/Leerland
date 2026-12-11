@@ -7,7 +7,7 @@ import { back, defineRoute, refresh, replace, screenName, startApp, state } from
 import { audio, installAudioUnlock, quietAudio } from './audio';
 import { hook } from './hook';
 import { registerGames } from './games/index';
-import { GAMES, game } from './games/registry';
+import { GAMES, game, islandOfGame } from './games/registry';
 import { h } from './ui/dom';
 import { closeDialogs } from './ui/common';
 import { farmScreen } from './farm/view';
@@ -50,7 +50,7 @@ defineRoute('mine', { make: mineScreen, needsProfile: true, parent: () => '/farm
 defineRoute('game', {
   needsProfile: true,
   // Above a letter is the list of letters; above everything else, the island.
-  parent: (args) => (args[0] === 'bible' && args.length < 2 ? '/map' : args[1] === 'play' ? `/game/${args[0]}` : args.length > 1 && game(args[0])?.picker ? `/game/${args[0]}` : `/island/${game(args[0])?.island ?? 'letters'}`),
+  parent: (args) => (args[0] === 'bible' && args.length < 2 ? '/map' : args[1] === 'play' ? `/game/${args[0]}` : args.length > 1 && game(args[0])?.picker ? `/game/${args[0]}` : `/island/${islandOfGame(args[0]) ?? 'reading'}`),
   make: (args) => {
     const g = game(args[0]);
     // A game that does not exist, or is not offered at this child's age level.

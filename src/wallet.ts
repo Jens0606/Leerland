@@ -1,8 +1,9 @@
 // The five kinds of points. A round pays points of the kind of its island:
-//   plant    Letter Island and English Island      -> fields and trees
-//   animal   Story Island and Play Together        -> animals and pens
-//   building Number Island                         -> buildings, land, workers
-//   decor    Thinking Island                       -> decorations
+//   plant    Reading, Afrikaans, English, isiZulu          -> fields and trees
+//   animal   Life Sciences, Geography, Social Sciences,
+//            Life Skills, Play Together                    -> animals and pens
+//   building Mathematics, Technology, History              -> buildings, land, workers
+//   decor    Natural Sciences, Thinking, Arts, Bible       -> decorations
 // and a few general stars (any kind can be paid with them). Harder levels pay
 // extra, and the same game again and again pays less.
 import type { Challenge } from './levels';
@@ -27,14 +28,25 @@ export interface Purse {
 
 export function kindOfIsland(island: string): PointKind {
   switch (island) {
-    case 'letters':
+    // the languages and reading: fields and trees
+    case 'reading':
+    case 'afrikaans':
     case 'english':
+    case 'zulu':
       return 'plant';
-    case 'story':
+    // the living world and people: animals and pens
+    case 'biology':
+    case 'geography':
+    case 'social':
+    case 'lifeskills':
     case 'together':
       return 'animal';
-    case 'numbers':
+    // building, measuring and the past: buildings, land, workers
+    case 'maths':
+    case 'technology':
+    case 'history':
       return 'building';
+    // science, thinking, the arts and the Bible: decorations
     default:
       return 'decor';
   }

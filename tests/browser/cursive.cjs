@@ -125,8 +125,8 @@ const top = (game) => Math.max(...Object.values(GAMES[game]).map((b) => b[1]));
     section('the island shows the games for the right ages');
     const gamesOf = async (age) => {
       await app.play('Toets', age, 'normal');
-      await page.evaluate(() => { location.hash = '#/island/letters'; });
-      await page.waitForFunction(() => location.hash === '#/island/letters' && document.getElementById('app').dataset.screen === 'island');
+      await page.evaluate(() => { location.hash = '#/island/reading'; });
+      await page.waitForFunction(() => location.hash === '#/island/reading' && document.getElementById('app').dataset.screen === 'island');
       await sleep(200);
       const shown = (await page.locator('[data-game]').evaluateAll((els) => els.map((e) => e.dataset.game)));
       await page.evaluate(() => { location.hash = '#/profiles'; });

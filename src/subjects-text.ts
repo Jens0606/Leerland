@@ -7,12 +7,12 @@ import type { SubjectId, SubjectStat } from './subjects';
 
 export const SUBJECT_NAME: Record<SubjectId, UiKey> = {
   reading: 'subjectReading', english: 'subjectEnglish', afrikaans: 'subjectAfrikaans', zulu: 'subjectZulu', maths: 'subjectMaths',
-  science: 'subjectScience', social: 'subjectSocial', life: 'subjectLife', creative: 'subjectCreative', thinking: 'subjectThinking', bible: 'subjectBible',
+  science: 'subjectScience', biology: 'subjectBiology', technology: 'subjectTechnology', geography: 'subjectGeography', history: 'subjectHistory', social: 'subjectSocial', life: 'subjectLife', creative: 'subjectCreative', thinking: 'subjectThinking', bible: 'subjectBible',
 };
 
 export const SUBJECT_TIP: Record<SubjectId, UiKey> = {
   reading: 'tipReading', english: 'tipEnglish', afrikaans: 'tipAfrikaans', zulu: 'tipZulu', maths: 'tipMaths',
-  science: 'tipScience', social: 'tipSocial', life: 'tipLife', creative: 'tipCreative', thinking: 'tipThinking', bible: 'tipBible',
+  science: 'tipScience', biology: 'tipBiology', technology: 'tipTechnology', geography: 'tipGeography', history: 'tipHistory', social: 'tipSocial', life: 'tipLife', creative: 'tipCreative', thinking: 'tipThinking', bible: 'tipBible',
 };
 
 /** Below this share right, a game is one to practise; from this share up, it goes well. */

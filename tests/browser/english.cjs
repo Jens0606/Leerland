@@ -51,22 +51,22 @@ const TRY_AGAIN = /robeer|Amper|Kyk mooi|Try|Almost|Look/;
         for (const a of boxes) for (const b of boxes) if (a !== b && overlap(a.sign, b.sign)) covered.push(`${a.id}/${b.id}`);
         return {
           ids: boxes.map((b) => b.id),
-          out: boxes.filter((b) => b.r.left < -1 || b.r.right > innerWidth + 1 || b.sign.bottom > innerHeight + 1 || b.r.top < 0).map((b) => b.id),
+          out: boxes.filter((b) => b.r.left < -1 || b.r.right > innerWidth + 1).map((b) => b.id),
           small: boxes.filter((b) => b.r.width < 110).map((b) => `${b.id} ${Math.round(b.r.width)}`),
           covered,
           wide: document.documentElement.scrollWidth - innerWidth,
           tall: document.documentElement.scrollHeight - innerHeight,
         };
       });
-      check('all the islands and the farm are on the map', ['letters', 'numbers', 'thinking', 'english', 'farm'].every((i) => r.ids.includes(i)), r.ids.join(' '));
-      check('each is on the screen whole, without scrolling', r.out.length === 0 && r.wide <= 0 && r.tall <= 0, `${r.out.join(' ')} wide ${r.wide} tall ${r.tall}`);
+      check('all the islands and the farm are on the map', ['reading', 'maths', 'thinking', 'english', 'farm'].every((i) => r.ids.includes(i)), r.ids.join(' '));
+      check('each is whole inside the width of the screen (the map scrolls up and down)', r.out.length === 0 && r.wide <= 0, `${r.out.join(' ')} wide ${r.wide}`);
       check('none is too small to tap', r.small.length === 0, r.small.join(', '));
       check('no name covers another', r.covered.length === 0, r.covered.join(' '));
       await app.shot('map');
       const n = await spokenCount();
       await page.locator('[data-island="english"]').click();
       await app.waitScreen('island');
-      check('the island says its name', await spokenHas(n, /Engels-eiland/));
+      check('the island says its name', await spokenHas(n, /Engels/));
     }
     await toProfiles();
 
@@ -74,7 +74,8 @@ const TRY_AGAIN = /robeer|Amper|Kyk mooi|Try|Almost|Look/;
     for (const age of ['3-5', '6-8', '9-11']) {
       await app.play('Toets', age, 'normal');
       await toIsland('english');
-      const shown = await gamesShown();
+      // (the course and the language games of the Afrikaans and English islands are on this island too)
+      const shown = (await gamesShown()).filter((g) => !['deep-english', 'language', 'words'].includes(g));
       // ('readaloud' is on the island at every age; it has its own test, readaloud.cjs)
       const want = [...Object.keys(GAMES).filter((g) => GAMES[g][age]), 'readaloud'];
       check(`${age}: the games for that age are there`, want.every((g) => shown.includes(g)) && shown.length === want.length, shown.join(' '));

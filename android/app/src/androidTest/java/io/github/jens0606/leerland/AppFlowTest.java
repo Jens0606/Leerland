@@ -456,7 +456,7 @@ public class AppFlowTest {
             }
             stroke(toolType, pts.toArray(new double[0][]));
         } else if ("hear".equals(kind)) {
-            // English Island, for those who cannot read: a card with an ear is chosen, the green button says "this one".
+            // English island, for those who cannot read: a card with an ear is chosen, the green button says "this one".
             tap(".ear-card[data-i=\"" + rest + "\"]", toolType);
             waitFor("the card to be chosen", "document.querySelector('.ear-card.on[data-i=\"" + rest + "\"]')", 10_000);
             tap(".ear-ok", other);
@@ -640,7 +640,7 @@ public class AppFlowTest {
                 tap("[data-challenge=\"gentle\"]");
                 tap(".btn.play");
                 waitScreen("map");
-                tap("[data-island=\"numbers\"]");
+                tap("[data-island=\"maths\"]");
                 waitScreen("island");
                 tap("[data-game=\"digits\"]");
                 waitFor("the list of numbers", "document.querySelector('.tile-grid.digits')", 15_000);
@@ -688,7 +688,7 @@ public class AppFlowTest {
                 assertEquals("the level of last time is still chosen", "3-5", get("document.querySelector('.level-row.ages .on').dataset.age"));
                 tap(".btn.play");
                 waitScreen("map");
-                tap("[data-island=\"numbers\"]");
+                tap("[data-island=\"maths\"]");
                 waitScreen("island");
                 assertTrue("the number written earlier shows its stars", Integer.parseInt(get("document.querySelector('[data-game=\"digits\"] .game-count').textContent.replace(/\\D/g,'')")) >= 1);
                 tap("[data-game=\"count\"]");
@@ -725,7 +725,7 @@ public class AppFlowTest {
                 tap("[data-challenge=\"hard\"]");
                 tap(".btn.play");
                 waitScreen("map");
-                tap("[data-island=\"numbers\"]");
+                tap("[data-island=\"maths\"]");
                 waitScreen("island");
                 tap("[data-game=\"sums\"]");
                 waitFor("a sum", "document.querySelector('.sum-line') && L.q", 20_000);
@@ -756,9 +756,9 @@ public class AppFlowTest {
                 assertEquals("the youngest level is still chosen", "3-5", get("document.querySelector('.level-row.ages .on').dataset.age"));
                 tap(".btn.play");
                 waitScreen("map");
-                tap("[data-island=\"letters\"]");
+                tap("[data-island=\"reading\"]");
                 waitScreen("island");
-                assertEquals("seven games on Letter Island for the youngest", "7", get("document.querySelectorAll('[data-game]').length"));
+                assertEquals("ten games on the Reading and Writing island for the youngest", "10", get("document.querySelectorAll('[data-game]').length"));
                 int starsAtStart = Integer.parseInt(need("the stars", "L.earned()"));
 
                 // Last letter: a picture, and the letters to choose from; a round is played with taps.
@@ -839,9 +839,9 @@ public class AppFlowTest {
                 tap("[data-challenge=\"normal\"]");
                 tap(".btn.play");
                 waitScreen("map");
-                tap("[data-island=\"numbers\"]");
+                tap("[data-island=\"maths\"]");
                 waitScreen("island");
-                assertEquals("twelve games on Number Island at 6-8", "12", get("document.querySelectorAll('[data-game]').length"));
+                assertEquals("nineteen games on the Mathematics island at 6-8 (the course and eighteen practice games)", "19", get("document.querySelectorAll('[data-game]').length"));
                 assertEquals("every game card has its picture", "true", get("Array.prototype.every.call(document.querySelectorAll('.game-card img'),function(i){return i.complete&&i.naturalWidth>0})"));
                 int starsAtStart = Integer.parseInt(need("the stars", "L.earned()"));
 
@@ -899,7 +899,7 @@ public class AppFlowTest {
                 log("number island; stars " + starsAtStart + " -> " + starsAtEnd);
                 assertTrue("four rounds earn at least four stars", starsAtEnd >= starsAtStart + 4);
                 // Write it yourself: the pen writes a word freehand, the tablet reads it.
-                eval("location.hash='#/island/letters';return 1;");
+                eval("location.hash='#/island/reading';return 1;");
                 waitScreen("island");
                 tap("[data-game=\"freehand\"]");
                 waitFor("the board", "L.freehand && document.querySelector('svg.free-board') && L.q && L.q.game==='freehand'", 30_000);
@@ -1085,7 +1085,7 @@ public class AppFlowTest {
                 waitScreen("map");
                 tap("[data-island=\"thinking\"]");
                 waitScreen("island");
-                assertEquals("nine games on Thinking Island", "9", get("document.querySelectorAll('[data-game]').length"));
+                assertEquals("seventeen games on the Thinking island at 6-8", "17", get("document.querySelectorAll('[data-game]').length"));
                 assertEquals("every game card has its picture", "true", get("Array.prototype.every.call(document.querySelectorAll('.game-card img'),function(i){return i.complete&&i.naturalWidth>0})"));
                 int starsAtStart = Integer.parseInt(need("the stars", "L.earned()"));
 
@@ -1279,10 +1279,10 @@ public class AppFlowTest {
                 tap(".btn.play");
                 waitScreen("map");
                 assertEquals("the islands, the farm and the sticker book are on the map", "true", get("String(document.querySelectorAll('.sea .island').length>=11)"));
-                assertEquals("all on the screen, nothing sticks out", "true", get("String(Array.prototype.every.call(document.querySelectorAll('.sea .island'),function(e){var r=e.getBoundingClientRect();return r.left>=0&&r.right<=window.innerWidth+1&&r.top>=0&&r.bottom<=window.innerHeight+1}))"));
+                assertEquals("none sticks out sideways (the map scrolls up and down)", "true", get("String(Array.prototype.every.call(document.querySelectorAll('.sea .island'),function(e){var r=e.getBoundingClientRect();return r.left>=0&&r.right<=window.innerWidth+1}))"));
                 tap("[data-island=\"english\"]");
                 waitScreen("island");
-                assertEquals("six games on English Island", "6", get("document.querySelectorAll('[data-game]').length"));
+                assertEquals("ten games on the English island at 6-8 (the course, two language games and seven practice games)", "10", get("document.querySelectorAll('[data-game]').length"));
                 assertEquals("every game card has its picture", "true", get("Array.prototype.every.call(document.querySelectorAll('.game-card img'),function(i){return i.complete&&i.naturalWidth>0})"));
                 int starsAtStart = Integer.parseInt(need("the stars", "L.earned()"));
                 assertEquals("the app is in Afrikaans", "af", get("document.documentElement.lang"));
@@ -1356,12 +1356,12 @@ public class AppFlowTest {
                 log("english island; stars " + starsAtStart + " -> " + starsAtEnd);
                 assertTrue("a whole round earns at least three stars", starsAtEnd >= starsAtStart + 3);
 
-                // The Drawing and Colouring Island: no points, and a real finger paints and draws.
+                // The Creative Arts island (drawing and colouring): no points, and a real finger paints and draws.
                 eval("location.hash='#/map';return 1;");
                 waitScreen("map");
-                tap("[data-island=\"drawing\"]");
+                tap("[data-island=\"arts\"]");
                 waitScreen("island");
-                assertEquals("three games on the drawing island", "3", get("document.querySelectorAll('[data-game]').length"));
+                assertEquals("five games on the Creative Arts island (three to draw and colour with, music and art)", "5", get("document.querySelectorAll('[data-game]').length"));
                 tap("[data-game=\"colour\"]");
                 waitFor("the pictures to choose from", "L.draw && L.draw.kind==='colour-list' && document.querySelectorAll('.draw-tab').length>=5", 30_000);
                 tap(".draw-tab[data-tab=\"wild\"]");
@@ -1427,11 +1427,11 @@ public class AppFlowTest {
                 tap(".btn.play");
                 waitScreen("map");
                 assertEquals("the islands, the farm and the sticker book are on the map", "true", get("String(document.querySelectorAll('.sea .island').length>=11)"));
-                assertEquals("all on the screen, nothing sticks out", "true", get("String(Array.prototype.every.call(document.querySelectorAll('.sea .island'),function(e){var r=e.getBoundingClientRect();return r.left>=0&&r.right<=window.innerWidth+1&&r.top>=0&&r.bottom<=window.innerHeight+1}))"));
-                int starsAtStart = Integer.parseInt(need("the stars", "((L.state.profile.pts||{}).animal||0)"));
+                assertEquals("none sticks out sideways (the map scrolls up and down)", "true", get("String(Array.prototype.every.call(document.querySelectorAll('.sea .island'),function(e){var r=e.getBoundingClientRect();return r.left>=0&&r.right<=window.innerWidth+1}))"));
+                int starsAtStart = Integer.parseInt(need("the stars", "((L.state.profile.pts||{}).plant||0)"));
 
                 // For the youngest the island opens the stories straight away.
-                tap("[data-island=\"story\"]", MotionEvent.TOOL_TYPE_STYLUS);
+                tap("[data-island=\"reading\"]", MotionEvent.TOOL_TYPE_STYLUS);
                 // the island has the games about the world too: the stories are one of them
                 waitScreen("island");
                 tap("[data-game=\"hear\"]", MotionEvent.TOOL_TYPE_STYLUS);
@@ -1475,7 +1475,7 @@ public class AppFlowTest {
                 waitFor("the results", "document.querySelector('.results')", 20_000);
                 assertEquals("every answer was right at the first try", "3", get("document.querySelector('.results').dataset.stars"));
                 assertEquals("the next story is offered", "1", get("document.querySelectorAll('.results [data-action=\"next\"]').length"));
-                int starsNow = Integer.parseInt(need("the stars", "((L.state.profile.pts||{}).animal||0)"));
+                int starsNow = Integer.parseInt(need("the stars", "((L.state.profile.pts||{}).plant||0)"));
                 assertEquals("three stars for the story", starsAtStart + 3, starsNow);
                 log("story " + id + ": questions done; stars " + starsAtStart + " -> " + starsNow);
                 tap(".results [data-action=\"next\"]");
@@ -1492,7 +1492,7 @@ public class AppFlowTest {
                 tap("[data-challenge=\"hard\"]");
                 tap(".btn.play");
                 waitScreen("map");
-                tap("[data-island=\"story\"]");
+                tap("[data-island=\"reading\"]");
                 waitScreen("island");
                 tap("[data-game=\"read\"]");
                 waitFor("the texts to choose from", "location.hash==='#/game/read' && document.querySelectorAll('.tale-card').length>=8", 30_000);
@@ -1545,7 +1545,7 @@ public class AppFlowTest {
                 tap(".btn.play");
                 waitScreen("map");
                 assertEquals("the islands, the farm and the sticker book are on the map", "true", get("String(document.querySelectorAll('.sea .island').length>=11)"));
-                assertEquals("all on the screen, nothing sticks out", "true", get("String(Array.prototype.every.call(document.querySelectorAll('.sea .island'),function(e){var r=e.getBoundingClientRect();return r.left>=0&&r.right<=window.innerWidth+1&&r.top>=0&&r.bottom<=window.innerHeight+1}))"));
+                assertEquals("none sticks out sideways (the map scrolls up and down)", "true", get("String(Array.prototype.every.call(document.querySelectorAll('.sea .island'),function(e){var r=e.getBoundingClientRect();return r.left>=0&&r.right<=window.innerWidth+1}))"));
                 int starsAtStart = Integer.parseInt(need("the stars", "((L.state.profile.pts||{}).animal||0)"));
 
                 tap("[data-island=\"together\"]", MotionEvent.TOOL_TYPE_STYLUS);

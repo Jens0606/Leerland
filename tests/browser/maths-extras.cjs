@@ -51,7 +51,7 @@ DRILLS['9-11'] = DRILLS['6-8'];
     section('the games are on the number island for the right ages');
     for (const age of ['3-5', '6-8', '9-11']) {
       await app.play('Toets', age, 'normal');
-      await toIsland('numbers');
+      await toIsland('maths');
       const shown = await gamesShown();
       check(`${age}: the drill is there`, shown.includes('drill'), shown.join(' '));
       for (const g of Object.keys(GAMES)) check(`${age}: ${g} ${GAMES[g][age] ? 'is' : 'is not'} there`, shown.includes(g) === !!GAMES[g][age], shown.join(' '));

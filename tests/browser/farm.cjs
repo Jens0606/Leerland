@@ -178,7 +178,7 @@ const section = (name) => console.log(`- ${name}`);
       { id: 902, type: 'island', island: 'letters', goal: 2, done: 0, water: 6, xp: 12 },
     ] } });
     await app.play('Toets', '6-8', 'normal');
-    await app.openGame('numbers', 'count');
+    await app.openGame('maths', 'count');
     await app.playRound();
     const won = Number(await page.locator('.results').getAttribute('data-stars'));
     const drops = Number(await page.locator('.water-won').getAttribute('data-water'));

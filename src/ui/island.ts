@@ -7,7 +7,7 @@ import { subjectOf } from '../subjects';
 import { playersOfSeats } from '../games/duel/seats';
 import { avatar } from './common';
 import { say } from '../voice/player';
-import { ISLANDS, gamesFor, type IslandId } from '../games/registry';
+import { ISLANDS, gamesFor, rememberIsland, type IslandId } from '../games/registry';
 import { button, h, pic, stars } from './dom';
 import { playerChip, speaker, topBar } from './common';
 
@@ -18,6 +18,7 @@ export async function islandScreen(args: string[]): Promise<Screen> {
     replace('/map');
     return { el: h('main', {}) };
   }
+  rememberIsland(island.id);
   const progress = await listProgress(p.id);
   const games = gamesFor(island.id, p.age);
   const cards = h('div', { class: games.length > 8 ? 'game-grid many' : 'game-grid' });
@@ -31,7 +32,8 @@ export async function islandScreen(args: string[]): Promise<Screen> {
     const b = button('game-card', () => {
       void say(t(g.title));
       go(`/game/${g.id}`);
-    }, pic(g.pic, 'game-pic'), h('span', { class: 'game-name' }, t(g.title)), island.quiet ? null : badge);
+    }, pic(g.pic, 'game-pic'), h('span', { class: 'game-name' }, t(g.title)), g.course ? h('span', { class: 'game-sub' }, ui('courseTile')) : null, island.quiet ? null : badge);
+    if (g.course) b.classList.add('course-card');
     b.dataset.game = g.id;
     b.dataset.subject = subjectOf(g.id, g.island, lang()) ?? '';
     cards.append(b);

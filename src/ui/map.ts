@@ -12,19 +12,24 @@ import { parentsButton } from './profiles';
 import { mapShortcuts } from './daily';
 
 /** The picture of an island: sand, grass, and something growing on it. */
-function islandArt(id: IslandId | 'soon' | 'farm' | 'stickers'): SVGSVGElement {
+function islandArt(id: IslandId | 'farm' | 'stickers'): SVGSVGElement {
   const palette: Record<string, [string, string]> = {
-    letters: ['#7cc56a', '#4f9f46'],
-    numbers: ['#9bd06a', '#5fa83f'],
+    reading: ['#7cc56a', '#4f9f46'],
+    afrikaans: ['#ffd27a', '#e08a3c'],
+    english: ['#f4a8a0', '#c9605a'],
+    zulu: ['#f0c27a', '#b9783a'],
+    maths: ['#9bd06a', '#5fa83f'],
+    science: ['#8fd3e8', '#2f8fb5'],
+    biology: ['#a6d86e', '#4c9c5a'],
+    technology: ['#c3c9d6', '#7a8499'],
+    geography: ['#e6d28a', '#b08a3a'],
+    history: ['#d9b08c', '#9b6b45'],
+    social: ['#c9b3f0', '#7a5fc4'],
+    lifeskills: ['#f6b9d0', '#d0678f'],
+    arts: ['#ffd27a', '#f08a4b'],
     thinking: ['#86c98a', '#3f9a66'],
-    english: ['#a6d86e', '#4c9c5a'],
-    story: ['#8fd08a', '#3d8f73'],
-    together: ['#a9d977', '#58a55c'],
-    drawing: ['#ffd27a', '#f08a4b'],
     bible: ['#ffe38a', '#d4a017'],
-    world: ['#8fd3e8', '#2f8fb5'],
-    learn: ['#c9b3f0', '#7a5fc4'],
-    soon: ['#cfd8b0', '#aab58a'],
+    together: ['#a9d977', '#58a55c'],
     farm: ['#b7d66a', '#c98a4a'],
     stickers: ['#f2b8d8', '#c77dff'],
   };
@@ -36,7 +41,7 @@ function islandArt(id: IslandId | 'soon' | 'farm' | 'stickers'): SVGSVGElement {
     svg('path', { d: 'M34 150 Q80 62 150 70 Q226 60 266 150 Q150 178 34 150 Z', fill: grass }),
     svg('path', { d: 'M70 150 Q120 96 176 108 Q230 104 252 150 Q150 172 70 150 Z', fill: dark, opacity: 0.55 }),
   );
-  if (id !== 'soon') {
+  {
     // An acacia tree, as on the bushveld.
     art.append(
       svg('path', { d: 'M222 122 L220 92 L206 78 M221 96 L238 78', fill: 'none', stroke: '#5a3a1c', 'stroke-width': 6, 'stroke-linecap': 'round' }),
@@ -70,23 +75,18 @@ export async function mapScreen(): Promise<Screen> {
   for (const island of ISLANDS) {
     const games = gamesFor(island.id, p.age);
     const count = games.length;
-    // (the learning island is only there when there are lessons for this age)
-    if (island.optional && count === 0) continue;
-    // An island with nothing yet for this age level is shown, but still being built.
-    const b = button(`island island-${island.id} ${count === 0 ? 'empty' : ''}`.trim(), () => {
-      if (count === 0) {
-        void say([t(island.title), t('islandSoon')]);
-        return;
-      }
+    // an island is only there when it has games for this age
+    if (count === 0) continue;
+    const b = button(`island island-${island.id}`, () => {
       void say(t(island.title));
       // (an island with a single game opens that game)
       // the island for two first asks who plays together
       if (island.id === 'together' && !state.together) go('/together');
       else go(count === 1 ? `/game/${games[0].id}` : `/island/${island.id}`);
     },
-      islandArt(count === 0 ? 'soon' : island.id),
-      pic(count === 0 ? 'building-construction' : island.pic, 'island-animal'),
-      h('span', { class: 'island-sign' }, h('span', { class: 'island-name' }, t(island.title)), count === 0 || island.quiet ? null : h('span', { class: 'island-stars' }, h('span', { class: 'star on' }, '★'), String(starsOf(island.id)))),
+      islandArt(island.id),
+      pic(island.pic, 'island-animal'),
+      h('span', { class: 'island-sign' }, h('span', { class: 'island-name' }, t(island.title)), island.quiet ? null : h('span', { class: 'island-stars' }, h('span', { class: 'star on' }, '★'), String(starsOf(island.id)))),
     );
     b.dataset.island = island.id;
     b.dataset.games = String(count);
@@ -117,7 +117,10 @@ export async function mapScreen(): Promise<Screen> {
   stickerButton.dataset.island = 'stickers';
   sea.append(stickerButton);
   // (the rows of the map go by how many there are)
-  sea.dataset.tiles = String(sea.querySelectorAll('.island').length);
+  const tiles = sea.querySelectorAll('.island').length;
+  sea.dataset.tiles = String(tiles);
+  // (with many islands the map keeps a readable size and scrolls)
+  if (tiles > 12) sea.dataset.many = '1';
   const title: SayKey = 'chooseIsland';
   const el = h('main', { class: 'screen map' },
     topBar({ back: () => go('/profiles'), right: [playerChip(), journeyButton(), langSwitch(), parentsButton()] }),

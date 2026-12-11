@@ -38,28 +38,28 @@ describe('three levels', () => {
 
 describe('the points', () => {
   it('belong to the kind of the island', () => {
-    expect(['letters', 'english', 'story', 'together', 'numbers', 'thinking'].map(kindOfIsland)).toEqual(['plant', 'plant', 'animal', 'animal', 'building', 'decor']);
+    expect(['reading', 'afrikaans', 'english', 'zulu', 'biology', 'geography', 'social', 'lifeskills', 'together', 'maths', 'technology', 'history', 'science', 'thinking', 'arts', 'bible'].map(kindOfIsland)).toEqual(['plant', 'plant', 'plant', 'plant', 'animal', 'animal', 'animal', 'animal', 'animal', 'building', 'building', 'building', 'decor', 'decor', 'decor', 'decor']);
   });
   it('a harder level pays more', () => {
-    const pays = CHALLENGES.map((c) => payout(3, c, 'numbers', 0).points);
+    const pays = CHALLENGES.map((c) => payout(3, c, 'maths', 0).points);
     expect(pays).toEqual([3, 3, 4]);
-    expect(payout(3, 'hard', 'numbers', 0).bonus).toBe(1);
-    expect(payout(3, 'gentle', 'numbers', 0).bonus).toBe(0);
+    expect(payout(3, 'hard', 'maths', 0).bonus).toBe(1);
+    expect(payout(3, 'gentle', 'maths', 0).bonus).toBe(0);
   });
   it('the same game again and again pays less, but always something', () => {
     const f = [0, 1, 2, 3, 4, 5, 9].map(repeatFactor);
     expect(f).toEqual([1, 1, 0.8, 0.6, 0.4, 0.25, 0.25]);
-    expect(payout(3, 'normal', 'letters', 5).points).toBe(1);
-    expect(payout(1, 'normal', 'letters', 9).points).toBe(1);
-    expect(payout(3, 'normal', 'letters', 5).general).toBe(0);
+    expect(payout(3, 'normal', 'reading', 5).points).toBe(1);
+    expect(payout(1, 'normal', 'reading', 9).points).toBe(1);
+    expect(payout(3, 'normal', 'reading', 5).general).toBe(0);
   });
   it('general stars are a small share of a round', () => {
-    expect(payout(1, 'normal', 'letters', 0).general).toBe(0);
-    expect(payout(2, 'normal', 'letters', 0).general).toBe(1);
+    expect(payout(1, 'normal', 'reading', 0).general).toBe(0);
+    expect(payout(2, 'normal', 'reading', 0).general).toBe(1);
   });
   it('are paid with their own kind first, then with general stars', () => {
     const p = purse();
-    credit(p, payout(3, 'gentle', 'numbers', 0)); // 3 building + 1 star
+    credit(p, payout(3, 'gentle', 'maths', 0)); // 3 building + 1 star
     expect(have(p, 'building')).toBe(3);
     expect(power(p, 'plant')).toBe(1);
     expect(pay(p, 'plant', 2)).toBe(false);

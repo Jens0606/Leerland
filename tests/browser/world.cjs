@@ -43,15 +43,20 @@ const GAMES = {
     await app.firstRun({ lang: 'af', children: [['Toets', 'lion']] });
     await toProfiles();
 
-    section('the games are on the world island, for the right ages');
+    section('the games are on the island of their subject, for the right ages');
+    // (the island of each game; the language games are on the English island too)
+    const HOME = { science: 'science', sa: 'social', life: 'lifeskills', animals: 'biology', earth: 'science', history: 'history', culture: 'social', music: 'arts', language: 'afrikaans', words: 'afrikaans', zulu: 'zulu', measure: 'maths', shapes3d: 'maths', art: 'arts', maps: 'geography' };
     for (const age of ['3-5', '6-8', '9-11']) {
       await app.play('Toets', age, 'normal');
-      await toIsland('world');
-      const shown = await gamesShown();
-      const want = Object.keys(GAMES).filter((g) => GAMES[g][age]);
-      check(`${age}: the world games are there`, want.every((g) => shown.includes(g)), shown.join(' '));
-      check(`${age}: no game of another age`, !(age === '3-5' && ['sa', 'history', 'culture', 'language', 'words', 'zulu', 'measure', 'maps'].some((g) => shown.includes(g))), shown.join(' '));
-      await layout(`the world island for ${age}`);
+      for (const island of [...new Set(Object.values(HOME)), 'english']) {
+        const want = Object.keys(GAMES).filter((g) => GAMES[g][age] && (HOME[g] === island || (island === 'english' && ['language', 'words'].includes(g))));
+        if (want.length === 0) continue;
+        await toIsland(island);
+        const shown = await gamesShown();
+        check(`${age}: the games of the ${island} island are there`, want.every((g) => shown.includes(g)), shown.join(' '));
+        check(`${age}: no game of another age on the ${island} island`, !(age === '3-5' && ['sa', 'history', 'culture', 'language', 'words', 'zulu', 'measure', 'maps'].some((g) => shown.includes(g))), shown.join(' '));
+        await layout(`the ${island} island for ${age}`);
+      }
       await toProfiles();
     }
 

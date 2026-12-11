@@ -155,16 +155,22 @@ describe('the report by subject', () => {
     }
   });
   it('knows the subjects of a few games, and language games follow the language played in', () => {
-    expect(subjectOf('sums', 'numbers', 'en')).toBe('maths');
-    expect(subjectOf('science', 'world', 'en')).toBe('science');
-    expect(subjectOf('sa', 'world', 'en')).toBe('social');
-    expect(subjectOf('zulu', 'world', 'en')).toBe('zulu');
+    expect(subjectOf('sums', 'maths', 'en')).toBe('maths');
+    expect(subjectOf('science', 'science', 'en')).toBe('science');
+    expect(subjectOf('sa', 'social', 'en')).toBe('social');
+    expect(subjectOf('history', 'history', 'en')).toBe('history');
+    expect(subjectOf('body', 'biology', 'en')).toBe('biology');
+    expect(subjectOf('cars', 'technology', 'en')).toBe('technology');
+    expect(subjectOf('maps', 'geography', 'en')).toBe('geography');
+    expect(subjectOf('deep-life', 'lifeskills', 'en')).toBe('life');
+    expect(subjectOf('music', 'arts', 'en')).toBe('creative');
+    expect(subjectOf('zulu', 'zulu', 'en')).toBe('zulu');
     expect(subjectOf('bible', 'bible', 'af')).toBe('bible');
     expect(subjectOf('find', 'thinking', 'af')).toBe('thinking');
     expect(subjectOf('vocab', 'english', 'af')).toBe('english');
-    expect(subjectOf('language', 'world', 'af')).toBe('afrikaans');
-    expect(subjectOf('language', 'world', 'en')).toBe('english');
-    expect(subjectOf('first', 'letters', 'af')).toBe('reading');
+    expect(subjectOf('language', 'afrikaans', 'af')).toBe('afrikaans');
+    expect(subjectOf('language', 'afrikaans', 'en')).toBe('english');
+    expect(subjectOf('first', 'reading', 'af')).toBe('reading');
   });
   it('sums rounds, time and accuracy; finds the strongest and the weakest game', () => {
     const rounds = [

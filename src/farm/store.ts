@@ -9,7 +9,10 @@ import { creditRound, fillJobs, fillOrders, mend, type Farm, type PlayContext } 
 const key = (profileId: string) => `farm2:${profileId}`;
 
 export async function loadFarm(profileId: string): Promise<Farm> {
-  return mend(await getValue<Partial<Farm>>(key(profileId)));
+  const farm = mend(await getValue<Partial<Farm>>(key(profileId)));
+  // a job for an island of the old map (letters, numbers, ...) is dropped: new jobs are made for the subject islands
+  farm.jobs = farm.jobs.filter((j) => j.type !== 'island' || ISLANDS.some((i) => i.id === j.island));
+  return farm;
 }
 
 export async function saveFarm(profileId: string, farm: Farm): Promise<void> {

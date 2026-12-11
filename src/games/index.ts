@@ -54,7 +54,7 @@ import { penQuiz } from './cursive/pen';
 const drawing = (): Promise<typeof import('../draw/views')> => import('../draw/views');
 import { levelMapScreen } from '../ui/levelmap';
 import { mapsOn, setPlayContext } from './levelplay';
-import { GAMES } from './registry';
+import { GAMES, type IslandId } from './registry';
 import { normChallenge } from '../levels';
 import { openBible } from '../bible/view';
 import { openDuel } from './duel/view';
@@ -62,62 +62,85 @@ import { DUEL_GAMES, type DuelGame } from './duel/logic';
 import { COURSE_META, courseIdsWithFiles, gameOfCourse, loadDeep } from '../content/deep';
 import { DEEP_BANDS, levelInfo, openDeep } from '../deep/view';
 
+/** The island of the subject of each question game made from a table of facts. */
+const KNOW_ISLAND: Record<string, IslandId> = {
+  body: 'biology', nature: 'biology', animals: 'biology',
+  space: 'science', earth: 'science', science: 'science',
+  cars: 'technology',
+  geo: 'geography', maps: 'geography',
+  history: 'history',
+  sa: 'social', culture: 'social',
+  life: 'lifeskills',
+  music: 'arts', art: 'arts',
+  language: 'afrikaans', words: 'afrikaans',
+  zulu: 'zulu',
+  measure: 'maths', shapes3d: 'maths',
+};
+/** Games that are on more than one island: the language games are for Afrikaans and for English. */
+const SHARED_ISLANDS: Record<string, IslandId[]> = { language: ['english'], words: ['english'] };
+
+/** The island of each deep course. */
+const COURSE_ISLAND: Record<string, IslandId> = {
+  maths: 'maths', english: 'english', afrikaans: 'afrikaans', body: 'biology', space: 'science', earth: 'science', science: 'science',
+  tech: 'technology', geography: 'geography', history: 'history', sa: 'social', life: 'lifeskills',
+};
+
 export function registerGames(): void {
   const ALL: AgeBand[] = ['3-5', '6-8', '9-11'];
-  registerGame({ id: 'learn', island: 'drawing', title: 'gameLearn', pic: 'pencil', ages: ALL, picker: true, fun: true, open: async (args) => (await drawing()).learnScreen(args) });
-  registerGame({ id: 'colour', island: 'drawing', title: 'gameColour', pic: 'artist-palette', ages: ALL, picker: true, fun: true, open: async (args) => (await drawing()).colourScreen(args) });
-  registerGame({ id: 'sketch', island: 'drawing', title: 'gameSketch', pic: 'paintbrush', ages: ALL, fun: true, open: async () => (await drawing()).sketchScreen() });
+  registerGame({ id: 'learn', island: 'arts', title: 'gameLearn', pic: 'pencil', ages: ALL, picker: true, fun: true, open: async (args) => (await drawing()).learnScreen(args) });
+  registerGame({ id: 'colour', island: 'arts', title: 'gameColour', pic: 'artist-palette', ages: ALL, picker: true, fun: true, open: async (args) => (await drawing()).colourScreen(args) });
+  registerGame({ id: 'sketch', island: 'arts', title: 'gameSketch', pic: 'paintbrush', ages: ALL, fun: true, open: async () => (await drawing()).sketchScreen() });
   registerGame({ id: 'bible', island: 'bible', title: 'gameBible', pic: 'open-book', ages: ALL, picker: true, open: (args) => openBible(args) });
   registerGame({
     id: 'letters',
-    island: 'letters',
+    island: 'reading',
     title: 'gameLetters',
     pic: 'pencil',
     ages: ['3-5', '6-8'],
     picker: true,
     open: (args) => (args[0] ? traceScreen('letters', args[0]) : pickerScreen('letters')),
   });
-  registerGame({ id: 'first', island: 'letters', title: 'gameFirst', pic: 'input-latin-lowercase', ages: ['3-5', '6-8'], bands: firstQuiz.bands, open: () => quizScreen(firstQuiz) });
-  registerGame({ id: 'search', island: 'letters', title: 'gameSearch', pic: 'magnifying-glass-tilted-right', ages: ['3-5', '6-8', '9-11'], bands: searchQuiz.bands, open: () => quizScreen(searchQuiz) });
-  registerGame({ id: 'last', island: 'letters', title: 'gameLast', pic: 'input-latin-letters', ages: ['3-5', '6-8', '9-11'], bands: lastQuiz.bands, open: () => quizScreen(lastQuiz) });
-  registerGame({ id: 'build', island: 'letters', title: 'gameBuild', pic: 'brick', ages: ['3-5', '6-8', '9-11'], bands: buildQuiz.bands, open: () => quizScreen(buildQuiz) });
-  registerGame({ id: 'common', island: 'letters', title: 'gameCommon', pic: 'puzzle-piece', ages: ['3-5', '6-8', '9-11'], bands: commonQuiz.bands, open: () => quizScreen(commonQuiz) });
-  registerGame({ id: 'freehand', island: 'letters', title: 'gameFree', pic: 'pen', ages: ['6-8', '9-11'], bands: freeQuiz.bands, open: () => quizScreen(freeQuiz) });
-  registerGame({ id: 'write', island: 'letters', title: 'gameWrite', pic: 'memo', ages: ['3-5', '6-8', '9-11'], open: (args) => wordScreen(args[0]) });
-  registerGame({ id: 'cursive', island: 'letters', title: 'gameCursive', pic: 'pen', ages: ['6-8', '9-11'], bands: cursiveQuiz.bands, open: () => quizScreen(cursiveQuiz) });
-  registerGame({ id: 'joinwrite', island: 'letters', title: 'gameJoin', pic: 'link', ages: ['6-8', '9-11'], bands: joinQuiz.bands, open: () => quizScreen(joinQuiz) });
-  registerGame({ id: 'penpattern', island: 'letters', title: 'gamePenPattern', pic: 'water-wave', ages: ['3-5', '6-8'], bands: penQuiz.bands, open: () => quizScreen(penQuiz) });
+  registerGame({ id: 'first', island: 'reading', title: 'gameFirst', pic: 'input-latin-lowercase', ages: ['3-5', '6-8'], bands: firstQuiz.bands, open: () => quizScreen(firstQuiz) });
+  registerGame({ id: 'search', island: 'reading', title: 'gameSearch', pic: 'magnifying-glass-tilted-right', ages: ['3-5', '6-8', '9-11'], bands: searchQuiz.bands, open: () => quizScreen(searchQuiz) });
+  registerGame({ id: 'last', island: 'reading', title: 'gameLast', pic: 'input-latin-letters', ages: ['3-5', '6-8', '9-11'], bands: lastQuiz.bands, open: () => quizScreen(lastQuiz) });
+  registerGame({ id: 'build', island: 'reading', title: 'gameBuild', pic: 'brick', ages: ['3-5', '6-8', '9-11'], bands: buildQuiz.bands, open: () => quizScreen(buildQuiz) });
+  registerGame({ id: 'common', island: 'reading', title: 'gameCommon', pic: 'puzzle-piece', ages: ['3-5', '6-8', '9-11'], bands: commonQuiz.bands, open: () => quizScreen(commonQuiz) });
+  registerGame({ id: 'freehand', island: 'reading', title: 'gameFree', pic: 'pen', ages: ['6-8', '9-11'], bands: freeQuiz.bands, open: () => quizScreen(freeQuiz) });
+  registerGame({ id: 'write', island: 'reading', title: 'gameWrite', pic: 'memo', ages: ['3-5', '6-8', '9-11'], open: (args) => wordScreen(args[0]) });
+  registerGame({ id: 'cursive', island: 'reading', title: 'gameCursive', pic: 'pen', ages: ['6-8', '9-11'], bands: cursiveQuiz.bands, open: () => quizScreen(cursiveQuiz) });
+  registerGame({ id: 'joinwrite', island: 'reading', title: 'gameJoin', pic: 'link', ages: ['6-8', '9-11'], bands: joinQuiz.bands, open: () => quizScreen(joinQuiz) });
+  registerGame({ id: 'penpattern', island: 'reading', title: 'gamePenPattern', pic: 'water-wave', ages: ['3-5', '6-8'], bands: penQuiz.bands, open: () => quizScreen(penQuiz) });
   registerGame({
     id: 'digits',
-    island: 'numbers',
+    island: 'maths',
     title: 'gameDigits',
     pic: 'input-numbers',
     ages: ['3-5', '6-8'],
     picker: true,
     open: (args) => (args[0] ? traceScreen('digits', args[0]) : pickerScreen('digits')),
   });
-  registerGame({ id: 'count', island: 'numbers', title: 'gameCount', pic: 'abacus', ages: ['3-5', '6-8'], bands: countQuiz.bands, open: () => quizScreen(countQuiz) });
-  registerGame({ id: 'compare', island: 'numbers', title: 'gameCompare', pic: 'balance-scale', ages: ['3-5', '6-8'], bands: compareQuiz.bands, open: () => quizScreen(compareQuiz) });
-  registerGame({ id: 'plus', island: 'numbers', title: 'gamePlus', pic: 'plus', ages: ['3-5', '6-8'], bands: plusQuiz.bands, open: () => quizScreen(plusQuiz) });
-  registerGame({ id: 'patterns', island: 'numbers', title: 'gamePatterns', pic: 'puzzle-piece', ages: ['3-5', '6-8', '9-11'], bands: patternsQuiz.bands, open: () => quizScreen(patternsQuiz) });
-  registerGame({ id: 'sums', island: 'numbers', title: 'gameSums', pic: 'heavy-equals-sign', ages: ['6-8', '9-11'], bands: sumsQuiz.bands, open: () => quizScreen(sumsQuiz) });
-  registerGame({ id: 'tables', island: 'numbers', title: 'gameTables', pic: 'multiply', ages: ['6-8', '9-11'], picker: true, open: (args) => tablesScreen(args[0]) });
-  registerGame({ id: 'fractions', island: 'numbers', title: 'gameFractions', pic: 'pizza', ages: ['6-8', '9-11'], bands: fractionsQuiz.bands, open: () => quizScreen(fractionsQuiz) });
-  registerGame({ id: 'clock', island: 'numbers', title: 'gameClock', pic: 'alarm-clock', ages: ['6-8', '9-11'], bands: clockQuiz.bands, open: () => quizScreen(clockQuiz) });
-  registerGame({ id: 'money', island: 'numbers', title: 'gameMoney', pic: 'coin', ages: ['6-8', '9-11'], bands: moneyQuiz.bands, open: () => quizScreen(moneyQuiz) });
-  registerGame({ id: 'stories', island: 'numbers', title: 'gameStories', pic: 'thought-balloon', ages: ['6-8', '9-11'], bands: storiesQuiz.bands, open: () => quizScreen(storiesQuiz) });
-  registerGame({ id: 'drill', island: 'numbers', title: 'gameDrill', pic: 'stopwatch', ages: ALL, picker: true, bands: DRILL_BANDS, open: (args) => drillScreen(args[0]) });
-  registerGame({ id: 'wordsum', island: 'numbers', title: 'gameWordsum', pic: 'memo', ages: ['6-8', '9-11'], bands: wordsumQuiz.bands, open: () => quizScreen(wordsumQuiz) });
-  registerGame({ id: 'measureit', island: 'numbers', title: 'gameMeasureIt', pic: 'thermometer', ages: ['6-8', '9-11'], bands: measureitQuiz.bands, open: () => quizScreen(measureitQuiz) });
-  registerGame({ id: 'graphs', island: 'numbers', title: 'gameGraphs', pic: 'bar-chart', ages: ALL, bands: graphsQuiz.bands, open: () => quizScreen(graphsQuiz) });
-  registerGame({ id: 'puzzles', island: 'numbers', title: 'gamePuzzles', pic: 'light-bulb', ages: ['6-8', '9-11'], bands: puzzlesQuiz.bands, open: () => quizScreen(puzzlesQuiz) });
+  registerGame({ id: 'count', island: 'maths', title: 'gameCount', pic: 'abacus', ages: ['3-5', '6-8'], bands: countQuiz.bands, open: () => quizScreen(countQuiz) });
+  registerGame({ id: 'compare', island: 'maths', title: 'gameCompare', pic: 'balance-scale', ages: ['3-5', '6-8'], bands: compareQuiz.bands, open: () => quizScreen(compareQuiz) });
+  registerGame({ id: 'plus', island: 'maths', title: 'gamePlus', pic: 'plus', ages: ['3-5', '6-8'], bands: plusQuiz.bands, open: () => quizScreen(plusQuiz) });
+  registerGame({ id: 'patterns', island: 'maths', title: 'gamePatterns', pic: 'puzzle-piece', ages: ['3-5', '6-8', '9-11'], bands: patternsQuiz.bands, open: () => quizScreen(patternsQuiz) });
+  registerGame({ id: 'sums', island: 'maths', title: 'gameSums', pic: 'heavy-equals-sign', ages: ['6-8', '9-11'], bands: sumsQuiz.bands, open: () => quizScreen(sumsQuiz) });
+  registerGame({ id: 'tables', island: 'maths', title: 'gameTables', pic: 'multiply', ages: ['6-8', '9-11'], picker: true, open: (args) => tablesScreen(args[0]) });
+  registerGame({ id: 'fractions', island: 'maths', title: 'gameFractions', pic: 'pizza', ages: ['6-8', '9-11'], bands: fractionsQuiz.bands, open: () => quizScreen(fractionsQuiz) });
+  registerGame({ id: 'clock', island: 'maths', title: 'gameClock', pic: 'alarm-clock', ages: ['6-8', '9-11'], bands: clockQuiz.bands, open: () => quizScreen(clockQuiz) });
+  registerGame({ id: 'money', island: 'maths', title: 'gameMoney', pic: 'coin', ages: ['6-8', '9-11'], bands: moneyQuiz.bands, open: () => quizScreen(moneyQuiz) });
+  registerGame({ id: 'stories', island: 'maths', title: 'gameStories', pic: 'thought-balloon', ages: ['6-8', '9-11'], bands: storiesQuiz.bands, open: () => quizScreen(storiesQuiz) });
+  registerGame({ id: 'drill', island: 'maths', title: 'gameDrill', pic: 'stopwatch', ages: ALL, picker: true, bands: DRILL_BANDS, open: (args) => drillScreen(args[0]) });
+  registerGame({ id: 'wordsum', island: 'maths', title: 'gameWordsum', pic: 'memo', ages: ['6-8', '9-11'], bands: wordsumQuiz.bands, open: () => quizScreen(wordsumQuiz) });
+  registerGame({ id: 'measureit', island: 'maths', title: 'gameMeasureIt', pic: 'thermometer', ages: ['6-8', '9-11'], bands: measureitQuiz.bands, open: () => quizScreen(measureitQuiz) });
+  registerGame({ id: 'graphs', island: 'maths', title: 'gameGraphs', pic: 'bar-chart', ages: ALL, bands: graphsQuiz.bands, open: () => quizScreen(graphsQuiz) });
+  registerGame({ id: 'puzzles', island: 'maths', islands: ['thinking'], title: 'gamePuzzles', pic: 'light-bulb', ages: ['6-8', '9-11'], bands: puzzlesQuiz.bands, open: () => quizScreen(puzzlesQuiz) });
   for (const [spec, title, picName, ages] of [
     [bodyQuiz, 'gameBody', 'anatomical-heart', ['3-5', '6-8', '9-11']],
     [natureQuiz, 'gameNature', 'seedling', ['3-5', '6-8', '9-11']],
     [spaceQuiz, 'gameSpace', 'ringed-planet', ['3-5', '6-8', '9-11']],
     [carsQuiz, 'gameCars', 'automobile', ['3-5', '6-8', '9-11']],
     [geoQuiz, 'gameGeo', 'globe-showing-europe-africa', ['6-8', '9-11']],
-  ] as const) registerGame({ id: spec.game, island: 'story', title, pic: picName, ages: [...ages], bands: spec.bands, open: () => quizScreen(spec) });
+  ] as const) registerGame({ id: spec.game, island: KNOW_ISLAND[spec.game] ?? 'science', title, pic: picName, ages: [...ages], bands: spec.bands, open: () => quizScreen(spec) });
   for (const [id, title, picName, ages] of [
     ['science', 'gameScience', 'test-tube', ['3-5', '6-8', '9-11']],
     ['sa', 'gameSA', 'mountain', ['6-8', '9-11']],
@@ -137,13 +160,14 @@ export function registerGames(): void {
     ['maps', 'gameMaps', 'compass', ['6-8', '9-11']],
   ] as const) {
     const spec = knowQuiz(id);
-    registerGame({ id, island: 'world', title, pic: picName, ages: [...ages], bands: spec.bands, open: () => quizScreen(spec) });
+    const islands = SHARED_ISLANDS[id];
+    registerGame({ id, island: KNOW_ISLAND[id] ?? 'science', ...(islands ? { islands } : {}), title, pic: picName, ages: [...ages], bands: spec.bands, open: () => quizScreen(spec) });
   }
-  // The learning island: a deep course for each subject that has units (lessons and hard questions, for the older children).
+  // A deep course for each subject (the headline option of the subject's island) that has units (lessons and hard questions, for the older children).
   // (which courses have files is known without loading them; the lessons are loaded when a course map opens)
   for (const id of courseIdsWithFiles()) {
     const c = COURSE_META.find((m) => m.id === id)!;
-    registerGame({ id: gameOfCourse(id), island: 'learn', title: c.say, pic: c.pic, ages: ['6-8', '9-11'], bands: DEEP_BANDS, prepare: async () => void (await loadDeep()), levelInfo: (age, level) => levelInfo(id, age, level), open: () => openDeep(id) });
+    registerGame({ id: gameOfCourse(id), island: COURSE_ISLAND[id] ?? 'thinking', course: true, title: c.say, pic: c.pic, ages: ['6-8', '9-11'], bands: DEEP_BANDS, prepare: async () => void (await loadDeep()), levelInfo: (age, level) => levelInfo(id, age, level), open: () => openDeep(id) });
   }
   registerGame({ id: 'find', island: 'thinking', title: 'gameFind', pic: 'magnifying-glass-tilted-left', ages: ['3-5', '6-8', '9-11'], bands: findQuiz.bands, open: () => quizScreen(findQuiz) });
   registerGame({ id: 'seek', island: 'thinking', title: 'gameSeek', pic: 'telescope', ages: ['3-5', '6-8', '9-11'], bands: seekQuiz.bands, open: () => quizScreen(seekQuiz) });
@@ -167,10 +191,10 @@ export function registerGames(): void {
   registerGame({ id: 'vocab', island: 'english', title: 'gameVocab', pic: 'books', ages: ['6-8', '9-11'], bands: vocabQuiz.bands, open: () => quizScreen(vocabQuiz) });
   registerGame({ id: 'spell', island: 'english', title: 'gameSpell', pic: 'input-latin-letters', ages: ['6-8', '9-11'], bands: spellQuiz.bands, open: () => quizScreen(spellQuiz) });
   registerGame({ id: 'sentence', island: 'english', title: 'gameSentence', pic: 'locomotive', ages: ['6-8', '9-11'], bands: sentenceQuiz.bands, open: () => quizScreen(sentenceQuiz) });
-  registerGame({ id: 'readaloud', island: 'english', title: 'gameReadAloud', pic: 'studio-microphone', ages: ['3-5', '6-8', '9-11'], bands: readAloudQuiz.bands, open: () => openReadAloud() });
+  registerGame({ id: 'readaloud', island: 'reading', islands: ['english'], title: 'gameReadAloud', pic: 'studio-microphone', ages: ['3-5', '6-8', '9-11'], bands: readAloudQuiz.bands, open: () => openReadAloud() });
   registerGame({ id: 'gap', island: 'english', title: 'gameGap', pic: 'red-question-mark', ages: ['6-8', '9-11'], bands: gapQuiz.bands, open: () => quizScreen(gapQuiz) });
-  registerGame({ id: 'hear', island: 'story', title: 'gameHear', pic: 'speaking-head', ages: ['3-5', '6-8'], picker: true, open: (args) => openTale('hear', args) });
-  registerGame({ id: 'read', island: 'story', title: 'gameRead', pic: 'open-book', ages: ['6-8', '9-11'], picker: true, open: (args) => openTale('read', args) });
+  registerGame({ id: 'hear', island: 'reading', title: 'gameHear', pic: 'speaking-head', ages: ['3-5', '6-8'], picker: true, open: (args) => openTale('hear', args) });
+  registerGame({ id: 'read', island: 'reading', title: 'gameRead', pic: 'open-book', ages: ['6-8', '9-11'], picker: true, open: (args) => openTale('read', args) });
   const duelPic: Record<DuelGame, string> = { tug: 'knot', eyes: 'eyes', pairs2: 'joker', four: 'yellow-circle', seek2: 'telescope' };
   const duelTitle = { tug: 'gameTug', eyes: 'gameEyes', pairs2: 'gamePairs2', four: 'gameFour', seek2: 'gameSeek2' } as const;
   for (const id of DUEL_GAMES) {
@@ -179,7 +203,7 @@ export function registerGames(): void {
   // Every quiz activity opens on its map of a hundred levels; a round is played at one level of it.
   {
     for (const g of GAMES) {
-      if (!g.bands || g.fun || g.picker || g.island === 'drawing') continue;
+      if (!g.bands || g.fun || g.picker) continue;
       const round = g.open;
       g.open = (args) => {
         // (the tests of single games switch the map off)

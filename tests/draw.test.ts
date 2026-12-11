@@ -234,14 +234,14 @@ describe('the island', () => {
   registerGames();
 
   it('is there, quiet, and open to every age with three games', () => {
-    const island = ISLANDS.find((i) => i.id === 'drawing');
+    const island = ISLANDS.find((i) => i.id === 'arts');
     expect(island?.quiet).toBe(true);
-    for (const age of AGE_BANDS) expect(gamesFor('drawing', age).map((g) => g.id)).toEqual(['learn', 'colour', 'sketch']);
-    for (const other of ISLANDS.filter((i) => i.id !== 'drawing')) expect(other.quiet).toBeFalsy();
+    for (const age of AGE_BANDS) expect(gamesFor('arts', age).map((g) => g.id)).toEqual(expect.arrayContaining(['learn', 'colour', 'sketch']));
+    for (const other of ISLANDS.filter((i) => i.id !== 'arts')) expect(other.quiet).toBeFalsy();
   });
 
   it('gives no points and is not judged (the games are played for fun)', () => {
-    for (const g of GAMES.filter((x) => x.island === 'drawing')) {
+    for (const g of GAMES.filter((x) => x.island === 'arts' && ['learn', 'colour', 'sketch'].includes(x.id))) {
       expect(g.fun, g.id).toBe(true);
       expect(g.bands, g.id).toBeUndefined();
     }

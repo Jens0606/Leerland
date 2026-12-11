@@ -54,7 +54,7 @@ const section = (name) => console.log(`- ${name}`);
       check('the sticker book is beside the farm', r.ids.includes('stickers') && r.ids.includes('farm') && r.ids.length >= 10, r.ids.join(','));
       // (on a phone the islands keep a readable size and the map scrolls up and down; sideways it never does)
       const phone = await page.evaluate(() => innerWidth <= 480 && innerHeight > innerWidth);
-      check('the map fits', r.wide <= 0 && (phone || r.tall <= 0), `${r.wide}/${r.tall}`);
+      check('the map fits the width (it scrolls up and down)', r.wide <= 0, `${r.wide}/${r.tall}`);
       check('there is a button for the journey', r.journey);
       await app.shot('map');
     }
@@ -62,7 +62,7 @@ const section = (name) => console.log(`- ${name}`);
     section('three-star rounds: points, stickers, and the next level opens');
     const rounds = [];
     for (let i = 0; i < 3; i++) {
-      await app.openGame('numbers', 'count');
+      await app.openGame('maths', 'count');
       await app.playRound();
       const r = await page.evaluate(() => {
         const e = document.querySelector('.earned-line');
@@ -143,8 +143,8 @@ const section = (name) => console.log(`- ${name}`);
           wide: document.documentElement.scrollWidth - innerWidth,
         };
       });
-      check('a trail for every game of the age level, five stops each', r.rows >= 8 && r.stops.split(',').length === 5, JSON.stringify(r));
-      check('counting is done on the easy level and the next stop is marked', r.stops === 'done,next,far,far,far', r.stops);
+      check('a trail for every game of the age level, three stops each', r.rows >= 8 && r.stops.split(',').length === 3, JSON.stringify(r));
+      check('counting is done on the easy level and the next stop is marked', r.stops === 'done,next,far', r.stops);
       check('the journey fits the width', r.wide <= 0);
       await app.shot('journey');
       await page.locator('.topbar .back').click();

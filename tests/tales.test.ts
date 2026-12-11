@@ -176,7 +176,7 @@ describe('the stories', () => {
       }
       // the speech engine is given straight quotation marks, whatever the page shows
       for (const p of voice.values()) expect(p.text, p.key).not.toMatch(/[‘’“”]/);
-      for (const key of ['islandStory', 'gameHear', 'gameRead', 'chooseStory', 'storyRead', 'storyQuestions', 'storyEnd'] as const) expect(voice.has(SAY[key][l])).toBe(true);
+      for (const key of ['islandReading', 'gameHear', 'gameRead', 'chooseStory', 'storyRead', 'storyQuestions', 'storyEnd'] as const) expect(voice.has(SAY[key][l])).toBe(true);
     }
   });
 });
@@ -238,23 +238,23 @@ describe('the questions about a story', () => {
   });
 });
 
-describe('Story Island on the map', () => {
+describe('the stories on the map (Reading and Writing island)', () => {
   registerGames();
   it('has listening for the young and reading for the old', () => {
     const hear = GAMES.find((g) => g.id === 'hear')!;
     const read = GAMES.find((g) => g.id === 'read')!;
-    expect(hear.island).toBe('story');
-    expect(read.island).toBe('story');
+    expect(hear.island).toBe('reading');
+    expect(read.island).toBe('reading');
     expect(hear.ages).toEqual(['3-5', '6-8']);
     expect(read.ages).toEqual(['6-8', '9-11']);
     expect(hear.picker && read.picker).toBe(true);
     for (const age of AGE_BANDS) {
-      const n = GAMES.filter((g) => g.island === 'story' && ['hear', 'read'].includes(g.id) && g.ages.includes(age)).length;
+      const n = GAMES.filter((g) => g.island === 'reading' && ['hear', 'read'].includes(g.id) && g.ages.includes(age)).length;
       expect(n, age).toBe(age === '6-8' ? 2 : 1);
       // and every game that is offered has stories
       for (const g of [hear, read]) if (g.ages.includes(age)) expect(talesFor(TALE_KIND[g.id as 'hear' | 'read'], age).length, `${g.id} ${age}`).toBeGreaterThanOrEqual(6);
     }
     for (const pic of ['speaking-head', 'open-book', 'red-question-mark']) expect(EXTRA_PICS as readonly string[]).toContain(pic);
-    for (const l of LANGS as Lang[]) expect(SAY.islandStory[l]).toBeTruthy();
+    for (const l of LANGS as Lang[]) expect(SAY.islandReading[l]).toBeTruthy();
   });
 });

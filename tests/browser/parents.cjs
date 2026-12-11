@@ -116,7 +116,7 @@ const section = (name) => console.log(`- ${name}`);
     await app.waitScreen('map');
 
     section('a round is played, and the clock counts the time');
-    await app.openGame('numbers', 'count');
+    await app.openGame('maths', 'count');
     check('inside a game the music is quiet', (await music()).tune === null, JSON.stringify(await music()));
     const used0 = (await clock()).used;
     await app.playRound({ wrongAt: [1] });
@@ -160,7 +160,7 @@ const section = (name) => console.log(`- ${name}`);
     const strong = (await page.locator('.glance-line.well').getAttribute('data-strong')).split(',');
     check('"going well" names the games', strong.includes('compare') && !strong.includes('plus') && !strong.includes('count'), strong.join(' '));
     check('"could use practice" names the game', (await page.locator('.glance-line.practice').getAttribute('data-practise')) === 'plus');
-    check('the islands come in the order of the map', (await page.locator('.island-report').evaluateAll((els) => els.map((e) => e.dataset.island).join(' '))) === 'letters numbers thinking');
+    check('the islands come in the order of the map', (await page.locator('.island-report').evaluateAll((els) => els.map((e) => e.dataset.island).join(' '))) === 'reading maths thinking');
     check('the last seven days are drawn', (await page.locator('.week-day').count()) === 7 && (await page.locator('.week-day.today').count()) === 1);
     check('today’s play time is in the chart', Number(await page.locator('.time-today').getAttribute('data-used')) >= 5);
     check('by default there is no limit', (await page.locator('.limits .seg.on').getAttribute('data-limit')) === '0' && (await page.locator('.week-limit').count()) === 0);
@@ -203,7 +203,7 @@ const section = (name) => console.log(`- ${name}`);
     check('the notice comes only once', !(await app.hook('L.spoken')).slice(before).some((x) => x.includes('Nog twee minute')));
 
     section('time runs out during a round: the round may be finished');
-    await app.openGame('numbers', 'count');
+    await app.openGame('maths', 'count');
     await page.waitForFunction(() => window.__leerland.q && !window.__leerland.q.finished && window.__leerland.q.game === 'count');
     await app.answer(true);
     await skip(200);

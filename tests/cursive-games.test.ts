@@ -31,8 +31,8 @@ function seeded(seed: number): () => number {
 registerGames();
 
 describe('the handwriting games on the island', () => {
-  it('are on Letter Island at the right ages, and pay as the other games do (stars through the quiz)', () => {
-    const ids = (age: '3-5' | '6-8' | '9-11') => gamesFor('letters', age).map((g) => g.id);
+  it('are on the Reading and Writing island at the right ages, and pay as the other games do (stars through the quiz)', () => {
+    const ids = (age: '3-5' | '6-8' | '9-11') => gamesFor('reading', age).map((g) => g.id);
     expect(ids('3-5')).toContain('penpattern');
     expect(ids('3-5')).not.toContain('cursive');
     expect(ids('3-5')).not.toContain('joinwrite');
@@ -42,7 +42,7 @@ describe('the handwriting games on the island', () => {
     expect(ids('9-11')).not.toContain('penpattern');
     for (const id of ['cursive', 'joinwrite', 'penpattern']) {
       const g = GAMES.find((x) => x.id === id)!;
-      expect(g.island).toBe('letters');
+      expect(g.island).toBe('reading');
       expect(g.bands, id).toBeDefined();
       expect(g.title in SAY).toBe(true);
     }

@@ -3,7 +3,9 @@ import type { Screen } from '../app';
 import type { SayKey } from '../i18n';
 import type { AgeBand, TierBands } from '../levels';
 
-export type IslandId = 'letters' | 'numbers' | 'thinking' | 'english' | 'story' | 'together' | 'drawing' | 'bible' | 'world' | 'learn';
+export type IslandId =
+  | 'afrikaans' | 'english' | 'zulu' | 'maths' | 'science' | 'biology' | 'technology' | 'geography' | 'history'
+  | 'social' | 'lifeskills' | 'arts' | 'reading' | 'thinking' | 'bible' | 'together';
 
 export interface Island {
   id: IslandId;
@@ -12,26 +14,39 @@ export interface Island {
   pic: string;
   /** an island of pure play: no stars, no points, nothing to judge */
   quiet?: boolean;
-  /** shown only when it has games for the child's age (the learning island has none for the youngest) */
-  optional?: boolean;
 }
 
+/**
+ * The islands are the school subjects. An island is shown on the map only when it has games for
+ * the child's age (the isiZulu island, for one, has none for the youngest).
+ */
 export const ISLANDS: Island[] = [
-  { id: 'letters', title: 'islandLetters', pic: 'giraffe' },
-  { id: 'numbers', title: 'islandNumbers', pic: 'elephant' },
-  { id: 'thinking', title: 'islandThinking', pic: 'monkey' },
+  { id: 'reading', title: 'islandReading', pic: 'giraffe' },
+  { id: 'afrikaans', title: 'islandAfrikaans', pic: 'zebra' },
   { id: 'english', title: 'islandEnglish', pic: 'parrot' },
-  { id: 'story', title: 'islandStory', pic: 'owl' },
-  { id: 'together', title: 'islandTogether', pic: 'handshake' },
-  { id: 'drawing', title: 'islandDrawing', pic: 'artist-palette', quiet: true },
+  { id: 'zulu', title: 'islandZulu', pic: 'rhinoceros' },
+  { id: 'maths', title: 'islandMaths', pic: 'elephant' },
+  { id: 'science', title: 'islandScience', pic: 'dolphin' },
+  { id: 'biology', title: 'islandBiology', pic: 'butterfly' },
+  { id: 'technology', title: 'islandTechnology', pic: 'beaver' },
+  { id: 'geography', title: 'islandGeography', pic: 'camel' },
+  { id: 'history', title: 'islandHistory', pic: 'mammoth' },
+  { id: 'social', title: 'islandSocial', pic: 'hippopotamus' },
+  { id: 'lifeskills', title: 'islandLifeskills', pic: 'koala' },
+  { id: 'arts', title: 'islandArts', pic: 'peacock', quiet: true },
+  { id: 'thinking', title: 'islandThinking', pic: 'monkey' },
   { id: 'bible', title: 'islandBible', pic: 'open-book' },
-  { id: 'world', title: 'islandWorld', pic: 'globe-showing-europe-africa' },
-  { id: 'learn', title: 'islandLearn', pic: 'graduation-cap', optional: true },
+  { id: 'together', title: 'islandTogether', pic: 'handshake' },
 ];
 
 export interface Game {
   id: string;
+  /** the island of the game's subject (it decides the kind of points and the subject in the parents' report) */
   island: IslandId;
+  /** more islands where the game is offered too (the Afrikaans and English language games are on both) */
+  islands?: IslandId[];
+  /** a deep course: the headline option of its island, shown first with a big tile of its own */
+  course?: boolean;
   title: SayKey;
   pic: string;
   /** the age levels the game is offered at */
@@ -55,8 +70,24 @@ export function registerGame(g: Game): void {
   if (!GAMES.some((x) => x.id === g.id)) GAMES.push(g);
 }
 
+/** True when the game is offered on the island (as its own, or as an extra). */
+export const onIsland = (g: Game, island: IslandId): boolean => g.island === island || !!g.islands?.includes(island);
+
+/** The games of an island for an age: the course first, then the practice games in the order they were made. */
 export function gamesFor(island: IslandId, age: AgeBand): Game[] {
-  return GAMES.filter((g) => g.island === island && g.ages.includes(age));
+  const list = GAMES.filter((g) => onIsland(g, island) && g.ages.includes(age));
+  return [...list.filter((g) => g.course), ...list.filter((g) => !g.course)];
+}
+
+/** The island the child came from (a game on two islands goes back to the one that was opened). */
+let lastIsland: IslandId | undefined;
+export const rememberIsland = (id: IslandId | undefined): void => {
+  lastIsland = id;
+};
+export function islandOfGame(id: string): IslandId | undefined {
+  const g = game(id);
+  if (!g) return undefined;
+  return lastIsland && onIsland(g, lastIsland) ? lastIsland : g.island;
 }
 
 export function game(id: string): Game | undefined {

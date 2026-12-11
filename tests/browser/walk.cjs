@@ -21,7 +21,7 @@ const shots = path.join(process.env.SHOTS || 'build/shots', name);
     // --- the youngest level ---
     await app.play('Toets', '3-5', 'gentle');
     await app.shot('map');
-    await app.openGame('letters', 'letters');
+    await app.openGame('reading', 'letters');
     await app.shot('letters-picker');
     await page.locator('[data-item="b"]').click();
     await page.waitForFunction(() => window.__leerland.trace);
@@ -68,7 +68,7 @@ const shots = path.join(process.env.SHOTS || 'build/shots', name);
     await page.locator('.topbar .back').click();
     await app.waitScreen('map');
 
-    await app.openGame('numbers', 'digits');
+    await app.openGame('maths', 'digits');
     await app.shot('digits-picker');
     await page.locator('[data-item="5"]').click();
     await page.waitForFunction(() => window.__leerland.trace && window.__leerland.trace.busy === false, null, { timeout: 20000 });
@@ -95,7 +95,7 @@ const shots = path.join(process.env.SHOTS || 'build/shots', name);
     await app.waitScreen('island');
     await page.locator('.topbar .back').click();
     await app.waitScreen('map');
-    await app.openGame('numbers', 'patterns');
+    await app.openGame('maths', 'patterns');
     await page.waitForSelector('.pattern-row');
     await app.shot('patterns-3-5');
     await app.playRound();
@@ -112,7 +112,7 @@ const shots = path.join(process.env.SHOTS || 'build/shots', name);
     // --- the oldest level, against the clock ---
     await app.play('Maatjie', '9-11', 'hard');
     await app.shot('map-9-11');
-    await app.openGame('numbers', 'sums');
+    await app.openGame('maths', 'sums');
     await page.waitForSelector('.sum-line');
     await app.shot('sums-9-11');
     const sums = await app.playRound({ wrongAt: [2] });
@@ -122,7 +122,7 @@ const shots = path.join(process.env.SHOTS || 'build/shots', name);
     await app.waitScreen('island');
     await page.locator('.topbar .back').click();
     await app.waitScreen('map');
-    await app.openGame('numbers', 'patterns');
+    await app.openGame('maths', 'patterns');
     await page.waitForSelector('.pattern-row');
     await app.shot('patterns-9-11');
     await page.locator('.topbar .back').click();
@@ -134,7 +134,7 @@ const shots = path.join(process.env.SHOTS || 'build/shots', name);
 
     // --- the middle level ---
     await app.play('Toets', '6-8', 'normal');
-    await app.openGame('numbers', 'sums');
+    await app.openGame('maths', 'sums');
     await page.waitForSelector('.sum-line');
     await app.shot('sums-6-8');
     await page.locator('.topbar .back').click();
@@ -152,7 +152,7 @@ const shots = path.join(process.env.SHOTS || 'build/shots', name);
     const STEPS = { compare: 6, plus: 5, tables: 4, fractions: 8, clock: 8, money: 7, stories: 10, puzzles: 9 };
     for (const [g, steps] of Object.entries(STEPS)) {
       for (let step = 1; step <= steps; step++) {
-        await page.evaluate(() => { location.hash = '#/island/numbers'; });
+        await page.evaluate(() => { location.hash = '#/island/maths'; });
         await app.waitScreen('island');
         await page.evaluate(([game, t]) => {
           window.__leerland.tier = t;
@@ -164,11 +164,11 @@ const shots = path.join(process.env.SHOTS || 'build/shots', name);
         await app.shot(`${g}-step-${step}`);
       }
     }
-    await page.evaluate(() => { location.hash = '#/island/numbers'; });
+    await page.evaluate(() => { location.hash = '#/island/maths'; });
     await app.waitScreen('island');
     await page.locator('.topbar .back').click();
     await app.waitScreen('map');
-    await app.openGame('letters', 'letters');
+    await app.openGame('reading', 'letters');
     await page.locator('[data-item="g"]').click();
     await page.waitForFunction(() => window.__leerland.trace && window.__leerland.trace.busy === false, null, { timeout: 20000 });
     await app.shot('trace-6-8');

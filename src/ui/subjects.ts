@@ -11,7 +11,7 @@ import { subjectReport, type SubjectStat } from '../subjects';
 import { button, h, icon, pic } from './dom';
 
 const SUBJECT_PIC: Record<string, string> = {
-  reading: 'open-book', english: 'speech-balloon', afrikaans: 'books', zulu: 'handshake', maths: 'abacus', science: 'test-tube',
+  reading: 'open-book', english: 'speech-balloon', afrikaans: 'books', zulu: 'handshake', maths: 'abacus', science: 'test-tube', biology: 'seedling', technology: 'gear', geography: 'compass', history: 'classical-building',
   social: 'mountain', life: 'soap', creative: 'artist-palette', thinking: 'brain', bible: 'open-book',
 };
 

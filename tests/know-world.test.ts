@@ -7,14 +7,15 @@ import { AGE_BANDS } from '../src/levels';
 
 const WORLD = ['science', 'sa', 'life', 'animals', 'earth', 'history', 'culture', 'music'];
 
-describe('the World Island', () => {
+describe('the games of the world, on the island of their subject', () => {
   registerGames();
   const have = WORLD.filter((id) => TOPICS.some((t) => t.id === id));
 
   it('is on the map with its games', () => {
-    expect(ISLANDS.some((i) => i.id === 'world')).toBe(true);
-    for (const age of AGE_BANDS) expect(gamesFor('world', age).length, age).toBeGreaterThanOrEqual(3);
-    for (const id of have) expect(GAMES.some((g) => g.id === id && g.island === 'world'), id).toBe(true);
+    const home: Record<string, string> = { science: 'science', sa: 'social', life: 'lifeskills', animals: 'biology', earth: 'science', history: 'history', culture: 'social', music: 'arts' };
+    for (const i of new Set(Object.values(home))) expect(ISLANDS.some((x) => x.id === i), i).toBe(true);
+    for (const age of AGE_BANDS) expect(gamesFor('science', age).length, age).toBeGreaterThanOrEqual(2);
+    for (const id of have) expect(GAMES.some((g) => g.id === id && g.island === home[id]), id).toBe(true);
   });
 
   it('has plenty to ask at every level: easy questions for the youngest, hard ones for the oldest', () => {

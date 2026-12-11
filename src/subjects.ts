@@ -4,40 +4,23 @@
 import type { RoundRecord } from './db';
 import { CHALLENGES, levelRank, type Challenge } from './levels';
 
-export type SubjectId = 'reading' | 'afrikaans' | 'english' | 'zulu' | 'maths' | 'science' | 'social' | 'life' | 'creative' | 'thinking' | 'bible';
+export type SubjectId = 'reading' | 'afrikaans' | 'english' | 'zulu' | 'maths' | 'science' | 'biology' | 'technology' | 'geography' | 'history' | 'social' | 'life' | 'creative' | 'thinking' | 'bible';
 
-export const SUBJECTS: SubjectId[] = ['reading', 'english', 'afrikaans', 'zulu', 'maths', 'science', 'social', 'life', 'creative', 'thinking', 'bible'];
+export const SUBJECTS: SubjectId[] = ['reading', 'english', 'afrikaans', 'zulu', 'maths', 'science', 'biology', 'technology', 'geography', 'history', 'social', 'life', 'creative', 'thinking', 'bible'];
 
-const MATHS = ['drill', 'wordsum', 'measureit', 'graphs', 'digits', 'count', 'compare', 'plus', 'patterns', 'sums', 'tables', 'fractions', 'clock', 'money', 'stories', 'puzzles', 'measure', 'shapes3d'];
-const SCIENCE = ['science', 'animals', 'earth', 'body', 'nature', 'space', 'cars'];
-const SOCIAL = ['sa', 'history', 'culture', 'geo', 'maps'];
-const READING = ['letters', 'first', 'search', 'last', 'build', 'common', 'freehand', 'write', 'hear', 'read', 'cursive', 'joinwrite', 'penpattern'];
-/** the language games of the World Island are in the language the child plays in */
-const LANGUAGE_PLAY = ['language', 'words'];
-
-/** The deep courses of the Learning Island, each in its subject. */
-const DEEP: Record<string, SubjectId> = {
-  'deep-body': 'science', 'deep-space': 'science', 'deep-earth': 'science', 'deep-science': 'science', 'deep-tech': 'science',
-  'deep-sa': 'social', 'deep-history': 'social', 'deep-geography': 'social',
-  'deep-maths': 'maths', 'deep-english': 'english', 'deep-afrikaans': 'afrikaans', 'deep-life': 'life',
+/** The islands are the school subjects: an island is one subject (Play Together is only for fun, so it has none). */
+const ISLAND_SUBJECT: Record<string, SubjectId> = {
+  reading: 'reading', afrikaans: 'afrikaans', english: 'english', zulu: 'zulu', maths: 'maths', science: 'science', biology: 'biology',
+  technology: 'technology', geography: 'geography', history: 'history', social: 'social', lifeskills: 'life', arts: 'creative',
+  thinking: 'thinking', bible: 'bible',
 };
+/** the language games are on the Afrikaans and the English island, and count for the language the child plays in */
+const LANGUAGE_PLAY = ['language', 'words'];
 
 /** The subject of a game (and of one round of it, where the language it was played in counts). Null for games that are only for fun. */
 export function subjectOf(game: string, island: string, lang: 'af' | 'en'): SubjectId | null {
-  const deep = DEEP[game];
-  if (deep) return deep;
   if (LANGUAGE_PLAY.includes(game)) return lang === 'af' ? 'afrikaans' : 'english';
-  if (island === 'english') return 'english';
-  if (game === 'zulu') return 'zulu';
-  if (game === 'bible' || island === 'bible') return 'bible';
-  if (island === 'thinking') return 'thinking';
-  if (island === 'drawing' || game === 'music' || game === 'art') return 'creative';
-  if (game === 'life') return 'life';
-  if (MATHS.includes(game)) return 'maths';
-  if (SCIENCE.includes(game)) return 'science';
-  if (SOCIAL.includes(game)) return 'social';
-  if (READING.includes(game)) return 'reading';
-  return null;
+  return ISLAND_SUBJECT[island] ?? null;
 }
 
 /** The subject that a game is mostly in (for the daily challenge and for naming the weakest game). */
