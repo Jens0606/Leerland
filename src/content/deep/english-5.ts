@@ -2,6 +2,7 @@
 // perfect tenses, clauses, characterisation, critical reading, figures of speech, word origins,
 // advanced grammar, poetry analysis. The lesson language is English only: both fields hold the same text.
 import { B, type Ask, type Both, type Diagram, type Page, type Unit } from './kit';
+import { cap } from './english-helpers';
 
 const E = (s: string): Both => B(s, s);
 /** one question: hardness, question, right answer, three wrong answers, why */
@@ -47,6 +48,13 @@ const U41: Unit = {
   blurb: B('Spanning, wendings en hoe om ŉ goeie boekresensie te skryf', 'Suspense, twists, and how to write a book review that makes friends want to read'),
   pic: 'books',
   ages: ['9-11'],
+  caps: [
+    cap('R', 4, 3, 'Novel extract'),
+    cap('R', 5, 3, 'Novel and book review'),
+    cap('W', 5, 3, 'Writing a book review'),
+    cap('R', 6, 2, 'Novel: central idea and characters'),
+    cap('R', 6, 3, 'Suspense and twist in a novel'),
+  ],
   pages: [
     pg(
       'From short story to novel',
@@ -123,6 +131,11 @@ const U42: Unit = {
   blurb: B('Hoe skrywers jou probeer oortuig, en hoe jy dit raaksien', 'How writers try to win you over, and how to spot the tricks'),
   pic: 'megaphone',
   ages: ['9-11'],
+  caps: [
+    cap('R', 4, 4, 'Persuasive and emotive language and stereotypes'),
+    cap('R', 6, 1, 'Stereotypes, hidden messages and how messages are manipulated'),
+    cap('R', 6, 3, 'Stereotyping in texts'),
+  ],
   pages: [
     pg(
       'How writers persuade',
@@ -200,6 +213,10 @@ const U43: Unit = {
   blurb: B('Het, het gehad, sal gedoen het: tyd en volgorde in werkwoorde', 'Have, had, will have: showing which thing happened before which'),
   pic: 'hourglass-not-done',
   ages: ['9-11'],
+  caps: [
+    cap('L', 6, 2, 'Present perfect tense'),
+    cap('L', 6, 3, 'Past perfect and future perfect tenses'),
+  ],
   pages: [
     pg(
       'The present perfect',
@@ -277,6 +294,11 @@ const U44: Unit = {
   blurb: B('Breek sinne in hul dele en sien hoe elke deel werk doen', 'Break sentences into their parts and see the job each part does'),
   pic: 'puzzle-piece',
   ages: ['9-11'],
+  caps: [
+    cap('L', 4, 4, 'Main and dependent clauses'),
+    cap('L', 5, 4, 'Noun clauses and verb clauses'),
+    cap('L', 6, 4, 'Noun phrases and clauses; verb phrases and clauses'),
+  ],
   pages: [
     pg(
       'Clauses and phrases',
@@ -353,6 +375,11 @@ const U45: Unit = {
   blurb: B('Hoe skrywers vir jou wys wie ŉ karakter regtig is', 'How writers show you who a character really is, without just saying so'),
   pic: 'performing-arts',
   ages: ['9-11'],
+  caps: [
+    cap('W', 4, 4, 'Writing a character sketch'),
+    cap('R', 5, 0, 'Descriptions of characters'),
+    cap('W', 6, 3, 'Writing a character sketch'),
+  ],
   pages: [
     pg(
       'How we get to know a character',
@@ -432,6 +459,11 @@ const U46: Unit = {
   blurb: B('Lees tussen die reëls en toets of ŉ skrywer reg is', 'Read between the lines and test whether a writer is right'),
   pic: 'thinking-face',
   ages: ['9-11'],
+  caps: [
+    cap('R', 5, 4, 'Cause and effect'),
+    cap('R', 6, 4, 'Cause and effect, inferences, fact and opinion'),
+    cap('R', 6, 1, 'Validity of information and hidden messages'),
+  ],
   pages: [
     pg(
       'Stated and implied',
@@ -510,6 +542,11 @@ const U47: Unit = {
   blurb: B('Oordrywing, ironie, woordspel en meer: taal wat nie letterlik bedoel word nie', 'Hyperbole, irony, puns and more: language that does not mean what it says'),
   pic: 'performing-arts',
   ages: ['9-11'],
+  caps: [
+    cap('L', 5, 3, 'Oxymoron'),
+    cap('L', 5, 4, 'Metonymy'),
+    cap('L', 6, 4, 'Understatement, pun, ambiguity and symbol'),
+  ],
   pages: [
     pg(
       'Saying more, or less',
@@ -585,6 +622,10 @@ const U48: Unit = {
   blurb: B('Waar woorde vandaan kom en hoe jy nuwe woorde kan bou', 'Where words come from and how to build new ones'),
   pic: 'input-latin-letters',
   ages: ['9-11'],
+  caps: [
+    cap('L', 4, 1, 'Borrowed words'),
+    cap('L', 5, 0, 'Word building: gender, diminutives and derived words'),
+  ],
   pages: [
     pg(
       'Words that travel',
@@ -660,6 +701,9 @@ const U49: Unit = {
   blurb: B('Voortdurende voltooide tye, die derde voorwaardelike en frasewerkwoorde', 'Perfect progressive tenses, the third conditional and phrasal verbs'),
   pic: 'link',
   ages: ['9-11'],
+  caps: [
+    cap('L', 6, 0, 'Tenses, conditionals and phrases (master list)'),
+  ],
   pages: [
     pg(
       'Perfect progressive tenses',
@@ -737,6 +781,12 @@ const U50: Unit = {
   blurb: B('Lees ŉ gedig soos ŉ speurder: toon, beeldspraak en boodskap', 'Read a poem like a detective: tone, imagery and message'),
   pic: 'rainbow',
   ages: ['9-11'],
+  caps: [
+    cap('R', 4, 0, 'Poetry: literal and figurative meaning, imagery and theme'),
+    cap('R', 5, 0, 'Poetry: word choice, tone and sound devices'),
+    cap('R', 6, 3, 'Poetry: tone and mood'),
+    cap('R', 6, 4, 'Reading and responding critically to a poem'),
+  ],
   pages: [
     pg(
       'Layers of meaning',
