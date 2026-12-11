@@ -334,4 +334,104 @@ const mapRise: Unit = {
     Q(5, `Watter stelling verklaar die beste waarom Mapungubwe se mag afgeneem het?`, `Which statement best explains why Mapungubwe's power declined?`, `Klimaat het verander en handel het verskuif`, `Climate changed and trade shifted`, [`Die vallei het te vrugbaar geword`, `Mense het besluit om skool toe te gaan`, `Die koning het sy kroon verloor`], [`The valley became far too fertile`, `The people decided to go off to school`, `The king lost his royal crown`], `Verskeie oorsake kan saamwerk.`, `Several causes can work together.`),
   ],
 };
-export const UNITS_SA32: Unit[] = [san, chiefdom, mapRise];
+
+// ───────────── Mapungubwe: trade and legacy ─────────────
+const mapWorld: Unit = {
+  id: 'sa-mapungubwe-world',
+  title: B(`Mapungubwe 2: handel, goud en 'n verbinde wêreld`, `Mapungubwe 2: trade, gold and a connected world`),
+  blurb: B(`Hoe het goud en ivoor uit die Limpopovallei by Asië uitgekom?`, `How did gold and ivory from the Limpopo valley reach Asia?`),
+  pic: 'gem-stone',
+  ages: ['9-11'],
+  caps: [
+    { grade: 6, term: 1, subject: 'Social Sciences', topic: 'Mapungubwe: trade across Africa and the Indian Ocean (globalisation), trade goods, journeys on foot' },
+    { grade: 6, term: 1, subject: 'Social Sciences', topic: 'Mapungubwe: golden rhino and gold objects, World Heritage Site, Order of Mapungubwe; change and continuity in East Coast trade' },
+  ],
+  pages: [
+    {
+      title: B(`Wat is verhandel?`, `What was traded?`),
+      pic: 'coin',
+      text: B(
+        `Mapungubwe se leiers het ryk geword deur handel. Hulle het goud, ivoor en koper verkoop. Van die kus af het hulle glaskrale, lap en ander goedere gekry. Die krale is in Asië gemaak en het oor die Indiese Oseaan gekom.\n\nGoud en ivoor was skaars en gesog in ver lande, daarom het handelaars baie vir hulle betaal. Wie die handel beheer het, het mag gekry. Die verskillende dorpe langs die roete het ook handel gedryf en baie mense het so 'n bestaan gemaak.`,
+        `Mapungubwe's rulers became rich through trade. They sold gold, ivory and copper. From the coast they got glass beads, cloth and other goods. The beads were made in Asia and crossed the Indian Ocean.\n\nGold and ivory were scarce and wanted in faraway lands, so traders paid a lot for them. Whoever controlled the trade gained power. The villages along the route also traded, and many people made a living this way.`,
+      ),
+    },
+    {
+      title: B(`Die lang pad na die see`, `The long road to the sea`),
+      pic: 'hiking-boot',
+      diagram: {
+        svg:
+          `<rect x="0" y="0" width="400" height="300" fill="#cfe8f7"/>` +
+          `<polygon points="0,0 330,0 322,60 330,120 340,160 318,200 300,300 0,300" fill="#efe5c8" stroke="#333" stroke-width="2.5" stroke-linejoin="round"/>` +
+          `<path d="M150 150 Q210 160 270 150 Q310 148 336 152" fill="none" stroke="#4a90c9" stroke-width="3.5"/>` +
+          `<path d="M150 150 Q210 140 270 128 Q310 122 334 150" fill="none" stroke="#8a2b2b" stroke-width="3" stroke-dasharray="6 5"/>` +
+          `<path d="M345 150 Q370 100 392 60" fill="none" stroke="#8a2b2b" stroke-width="3" stroke-dasharray="6 5"/><polygon points="392,60 382,66 386,74" fill="#8a2b2b"/>` +
+          `<polygon points="150,70 158,58 172,58 180,70 172,84 158,84" fill="#c9b79c" stroke="#333" stroke-width="2"/>` +
+          `<circle cx="150" cy="150" r="7" fill="#f2c230" stroke="#333" stroke-width="2"/>` +
+          `<circle cx="336" cy="152" r="6" fill="#fff" stroke="#333" stroke-width="2"/>`,
+        parts: [
+          { id: 'map', x: 150, y: 150, name: B(`Mapungubwe`, `Mapungubwe`), info: B(`Die koning se hoofstad aan die Limpopo. Goud en ivoor het hier begin hul reis.`, `The king's capital on the Limpopo. Gold and ivory began their journey here.`) },
+          { id: 'limpopo', x: 240, y: 156, name: B(`Limpoporivier`, `Limpopo River`), info: B(`Die rivier het handelaars gehelp om die pad na die kus te vind.`, `The river helped traders to find the way to the coast.`) },
+          { id: 'route', x: 270, y: 129, name: B(`Handelsroete`, `Trade route`), info: B(`Mense het honderde kilometers te voet gestap, met draers wat goedere dra.`, `People walked hundreds of kilometres on foot, with porters carrying goods.`) },
+          { id: 'gz', x: 165, y: 70, name: B(`Groot Zimbabwe`, `Great Zimbabwe`), info: B(`Later het dit die belangrikste handelsentrum geword.`, `Later it became the most important trading centre.`) },
+          { id: 'port', x: 336, y: 152, name: B(`Hawe aan die ooskus`, `Port on the east coast`), info: B(`Hier is goedere op skepe gelaai, soos by Chibuene en Sofala in Mosambiek.`, `Goods were loaded onto ships here, as at Chibuene and Sofala in Mozambique.`) },
+          { id: 'sea', x: 380, y: 78, name: B(`Indiese Oseaan-roetes`, `Indian Ocean routes`), info: B(`Skepe het goud en ivoor na Arabië, Indië en China gebring.`, `Ships carried gold and ivory to Arabia, India and China.`) },
+        ],
+      },
+      text: B(
+        `Van Mapungubwe tot by die kus was dit honderde kilometers. Handelaars en draers het te voet gestap, want daar was nog nie perde of wiele soos later nie. Die reis was gevaarlik: hitte en dors, riviere wat vol was, wilde diere en siektes. Gidse het die pad geken. Hulle het riviere en bekende bome en heuwels gevolg.\n\nOp die kus het skepe die goedere oor die Indiese Oseaan gevaar, na Arabië, Indië en China.`,
+        `From Mapungubwe to the coast was hundreds of kilometres. Traders and porters walked on foot, because there were no horses or wheels as later. The journey was dangerous: heat and thirst, rivers in flood, wild animals and illness. Guides knew the way. They followed rivers and well-known trees and hills.\n\nAt the coast ships carried the goods across the Indian Ocean, to Arabia, India and China.`,
+      ),
+    },
+    {
+      title: B(`Goud en wat dit beteken`, `Gold and what it meant`),
+      pic: 'rhinoceros',
+      text: B(
+        `In 1933 is die goue renoster op die koninklike grafte op die heuwel gevind. Dit is van dun goudfoelie wat om gesnyde hout gevou is. Daar is ook 'n goue septer en 'n goue bak gevind.\n\nGoud was nie geld nie. Dit was 'n teken van aansien en mag. Die renoster is sterk en gevaarlik, en die koning het dalk daardeur sy krag gewys. Goudsmede het die goud tot dun velle gehamer, sodat 'n bietjie goud ver strek. Hierdie voorwerpe vertel ons hoe die koning en sy mense die wêreld gesien het.`,
+        `In 1933 the golden rhino was found on the royal graves on the hill. It is made of thin gold foil wrapped around carved wood. A golden sceptre and a golden bowl were also found.\n\nGold was not money. It was a sign of status and power. The rhino is strong and dangerous, and the king may have shown his strength through it. Goldsmiths hammered the gold into thin sheets, so that a little gold goes a long way. These objects tell us how the king and his people saw the world.`,
+      ),
+    },
+    {
+      title: B(`'n Verbinde wêreld`, `A connected world`),
+      pic: 'globe-showing-europe-africa',
+      text: B(
+        `Dit lyk asof Afrika afgesonder was, maar Mapungubwe was al deel van 'n wêreldwye netwerk. Krale uit Asië het in die Limpopovallei beland, en Afrika se ivoor en goud het in Asië beland. Mense praat vandag van globalisering: lande en mense wat deur handel verbind is. Dit het nie in ons eeu begin nie.\n\nDit gebeur terwyl Marco Polo in dieselfde eeu deur Asië gereis het. Lank voor Europese skepe om die Kaap gevaar het, het Afrikane reeds met Asië handel gedryf.`,
+        `It may look as if Africa was cut off, but Mapungubwe was already part of a worldwide network. Beads from Asia ended up in the Limpopo valley, and Africa's ivory and gold ended up in Asia. People today speak of globalisation: countries and people linked by trade. It did not begin in our century.\n\nThis happened while Marco Polo was travelling through Asia in the same century. Long before European ships sailed around the Cape, Africans were already trading with Asia.`,
+      ),
+    },
+    {
+      title: B(`Mapungubwe vandag`, `Mapungubwe today`),
+      pic: 'trophy',
+      text: B(
+        `Die Mapungubwe-kultuurlandskap is sedert 2003 'n Wêrelderfenisgebied. Daar is 'n nasionale park en die heuwel word beskerm. Die goue voorwerpe word in Pretoria bewaar, in die Universiteit van Pretoria se Mapungubwe-museum.\n\nSuid-Afrika se hoogste toekenning vir prestasie is die Orde van Mapungubwe, wat in 2002 ingestel is. Dit gebruik die goue renoster as simbool. So herinner die land aan sy ryk, lang geskiedenis. Dit is ook 'n voorbeeld van kontinuïteit: 'n simbool uit die verlede leef voort in die hede.`,
+        `The Mapungubwe Cultural Landscape has been a World Heritage Site since 2003. There is a national park and the hill is protected. The golden objects are kept in Pretoria, in the University of Pretoria's Mapungubwe Museum.\n\nSouth Africa's highest award for achievement is the Order of Mapungubwe, created in 2002. It uses the golden rhino as a symbol. In this way the country remembers its rich, long history. It is also an example of continuity: a symbol from the past lives on in the present.`,
+      ),
+    },
+  ],
+  asks: [
+    Q(1, `Watter dier se goue model is by Mapungubwe gevind?`, `Which animal's golden model was found at Mapungubwe?`, `'n Renoster uit die veld`, `A rhinoceros from the bush`, [`'n Leeu met 'n groot maanhaar`, `'n Olifant met groot tande`, `'n Kameelperd met 'n lang nek`], [`A lion with a big mane`, `An elephant with big tusks`, `A giraffe with a long neck`], `Dit is die bekende goue renoster.`, `It is the famous golden rhino.`),
+    Q(1, `Watter twee goedere het Mapungubwe uitgevoer?`, `Which two goods did Mapungubwe export?`, `Goud en ivoor`, `Gold and ivory`, [`Mielies en rys`, `Tee en koffie`, `Papier en glas`], [`Maize and rice`, `Tea and coffee`, `Paper and glass`], `Goud en ivoor was waardevol.`, `Gold and ivory were valuable.`),
+    Q(1, `Hoe het handelaars meestal gereis?`, `How did traders mostly travel?`, `Te voet`, `On foot`, [`Per trein`, `Met vliegtuie`, `Met motors`], [`By train`, `By aeroplane`, `By car`], `Daar was nog geen perde of wiele vir lang afstande nie.`, `There were no horses or wheels for long distances yet.`),
+    Q(1, `Oor watter oseaan is goedere verhandel?`, `Across which ocean were goods traded?`, `Die Indiese Oseaan`, `The Indian Ocean`, [`Die Atlantiese Oseaan`, `Die Stille Oseaan`, `Die Noordpoolsee`], [`The Atlantic Ocean`, `The Pacific Ocean`, `The Arctic Ocean`], `Die Indiese Oseaan het Afrika en Asië verbind.`, `The Indian Ocean linked Africa and Asia.`),
+    Q(2, `Wat het Mapungubwe se handelaars van die kus af gekry?`, `What did Mapungubwe's traders get from the coast?`, `Glaskrale en lap`, `Glass beads and cloth`, [`Trekkers en vrugte uit Europa`, `Boeke en penne uit Asië`, `Horlosies en selfone uit Japan`], [`Tractors and fruit from Europe`, `Books and pens from Asia`, `Clocks and cell phones from Japan`], `Die krale is in Asië gemaak.`, `The beads were made in Asia.`),
+    Q(2, `Wat het met die goedere by die kus gebeur?`, `What happened to the goods at the coast?`, `Skepe het hulle oor die see gebring`, `Ships carried them over the sea`, [`Hulle is in die see gegooi`, `Hulle is op die strand begrawe`, `Hulle is in 'n groot vuur verbrand`], [`They were thrown into the open sea`, `They were buried on the beach`, `They were burned in a big fire`], `Die kus was waar die seehandel begin het.`, `The coast was where the sea trade began.`),
+    Q(2, `Lê Groot Zimbabwe noord of suid van die Limpopo?`, `Does Great Zimbabwe lie north or south of the Limpopo?`, `Noord`, `North`, [`Suid`, `Op die rivier`, `In die see`], [`South`, `On the river`, `In the sea`], `Dit lê in die huidige Zimbabwe.`, `It lies in present-day Zimbabwe.`),
+    Q(2, `In watter stad word die goue renoster bewaar?`, `In which city is the golden rhino kept?`, `Pretoria`, `Pretoria`, [`Kaapstad`, `Durban`, `Kimberley`], [`Cape Town`, `Durban`, `Kimberley`], `Dit is in die Universiteit van Pretoria se museum.`, `It is in the University of Pretoria's museum.`),
+    Q(2, `Watter toekenning dra Mapungubwe se naam?`, `Which award carries Mapungubwe's name?`, `Die Orde van Mapungubwe`, `The Order of Mapungubwe`, [`Die Orde van die Springbok`, `Die Orde van Tafelberg`, `Die Orde van die Krugerwildtuin`], [`The Order of the Springbok`, `The Order of Table Mountain`, `The Order of the Kruger Park`], `Dit is Suid-Afrika se hoogste toekenning vir prestasie.`, `It is South Africa's highest award for achievement.`),
+    Q(2, `Sedert watter jaar is Mapungubwe 'n Wêrelderfenisgebied?`, `Since which year has Mapungubwe been a World Heritage Site?`, `2003`, `2003`, [`1903`, `1803`, `1653`], [`1903`, `1803`, `1653`], `Dit is in 2003 aangewys.`, `It was named in 2003.`),
+    Q(3, `Waarom het handelaars in groepe gereis?`, `Why did traders travel in groups?`, `Dit was veiliger en meer hande het gehelp`, `It was safer and more hands helped`, [`Hulle het nie van alleen reis gehou nie`, `Dit was 'n wet van die koning self`, `Daar was net een pad vir almal`], [`They did not like travelling alone`, `It was a law of the king himself`, `There was only one road for everyone`], `Sekuriteit en vrag was die redes.`, `Safety and loads were the reasons.`),
+    Q(3, `Watter gevaar het reisigers te voet in die vallei gehad?`, `Which danger did travellers on foot face in the valley?`, `Hitte, dors en vol riviere`, `Heat, thirst and full rivers`, [`Verkeersopeenhopings op die pad`, `Sneeustorms in die vallei`, `Seerowers op die Limpoporivier`], [`Traffic jams on the road`, `Snowstorms in the valley`, `Pirates on the Limpopo River`], `Dit was 'n warm, droë vallei.`, `It was a hot, dry valley.`),
+    Q(3, `Hoe kon gidse die pad vind?`, `How could guides find the way?`, `Met riviere en heuwels as merkers`, `With rivers and hills as markers`, [`Deur 'n GPS-toestel te gebruik`, `Deur 'n gedrukte kaart te volg`, `Deur 'n kompas met batterye te hê`], [`By using a GPS device`, `By following a printed map`, `By having a compass with batteries`], `Hulle het die omgewing van binne geken.`, `They knew the landscape from the inside.`),
+    Q(3, `Hoekom was 'n renoster 'n goeie simbool vir 'n koning?`, `Why was a rhinoceros a good symbol for a king?`, `Dit is sterk en gevaarlik`, `It is strong and dangerous`, [`Dit is klein en maklik om te vang`, `Dit is bang vir mense`, `Dit eet net gras`], [`It is small and easy to catch`, `It is afraid of people`, `It only eats grass`], `Die renoster het krag verteenwoordig.`, `The rhino represented strength.`),
+    Q(3, `Hoekom het goudsmede goud tot dun velle gehamer?`, `Why did goldsmiths hammer gold into thin sheets?`, `Goud is skaars en strek ver`, `Gold is scarce and goes far`, [`Dun goud is baie swaarder`, `Dik goud smelt in die son`, `Hulle het geen ander gereedskap gehad nie`], [`Thin gold is very much heavier`, `Thick gold melts in the sun`, `They had no other tools to use`], `Dun foelie het baie goud gespaar.`, `Thin foil saved a lot of gold.`),
+    Q(3, `Wat is 'n handelsnetwerk?`, `What is a trade network?`, `Baie plekke wat deur roetes verbind is`, `Many places linked by routes`, [`'n Visnet vir groot riviere`, `'n Pad sonder enige reisigers`, `'n Klein winkel in 'n dorp`], [`A fishing net for big rivers`, `A road without any travellers`, `A small shop in a town`], `Dit is 'n stelsel van roetes en kopers.`, `It is a system of routes and buyers.`),
+    Q(4, `Krale wat in Indië gemaak is, word in die Limpopovallei gevind. Wat wys dit?`, `Beads made in India are found in the Limpopo valley. What does this show?`, `Handel het die vallei met Asië verbind`, `Trade linked the valley with Asia`, [`Indiërs het die hele vallei gebou`, `Die krale het self daar aangestap`, `Daar was glad geen handel nie`], [`Indians built the whole valley`, `The beads walked there by themselves`, `There was no trade at all`], `Die krale het ver gereis.`, `The beads travelled far.`),
+    Q(4, `Hoekom het die lang reis te voet die goedere duurder gemaak?`, `Why did the long journey on foot make the goods more expensive?`, `Dit het baie tyd en moeite gekos`, `It took a lot of time and effort`, [`Die goedere was heeltemal gratis`, `Draers is nooit vir hul werk betaal nie`, `Die roete was baie kort en maklik`], [`The goods were completely free`, `Porters were never paid for their work`, `The route was very short and easy`], `Afstand en moeite voeg by die prys.`, `Distance and effort add to the price.`),
+    Q(4, `Hoe wys Mapungubwe verandering en kontinuïteit in handel met die kus?`, `How does Mapungubwe show change and continuity in trade with the coast?`, `Handel was daar al, maar nou groter`, `Trade was there, but now bigger`, [`Daar was nooit enige handel nie`, `Handel het gestop toe dit begin het`, `Dit was altyd presies dieselfde`], [`There was never any trade at all`, `Trade stopped when Mapungubwe began`, `It was always exactly the same`], `Iets bly dieselfde, iets verander.`, `Something stays, something changes.`),
+    Q(4, `Waarom is dit belangrik dat die heuwel beskerm word?`, `Why is it important that the hill is protected?`, `'n Spesiale plek vol bewyse`, `A special place full of proof`, [`Dit is 'n goeie plek vir winkels`, `Daar is niks van waarde daar nie`, `Dit is net 'n gewone groot klip`], [`It is a good place to build shops`, `There is nothing of value there`, `It is only an ordinary big stone`], `Erfenis vertel ons wie ons was.`, `Heritage tells us who we were.`),
+    Q(4, `Wat sê die Orde van Mapungubwe oor hoe ons die verlede onthou?`, `What does the Order of Mapungubwe say about how we remember the past?`, `Dit eer prestasie met 'n eie simbool`, `It honours achievement with its own symbol`, [`Die verlede is al lank vergeet`, `Niemand weet meer van Mapungubwe nie`, `Dit is 'n toekenning wat Europa gee`], [`The past has been forgotten for ages`, `Nobody knows about Mapungubwe any more`, `It is an award that Europe gives out`], `Dit is kontinuïteit.`, `This is continuity.`),
+    Q(5, `'n Handelsgroep stap 25 km per dag oor 650 km. Hoeveel dae neem die reis?`, `A trading party walks 25 km a day over 650 km. How many days does the journey take?`, `26 dae`, `26 days`, [`13 dae`, `65 dae`, `20 dae`], [`13 days`, `65 days`, `20 days`], `650 ÷ 25 = 26.`, `650 ÷ 25 = 26.`),
+    Q(5, `'n Draer dra ongeveer 25 kg, en 'n seilskip ongeveer 25 000 kg. Hoeveel draers is nodig vir dieselfde vrag?`, `A porter carries about 25 kg and a sailing ship about 25 000 kg. How many porters are needed for the same load?`, `1 000`, `1 000`, [`100`, `10 000`, `10`], [`100`, `10 000`, `10`], `25 000 ÷ 25 = 1 000. Skepe is vir groot vrag baie beter.`, `25 000 ÷ 25 = 1 000. Ships are far better for big loads.`),
+    Q(5, `Watter stelling wys dat die wêreld omstreeks 1250 reeds verbind was?`, `Which statement shows that the world was already connected around 1250?`, `Krale uit Asië hier, ivoor uit Afrika daar`, `Asian beads here, African ivory there`, [`Elke land was heeltemal afgesny van ander`, `Daar was nog net een kontinent op aarde`, `Niemand het ooit oor die see gereis nie`], [`Every country was completely cut off from others`, `There was only one continent on earth`, `Nobody ever travelled over the sea`], `Handel het kontinente verbind lank voor Europese skepe.`, `Trade linked continents long before European ships.`),
+  ],
+};
+export const UNITS_SA32: Unit[] = [san, chiefdom, mapRise, mapWorld];
