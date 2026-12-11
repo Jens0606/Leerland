@@ -8,11 +8,11 @@ const NOTES = (() => {
   let s = rect(0, 0, 400, 300, '#fff8e6', 'stroke-width="0"');
   for (let i = 0; i < 5; i++) s += line(20, 110 + i * 20, 380, 110 + i * 20, 'stroke-width="2"');
   // quarter note
-  s += ell(70, 190, 15, 11, '#333', 'transform="rotate(-20 70 190)"') + line(84, 186, 84, 120, 'stroke-width="3"');
+  s += ell(70, 190, 17, 12, '#333', 'transform="rotate(-20 70 190)"') + line(86, 186, 86, 120, 'stroke-width="3"');
   // half note
-  s += ell(150, 190, 15, 11, '#fff8e6', 'stroke-width="4" transform="rotate(-20 150 190)"') + line(164, 186, 164, 120, 'stroke-width="3"');
+  s += ell(150, 190, 18, 13, '#fff8e6', 'stroke-width="3" transform="rotate(-20 150 190)"') + line(167, 184, 167, 120, 'stroke-width="3"');
   // whole note
-  s += ell(240, 170, 19, 12, '#fff8e6', 'stroke-width="4"');
+  s += ell(240, 170, 22, 14, '#fff8e6', 'stroke-width="3"');
   // quarter rest
   s += path('M312 112 L330 134 L314 152 L332 172 Q312 170 312 190', 'none', 'stroke-width="5" stroke-linecap="round"');
   return s;

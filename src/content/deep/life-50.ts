@@ -9,8 +9,8 @@ const MOONS = (() => {
   [60, 150, 250, 340].forEach((x, i) => {
     s += circ(x, 150, r, '#4a5282', 'stroke="#aab4e8"');
     const y = 150;
-    if (i === 1) s += path(`M${x} ${y - r} A${r} ${r} 0 0 1 ${x} ${y + r} A${r * 0.55} ${r} 0 0 0 ${x} ${y - r} Z`, '#fff2a8', 'stroke="#fff2a8" stroke-width="1"');
-    if (i === 2) s += path(`M${x} ${y - r} A${r} ${r} 0 0 1 ${x} ${y + r} Z`, '#fff2a8', 'stroke="#fff2a8" stroke-width="1"');
+    if (i === 1) s += path(`M${x} ${y - r} A${r} ${r} 0 0 0 ${x} ${y + r} A${r * 0.55} ${r} 0 0 1 ${x} ${y - r} Z`, '#fff2a8', 'stroke="#fff2a8" stroke-width="1"');
+    if (i === 2) s += path(`M${x} ${y - r} A${r} ${r} 0 0 0 ${x} ${y + r} Z`, '#fff2a8', 'stroke="#fff2a8" stroke-width="1"');
     if (i === 3) s += circ(x, y, r, '#fff2a8', 'stroke="#fff2a8"');
   });
   return s;
