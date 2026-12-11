@@ -120,4 +120,118 @@ const u61: Unit = {
   ],
 };
 
-export const UNITS_MATHS32: Unit[] = [u61];
+
+// ───────────────────────── 62: compound shapes and patterns in culture ─────────────────────────
+const L_SHAPE = (() => {
+  const q = 40;
+  let s = '';
+  for (let i = 0; i < 4; i++) for (let j = 0; j < 2; j++) s += `<rect x="${60 + i * q}" y="${150 + j * q}" width="${q}" height="${q}" fill="#cfe8ff" stroke="#7a9cc0" stroke-width="1"/>`;
+  for (let i = 0; i < 2; i++) for (let j = 0; j < 2; j++) s += `<rect x="${60 + i * q}" y="${70 + j * q}" width="${q}" height="${q}" fill="#ffe7a8" stroke="#c0a460" stroke-width="1"/>`;
+  s += `<path d="M60 70 H140 V150 H220 V230 H60 Z" fill="none" stroke="#333" stroke-width="3" stroke-linejoin="round"/>`;
+  s += line(60, 150, 140, 150, 3, '#e0453a', 'stroke-dasharray="6 4"');
+  return s;
+})();
+const PINWHEEL = (() => {
+  const rot = (x: number, y: number, a: number): [number, number] => {
+    const r = (a * Math.PI) / 180, dx = x - 200, dy = y - 150;
+    return [200 + dx * Math.cos(r) - dy * Math.sin(r), 150 + dx * Math.sin(r) + dy * Math.cos(r)];
+  };
+  const cols = [COL.pnk, COL.yel, COL.grn, COL.blue];
+  let s = '';
+  for (let i = 0; i < 4; i++) s += poly([[200, 150], rot(200, 55, i * 90), rot(270, 55, i * 90)], cols[i]);
+  s += circ(200, 150, 5, '#333');
+  return s;
+})();
+
+const u62: Unit = {
+  id: 'maths-shapes-patterns-culture',
+  title: B('Saamgestelde vorms en patrone in kultuur', 'Compound shapes and patterns in culture'),
+  blurb: B('Bou groot vorms uit klein stukkies en lees die patrone van Ndebele-mure tot heuningkoeke.', 'Build big shapes from small pieces and read the patterns from Ndebele walls to honeycombs.'),
+  pic: 'artist-palette',
+  ages: ['9-11'],
+  caps: [cap(4, 3, 'Transformations'), cap(5, 4, 'Transformations'), cap(6, 3, 'Transformations'), cap(6, 3, 'Symmetry')],
+  pages: [
+    pg(
+      ['Bou saamgestelde vorms', 'Build compound shapes'],
+      [
+        'ŉ Saamgestelde vorm is gemaak van twee of meer eenvoudige vorms wat aanmekaar geheg is. Twee vierkante langs mekaar maak ŉ reghoek; ŉ reghoek en ŉ vierkant kan ŉ L-vorm maak.\n\nDie oppervlakte is die som van die dele. L-vorm: ŉ reghoek van 4 by 2 (8 blokkies) en ŉ vierkant van 2 by 2 (4 blokkies) gee 8 + 4 = 12 blokkies.\n\nOm ŉ stuk uit te sny, trek jy af: ŉ reghoek van 6 by 3 met ŉ vierkant van 2 by 2 uit ŉ hoek gesny: 18 − 4 = 14.',
+        'A compound shape is made of two or more simple shapes joined together. Two squares side by side make a rectangle; a rectangle and a square can make an L-shape.\n\nThe area is the sum of the parts. L-shape: a rectangle of 4 by 2 (8 blocks) and a square of 2 by 2 (4 blocks) gives 8 + 4 = 12 blocks.\n\nTo cut a piece out, you subtract: a rectangle of 6 by 3 with a square of 2 by 2 cut from a corner: 18 − 4 = 14.',
+      ],
+      {
+        diagram: {
+          svg: L_SHAPE,
+          parts: [
+            part('rect', 140, 190, ['Reghoek 4 by 2', 'Rectangle 4 by 2'], ['Die onderste deel: 8 blokkies.', 'The bottom part: 8 blocks.']),
+            part('sq', 100, 110, ['Vierkant 2 by 2', 'Square 2 by 2'], ['Die boonste deel: 4 blokkies.', 'The top part: 4 blocks.']),
+            part('join', 100, 150, ['Die las', 'The join'], ['Die rooi stippellyn is waar die twee vorms aanmekaar sit.', 'The red dotted line is where the two shapes are joined.']),
+            part('whole', 200, 190, ['Die hele L-vorm', 'The whole L-shape'], ['Oppervlakte = 8 + 4 = 12 blokkies.', 'Area = 8 + 4 = 12 blocks.']),
+            part('outer', 140, 70, ['Buiterand', 'Outside edge'], ['Die omtrek is net die buiterand, nie die las nie.', 'The perimeter is only the outside edge, not the join.']),
+          ],
+        },
+      },
+    ),
+    pg(
+      ['Skuif-patrone (translasie)', 'Sliding patterns (translation)'],
+      [
+        'In ŉ randpatroon herhaal ŉ eenheid homself deur te skuif sonder om te draai of te omkeer. ŉ Eenheid van driehoek, vierkant, sirkel herhaal: ▲ ■ ● ▲ ■ ●.\n\nOm die 20ste vorm te kry, deel 20 deur 3: 20 ÷ 3 = 6 res 2. Ses volle eenhede en dan die 2de vorm van die eenheid: ■.\n\nTotale: ŉ eenheid van 4 teëls word 15 keer herhaal: 15 × 4 = 60 teëls.',
+        'In a border pattern a unit repeats itself by sliding without turning or flipping. A unit of triangle, square, circle repeats: ▲ ■ ● ▲ ■ ●.\n\nTo find the 20th shape, divide 20 by 3: 20 ÷ 3 = 6 remainder 2. Six full units and then the 2nd shape of the unit: ■.\n\nTotals: a unit of 4 tiles repeated 15 times: 15 × 4 = 60 tiles.',
+      ],
+      { pic: 'black-large-square' },
+    ),
+    pg(
+      ['Draai-patrone (rotasie)', 'Turning patterns (rotation)'],
+      [
+        'ŉ Draaipatroon sit ŉ vorm rondom ŉ middelpunt deur dit telkens met dieselfde hoek te draai. ŉ Volle draai is 360°; ŉ kwartdraai is 360° ÷ 4 = 90°; ŉ halfdraai is 180°.\n\nŉ Windmeulentjie met 4 lemme: elke lem is 90° gedraai van die vorige. Met 8 lemme is dit 360° ÷ 8 = 45° tussen lemme.\n\nDraai jy ŉ vorm 40° elke keer, kry jy 360 ÷ 40 = 9 kopieë wat die ring voltooi.',
+        'A turning pattern places a shape around a centre by turning it by the same angle each time. A full turn is 360°; a quarter turn is 360° ÷ 4 = 90°; a half turn is 180°.\n\nA pinwheel with 4 blades: each blade is turned 90° from the previous one. With 8 blades it is 360° ÷ 8 = 45° between blades.\n\nIf you turn a shape 40° each time, you get 360 ÷ 40 = 9 copies that complete the ring.',
+      ],
+      {
+        diagram: {
+          svg: PINWHEEL,
+          parts: [
+            part('centre', 200, 150, ['Draaipunt', 'Centre of turning'], ['Die punt waarom alles draai.', 'The point everything turns around.']),
+            part('b1', 225, 85, ['Lem 1', 'Blade 1'], ['Die beginvorm.', 'The starting shape.']),
+            part('b2', 265, 175, ['Lem 2', 'Blade 2'], ['ŉ Kwartdraai (90°) vanaf lem 1.', 'A quarter turn (90°) from blade 1.']),
+            part('b3', 175, 215, ['Lem 3', 'Blade 3'], ['ŉ Halfdraai (180°) vanaf lem 1.', 'A half turn (180°) from blade 1.']),
+            part('b4', 135, 125, ['Lem 4', 'Blade 4'], ['Driekwartdraai (270°) vanaf lem 1.', 'A three-quarter turn (270°) from blade 1.']),
+          ],
+        },
+      },
+    ),
+    pg(
+      ['Spieëlpatrone, teëls en kultuur', 'Mirror patterns, tiles and culture'],
+      [
+        'ŉ Spieëlbeeld (refleksie) draai ŉ vorm om oor ŉ lyn. ŉ Skoenlapper se vlerke is spieëlbeelde. Ndebele-muurskilderye, Basotho-komberse en Zoeloe-krale gebruik driehoeke, ruite en strepe in simmetriese patrone.\n\nSommige vorms pas sonder gapings: gelyksydige driehoeke (6 by ŉ punt, 6 × 60° = 360°), vierkante (4 × 90° = 360°) en gewone seshoeke (3 × 120° = 360°), soos in ŉ heuningkoek. Gewone vyfhoeke pas nie.\n\nŉ Mure van 300 cm by 200 cm met vierkantige teëls van 20 cm: 300 ÷ 20 = 15 teëls lank en 200 ÷ 20 = 10 teëls hoog: 150 teëls.',
+        'A mirror image (reflection) flips a shape over a line. A butterfly’s wings are mirror images. Ndebele wall paintings, Basotho blankets and Zulu beadwork use triangles, diamonds and stripes in symmetrical patterns.\n\nSome shapes fit without gaps: equilateral triangles (6 at a point, 6 × 60° = 360°), squares (4 × 90° = 360°) and regular hexagons (3 × 120° = 360°), like in a honeycomb. Regular pentagons do not.\n\nA wall of 300 cm by 200 cm with square tiles of 20 cm: 300 ÷ 20 = 15 tiles long and 200 ÷ 20 = 10 tiles high: 150 tiles.',
+      ],
+      { pic: 'honeybee', fun: ['Bye bou seshoekige selle omdat seshoeke sonder gapings pas en die minste was gebruik.', 'Bees build hexagonal cells because hexagons fit without gaps and use the least wax.'] },
+    ),
+  ],
+  asks: [
+    k(1, ['Twee vierkante wat sy aan sy geplaas word, vorm ŉ…', 'Two squares placed side by side make a…'], ['reghoek', 'a rectangle'], [['groot driehoek', 'big triangle'], ['ronde sirkel', 'round circle'], ['soliede kubus', 'solid cube']], ['Twee ewe groot vierkante langs mekaar gee ŉ reghoek wat twee keer so lank as breed is.', 'Two equal squares side by side give a rectangle twice as long as it is wide.']),
+    c(1, ['ŉ Saamgestelde vorm bestaan uit 3 vierkante van 4 cm² elk. Wat is die oppervlakte?', 'A compound shape is made of 3 squares of 4 cm² each. What is its area?'], '3 × 4', '# cm²', ['=3 + 4', '=A×4', '=A÷3'], ['3 × 4 = 12 cm².', '3 × 4 = 12 cm².']),
+    k(1, ['Die patroon ▲ ■ ▲ ■ skuif langs ŉ lyn en bly dieselfde. Watter transformasie is dit?', 'The pattern ▲ ■ ▲ ■ slides along a line and stays the same. Which transformation is it?'], ['Translasie (skuif)', 'Translation (slide)'], [['Rotasie (ŉ draai)', 'Rotation (a turn)'], ['Refleksie (ŉ omkeer)', 'Reflection (a flip)'], ['Vergroting (groter gemaak)', 'Enlargement (made bigger)']], ['By ŉ skuif beweeg die vorm sonder om te draai of om te keer.', 'In a slide the shape moves without turning or flipping.']),
+    c(1, ['ŉ Volle draai is 360°. Hoeveel graad is ŉ kwartdraai?', 'A full turn is 360°. How many degrees is a quarter turn?'], '360 ÷ 4', '# °', ['=360 ÷ 2', '=360 ÷ 8', '=360 ÷ 3'], ['360° ÷ 4 = 90°.', '360° ÷ 4 = 90°.']),
+    c(2, ['ŉ L-vorm bestaan uit ŉ reghoek van 4 by 2 en ŉ vierkant van 2 by 2. Hoeveel blokkies is die oppervlakte?', 'An L-shape is made of a rectangle of 4 by 2 and a square of 2 by 2. How many blocks is the area?'], '4 × 2 + 2 × 2', '#', ['=4 × 2', '=4 + 2 + 2 + 2', '=A+4'], ['8 + 4 = 12 blokkies.', '8 + 4 = 12 blocks.']),
+    c(2, ['ŉ Windmeulentjie het 8 ewe groot lemme om ŉ middelpunt. ŉ Volle draai is 360°. Hoeveel graad is daar tussen twee lemme langs mekaar?', 'A pinwheel has 8 equal blades around a centre. A full turn is 360°. How many degrees are between two neighbouring blades?'], '360 ÷ 8', '# °', ['=360 ÷ 4', '=360 ÷ 6', '=A+5'], ['ŉ Volle draai is 360°: 360 ÷ 8 = 45°.', 'A full turn is 360°: 360 ÷ 8 = 45°.']),
+    k(2, ['Watter gewone vorm pas op sy eie sonder gapings (tessellasie)?', 'Which regular shape fits by itself without gaps (tessellates)?'], ['Gewone seshoek', 'Regular hexagon'], [['Gewone vyfhoek', 'Regular pentagon'], ['Gewone agthoek', 'Regular octagon'], ['Sirkel', 'Circle']], ['3 seshoeke by ŉ punt: 3 × 120° = 360°, sonder gaping.', '3 hexagons at a point: 3 × 120° = 360°, with no gap.']),
+    k(2, ['ŉ Randpatroon herhaal ▲ ■ ● om en om. Watter vorm is die 20ste?', 'A border pattern repeats ▲ ■ ● over and over. Which shape is the 20th?'], ['■', '■'], [['▲', '▲'], ['●', '●'], ['Dit kan nie bepaal word nie.', 'It cannot be worked out.']], ['20 ÷ 3 = 6 res 2: ses eenhede en dan die 2de vorm: ■.', '20 ÷ 3 = 6 remainder 2: six units and then the 2nd shape: ■.']),
+    c(2, ['ŉ Randpatroon herhaal ŉ eenheid van 4 teëls 15 keer. Hoeveel teëls?', 'A border pattern repeats a unit of 4 tiles 15 times. How many tiles?'], '15 × 4', '#', ['=15 + 4', '=A÷10', '=A+4'], ['15 × 4 = 60 teëls.', '15 × 4 = 60 tiles.']),
+    k(2, ['ŉ Skoenlapper se twee vlerke is…', 'A butterfly’s two wings are…'], ['spieëlbeelde van mekaar', 'mirror images of each other'], [['groter kopieë van mekaar', 'bigger copies of each other'], ['skuiwe langs dieselfde lyn', 'slides along the same line'], ['gedraaide kopieë van mekaar', 'turned copies of each other']], ['Daar is ŉ lyn van simmetrie in die middel van die liggaam.', 'There is a line of symmetry down the middle of the body.'], 'butterfly'),
+    c(3, ['Ses gelyksydige driehoeke ontmoet by ŉ punt, elk met ŉ hoek van 60°. Wat is die totaal?', 'Six equilateral triangles meet at a point, each with an angle of 60°. What is the total?'], '6 × 60', '# °', ['=6 + 60', '=A÷2', '=A+60'], ['6 × 60° = 360°: ŉ volle draai, dus geen gaping nie.', '6 × 60° = 360°: a full turn, so no gap.']),
+    c(3, ['ŉ Gewone seshoek het hoeke van 120°. ŉ Volle draai is 360°. Hoeveel seshoeke pas om ŉ punt?', 'A regular hexagon has angles of 120°. A full turn is 360°. How many hexagons fit around a point?'], '360 ÷ 120', '#', ['=A+1', '=A×2', '=A+2'], ['360 ÷ 120 = 3 seshoeke, soos in ŉ heuningkoek.', '360 ÷ 120 = 3 hexagons, as in a honeycomb.']),
+    c(3, ['ŉ Reghoek van 6 by 3 het ŉ vierkant van 2 by 2 uit ŉ hoek gesny. Wat is die oppervlakte wat oorbly?', 'A rectangle of 6 by 3 has a square of 2 by 2 cut out of a corner. What area is left?'], '6 × 3 − 2 × 2', '#', ['=6 × 3', '=6 × 3 + 2 × 2', '=A−4'], ['18 − 4 = 14 blokkies.', '18 − 4 = 14 blocks.']),
+    k(3, ['Watter driehoek het presies een lyn van simmetrie?', 'Which triangle has exactly one line of symmetry?'], ['Gelykbenige driehoek', 'Isosceles triangle'], [['Gelyksydige driehoek', 'Equilateral triangle'], ['Ongelyksydige driehoek', 'Scalene triangle'], ['Reghoekige driehoek met sye van 3, 4, 5', 'Right-angled triangle with sides 3, 4, 5']], ['ŉ Gelykbenige driehoek is simmetries oor die lyn deur die punt; ŉ gelyksydige het drie lyne.', 'An isosceles triangle is symmetrical about the line through its apex; an equilateral one has three lines.']),
+    c(3, ['ŉ L-vorm word gemaak van ŉ reghoek van 6 by 2 en ŉ vierkant van 2 by 2 wat bo-op een punt sit. Wat is die omtrek?', 'An L-shape is made of a rectangle of 6 by 2 and a square of 2 by 2 sitting on top of one end. What is the perimeter?'], '2 × (6 + 4)', '#', ['=2 × (6 + 2) + 2 × (2 + 2)', '=2 × (6 + 2)', '=A+2'], ['Die buiterand van die L is soos ŉ reghoek 6 by 4: 2 × (6 + 4) = 20. Die las tel nie.', 'The outside edge of the L is like a 6 by 4 rectangle: 2 × (6 + 4) = 20. The join does not count.']),
+    k(3, ['Watter letter lyk dieselfde ná ŉ halfdraai (180°)?', 'Which letter looks the same after a half turn (180°)?'], ['S', 'S'], [['F', 'F'], ['G', 'G'], ['L', 'L']], ['Draai die S onderstebo en dit lyk steeds soos ŉ S.', 'Turn the S upside down and it still looks like an S.']),
+    k(4, ['Tumi sê die patroon ▲ ▼ ▲ ▼ is net deur skuif gemaak. Hoekom kan dit nie?', 'Tumi says the pattern ▲ ▼ ▲ ▼ is made only by sliding. Why can it not be?'], ['ŉ Skuif hou driehoeke regop; elke tweede een wys af.', 'A slide keeps triangles pointing up; every second one points down.'], [['Driehoeke kan nie langs ŉ lyn skuif nie, want hulle het ŉ punt.', 'Triangles cannot slide along a line because they have a point.'], ['ŉ Skuif maak die vorm altyd baie groter as voorheen.', 'A slide always makes the shape a lot bigger than before.'], ['Dit is wel net ŉ skuif, so Tumi is heeltemal reg.', 'It is only a slide, so Tumi is completely right about it.']], ['Die afwisselende driehoeke is omgedraai (gedraai of gespieël).', 'The alternating triangles have been turned or flipped.']),
+    c(4, ['ŉ Vorm word elke keer 72° om ŉ middelpunt gedraai. ŉ Volle draai is 360°. Hoeveel draaie totdat dit terug is waar dit begin het?', 'A shape is turned 72° around a centre each time. A full turn is 360°. How many turns until it is back where it started?'], '360 ÷ 72', '#', ['=A+1', '=A−1', '=A×2'], ['5 × 72° = 360°. Dit pas ŉ vyfhoekige sterpatroon.', '5 × 72° = 360°. It fits a five-pointed star pattern.']),
+    c(4, ['ŉ Muur van 300 cm by 200 cm word met vierkantige teëls met sye van 20 cm bedek. Hoeveel teëls?', 'A wall of 300 cm by 200 cm is covered with square tiles with sides of 20 cm. How many tiles?'], '300 ÷ 20 × (200 ÷ 20)', '#', ['=300 ÷ 20 + 200 ÷ 20', '=300 × 200 ÷ 20', '=A×2'], ['15 teëls lank en 10 teëls hoog: 15 × 10 = 150.', '15 tiles long and 10 tiles high: 15 × 10 = 150.'], 'brick'),
+    c(4, ['Die linkerhelfte van ŉ simmetriese patroon het 17 gekleurde vierkante, waarvan 3 op die spieëllyn is. Hoeveel gekleurde vierkante is daar in die hele patroon?', 'The left half of a symmetrical pattern has 17 coloured squares, 3 of which are on the mirror line. How many coloured squares are in the whole pattern?'], '17 × 2 − 3', '#', ['=17 × 2', '=17 + 3', '=A−2'], ['Die 14 vierkante buite die lyn word gespieël: 14 × 2 = 28; plus die 3 op die lyn = 31.', 'The 14 squares off the line are mirrored: 14 × 2 = 28; plus the 3 on the line = 31.']),
+    k(4, ['Watter vorm kan NIE op sy eie sonder gapings pas nie?', 'Which shape can NOT fit by itself without gaps?'], ['Gewone vyfhoek', 'Regular pentagon'], [['Gelyksydige driehoek', 'Equilateral triangle'], ['Vierkant', 'Square'], ['Gewone seshoek', 'Regular hexagon']], ['ŉ Vyfhoek se hoek is 108°; 360 ÷ 108 is nie ŉ heelgetal nie.', 'A pentagon’s angle is 108°; 360 ÷ 108 is not a whole number.']),
+    c(5, ['ŉ Vorm word telkens 40° gedraai totdat dit terug by die begin is. ŉ Volle draai is 360°. Hoeveel kopieë (met die oorspronklike) vorm die ring?', 'A shape is turned 40° each time until it is back at the start. A full turn is 360°. How many copies (including the original) form the ring?'], '360 ÷ 40', '#', ['=A+1', '=A−1', '=A×2'], ['360 ÷ 40 = 9 kopieë, elk 40° van die vorige.', '360 ÷ 40 = 9 copies, each 40° from the previous one.']),
+    c(5, ['Twee reghoeke van 8 cm by 3 cm en 5 cm by 4 cm oorvleuel in ŉ vierkant van 2 cm by 2 cm. Watter oppervlakte dek hulle saam?', 'Two rectangles of 8 cm by 3 cm and 5 cm by 4 cm overlap in a square of 2 cm by 2 cm. What area do they cover together?'], '8 × 3 + 5 × 4 − 2 × 2', '# cm²', ['=8 × 3 + 5 × 4', '=8 × 3 + 5 × 4 + 2 × 2', '=A−4'], ['24 + 20 = 44, maar die oorvleuelende 4 is twee keer getel: 44 − 4 = 40 cm².', '24 + 20 = 44, but the overlapping 4 was counted twice: 44 − 4 = 40 cm².']),
+    c(5, ['ŉ Rand het rye met 3, 5, 7, 9, 11 en 13 teëls. Hoeveel teëls in al ses rye?', 'A border has rows of 3, 5, 7, 9, 11 and 13 tiles. How many tiles in all six rows?'], '3 + 5 + 7 + 9 + 11 + 13', '#', ['=13 × 6', '=3 + 13', '=A+6'], ['3 + 13 = 16, 5 + 11 = 16, 7 + 9 = 16: drie pare van 16 is 48.', '3 + 13 = 16, 5 + 11 = 16, 7 + 9 = 16: three pairs of 16 is 48.']),
+  ],
+};
+
+export const UNITS_MATHS32: Unit[] = [u61, u62];
