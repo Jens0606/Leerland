@@ -13,6 +13,7 @@ import { say, stopVoice } from '../voice/player';
 import { button, h, icon, pic, shuffle, wait } from '../ui/dom';
 import { numberPad, speaker, topBar, type Pad } from '../ui/common';
 import { hook as testHook } from '../hook';
+import { attachReader, type ReadItem, type Reader } from '../ui/readopts';
 import { level, oneOf, showResults, storeRound } from './common';
 
 export interface Option {
@@ -22,6 +23,11 @@ export interface Option {
   draw?: () => Node;
   /** a clip said when the option is tapped (the word of a picture, the sound of a letter) */
   say?: string;
+  /**
+   * a clip that is read to a child who cannot read the options yet (src/ui/readopts.ts); without it the option is
+   * read by its `say`, or else by its text (a number, a word). Does not make the option speak when it is tapped.
+   */
+  read?: string;
 }
 
 /** What a game with its own way of answering (letter tiles) is given to report back with. */
@@ -160,6 +166,12 @@ export function quizScreen(spec: QuizSpec): Promise<Screen> {
     let disposed = false;
     let over = false;
     let current: Question;
+    /** reads the options aloud (Grade 1 and as the parents choose) */
+    let reading: Reader | null = null;
+    const stopReading = () => {
+      reading?.cancel();
+      reading = null;
+    };
     let clock = 0;
     let deadline = 0;
     let saidTimeUp = false;
@@ -249,6 +261,7 @@ export function quizScreen(spec: QuizSpec): Promise<Screen> {
       testHook().credit = 1;
       locked = false;
       questionAt = Date.now();
+      stopReading();
       stage.replaceChildren();
       answers.replaceChildren();
       current.show(stage);
@@ -256,9 +269,18 @@ export function quizScreen(spec: QuizSpec): Promise<Screen> {
       drawDots();
       setHook(hook());
       // The youngest hear every question; older children hear the first and can tap the speaker.
-      if (index === 0 && spec.intro) void say([...spec.intro, ...current.say], { after: true });
-      else if (lv.age !== '9-11' || index === 0) void say(current.say, { after: index === 0 });
-      else if (current.sayEach) void say(current.sayEach);
+      let said: Promise<void> = Promise.resolve();
+      if (index === 0 && spec.intro) said = say([...spec.intro, ...current.say], { after: true });
+      else if (lv.age !== '9-11' || index === 0) said = say(current.say, { after: index === 0 });
+      else if (current.sayEach) said = say(current.sayEach);
+      // the options are read after the question (one common path for every game that has options)
+      if (current.answer.kind === 'choice') {
+        const items: ReadItem[] = current.answer.options.map((o, i) => ({
+          el: answers.children[i] as HTMLElement,
+          clips: o.read ? [o.read] : o.say ? [o.say] : o.text ? [o.text] : [],
+        }));
+        reading = attachReader(items, said);
+      }
       startClock(secondsOf());
     }
 
@@ -315,6 +337,7 @@ export function quizScreen(spec: QuizSpec): Promise<Screen> {
 
     async function choose(i: number, b: HTMLButtonElement, clips: string[]) {
       if (locked || current.answer.kind !== 'choice') return;
+      stopReading();
       if (i === current.answer.correct) {
         b.classList.add('right');
         await right(clips);
@@ -361,6 +384,7 @@ export function quizScreen(spec: QuizSpec): Promise<Screen> {
     async function right(clips: string[] = []) {
       if (locked) return;
       locked = true;
+      stopReading();
       stopClock();
       sfx('right');
       if (tries === 0 && !slipped) firstTry++;
@@ -397,6 +421,7 @@ export function quizScreen(spec: QuizSpec): Promise<Screen> {
     async function reveal(timeUp: boolean) {
       if (locked) return;
       locked = true;
+      stopReading();
       stopClock();
       const a = current.answer;
       if (a.kind === 'custom') custom?.reveal();
@@ -494,6 +519,7 @@ export function quizScreen(spec: QuizSpec): Promise<Screen> {
       el,
       dispose() {
         disposed = true;
+        stopReading();
         clearInterval(drillTick);
         stopClock();
         closeNote?.();

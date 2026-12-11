@@ -50,6 +50,8 @@ export interface Settings {
   music: boolean;
   /** the voice speed when no child is active (0.5 to 2); missing means 1 */
   voiceSpeed?: number;
+  /** read the options of a question aloud: always, for Grades 1–3 only (the default), or never (src/ui/readopts.ts) */
+  readAnswers?: 'always' | 'young' | 'off';
   pinHash?: string;
   pinSalt?: string;
 }

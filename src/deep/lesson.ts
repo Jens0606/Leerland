@@ -2,7 +2,8 @@
 // loud on request, a "Did you know?" box). Nothing ever blocks the way: Next is always open, and a
 // lesson can be skipped at any time.
 import { lang, ui, type Lang } from '../i18n';
-import { inLang } from '../voice/player';
+import { inLang, say } from '../voice/player';
+import { readPagesOn } from '../ui/readopts';
 import { hook as testHook } from '../hook';
 import type { Unit } from '../content/deep/kit';
 import { sfx } from '../sfx';
@@ -121,6 +122,8 @@ export function lessonView(o: LessonOptions): { el: HTMLElement; dispose: () => 
     done.hidden = at !== last;
     page.scrollTop = 0;
     setHook();
+    // a child who cannot read yet hears every page as it opens (the speaker below says it again)
+    if (readPagesOn()) void say(inLang(l, p.text[l]));
   }
 
   const controls = h('div', { class: 'deep-controls' }, prev, talk, skip, next, done);

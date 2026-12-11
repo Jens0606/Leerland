@@ -2696,3 +2696,25 @@ img.stop-pic { width: 1.7rem; height: 1.7rem; }
 /* voice speed choice */
 .voice-speed { display: flex; flex-direction: column; gap: 0.6rem; align-items: flex-start; margin: 0.3rem 0 0.5rem; }
 .voice-speeds .seg { min-width: 4.2rem; padding-left: 0.5rem; padding-right: 0.5rem; }
+/* ----- the answers read aloud (src/ui/readopts.ts) ----- */
+.option { position: relative; }
+.option.has-read:not(.with-pic):not(.drawn) { padding-right: 3.6rem; padding-left: 3.6rem; }
+.opt-speak {
+  position: absolute; top: 50%; right: 0.35rem; transform: translateY(-50%);
+  width: 2.9rem; height: 2.9rem; border-radius: 50%; display: grid; place-items: center;
+  background: var(--sky); color: #1f4b6b; box-shadow: 0 0.15rem 0 rgba(0, 0, 0, 0.18); cursor: pointer;
+}
+.opt-speak .icon { width: 1.6rem; height: 1.6rem; }
+.option.with-pic .opt-speak, .option.drawn .opt-speak { top: 0.3rem; right: 0.3rem; transform: none; }
+.opt-speak:active { transform: translateY(-50%) scale(0.92); }
+.option.with-pic .opt-speak:active, .option.drawn .opt-speak:active { transform: scale(0.92); }
+.option.reading { background: var(--sun-pale); box-shadow: 0 0.26rem 0 var(--sun-dark), inset 0 0 0 4px var(--sun); transform: scale(1.06); transition: transform 0.15s; z-index: 1; }
+.option.right.reading, .option.wrong.reading { transform: none; }
+.read-answers { margin: 0.4rem 0; }
+.setting-block { display: flex; flex-direction: column; gap: 0.4rem; }
+@media (max-width: 40rem) {
+  .opt-speak { width: 2.6rem; height: 2.6rem; right: 0.25rem; }
+  .option.has-read:not(.with-pic):not(.drawn) { padding-right: 3.2rem; padding-left: 3.2rem; }
+}
+/* the picture of a lesson question is small ("img.pic" fills its box, so it has to be named as strongly) */
+img.pic.deep-q-pic { width: clamp(4.5rem, 14vh, 8rem); height: clamp(4.5rem, 14vh, 8rem); }

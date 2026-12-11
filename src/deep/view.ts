@@ -116,7 +116,7 @@ export function deepSpec(game: string, r: DeepRound): QuizSpec {
             rereadButton()));
         },
         say: [clip(v.q)],
-        answer: { kind: 'choice', options: v.answers.map((text) => ({ text })), correct: v.correct, cls: 'deep-options' },
+        answer: { kind: 'choice', options: v.answers.map((text) => ({ text, read: clip(text) })), correct: v.correct, cls: 'deep-options' },
         note: (right) => note(right, v.why, v.answers[v.correct]),
       };
     }
@@ -212,6 +212,9 @@ export async function openDeep(courseId: string): Promise<Screen> {
   const quiz = async () => {
     setPlayContext(ctx);
     setHook('quiz');
+    // the lesson is let go of before the first question is asked: letting go of it stops the voice, which would cut the question off
+    shown?.dispose?.();
+    shown = null;
     const s = await quizScreen(deepSpec(gid, { unit, lang: cl, spot, setting: ctx.setting, age: p.age, reread }));
     if (!gone) mount(s);
   };
