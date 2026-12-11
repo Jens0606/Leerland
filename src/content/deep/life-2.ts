@@ -107,6 +107,7 @@ const PUBLIC_SAFETY: Unit = {
   blurb: B('Weet watter plekke en tekens gevaarlik is.', 'Know which places and signs mean danger.'),
   pic: 'warning',
   ages: ['6-8'],
+  caps: [{ grade: 3, term: 3, subject: 'Life Skills', topic: 'Beginning Knowledge: Public safety' }],
   pages: [
     {
       title: B('Gevaarlike plekke', 'Dangerous places'),
@@ -175,6 +176,7 @@ const ROAD_SAFETY: Unit = {
   blurb: B('Leer hoe om veilig oor die pad te kom.', 'Learn how to get across the road safely.'),
   pic: 'vertical-traffic-light',
   ages: ['6-8'],
+  caps: [{ grade: 2, term: 3, subject: 'Life Skills', topic: 'Beginning Knowledge: Road safety' }],
   pages: [
     {
       title: B('Stop, kyk, luister', 'Stop, look, listen'),
@@ -243,6 +245,7 @@ const DISASTERS: Unit = {
   blurb: B('Brand, storm en vloed: weet wat om te doen.', 'Fire, storm and flood: know what to do.'),
   pic: 'fire-engine',
   ages: ['6-8'],
+  caps: [{ grade: 3, term: 4, subject: 'Life Skills', topic: 'Beginning Knowledge: Disasters and what to do' }],
   pages: [
     {
       title: B('Bly kalm', 'Stay calm'),
@@ -306,6 +309,7 @@ const FRIENDS: Unit = {
   blurb: B('Wat ŉ goeie vriend doen, en wat om te doen as iemand boelie.', 'What a good friend does, and what to do about bullying.'),
   pic: 'people-holding-hands',
   ages: ['6-8'],
+  caps: [{ grade: 2, term: 1, subject: 'Life Skills', topic: 'Beginning Knowledge: Me and others (friends, conflict, bullying)' }],
   pages: [
     {
       title: B('ŉ Goeie vriend', 'A good friend'),
@@ -369,6 +373,7 @@ const SPECIAL: Unit = {
   blurb: B('Ons is anders, maar almal tel. Hoe kan ons help?', 'We are different, but everyone counts. How can we help?'),
   pic: 'glowing-star',
   ages: ['6-8'],
+  caps: [{ grade: 2, term: 1, subject: 'Life Skills', topic: 'Beginning Knowledge: Everyone is special' }],
   pages: [
     {
       title: B('Eenders en anders', 'Same and different'),
@@ -432,6 +437,7 @@ const FEELINGS: Unit = {
   blurb: B('Bly, kwaad, bang: wat doen ek met my gevoelens?', 'Happy, angry, scared: what do I do with my feelings?'),
   pic: 'smiling-face-with-smiling-eyes',
   ages: ['6-8'],
+  caps: [{ grade: 3, term: 1, subject: 'Life Skills', topic: 'Beginning Knowledge: Feelings' }],
   pages: [
     {
       title: B('Gesigte wys gevoelens', 'Faces show feelings'),
@@ -499,6 +505,7 @@ const RIGHTS: Unit = {
   blurb: B('Wat mag ek hê, en wat moet ek doen?', 'What may I have, and what must I do?'),
   pic: 'balance-scale',
   ages: ['6-8'],
+  caps: [{ grade: 3, term: 1, subject: 'Life Skills', topic: 'Beginning Knowledge: Rights and responsibilities' }],
   pages: [
     {
       title: B('Wat is ŉ reg?', 'What is a right?'),
@@ -562,6 +569,7 @@ const WEATHER: Unit = {
   blurb: B('Sonnig, reënerig, winderig: en die vier seisoene van die jaar.', 'Sunny, rainy, windy: and the four seasons of the year.'),
   pic: 'sun-behind-cloud',
   ages: ['6-8'],
+  caps: [{ grade: 1, term: 1, subject: 'Life Skills', topic: 'Beginning Knowledge: The weather' }, { grade: 2, term: 2, subject: 'Life Skills', topic: 'Beginning Knowledge: Seasons' }],
   pages: [
     {
       title: B('Die weer', 'The weather'),
@@ -630,6 +638,7 @@ const NEEDS_FOOD: Unit = {
   blurb: B('Water, lug en kos, en hoe ons kos vars hou.', 'Water, air and food, and how we keep food fresh.'),
   pic: 'red-apple',
   ages: ['6-8'],
+  caps: [{ grade: 2, term: 1, subject: 'Life Skills', topic: 'Beginning Knowledge: What do we need to live?' }, { grade: 1, term: 3, subject: 'Life Skills', topic: 'Beginning Knowledge: Food' }],
   pages: [
     {
       title: B('Wat ons nodig het', 'What we need'),
@@ -692,6 +701,7 @@ const FOOD_GROUPS: Unit = {
   blurb: B('Wat is op ŉ gesonde bord?', 'What goes on a healthy plate?'),
   pic: 'fork-and-knife-with-plate',
   ages: ['6-8'],
+  caps: [{ grade: 3, term: 2, subject: 'Life Skills', topic: 'Beginning Knowledge: Healthy eating habits (food groups)' }],
   pages: [
     {
       title: B('Vrugte en groente', 'Fruit and vegetables'),

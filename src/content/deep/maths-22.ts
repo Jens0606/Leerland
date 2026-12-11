@@ -168,6 +168,7 @@ const u11: Unit = {
   blurb: B('Wat kan jy by die snoepwinkel koop?', 'What can you buy at the tuck shop?'),
   pic: 'coin',
   ages: ['6-8'],
+  caps: [{ grade: 1, term: 3, subject: 'Mathematics', topic: 'Numbers, Operations and Relationships: money (coins and notes), problems to R10' }, { grade: 1, term: 4, subject: 'Mathematics', topic: 'Numbers, Operations and Relationships: money to R20' }],
   pages: [
     {
       title: B('Munte', 'Coins'),
@@ -235,6 +236,7 @@ const u12: Unit = {
   blurb: B('Kyk wat herhaal en sê wat volgende kom.', 'Spot what repeats and say what comes next.'),
   pic: 'zebra',
   ages: ['6-8'],
+  caps: [{ grade: 1, term: 1, subject: 'Mathematics', topic: 'Patterns, Functions and Algebra: copy and extend patterns' }, { grade: 1, term: 3, subject: 'Mathematics', topic: 'Patterns, Functions and Algebra: number patterns to 80' }],
   pages: [
     {
       title: B("Wat is 'n patroon?", 'What is a pattern?'),
@@ -300,6 +302,7 @@ const u13: Unit = {
   blurb: B('Bo-op, onder, links, regs: waar is dit?', 'On top, under, left, right: where is it?'),
   pic: 'compass',
   ages: ['6-8'],
+  caps: [{ grade: 1, term: 1, subject: 'Mathematics', topic: 'Space and Shape (Geometry): position and direction' }, { grade: 1, term: 4, subject: 'Mathematics', topic: 'Space and Shape (Geometry): give and follow directions' }],
   pages: [
     {
       title: B('Waar is dit?', 'Where is it?'),
@@ -365,6 +368,7 @@ const u14: Unit = {
   blurb: B('Wat rol, wat gly en hoeveel sye het dit?', 'What rolls, what slides and how many sides?'),
   pic: 'soccer-ball',
   ages: ['6-8'],
+  caps: [{ grade: 1, term: 2, subject: 'Mathematics', topic: 'Space and Shape (Geometry): 2-D shapes (circles, triangles, squares)' }, { grade: 1, term: 3, subject: 'Mathematics', topic: 'Space and Shape (Geometry): 3-D objects (ball and box shapes)' }],
   pages: [
     {
       title: B('Bal, boks en blik', 'Ball, box and tin'),
@@ -439,6 +443,7 @@ const u15: Unit = {
   blurb: B('Vou die vorm: pas die twee helftes?', 'Fold the shape: do the two halves match?'),
   pic: 'butterfly',
   ages: ['6-8'],
+  caps: [{ grade: 1, term: 3, subject: 'Mathematics', topic: 'Space and Shape (Geometry): symmetry of the body and of shapes' }],
   pages: [
     {
       title: B('Twee helftes', 'Two halves'),
@@ -511,6 +516,7 @@ const u16: Unit = {
   blurb: B('Gister, vandag, môre en al die dae van die week.', 'Yesterday, today, tomorrow and all the days of the week.'),
   pic: 'calendar',
   ages: ['6-8'],
+  caps: [{ grade: 1, term: 1, subject: 'Mathematics', topic: 'Measurement: time (days, months, calendar)' }, { grade: 1, term: 4, subject: 'Mathematics', topic: 'Measurement: time vocabulary' }],
   pages: [
     {
       title: B('Gister, vandag, môre', 'Yesterday, today, tomorrow'),
@@ -585,6 +591,7 @@ const u17: Unit = {
   blurb: B('Langer, swaarder, vol en leeg, en prentgrafieke.', 'Longer, heavier, full and empty, and picture graphs.'),
   pic: 'straight-ruler',
   ages: ['6-8'],
+  caps: [{ grade: 1, term: 2, subject: 'Mathematics', topic: 'Measurement: length (informal units)' }, { grade: 1, term: 3, subject: 'Mathematics', topic: 'Measurement: mass and capacity (informal)' }, { grade: 1, term: 2, subject: 'Mathematics', topic: 'Data Handling: sort objects and picture graphs' }],
   pages: [
     {
       title: B('Langer en korter', 'Longer and shorter'),
@@ -667,6 +674,7 @@ const u18: Unit = {
   blurb: B('Tiene en ene, groter en kleiner, en verby 100.', 'Tens and ones, greater and smaller, and past 100.'),
   pic: 'input-numbers',
   ages: ['6-8'],
+  caps: [{ grade: 2, term: 1, subject: 'Mathematics', topic: 'Numbers, Operations and Relationships: count, compare and place value of 2-digit numbers' }, { grade: 2, term: 4, subject: 'Mathematics', topic: 'Numbers, Operations and Relationships: numbers to 200, ordinals to twentieth' }],
   pages: [
     {
       title: B('Tiene en ene', 'Tens and ones'),
@@ -750,6 +758,7 @@ const u19: Unit = {
   blurb: B('Spring op die getallelyn en breek getalle op.', 'Jump on the number line and break numbers up.'),
   pic: 'abacus',
   ages: ['6-8'],
+  caps: [{ grade: 2, term: 3, subject: 'Mathematics', topic: 'Numbers, Operations and Relationships: add and subtract to 75' }, { grade: 2, term: 4, subject: 'Mathematics', topic: 'Numbers, Operations and Relationships: add and subtract to 99' }],
   pages: [
     {
       title: B('Spring om te tel', 'Jump to add'),
@@ -825,6 +834,7 @@ const u20: Unit = {
   blurb: B('Vinnig reken in jou kop met slim truuks.', 'Calculate fast in your head with clever tricks.'),
   pic: 'brain',
   ages: ['6-8'],
+  caps: [{ grade: 2, term: 1, subject: 'Mathematics', topic: 'Numbers, Operations and Relationships: mental maths and number combinations' }, { grade: 2, term: 2, subject: 'Mathematics', topic: 'Numbers, Operations and Relationships: add and subtract multiples of 10' }],
   pages: [
     {
       title: B('10 meer, 10 minder', '10 more, 10 less'),

@@ -84,6 +84,7 @@ const U1: Unit = {
   blurb: B('Daar is net een van jou!', 'There is only one of you!'),
   pic: 'fingerprint',
   ages: ['6-8'],
+  caps: [{ grade: 1, term: 1, subject: 'Life Skills', topic: 'Beginning Knowledge: Me (personal information, unique, same and different)' }],
   pages: [
     P('Ek is uniek|I am unique', 'Daar is net een van jou! Jy is uniek. Jou vingerafdruk is anders as almal s’n.|There is only one of you! You are unique. Your fingerprint is different from everyone’s.', 'fingerprint', 'Selfs tweelinge het verskillende vingerafdrukke.|Even twins have different fingerprints.'),
     P('My besonderhede|My details', 'My naam, my ouderdom, my adres en my foonnommer is my persoonlike inligting.|My name, my age, my address and my phone number are my personal details.', 'identification-card'),
@@ -119,6 +120,7 @@ const U2: Unit = {
   blurb: B('Reëls, groet en vriendelik wees.', 'Rules, greeting and being kind.'),
   pic: 'school',
   ages: ['6-8'],
+  caps: [{ grade: 1, term: 1, subject: 'Life Skills', topic: 'Beginning Knowledge: At school' }, { grade: 1, term: 3, subject: 'Life Skills', topic: 'Beginning Knowledge: Manners and responsibilities' }],
   pages: [
     P('My skool|My school', 'By die skool is daar ’n onderwyser en ’n hoof. Die hoof lei die skool. Die onderwyser leer ons.|At school there is a teacher and a principal. The principal leads the school. The teacher teaches us.', 'school'),
     P('Klasreëls|Class rules', 'Ons het klasreëls. Luister mooi. Wag jou beurt. Deel met ander.|We have class rules. Listen well. Wait your turn. Share with others.', 'raised-hand', 'Reëls help ons om veilig te bly.|Rules help us stay safe.'),
@@ -154,6 +156,7 @@ const U3: Unit = {
   blurb: B('Ouma, oom, niggie en jy.', 'Gran, uncle, cousin and you.'),
   pic: 'family-man-woman-girl-boy',
   ages: ['6-8'],
+  caps: [{ grade: 1, term: 2, subject: 'Life Skills', topic: 'Beginning Knowledge: My family' }],
   pages: [
     P('Wat is ’n gesin?|What is a family?', '’n Gesin is mense wat saam bly en vir mekaar omgee. Gesinne is nie almal dieselfde nie.|A family is people who live together and care for each other. Families are not all the same.', 'family-man-woman-girl-boy'),
     P('My naby gesin|My close family', 'Ma, pa, boetie en sussie is my naby gesin. My ma en pa is my ouers.|Mum, dad, brother and sister are my close family. My mum and dad are my parents.', 'family-adult-adult-child-child'),
@@ -189,6 +192,7 @@ const U4: Unit = {
   blurb: B('Waar bly mense, en hoe vind ek my pad?', 'Where do people live, and how do I find my way?'),
   pic: 'house-with-garden',
   ages: ['6-8'],
+  caps: [{ grade: 1, term: 4, subject: 'Life Skills', topic: 'Beginning Knowledge: Homes' }, { grade: 1, term: 4, subject: 'Life Skills', topic: 'Beginning Knowledge: Picture maps' }],
   pages: [
     P('Verskillende huise|Different homes', 'Mense bly in huise, woonstelle, hutte en blikhuise. Elke huis gee skuiling teen reën en son.|People live in houses, flats, huts and tin homes. Every home gives shelter from rain and sun.', 'houses', 'Sommige huise is van modder gemaak.|Some homes are made of mud.'),
     P('Waarvan is huise gemaak?|What are homes made of?', 'Ons bou met bakstene, hout, sink, modder en plastiek. Die weer help ons kies.|We build with bricks, wood, zinc sheets, mud and plastic. The weather helps us choose.', 'brick'),
@@ -224,6 +228,7 @@ const U5: Unit = {
   blurb: B('Slaap, was, eet en speel.', 'Sleep, wash, eat and play.'),
   pic: 'toothbrush',
   ages: ['6-8'],
+  caps: [{ grade: 1, term: 1, subject: 'Life Skills', topic: 'Beginning Knowledge: Healthy habits' }],
   pages: [
     P('Slaap|Sleep', 'Ons slaap elke nag. Slaap gee ons energie. Ons groei terwyl ons slaap.|We sleep every night. Sleep gives us energy. We grow while we sleep.', 'sleeping-face', 'Kinders het ongeveer tien uur slaap nodig.|Children need about ten hours of sleep.'),
     P('Skoon bly|Staying clean', 'Was jou hande met seep en water. Was na die toilet en voor jy eet. Borsel jou tande en bad gereeld.|Wash your hands with soap and water. Wash after the toilet and before you eat. Brush your teeth and bath often.', 'soap'),
@@ -259,6 +264,7 @@ const U6: Unit = {
   blurb: B('Wat is binne my, en hoe voel ek die wêreld?', 'What is inside me, and how do I sense the world?'),
   pic: 'brain',
   ages: ['6-8'],
+  caps: [{ grade: 1, term: 2, subject: 'Life Skills', topic: 'Beginning Knowledge: My body (parts, organs, senses)' }],
   pages: [
     P('My liggaam|My body', 'Ek het ’n kop, ’n lyf, arms en bene. Gewrigte laat my buig: my elmboog, my knie en my vingers.|I have a head, a body, arms and legs. Joints let me bend: my elbow, my knee and my fingers.', 'footprints'),
     P('Binne my|Inside me', 'Ek kan nie my organe sien nie. Die brein dink. Die hart pomp bloed. Die longe haal asem. Die maag maak kos sag. Raak aan die kolle!|I cannot see my organs. The brain thinks. The heart pumps blood. The lungs breathe. The stomach softens food. Tap the dots!', 'brain', 'Jou hart klop meer as honderd duisend keer per dag.|Your heart beats more than a hundred thousand times a day.', BODY),
@@ -294,6 +300,7 @@ const U7: Unit = {
   blurb: B('Kieme, skoon water en veilige kos.', 'Germs, clean water and safe food.'),
   pic: 'face-with-medical-mask',
   ages: ['6-8'],
+  caps: [{ grade: 2, term: 1, subject: 'Life Skills', topic: 'Beginning Knowledge: Healthy lifestyle' }, { grade: 1, term: 2, subject: 'Life Skills', topic: 'Beginning Knowledge: Keeping my body safe (protect against illness)' }],
   pages: [
     P('Nies en hoes|Sneezing and coughing', 'Kieme is baie klein. Hulle versprei as ons nies of hoes. Nies in jou elmboog of ’n sakdoek.|Germs are very small. They spread when we sneeze or cough. Sneeze into your elbow or a tissue.', 'sneezing-face'),
     P('Skoon kos en water|Clean food and water', 'Was vrugte en groente. Kook water as dit nie skoon is nie. Hou kos toe teen vlieë en hou melk koud.|Wash fruit and vegetables. Boil water if it is not clean. Cover food against flies and keep milk cold.', 'fly'),
@@ -329,6 +336,7 @@ const U8: Unit = {
   blurb: B('Wat doen jy as iemand seerkry?', 'What do you do when someone gets hurt?'),
   pic: 'adhesive-bandage',
   ages: ['6-8'],
+  caps: [{ grade: 3, term: 1, subject: 'Life Skills', topic: 'Beginning Knowledge: Health education (first aid)' }],
   pages: [
     P('Eerstehulp|First aid', 'Eerstehulp is die eerste hulp as iemand seerkry. Roep altyd ’n grootmens.|First aid is the first help when someone is hurt. Always call a grown-up.', 'adhesive-bandage'),
     P('Wond of snit|A cut', 'Was ’n klein sny met skoon water. Plak ’n pleister op. Raak nie ander se bloed aan nie.|Wash a small cut with clean water. Put a plaster on. Do not touch another person’s blood.', 'drop-of-blood'),
@@ -364,6 +372,7 @@ const U9: Unit = {
   blurb: B('My liggaam is myne. Ek mag nee sê.', 'My body is mine. I may say no.'),
   pic: 'raised-hand',
   ages: ['6-8'],
+  caps: [{ grade: 1, term: 2, subject: 'Life Skills', topic: 'Beginning Knowledge: Keeping my body safe' }, { grade: 3, term: 1, subject: 'Life Skills', topic: 'Beginning Knowledge: Keeping my body safe' }],
   pages: [
     P('My liggaam is myne|My body is mine', 'My liggaam is myne. Niemand mag my seermaak nie. Ek mag nee sê.|My body is mine. Nobody may hurt me. I may say no.', 'raised-hand'),
     P('My gevoel sê|My feelings tell me', 'Ek het ja-gevoelens en nee-gevoelens. As iets nie reg voel nie, vertrou ek my gevoel.|I have yes feelings and no feelings. When something does not feel right, I trust my feeling.', 'red-heart'),
@@ -399,6 +408,7 @@ const U10: Unit = {
   blurb: B('Warm potte, medisyne en noodnommers.', 'Hot pots, medicine and emergency numbers.'),
   pic: 'police-car-light',
   ages: ['6-8'],
+  caps: [{ grade: 1, term: 2, subject: 'Life Skills', topic: 'Beginning Knowledge: Safety at home' }],
   pages: [
     P('In die kombuis|In the kitchen', 'Vuur, warm potte en skerp messe is gevaarlik. Raak dit net aan met ’n grootmens.|Fire, hot pots and sharp knives are dangerous. Only touch them with a grown-up.', 'cooking'),
     P('Medisyne en gif|Medicine and poison', 'Net ’n grootmens gee medisyne. Gif het ’n waarskuwingsteken, soos ’n doodskop. Proe of drink dit nooit.|Only a grown-up gives medicine. Poison has a warning sign, like a skull. Never taste or drink it.', 'skull-and-crossbones'),
