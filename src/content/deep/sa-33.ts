@@ -170,7 +170,7 @@ const elections: Unit = {
           { id: 'header', x: 130, y: 43, name: B(`Stembrief: bokant`, `Ballot paper: the top`), info: B(`Die stembrief wys die verkiesing se naam en die datum.`, `The ballot paper shows the name of the election and the date.`) },
           { id: 'logo', x: 62, y: 122, name: B(`Party-embleem`, `Party logo`), info: B(`Elke party het 'n embleem en naam om jou te help kies.`, `Each party has a logo and a name to help you choose.`) },
           { id: 'name', x: 126, y: 122, name: B(`Party-naam`, `Party name`), info: B(`Die party se naam staan langs sy embleem.`, `The party's name is beside its logo.`) },
-          { id: 'x', x: 195, y: 160, name: B(`Jou kruisie (X)`, `Your cross (X)`), info: B(`Jy maak een X in die blokkie langs die party van jou keuse.`, `You make one X in the box beside the party of your choice.`) },
+          { id: 'x', x: 198, y: 150, name: B(`Jou kruisie (X)`, `Your cross (X)`), info: B(`Jy maak een X in die blokkie langs die party van jou keuse.`, `You make one X in the box beside the party of your choice.`) },
           { id: 'ink', x: 316, y: 56, name: B(`Duim met ink`, `Thumb with ink`), info: B(`Na jy gestem het, merk die verkiesingswerker jou duim met ink. Dit wys dat jy gestem het.`, `After you vote, the election worker marks your thumb with ink. It shows that you have voted.`) },
           { id: 'box', x: 320, y: 205, name: B(`Stembus`, `Ballot box`), info: B(`Jy vou jou stembrief toe en gooi dit in die verseëlde stembus.`, `You fold your ballot paper and put it in the sealed ballot box.`) },
         ],

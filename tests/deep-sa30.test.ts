@@ -17,7 +17,7 @@ describe('sa coverage round', () => {
   it('has the new units, with unique ids across the course', () => {
     const all = [...OLD, ...NEW];
     expect(new Set(all.map((u) => u.id)).size).toBe(all.length);
-    expect(NEW.length).toBe(15);
+    expect(NEW.length).toBe(16);
   });
   it('tags every unit of the course with CAPS topics', () => {
     for (const u of [...OLD, ...NEW]) {
