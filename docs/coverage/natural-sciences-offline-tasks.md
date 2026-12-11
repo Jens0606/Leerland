@@ -55,7 +55,7 @@ Rubric:
 - Keeps the amounts of sugar and water equal
 - Times each test with a stopwatch and repeats once
 - Draws a bar graph of the times
-- Explains the result using what he knows about particles
+- Explains the result using what they know about particles
 
 ## 6. Skei ’n mengsel / Separate a mixture
 
