@@ -6,6 +6,7 @@ import { say } from '../voice/player';
 import { button, h, icon } from './dom';
 import { avatar, langSwitch, speaker, starBadge } from './common';
 import { totalHave } from '../wallet';
+import { childProfiles } from '../testmode';
 import { askPin } from './pinpad';
 
 export async function openParents(): Promise<void> {
@@ -28,8 +29,9 @@ export function profilesScreen(): Screen {
       chooseProfile(p);
       void say(helloText(lang(), word(p.animal)[lang()]));
       go('/start');
-    }, avatar(p, 'big'), h('span', { class: 'profile-name' }, p.name), starBadge(totalHave(p)));
+    }, avatar(p, 'big'), h('span', { class: 'profile-name' }, p.name), p.test ? h('span', { class: 'test-badge' }, ui('testBadge')) : null, starBadge(totalHave(p)));
     b.dataset.profile = p.id;
+    if (p.test) b.dataset.test = '1';
     grid.append(b);
   }
   if (state.profiles.length === 0) grid.append(h('p', { class: 'empty' }, ui('noChildren')));
@@ -39,7 +41,7 @@ export function profilesScreen(): Screen {
     h('header', { class: 'topbar' }, h('div', { class: 'bar-side' }, parentsButton()), h('div', { class: 'bar-mid' }), h('div', { class: 'bar-side right' }, langSwitch())),
     h('div', { class: 'spoken hero' }, h('h1', {}, t('whoPlays')), speaker(() => t('whoPlays'))),
     grid,
-    state.profiles.length > 0 ? h('div', { class: 'profiles-together' }, together) : null,
+    childProfiles(state.profiles).length > 0 ? h('div', { class: 'profiles-together' }, together) : null,
   );
   return { el };
 }

@@ -1,7 +1,7 @@
 // After a child taps their animal: choose the age level and how much of a
 // challenge it should be. The choice of last time is already selected, so
 // one tap on "Play" carries on.
-import { mapsOn } from '../games/levelplay';
+import { mapsOn, unlockAll } from '../games/levelplay';
 import { go, state, type Screen } from '../app';
 import { saveProfile } from '../db';
 import { t, ui } from '../i18n';
@@ -11,15 +11,6 @@ import { button, h, pic } from './dom';
 import { avatar, langSwitch, speaker, topBar } from './common';
 
 const AGE_PIC: Record<AgeBand, string> = { '3-5': 'baby-chick', '6-8': 'monkey', '9-11': 'owl' };
-
-/** Switched on by tests so that every level can be chosen. */
-function unlockAll(): boolean {
-  try {
-    return localStorage.getItem('leerland-unlock-all') === 'yes';
-  } catch {
-    return false;
-  }
-}
 
 export function startScreen(): Screen {
   const p = state.profile!;

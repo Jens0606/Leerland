@@ -2,7 +2,8 @@
 // with the stars from the learning games and the wood and stone that the
 // workers bring in. A canvas shows the farm; things are tapped, held and put
 // down; panels open for the shop, the workers, the store and the rest.
-import { go, state, type Screen } from '../app';
+import { go, refresh, state, type Screen } from '../app';
+import { testToolsButton } from '../ui/testtools';
 import { saveProfile } from '../db';
 import { hook } from '../hook';
 import { lang, t, type SayKey } from '../i18n';
@@ -101,7 +102,7 @@ export async function farmScreen(): Promise<Screen> {
   zoomOut.setAttribute('aria-label', 'Zoom out');
   stage.append(h('div', { class: 'farm-zooms' }, zoomIn, zoomOut), actions);
   const el = h('main', { class: 'screen farm' },
-    topBar({ title: t('farmTitle'), say: t('farmTitle'), right: [levelChip, waterChip, starChip] }),
+    topBar({ title: t('farmTitle'), say: t('farmTitle'), right: [levelChip, waterChip, starChip, testToolsButton(() => refresh(), () => farm)] }),
     mats, stage, modeBar, tools, toasts,
   );
 

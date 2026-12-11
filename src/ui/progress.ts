@@ -1,5 +1,6 @@
 // The parents' view of one child: how long they played, which games go well,
 // and the limit on play time. Behind the PIN; nothing here is for the child.
+import { reportRounds } from '../testmode';
 import { back, parentIsUnlocked, reloadProfiles, replace, state, unlockParent, type Screen } from '../app';
 import { listProgress, listRounds, saveProfile, type Profile } from '../db';
 import { GAMES, ISLANDS, game as gameOf } from '../games/registry';
@@ -102,13 +103,13 @@ function timeCard(p: Profile, time: PlayTime): HTMLElement {
 
 export async function progressScreen(args: string[]): Promise<Screen> {
   const p = state.profiles.find((x) => x.id === args[0]);
-  if (!parentIsUnlocked() || !p) {
+  if (!parentIsUnlocked() || !p || p.test) {
     replace('/parents');
     return { el: h('main', {}) };
   }
   unlockParent();
   const now = Date.now();
-  const [rounds, progress, time] = await Promise.all([listRounds(p.id), listProgress(p.id), loadPlayTime(p.id)]);
+  const [rounds, progress, time] = await Promise.all([listRounds(p.id).then((r) => reportRounds(p, r)), listProgress(p.id), loadPlayTime(p.id)]);
   const order = ISLANDS.flatMap((i) => GAMES.filter((g) => g.island === i.id));
   const r = report(rounds, progress, order.map((g) => ({ id: g.id, island: g.island, picker: g.picker, bands: g.bands, fun: g.fun })));
   const names = (ids: string[]) => ids.map((id) => t(gameOf(id)!.title)).join(', ');

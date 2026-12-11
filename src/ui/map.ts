@@ -1,4 +1,5 @@
 // The world map: one island for each area of learning.
+import { testToolsButton } from './testtools';
 import { go, state, type Screen } from '../app';
 import { t, type SayKey } from '../i18n';
 import { say } from '../voice/player';
@@ -120,7 +121,7 @@ export async function mapScreen(): Promise<Screen> {
   sea.dataset.tiles = String(sea.querySelectorAll('.island').length);
   const title: SayKey = 'chooseIsland';
   const el = h('main', { class: 'screen map' },
-    topBar({ back: () => go('/profiles'), right: [playerChip(), journeyButton(), langSwitch(), parentsButton()] }),
+    topBar({ back: () => go('/profiles'), right: [playerChip(), testToolsButton(), journeyButton(), langSwitch(), parentsButton()] }),
     h('div', { class: 'spoken hero' }, h('h1', {}, t(title)), speaker(() => t(title))),
     await mapShortcuts(),
     sea,
