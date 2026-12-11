@@ -117,6 +117,104 @@ const san: Unit = {
   ],
 };
 
+// ───────────── Khoikhoi herders ─────────────
+const khoikhoi: Unit = {
+  id: 'sa-khoikhoi-herders',
+  title: B(`Die Khoikhoi: herders met matjieshuise`, `The Khoikhoi: herders with mat huts`),
+  blurb: B(`Hoe het mense met skape en beeste in die suide en weste van Suid-Afrika gewoon?`, `How did people with sheep and cattle live in the south and west of South Africa?`),
+  pic: 'ox',
+  ages: ['6-8', '9-11'],
+  caps: [
+    { grade: 5, term: 1, subject: 'Social Sciences', topic: 'Khoikhoi herders: pastoral life, huts, livestock and leadership' },
+    { grade: 5, term: 1, subject: 'Social Sciences', topic: 'How San and Khoikhoi shared the land' },
+  ],
+  pages: [
+    {
+      title: B(`Mense van die troppe`, `People of the herds`),
+      pic: 'ox',
+      text: B(
+        `Die Khoikhoi (ook Khoekhoe geskryf) was herders. Die woord beteken ongeveer "mense". Hulle het skape met dik stertte en beeste met lang horings aangehou. Omtrent 2 000 jaar gelede het hulle in die weste en suide van die land begin woon, waar die gras en water hulle vee kon voed.\n\nVroeër boeke het soms 'n beledigende naam vir hierdie mense gebruik. Ons gebruik nie daardie woord nie. Ons gebruik die naam wat die mense self gebruik: Khoekhoe. Respek begin by die naam.`,
+        `The Khoikhoi (also spelt Khoekhoe) were herders. The word means roughly "people". They kept fat-tailed sheep and long-horned cattle. About 2 000 years ago they began to live in the west and south of the country, where the grass and water could feed their livestock.\n\nOlder books sometimes used an insulting name for these people. We do not use that word. We use the name the people use themselves: Khoekhoe. Respect begins with the name.`,
+      ),
+    },
+    {
+      title: B(`Matjieshuise en trekkampe`, `Mat huts and moving camps`),
+      pic: 'hut',
+      diagram: {
+        svg:
+          `<rect x="0" y="0" width="400" height="300" fill="#e9efd8"/>` +
+          `<ellipse cx="200" cy="150" rx="150" ry="112" fill="#d9c97c" fill-opacity="0.5" stroke="#8a7a3c" stroke-width="2" stroke-dasharray="7 5"/>` +
+          [0, 1, 2, 3, 4, 5, 6, 7].map((i) => { const a = (i / 8) * Math.PI * 2; const x = 200 + 118 * Math.cos(a); const y = 150 + 84 * Math.sin(a); return `<path d="M${x - 17} ${y + 10} Q${x} ${y - 28} ${x + 17} ${y + 10} Z" fill="#c9a55a" stroke="#333" stroke-width="2"/>`; }).join('') +
+          `<ellipse cx="200" cy="150" rx="56" ry="38" fill="#cfe0a0" stroke="#333" stroke-width="2"/>` +
+          `<ellipse cx="184" cy="146" rx="9" ry="6" fill="#f5f5f5" stroke="#333" stroke-width="1.5"/><ellipse cx="204" cy="156" rx="9" ry="6" fill="#f5f5f5" stroke="#333" stroke-width="1.5"/><ellipse cx="216" cy="142" rx="10" ry="7" fill="#a56d3b" stroke="#333" stroke-width="1.5"/><ellipse cx="190" cy="160" rx="10" ry="7" fill="#a56d3b" stroke="#333" stroke-width="1.5"/>` +
+          `<g transform="translate(330 232)"><ellipse cx="0" cy="0" rx="22" ry="12" fill="#a56d3b" stroke="#333" stroke-width="2"/><path d="M-16 -8 Q0 -30 16 -8 Z" fill="#c9a55a" stroke="#333" stroke-width="2"/></g>`,
+        parts: [
+          { id: 'hut', x: 318, y: 150, name: B(`Matjieshuis`, `Mat hut`), info: B(`Riet-matte oor geboë stokke vorm 'n koepelvormige huis. Dit is ligtyd en maklik om af te breek.`, `Reed mats over bent poles form a dome-shaped house. It is light and easy to take down.`) },
+          { id: 'circle', x: 200, y: 66, name: B(`Sirkel van huise`, `Circle of huts`), info: B(`Die huise staan in 'n ring. Dit is die kamp of kraal.`, `The huts stand in a ring. This is the camp or kraal.`) },
+          { id: 'sheep', x: 184, y: 146, name: B(`Skape in die middel`, `Sheep in the middle`), info: B(`Snags is die diere veilig in die middel.`, `At night the animals are safe in the middle.`) },
+          { id: 'cattle', x: 216, y: 142, name: B(`Beeste`, `Cattle`), info: B(`Beeste gee melk en vleis en is 'n teken van rykdom.`, `Cattle give milk and meat and are a sign of wealth.`) },
+          { id: 'ox', x: 330, y: 232, name: B(`Os met pak`, `Ox with a load`), info: B(`Ossies het die matte en stokke gedra as die kamp getrek het.`, `Oxen carried the mats and poles when the camp moved.`) },
+          { id: 'grass', x: 62, y: 198, name: B(`Weiveld`, `Grazing land`), info: B(`Wanneer die gras opraak, trek die kamp na nuwe weiding.`, `When the grass runs out, the camp moves to new grazing.`) },
+        ],
+      },
+      text: B(
+        `Khoikhoi het in matjieshuise gewoon, koepelvormig met riet-matte oor geboë stokke. Die vroue het gewoonlik die huise gebou en herstel. Die huise het in 'n ring gestaan, met die diere in die middel, veilig in die nag.\n\nOmdat die vee gras en water nodig gehad het, het die kamp van tyd tot tyd getrek. Dan is die matte en stokke afgehaal en op ossies gelaai, en by die nuwe weiding weer opgesit. Tik op die diagram om die dele te sien.`,
+        `The Khoikhoi lived in mat huts, dome-shaped with reed mats over bent poles. The women usually built and repaired the huts. The huts stood in a ring, with the animals in the middle, safe at night.\n\nBecause the livestock needed grass and water, the camp moved from time to time. Then the mats and poles were taken off and loaded onto oxen, and put up again at the new grazing. Tap the diagram to see the parts.`,
+      ),
+    },
+    {
+      title: B(`Melk, vleis en veldkos`, `Milk, meat and veld food`),
+      pic: 'baby-bottle',
+      text: B(
+        `Melk was die belangrikste kos, vars of suur gemaak. Hulle het ook vleis geëet, maar nie elke dag nie, want hul diere was hul rykdom. Vroue het wortels, bolle, bessies en ander veldkos gaan soek. Soms het mans gejag.\n\nHulle het klere van leer en velle gemaak en versier met krale van strussie-eierdop, been en koper. Hulle het ook klei-potte, leerwerk en been-gereedskap gemaak. Hulle het beeste soms as pakdiere en selfs as rydiere gebruik.`,
+        `Milk was the most important food, fresh or soured. They also ate meat, but not every day, because their animals were their wealth. Women went to find roots, bulbs, berries and other veld food. Sometimes the men hunted.\n\nThey made clothes of leather and skins and decorated them with beads of ostrich eggshell, bone and copper. They also made clay pots, leatherwork and bone tools. They sometimes used cattle as pack animals and even to ride.`,
+      ),
+    },
+    {
+      title: B(`Gesin, klan en leier`, `Family, clan and leader`),
+      pic: 'busts-in-silhouette',
+      text: B(
+        `Families het saam in 'n klan gewoon. Elke klan het 'n leier gehad, soms 'n hoofman of 'n opperhoof, wat raad gekry het van die ouer mense. Hy het geskille besleg en gehelp besluit wanneer en waarheen die kamp trek.\n\nRykdom is in vee gemeet. 'n Man met baie beeste en skape het aansien gehad en kon ander help. Vee is ook by troues, seremonies en ruilhandel gebruik. 'n Droogte kon 'n klan se rykdom baie vinnig laat verdwyn.`,
+        `Families lived together in a clan. Each clan had a leader, sometimes a headman or a chief, who took advice from the older people. He settled disputes and helped to decide when and where the camp would move.\n\nWealth was measured in livestock. A man with many cattle and sheep had standing and could help others. Livestock was also used at weddings, ceremonies and for barter. A drought could make a clan's wealth disappear very quickly.`,
+      ),
+    },
+    {
+      title: B(`Ruil en saamleef`, `Trading and sharing the land`),
+      pic: 'handshake',
+      text: B(
+        `Khoikhoi het ook met ander groepe handel gedryf. Hulle het vee en velle verruil vir yster, koper en krale. Toe skepe aan die Kaap gestop het, het hulle skape en beeste vir koper, tabak en krale geruil.\n\nHulle het baie dieselfde streke as die San gedeel, en albei het die veld goed gekeer. Later het meer landbouers en koloniste gekom en weiveld en water vir hulself gevat. Dit het die lewe van die Khoikhoi en die San baie verander, en dit is deel van ons geskiedenis wat ons eerlik moet vertel.`,
+        `The Khoikhoi also traded with other groups. They swapped livestock and skins for iron, copper and beads. When ships stopped at the Cape, they swapped sheep and cattle for copper, tobacco and beads.\n\nThey shared many of the same regions as the San, and both knew the veld well. Later more farmers and colonists came and took grazing and water for themselves. This changed the lives of the Khoikhoi and the San a great deal, and it is part of our history that we must tell honestly.`,
+      ),
+    },
+  ],
+  asks: [
+    Q(1, `Watter diere het die Khoikhoi aangehou?`, `Which animals did the Khoikhoi keep?`, `Skape en beeste`, `Sheep and cattle`, [`Perde en kamele`, `Varke en kalkoene`, `Leeus en olifante`], [`Horses and camels`, `Pigs and turkeys`, `Lions and elephants`], `Hulle was herders.`, `They were herders.`),
+    Q(1, `Waarvan is die Khoikhoi se huise gemaak?`, `What were the Khoikhoi's huts made of?`, `Riet-matte oor geboë stokke`, `Reed mats over bent poles`, [`Baksteen en sement`, `Staal en glas`, `Steen en beton`], [`Brick and cement`, `Steel and glass`, `Stone and concrete`], `Dit is matjieshuise.`, `They are mat huts.`),
+    Q(1, `Wat was die Khoikhoi se belangrikste kos?`, `What was the Khoikhoi's most important food?`, `Melk`, `Milk`, [`Rys`, `Brood`, `Vis`], [`Rice`, `Bread`, `Fish`], `Melk van die koeie en skape.`, `Milk from the cows and sheep.`),
+    Q(1, `Waarin is die Khoikhoi se rykdom gemeet?`, `What was the Khoikhoi's wealth measured in?`, `Vee`, `Livestock`, [`Goud`, `Banknote`, `Glasvensters`], [`Gold`, `Banknotes`, `Glass windows`], `Hoe meer vee, hoe ryker.`, `The more livestock, the richer.`),
+    Q(2, `Hoekom was die matjieshuise maklik om te trek?`, `Why were the mat huts easy to move?`, `Matte en stokke is op ossies gelaai`, `Mats and poles went on oxen`, [`Hulle is aan die grond vasgemaak`, `Hulle was van swaar klip gemaak`, `Hulle is nooit ooit verskuif nie`], [`They were fixed to the ground`, `They were made of heavy stone`, `They were never moved at all`], `Ligte materiaal maak trek maklik.`, `Light material makes moving easy.`),
+    Q(2, `Watter diere het die matte gedra?`, `Which animals carried the mats?`, `Ossies`, `Oxen`, [`Skape`, `Leeus`, `Voëls`], [`Sheep`, `Lions`, `Birds`], `Beeste is sterk genoeg om te dra.`, `Cattle are strong enough to carry loads.`),
+    Q(2, `Wat het die vroue gewoonlik gedoen?`, `What did the women usually do?`, `Huise gebou en kos gesoek`, `Built huts and gathered food`, [`Groot handelskepe bestuur`, `Gewere vir al die jagters gemaak`, `Die eerste spoorlyne gebou`], [`Sailed the big trading ships`, `Made guns for all the hunters`, `Built the first railway lines`], `Hulle het baie sleutelwerk gedoen.`, `They did a lot of key work.`),
+    Q(2, `Wat beteken "Khoekhoe" ongeveer?`, `Roughly what does "Khoekhoe" mean?`, `Mense`, `People`, [`Beeste`, `Bure`, `Berge`], [`Cattle`, `Neighbours`, `Mountains`], `Dit is hoe hulle hulself noem.`, `It is what they call themselves.`),
+    Q(2, `Hoekom het die Khoikhoi-kampe getrek?`, `Why did Khoikhoi camps move?`, `Die vee het gras nodig gehad`, `The livestock needed grass`, [`Hulle het graag skool toe gegaan`, `Hulle het die see gesoek`, `Hulle was bang vir die bure`], [`They enjoyed going to school`, `They were looking for the sea`, `They feared the neighbours`], `Weiding het opgeraak.`, `The grazing ran out.`),
+    Q(2, `Wat het die Khoikhoi aan skepe by die Kaap verruil?`, `What did the Khoikhoi swap with ships at the Cape?`, `Skape en beeste vir koper`, `Sheep and cattle for copper`, [`Mielies vir splinternuwe motors`, `Goud vir nuwe rekenaars`, `Water vir elektriese ligte`], [`Maize for brand new motor cars`, `Gold for new desktop computers`, `Water for electric light bulbs`], `Dit was ruilhandel.`, `It was barter.`),
+    Q(3, `Hoekom het die huise in 'n ring gestaan met diere in die middel?`, `Why did the huts stand in a ring with animals in the middle?`, `Diere was snags veilig`, `Animals were safe at night`, [`Dit het mooi vir toeriste gelyk`, `Die diere het elders geslaap`, `Dit het die koue wind gestop`], [`It looked pretty for tourists`, `The animals slept elsewhere`, `It kept out the cold wind`], `'n Ring is maklik om te beskerm.`, `A ring is easy to protect.`),
+    Q(3, `Hoekom het die Khoikhoi ook veldkos versamel?`, `Why did the Khoikhoi also gather veld food?`, `Om vee te spaar en kos te wissel`, `To save animals and add variety`, [`Hulle het glad nie van melk gehou nie`, `Hulle het geen diere gehad om te slag nie`, `Veldkos is in winkels verkoop`], [`They disliked milk a great deal`, `They had no animals to slaughter`, `Veld food was sold in the shops`], `Vee was rykdom, so min is geslag.`, `Livestock was wealth, so few were slaughtered.`),
+    Q(3, `Hoekom was 'n klan se leier belangrik?`, `Why was a clan's leader important?`, `Hy het geskille besleg en trek gelei`, `He settled disputes and led moves`, [`Hy het al die vee alleen besit`, `Hy het niks vir die klan gedoen nie`, `Hy het die groot skepe by die Kaap gebou`], [`He owned all of the livestock alone`, `He did nothing at all for the clan`, `He built the big ships at the Cape`], `Leiers het die klan saamgehou.`, `Leaders held the clan together.`),
+    Q(3, `Hoekom was 'n matjieshuis 'n goeie huis vir herders?`, `Why was a mat hut a good home for herders?`, `Lig en vinnig op- en afgesit`, `Light, quick to put up and down`, [`Dit was van soliede betonstene gebou`, `Dit was te swaar om ver te dra`, `Dit het geen dak of mure gehad nie`], [`It was built of solid concrete bricks`, `It was too heavy to carry far away`, `It had no roof or walls at all`], `Dit pas by 'n lewe op die trek.`, `It suits a life on the move.`),
+    Q(3, `Hoe noem ons mense wat met hul vee saamtrek?`, `What do we call people who move with their livestock?`, `Herders (pastoraliste)`, `Herders (pastoralists)`, [`Mynwerkers`, `Seevaarders`, `Skrywers`], [`Miners`, `Sailors`, `Writers`], `Pastoraal beteken met vee boer.`, `Pastoral means farming with livestock.`),
+    Q(3, `Hoekom vermy ons beledigende ou name vir die Khoikhoi?`, `Why do we avoid insulting old names for the Khoikhoi?`, `Ons gebruik die name wat mense self gebruik`, `We use the names people use themselves`, [`Die ou woorde is veel te lank`, `Hulle is in geen woordeboek nie`, `Niemand onthou hulle meer nie`], [`The old words are far too long`, `They are not in any dictionary`, `Nobody can remember them any more`], `Name dra waardigheid.`, `Names carry dignity.`),
+    Q(4, `Hoe verskil die Khoikhoi van die eerste landbouers?`, `How did the Khoikhoi differ from the first farmers?`, `Hulle het getrek met hul vee`, `They herded and moved around`, [`Hulle het veel meer gewasse as boere gekweek`, `Hulle het nooit enige diere besit nie`, `Hulle het nooit van die huis af getrek nie`], [`They grew far more crops than farmers`, `They never owned any animals`, `They never moved from their homes`], `Die belangrikste verskil was die lewenswyse.`, `The main difference was the way of life.`),
+    Q(4, `Hoe kon 'n droogte 'n Khoikhoi-klan benadeel?`, `How could a drought hurt a Khoikhoi clan?`, `Min gras en diere sterf`, `Little grass and animals die`, [`Meer gras en baie meer rykdom`, `Die huise sou groter word`, `Dit sou glad geen uitwerking hê nie`], [`More grass and a lot more wealth`, `The huts would grow bigger`, `It would have no effect at all`], `Vee is lewende rykdom.`, `Livestock is living wealth.`),
+    Q(4, `Waarom was beeste meer as net kos?`, `Why were cattle more than just food?`, `Rykdom, status en vervoer`, `Wealth, status and transport`, [`Hulle is net as troeteldiere gehou`, `Hulle is nooit regtig gebruik nie`, `Hulle was net vir in die tuin`], [`They were only kept as pets`, `They were never really used at all`, `They were only for the garden`], `Beeste het baie rolle gehad.`, `Cattle had many roles.`),
+    Q(4, `Watter stelling wys dat die San en Khoikhoi dieselfde land gedeel het?`, `Which statement shows that the San and Khoikhoi shared the same land?`, `Albei het dieselfde streke gebruik`, `Both used the same regions`, [`Hulle het in ander lande gewoon`, `Hulle het mekaar nooit gesien nie`, `Net een van die groepe het bestaan`], [`They lived in other countries`, `They never saw one another`, `Only one of the groups existed`], `Hulle het langs mekaar geleef.`, `They lived alongside each other.`),
+    Q(4, `Wat sê die Khoikhoi se ruil met skepe oor hulle?`, `What does the Khoikhoi's swapping with ships say about them?`, `Hulle wou kry wat hulle kort gehad het`, `They wanted what they lacked`, [`Hulle het niks ooit verhandel nie`, `Hulle was bang vir enige ruil`, `Hulle het alles gesteel wat hulle gehad het`], [`They never did any trading`, `They were afraid of swapping`, `They stole everything they had`], `Ruil is 'n teken van handelsvaardigheid.`, `Swapping shows trading skill.`),
+    Q(5, `'n Kudde van 20 melkkoeie gee elk 3 liter per dag. Hoeveel liter is dit in 'n week?`, `A herd of 20 milking cows gives 3 litres each per day. How many litres is that in a week?`, `420 liter`, `420 litres`, [`60 liter`, `140 liter`, `600 liter`], [`60 litres`, `140 litres`, `600 litres`], `20 × 3 = 60 per dag, en 60 × 7 = 420.`, `20 × 3 = 60 a day, and 60 × 7 = 420.`),
+    Q(5, `Hoekom beskerm gereelde trek die weiveld?`, `Why does regular moving protect the grazing?`, `Die gras kan weer groei`, `The grass can grow back`, [`Die diere eet dan veel meer`, `Die gras word altyd kleiner`, `Dit maak die grond harder`], [`The animals eat much more`, `The grass always shrinks`, `It makes the ground harder`], `Rus laat gras herstel.`, `Rest lets grass recover.`),
+    Q(5, `Waarom het afgekampte plase die Khoikhoi se lewe so moeilik gemaak?`, `Why did fenced farms make life so hard for the Khoikhoi?`, `Hulle het oop weiding en water nodig gehad`, `They needed open grazing and water`, [`Hulle wou self ook heinings bou`, `Hulle het nie meer enige vee besit nie`, `Hulle het alles by die plase gekoop`], [`They wanted to build fences as well`, `They no longer owned any livestock`, `They bought everything from the farms`], `Heinings het die trek en water afgesny.`, `Fences cut off moving and water.`),
+  ],
+};
+
 // ───────────── Life in a chiefdom ─────────────
 const chiefdom: Unit = {
   id: 'sa-chiefdom-life',
@@ -434,4 +532,4 @@ const mapWorld: Unit = {
     Q(5, `Watter stelling wys dat die wêreld omstreeks 1250 reeds verbind was?`, `Which statement shows that the world was already connected around 1250?`, `Krale uit Asië hier, ivoor uit Afrika daar`, `Asian beads here, African ivory there`, [`Elke land was heeltemal afgesny van ander`, `Daar was nog net een kontinent op aarde`, `Niemand het ooit oor die see gereis nie`], [`Every country was completely cut off from others`, `There was only one continent on earth`, `Nobody ever travelled over the sea`], `Handel het kontinente verbind lank voor Europese skepe.`, `Trade linked continents long before European ships.`),
   ],
 };
-export const UNITS_SA32: Unit[] = [san, chiefdom, mapRise, mapWorld];
+export const UNITS_SA32: Unit[] = [san, khoikhoi, chiefdom, mapRise, mapWorld];
