@@ -21,3 +21,189 @@ export interface Species {
   funAf: string; funEn: string; // one fun fact, 1–2 short sentences, true
   caps?: string;            // optional link to the CAPS animals/habitats topic
 }
+
+// ---------------------------------------------------------------------------
+// Added by the core part (state, simulation, view). The other parts only read these.
+// ---------------------------------------------------------------------------
+
+/** What a tile of the ground is made of (the "habitat" of an enclosure is the mix of these). */
+export type Terrain = 'grass' | 'savanna' | 'forest' | 'jungle' | 'sand' | 'snow' | 'rock' | 'mud' | 'water' | 'ocean';
+export type PathKind = 'dirt' | 'stone' | 'brick' | 'wood';
+export type FenceKind = 'wire' | 'wood' | 'stone' | 'glass' | 'moat' | 'mesh';
+export type StaffKind = 'keeper' | 'vet' | 'cleaner' | 'guide' | 'entertainer' | 'attendant';
+
+/** How a visitor looks: plain CSS colours, so that the sprite code needs no tables. */
+export interface VisitorLook {
+  skin: string;
+  hair: string;
+  shirt: string;
+  pants: string;
+  kid: boolean;
+  /** 0 none, 1 cap, 2 sun hat */
+  hat: 0 | 1 | 2;
+}
+
+export interface Placed {
+  id: number;
+  /** a catalogue id (src/zoo/catalogue.ts) */
+  kind: string;
+  /** the top (north) corner tile of its footprint */
+  x: number;
+  y: number;
+}
+
+export interface ZooAnimal {
+  id: number;
+  sp: string;
+  x: number;
+  y: number;
+  /** 0 starving .. 100 full */
+  food: number;
+  /** 0 .. 100 (never below 10: animals do not die) */
+  health: number;
+  /** 0 .. 100 */
+  happy: number;
+  /** 0 clean .. 100 filthy */
+  dirt: number;
+  /** days old; a baby until it is 3 days old */
+  age: number;
+  baby: boolean;
+  /** a walking target inside the enclosure */
+  tx: number;
+  ty: number;
+  /** seconds to stand still */
+  wait: number;
+  dir: 1 | -1;
+}
+
+export type Thought = 'hungry' | 'thirsty' | 'toilet' | 'tired' | 'love' | 'broke' | 'dirty' | 'scared' | 'pricey' | 'bored' | 'happy';
+
+export type Plan =
+  | { type: 'enter' }
+  | { type: 'item'; id: number; spot: number }
+  | { type: 'view'; ex: number }
+  | { type: 'leave' }
+  | { type: 'wander' };
+
+export interface ZooVisitor {
+  id: number;
+  look: VisitorLook;
+  x: number;
+  y: number;
+  /** the tiles still to walk (next first) */
+  route: Array<[number, number]>;
+  plan: Plan;
+  /** seconds to stand there doing something (looking, eating, sitting) */
+  busy: number;
+  hunger: number;
+  thirst: number;
+  bladder: number;
+  energy: number;
+  happy: number;
+  money: number;
+  /** game minutes spent in the zoo, and how long this guest wants to stay */
+  stayed: number;
+  stay: number;
+  seen: string[];
+  thought?: Thought;
+  thoughtLeft: number;
+  /** what species the thought is about ("love the lions") */
+  about?: string;
+  dir: 1 | -1;
+  /** a wander or walk that found no way */
+  stuck: number;
+}
+
+export interface ZooStaff {
+  id: number;
+  kind: StaffKind;
+  x: number;
+  y: number;
+  route: Array<[number, number]>;
+  /** what it is doing: an exhibit number, an animal id, a litter key or nothing */
+  job: { type: 'feed' | 'heal' | 'clean' | 'litter' | 'mind' | 'wander'; ex?: number; animal?: number; key?: string; item?: number } | null;
+  busy: number;
+  /** a look for the sprite (0..5) */
+  face: number;
+  dir: 1 | -1;
+  /** wage paid each day (set when hired) */
+  wage: number;
+  idle: number;
+}
+
+export interface ZooStats {
+  guestsToday: number;
+  guestsTotal: number;
+  incomeToday: number;
+  costToday: number;
+  bestDay: number;
+  babies: number;
+  /** all the dollars earned by learning activities */
+  learned: number;
+  /** all the dollars earned from guests */
+  guestMoney: number;
+  /** activities that paid */
+  rounds: number;
+  litterPicked: number;
+  animalsFed: number;
+  healed: number;
+}
+
+export interface ZooDay {
+  day: number;
+  guests: number;
+  income: number;
+  costs: number;
+  stars: number;
+}
+
+export interface Zoo {
+  v: number;
+  seed: number;
+  /** the random number generator's state */
+  rnd: number;
+  /** wall clock of the last time the zoo was looked at (ms) */
+  seen: number;
+  day: number;
+  /** minutes since midnight of the game day, 0..1439 */
+  minute: number;
+  dollars: number;
+  /** the entrance price */
+  price: number;
+  /** blocks of land owned, "bx,by" (a block is 12 x 12 tiles) */
+  land: string[];
+  ground: Record<string, Terrain>;
+  paths: Record<string, PathKind>;
+  fences: Record<string, { k: FenceKind; gate?: boolean }>;
+  items: Placed[];
+  animals: ZooAnimal[];
+  staff: ZooStaff[];
+  visitors: ZooVisitor[];
+  /** litter on the ground: tile key to how much */
+  litter: Record<string, number>;
+  nextId: number;
+  /** goes up with every change of the layout (the cached map is rebuilt) */
+  rev: number;
+  /** things opened early with "research" (species and catalogue ids) */
+  unlocked: string[];
+  /** the goals that have been paid */
+  goals: string[];
+  /** every species that has ever lived here (for goals) */
+  everKept: string[];
+  welcomed: boolean;
+  /** the first-visit hints that were shown (ids) */
+  hints: string[];
+  /** zoo rating 0..100 and the stars it gives (1..5) */
+  score: number;
+  stars: number;
+  /** the best rating reached (stars only go down gently: unlocks stay) */
+  bestStars: number;
+  /** how happy the guests that left were (0..100, a running average) */
+  mood: number;
+  stats: ZooStats;
+  history: ZooDay[];
+  /** staff are on strike (no dollars to pay wages) */
+  strike: boolean;
+  /** the short news of the last days, newest first */
+  news: string[];
+}
