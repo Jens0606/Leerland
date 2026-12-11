@@ -212,6 +212,9 @@ export async function openDeep(courseId: string): Promise<Screen> {
   const quiz = async () => {
     setPlayContext(ctx);
     setHook('quiz');
+    // the lesson is let go of before the first question is asked: letting go of it stops the voice, which would cut the question off
+    shown?.dispose?.();
+    shown = null;
     const s = await quizScreen(deepSpec(gid, { unit, lang: cl, spot, setting: ctx.setting, age: p.age, reread }));
     if (!gone) mount(s);
   };

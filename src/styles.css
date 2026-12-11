@@ -2713,3 +2713,5 @@ img.stop-pic { width: 1.7rem; height: 1.7rem; }
   .opt-speak { width: 2.6rem; height: 2.6rem; right: 0.25rem; }
   .option.has-read:not(.with-pic):not(.drawn) { padding-right: 3.2rem; padding-left: 3.2rem; }
 }
+/* the picture of a lesson question is small ("img.pic" fills its box, so it has to be named as strongly) */
+img.pic.deep-q-pic { width: clamp(4.5rem, 14vh, 8rem); height: clamp(4.5rem, 14vh, 8rem); }
