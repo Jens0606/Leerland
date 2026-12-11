@@ -341,4 +341,99 @@ const justice: Unit = {
   ],
 };
 
-export const UNITS_SA33: Unit[] = [meetings, elections, justice];
+
+// ───────────── Children's charters ─────────────
+const charters: Unit = {
+  id: 'sa-children-charters',
+  title: B(`Kinderhandveste: regte van kinders in die wêreld en in Suid-Afrika`, `Children's charters: the rights of children in the world and in South Africa`),
+  blurb: B(`Oorlewing, ontwikkeling, beskerming en deelname: vier groepe regte vir elke kind.`, `Survival, development, protection and participation: four groups of rights for every child.`),
+  pic: 'children-crossing',
+  ages: ['6-8', '9-11'],
+  caps: [
+    { grade: 6, term: 3, subject: 'Social Sciences', topic: 'Democracy and citizenship: rights and responsibilities of children; Children’s Charters in South Africa' },
+  ],
+  pages: [
+    {
+      title: B(`Wat is 'n handves?`, `What is a charter?`),
+      pic: 'scroll',
+      text: B(
+        `'n Handves is 'n geskrewe lys van regte en beloftes. Dit sê wat mense mag verwag en wat lande beloof om te doen. Die Grondwet het 'n Handves van Menseregte vir almal. Daar is ook handveste net vir kinders, want kinders het besondere behoeftes: hulle groei nog, het beskerming nodig en moet kan leer en speel.\n\nIn die handveste en wette is 'n kind iemand onder 18 jaar. Handveste help ons herinner dat elke kind regte het, waar hy of sy ook al woon.`,
+        `A charter is a written list of rights and promises. It says what people may expect and what countries promise to do. The Constitution has a Bill of Rights for everyone. There are also charters just for children, because children have special needs: they are still growing, need protection and must be able to learn and play.\n\nIn the charters and laws a child is someone under 18. Charters help us remember that every child has rights, wherever he or she lives.`,
+      ),
+    },
+    {
+      title: B(`Die VN-konvensie oor die regte van die kind`, `The UN Convention on the Rights of the Child`),
+      pic: 'globe-showing-europe-africa',
+      diagram: {
+        svg:
+          `<rect x="0" y="0" width="400" height="300" fill="#f4f1e8"/>` +
+          `<path d="M200 150 L200 30 A120 120 0 0 1 320 150 Z" fill="#f2c230" stroke="#333" stroke-width="2.5"/>` +
+          `<path d="M200 150 L320 150 A120 120 0 0 1 200 270 Z" fill="#8fd16f" stroke="#333" stroke-width="2.5"/>` +
+          `<path d="M200 150 L200 270 A120 120 0 0 1 80 150 Z" fill="#9dc9ee" stroke="#333" stroke-width="2.5"/>` +
+          `<path d="M200 150 L80 150 A120 120 0 0 1 200 30 Z" fill="#e9a6c1" stroke="#333" stroke-width="2.5"/>` +
+          `<circle cx="200" cy="150" r="22" fill="#fff" stroke="#333" stroke-width="2.5"/>`,
+        parts: [
+          { id: 'survival', x: 255, y: 90, name: B(`Oorlewing`, `Survival`), info: B(`Reg op lewe, kos, skoon water, skuiling en gesondheidsorg.`, `The right to life, food, clean water, shelter and health care.`) },
+          { id: 'development', x: 255, y: 210, name: B(`Ontwikkeling`, `Development`), info: B(`Reg op onderwys, speel, rus en om jou kultuur en taal te hê.`, `The right to education, play, rest and to have your culture and language.`) },
+          { id: 'protection', x: 145, y: 210, name: B(`Beskerming`, `Protection`), info: B(`Reg om teen mishandeling, verwaarlosing, uitbuiting en gevaarlike werk beskerm te word.`, `The right to be protected from abuse, neglect, exploitation and harmful work.`) },
+          { id: 'participation', x: 145, y: 90, name: B(`Deelname`, `Participation`), info: B(`Reg om gehoor te word en saam te gesels oor sake wat jou raak.`, `The right to be heard and to take part in matters that affect you.`) },
+        ],
+      },
+      text: B(
+        `In 1989 het die Verenigde Nasies (VN) 'n konvensie aanvaar: 'n ooreenkoms tussen lande oor kinders se regte. Byna alle lande het dit onderteken. Suid-Afrika het in 1995 ingestem om dit na te kom.\n\nMens kan die regte in vier groepe indeel: oorlewing, ontwikkeling, beskerming en deelname. Tik op die sirkel om elke groep te lees. Dit gaan oor wat 'n kind nodig het om gesond, veilig, geleerd en gehoor te wees.`,
+        `In 1989 the United Nations (UN) adopted a convention: an agreement between countries about children's rights. Almost all countries signed it. South Africa agreed in 1995 to follow it.\n\nThe rights can be sorted into four groups: survival, development, protection and participation. Tap the circle to read each group. They are about what a child needs to be healthy, safe, educated and heard.`,
+      ),
+    },
+    {
+      title: B(`Die Afrika-handves en die Kinderwet`, `The African Charter and the Children's Act`),
+      pic: 'scroll',
+      text: B(
+        `Afrikalande het hul eie handves: die Afrika-handves oor die Regte en Welsyn van die Kind (1990). Dit noem ook kinders se verantwoordelikhede, soos om ouers en ouer mense te respekteer en jou gemeenskap te help.\n\nIn Suid-Afrika sê die Grondwet dat in elke saak oor 'n kind die kind se beste belange eerste kom. Die Kinderwet (2005) beskryf hoe kinders versorg en beskerm moet word en wat ouers en die staat moet doen. Handveste gee die waardes, en wette maak dit werklik.`,
+        `African countries have their own charter: the African Charter on the Rights and Welfare of the Child (1990). It also names children's responsibilities, such as respecting parents and older people and helping your community.\n\nIn South Africa the Constitution says that in every matter concerning a child the child's best interests come first. The Children's Act (2005) sets out how children must be cared for and protected and what parents and the state must do. Charters give the values, and laws make them real.`,
+      ),
+    },
+    {
+      title: B(`Kinders se stem`, `Children's voices`),
+      pic: 'speech-balloon',
+      text: B(
+        `Deelname beteken kinders het 'n stem. Jy mag jou mening sê oor sake wat jou raak, en volwassenes moet luister. In baie skole kies leerders klasverteenwoordigers of 'n leerderraad. By die huis kan jy by gesinsbesprekings praat. Die ouderdom en rypheid van 'n kind bepaal hoeveel gewig sy of haar mening by groot besluite kry.\n\nOm gehoor te word, vra ook om te luister. Gesels met respek, kies jou woorde mooi en laat ander ook praat. As jy of iemand anders seerkry, praat met 'n volwassene wat jy vertrou, soos 'n ouer, onderwyser of skoolhoof.`,
+        `Participation means children have a voice. You may say what you think about matters that affect you, and adults must listen. In many schools learners elect class representatives or a learner council. At home you can speak in family discussions. A child's age and maturity decide how much weight his or her opinion carries in big decisions.\n\nBeing heard also asks you to listen. Talk with respect, choose your words well and let others speak too. If you or someone else is hurt, talk to an adult you trust, such as a parent, teacher or principal.`,
+      ),
+    },
+    {
+      title: B(`Regte en verantwoordelikhede saam`, `Rights and responsibilities together`),
+      pic: 'balance-scale',
+      text: B(
+        `Elke reg het 'n verantwoordelikheid. Jy het die reg om te speel, en die verantwoordelikheid om nie ander seer te maak nie. Jy het die reg op onderwys, en die verantwoordelikheid om te leer en jou onderwysers te respekteer. Jy het die reg op beskerming, en die verantwoordelikheid om ander te beskerm en bullery nie te steun nie.\n\nHandveste is nie net vir kinders nie. Volwassenes en die regering moet hulle ook nakom. As ons almal ons regte ken en mekaar se regte respekteer, word Suid-Afrika 'n beter plek vir elke kind.`,
+        `Every right has a responsibility. You have the right to play, and the responsibility not to hurt others. You have the right to education, and the responsibility to learn and respect your teachers. You have the right to protection, and the responsibility to protect others and not support bullying.\n\nCharters are not only for children. Adults and the government must keep them too. If we all know our rights and respect each other's rights, South Africa becomes a better place for every child.`,
+      ),
+    },
+  ],
+  asks: [
+    Q(1, `Wat is 'n handves?`, `What is a charter?`, `'n Skriftelike lys van regte`, `A written list of rights`, [`'n Soort groot gebou`, `'n Spel wat met kaarte gespeel word`, `'n Boek vol stories vir kinders`], [`A kind of large building`, `A game that is played with cards`, `A book full of stories for children`], `Dit sê wat mense kan verwag.`, `It says what people can expect.`),
+    Q(1, `Wie is 'n kind volgens hierdie handveste en wette?`, `Who is a child according to these charters and laws?`, `Iemand onder 18 jaar`, `Someone under 18 years`, [`Iemand onder 5 jaar`, `Iemand onder 30 jaar`, `Iemand onder 50 jaar`], [`Someone under 5 years`, `Someone under 30 years`, `Someone under 50 years`], `Tot 18 het 'n kind spesiale beskerming nodig.`, `Until 18 a child needs special protection.`),
+    Q(1, `Waarvoor staan VN?`, `What does UN stand for?`, `Verenigde Nasies`, `United Nations`, [`Unie van Nasies`, `Verenigde Netwerke`, `Verenigde Noordlande`], [`Union of Nations`, `United Networks`, `United Northlands`], `Dit is 'n organisasie van lande.`, `It is an organisation of countries.`),
+    Q(1, `Watter een is 'n reg van elke kind?`, `Which one is a right of every child?`, `Onderwys`, `Education`, [`Om nooit te slaap nie`, `Om 'n motor te bestuur`, `Om nooit te leer nie`], [`Never to sleep`, `To drive a car`, `Never to learn`], `Skoolgaan help jou ontwikkel.`, `Going to school helps you develop.`),
+    Q(2, `In watter jaar het die VN die konvensie oor kinders se regte aanvaar?`, `In which year did the UN adopt the convention on children's rights?`, `1989`, `1989`, [`1789`, `1889`, `2089`], [`1789`, `1889`, `2089`], `Dit was in 1989.`, `It was in 1989.`),
+    Q(2, `In watter jaar het Suid-Afrika ingestem om die konvensie na te kom?`, `In which year did South Africa agree to follow the convention?`, `1995`, `1995`, [`1895`, `1952`, `2005`], [`1895`, `1952`, `2005`], `Dit was ná die eerste demokratiese verkiesing.`, `It was after the first democratic election.`),
+    Q(2, `Hoeveel groepe regte noem ons: oorlewing, ontwikkeling, beskerming en deelname?`, `How many groups of rights do we name: survival, development, protection and participation?`, `Vier`, `Four`, [`Drie`, `Sewe`, `Twaalf`], [`Three`, `Seven`, `Twelve`], `Elke groep is 'n kwart van 'n kind se behoeftes.`, `Each group is a quarter of a child's needs.`),
+    Q(2, `Watter groep regte beteken om gehoor te word?`, `Which group of rights means being heard?`, `Deelname`, `Participation`, [`Verantwoordelikheid`, `Ontwikkeling`, `Beskerming`], [`Responsibility`, `Development`, `Protection`], `Deelname is jou stem.`, `Participation is your voice.`),
+    Q(2, `Watter wet in 2005 beskryf hoe kinders versorg en beskerm moet word?`, `Which law of 2005 describes how children must be cared for and protected?`, `Die Kinderwet`, `The Children's Act`, [`Die Padverkeerswet`, `Die Vlagwet`, `Die Weerwet`], [`The Road Traffic Act`, `The Flag Act`, `The Weather Act`], `Dit werk die regte uit in besonderhede.`, `It works the rights out in detail.`),
+    Q(2, `Watter kontinent het sy eie handves oor die regte van die kind?`, `Which continent has its own charter on the rights of the child?`, `Afrika`, `Africa`, [`Antarktika`, `Australië`, `Suid-Amerika`], [`Antarctica`, `Australia`, `South America`], `Die Afrika-handves is van 1990.`, `The African Charter dates from 1990.`),
+    Q(3, `Watter reg hoort by oorlewing?`, `Which right belongs to survival?`, `Skoon water en gesondheidsorg`, `Clean water and health care`, [`Om 'n stem te hê in 'n verkiesing`, `Om saam met almal te sing`, `Om 'n eie klaskamer te hê`], [`To have a vote in an election`, `To sing together with everyone`, `To have a classroom of your own`], `Daarsonder kan 'n kind nie lewe nie.`, `Without it a child cannot live.`),
+    Q(3, `Watter reg hoort by ontwikkeling?`, `Which right belongs to development?`, `Onderwys en speel`, `Education and play`, [`Beskerming teen gevaarlike werk`, `Gesondheidsorg alleen`, `Skuiling alleen`], [`Protection from harmful work`, `Health care only`, `Shelter only`], `Kinders leer en groei deur te leer en te speel.`, `Children grow by learning and playing.`),
+    Q(3, `Watter reg hoort by beskerming?`, `Which right belongs to protection?`, `Veilig wees teen mishandeling`, `Safety from abuse and harm`, [`Om te leer om te lees en te skryf`, `Om genoeg kos elke dag te kry`, `Om in die speelgrond te kan speel`], [`To learn how to read and to write`, `To get enough food every day`, `To be able to play in the playground`], `Dit hou kinders veilig.`, `It keeps children safe.`),
+    Q(3, `Watter reg hoort by deelname?`, `Which right belongs to participation?`, `Om jou mening te kan sê`, `To be able to say what you think`, [`Om jou eie kos in 'n tuin te kweek`, `Om 'n huis vir jouself te bou`, `Om geld te verdien soos 'n grootmens`], [`To grow your own food in a garden`, `To build a house for yourself`, `To earn money like a grown-up`], `Kinders se stemme tel.`, `Children's voices count.`),
+    Q(3, `Hoekom is handveste belangrik?`, `Why are charters important?`, `Lande belowe om kinders te beskerm`, `Countries promise to protect children`, [`Hulle is net mooi om te lees en te bewonder`, `Hulle het vandag glad geen betekenis meer nie`, `Hulle verbied kinders om ooit te speel`], [`They are only nice to read and to admire`, `They have no meaning whatsoever today`, `They forbid children from ever playing`], `Beloftes skep verantwoordelikheid.`, `Promises create accountability.`),
+    Q(3, `Wat noem die Afrika-handves, behalwe regte?`, `What does the African Charter name, besides rights?`, `Ook kinders se verantwoordelikhede`, `Children's responsibilities as well`, [`Net dinge wat vandag verbode is`, `Net strawwe vir al die oortreders`, `Net belasting wat almal moet betaal`], [`Only things that are forbidden today`, `Only punishments for all wrongdoers`, `Only taxes that all have to be paid`], `Regte en verantwoordelikhede gaan saam.`, `Rights and responsibilities go together.`),
+    Q(4, `Watter een is 'n verantwoordelikheid?`, `Which one is a responsibility?`, `Om ander te respekteer, nie te boelie`, `To respect others, not to bully`, [`Om skoolwerk so ver moontlik te vermy`, `Om vir ander te lag as hulle val`, `Om altyd eerste in die ry te wees`], [`To avoid schoolwork as far as possible`, `To laugh at others when they fall`, `To always be first in the line`], `Respek is deel van elke reg.`, `Respect is part of every right.`),
+    Q(4, `'n Klasmaat word geboelie. Watter reg is in gevaar?`, `A classmate is being bullied. Which right is at risk?`, `Beskerming`, `Protection`, [`Deelname`, `Die reg om te stem`, `Die reg op 'n motor`], [`Participation`, `The right to vote`, `The right to a car`], `Bullery is 'n vorm van seermaak.`, `Bullying is a way of hurting someone.`),
+    Q(4, `'n Kind mag nie gedwing word om werk te doen wat sy gesondheid of skoolwerk skaad nie. Watter groep is dit?`, `A child may not be made to do work that harms health or schooling. Which group is this?`, `Beskerming`, `Protection`, [`Oorlewing`, `Ontwikkeling`, `Deelname`], [`Survival`, `Development`, `Participation`], `Dit beskerm kinders teen uitbuiting.`, `It protects children from exploitation.`),
+    Q(4, `Wat is die verskil tussen die Grondwet en 'n handves?`, `What is the difference between the Constitution and a charter?`, `Die Grondwet is die hoogste wet`, `The Constitution is the highest law`, [`Handveste is hoër as die Grondwet self`, `Daar is geen verskil tussen die twee nie`, `Die Grondwet is net vir volwassenes`], [`Charters are higher than the Constitution itself`, `There is no difference between the two`, `The Constitution is only meant for adults`], `Die Grondwet staan bo-aan.`, `The Constitution stands at the top.`),
+    Q(4, `Wat beteken "die kind se beste belange kom eerste"?`, `What does "the child's best interests come first" mean?`, `Die kind se welstand tel die meeste`, `The child's wellbeing counts the most`, [`Die kind besluit alles heeltemal alleen`, `Volwassenes se gemak kom altyd eerste`, `Net geld en eiendom het enige waarde`], [`The child decides everything entirely alone`, `Adults' comfort always comes first`, `Only money and property have any value`], `Dit is die belangrikste reël in die Grondwet oor kinders.`, `It is the most important rule in the Constitution about children.`),
+    Q(5, `'n Kind is nou 10 jaar oud in 2026. In watter jaar word hy of sy 18?`, `A child is 10 years old in 2026. In which year will he or she turn 18?`, `2034`, `2034`, [`2036`, `2044`, `2028`], [`2036`, `2044`, `2028`], `2026 + 8 = 2034.`, `2026 + 8 = 2034.`),
+    Q(5, `Pas elke diens by sy groep: skool, kliniek, polisiestasie, kinderparlement.`, `Match each service to its group: school, clinic, police station, children's parliament.`, `Skool: ontwikkeling; kliniek: oorlewing; polisie: beskerming; kinderparlement: deelname`, `School: development; clinic: survival; police: protection; children's parliament: participation`, [`Skool: deelname; kliniek: beskerming; polisie: oorlewing; kinderparlement: ontwikkeling`, `Skool: oorlewing; kliniek: ontwikkeling; polisie: deelname; kinderparlement: beskerming`, `Skool: beskerming; kliniek: deelname; polisie: ontwikkeling; kinderparlement: oorlewing`], [`School: participation; clinic: protection; police: survival; children's parliament: development`, `School: survival; clinic: development; police: participation; children's parliament: protection`, `School: protection; clinic: participation; police: development; children's parliament: survival`], `Elke diens dien een van die vier groepe.`, `Each service serves one of the four groups.`),
+    Q(5, `Watter voorbeeld wys die regte én verantwoordelikheid saam?`, `Which example shows the right and the responsibility together?`, `Ek speel, maar maak niemand seer nie`, `I play, but I hurt nobody`, [`Ek speel net as ek lus is en lag vir ander`, `Ek leer net wanneer ek in die bui is`, `Ek eis alles en ek gee niks terug nie`], [`I play only if I feel like it and laugh at others`, `I learn only when I am in the mood`, `I demand everything and give nothing back`], `'n Reg bring respek vir ander se regte.`, `A right brings respect for others' rights.`),
+  ],
+};
+export const UNITS_SA33: Unit[] = [meetings, elections, justice, charters];
