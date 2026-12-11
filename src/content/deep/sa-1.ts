@@ -182,8 +182,8 @@ export const UNITS_SA1: Unit[] = [
         title: B('Karoo en Kalahari', 'Karoo and Kalahari'),
         pic: 'cactus',
         text: B(
-          'Die Karoo is \'n droë halfwoestyn met warm dae en koue nagte. Daar is min gras en struike, so skaapboere het baie groot plase. In die rotse van die Karoo is fossiele van diere van miljoene jare gelede.\n\nDie Kalahari in die noorde van die Noord-Kaap het rooi sandduine. Dis nie \'n ware woestyn nie: elke somer val \'n bietjie reën, genoeg vir gras en doringbome.',
-          'The Karoo is a dry semi-desert with hot days and cold nights. There is little grass and few shrubs, so sheep farmers have very large farms. In the rocks of the Karoo are fossils of animals from millions of years ago.\n\nThe Kalahari in the north of the Northern Cape has red sand dunes. It is not a true desert: a little rain falls each summer, enough for grass and thorn trees.',
+          'Die Karoo is \'n droë halfwoestyn met warm dae en koue nagte. Die Groot Karoo lê in die middel van die land en die Klein Karoo (by Oudtshoorn) in die suide, tussen bergreekse. Daar is min gras en struike, so skaapboere het baie groot plase. In die rotse van die Karoo is fossiele van diere van miljoene jare gelede.\n\nDie Kalahari in die noorde van die Noord-Kaap het rooi sandduine. Dis nie \'n ware woestyn nie: elke somer val \'n bietjie reën, genoeg vir gras en doringbome. Namakwaland, in die noordweste van die Noord-Kaap, is bekend vir sy lentebloeisels ná reën.',
+          'The Karoo is a dry semi-desert with hot days and cold nights. The Great Karoo lies in the middle of the country and the Little Karoo (at Oudtshoorn) in the south, between mountain ranges. There is little grass and few shrubs, so sheep farmers have very large farms. In the rocks of the Karoo are fossils of animals from millions of years ago.\n\nThe Kalahari in the north of the Northern Cape has red sand dunes. It is not a true desert: a little rain falls each summer, enough for grass and thorn trees. Namaqualand, in the north-west of the Northern Cape, is famous for its spring flowers after rain.',
         ),
       },
       {
