@@ -209,4 +209,100 @@ const u57: Unit = {
   ],
 };
 
-export const UNITS_MATHS31: Unit[] = [u56, u57];
+
+// ───────────────────────── 58: history of measurement ─────────────────────────
+const OLD_UNITS = (() => {
+  let s = rect(50, 50, 300, 30, COL.blue) + rect(50, 100, 156, 30, COL.yel) + rect(50, 150, 91.5, 30, COL.grn) + rect(50, 200, 60, 30, COL.pnk) + rect(50, 250, 8, 30, COL.pur);
+  [0, 1, 2, 3, 4].forEach((i) => (s += line(50, 40 + i * 50, 50, 85 + i * 50, 3)));
+  return s;
+})();
+
+const u58: Unit = {
+  id: 'maths-history-of-measurement',
+  title: B('Die geskiedenis van meting', 'The history of measurement'),
+  blurb: B('Van handspanne en elmboë tot die meter en die karaat.', 'From hand spans and elbows to the metre and the carat.'),
+  pic: 'straight-ruler',
+  ages: ['9-11'],
+  caps: [cap(4, 2, 'Length'), cap(5, 2, 'Length'), cap(6, 2, 'History of measurement'), cap(6, 3, 'Mass')],
+  pages: [
+    pg(
+      ['Meet met jou liggaam', 'Measuring with your body'],
+      [
+        'Lank gelede het mense gemeet met wat hulle byderhand gehad het: hul liggaam. ŉ Handspan is van die duim tot die pinkie wanneer jou hand wyd oop is. ŉ Voet is die lengte van jou voet. ŉ Elmboog-lengte (ŉ “kubit”) is van die elmboog tot die punt van die middelvinger. ŉ Tree is een stap.\n\nDie probleem: elke persoon se hande en voete is anders. Twee mense wat dieselfde tafel met hulle handspanne meet, kry verskillende getalle. Daarom het mense gestandaardiseerde eenhede nodig gehad.',
+        'Long ago people measured with what they had at hand: their body. A hand span is from the thumb to the little finger when your hand is wide open. A foot is the length of your foot. A forearm length (a “cubit”) is from the elbow to the tip of the middle finger. A pace is one step.\n\nThe problem: everybody’s hands and feet are different. Two people who measure the same table with their hand spans get different numbers. That is why people needed standard units.',
+      ],
+      { pic: 'raised-hand', fun: ['Die Lebombo-been uit die Lebombo-berge (naby Eswatini) is meer as 40 000 jaar oud en het 29 keepe. Party wetenskaplikes dink dit is ŉ vroeë telstok.', 'The Lebombo bone from the Lebombo Mountains (near Eswatini) is more than 40 000 years old and has 29 notches. Some scientists think it was an early tally stick.'] },
+    ),
+    pg(
+      ['Standaard eenhede', 'Standard units'],
+      [
+        'Die antieke Egiptenare het meer as 4 000 jaar gelede ŉ koninklike kubit van ongeveer 52 cm gebruik. Die kant van die Groot Piramide is ongeveer 440 van hierdie kubitte lank. Hulle het stokke gemaak sodat almal dieselfde lengte gebruik.\n\nDie Romeine het “mille passus” (duisend treë) gebruik, en dit is waar ons woord myl vandaan kom: ongeveer 1,5 km.\n\nIn die Engelssprekende wêreld het die duim (2,54 cm), voet (12 duim = 30,48 cm) en jaart (3 voet) gekom.',
+        'About 4 000 years ago the ancient Egyptians used a royal cubit of about 52 cm. The side of the Great Pyramid is about 440 of these cubits long. They made rods so that everybody used the same length.\n\nThe Romans used the “mille passus” (a thousand paces), and that is where our word mile comes from: about 1,5 km.\n\nIn the English-speaking world the inch (2,54 cm), the foot (12 inches = 30,48 cm) and the yard (3 feet) developed.',
+      ],
+      {
+        diagram: {
+          svg: OLD_UNITS,
+          parts: [
+            part('m', 200, 65, ['1 meter = 100 cm', '1 metre = 100 cm'], ['Die moderne eenheid van lengte.', 'The modern unit of length.']),
+            part('cubit', 128, 115, ['Koninklike kubit ≈ 52 cm', 'Royal cubit ≈ 52 cm'], ['Egipte: van die elmboog tot die vingerpunt.', 'Egypt: from the elbow to the fingertip.']),
+            part('foot', 95, 165, ['Voet = 30,48 cm', 'Foot = 30,48 cm'], ['12 duim lank.', '12 inches long.']),
+            part('span', 80, 215, ['Handspan ≈ 20 cm', 'Hand span ≈ 20 cm'], ['Verskil van mens tot mens.', 'Different from person to person.']),
+            part('inch', 54, 265, ['Duim = 2,54 cm', 'Inch = 2,54 cm'], ['Die kleinste: ŉ duimbreedte.', 'The smallest: the width of a thumb.']),
+          ],
+        },
+      },
+    ),
+    pg(
+      ['Die meter en die metriese stelsel', 'The metre and the metric system'],
+      [
+        'In die 1790’s in Frankryk het wetenskaplikes ŉ nuwe stelsel gemaak. Die meter was oorspronklik een tienmiljoenste van die afstand van die Noordpool tot by die ewenaar (oor Parys). Alles gaan in 10’s, 100’s en 1 000’s.\n\nVoorvoegsels: kilo = 1 000 keer groter, sent(i) = ŉ honderdste, milli = ŉ duisendste. ŉ Kilogram was oorspronklik ongeveer die massa van 1 liter water.\n\nSuid-Afrika het in die 1960’s en 1970’s van die Engelse eenhede (myl, pond) na die metriese stelsel oorgeskakel.',
+        'In the 1790s in France scientists made a new system. The metre was originally one ten-millionth of the distance from the North Pole to the equator (through Paris). Everything goes in 10s, 100s and 1 000s.\n\nPrefixes: kilo = 1 000 times bigger, centi = a hundredth, milli = a thousandth. A kilogram was originally about the mass of 1 litre of water.\n\nSouth Africa changed from the English units (miles, pounds) to the metric system in the 1960s and 1970s.',
+      ],
+      { pic: 'globe-showing-europe-africa', fun: ['Vandag word die meter bepaal deur hoe ver lig in ŉ baie klein deeltjie van ŉ sekonde beweeg.', 'Today the metre is defined by how far light travels in a very small fraction of a second.'] },
+    ),
+    pg(
+      ['Van duim na sentimeter', 'From inches to centimetres'],
+      [
+        'Om ou eenhede om te skakel, onthou: 1 duim = 2,54 cm; 1 voet = 30,48 cm; 1 jaart = 91,44 cm (3 voet); 1 myl is ongeveer 1,6 km.\n\n10 duim = 10 × 2,54 = 25,4 cm.\n5 voet 6 duim = 66 duim = 66 × 2,54 = 167,64 cm.\n10 myl is ongeveer 10 × 1,6 = 16 km.\n\nGebruik ŉ sakrekenaar vir die desimale getalle, maar skat eers: 10 duim is ongeveer 25 cm.',
+        'To convert old units, remember: 1 inch = 2,54 cm; 1 foot = 30,48 cm; 1 yard = 91,44 cm (3 feet); 1 mile is about 1,6 km.\n\n10 inches = 10 × 2,54 = 25,4 cm.\n5 feet 6 inches = 66 inches = 66 × 2,54 = 167,64 cm.\n10 miles is about 10 × 1,6 = 16 km.\n\nUse a calculator for the decimals, but estimate first: 10 inches is about 25 cm.',
+      ],
+      { pic: 'straight-ruler' },
+    ),
+    pg(
+      ['Die karaat en Kimberley se diamante', 'The carat and the diamonds of Kimberley'],
+      [
+        'Diamante word in karaat geweeg. Een metriese karaat is 0,2 g oftewel 200 mg. ŉ Diamant van 5 karaat het ŉ massa van 5 × 0,2 = 1 g. Die woord “karaat” kom van die saad van die johannesbroodboom, wat mense lank gelede as gewigte gebruik het omdat die sade amper ewe swaar is.\n\nDie Groot Gat by Kimberley was een van die grootste mensgemaakte uitgrawings ter wêreld. Diamante word nou nog volgens karaat verkoop.',
+        'Diamonds are weighed in carats. One metric carat is 0,2 g or 200 mg. A diamond of 5 carats has a mass of 5 × 0,2 = 1 g. The word “carat” comes from the seed of the carob tree, which people long ago used as weights because the seeds are almost equally heavy.\n\nThe Big Hole at Kimberley was one of the biggest hand-dug holes in the world. Diamonds are still sold by the carat today.',
+      ],
+      { pic: 'gem-stone' },
+    ),
+  ],
+  asks: [
+    k(1, ['Waarom het mense standaard eenhede nodig gehad?', 'Why did people need standard units?'], ['Hande en voete verskil van mens tot mens.', 'Hands and feet differ from person to person.'], [['Omdat liggaamsdele nie meer bestaan nie.', 'Because body parts no longer exist.'], ['Omdat niemand ooit kon leer tel nie.', 'Because nobody could ever learn to count.'], ['Omdat alle voete presies dieselfde lengte het.', 'Because all feet have exactly the same length.']], ['Net as almal dieselfde eenheid gebruik, beteken ŉ getal vir almal dieselfde.', 'Only if everybody uses the same unit does a number mean the same to everyone.']),
+    c(1, ['ŉ Kubit is ongeveer 52 cm. Hoeveel cm is 2 kubitte?', 'A cubit is about 52 cm. How many cm are 2 cubits?'], '2 × 52', '# cm', ['=A÷2', '=A+10', '=A÷10'], ['2 × 52 = 104 cm.', '2 × 52 = 104 cm.']),
+    k(1, ['Die woord “myl” kom van Latynse woorde vir…', 'The word “mile” comes from Latin words for…'], ['duisend treë', 'a thousand paces'], [['honderd voete', 'a hundred feet'], ['een lang rivier', 'one long river'], ['die lengte van ŉ koning se arm', 'the length of a king’s arm']], ['“Mille passus” beteken duisend treë: so ver as ŉ Romeinse soldaat in 1 000 treë stap.', '“Mille passus” means a thousand paces: as far as a Roman soldier walks in 1 000 steps.']),
+    c(1, ['1 duim is 2,54 cm. Hoeveel cm is 10 duim?', '1 inch is 2,54 cm. How many cm is 10 inches?'], '10 × 2,54', '# cm', ['=A÷10', '=A×10', '=10 + 2,54'], ['Maal met 10: die komma skuif een plek: 25,4 cm.', 'Multiply by 10: the comma moves one place: 25,4 cm.']),
+    c(2, ['1 voet = 12 duim. Hoeveel duim is 3 voet?', '1 foot = 12 inches. How many inches is 3 feet?'], '3 × 12', '#', ['=3 + 12', '=A÷3', '=A+12'], ['3 × 12 = 36 duim.', '3 × 12 = 36 inches.']),
+    c(2, ['ŉ Voet is ongeveer 30,5 cm. Hoeveel cm is ŉ kamer van 12 voet lank, ongeveer?', 'A foot is about 30,5 cm. About how many cm is a room that is 12 feet long?'], '12 × 30,5', '# cm', ['=A÷10', '=12 + 30,5', '=A+30,5'], ['12 × 30,5 = 366 cm, oftewel ongeveer 3,7 m.', '12 × 30,5 = 366 cm, or about 3,7 m.']),
+    k(2, ['Die meter is oorspronklik gedefinieer as…', 'The metre was first defined as…'], ['een tienmiljoenste van die afstand van die Noordpool tot by die ewenaar', 'one ten-millionth of the distance from the North Pole to the equator'], [['die lengte van ŉ koning se arm, vanaf sy skouer gemeet', 'the length of a king’s arm, measured from his shoulder'], ['die hoogte van die langste man in Parys in daardie jaar', 'the height of the tallest man in Paris in that year'], ['die afstand wat ŉ perd in een minuut kan galop', 'the distance that a horse can gallop in one minute']], ['Wetenskaplikes het in die 1790’s ŉ eenheid gekies wat aan die Aarde self gekoppel was.', 'In the 1790s scientists chose a unit linked to the Earth itself.']),
+    c(2, ['ŉ Ou padteken sê 10 myl. 1 myl is ongeveer 1,6 km. Hoeveel km is dit ongeveer?', 'An old road sign says 10 miles. 1 mile is about 1,6 km. About how many km is that?'], '10 × 1,6', '# km', ['=A÷10', '=10 ÷ 1,6', '=A+10'], ['10 × 1,6 = 16 km.', '10 × 1,6 = 16 km.'], 'motorway'),
+    c(2, ['ŉ Diamant het ŉ massa van 5 karaat (1 karaat = 0,2 g). Hoeveel gram?', 'A diamond has a mass of 5 carats (1 carat = 0,2 g). How many grams?'], '5 × 0,2', '# g', ['=A×10', '=5 + 0,2', '=A÷10'], ['5 × 0,2 = 1 g.', '5 × 0,2 = 1 g.'], 'gem-stone'),
+    c(2, ['1 liter water het ŉ massa van ongeveer 1 kg. ŉ 5 l-bottel water: hoeveel gram?', '1 litre of water has a mass of about 1 kg. A 5 l bottle of water: how many grams?'], '5 × 1 000', '# g', ['=A÷10', '=A+1 000', '=A÷1 000'], ['5 l ≈ 5 kg = 5 × 1 000 g = 5 000 g.', '5 l ≈ 5 kg = 5 × 1 000 g = 5 000 g.']),
+    c(3, ['Die kant van die Groot Piramide is ongeveer 440 koninklike kubitte (elk 52 cm). Hoeveel meter is dit?', 'The side of the Great Pyramid is about 440 royal cubits (each 52 cm). How many metres is that?'], '440 × 52 ÷ 100', '# m', ['=A×10', '=A÷10', '=440 × 52'], ['440 × 52 = 22 880 cm; ÷ 100 = 228,8 m. (Die ware lengte is ongeveer 230 m.)', '440 × 52 = 22 880 cm; ÷ 100 = 228,8 m. (The real length is about 230 m.)']),
+    k(3, ['Watter lengte is die langste?', 'Which length is the longest?'], ['2 kubitte (104 cm)', '2 cubits (104 cm)'], [['1 meter (presies 100 cm)', '1 metre (exactly 100 cm)'], ['1 jaart (ongeveer 91 cm)', '1 yard (about 91 cm)'], ['3 voet (ongeveer 91 cm)', '3 feet (about 91 cm)']], ['2 × 52 = 104 cm is meer as 100 cm, en 3 × 30,48 = 91,44 cm.', '2 × 52 = 104 cm is more than 100 cm, and 3 × 30,48 = 91,44 cm.']),
+    c(3, ['ŉ Man is 5 voet 6 duim lank (1 duim = 2,54 cm). Hoeveel cm is dit?', 'A man is 5 feet 6 inches tall (1 inch = 2,54 cm). How many cm is that?'], '(5 × 12 + 6) × 2,54', '# cm', ['=5 × 12 × 2,54', '=(5 + 6) × 2,54', '=A+10'], ['5 voet 6 duim = 66 duim; 66 × 2,54 = 167,64 cm.', '5 feet 6 inches = 66 inches; 66 × 2,54 = 167,64 cm.']),
+    k(3, ['Zane meet ŉ lessenaar met 8 handspanne. Sipho (groter hande) kry 7 handspanne. Hoekom verskil hulle?', 'Zane measures a desk with 8 hand spans. Sipho (bigger hands) gets 7 hand spans. Why do they differ?'], ['Hulle handspanne is nie ewe lank nie.', 'Their hand spans are not equally long.'], [['Die lessenaar het klein geword.', 'The desk became smaller.'], ['Handspanne is altyd ewe lank.', 'Hand spans are always the same length.'], ['Een van hulle het seker verkeerd getel.', 'One of them must have counted wrongly.']], ['Groter hande beteken ŉ langer eenheid, so jy het minder nodig.', 'Bigger hands mean a longer unit, so you need fewer of them.']),
+    c(3, ['4 Romeinse myle na die dorp. 1 Romeinse myl is ongeveer 1,5 km. Hoeveel km?', '4 Roman miles to the town. 1 Roman mile is about 1,5 km. How many km?'], '4 × 1,5', '# km', ['=A+1,5', '=A÷10', '=4 + 1,5'], ['4 × 1,5 = 6 km. (4 × 1 = 4 en 4 × 0,5 = 2.)', '4 × 1,5 = 6 km. (4 × 1 = 4 and 4 × 0,5 = 2.)']),
+    c(3, ['1 voet is 30,48 cm. Hoeveel cm is 1 jaart (3 voet)?', '1 foot is 30,48 cm. How many cm is 1 yard (3 feet)?'], '3 × 30,48', '# cm', ['=3 + 30,48', '=A÷10', '=A+10'], ['3 × 30,48 = 91,44 cm.', '3 × 30,48 = 91,44 cm.']),
+    k(4, ['ŉ Leerder sê 1 duim is 25,4 cm. Wat is die fout?', 'A learner says 1 inch is 25,4 cm. What is the mistake?'], ['1 duim is 2,54 cm; die komma is een plek te ver regs.', '1 inch is 2,54 cm; the comma is one place too far right.'], [['Niks is verkeerd: 25,4 cm is die regte lengte van een duim.', 'Nothing is wrong: 25,4 cm is the right length of one inch.'], ['1 duim is 0,254 cm; die komma is een plek te ver links.', '1 inch is 0,254 cm; the comma is one place too far left.'], ['1 duim is 254 cm; die komma moet twee plekke regs.', '1 inch is 254 cm; the comma must move two places right.']], ['25,4 cm is 10 duim. Skat: ŉ duim is net ŉ bietjie langer as 2 cm.', '25,4 cm is 10 inches. Estimate: an inch is only a bit longer than 2 cm.']),
+    c(4, ['ŉ Marathon is 42 km. 1 myl is ongeveer 1,6 km. Ongeveer hoeveel myl?', 'A marathon is 42 km. 1 mile is about 1,6 km. About how many miles?'], '42 ÷ 1,6', '# miles', ['=42 × 1,6', '=A+10', '=A÷10'], ['42 ÷ 1,6 = 26,25. (Die regte afstand is 26,2 myl.)', '42 ÷ 1,6 = 26,25. (The real distance is 26,2 miles.)']),
+    c(4, ['ŉ Liniaal is 30 cm en ŉ voet is 30,48 cm. Hoeveel mm korter is tien liniale as tien voete?', 'A ruler is 30 cm and a foot is 30,48 cm. How many mm shorter are ten rulers than ten feet?'], '(30,48 − 30) × 10 × 10', '# mm', ['=A÷10', '=A×10', '=30,48 − 30'], ['Een voet is 0,48 cm = 4,8 mm langer; × 10 = 48 mm.', 'One foot is 0,48 cm = 4,8 mm longer; × 10 = 48 mm.']),
+    k(4, ['Waarom maak die metriese voorvoegsels omskakeling maklik?', 'Why do metric prefixes make converting easy?'], ['Elke stap is ŉ maal of deel met 10, 100 of 1 000.', 'Each step is multiplying or dividing by 10, 100 or 1 000.'], [['Omdat metriese eenhede baie ouer is as al die ander eenhede.', 'Because metric units are much older than all the other units.'], ['Omdat al die eenhede van liggaamsdele soos voete kom.', 'Because all of the units come from body parts such as feet.'], ['Omdat elke eenheid presies 12 keer so groot soos die vorige een is.', 'Because every unit is exactly 12 times as big as the one before.']], ['Die komma hoef net plekke te skuif; 12 en 3 (voet en jaart) is moeiliker.', 'The comma only has to move places; 12 and 3 (feet and yard) are harder.']),
+    c(4, ['ŉ Diamant van 0,75 karaat (1 karaat = 200 mg). Hoeveel mg?', 'A diamond of 0,75 carat (1 carat = 200 mg). How many mg?'], '0,75 × 200', '# mg', ['=A÷10', '=A×10', '=0,75 + 200'], ['3/4 van 200 = 150 mg.', '3/4 of 200 = 150 mg.']),
+    c(5, ['ŉ Ou plan sê ŉ muur is 20 voet lank (1 voet = 30,48 cm). Hoeveel meter is dit?', 'An old plan says a wall is 20 feet long (1 foot = 30,48 cm). How many metres is that?'], '20 × 30,48 ÷ 100', '# m', ['=A×10', '=A÷10', '=20 × 30,48'], ['20 × 30,48 = 609,6 cm = 6,096 m, ongeveer 6,1 m.', '20 × 30,48 = 609,6 cm = 6,096 m, about 6.1 m.']),
+    c(5, ['Die Lebombo-been het 29 keepe. As elke keep een dag tel, hoeveel dae bly oor ná 4 volle weke (4 × 7 dae)?', 'The Lebombo bone has 29 notches. If each notch counts one day, how many days are left after 4 full weeks (4 × 7 days)?'], '29 − 4 × 7', '#', ['=A+1', '=A+2', '=A−1'], ['4 × 7 = 28 en 29 − 28 = 1 dag.', '4 × 7 = 28 and 29 − 28 = 1 day.']),
+    c(5, ['ŉ 100-jaart-nael is hoeveel meter korter as ŉ 100 m-nael (1 jaart = 0,9144 m)?', 'A 100-yard dash is how many metres shorter than a 100 m dash (1 yard = 0,9144 m)?'], '100 − 100 × 0,9144', '# m', ['=100 × 0,9144', '=A÷10', '=A+10'], ['100 jaart = 91,44 m; 100 − 91,44 = 8,56 m.', '100 yards = 91,44 m; 100 − 91,44 = 8,56 m.']),
+  ],
+};
+
+export const UNITS_MATHS31: Unit[] = [u56, u57, u58];
