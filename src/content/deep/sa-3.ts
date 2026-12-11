@@ -34,6 +34,7 @@ export const UNITS_SA3: Unit[] = [
     blurb: B(`Wat vertel skilderye op klip, en wat het hulle met ons land se wapen te doen?`, `What do paintings on rock tell us, and what do they have to do with our country's coat of arms?`),
     pic: 'artist-palette',
     ages: ['6-8', '9-11'],
+    caps: [{ grade: 5, term: 1, subject: 'Social Sciences', topic: 'San rock art: where, when, how and why; interpretations' }, { grade: 5, term: 1, subject: 'Social Sciences', topic: 'The South African Coat of Arms and the Linton Panel' }],
     pages: [
       {
         title: B(`Skilderye en grawures op klip`, `Paintings and engravings on rock`),
@@ -192,6 +193,7 @@ export const UNITS_SA3: Unit[] = [
     blurb: B(`Beeskrale, graanlande en smeulende ystersmelters: so het die eerste boere gelewe.`, `Cattle kraals, grain fields and glowing iron furnaces: this is how the first farmers lived.`),
     pic: 'ox',
     ages: ['9-11'],
+    caps: [{ grade: 5, term: 2, subject: 'Social Sciences', topic: 'First farmers in southern Africa: homesteads, cattle, iron and pottery' }],
     pages: [
       {
         title: B(`Nuwe mense met beeste en graan`, `New people with cattle and grain`),
@@ -306,6 +308,7 @@ export const UNITS_SA3: Unit[] = [
     blurb: B(`'n Stad van klipmure, goud en ivoor: hoe het Groot Zimbabwe so ryk geword?`, `A city of stone walls, gold and ivory: how did Great Zimbabwe become so rich?`),
     pic: 'castle',
     ages: ['9-11'],
+    caps: [{ grade: 6, term: 1, subject: 'Social Sciences', topic: 'Mapungubwe and Great Zimbabwe: change and continuity in East Coast trade' }],
     pages: [
       {
         title: B(`'n Stad van klip`, `A city of stone`),
@@ -403,6 +406,7 @@ export const UNITS_SA3: Unit[] = [
     blurb: B(`Ou geboue, liedjies en stories: wat het ons gekry en wat gee ons aan?`, `Old buildings, songs and stories: what have we received and what do we pass on?`),
     pic: 'old-key',
     ages: ['6-8', '9-11'],
+    caps: [{ grade: 5, term: 4, subject: 'Social Sciences', topic: 'Heritage route: what heritage is (tangible and intangible) and why we protect it' }],
     pages: [
       {
         title: B(`Wat ons erf en aangee`, `What we inherit and pass on`),
@@ -494,6 +498,7 @@ export const UNITS_SA3: Unit[] = [
     blurb: B(`Van die Wieg van die Mensdom tot 'n goue renoster: ons eerste vier stops.`, `From the Cradle of Humankind to a golden rhino: our first four stops.`),
     pic: 'rhinoceros',
     ages: ['9-11'],
+    caps: [{ grade: 5, term: 4, subject: 'Social Sciences', topic: 'Heritage route through the provinces: places, objects, people and place names' }],
     pages: [
       {
         title: B(`Wat is 'n erfenisroete?`, `What is a heritage route?`),
@@ -591,6 +596,7 @@ export const UNITS_SA3: Unit[] = [
     blurb: B(`Van die Kasteel tot die oudste rotse op aarde: die laaste vyf stops van ons roete.`, `From the Castle to the oldest rocks on Earth: the last five stops of our route.`),
     pic: 'castle',
     ages: ['9-11'],
+    caps: [{ grade: 5, term: 4, subject: 'Social Sciences', topic: 'Heritage route through the provinces: identity, indigenous medicine, architecture, nature and art' }],
     pages: [
       {
         title: B(`Vyf nuwe stops`, `Five new stops`),
@@ -693,6 +699,7 @@ export const UNITS_SA3: Unit[] = [
     blurb: B(`Lang toue, 'n kruisie op 'n stembrief en 'n nuwe begin: 27 April 1994.`, `Long queues, a cross on a ballot paper and a new beginning: 27 April 1994.`),
     pic: 'ballot-box-with-ballot',
     ages: ['6-8', '9-11'],
+    caps: [{ grade: 6, term: 3, subject: 'Social Sciences', topic: 'Democracy and citizenship: the first democratic election of 1994' }],
     pages: [
       {
         title: B(`Wat is demokrasie?`, `What is democracy?`),

@@ -29,6 +29,7 @@ export const UNITS_SA1: Unit[] = [
     blurb: B('Nege provinsies, drie hoofstede en ses bure: leer die kaart ken.', 'Nine provinces, three capitals and six neighbours: learn the map.'),
     pic: 'globe-showing-europe-africa',
     ages: ['6-8', '9-11'],
+    caps: [{ grade: 4, term: 2, subject: 'Social Sciences', topic: 'Map skills: map of South Africa, provinces, capitals and oceans' }, { grade: 5, term: 1, subject: 'Social Sciences', topic: 'Map skills (Africa): South Africa and its neighbouring countries and capitals' }],
     pages: [
       {
         title: B('Aan die punt van Afrika', 'At the tip of Africa'),
@@ -130,6 +131,7 @@ export const UNITS_SA1: Unit[] = [
     blurb: B('Van die Drakensberg tot die Kalahari: hoe lyk ons land van naby?', 'From the Drakensberg to the Kalahari: what does our land look like up close?'),
     pic: 'mountain',
     ages: ['6-8', '9-11'],
+    caps: [{ grade: 5, term: 2, subject: 'Social Sciences', topic: 'Physical features of South Africa: plateau, escarpment, mountains and rivers' }, { grade: 5, term: 2, subject: 'Social Sciences', topic: 'Height above sea level; coastal plain, escarpment and plateau' }],
     pages: [
       {
         title: B('\'n Hoë plato', 'A high plateau'),
@@ -180,8 +182,8 @@ export const UNITS_SA1: Unit[] = [
         title: B('Karoo en Kalahari', 'Karoo and Kalahari'),
         pic: 'cactus',
         text: B(
-          'Die Karoo is \'n droë halfwoestyn met warm dae en koue nagte. Daar is min gras en struike, so skaapboere het baie groot plase. In die rotse van die Karoo is fossiele van diere van miljoene jare gelede.\n\nDie Kalahari in die noorde van die Noord-Kaap het rooi sandduine. Dis nie \'n ware woestyn nie: elke somer val \'n bietjie reën, genoeg vir gras en doringbome.',
-          'The Karoo is a dry semi-desert with hot days and cold nights. There is little grass and few shrubs, so sheep farmers have very large farms. In the rocks of the Karoo are fossils of animals from millions of years ago.\n\nThe Kalahari in the north of the Northern Cape has red sand dunes. It is not a true desert: a little rain falls each summer, enough for grass and thorn trees.',
+          'Die Karoo is \'n droë halfwoestyn met warm dae en koue nagte. Die Groot Karoo lê in die middel van die land en die Klein Karoo (by Oudtshoorn) in die suide, tussen bergreekse. Daar is min gras en struike, so skaapboere het baie groot plase. In die rotse van die Karoo is fossiele van diere van miljoene jare gelede.\n\nDie Kalahari in die noorde van die Noord-Kaap het rooi sandduine. Dis nie \'n ware woestyn nie: elke somer val \'n bietjie reën, genoeg vir gras en doringbome. Namakwaland, in die noordweste van die Noord-Kaap, is bekend vir sy lentebloeisels ná reën.',
+          'The Karoo is a dry semi-desert with hot days and cold nights. The Great Karoo lies in the middle of the country and the Little Karoo (at Oudtshoorn) in the south, between mountain ranges. There is little grass and few shrubs, so sheep farmers have very large farms. In the rocks of the Karoo are fossils of animals from millions of years ago.\n\nThe Kalahari in the north of the Northern Cape has red sand dunes. It is not a true desert: a little rain falls each summer, enough for grass and thorn trees. Namaqualand, in the north-west of the Northern Cape, is famous for its spring flowers after rain.',
         ),
       },
       {
@@ -228,6 +230,7 @@ export const UNITS_SA1: Unit[] = [
     blurb: B('Waarom reën dit in die ooste en nie in die weste nie? En waar groei proteas?', 'Why does it rain in the east and not in the west? And where do proteas grow?'),
     pic: 'sun-behind-rain-cloud',
     ages: ['6-8', '9-11'],
+    caps: [{ grade: 5, term: 3, subject: 'Social Sciences', topic: 'Weather, climate and natural vegetation of South Africa' }, { grade: 5, term: 3, subject: 'Social Sciences', topic: 'Rainfall in South Africa: summer, winter and all-year rainfall' }, { grade: 6, term: 3, subject: 'Social Sciences', topic: 'Climate and vegetation: biomes and how climate and plants are linked' }],
     pages: [
       {
         title: B('\'n Droë land', 'A dry country'),
@@ -339,6 +342,7 @@ export const UNITS_SA1: Unit[] = [
     blurb: B('Sawubona! Molo! Dumela! Leer groet in baie tale.', 'Sawubona! Molo! Dumela! Learn to greet in many languages.'),
     pic: 'speech-balloon',
     ages: ['6-8', '9-11'],
+    caps: [{ grade: 6, term: 4, subject: 'Social Sciences', topic: 'Population: the people of South Africa and why they live where they do' }, { grade: 6, term: 3, subject: 'Social Sciences', topic: 'Citizenship and values: diversity, respect and challenging prejudice' }],
     pages: [
       {
         title: B('Die reënboognasie', 'The Rainbow Nation'),
@@ -416,6 +420,7 @@ export const UNITS_SA1: Unit[] = [
     blurb: B('Rotskuns, goue renosters en die oudste mense van ons land.', 'Rock art, golden rhinos and the oldest people of our land.'),
     pic: 'paintbrush',
     ages: ['6-8', '9-11'],
+    caps: [{ grade: 5, term: 1, subject: 'Social Sciences', topic: 'Hunter-gatherers and herders in southern Africa' }, { grade: 5, term: 2, subject: 'Social Sciences', topic: 'First farmers in southern Africa (the Iron Age)' }, { grade: 6, term: 1, subject: 'Social Sciences', topic: 'An African kingdom long ago: Mapungubwe' }],
     pages: [
       {
         title: B('\'n Baie oue tuiste', 'A very old home'),
@@ -502,6 +507,7 @@ export const UNITS_SA1: Unit[] = [
     blurb: B('Van Mapungubwe tot Moshoeshoe: leiers, koninkryke en die groot beroering van die 1820s.', 'From Mapungubwe to Moshoeshoe: leaders, kingdoms and the great upheaval of the 1820s.'),
     pic: 'crown',
     ages: ['9-11'],
+    caps: [{ grade: 6, term: 1, subject: 'Social Sciences', topic: 'An African kingdom long ago: Mapungubwe and Great Zimbabwe' }, { grade: 7, term: 4, subject: 'Social Sciences', topic: 'Kingdoms and migrations of the early 1800s (enrichment beyond Grade 6)' }],
     pages: [
       {
         title: B('Mapungubwe en Groot Zimbabwe', 'Mapungubwe and Great Zimbabwe'),
@@ -579,6 +585,7 @@ export const UNITS_SA1: Unit[] = [
     blurb: B('Seiljagte, speserye en \'n verversingspos: hoe die Kaap \'n ontmoetingsplek geword het.', 'Sailing ships, spices and a refreshment station: how the Cape became a meeting place.'),
     pic: 'sailboat',
     ages: ['9-11'],
+    caps: [{ grade: 6, term: 2, subject: 'Social Sciences', topic: 'Explorers from Europe find southern Africa: Dias, Da Gama and the VOC' }, { grade: 7, term: 3, subject: 'Social Sciences', topic: 'The Dutch settlement at the Cape, 1652 (enrichment beyond Grade 6)' }],
     pages: [
       {
         title: B('Die roete om Afrika', 'The route round Africa'),
