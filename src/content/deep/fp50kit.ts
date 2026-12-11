@@ -160,3 +160,17 @@ export function jug(level: number, max: number) {
   for (let v = 1; v <= max; v++) s += line(130, y(v), 160, y(v), 'stroke-width="3"');
   return { svg: s, y };
 }
+
+// ---- compact text form for the Life Skills units: 'Afrikaans | English' (no bar: the same in both) ----
+const T2 = (s: string): P => {
+  const i = s.indexOf('|');
+  return i < 0 ? [s.trim(), s.trim()] : [s.slice(0, i).trim(), s.slice(i + 1).trim()];
+};
+/** a question: hardness, 'af | en' question, right answer, three wrong answers, why, optional picture */
+export const Q = (hard: Ask['hard'], q: string, a: string, w: [string, string, string], why: string, pic?: string): Ask => A(hard, T2(q), T2(a), [T2(w[0]), T2(w[1]), T2(w[2])], T2(why), pic);
+/** a page: title, text, optional picture, optional fun fact, optional diagram (all text as 'af | en') */
+export const G = (title: string, text: string, pic?: string, fun?: string, diagram?: Diagram): Page => pg(T2(title), T2(text), pic, fun ? T2(fun) : undefined, diagram);
+/** a diagram part: id, x, y, name, info (text as 'af | en') */
+export const dp = (id: string, x: number, y: number, name: string, info: string) => part(id, x, y, T2(name), T2(info));
+/** a unit with titles and blurbs as 'af | en' */
+export const U = (id: string, title: string, blurb: string, pic: string, caps: CapsRef[], pages: Page[], asks: Ask[]): Unit => unit(id, T2(title), T2(blurb), pic, caps, pages, asks);
