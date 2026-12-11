@@ -2,6 +2,7 @@
 // adverbs, conjunctions and prepositions, synonyms and antonyms, dictionary and spelling, punctuation, idioms.
 // A language course: lesson and question text is English only (the same text in the af and en fields).
 import { B, type Ask, type Both, type Diagram, type Page, type Unit } from './kit';
+import { cap } from './english-helpers';
 
 const e = (s: string): Both => B(s, s);
 /** one question: hardness, question, right answer, three wrong answers, why */
@@ -49,6 +50,12 @@ const U11: Unit = {
   blurb: B('Wie, wat, waar, wanneer, hoekom, hoe: leer om nuus soos ŉ joernalis te lees en te skryf.', 'Who, what, where, when, why, how: learn to read and write news like a journalist.'),
   pic: 'newspaper',
   ages: ['6-8', '9-11'],
+  caps: [
+    cap('R', 4, 1, 'Newspaper and magazine articles: headline, by-line and lead paragraph'),
+    cap('W', 4, 1, 'Writing a news report'),
+    cap('R', 5, 1, 'Newspaper article'),
+    cap('R', 6, 1, 'Newspaper and radio articles'),
+  ],
   pages: [
     pg(
       'What is a news report?',
@@ -133,6 +140,11 @@ const U12: Unit = {
   blurb: B('Groot, groter, grootste: maak jou beskrywings skerp.', 'Big, bigger, biggest: make your descriptions sharp.'),
   pic: 'artist-palette',
   ages: ['6-8', '9-11'],
+  caps: [
+    cap('L', 4, 2, 'Adjectives and degrees of comparison'),
+    cap('L', 5, 3, 'Adjectives: degrees of comparison'),
+    cap('L', 6, 2, 'Adjectives: attributive'),
+  ],
   pages: [
     pg(
       'Describing words',
@@ -217,6 +229,11 @@ const U13: Unit = {
   blurb: B('Gister, vandag en môre: wanneer gebeur dit?', 'Yesterday, today and tomorrow: when does it happen?'),
   pic: 'hourglass-not-done',
   ages: ['6-8', '9-11'],
+  caps: [
+    cap('L', 4, 2, 'Verbs: main verbs, regular and irregular, transitive and intransitive'),
+    cap('L', 4, 2, 'Simple past and simple future tense'),
+    cap('L', 5, 1, 'Simple present tense'),
+  ],
   pages: [
     pg(
       'The verb: the heart of the sentence',
@@ -301,6 +318,11 @@ const U14: Unit = {
   blurb: B('Wie doen dit, wat gebeur daarmee, en watter werkwoord pas?', 'Who does it, what happens to it, and which verb fits?'),
   pic: 'link',
   ages: ['6-8', '9-11'],
+  caps: [
+    cap('L', 4, 1, 'Subject and object'),
+    cap('L', 4, 2, 'Subject-verb agreement'),
+    cap('L', 5, 0, 'Concord'),
+  ],
   pages: [
     pg(
       'Who or what does it? The subject',
@@ -388,6 +410,11 @@ const U15: Unit = {
   blurb: B('Hoe, wanneer, waar, hoe dikwels: vier vrae wat jou sinne lewend maak.', 'How, when, where, how often: four questions that bring your sentences to life.'),
   pic: 'rocket',
   ages: ['9-11'],
+  caps: [
+    cap('L', 4, 3, 'Adverbs'),
+    cap('L', 5, 2, 'Adverbs of manner, time, place and degree'),
+    cap('L', 6, 4, 'Adverbs of degree, duration, frequency, manner, time and place'),
+  ],
   pages: [
     pg(
       'Words that add to the verb',
@@ -478,6 +505,11 @@ const U16: Unit = {
   blurb: B('Die kleinwoorde wat sinne aanmekaar hou en vir ons sê waar en wanneer.', 'The little words that hold sentences together and tell us where and when.'),
   pic: 'chains',
   ages: ['6-8', '9-11'],
+  caps: [
+    cap('L', 4, 3, 'Conjunctions and prepositions'),
+    cap('L', 5, 1, 'Prepositions'),
+    cap('L', 6, 1, 'Conjunctions'),
+  ],
   pages: [
     pg(
       'Words that join: conjunctions',
@@ -562,6 +594,12 @@ const U17: Unit = {
   blurb: B('Woorde wat dieselfde beteken, woorde wat teenoorgesteld is, en die presiese woord vir elke geleentheid.', 'Words that mean the same, words that are opposites, and the exact word for every occasion.'),
   pic: 'thermometer',
   ages: ['6-8', '9-11'],
+  caps: [
+    cap('L', 4, 1, 'Antonyms'),
+    cap('L', 4, 2, 'Synonyms and antonyms'),
+    cap('L', 5, 1, 'Synonyms and antonyms'),
+    cap('L', 6, 1, 'Synonyms and antonyms'),
+  ],
   pages: [
     pg(
       'Same meaning: synonyms',
@@ -654,6 +692,12 @@ const U18: Unit = {
   blurb: B('Vind enige woord in sekondes, deel dit reg op, en vermy die gewone spelfoute.', 'Find any word in seconds, divide it correctly and avoid the common spelling mistakes.'),
   pic: 'open-book',
   ages: ['6-8', '9-11'],
+  caps: [
+    cap('L', 4, 1, 'Dictionary use'),
+    cap('L', 4, 2, 'Word division'),
+    cap('L', 4, 3, 'Abbreviations: acronyms, truncation and initialisation'),
+    cap('L', 5, 0, 'Dictionary usage and vocabulary development'),
+  ],
   pages: [
     pg(
       'Alphabetical order',
@@ -744,6 +788,11 @@ const U19: Unit = {
   blurb: B('Klein merke wat die betekenis van ŉ sin verander.', 'Tiny marks that change the meaning of a sentence.'),
   pic: 'memo',
   ages: ['6-8', '9-11'],
+  caps: [
+    cap('L', 4, 1, 'Punctuation: comma, colon and semi-colon'),
+    cap('L', 6, 3, 'Commas'),
+    cap('L', 6, 4, 'Colon, semi-colon and contraction'),
+  ],
   pages: [
     pg(
       'The comma',
@@ -829,6 +878,12 @@ const U20: Unit = {
   blurb: B('Wanneer reën katte en honde, en waarom moet jy nooit die boontjies mors nie?', 'When do cats and dogs fall from the sky, and why must you never spill the beans?'),
   pic: 'speech-balloon',
   ages: ['6-8', '9-11'],
+  caps: [
+    cap('L', 4, 1, 'Idioms and proverbs'),
+    cap('L', 4, 2, 'Idioms and proverbs'),
+    cap('L', 5, 1, 'Idioms and proverbs'),
+    cap('L', 6, 1, 'Idioms and proverbs'),
+  ],
   pages: [
     pg(
       'Words that mean something else',

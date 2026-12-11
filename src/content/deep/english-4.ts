@@ -2,6 +2,7 @@
 // pronoun types, gerunds and infinitives, sound devices, homophones, phrases and sentence types,
 // conditionals, visual texts, summarising. Language course: the same English text is in the af and en fields.
 import { B, type Ask, type Both, type Diagram, type Page, type Unit } from './kit';
+import { cap } from './english-helpers';
 
 const E = (s: string): Both => B(s, s);
 type W3 = [string, string, string];
@@ -45,6 +46,10 @@ const U31: Unit = {
   blurb: B('Wie doen dit, of wat gebeur daarmee? Draai die sin om!', 'Who does it, or what happens to it? Turn the sentence around!'),
   pic: 'counterclockwise-arrows-button',
   ages: ['9-11'],
+  caps: [
+    cap('L', 5, 2, 'Active and passive voice'),
+    cap('L', 6, 3, 'Active and passive voice'),
+  ],
   pages: [
     pg('Who comes first?', `Read these two sentences.\n\nThe dog chased the cat.\nThe cat was chased by the dog.\n\nBoth tell the same story. In the first sentence the doer (the dog) comes first. This is the active voice. In the second sentence the receiver (the cat) comes first. This is the passive voice. The verb is the same, but the sentence is turned around.`, { pic: 'dog-face', diagram: { svg: FLIP, parts: [
       part('d1', 70, 60, 'The doer', 'In an active sentence the doer comes first: The dog ...'),
@@ -103,6 +108,12 @@ const U32: Unit = {
   blurb: B('Klein woordjies wat idees aanmekaar skakel.', 'Small words that join ideas and show how they fit together.'),
   pic: 'link',
   ages: ['6-8', '9-11'],
+  caps: [
+    cap('L', 4, 4, 'Conjunctions'),
+    cap('L', 5, 2, 'Connectives and transition words'),
+    cap('L', 5, 4, 'Conjunctions'),
+    cap('L', 6, 1, 'Conjunctions'),
+  ],
   pages: [
     pg('Words that join', `A connective is a word or phrase that joins words, sentences or whole paragraphs and shows how the ideas are linked. Without connectives, writing sounds jerky: "I was tired. I went to bed."\n\nWith a connective it flows: "I was tired, so I went to bed."\n\nConnectives are like road signs. Each one points the reader in a direction. Some show order, some show a reason, some show a difference. Choosing the right sign is the whole trick.`, { diagram: { svg: SIGN, parts: [
       part('seq', 180, 55, 'Sequence', 'first, next, then, afterwards, finally: they show the order of events.'),
@@ -163,6 +174,11 @@ const U33: Unit = {
   blurb: B('Who, which, whose, someone: die hele voornaamwoordfamilie.', 'Who, which, whose, someone: meet the whole pronoun family.'),
   pic: 'busts-in-silhouette',
   ages: ['9-11'],
+  caps: [
+    cap('L', 5, 3, 'Relative pronouns'),
+    cap('L', 6, 1, 'Interrogative pronouns'),
+    cap('L', 6, 3, 'Interrogative, demonstrative and indefinite pronouns'),
+  ],
   pages: [
     pg('The pronoun family', `A pronoun takes the place of a noun so that we do not repeat it. "Thandi lost Thandi's lunch box" sounds odd. "Thandi lost her lunch box" sounds right.\n\nYou already know personal pronouns (I, you, she, they) and possessive pronouns (mine, hers, ours). In this unit we add four more kinds: relative, interrogative, demonstrative and indefinite pronouns. Each kind does a different job in a sentence.`, { diagram: { svg: PRO_TREE, parts: [
       part('root', 200, 48, 'Pronouns', 'Words that stand in for nouns.'),
@@ -227,6 +243,12 @@ const U34: Unit = {
   blurb: B('Een werkwoord, baie gedaantes: speel, om te speel, speel as selfstandige naamwoord.', 'One verb, many shapes: play, to play, playing, played.'),
   pic: 'gear',
   ages: ['9-11'],
+  caps: [
+    cap('L', 4, 2, 'Finite and infinite verbs'),
+    cap('L', 5, 2, 'Gerunds and infinitives'),
+    cap('L', 6, 2, 'Finite verbs and infinitives'),
+    cap('L', 6, 3, 'Gerunds and participles'),
+  ],
   pages: [
     pg('Finite or not?', `A finite verb is a verb that has a subject and shows tense. It changes to fit the subject and the time: Thabo plays. Thabo played. The children play.\n\nSome verb forms do not show tense or person. They are called non-finite. There are three kinds that we use all the time: the infinitive (to play), the gerund (playing, used as a noun) and the participle (playing or played, used to describe or to help make a tense).\n\nEvery full sentence needs at least one finite verb.`, { diagram: { svg: VERB_MACHINE, parts: [
       part('in', 55, 140, 'The verb "play"', 'The plain verb goes into the machine.'),
@@ -293,6 +315,11 @@ const U35: Unit = {
   blurb: B('Laat jou woorde dreun, pluk en kraak.', 'Make your words rumble, plink and crash.'),
   pic: 'musical-note',
   ages: ['6-8', '9-11'],
+  caps: [
+    cap('L', 4, 3, 'Alliteration'),
+    cap('L', 5, 1, 'Onomatopoeia'),
+    cap('L', 5, 2, 'Alliteration, assonance, consonance and interjections'),
+  ],
   pages: [
     pg('Playing with sounds', `Poets and storytellers choose words for how they sound, not only for what they mean. These are called sound devices.\n\nAlliteration is the repetition of the same starting sound: "big brown bear". It is the sound, not the letter, that counts: "knee" and "nest" alliterate, but "city" and "cat" do not.\n\nAssonance is the repetition of a vowel sound in nearby words: "The green leaves seem to dream."\n\nConsonance is the repetition of a consonant sound, often at the end or in the middle of words: "The black truck stuck in the thick muck."`),
     pg('Words that sound like what they mean', `Onomatopoeia (say it: on-o-mat-o-PEE-a) is a word that imitates a sound: buzz, hiss, crash, splash, sizzle, plink. When you read the word, you almost hear the thing.\n\nAn interjection is a short word that shows a sudden feeling: Wow! Ouch! Yuck! Hooray! It often stands alone and is followed by an exclamation mark.\n\nThe sausages sizzled on the braai. (onomatopoeia)\nOuch! I burnt my finger. (interjection)`, { pic: 'fire' }),
@@ -357,6 +384,11 @@ const U36: Unit = {
   blurb: B('Dieselfde klank, ander woord. Dieselfde woord, ander betekenis.', 'The same sound, a different word. The same word, a different meaning.'),
   pic: 'ear',
   ages: ['6-8', '9-11'],
+  caps: [
+    cap('L', 5, 3, 'Homophones, homonyms and polysemy'),
+    cap('L', 5, 4, 'Homophones, homonyms and polysemy'),
+    cap('L', 6, 4, 'Multiple meaning and ambiguity'),
+  ],
   pages: [
     pg('Homophones: same sound, different spelling', `Homophones are words that sound the same but have different spellings and different meanings.\n\nthere (place), their (belonging to them), they're (they are)\nto (towards), too (also, or more than enough), two (the number 2)\nwrite (put words on paper), right (correct, or the opposite of left)\nwhole (all of it), hole (an opening)\nhear (with your ears), here (in this place)\nweather (rain, sun, wind), whether (if)\n\nOnly the context (the other words in the sentence) tells you which spelling to choose.`),
     pg('Homonyms: same spelling, same sound', `A homonym is a word with the same spelling and the same sound as another word, but a completely different, unrelated meaning.\n\nbat: a flying animal / a stick for hitting a ball\nbark: the skin of a tree / the sound a dog makes\nbank: where you keep money / the side of a river\n\nTo choose the right meaning, look at the sentence: "The bat flew out of the cave" is about an animal. "He swung the bat" is about cricket.`, { diagram: { svg: BAT_PIC, parts: [
@@ -418,6 +450,12 @@ const U37: Unit = {
   blurb: B('Bou sinne soos met boublokkies.', 'Build sentences like a tower of bricks.'),
   pic: 'brick',
   ages: ['9-11'],
+  caps: [
+    cap('L', 4, 3, 'Simple and complex sentences'),
+    cap('L', 5, 3, 'Simple and compound sentences'),
+    cap('L', 5, 4, 'Noun, adjectival, adverbial and prepositional phrases'),
+    cap('L', 6, 4, 'Compound and complex sentences; phrases and clauses'),
+  ],
   pages: [
     pg('Phrase or clause?', `A phrase is a group of words that works together but does not have its own subject and verb: in the garden, the old red bus, after school.\n\nA clause is a group of words that has its own subject and its own verb: the bus waited, because it rained.\n\nA main clause can stand alone as a sentence: "The bus waited." A dependent clause cannot: "because it rained". It leaves us waiting for the rest.`),
     pg('Kinds of phrases', `We can name a phrase by what it is.\n\nNoun phrase: a noun with its describing words: the old red bus.\nVerb phrase: a main verb with its helping verbs: has been waiting.\nPrepositional phrase: starts with a preposition and ends with a noun: in the garden, at the gate.\n\nWe can also name a phrase by what it does. An adverbial phrase tells us when, where or how something happens: after school (when), in the garden (where), with great care (how). An adjectival phrase describes a noun: the house with the red roof.`),
@@ -475,6 +513,10 @@ const U38: Unit = {
   blurb: B('As dit reën... as ek ŉ miljoen gewen het...', 'If it rains ... if I won a million ...'),
   pic: 'thinking-face',
   ages: ['9-11'],
+  caps: [
+    cap('L', 5, 4, 'Conditional clauses'),
+    cap('L', 6, 1, 'Complex sentences: conditional clauses'),
+  ],
   pages: [
     pg('If this, then that', `A conditional sentence says that one thing depends on another. It has two parts: the if-clause (the condition) and the main clause (the result).\n\nIf it rains, we will stay home.\n\nWhen the if-clause comes first, we put a comma after it. We can also swap the parts: "We will stay home if it rains." Then we do not need a comma.\n\nThe verb forms change with how likely the condition is. We shall look at three kinds.`),
     pg('Always true: the zero conditional', `The zero conditional is for facts and general truths, things that are always true. Both clauses use the present simple.\n\nIf you heat ice, it melts.\nIf you mix blue and yellow, you get green.\nIf you drop a glass, it breaks.\n\nYou can put "when" in place of "if" and the meaning stays the same.`),
@@ -553,6 +595,10 @@ const U39: Unit = {
   blurb: B('Lees prentjies en syfers so goed soos woorde.', 'Read pictures and numbers as carefully as words.'),
   pic: 'bar-chart',
   ages: ['6-8', '9-11'],
+  caps: [
+    cap('R', 5, 0, 'Information texts with visuals: charts, tables, maps and mind maps'),
+    cap('R', 6, 3, 'Visual texts: cartoon and comic strip'),
+  ],
   pages: [
     pg('Reading a bar graph', `A graph turns numbers into a picture. Always read it in this order:\n\n1. Title: what is the graph about?\n2. Labels: what do the axes show? The label along the bottom names the bars, the one on the side names what is counted.\n3. Scale: the numbers on the side. Look at where it starts and the size of each step.\n4. Bars: read each bar's height against the scale.\n\nThis graph shows the favourite sport of 125 learners at Rietfontein Primary: football 40, netball 30, rugby 25, cricket 20 and athletics 10.`, { pic: 'bar-chart', diagram: { svg: BAR_GRAPH, parts: [
       part('foot', 80, 70, 'Football: 40', 'The tallest bar: 40 learners chose football.'),
@@ -617,6 +663,11 @@ const U40: Unit = {
   blurb: B('Sê alles wat saak maak in net ŉ paar woorde.', 'Say everything that matters in just a few words.'),
   pic: 'memo',
   ages: ['9-11'],
+  caps: [
+    cap('W', 5, 1, 'Writing a short summary'),
+    cap('W', 6, 4, 'Writing a short summary'),
+    cap('R', 4, 0, 'Making notes: main and supporting ideas'),
+  ],
   pages: [
     pg('Main idea and details', `A summary is a short version of a text that keeps only the most important ideas. To write one, first find the main idea: the one big point of the whole text. Everything else is supporting details: examples, extra facts and descriptions that explain or prove the main idea.\n\nRead this: "The Karoo looks empty, but it is full of life. Springbok graze on tough shrubs. Meerkats stand guard at the entrances to their burrows. After rare rains the dry ground fills with flowers within days. Many Karoo animals have learned to survive on little water."\n\nMain idea: the Karoo is dry, but full of life that has adapted. The springbok and meerkats are details.`),
     pg('Key words and notes', `Key words are the words that carry the meaning, such as nouns, verbs and numbers. Small words (the, is, of, but) can be dropped.\n\nMaking point-form notes helps. Do not write full sentences. Write only what you will need:\n\nKaroo: dry, but full of life\nspringbok: eat shrubs\nmeerkats: guard burrows\nrain: flowers\nanimals: survive on little water\n\nThen join the notes in your own words. Notes keep your summary short and make you think, instead of just copying.`),

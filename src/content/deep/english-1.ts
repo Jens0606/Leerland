@@ -3,6 +3,7 @@
 // prefixes and suffixes, story elements, reading stories, poems, instructions.
 // The lesson language is English only, so the same English text fills both the `af` and `en` fields.
 import { B, type Ask, type Both, type Diagram, type Page, type Unit } from './kit';
+import { cap } from './english-helpers';
 
 const T = (s: string): Both => B(s, s);
 /** one question: hardness, question, right answer, three wrong answers, why */
@@ -47,6 +48,10 @@ const U1: Unit = {
   blurb: B('Wat is ŉ naamwoord? Gewone en eiename, telbare en ontelbare, enkelvoud en meervoud.', 'Common and proper, countable and uncountable, one and many: sort every noun you meet.'),
   pic: 'label',
   ages: ['6-8', '9-11'],
+  caps: [
+    cap('L', 4, 1, 'Nouns: common, proper, countable and uncountable'),
+    cap('L', 4, 1, 'Nouns: singular and plural forms'),
+  ],
   pages: [
     pg(
       'What is a noun?',
@@ -135,6 +140,10 @@ const U2: Unit = {
   blurb: B('Wat maak ŉ sin ŉ sin? Hoofletters, leestekens en die vier soorte sinne.', 'What makes a sentence a sentence? Capital letters, end marks and four kinds of sentence.'),
   pic: 'memo',
   ages: ['6-8', '9-11'],
+  caps: [
+    cap('L', 4, 1, 'Sentences: simple sentences, statements and questions'),
+    cap('L', 4, 1, 'Punctuation: full stop, capital letters, question mark and exclamation mark'),
+  ],
   pages: [
     pg(
       'What is a sentence?',
@@ -225,6 +234,11 @@ const U3: Unit = {
   blurb: B('A, an, the, this, that, much, many, few: klein woordjies met groot werk.', 'A, an, the, this, that, much, many, few: small words that do big jobs.'),
   pic: 'shopping-bags',
   ages: ['6-8', '9-11'],
+  caps: [
+    cap('L', 4, 1, 'Articles: a, an and the'),
+    cap('L', 5, 1, 'Determiners and articles'),
+    cap('L', 5, 4, 'Definite and indefinite articles'),
+  ],
   pages: [
     pg(
       'A, an and the',
@@ -307,6 +321,10 @@ const U4: Unit = {
   blurb: B('Hy, haar, myne, myself: kort woordjies wat vir naamwoorde instaan.', 'He, her, mine, myself: little words that stand in for nouns.'),
   pic: 'speech-balloon',
   ages: ['6-8', '9-11'],
+  caps: [
+    cap('L', 4, 1, 'Pronouns: personal, possessive and demonstrative'),
+    cap('L', 4, 3, 'Pronouns: reflexive'),
+  ],
   pages: [
     pg(
       'Words that stand in for nouns',
@@ -384,6 +402,11 @@ const U5: Unit = {
   blurb: B('ŉ Swerm bye, ŉ trop leeus, ŉ reënboog en moed: noem die dinge wat jy nie kan raak nie.', 'A swarm of bees, a pride of lions, a rainbow and courage: name what you can and cannot touch.'),
   pic: 'lion',
   ages: ['6-8', '9-11'],
+  caps: [
+    cap('L', 4, 1, 'Nouns: abstract, concrete and compound'),
+    cap('L', 4, 3, 'Nouns: collective nouns'),
+    cap('L', 5, 2, 'Nouns: collective and abstract nouns'),
+  ],
   pages: [
     pg(
       'Concrete or abstract?',
@@ -464,6 +487,12 @@ const U6: Unit = {
   blurb: B('Breek lang woorde in bousteentjies en ontdek wat hulle beteken.', 'Break long words into bricks and work out what they mean.'),
   pic: 'magnifying-glass-tilted-left',
   ages: ['6-8', '9-11'],
+  caps: [
+    cap('L', 4, 1, 'Prefix, root and suffix'),
+    cap('L', 4, 3, 'Word stems'),
+    cap('L', 5, 4, 'Stems, prefixes and suffixes'),
+    cap('L', 6, 2, 'Stems, prefixes and suffixes'),
+  ],
   pages: [
     pg(
       'Word bricks',
@@ -545,6 +574,11 @@ const U7: Unit = {
   blurb: B('Wie, waar, wat gebeur en wat leer ons dit? Die bouplan van elke storie.', 'Who, where, what happens and what does it teach? The blueprint of every story.'),
   pic: 'open-book',
   ages: ['6-8', '9-11'],
+  caps: [
+    cap('R', 4, 1, 'Story elements: plot, characters, setting and message'),
+    cap('R', 5, 0, 'Key features of stories: characterisation and theme'),
+    cap('R', 4, 1, 'Realistic and unrealistic events'),
+  ],
   pages: [
     pg(
       'Characters and setting',
@@ -622,6 +656,11 @@ const U8: Unit = {
   blurb: B('Lees, dink en bewys: vind antwoorde in die teks en lees tussen die reëls.', 'Read, think and prove it: find answers in the text and read between the lines.'),
   pic: 'magnifying-glass-tilted-left',
   ages: ['6-8', '9-11'],
+  caps: [
+    cap('R', 4, 0, 'Reading comprehension: predicting, inferring and drawing conclusions'),
+    cap('R', 5, 0, 'Reading comprehension: literal, inferential and evaluative questions'),
+    cap('R', 6, 0, 'Reading comprehension: explaining the writer\'s point of view'),
+  ],
   pages: [
     pg(
       'Three kinds of questions',
@@ -698,6 +737,11 @@ const U9: Unit = {
   blurb: B('Tik-tik-tik: hoor die musiek in woorde.', 'Tap, tap, tap: hear the music hiding in words.'),
   pic: 'musical-note',
   ages: ['6-8', '9-11'],
+  caps: [
+    cap('R', 4, 1, 'Poem or song: rhyme, rhythm and syllables'),
+    cap('R', 4, 3, 'Poem: rhyme, rhythm and repetition'),
+    cap('R', 5, 1, 'Poem: stanzas, rhyme and refrain'),
+  ],
   pages: [
     pg(
       'Lines and stanzas',
@@ -783,6 +827,12 @@ const U10: Unit = {
   blurb: B('Skryf stappe so duidelik dat enigiemand dit kan volg, en wys die pad.', 'Write steps so clearly that anyone can follow them, and show the way.'),
   pic: 'clipboard',
   ages: ['6-8', '9-11'],
+  caps: [
+    cap('R', 4, 1, 'Instructional text: command form and sequence'),
+    cap('W', 4, 1, 'Writing instructions'),
+    cap('R', 4, 2, 'Instructions with visuals and giving directions'),
+    cap('W', 5, 2, 'Writing instructions and procedures'),
+  ],
   pages: [
     pg(
       'Goal, materials and steps',

@@ -3,6 +3,7 @@
 // possessives and apostrophes, direct and indirect speech.
 // Language course: the lesson and the questions are in English only, so the same text goes in both fields.
 import { B, type Ask, type Both, type Page, type Diagram, type Unit } from './kit';
+import { cap } from './english-helpers';
 
 const T = (s: string): Both => B(s, s);
 /** one question (English only): hardness, question, right answer, three wrong answers, why */
@@ -50,6 +51,11 @@ const U21: Unit = {
   blurb: B('Skryf woorde wat prente in die kop maak.', 'Make words that paint pictures in the mind.'),
   pic: 'artist-palette',
   ages: ['6-8', '9-11'],
+  caps: [
+    cap('L', 4, 3, 'Figurative language: similes and metaphors'),
+    cap('L', 5, 1, 'Personification, simile and metaphor'),
+    cap('L', 6, 4, 'Figures of speech'),
+  ],
   pages: [
     pg(
       'Words that paint pictures',
@@ -136,6 +142,13 @@ const U22: Unit = {
   blurb: B('Vind feite vinnig: opskrifte, tabelle en weerkaarte.', 'Find facts fast: headings, tables and weather charts.'),
   pic: 'sun-behind-cloud',
   ages: ['6-8', '9-11'],
+  caps: [
+    cap('R', 4, 2, 'Weather information texts'),
+    cap('R', 4, 3, 'Information texts with visuals: charts, tables and diagrams'),
+    cap('R', 5, 3, 'Weather report'),
+    cap('R', 6, 2, 'Weather chart'),
+    cap('R', 4, 0, 'Parts of a book: title page, contents, glossary'),
+  ],
   pages: [
     pg(
       'How information texts are built',
@@ -221,6 +234,11 @@ const U23: Unit = {
   blurb: B('Bou ŉ paragraaf soos ŉ toebroodjie: bo, vulsel en onder.', 'Build a paragraph like a sandwich: top, filling and bottom.'),
   pic: 'memo',
   ages: ['6-8', '9-11'],
+  caps: [
+    cap('W', 4, 2, 'Describing a character: topic and supporting sentences'),
+    cap('W', 4, 3, 'Writing a descriptive paragraph'),
+    cap('W', 4, 0, 'Writing process: planning, drafting, revising, editing and presenting'),
+  ],
   pages: [
     pg(
       'What is a paragraph?',
@@ -306,6 +324,12 @@ const U24: Unit = {
   blurb: B('Skryf vir ŉ regte leser: ŉ vriend, ŉ skoolhoof of net vir jouself.', 'Write for a real reader: a friend, a principal or just yourself.'),
   pic: 'envelope',
   ages: ['6-8', '9-11'],
+  caps: [
+    cap('W', 4, 3, 'Writing diary entries'),
+    cap('W', 4, 4, 'Writing a friendly letter or diary entry'),
+    cap('W', 5, 4, 'Writing a friendly letter or diary entry'),
+    cap('W', 6, 3, 'Writing a letter or diary entry'),
+  ],
   pages: [
     pg(
       'A friendly letter',
@@ -394,6 +418,13 @@ const U25: Unit = {
   blurb: B('Skryf woorde wat spelers kan opvoer.', 'Write words that actors can perform.'),
   pic: 'performing-arts',
   ages: ['6-8', '9-11'],
+  caps: [
+    cap('R', 4, 3, 'Drama'),
+    cap('W', 4, 3, 'Writing a dialogue'),
+    cap('W', 5, 3, 'Writing a play script'),
+    cap('W', 6, 1, 'Writing a dialogue'),
+    cap('W', 6, 3, 'Writing a short play script'),
+  ],
   pages: [
     pg(
       'A play is written to be performed',
@@ -477,6 +508,12 @@ const U26: Unit = {
   blurb: B('Wie probeer jou oortuig, en hoe doen hulle dit?', 'Who is trying to persuade you, and how do they do it?'),
   pic: 'megaphone',
   ages: ['6-8', '9-11'],
+  caps: [
+    cap('R', 4, 4, 'Advertisement: persuasive and emotive language'),
+    cap('W', 4, 4, 'Writing an advertisement'),
+    cap('W', 5, 3, 'Writing an advertisement'),
+    cap('R', 6, 1, 'Persuasive text: advertisement'),
+  ],
   pages: [
     pg(
       'What does an advert want?',
@@ -556,6 +593,12 @@ const U27: Unit = {
   blurb: B('Kan, mag, moet of sal? Een woordjie verander die hele sin.', 'Can, may, must or might? One little word changes the whole sentence.'),
   pic: 'speech-balloon',
   ages: ['9-11'],
+  caps: [
+    cap('L', 4, 2, 'Auxiliary and modal verbs, moods'),
+    cap('L', 4, 4, 'Auxiliary verbs'),
+    cap('L', 5, 2, 'Moods'),
+    cap('L', 6, 2, 'Auxiliary verbs'),
+  ],
   pages: [
     pg(
       'Helping verbs',
@@ -641,6 +684,11 @@ const U28: Unit = {
   blurb: B('Wat het aan die gang was toe die ligte afgaan?', 'What was going on when the lights went out?'),
   pic: 'hourglass-not-done',
   ages: ['9-11'],
+  caps: [
+    cap('L', 4, 3, 'Past continuous and future continuous tenses'),
+    cap('L', 5, 2, 'Present, past and future continuous tenses'),
+    cap('L', 6, 2, 'Present, past and future continuous tenses'),
+  ],
   pages: [
     pg(
       'Actions in progress',
@@ -724,6 +772,10 @@ const U29: Unit = {
   blurb: B('Een klein kommatjie bo-aan wys wie se goed dit is.', 'One tiny mark in the air shows whose things they are.'),
   pic: 'backpack',
   ages: ['6-8', '9-11'],
+  caps: [
+    cap('L', 4, 0, 'Nouns: possessive forms and the apostrophe'),
+    cap('L', 5, 3, 'Punctuation: apostrophe and inverted commas'),
+  ],
   pages: [
     pg(
       'Showing who owns what',
@@ -805,6 +857,12 @@ const U30: Unit = {
   blurb: B('Haal presies aan, of vertel wat iemand gesê het.', 'Quote exactly, or report what someone said.'),
   pic: 'speech-balloon',
   ages: ['9-11'],
+  caps: [
+    cap('L', 5, 2, 'Direct and indirect speech'),
+    cap('L', 5, 3, 'Direct and indirect speech'),
+    cap('L', 6, 1, 'Reported speech'),
+    cap('L', 6, 4, 'Direct and indirect speech'),
+  ],
   pages: [
     pg(
       'Direct speech: the exact words',
