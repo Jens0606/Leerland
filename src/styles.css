@@ -2666,3 +2666,5 @@ img.stop-pic { width: 1.7rem; height: 1.7rem; }
 .test-row .btn, .test-actions .btn { min-height: 2.6rem; }
 .test-actions { flex-wrap: wrap; position: sticky; bottom: 0; background: #fffaf0; padding-top: 0.5rem; }
 @media (max-width: 700px) { .test-tools-btn { padding: 0.2rem 0.5rem; font-size: 0.8rem; } }
+.test-strip { display: flex; justify-content: center; padding: 0.2rem 0; }
+.test-float { position: absolute; left: 0.5rem; top: 0.5rem; z-index: 5; }

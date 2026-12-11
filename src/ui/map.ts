@@ -58,6 +58,12 @@ function journeyButton(): HTMLElement {
   return b;
 }
 
+/** The test tools button, in a strip of its own under the title (only for the test profile). */
+function testStrip(): HTMLElement | null {
+  const b = testToolsButton();
+  return b ? h('div', { class: 'test-strip' }, b) : null;
+}
+
 export async function mapScreen(): Promise<Screen> {
   const p = state.profile!;
   const progress = await listProgress(p.id);
@@ -121,9 +127,10 @@ export async function mapScreen(): Promise<Screen> {
   sea.dataset.tiles = String(sea.querySelectorAll('.island').length);
   const title: SayKey = 'chooseIsland';
   const el = h('main', { class: 'screen map' },
-    topBar({ back: () => go('/profiles'), right: [playerChip(), testToolsButton(), journeyButton(), langSwitch(), parentsButton()] }),
+    topBar({ back: () => go('/profiles'), right: [playerChip(), journeyButton(), langSwitch(), parentsButton()] }),
     h('div', { class: 'spoken hero' }, h('h1', {}, t(title)), speaker(() => t(title))),
     await mapShortcuts(),
+    testStrip(),
     sea,
   );
   return { el };
