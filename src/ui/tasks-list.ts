@@ -64,7 +64,7 @@ export async function tasksListScreen(): Promise<Screen> {
 
   const rowEl = (r: Row): HTMLElement => {
     const store = stores.get(r.child.id)!;
-    const el = h('div', { class: 'task-row', 'data-task': r.task.id, 'data-child': r.child.id, 'data-status': r.status });
+    const el = h('div', { class: 'task-row', 'data-task': r.task.id, 'data-child': r.child.id, 'data-subject': r.task.subject, 'data-status': r.status });
     if (open === keyOf(r)) {
       el.append(h('strong', {}, r.task.title[l]), h('small', {}, r.task.say[l]), rubricForm(r.task, store, async (scores) => {
         const next = withMark(store, r.task, scores, Date.now());
