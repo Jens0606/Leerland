@@ -41,6 +41,7 @@ const U14: Unit = {
   blurb: B('Is ŉ droë boontjie lewendig? En is vuur?', 'Is a dry bean alive? And what about fire?'),
   pic: 'seedling',
   ages: ['6-8', '9-11'],
+  caps: [{ grade: 4, term: 1, subject: 'Natural Sciences and Technology', topic: 'Life and Living: Living and non-living things' }],
   pages: [
     {
       title: B('Die sewe lewensprosesse', 'The seven life processes'),
@@ -160,6 +161,7 @@ const U15: Unit = {
   blurb: B('Wortel, stam, blaar, blom, vrug en saad: wat doen elkeen?', 'Root, stem, leaf, flower, fruit and seed: what does each one do?'),
   pic: 'herb',
   ages: ['6-8', '9-11'],
+  caps: [{ grade: 4, term: 1, subject: 'Natural Sciences and Technology', topic: 'Life and Living: Structures of plants and animals (parts of a plant)' }],
   pages: [
     {
       title: B('Wortels en stam', 'Roots and stem'),
@@ -275,6 +277,7 @@ const U16: Unit = {
   blurb: B('Vere, vagte, vinne, tande: hoe pas ŉ dier se liggaam by sy lewe?', 'Feathers, fur, fins, teeth: how does an animal’s body fit its life?'),
   pic: 'deer',
   ages: ['6-8', '9-11'],
+  caps: [{ grade: 4, term: 1, subject: 'Natural Sciences and Technology', topic: 'Life and Living: Structures of plants and animals (parts of an animal)' }],
   pages: [
     {
       title: B('Dele van ŉ dier en hul werk', 'The parts of an animal and their jobs'),
@@ -390,6 +393,7 @@ const U17: Unit = {
   blurb: B('Hoe word ŉ droë saadjie ŉ plant, en wat het dit nodig?', 'How does a dry little seed become a plant, and what does it need?'),
   pic: 'potted-plant',
   ages: ['6-8', '9-11'],
+  caps: [{ grade: 4, term: 1, subject: 'Natural Sciences and Technology', topic: 'Life and Living: What plants need to grow' }],
   pages: [
     {
       title: B('Wat plante nodig het', 'What plants need'),
@@ -503,6 +507,7 @@ const U18: Unit = {
   blurb: B('Waar bly ŉ pikkewyn, ŉ seekoei en ŉ springbok, en hoekom daar?', 'Where do a penguin, a hippo and a springbok live, and why there?'),
   pic: 'national-park',
   ages: ['6-8', '9-11'],
+  caps: [{ grade: 4, term: 1, subject: 'Natural Sciences and Technology', topic: 'Life and Living: Habitats of animals' }],
   pages: [
     {
       title: B('Die plek waar ŉ dier bly', 'The place where an animal lives'),
@@ -614,6 +619,7 @@ const U19: Unit = {
   blurb: B('Hoeveel soorte plante kan jy in een vierkante meter tel?', 'How many kinds of plants can you count in one square metre?'),
   pic: 'blossom',
   ages: ['6-8', '9-11'],
+  caps: [{ grade: 5, term: 1, subject: 'Natural Sciences and Technology', topic: 'Life and Living: Plants and animals on Earth (variety and interdependence)' }],
   pages: [
     {
       title: B('Die groot verskeidenheid van lewe', 'The great variety of life'),
@@ -727,6 +733,7 @@ const U20: Unit = {
   blurb: B('Is ŉ spinnekop ŉ insek? En waarom is ŉ dolfyn nie ŉ vis nie?', 'Is a spider an insect? And why is a dolphin not a fish?'),
   pic: 'frog',
   ages: ['6-8', '9-11'],
+  caps: [{ grade: 5, term: 1, subject: 'Natural Sciences and Technology', topic: 'Life and Living: Plants and animals on Earth (animals with and without bones)' }],
   pages: [
     {
       title: B('Diere sonder rugstring', 'Animals without a backbone'),
@@ -875,6 +882,7 @@ const U21: Unit = {
   blurb: B('Van saad tot saad en van eier tot eier: die kringloop van die lewe.', 'From seed to seed and from egg to egg: the circle of life.'),
   pic: 'hatching-chick',
   ages: ['6-8', '9-11'],
+  caps: [{ grade: 5, term: 1, subject: 'Natural Sciences and Technology', topic: 'Life and Living: Life cycles' }],
   pages: [
     {
       title: B('Wat is ŉ lewensiklus?', 'What is a life cycle?'),
