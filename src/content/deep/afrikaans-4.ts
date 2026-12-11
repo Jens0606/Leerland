@@ -1,7 +1,7 @@
 // Deep course "afrikaans" (Afrikaans Huistaal, KABV Graad 5), units 31–40:
 // sinsdele, sinne, rede, idiome, figuurlike taal, volksverhale, visuele tekste, advertensies, beskrywing, briewe.
 // The lesson language is Afrikaans only: the same Afrikaans text is in the af and en fields.
-import { B, type Ages, type Ask, type Both, type Diagram, type Page, type Unit } from './kit';
+import { B, type Ages, type CapsRef, type Ask, type Both, type Diagram, type Page, type Unit } from './kit';
 
 const t = (s: string): Both => B(s, s);
 type Part = [string, number, number, string, string];
@@ -843,4 +843,69 @@ const U40 = un(
   ],
 );
 
-export const UNITS_AFRIKAANS4: Unit[] = [U31, U32, U33, U34, U35, U36, U37, U38, U39, U40];
+
+/** where the national curriculum (CAPS) asks for what each unit teaches */
+const CAPS: Record<string, CapsRef[]> = {
+  'afrikaans-sinsdele': [
+    { grade: 4, term: 1, subject: 'Afrikaans Huistaal', topic: 'Language Structures and Conventions: Simple sentence: subject, object, predicate' },
+    { grade: 5, term: 1, subject: 'Afrikaans Huistaal', topic: 'Language Structures and Conventions: Sentence parts and extension' },
+    { grade: 5, term: 4, subject: 'Afrikaans Huistaal', topic: 'Language Structures and Conventions: Sentence parts' },
+    { grade: 6, term: 2, subject: 'Afrikaans Huistaal', topic: 'Language Structures and Conventions: Adverbial and adjectival phrases' },
+  ],
+  'afrikaans-saamgestelde-sinne': [
+    { grade: 4, term: 2, subject: 'Afrikaans Huistaal', topic: 'Language Structures and Conventions: Compound sentences' },
+    { grade: 5, term: 1, subject: 'Afrikaans Huistaal', topic: 'Language Structures and Conventions: Complex sentences (main and subordinate clauses)' },
+    { grade: 5, term: 2, subject: 'Afrikaans Huistaal', topic: 'Language Structures and Conventions: Compound sentences' },
+    { grade: 6, subject: 'Afrikaans Huistaal', topic: 'Language Structures and Conventions: Main and subordinate clauses' },
+  ],
+  'afrikaans-direkte-indirekte-rede': [
+    { grade: 4, term: 2, subject: 'Afrikaans Huistaal', topic: 'Language Structures and Conventions: Direct and indirect speech' },
+    { grade: 4, term: 3, subject: 'Afrikaans Huistaal', topic: 'Language Structures and Conventions: Direct and indirect speech' },
+    { grade: 5, term: 3, subject: 'Afrikaans Huistaal', topic: 'Language Structures and Conventions: Direct and indirect speech' },
+    { grade: 6, subject: 'Afrikaans Huistaal', topic: 'Language Structures and Conventions: Direct and indirect speech' },
+  ],
+  'afrikaans-idiome-spreekwoorde': [
+    { grade: 4, term: 1, subject: 'Afrikaans Huistaal', topic: 'Language Structures and Conventions: Idioms' },
+    { grade: 4, term: 3, subject: 'Afrikaans Huistaal', topic: 'Language Structures and Conventions: Idioms and proverbs' },
+    { grade: 5, term: 1, subject: 'Afrikaans Huistaal', topic: 'Language Structures and Conventions: Idiomatic expressions' },
+    { grade: 6, subject: 'Afrikaans Huistaal', topic: 'Language Structures and Conventions: Idioms and proverbs' },
+  ],
+  'afrikaans-figuurlike-taal': [
+    { grade: 4, term: 3, subject: 'Afrikaans Huistaal', topic: 'Language Structures and Conventions: Literal and figurative language, similes' },
+    { grade: 5, term: 1, subject: 'Afrikaans Huistaal', topic: 'Language Structures and Conventions: Literal and figurative language' },
+    { grade: 6, subject: 'Afrikaans Huistaal', topic: 'Language Structures and Conventions: Figurative language' },
+  ],
+  'afrikaans-volksverhale': [
+    { grade: 4, term: 1, subject: 'Afrikaans Huistaal', topic: 'Reading and Viewing: Folklore: myths and legends' },
+    { grade: 4, term: 2, subject: 'Afrikaans Huistaal', topic: 'Reading and Viewing: Fables, legends and myths' },
+    { grade: 5, term: 1, subject: 'Afrikaans Huistaal', topic: 'Reading and Viewing: Folklore' },
+    { grade: 5, term: 2, subject: 'Afrikaans Huistaal', topic: 'Reading and Viewing: Folklore' },
+    { grade: 6, term: 1, subject: 'Afrikaans Huistaal', topic: 'Reading and Viewing: Myths, legends and fables' },
+  ],
+  'afrikaans-visuele-tekste': [
+    { grade: 4, term: 2, subject: 'Afrikaans Huistaal', topic: 'Reading and Viewing: Information texts with visual components (tables, graphs)' },
+    { grade: 4, term: 3, subject: 'Afrikaans Huistaal', topic: 'Reading and Viewing: Visual texts' },
+    { grade: 5, term: 2, subject: 'Afrikaans Huistaal', topic: 'Reading and Viewing: Reports with tables and maps' },
+    { grade: 5, term: 3, subject: 'Afrikaans Huistaal', topic: 'Reading and Viewing: Visual texts (graphs, maps, mind maps)' },
+    { grade: 6, term: 3, subject: 'Afrikaans Huistaal', topic: 'Reading and Viewing: Visual texts (diagrams, tables, graphs, maps)' },
+  ],
+  'afrikaans-advertensies-media': [
+    { grade: 4, term: 4, subject: 'Afrikaans Huistaal', topic: 'Reading and Viewing: Advertisements and media texts' },
+    { grade: 5, term: 3, subject: 'Afrikaans Huistaal', topic: 'Reading and Viewing: Advertisements and posters' },
+    { grade: 6, term: 1, subject: 'Afrikaans Huistaal', topic: 'Reading and Viewing: Persuasive texts: advertisements' },
+  ],
+  'afrikaans-skryf-beskrywing': [
+    { grade: 4, term: 2, subject: 'Afrikaans Huistaal', topic: 'Writing and Presenting: Descriptive writing' },
+    { grade: 5, term: 2, subject: 'Afrikaans Huistaal', topic: 'Writing and Presenting: Descriptive writing' },
+    { grade: 6, term: 4, subject: 'Afrikaans Huistaal', topic: 'Writing and Presenting: Descriptive essay' },
+  ],
+  'afrikaans-skryf-briewe': [
+    { grade: 4, term: 3, subject: 'Afrikaans Huistaal', topic: 'Writing and Presenting: Diary entries and letters' },
+    { grade: 4, term: 4, subject: 'Afrikaans Huistaal', topic: 'Writing and Presenting: Letters and invitations' },
+    { grade: 5, term: 3, subject: 'Afrikaans Huistaal', topic: 'Writing and Presenting: Letters and diary entries' },
+    { grade: 5, term: 4, subject: 'Afrikaans Huistaal', topic: 'Writing and Presenting: Letters' },
+    { grade: 6, term: 3, subject: 'Afrikaans Huistaal', topic: 'Writing and Presenting: Friendly letter and diary' },
+  ],
+};
+
+export const UNITS_AFRIKAANS4: Unit[] = [U31, U32, U33, U34, U35, U36, U37, U38, U39, U40].map((u) => ({ ...u, caps: CAPS[u.id] }));

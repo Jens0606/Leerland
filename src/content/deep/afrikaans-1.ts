@@ -55,6 +55,11 @@ const U1: Unit = {
   blurb: B('Soek woorde vinnig in die woordeboek en breek woorde reg af.', 'Find words fast in a dictionary and split words correctly.'),
   pic: 'input-latin-letters',
   ages: ['6-8', '9-11'],
+  caps: [
+    { grade: 4, term: 1, subject: 'Afrikaans Huistaal', topic: 'Language Structures and Conventions: Alphabetical order, syllables and word division' },
+    { grade: 5, term: 1, subject: 'Afrikaans Huistaal', topic: 'Language Structures and Conventions: Alphabetical order, syllables and word division' },
+    { grade: 6, subject: 'Afrikaans Huistaal', topic: 'Language Structures and Conventions: Alphabetical order and word division' },
+  ],
   pages: [
     pg(
       'Die alfabet en alfabetiese rangskikking',
@@ -150,6 +155,11 @@ const U2: Unit = {
   blurb: B('Stel, vra, beveel of roep uit, en maak seker jou leestekens is reg.', 'State, ask, command or exclaim, and get your punctuation right.'),
   pic: 'speech-balloon',
   ages: ['6-8', '9-11'],
+  caps: [
+    { grade: 4, term: 1, subject: 'Afrikaans Huistaal', topic: 'Language Structures and Conventions: Sentence types (statement, question, command, exclamation)' },
+    { grade: 4, term: 1, subject: 'Afrikaans Huistaal', topic: 'Language Structures and Conventions: Capital letters, full stop and comma' },
+    { grade: 5, term: 3, subject: 'Afrikaans Huistaal', topic: 'Language Structures and Conventions: Capital letters and punctuation' },
+  ],
   pages: [
     pg(
       'Vier soorte sinne',
@@ -230,6 +240,11 @@ const U3: Unit = {
   blurb: B('Naamwoorde is name vir alles om jou: mense, plekke, goed en groepe.', 'Nouns are names for everything around you: people, places, things and groups.'),
   pic: 'label',
   ages: ['6-8', '9-11'],
+  caps: [
+    { grade: 4, term: 1, subject: 'Afrikaans Huistaal', topic: 'Language Structures and Conventions: Nouns (common, proper, collective, mass) and articles' },
+    { grade: 5, term: 1, subject: 'Afrikaans Huistaal', topic: 'Language Structures and Conventions: Parts of speech in context: nouns and articles' },
+    { grade: 6, subject: 'Afrikaans Huistaal', topic: 'Language Structures and Conventions: Abstract nouns' },
+  ],
   pages: [
     pg(
       'Wat is ’n selfstandige naamwoord?',
@@ -310,6 +325,11 @@ const U4: Unit = {
   blurb: B('Een boom, twee bome: hoe word een ding baie dinge?', 'One boom, two bome: how does one thing become many?'),
   pic: 'evergreen-tree',
   ages: ['6-8', '9-11'],
+  caps: [
+    { grade: 4, term: 1, subject: 'Afrikaans Huistaal', topic: 'Language Structures and Conventions: Nouns: plurals' },
+    { grade: 4, term: 3, subject: 'Afrikaans Huistaal', topic: 'Language Structures and Conventions: Nouns: plurals' },
+    { grade: 5, term: 2, subject: 'Afrikaans Huistaal', topic: 'Language Structures and Conventions: Nouns: plurals' },
+  ],
   pages: [
     pg(
       'Enkelvoud en meervoud',
@@ -388,6 +408,11 @@ const U5: Unit = {
   blurb: B('Hond word hondjie en haan het ’n hen: klein en groot, manlik en vroulik.', 'Hond becomes hondjie, and a haan has a hen: small and big, male and female.'),
   pic: 'dog-face',
   ages: ['6-8', '9-11'],
+  caps: [
+    { grade: 4, term: 1, subject: 'Afrikaans Huistaal', topic: 'Language Structures and Conventions: Nouns: diminutives and gender' },
+    { grade: 4, term: 3, subject: 'Afrikaans Huistaal', topic: 'Language Structures and Conventions: Nouns: diminutives and gender' },
+    { grade: 5, term: 2, subject: 'Afrikaans Huistaal', topic: 'Language Structures and Conventions: Nouns: diminutives and collective nouns' },
+  ],
   pages: [
     pg(
       'Verkleinwoorde: klein en liefies',
@@ -465,6 +490,11 @@ const U6: Unit = {
   blurb: B('Gister, vandag en môre: leer hoe werkwoorde van tyd verander.', 'Yesterday, today and tomorrow: learn how verbs change with time.'),
   pic: 'man-running',
   ages: ['6-8', '9-11'],
+  caps: [
+    { grade: 4, term: 1, subject: 'Afrikaans Huistaal', topic: 'Language Structures and Conventions: Verbs and tenses (present, past, future)' },
+    { grade: 5, term: 1, subject: 'Afrikaans Huistaal', topic: 'Language Structures and Conventions: Present and past tense' },
+    { grade: 5, term: 4, subject: 'Afrikaans Huistaal', topic: 'Language Structures and Conventions: Tenses (present, past, future)' },
+  ],
   pages: [
     pg(
       'Wat is ’n werkwoord?',
@@ -546,6 +576,11 @@ const U7: Unit = {
   blurb: B('Kan, moet, wil, het, sal: klein werkwoorde wat groot werk doen.', 'Kan, moet, wil, het, sal: small verbs that do big work.'),
   pic: 'gear',
   ages: ['6-8', '9-11'],
+  caps: [
+    { grade: 4, term: 2, subject: 'Afrikaans Huistaal', topic: 'Language Structures and Conventions: Main verbs, auxiliary verbs and participles' },
+    { grade: 5, term: 2, subject: 'Afrikaans Huistaal', topic: 'Language Structures and Conventions: Auxiliary verbs and participles' },
+    { grade: 6, term: 3, subject: 'Afrikaans Huistaal', topic: 'Language Structures and Conventions: Verbs and participles' },
+  ],
   pages: [
     pg(
       'Hoofwerkwoord en hulpwerkwoord',
@@ -628,6 +663,11 @@ const U8: Unit = {
   blurb: B('Maak jou skryfwerk kleurvol met woorde wat beskryf.', 'Make your writing colourful with describing words.'),
   pic: 'artist-palette',
   ages: ['6-8', '9-11'],
+  caps: [
+    { grade: 4, term: 1, subject: 'Afrikaans Huistaal', topic: 'Language Structures and Conventions: Adjectives: inflection and intensive forms' },
+    { grade: 4, term: 3, subject: 'Afrikaans Huistaal', topic: 'Language Structures and Conventions: Adjectives: degrees of comparison' },
+    { grade: 5, term: 3, subject: 'Afrikaans Huistaal', topic: 'Language Structures and Conventions: Adjectives: intensive forms and degrees of comparison' },
+  ],
   pages: [
     pg(
       'Woorde wat beskryf',
@@ -705,6 +745,12 @@ const U9: Unit = {
   blurb: B('Groot, groter, grootste: vergelyk soos ’n kampioen.', 'Groot, groter, grootste: compare like a champion.'),
   pic: 'bar-chart',
   ages: ['6-8', '9-11'],
+  caps: [
+    { grade: 4, term: 1, subject: 'Afrikaans Huistaal', topic: 'Language Structures and Conventions: Degrees of comparison' },
+    { grade: 4, term: 3, subject: 'Afrikaans Huistaal', topic: 'Language Structures and Conventions: Degrees of comparison' },
+    { grade: 5, term: 3, subject: 'Afrikaans Huistaal', topic: 'Language Structures and Conventions: Degrees of comparison' },
+    { grade: 5, term: 4, subject: 'Afrikaans Huistaal', topic: 'Language Structures and Conventions: Adjectives: degrees of comparison and inflected forms' },
+  ],
   pages: [
     pg(
       'Drie trappe',
@@ -782,6 +828,12 @@ const U10: Unit = {
   blurb: B('Wanneer, waar en hoe: bywoorde vertel die res van die storie.', 'When, where and how: adverbs tell the rest of the story.'),
   pic: 'alarm-clock',
   ages: ['6-8', '9-11'],
+  caps: [
+    { grade: 4, term: 1, subject: 'Afrikaans Huistaal', topic: 'Language Structures and Conventions: Adverbs of time, place and manner' },
+    { grade: 4, term: 3, subject: 'Afrikaans Huistaal', topic: 'Language Structures and Conventions: Adverbs' },
+    { grade: 5, term: 3, subject: 'Afrikaans Huistaal', topic: 'Language Structures and Conventions: Adverbs' },
+    { grade: 6, subject: 'Afrikaans Huistaal', topic: 'Language Structures and Conventions: Adverbs in context' },
+  ],
   pages: [
     pg(
       'Wat is ’n bywoord?',

@@ -61,6 +61,11 @@ const U11: Unit = {
   blurb: B('Kort woordjies wat vir ander woorde instaan: ek, jy, hy, sy ... en eerste, tweede, derde.', 'Little words that stand in for other words, and the numbers that count and rank.'),
   pic: 'speech-balloon',
   ages: ['6-8', '9-11'],
+  caps: [
+    { grade: 4, term: 3, subject: 'Afrikaans Huistaal', topic: 'Language Structures and Conventions: Pronouns and numerals' },
+    { grade: 5, term: 3, subject: 'Afrikaans Huistaal', topic: 'Language Structures and Conventions: Pronouns and numerals' },
+    { grade: 6, term: 1, subject: 'Afrikaans Huistaal', topic: 'Language Structures and Conventions: Pronouns and numerals' },
+  ],
   pages: [
     P('Waarom voornaamwoorde?', `Lees hierdie klein storie: "Anna kyk na die bal. Anna gooi die bal vir Pieter. Pieter vang die bal."\n\nDit klink vervelig, nie waar nie? Ons gebruik 'n voornaamwoord om herhaling te vermy.\n\nNou klink dit beter: "Anna kyk na die bal. Sy gooi dit vir Pieter. Hy vang dit."\n\n'n Voornaamwoord is 'n woord wat die plek van 'n selfstandige naamwoord (of 'n ander woord) inneem. Voornaamwoorde laat 'n teks vlot lees en wys wie of wat bedoel word.`, 'speech-balloon', `Die beleefdheidsvorm "u" word gebruik as jy met iemand praat wat jy respekteer: "Juffrou, kan u my help?"`),
     P('Persoonlike voornaamwoorde', `Die persoonlike voornaamwoorde is: ek, jy, hy, sy, dit, ons, julle, hulle (en u, die beleefde vorm).\n\n• ek: die persoon wat praat\n• jy / julle: die persoon / persone met wie ek praat\n• hy, sy, dit / hulle: iemand of iets anders\n• ons: ek en ander saam\n\nKyk na die prent en tik die genommerde kolle.`, 'busts-in-silhouette', undefined,
@@ -125,6 +130,11 @@ const U12: Unit = {
   blurb: B('Op, onder, langs, tussen: klein woordjies wat wys waar en wanneer. En waarom jy bang VIR spinnekoppe is.', 'Small words that show where and when, and why you are afraid OF spiders in Afrikaans.'),
   pic: 'compass',
   ages: ['6-8', '9-11'],
+  caps: [
+    { grade: 4, term: 2, subject: 'Afrikaans Huistaal', topic: 'Language Structures and Conventions: Prepositions (free and fixed combinations)' },
+    { grade: 5, term: 2, subject: 'Afrikaans Huistaal', topic: 'Language Structures and Conventions: Prepositions' },
+    { grade: 6, term: 2, subject: 'Afrikaans Huistaal', topic: 'Language Structures and Conventions: Prepositions' },
+  ],
   pages: [
     P(`Wat is 'n voorsetsel?`, `'n Voorsetsel is 'n woord wat wys hoe twee dinge teenoor mekaar staan. Dit staan voor 'n selfstandige naamwoord of voornaamwoord.\n\n"Die kat sit op die mat." Die voorsetsel "op" vertel waar die kat is.\n\nVoorsetsels van plek: in, op, onder, bo, langs, tussen, agter, voor, by, teen, na.\nVoorsetsels van tyd: voor, na, tydens, gedurende, sedert.`, 'compass'),
     P('Waar is die bal?', `Hier is 'n bal op verskillende plekke. Tik die genommerde kolle en lees hoe die voorsetsel die plek bepaal.\n\nLet op: dieselfde bal en dieselfde kis, maar die voorsetsel verander die plek. Daarom is voorsetsels so belangrik as jy aanwysings gee.`, 'package', undefined,
@@ -188,6 +198,12 @@ const U13: Unit = {
   blurb: B('Die brûe tussen woorde en sinne: en, maar, of, want, omdat ... en wat hulle met die woordorde doen.', 'The bridges between words and sentences, and what they do to word order.'),
   pic: 'link',
   ages: ['6-8', '9-11'],
+  caps: [
+    { grade: 4, term: 2, subject: 'Afrikaans Huistaal', topic: 'Language Structures and Conventions: Conjunctions' },
+    { grade: 5, term: 1, subject: 'Afrikaans Huistaal', topic: 'Language Structures and Conventions: Conjunctions' },
+    { grade: 5, term: 3, subject: 'Afrikaans Huistaal', topic: 'Language Structures and Conventions: Conjunctions' },
+    { grade: 6, term: 1, subject: 'Afrikaans Huistaal', topic: 'Language Structures and Conventions: Conjunctions' },
+  ],
   pages: [
     P(`Wat is 'n voegwoord?`, `'n Voegwoord is 'n woord wat woorde, frases of sinne met mekaar verbind.\n\n• woorde: "brood en botter"\n• sinne: "Ek is moeg, maar ek wil speel."\n\nDie voegwoorde wat hoofsinne gelykstaande verbind, is: en, maar, of, want, dus.\n\n• en: nog iets (by)\n• maar: 'n teenstelling\n• of: 'n keuse\n• want: 'n rede\n• dus: 'n gevolg`, 'link'),
     P('Voegwoorde as brûe', `Elke voegwoord bou 'n ander soort brug tussen twee gedagtes. Tik die genommerde kolle en kyk wat elke brug doen.\n\nAs jy die verkeerde brug kies, verander die betekenis. "Ek is moeg, want ek wil speel" klink vreemd, maar "Ek is moeg, maar ek wil speel" is reg.`, 'handshake', undefined,
@@ -245,6 +261,12 @@ const U14: Unit = {
   blurb: B(`Waarom sê Afrikaans "nie" twee keer? Die geheim van die dubbele ontkenning.`, 'Why does Afrikaans say "nie" twice? The secret of the double negative.'),
   pic: 'prohibited',
   ages: ['6-8', '9-11'],
+  caps: [
+    { grade: 4, term: 1, subject: 'Afrikaans Huistaal', topic: 'Language Structures and Conventions: Negation' },
+    { grade: 4, term: 2, subject: 'Afrikaans Huistaal', topic: 'Language Structures and Conventions: Negation' },
+    { grade: 5, term: 1, subject: 'Afrikaans Huistaal', topic: 'Language Structures and Conventions: Negation' },
+    { grade: 6, subject: 'Afrikaans Huistaal', topic: 'Language Structures and Conventions: Negation' },
+  ],
   pages: [
     P(`Twee keer "nie"`, `In Afrikaans sê ons gewoonlik twee keer "nie" om iets te ontken:\n\n• Ek eet vleis. → Ek eet nie vleis nie.\n• Sy het gesing. → Sy het nie gesing nie.\n\nDie eerste "nie" kom ná die werkwoord (of hulpwerkwoord). Die tweede "nie" staan aan die einde van die sin. Dit is die dubbele ontkenning.\n\nPas op: as jy net een "nie" skryf, is die sin onvolledig: "Ek eet nie vleis" is verkeerd.`, 'prohibited'),
     P('Ontkennende woorde', `Sommige woorde het die ontkenning reeds in hulle:\n\n• nooit: op geen tydstip ("Hy kom nooit laat nie.")\n• niks: geen ding ("Ek het niks gesien nie.")\n• niemand: geen persoon ("Niemand het gekom nie.")\n• nêrens: geen plek ("Ek sien nêrens 'n hond nie.")\n• geen: nie een nie ("Ek het geen geld nie.")\n\nMet hierdie woorde kom die eerste "nie" nie weer voor nie, net die "nie" aan die einde. Dus nie "Ek het nie niks gesien nie"!`, 'no-entry'),
@@ -300,6 +322,12 @@ const U15: Unit = {
   blurb: B(`Die werkwoord is 'n baas wat sy plek ken: tweede in die hoofsin, laaste in die bysin.`, 'The verb is a boss that knows its place: second in the main clause, last in the subordinate clause.'),
   pic: 'puzzle-piece',
   ages: ['9-11'],
+  caps: [
+    { grade: 4, term: 1, subject: 'Afrikaans Huistaal', topic: 'Language Structures and Conventions: Word order' },
+    { grade: 4, term: 2, subject: 'Afrikaans Huistaal', topic: 'Language Structures and Conventions: Word order' },
+    { grade: 4, term: 4, subject: 'Afrikaans Huistaal', topic: 'Language Structures and Conventions: Word order' },
+    { grade: 6, subject: 'Afrikaans Huistaal', topic: 'Language Structures and Conventions: Word order' },
+  ],
   pages: [
     P('Die werkwoord op plek twee', `'n Hoofsin is 'n sin wat alleen kan staan. In 'n gewone hoofsin staan die werkwoord op die tweede plek (die onderwerp is gewoonlik eerste):\n\n• Ek loop skool toe.\n• Anna lees 'n boek.\n• Ek het my skoen verloor.\n\nAs daar 'n hulpwerkwoord (soos "het") is, staan dit tweede, en die hoofwerkwoord ("verloor") gaan heel agter.`, 'puzzle-piece'),
     P('Omkering (inversie)', `Soms begin 'n hoofsin met iets anders as die onderwerp, byvoorbeeld 'n woord van tyd of plek. Dan moet die werkwoord tog op plek twee bly, en die onderwerp skuif ná die werkwoord:\n\n• Ek het my skoen verloor. → Gister het ek my skoen verloor.\n• Ons gaan strand toe. → Môre gaan ons strand toe.\n\nDit heet omkering. Nie "Gister ek het ..." nie!`, 'left-right-arrow'),
@@ -356,6 +384,11 @@ const U16: Unit = {
   blurb: B(`Waarom word "maan" met twee a's geskryf, maar "mane" met een? Die geheim van lang en kort klinkers.`, `Why "maan" has two a's but "mane" only one: the secret of long and short vowels.`),
   pic: 'input-latin-lowercase',
   ages: ['6-8', '9-11'],
+  caps: [
+    { grade: 4, term: 1, subject: 'Afrikaans Huistaal', topic: 'Language Structures and Conventions: Spelling patterns: vowels and diphthongs' },
+    { grade: 5, term: 1, subject: 'Afrikaans Huistaal', topic: 'Language Structures and Conventions: Vowel groups and spelling patterns' },
+    { grade: 6, subject: 'Afrikaans Huistaal', topic: 'Language Structures and Conventions: Sound image and spelling image' },
+  ],
   pages: [
     P('Kort en lang klinkers', `Die klinkers is a, e, i, o, u.\n\nKort klinkers skryf ons met een letter: kat, bed, bril, pot, bus.\n\nLang klinkers skryf ons in 'n geslote lettergreep (een wat op 'n konsonant eindig) met twee letters: aa, ee, oo, uu.\n\n• maan, been, boom, muur\n\nDie digrawe ie en oe is ook klinkers: dier, boek.`, 'input-latin-lowercase'),
     P('Oop en geslote lettergrepe', `Kyk wat met die lang klinker gebeur as 'n woord langer word:\n\n• maan → ma-ne (meervoud: mane)\n• boom → bo-me (bome)\n• skaap → ska-pe (skape)\n• uur → u-re (ure)\n\nIn "ma-ne" eindig die eerste lettergreep op 'n klinker: dit is 'n oop lettergreep. Dan skryf ons die lang klinker met net een letter. Die tweede letter is net nodig as die lettergreep toe is.\n\nTik op die kolle om dit te sien.`, 'input-latin-lowercase', undefined,
@@ -411,6 +444,11 @@ const U17: Unit = {
   blurb: B('Hoe weet jy of dit hond of hont is? Los die raaisel met die meervoudstruuk.', 'Is it hond or hont? Solve the puzzle with the plural trick.'),
   pic: 'magnifying-glass-tilted-left',
   ages: ['9-11'],
+  caps: [
+    { grade: 4, term: 1, subject: 'Afrikaans Huistaal', topic: 'Language Structures and Conventions: Spelling: d/t, f/v, ei/y' },
+    { grade: 5, term: 1, subject: 'Afrikaans Huistaal', topic: 'Language Structures and Conventions: Spelling: d/t, f/v, ei/y' },
+    { grade: 6, term: 1, subject: 'Afrikaans Huistaal', topic: 'Language Structures and Conventions: Spelling: v/f, d/t' },
+  ],
   pages: [
     P('d of t? Die meervoudstruuk', `Aan die einde van 'n woord klink d en t dieselfde: hont, hond. Hoe weet jy watter een reg is? Maak die meervoud, want dan hoor jy die regte letter:\n\n• hond → honde (d)\n• hand → hande (d)\n• land → lande (d)\n• kat → katte (t)\n• pot → potte (t)\n\nDie meervoud (of 'n langer vorm van die woord) wys die letter wat jy nie kon hoor nie.`, 'dog-face'),
     P('f of v?', `Dieselfde struuk werk vir f en v. Aan die einde van 'n woord hoor jy f, maar in die langer vorm hoor jy soms w, en dan skryf ons v of w:\n\n• brief → briewe\n• wolf → wolwe\n• dief → diewe\n• lief → liewe\n• lyf → lywe\n\nOp die diagram: die goue kaartjie wys die letter wat verander. Tik op die kolle.`, 'wolf', undefined,
@@ -478,6 +516,13 @@ const U18: Unit = {
   blurb: B('Klein tekentjies, groot verskil: sê of se? voel of voël?', 'Tiny marks, big difference: sê or se? voel or voël?'),
   pic: 'pencil',
   ages: ['9-11'],
+  caps: [
+    { grade: 4, term: 1, subject: 'Afrikaans Huistaal', topic: 'Language Structures and Conventions: Writing marks: circumflex, diaeresis, hyphen' },
+    { grade: 4, term: 2, subject: 'Afrikaans Huistaal', topic: 'Language Structures and Conventions: Writing marks: apostrophe, diaeresis' },
+    { grade: 5, term: 1, subject: 'Afrikaans Huistaal', topic: 'Language Structures and Conventions: Writing marks' },
+    { grade: 5, term: 4, subject: 'Afrikaans Huistaal', topic: 'Language Structures and Conventions: Writing marks' },
+    { grade: 6, subject: 'Afrikaans Huistaal', topic: 'Language Structures and Conventions: Accents and writing marks' },
+  ],
   pages: [
     P('Die kappie', `Die kappie (^) kom op e en o in sommige woorde: ê en ô.\n\n• sê, lê, hê\n• wêreld, pêrel, bêre, nêrens\n• môre\n\nPas op vir "sê" en "se": met 'n kappie is "sê" 'n werkwoord (om iets te sê). Sonder kappie wys "se" op besit: "Anna se hond".`, 'pencil'),
     P('Die deelteken', `Die deelteken (¨) staan op 'n klinker wat apart van die klinker voor dit uitgespreek word:\n\n• ë: reën, geëet, hoë, oë, ideë\n• ï: beïnvloed\n\nDit maak 'n verskil: "voël" (die dier) en "voel" (om iets te voel) is twee verskillende woorde.\n\nDie akuut (´) kom in sommige leenwoorde en as klemteken voor.`, 'bird'),
@@ -540,6 +585,12 @@ const U19: Unit = {
   blurb: B('Woorde wat dieselfde sê en woorde wat teenoor mekaar staan: kies die beste woord.', 'Words that say the same and words that stand opposite: pick the best word.'),
   pic: 'balance-scale',
   ages: ['6-8', '9-11'],
+  caps: [
+    { grade: 4, term: 1, subject: 'Afrikaans Huistaal', topic: 'Language Structures and Conventions: Synonyms and antonyms' },
+    { grade: 4, term: 3, subject: 'Afrikaans Huistaal', topic: 'Language Structures and Conventions: Synonyms and antonyms' },
+    { grade: 5, term: 1, subject: 'Afrikaans Huistaal', topic: 'Language Structures and Conventions: Synonyms and antonyms' },
+    { grade: 6, subject: 'Afrikaans Huistaal', topic: 'Language Structures and Conventions: Synonyms and antonyms' },
+  ],
   pages: [
     P('Sinonieme: dieselfde betekenis', `'n Sinoniem is 'n woord met dieselfde of byna dieselfde betekenis as 'n ander woord.\n\n• mooi – pragtig\n• vinnig – snel\n• groot – reusagtig, enorm, massief\n• moeg – uitgeput\n• huis – woning\n\nSinonieme help ons om nie dieselfde woord weer en weer te gebruik nie. Maar pas op: die woorde is selde presies dieselfde. "Pragtig" is sterker as "mooi".`, 'balance-scale'),
     P('Antonieme: teenoorgestelde betekenis', `'n Antoniem is 'n woord met die teenoorgestelde betekenis.\n\n• hard – sag\n• ryk – arm\n• oop – toe\n• dag – nag\n• kurkdroog – sopnat\n• dapper – bang\n\nSommige woorde het meer as een antoniem, afhangende van hoe jy dit gebruik. "Swaar" is die antoniem van "lig" (die sak is swaar), maar ook van "maklik" (die toets is swaar).`, 'left-right-arrow'),
@@ -605,6 +656,12 @@ const U20: Unit = {
   blurb: B('Een woord, twee prentjies: blad, bank en ken. En woorde wat dieselfde klink: maar en maer.', 'One word, two pictures: blad, bank and ken, and words that sound the same: maar and maer.'),
   pic: 'bank',
   ages: ['9-11'],
+  caps: [
+    { grade: 4, term: 2, subject: 'Afrikaans Huistaal', topic: 'Language Structures and Conventions: Homonyms and homophones' },
+    { grade: 4, term: 3, subject: 'Afrikaans Huistaal', topic: 'Language Structures and Conventions: Words that are confused' },
+    { grade: 5, term: 2, subject: 'Afrikaans Huistaal', topic: 'Language Structures and Conventions: Homonyms and homophones' },
+    { grade: 6, subject: 'Afrikaans Huistaal', topic: 'Language Structures and Conventions: Homonyms and homophones' },
+  ],
   pages: [
     P('Homonieme: een woord, twee betekenisse', `'n Homoniem is 'n woord wat dieselfde klink en dieselfde gespel word, maar verskillende betekenisse het.\n\n• ken: die onderste deel van die gesig; ook "ek ken jou" (ek weet wie jy is)\n• blad: 'n vel papier; ook die skerp deel van 'n mes\n• bank: 'n sitplek; ook 'n plek waar jy geld bêre\n• pad: 'n pad om op te ry; ook 'n amfibie\n• slot: iets om 'n deur te sluit; ook die einde ("ten slotte")\n\nDie sin (die konteks) wys watter betekenis bedoel word.`, 'maple-leaf'),
     P('Een kaart, twee prente', `Hier is twee "gesplete kaarte". Elke woord in die goue blokkie het twee prentjies.\n\nTik die kolle om te sien watter betekenis by watter prentjie hoort.`, 'bank', undefined,
