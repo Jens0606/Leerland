@@ -183,5 +183,98 @@ const unitRobots: Unit = {
   ],
 };
 
+// ---------- diagram: anatomy of a loop (flowchart) ----------
+const loopArrow = (x1: number, y1: number, x2: number, y2: number) => {
+  const ang = Math.atan2(y2 - y1, x2 - x1);
+  return `<line x1="${x1}" y1="${y1}" x2="${x2 - 4 * Math.cos(ang)}" y2="${y2 - 4 * Math.sin(ang)}" stroke="#555" stroke-width="3"/><polygon points="${x2},${y2} ${x2 - 9 * Math.cos(ang - 0.45)},${y2 - 9 * Math.sin(ang - 0.45)} ${x2 - 9 * Math.cos(ang + 0.45)},${y2 - 9 * Math.sin(ang + 0.45)}" fill="#555"/>`;
+};
+const flowSvg =
+  `<rect width="400" height="300" fill="#f5f5f5"/>` +
+  loopArrow(200, 54, 200, 76) + loopArrow(200, 148, 200, 182) +
+  `<path d="M260 206 H330 V112 H274" fill="none" stroke="#555" stroke-width="3"/><polygon points="262,112 274,106 274,118" fill="#555"/>` +
+  `<path d="M142 112 H124" stroke="#555" stroke-width="3"/><polygon points="116,112 128,106 128,118" fill="#555"/>` +
+  `<ellipse cx="200" cy="34" rx="52" ry="20" fill="#c8e6c9" ${S}/>` +
+  `<polygon points="200,76 258,112 200,148 142,112" fill="#fff9c4" ${S}/>` +
+  `<rect x="140" y="184" width="120" height="44" rx="8" fill="#bbdefb" ${S}/>` +
+  `<ellipse cx="70" cy="112" rx="46" ry="20" fill="#ffccbc" ${S}/>`;
+
+const unitTrace: Unit = {
+  id: 'tech-coding-trace',
+  title: B('Volg ’n program: veranderlikes, lusse en lyste', 'Trace a program: variables, loops and lists'),
+  blurb: B('Voordat jy ’n program laat loop, kan jy sy uitslag met ’n potlood voorspel. Leer om kode stap vir stap te volg.', 'Before you run a program you can predict its result with a pencil. Learn to follow code step by step.'),
+  pic: 'laptop',
+  ages: ['9-11'],
+  pages: [
+    {
+      title: B('Volg die waardes: die spoortabel', 'Follow the values: the trace table'),
+      pic: 'memo',
+      text: B(
+        'Om ’n program te “volg” (trace) beteken om dit stap vir stap met ’n potlood uit te voer en die waarde van elke veranderlike neer te skryf. ’n Veranderlike is ’n naam met ’n waarde. “x = x + 1” beteken: neem die ou x, tel 1 by en bêre dit weer in x.\n\nVoorbeeld: x = 3; y = x × 2; x = y − 1. Na reël 1 is x 3. Na reël 2 is y 6. Na reël 3 is x 5. Die uitslag is x = 5 en y = 6. Skryf dit in ’n tabel met een kolom per veranderlike.',
+        'To “trace” a program means to carry it out step by step with a pencil and write down the value of each variable. A variable is a name with a value. “x = x + 1” means: take the old x, add 1 and store it in x again.\n\nExample: x = 3; y = x × 2; x = y − 1. After line 1, x is 3. After line 2, y is 6. After line 3, x is 5. The result is x = 5 and y = 6. Write it in a table with one column per variable.'),
+    },
+    {
+      title: B('Lusse en tellers', 'Loops and counters'),
+      pic: 'repeat-button',
+      text: B(
+        'Kyk na die vloeidiagram: die ruit toets ’n voorwaarde. As dit waar is, loop die liggaam en gaan die pyl terug na die toets. As dit onwaar is, verlaat die program die lus.\n\nVoorbeeld: total = 0; vir i van 1 tot 4: total = total + i. Total word 1, 3, 6, 10. In ’n geneste lus (’n lus binne ’n lus) vermenigvuldig die telle: 2 keer { 3 keer { druk * } } druk 2 × 3 = 6 sterretjies. “Terwyl n > 0: n = n − 2” met n = 7 gee 5, 3, 1, −1 en stop dan.',
+        'Look at the flowchart: the diamond tests a condition. If it is true, the body runs and the arrow goes back to the test. If it is false, the program leaves the loop.\n\nExample: total = 0; for i from 1 to 4: total = total + i. Total becomes 1, 3, 6, 10. In a nested loop (a loop inside a loop) the counts multiply: 2 times { 3 times { print * } } prints 2 × 3 = 6 stars. “While n > 0: n = n − 2” with n = 7 gives 5, 3, 1, −1 and then stops.'),
+      diagram: {
+        svg: flowSvg,
+        parts: [
+          { id: 'start', x: 200, y: 34, name: B('Begin', 'Start'), info: B('Stel die beginwaardes, soos total = 0.', 'Set the starting values, such as total = 0.') },
+          { id: 'test', x: 200, y: 112, name: B('Toets (voorwaarde)', 'Test (condition)'), info: B('Is die voorwaarde waar? Ja: gaan in. Nee: uit.', 'Is the condition true? Yes: go in. No: leave.') },
+          { id: 'body', x: 200, y: 206, name: B('Liggaam van die lus', 'Body of the loop'), info: B('Die stappe wat herhaal word, soos total = total + i.', 'The steps that are repeated, such as total = total + i.') },
+          { id: 'back', x: 330, y: 160, name: B('Pyl terug', 'Arrow back'), info: B('Na die liggaam gaan die program terug na die toets.', 'After the body, the program goes back to the test.') },
+          { id: 'exit', x: 70, y: 112, name: B('Uitgang', 'Exit'), info: B('Wanneer die voorwaarde onwaar is, gaan die program hier verder.', 'When the condition is false, the program continues here.') },
+        ],
+      },
+    },
+    {
+      title: B('Lyste en indekse', 'Lists and indexes'),
+      pic: 'clipboard',
+      text: B(
+        'Met ’n lys hou jy baie waardes onder een naam. scores = [4, 9, 2]. Elke item het ’n indeks, en tel begin by 0: scores[0] is 4, scores[1] is 9 en scores[2] is 2. Die lys het 3 items, maar die laaste indeks is 2.\n\nVerander ’n item met scores[1] = scores[1] + 1; die lys is nou [4, 10, 2]. Loop deur ’n lys met “vir elke item”: om te tel hoeveel kere 8 voorkom, hou ’n teller en tel 1 by as item = 8. Let op: in baie tale gebruik jy = om te gee ’n waarde en == om te vergelyk.',
+        'With a list you keep many values under one name. scores = [4, 9, 2]. Each item has an index, and counting starts at 0: scores[0] is 4, scores[1] is 9 and scores[2] is 2. The list has 3 items, but the last index is 2.\n\nChange an item with scores[1] = scores[1] + 1; the list is now [4, 10, 2]. Go through a list with “for each item”: to count how many times 8 occurs, keep a counter and add 1 if item = 8. Note: in many languages you use = to give a value and == to compare.'),
+    },
+    {
+      title: B('Funksies en foute opspoor', 'Functions and finding bugs'),
+      pic: 'bug',
+      text: B(
+        '’n Funksie is ’n klein program met ’n naam. double(n) gee n × 2 terug, so double(7) is 14. Funksies kan ineen gebruik word: as g(n) = n + 3 en f(n) = n × 2, dan f(g(2)) = f(5) = 10. Werk van binne na buite.\n\nTipiese foute: een te veel of te min herhalings (off-by-one), ’n verkeerde veranderlike, ’n beginwaarde wat te hoog is, of ’n lus wat nooit eindig. Spoor foute op deur met ’n potlood te volg, klein getalle te probeer en waardes te druk.',
+        'A function is a small program with a name. double(n) returns n × 2, so double(7) is 14. Functions can be nested: if g(n) = n + 3 and f(n) = n × 2, then f(g(2)) = f(5) = 10. Work from the inside out.\n\nTypical bugs: one repeat too many or too few (off-by-one), the wrong variable, a starting value that is too high, or a loop that never ends. Find bugs by tracing with a pencil, trying small numbers and printing values.'),
+    },
+  ],
+  asks: [
+    A(1, ['Wat beteken “volg” (trace) ’n program?', 'What does it mean to “trace” a program?'], ['Dit stap vir stap uitvoer en waardes skryf', 'Carry it out step by step, writing values'], [['Dit na ’n ander rekenaar kopieer en daar laat loop', 'Copy it to another computer and run it there'], ['Dit so vinnig moontlik laat loop sonder om te kyk', 'Run it as fast as possible without looking'], ['Dit in ’n ander programmeertaal vertaal en bêre', 'Translate it into another programming language and save it']], ['Volg die program soos ’n rekenaar sou.', 'Follow the program as a computer would.']),
+    A(1, ['x = 4. Dan: x = x + 1. Wat is x?', 'x = 4. Then: x = x + 1. What is x?'], ['5', '5'], [['4', '4'], ['41', '41'], ['1', '1']], ['Die ou x plus 1 gee 5.', 'The old x plus 1 gives 5.']),
+    A(1, ['In die lys [7, 3, 9], watter item is by indeks 0?', 'In the list [7, 3, 9], which item is at index 0?'], ['7', '7'], [['3', '3'], ['9', '9'], ['0', '0']], ['Indekse begin by 0.', 'Indexes start at 0.']),
+    A(1, ['Wat is ’n “bug”?', 'What is a “bug”?'], ['’n Fout in die kode', 'A mistake in the code'], [['’n Klein diertjie in die rekenaar', 'A small animal in the computer'], ['’n Baie vinnige program', 'A very fast program'], ['’n Nuwe weergawe van die rekenaar', 'A new version of the computer']], ['Debugging is foute soek en regmaak.', 'Debugging is finding and fixing mistakes.']),
+
+    A(2, ['x = 3; y = x × 2; x = y − 1. Wat is x en y?', 'x = 3; y = x × 2; x = y − 1. What are x and y?'], ['x = 5 en y = 6', 'x = 5 and y = 6'], [['x = 2 en y = 6', 'x = 2 and y = 6'], ['x = 3 en y = 5', 'x = 3 and y = 5'], ['x = 5 en y = 5', 'x = 5 and y = 5']], ['y = 6, dan x = 6 − 1 = 5.', 'y = 6, then x = 6 − 1 = 5.']),
+    A(2, ['Herhaal 3 keer: druk *. Hoeveel sterretjies?', 'Repeat 3 times: print *. How many stars?'], ['3', '3'], [['1', '1'], ['2', '2'], ['4', '4']], ['Een * per herhaling.', 'One * per repeat.']),
+    A(2, ['In [7, 3, 9], watter item is by indeks 2?', 'In [7, 3, 9], which item is at index 2?'], ['9', '9'], [['7', '7'], ['3', '3'], ['2', '2']], ['Indeks 0, 1, 2 is 7, 3, 9.', 'Index 0, 1, 2 are 7, 3, 9.']),
+    A(2, ['Hoeveel items het die lys [4, 8, 15, 16]?', 'How many items does the list [4, 8, 15, 16] have?'], ['4', '4'], [['3', '3'], ['15', '15'], ['43', '43']], ['Tel die items.', 'Count the items.']),
+    A(2, ['Die funksie double(n) gee n × 2 terug. Wat is double(7)?', 'The function double(n) returns n × 2. What is double(7)?'], ['14', '14'], [['9', '9'], ['72', '72'], ['7', '7']], ['7 × 2 = 14.', '7 × 2 = 14.']),
+    A(2, ['Wat is ’n oneindige lus?', 'What is an infinite loop?'], ['’n Lus wat nooit ophou nie', 'A loop that never stops'], [['’n Lus met geen liggaam nie', 'A loop with no body'], ['’n Lus wat net een keer loop', 'A loop that runs only once'], ['’n Lus wat altyd vooruit en agteruit tel', 'A loop that always counts forwards and backwards']], ['Die voorwaarde word nooit onwaar nie.', 'The condition never becomes false.']),
+
+    A(3, ['total = 0. Vir i van 1 tot 4: total = total + i. Wat is total?', 'total = 0. For i from 1 to 4: total = total + i. What is total?'], ['10', '10'], [['4', '4'], ['16', '16'], ['24', '24']], ['1 + 2 + 3 + 4 = 10.', '1 + 2 + 3 + 4 = 10.']),
+    A(3, ['Herhaal 2 keer { herhaal 3 keer { druk * } }. Hoeveel sterretjies?', 'Repeat 2 times { repeat 3 times { print * } }. How many stars?'], ['6', '6'], [['5', '5'], ['8', '8'], ['3', '3']], ['2 × 3 = 6.', '2 × 3 = 6.']),
+    A(3, ['n = 7. Terwyl n > 0: n = n − 2. Wat is n aan die einde?', 'n = 7. While n > 0: n = n − 2. What is n at the end?'], ['−1', '−1'], [['1', '1'], ['0', '0'], ['−2', '−2']], ['7, 5, 3, 1, −1: dit stop by −1.', '7, 5, 3, 1, −1: it stops at −1.']),
+    A(3, ['scores = [4, 9, 2]. Dan scores[1] = scores[1] + 1. Wat is die lys?', 'scores = [4, 9, 2]. Then scores[1] = scores[1] + 1. What is the list?'], ['[4, 10, 2]', '[4, 10, 2]'], [['[5, 9, 2]', '[5, 9, 2]'], ['[4, 9, 3]', '[4, 9, 3]'], ['[5, 10, 3]', '[5, 10, 3]']], ['Indeks 1 is die tweede item.', 'Index 1 is the second item.']),
+    A(3, ['’n Program moet 1 tot 5 druk, maar dit druk 1 tot 4 omdat die lus “van 1 tot 4” sê. Watter soort fout is dit?', 'A program must print 1 to 5, but prints 1 to 4 because the loop says “from 1 to 4”. What kind of mistake is it?'], ['Een herhaling te min (off-by-one)', 'One repeat too few (off-by-one)'], [['’n Tikfout in ’n woord', 'A typing error in a word'], ['’n Fout met die rekenaar se krag', 'An error with the computer’s power'], ['Geen fout nie, want 4 is genoeg', 'No mistake, because 4 is enough']], ['Die grens van die lus is verkeerd.', 'The loop boundary is wrong.']),
+    A(3, ['teller = 0. Vir elke item in [3, 8, 5, 8]: as item = 8, teller = teller + 1. Wat is teller?', 'counter = 0. For each item in [3, 8, 5, 8]: if item = 8, counter = counter + 1. What is counter?'], ['2', '2'], [['1', '1'], ['4', '4'], ['16', '16']], ['8 kom twee keer voor.', '8 occurs twice.']),
+
+    A(4, ['a = 2; b = 3. Herhaal 3 keer: a = a + b. Wat is a?', 'a = 2; b = 3. Repeat 3 times: a = a + b. What is a?'], ['11', '11'], [['8', '8'], ['9', '9'], ['14', '14']], ['2 + 3 + 3 + 3 = 11.', '2 + 3 + 3 + 3 = 11.']),
+    A(4, ['x = 2. Terwyl x < 8: druk x; x = x + 2. Hoeveel waardes word gedruk?', 'x = 2. While x < 8: print x; x = x + 2. How many values are printed?'], ['3 (2, 4, 6)', '3 (2, 4, 6)'], [['4 (2, 4, 6, 8)', '4 (2, 4, 6, 8)'], ['2 (2, 4)', '2 (2, 4)'], ['8', '8']], ['Wanneer x 8 is, is x < 8 onwaar.', 'When x is 8, x < 8 is false.']),
+    A(4, ['f(n) = n × n + 1. Wat is f(3)?', 'f(n) = n × n + 1. What is f(3)?'], ['10', '10'], [['7', '7'], ['9', '9'], ['6', '6']], ['3 × 3 = 9; 9 + 1 = 10.', '3 × 3 = 9; 9 + 1 = 10.']),
+    A(4, ['g(n) = n + 3 en f(n) = n × 2. Wat is f(g(2))?', 'g(n) = n + 3 and f(n) = n × 2. What is f(g(2))?'], ['10', '10'], [['7', '7'], ['8', '8'], ['14', '14']], ['g(2) = 5; f(5) = 10.', 'g(2) = 5; f(5) = 10.']),
+    A(4, ['’n Program tel [2, 4, 6] op, maar sit “total = 0” binne die lus. Wat is die uitslag?', 'A program adds [2, 4, 6], but puts “total = 0” inside the loop. What is the result?'], ['6, want total word telkens teruggestel', '6, because total is reset each time'], [['12, die regte antwoord vir al die items', '12, the right answer for all the items'], ['0, want niks word ooit getel nie', '0, because nothing is ever counted'], ['Dit gee ’n fout voordat die program loop', 'It gives an error before the program runs']], ['Net die laaste item bly oor.', 'Only the last item remains.']),
+
+    A(5, ['maks = 0. Vir elke item in [−5, −2, −9]: as item > maks, maks = item. Wat is die uitslag, en wat is die fout?', 'max = 0. For each item in [−5, −2, −9]: if item > max, max = item. What is the result, and what is the bug?'], ['0; begin liewer met die eerste item', '0; better start with the first item'], [['−2; daar is geen fout in die program nie', '−2; there is no bug in the program'], ['−9; die lus loop agteruit deur die lys', '−9; the loop runs backwards through the list'], ['0; die lys is leeg en niks word gelees nie', '0; the list is empty and nothing is read']], ['Die beginwaarde 0 is groter as al die getalle.', 'The starting value 0 is greater than all the numbers.']),
+    A(5, ['x = 10. Herhaal 3 keer: x = x ÷ 2. Wat is x?', 'x = 10. Repeat 3 times: x = x ÷ 2. What is x?'], ['1,25', '1,25'], [['2,5', '2,5'], ['5', '5'], ['0,625', '0,625']], ['10, 5, 2,5, 1,25.', '10, 5, 2,5, 1,25.']),
+    A(5, ['n = 2. Terwyl n ≠ 10: n = n + 3. Hoekom is dit ’n probleem, en wat is die oplossing?', 'n = 2. While n ≠ 10: n = n + 3. Why is this a problem, and what is the fix?'], ['n is nooit 10 nie (2, 5, 8, 11): gebruik n < 10', 'n is never 10 (2, 5, 8, 11): use n < 10'], [['n bereik 10 en stop reg, daar is geen probleem nie', 'n reaches 10 and stops properly, there is no problem'], ['n begin by 2, wat nie in so ’n lus mag nie', 'n starts at 2, which is not allowed in such a loop'], ['Die lus tel agteruit tot by 0 en stop dan', 'The loop counts backwards down to 0 and then stops']], ['“Gelyk aan” kan oorgeslaan word; “kleiner as” is veiliger.', '“Equal to” can be skipped over; “less than” is safer.']),
+  ],
+};
+
 // =====================================================================
-export const UNITS_TECH34: Unit[] = [unitData, unitRobots];
+export const UNITS_TECH34: Unit[] = [unitData, unitRobots, unitTrace];

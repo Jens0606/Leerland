@@ -74,7 +74,7 @@ Status key: **covered** = taught on pages and tested in asks; **partly** = taugh
 | 7 | - | Beyond CAPS: cams, cranks, ratchets, hydraulics and pneumatics | missing | | not written |
 | 7 | - | Beyond CAPS: computers (input, process, output, CPU, binary), software and hardware | covered | tech-computers | untagged |
 | 7 | - | Beyond CAPS: coding (sequence, loops, conditions, variables, debugging) | covered | tech-coding | untagged |
-| 7 | - | Beyond CAPS: tracing code with lists, nested loops, functions with parameters | missing | | not written |
+| 7 | - | Beyond CAPS: tracing code with variables, nested loops, lists, functions with parameters | covered | tech-coding-trace | new unit |
 | 7 | - | Beyond CAPS: algorithms, flowcharts, search and sort, decision trees | covered | tech-algorithms | untagged |
 | 7 | - | Beyond CAPS: computational thinking (decomposition, patterns, abstraction) | covered | tech-computational-thinking | new unit |
 | 7 | - | Beyond CAPS: logic (AND, OR, NOT, switches as logic) | covered | tech-logic | new unit |
@@ -92,13 +92,13 @@ Status key: **covered** = taught on pages and tested in asks; **partly** = taugh
 
 Counted from the table (all rows; the "science" rows belong to the science audit):
 
-- covered: 45
+- covered: 46
 - partly: 12
-- missing: 6 (all beyond the CAPS)
+- missing: 5 (all beyond the CAPS)
 - not possible in an app: 4 (plus the practical part of every "partly" row)
 - science (owned by the science audit, not counted above): 11
 
-Units: 24 existing units, 18 tagged with `caps` (6 are beyond the CAPS and left untagged: tech-levers, tech-gears, tech-computers, tech-coding, tech-algorithms, tech-internet); 17 new units (`tech-30` to `tech-34`), all tagged where a CAPS topic exists.
+Units: 24 existing units, 18 tagged with `caps` (6 are beyond the CAPS and left untagged: tech-levers, tech-gears, tech-computers, tech-coding, tech-algorithms, tech-internet); 18 new units (`tech-30` to `tech-34`), all tagged where a CAPS topic exists.
 
 ## New units written for this audit
 
@@ -121,6 +121,7 @@ Units: 24 existing units, 18 tagged with `caps` (6 are beyond the CAPS and left 
 | tech-33.ts | tech-logic | beyond CAPS |
 | tech-34.ts | tech-data-representation | beyond CAPS |
 | tech-34.ts | tech-robots-sensors | beyond CAPS |
+| tech-34.ts | tech-coding-trace | beyond CAPS |
 
 
 ## Source remarks for a subject expert
