@@ -456,4 +456,119 @@ const u54: Unit = {
   ],
 };
 
-export const UNITS_MATHS30: Unit[] = [u51, u52, u53, u54];
+
+
+// ───────────────────────── 55: money matters ─────────────────────────
+const PROFIT_BARS = (() => {
+  let s = rect(40, 60, 190, 44, COL.blue) + rect(40, 140, 190, 44, COL.blue) + rect(230, 140, 60, 44, COL.grn);
+  s += path('M40 205 V215 H290 V205', 'none');
+  s += line(230, 50, 230, 195, 2, '#e0453a', 'stroke-dasharray="6 4"');
+  return s;
+})();
+const BUDGET = (() => {
+  let s = rect(50, 100, 75, 70, COL.grn) + rect(125, 100, 90, 70, COL.pnk) + rect(215, 100, 60, 70, COL.blue) + rect(275, 100, 75, 70, COL.yel);
+  s += path('M50 90 V80 H350 V90', 'none');
+  [50, 125, 215, 275, 350].forEach((x) => (s += line(x, 170, x, 182, 2)));
+  return s;
+})();
+
+const u55: Unit = {
+  id: 'maths-money-matters',
+  title: B('Geldsake: wins, verlies en begrotings', 'Money matters: profit, loss and budgets'),
+  blurb: B('Kassabonne, afslag, wins en jou eie begroting.', 'Till slips, discounts, profit and your own budget.'),
+  pic: 'money-bag',
+  ages: ['9-11'],
+  caps: [cap(4, 2, 'Whole numbers: multiplication'), cap(5, 3, 'Whole numbers: addition and subtraction'), cap(6, 4, 'Decimal fractions'), cap(6, 3, 'Percentages')],
+  pages: [
+    pg(
+      ['Pryse, kassabonne en kleingeld', 'Prices, till slips and change'],
+      [
+        'In ŉ winkel is pryse in rand en sent: R12,50 is 12 rand en 50 sent. Op ŉ kassabon tel die kassier al die pryse bymekaar. Meer as een van dieselfde ding? Vermenigvuldig: 3 brode van R14,50 kos 3 × R14,50 = R43,50.\n\nKleingeld is wat jy terugkry: betaal − koste. Betaal jy R100 vir R64,75, dan is die kleingeld R100 − R64,75 = R35,25. Tel op vanaf die prys tot by die bedrag wat jy betaal het.',
+        'In a shop prices are in rand and cents: R12,50 is 12 rand and 50 cents. On a till slip the cashier adds up all the prices. More than one of the same item? Multiply: 3 loaves at R14,50 cost 3 × R14,50 = R43,50.\n\nChange is what you get back: paid − cost. If you pay R100 for R64,75, the change is R100 − R64,75 = R35,25. Count up from the price to the amount you paid.',
+      ],
+      { pic: 'receipt' },
+    ),
+    pg(
+      ['Kosprys, verkoopprys, wins en verlies', 'Cost price, selling price, profit and loss'],
+      [
+        'Thabo koop 12 koeldrankies teen R9 elk (kosprys: 12 × R9 = R108) en verkoop hulle teen R12,50 elk (verkoopprys: 12 × R12,50 = R150).\n\nWins = verkoopprys − kosprys = R150 − R108 = R42.\n\nAs jy vir minder verkoop as wat dit jou gekos het, het jy ŉ verlies: kosprys − verkoopprys. Koop teen R80 en verkoop teen R60? Verlies van R20.',
+        'Thabo buys 12 cold drinks at R9 each (cost price: 12 × R9 = R108) and sells them at R12,50 each (selling price: 12 × R12,50 = R150).\n\nProfit = selling price − cost price = R150 − R108 = R42.\n\nIf you sell for less than it cost you, you make a loss: cost price − selling price. Buy at R80 and sell at R60? A loss of R20.',
+      ],
+      {
+        diagram: {
+          svg: PROFIT_BARS,
+          parts: [
+            part('cost', 135, 82, ['Kosprys', 'Cost price'], ['Wat dit jou gekos het om die goed te koop of te maak.', 'What it cost you to buy or make the goods.']),
+            part('same', 135, 162, ['Eers die kosprys', 'The cost price first'], ['Die verkoopprys begin met genoeg om die koste te dek.', 'The selling price starts with enough to cover the cost.']),
+            part('profit', 260, 162, ['Wins', 'Profit'], ['Die groen stuk: verkoopprys − kosprys. Dit is jou verdienste.', 'The green piece: selling price − cost price. This is what you earn.']),
+            part('sell', 165, 210, ['Verkoopprys', 'Selling price'], ['Die hakie dek koste plus wins: dit is wat die koper betaal.', 'The bracket covers cost plus profit: it is what the buyer pays.']),
+            part('line', 230, 55, ['Die breekpunt', 'The break-even line'], ['Op die stippellyn is wins en verlies albei nul.', 'On the dotted line profit and loss are both zero.']),
+          ],
+        },
+      },
+    ),
+    pg(
+      ['Afslag en uitverkopings', 'Discounts and sales'],
+      [
+        'Afslag is ŉ bedrag wat van die prys afgaan. ŉ Baadjie van R250 met R40 af kos R250 − R40 = R210.\n\nHelfte prys? Deel die prys deur 2: skoene van R180 kos dan R90.\n\n“Koop 3, kry die vierde gratis”: vier sjokoladestafies van R12 elk kos 3 × R12 = R36 en nie R48 nie. ŉ Kwart af? Deel deur 4 en trek af: ŉ yskas van R4 800 minus R1 200 kos R3 600.\n\nBeter pryse is net goed as jy dit regtig nodig het!',
+        'A discount is an amount that comes off the price. A jacket of R250 with R40 off costs R250 − R40 = R210.\n\nHalf price? Divide the price by 2: shoes of R180 then cost R90.\n\n“Buy 3, get the fourth free”: four chocolate bars of R12 each cost 3 × R12 = R36 and not R48. A quarter off? Divide by 4 and subtract: a fridge of R4 800 minus R1 200 costs R3 600.\n\nBetter prices are only good if you really need the item!',
+      ],
+      { pic: 'shopping-bags' },
+    ),
+    pg(
+      ['ŉ Begroting maak', 'Make a budget'],
+      [
+        'ŉ Begroting is ŉ plan vir jou geld: eers die inkomste (geld wat inkom), dan die uitgawes (geld wat uitgaan) en spaargeld.\n\nSindi kry R200 sakgeld per maand. Sy beplan: spaar R50, versnaperinge R60, lugtyd R40 en geskenke vir die res.\n\nGeskenke = R200 − R50 − R60 − R40 = R50.\n\nDie uitgawes en spaargeld moet nooit meer as die inkomste wees nie, anders kom jy tekort.',
+        'A budget is a plan for your money: first the income (money coming in), then the expenses (money going out) and savings.\n\nSindi gets R200 pocket money a month. She plans: save R50, snacks R60, airtime R40 and gifts for the rest.\n\nGifts = R200 − R50 − R60 − R40 = R50.\n\nThe expenses and savings must never be more than the income, or you will run short.',
+      ],
+      {
+        diagram: {
+          svg: BUDGET,
+          parts: [
+            part('save', 87, 135, ['Spaar: R50', 'Savings: R50'], ['Geld wat jy opsy sit vir later.', 'Money you set aside for later.']),
+            part('snacks', 170, 135, ['Versnaperinge: R60', 'Snacks: R60'], ['ŉ Uitgawe: geld wat uitgaan.', 'An expense: money going out.']),
+            part('airtime', 245, 135, ['Lugtyd: R40', 'Airtime: R40'], ['Nog ŉ uitgawe.', 'Another expense.']),
+            part('gifts', 312, 135, ['Geskenke: R50', 'Gifts: R50'], ['Wat oor is: R200 − R50 − R60 − R40.', 'What is left: R200 − R50 − R60 − R40.']),
+            part('income', 200, 72, ['Inkomste: R200', 'Income: R200'], ['Die hakie wys die totale sakgeld: al die dele saam.', 'The bracket shows the total pocket money: all the parts together.']),
+          ],
+        },
+      },
+    ),
+    pg(
+      ['Die beste koop', 'The best buy'],
+      [
+        'Om pryse te vergelyk, vind die prys van een ding. Pak van 20 lekkers vir R15: R15 ÷ 20 = R0,75 elk. Pak van 50 vir R35: R35 ÷ 50 = R0,70 elk. Die groter pak is hier goedkoper per lekker.\n\nMaar nie altyd nie! Reken eers. En kyk of jy die hele pak sal gebruik: iets wat jy weggooi was nie ŉ goeie koop nie.',
+        'To compare prices, find the price of one item. A pack of 20 sweets for R15: R15 ÷ 20 = R0,75 each. A pack of 50 for R35: R35 ÷ 50 = R0,70 each. The bigger pack is cheaper per sweet here.\n\nBut not always! Calculate first. And check whether you will use the whole pack: something you throw away was not a good buy.',
+      ],
+      { pic: 'candy' },
+    ),
+  ],
+  asks: [
+    c(1, ['3 brode kos R14,50 elk. Wat is die totaal?', '3 loaves cost R14,50 each. What is the total?'], '3 × 14,50', 'R#:2', ['=3 + 14,50', '=A÷10', '=A−1'], ['3 × R14,50 = R43,50.', '3 × R14,50 = R43,50.'], 'bread'),
+    c(1, ['Jy betaal R100 vir ŉ item van R64,75. Hoeveel kleingeld kry jy?', 'You pay R100 for an item of R64,75. How much change do you get?'], '100 − 64,75', 'R#:2', ['#36,25', '=100 + 64,75', '=A−10'], ['Tel op: R64,75 + R0,25 = R65; + R35 = R100; saam R35,25.', 'Count up: R64,75 + R0,25 = R65; + R35 = R100; together R35,25.']),
+    c(1, ['Kosprys is R20 en verkoopprys is R26. Wat is die wins?', 'The cost price is R20 and the selling price is R26. What is the profit?'], '26 − 20', 'R#', ['=26 + 20', '=A×2', '=A+10'], ['Wins = verkoopprys − kosprys = R6.', 'Profit = selling price − cost price = R6.']),
+    k(1, ['Jy verkoop iets vir minder as die kosprys. Wat het jy gemaak?', 'You sell something for less than the cost price. What have you made?'], ['ŉ Verlies', 'A loss'], [['ŉ Wins', 'A profit'], ['ŉ Afslag', 'A discount'], ['ŉ Begroting', 'A budget']], ['Verkoopprys kleiner as kosprys beteken jy het geld verloor.', 'A selling price smaller than the cost price means you lost money.']),
+    c(2, ['Thabo verkoop 12 koeldrankies teen R12,50 elk. Hoeveel geld kry hy?', 'Thabo sells 12 cold drinks at R12,50 each. How much money does he get?'], '12 × 12,50', 'R#:2', ['=12 + 12,50', '=A÷10', '=A+10'], ['12 × R12,50 = 12 × R12 + 12 × R0,50 = R144 + R6 = R150.', '12 × R12,50 = 12 × R12 + 12 × R0,50 = R144 + R6 = R150.'], 'beverage-box'),
+    c(2, ['Thabo koop 12 koeldrankies teen R9 elk en verkoop almal teen R12,50 elk. Wat is sy wins?', 'Thabo buys 12 cold drinks at R9 each and sells them all at R12,50 each. What is his profit?'], '12 × 12,50 − 12 × 9', 'R#:2', ['=12 × 12,50', '=12,50 − 9', '=A+12'], ['R150 − R108 = R42. (Per drankie R3,50 wins; 12 × R3,50 = R42.)', 'R150 − R108 = R42. (R3,50 profit per drink; 12 × R3,50 = R42.)']),
+    c(2, ['ŉ Baadjie van R250 is R40 af. Wat kos dit nou?', 'A jacket of R250 is R40 off. What does it cost now?'], '250 − 40', 'R#', ['=250 + 40', '=A−10', '=A+10'], ['R250 − R40 = R210.', 'R250 − R40 = R210.']),
+    c(2, ['Skoene van R180 is teen halfprys. Hoeveel betaal jy?', 'Shoes of R180 are half price. How much do you pay?'], '180 ÷ 2', 'R#', ['=A×2', '=180 − 2', '=180 ÷ 4'], ['Helfte van R180 is R90.', 'Half of R180 is R90.']),
+    c(2, ['“Koop 3, kry die vierde gratis.” ŉ Sjokoladestafie kos R12. Wat betaal jy vir 4?', '“Buy 3, get the fourth free.” A chocolate bar costs R12. What do you pay for 4?'], '3 × 12', 'R#', ['=4 × 12', '=A÷3', '=3 + 12'], ['Jy betaal net vir 3: 3 × R12 = R36.', 'You pay for only 3: 3 × R12 = R36.']),
+    c(2, ['Zinhle pas kinders op en verdien R35 per uur. Sy werk 6 uur. Hoeveel verdien sy?', 'Zinhle babysits and earns R35 an hour. She works 6 hours. How much does she earn?'], '35 × 6', 'R#', ['=35 + 6', '=A÷10', '=A+35'], ['6 × R35 = 6 × R30 + 6 × R5 = R180 + R30 = R210.', '6 × R35 = 6 × R30 + 6 × R5 = R180 + R30 = R210.']),
+    c(3, ['Sindi kry R200 sakgeld. Sy spaar R50, spandeer R60 op versnaperinge en R40 op lugtyd. Hoeveel is vir geskenke oor?', 'Sindi gets R200 pocket money. She saves R50, spends R60 on snacks and R40 on airtime. How much is left for gifts?'], '200 − 50 − 60 − 40', 'R#', ['=50 + 60 + 40', '=A+10', '=A−10'], ['R50 + R60 + R40 = R150 uitgegee en gespaar; R200 − R150 = R50.', 'R50 + R60 + R40 = R150 spent and saved; R200 − R150 = R50.']),
+    k(3, ['250 g kaas kos R42 en 1 kg kaas kos R150. Wat is die beste koop?', '250 g of cheese costs R42 and 1 kg of cheese costs R150. What is the best buy?'], ['Die 1 kg-pak, want 250 g kos R168 per kg.', 'The 1 kg pack, because 250 g costs R168 per kg.'], [['Die 250 g-pak, want R42 is minder geld.', 'The 250 g pack, because R42 is less money.'], ['Hulle is dieselfde.', 'They are the same.'], ['Die 250 g-pak, want dit het ŉ kleiner getal.', 'The 250 g pack, because it has a smaller number.']], ['4 × R42 = R168 vir 1 kg, meer as R150.', '4 × R42 = R168 for 1 kg, more than R150.'], 'cheese-wedge'),
+    c(3, ['ŉ Straatverkoper koop 50 piesangs vir R75 en verkoop 40 teen R2 elk. Wat is haar wins tot nou?', 'A street seller buys 50 bananas for R75 and sells 40 at R2 each. What is her profit so far?'], '40 × 2 − 75', 'R#', ['=50 × 2 − 75', '=40 × 2', '=A+10'], ['40 × R2 = R80 en R80 − R75 = R5. Met die laaste 10 piesangs maak sy nog R20.', '40 × R2 = R80 and R80 − R75 = R5. With the last 10 bananas she makes R20 more.'], 'banana'),
+    c(3, ['ŉ Foon kos R1 200 kontant of 6 maandelikse paaiemente van R230. Hoeveel meer is die paaiemente altesaam?', 'A phone costs R1 200 cash or 6 monthly payments of R230. How much more is the payment plan in total?'], '6 × 230 − 1 200', 'R#', ['=6 × 230', '=A+100', '=A−100'], ['6 × R230 = R1 380; R1 380 − R1 200 = R180 meer.', '6 × R230 = R1 380; R1 380 − R1 200 = R180 more.'], 'mobile-phone'),
+    c(3, ['Mpho verdien R2 400, betaal R1 650 huur, R480 kos en R130 vervoer. Hoeveel is oor?', 'Mpho earns R2 400 and pays R1 650 rent, R480 food and R130 transport. How much is left?'], '2 400 − 1 650 − 480 − 130', 'R#', ['=1 650 + 480 + 130', '=A+100', '=A−100'], ['R1 650 + R480 + R130 = R2 260; R2 400 − R2 260 = R140.', 'R1 650 + R480 + R130 = R2 260; R2 400 − R2 260 = R140.']),
+    c(3, ['ŉ Skool maak 80 koekies teen R3,50 elk en verkoop dit teen R6 elk. Wat is die wins?', 'A school bakes 80 cupcakes at R3,50 each and sells them at R6 each. What is the profit?'], '80 × 6 − 80 × 3,50', 'R#:2', ['=80 × 6', '=6 − 3,50', '=A÷10'], ['Wins per koekie R2,50; 80 × R2,50 = R200. Ook: R480 − R280 = R200.', 'Profit per cupcake R2,50; 80 × R2,50 = R200. Also: R480 − R280 = R200.'], 'cupcake'),
+    k(4, ['Sam sê ŉ winkel wat teen R80 koop en teen R60 verkoop het R20 wins gemaak. Wat is verkeerd?', 'Sam says a shop that buys at R80 and sells at R60 made R20 profit. What is wrong?'], ['Die verkoopprys is laer as die kosprys: dit is ŉ verlies van R20.', 'The selling price is lower than the cost price: it is a loss of R20.'], [['Niks: R20 is die wins.', 'Nothing: R20 is the profit.'], ['Die wins is R140.', 'The profit is R140.'], ['Die wins is R80.', 'The profit is R80.']], ['R80 − R60 = R20 verlies, want hulle het meer betaal as wat hulle ontvang het.', 'R80 − R60 = R20 loss, because they paid more than they received.']),
+    c(4, ['ŉ Taxi vervoer 18 passasiers teen R15 elk. Die petrol kos R120. Wat is die wins?', 'A taxi carries 18 passengers at R15 each. The petrol costs R120. What is the profit?'], '18 × 15 − 120', 'R#', ['=18 × 15', '=18 × 15 + 120', '=A+20'], ['18 × R15 = R270; R270 − R120 = R150.', '18 × R15 = R270; R270 − R120 = R150.'], 'minibus'),
+    c(4, ['Drie items kos R19,95, R7,49 en R12,99. Wat is die presiese totaal?', 'Three items cost R19,95, R7,49 and R12,99. What is the exact total?'], '19,95 + 7,49 + 12,99', 'R#:2', ['=A−10', '#40,34', '=A+1'], ['Skatting: 20 + 7 + 13 = 40. Presies: 19,95 + 7,49 = 27,44 en 27,44 + 12,99 = 40,43.', 'Estimate: 20 + 7 + 13 = 40. Exactly: 19,95 + 7,49 = 27,44 and 27,44 + 12,99 = 40,43.']),
+    c(4, ['ŉ Winkel gee ŉ kwart af op ŉ yskas van R4 800. Wat is die nuwe prys?', 'A shop gives a quarter off a fridge of R4 800. What is the new price?'], '4 800 − 4 800 ÷ 4', 'R#', ['=4 800 ÷ 4', '=4 800 − 4', '=A+400'], ['ŉ Kwart van R4 800 is R1 200; R4 800 − R1 200 = R3 600.', 'A quarter of R4 800 is R1 200; R4 800 − R1 200 = R3 600.']),
+    k(4, ['Watter pak is die goedkoopste per lekker: 20 vir R15, 50 vir R35 of 100 vir R80?', 'Which pack is cheapest per sweet: 20 for R15, 50 for R35 or 100 for R80?'], ['50 vir R35', '50 for R35'], [['20 vir R15', '20 for R15'], ['100 vir R80', '100 for R80'], ['Hulle is almal dieselfde.', 'They are all the same.']], ['15 ÷ 20 = 0,75; 35 ÷ 50 = 0,7; 80 ÷ 100 = 0,8. Die middelste pak het die laagste prys per lekker.', '15 ÷ 20 = 0,75; 35 ÷ 50 = 0,7; 80 ÷ 100 = 0,8. The middle pack has the lowest price per sweet.'], 'candy'),
+    c(5, ['ŉ Kraam huur ŉ tafel vir R150 en maak pannekoeke wat R4 elk kos. Hulle word teen R10 verkoop. Hoeveel pannekoeke moet verkoop word om die koste te dek (breekpunt)?', 'A stall hires a table for R150 and makes pancakes that cost R4 each. They are sold at R10 each. How many pancakes must be sold to cover the costs (break even)?'], '150 ÷ (10 − 4)', '#', ['=150 ÷ 10', '=150 ÷ 4', '=A+10'], ['Elke pannekoek gee R6 wins; 150 ÷ 6 = 25. Kontroleer: 25 × R6 = R150.', 'Each pancake gives R6 profit; 150 ÷ 6 = 25. Check: 25 × R6 = R150.'], 'pancakes'),
+    c(5, ['Anele het R120 en spaar R35 per week vir ŉ fiets van R680. Hoeveel weke neem dit?', 'Anele has R120 and saves R35 a week for a bicycle of R680. How many weeks does it take?'], '(680 − 120) ÷ 35', '#', ['=A+1', '=A−1', '=A×2'], ['Hy het nog R680 − R120 = R560 nodig; 560 ÷ 35 = 16 weke.', 'He still needs R680 − R120 = R560; 560 ÷ 35 = 16 weeks.'], 'bicycle'),
+    c(5, ['ŉ Winkel koop ŉ TV vir R3 200 en verkoop dit teen ŉ wins van ŉ kwart van die kosprys. Wat is die verkoopprys?', 'A shop buys a TV for R3 200 and sells it at a profit of a quarter of the cost price. What is the selling price?'], '3 200 + 3 200 ÷ 4', 'R#', ['=3 200 ÷ 4', '=3 200 + 25', '=A+400'], ['ŉ Kwart van R3 200 is R800; R3 200 + R800 = R4 000.', 'A quarter of R3 200 is R800; R3 200 + R800 = R4 000.'], 'television'),
+  ],
+};
+
+export const UNITS_MATHS30: Unit[] = [u51, u52, u53, u54, u55];

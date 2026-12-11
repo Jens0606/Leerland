@@ -43,6 +43,15 @@ export function fmtNum(x: number, dp?: number): string {
 
 /** "R#:2" = rand with exactly 2 decimals; "# cm²" = number then unit; "#" = plain number */
 export function applySpec(x: number, spec: string): string {
+  // times: x is a number of minutes. 'clock' = 24-hour clock time (wraps after midnight), 'dur' = "2 h 35 min"
+  if (spec === 'clock') {
+    const m = ((Math.round(x) % 1440) + 1440) % 1440;
+    return `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+  }
+  if (spec === 'dur') {
+    const h = Math.floor(x / 60), m = Math.round(x % 60);
+    return h && m ? `${h} h ${m} min` : h ? `${h} h` : `${m} min`;
+  }
   const [pat, dp] = spec.split(':');
   return pat.replace('#', fmtNum(x, dp === undefined ? undefined : Number(dp)));
 }
@@ -69,7 +78,7 @@ export const c = (hard: H, q: P, expr: string, spec: string, w: [string, string,
   const A = evalMath(expr);
   const make = (x: string): string => {
     if (x.startsWith('=')) return applySpec(evalMath(x.slice(1), { A }), spec);
-    if (x.startsWith('#')) return spec.split(':')[0].replace('#', x.slice(1));
+    if (x.startsWith('#')) return spec === 'clock' || spec === 'dur' ? x.slice(1) : spec.split(':')[0].replace('#', x.slice(1));
     return x;
   };
   const ask = k(hard, q, applySpec(A, spec), [make(w[0]), make(w[1]), make(w[2])], why, pic);
