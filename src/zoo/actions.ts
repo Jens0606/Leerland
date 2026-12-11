@@ -80,6 +80,21 @@ export function coveredBy(zoo: Zoo, x: number, y: number) {
   return i >= 0 ? zoo.items[i] : undefined;
 }
 
+/** What a brush would cost on these tiles (roughly: the tiles that would change times the price) and how many. */
+export function quote(zoo: Zoo, b: Brush, tiles: ReadonlyArray<[number, number]>): { n: number; cost: number } {
+  let n = 0;
+  for (const [x, y] of tiles) {
+    if (!brushOk(zoo, b, x, y)) continue;
+    const k = key(x, y);
+    if (b.type === 'path' && zoo.paths[k] === b.kind) continue;
+    if (b.type === 'fence' && zoo.fences[k]?.k === b.kind && Boolean(zoo.fences[k]?.gate) === Boolean(b.gate)) continue;
+    if (b.type === 'ground' && (zoo.ground[k] ?? 'grass') === b.terrain) continue;
+    if (b.type === 'erase' && !(zoo.fences[k] || zoo.paths[k] || zoo.ground[k] || coveredBy(zoo, x, y))) continue;
+    n++;
+  }
+  return { n, cost: b.type === 'ground' && b.terrain === 'grass' ? 0 : n * brushPrice(b) };
+}
+
 /** Lays a path, a fence, some ground (or erases) on tiles. Tiles that do not fit are skipped; the price is for those that changed. */
 export function paint(zoo: Zoo, b: Brush, tiles: ReadonlyArray<[number, number]>): Done {
   if (b.type !== 'erase' && brushStars(b) > starsFor(zoo) && !zoo.unlocked.includes(brushId(b))) return fail('locked');

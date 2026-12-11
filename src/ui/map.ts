@@ -9,11 +9,12 @@ import { button, h, pic, svg } from './dom';
 import { langSwitch, playerChip, speaker, topBar } from './common';
 import { countOf } from '../content/stickers';
 import { loadFarm } from '../farm/store';
+import { loadZoo } from '../zoo/state';
 import { parentsButton } from './profiles';
 import { mapShortcuts } from './daily';
 
 /** The picture of an island: sand, grass, and something growing on it. */
-function islandArt(id: IslandId | 'farm' | 'stickers'): SVGSVGElement {
+function islandArt(id: IslandId | 'farm' | 'zoo' | 'stickers'): SVGSVGElement {
   const palette: Record<string, [string, string]> = {
     reading: ['#7cc56a', '#4f9f46'],
     afrikaans: ['#ffd27a', '#e08a3c'],
@@ -32,6 +33,7 @@ function islandArt(id: IslandId | 'farm' | 'stickers'): SVGSVGElement {
     bible: ['#ffe38a', '#d4a017'],
     together: ['#a9d977', '#58a55c'],
     farm: ['#b7d66a', '#c98a4a'],
+    zoo: ['#a3d977', '#7a9a45'],
     stickers: ['#f2b8d8', '#c77dff'],
   };
   const [grass, dark] = palette[id];
@@ -112,6 +114,19 @@ export async function mapScreen(): Promise<Screen> {
   farmButton.dataset.island = 'farm';
   farmButton.dataset.water = String(farm.water);
   sea.append(farmButton);
+  // The child's own zoo, built with the dollars that every finished activity pays.
+  const zoo = await loadZoo(p.id);
+  const zooButton = button('island island-zoo', () => {
+    void say(t('zooTitle'));
+    go('/zoo');
+  },
+    islandArt('zoo'),
+    pic('lion', 'island-animal'),
+    h('span', { class: 'island-sign' }, h('span', { class: 'island-name' }, t('zooTitle')), h('span', { class: 'island-stars dollars' }, pic('dollar-banknote'), String(zoo.dollars))),
+  );
+  zooButton.dataset.island = 'zoo';
+  zooButton.dataset.dollars = String(zoo.dollars);
+  sea.append(zooButton);
   // The sticker book beside the farm: stickers come from rounds with three stars.
   const stickerButton = button('island island-stickers', () => {
     void say(t('stickerBook'));

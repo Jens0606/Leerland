@@ -7,9 +7,11 @@ import { GOODS, MATS } from '../farm/catalogue';
 import { type Farm } from '../farm/logic';
 import { STUFF } from '../farm/mine-data';
 import { loadFarm, saveFarm } from '../farm/store';
+import { loadZoo, saveZoo } from '../zoo/state';
+import type { Zoo } from '../zoo/types';
 import { lang, ui, type UiKey } from '../i18n';
 import {
-  addFarmXp, addPoints, addStars, addStock, addWater, farmLevelOf, giveALot, resetFarm, setFarmLevel, setPoints, setStars, setStock, setWater,
+  addDollars, setDollars, addFarmXp, addPoints, addStars, addStock, addWater, farmLevelOf, giveALot, resetFarm, setFarmLevel, setPoints, setStars, setStock, setWater,
   stockItems, stockOf, isTest, type StockItem,
 } from '../testmode';
 import { POINT_KINDS, general, have, type PointKind } from '../wallet';
@@ -20,19 +22,20 @@ import { askPin } from './pinpad';
 const KIND_LABEL: Record<PointKind, UiKey> = { plant: 'testKindPlant', animal: 'testKindAnimal', building: 'testKindBuilding', decor: 'testKindDecor' };
 
 /** The button that opens the tools, or nothing when the player is not the test profile. */
-export function testToolsButton(onClosed?: () => void | Promise<void>, getFarm?: () => Farm): HTMLElement | null {
+export function testToolsButton(onClosed?: () => void | Promise<void>, getFarm?: () => Farm, getZoo?: () => Zoo): HTMLElement | null {
   if (!isTest(state.profile)) return null;
-  const b = button('pill test-tools-btn', () => void openTestTools(onClosed, getFarm), ui('testTools'));
+  const b = button('pill test-tools-btn', () => void openTestTools(onClosed, getFarm, getZoo), ui('testTools'));
   b.dataset.action = 'test-tools';
   return b;
 }
 
-export async function openTestTools(onClosed?: () => void | Promise<void>, getFarm?: () => Farm): Promise<void> {
+export async function openTestTools(onClosed?: () => void | Promise<void>, getFarm?: () => Farm, getZoo?: () => Zoo): Promise<void> {
   const p = state.profile;
   if (!p || !isTest(p)) return;
   if (!parentIsUnlocked() && !(await askPin())) return;
   unlockParent();
   const farm = getFarm ? getFarm() : await loadFarm(p.id);
+  const zoo = getZoo ? getZoo() : await loadZoo(p.id);
   let changed = false;
 
   const amount = h('input', { class: 'test-amount', type: 'number', inputmode: 'numeric', value: '100', min: '0', 'aria-label': ui('testAmount') }) as HTMLInputElement;
@@ -42,7 +45,7 @@ export async function openTestTools(onClosed?: () => void | Promise<void>, getFa
   const persist = async () => {
     changed = true;
     farm.seenLevel = farmLevelOf(farm);
-    await Promise.all([saveProfile(p), saveFarm(p.id, farm)]);
+    await Promise.all([saveProfile(p), saveFarm(p.id, farm), saveZoo(p.id, zoo)]);
     refreshers.forEach((f) => f());
   };
 
@@ -81,6 +84,7 @@ export async function openTestTools(onClosed?: () => void | Promise<void>, getFa
     h('div', { class: 'test-amount-row' }, h('label', {}, ui('testAmount')), amount),
     h('section', {}, h('h3', {}, ui('testGeneralStars')),
       line('stars', ui('testGeneralStars'), () => general(p), (k) => addStars(p, k), (k) => setStars(p, k))),
+    h('section', {}, line('dollars', ui('testZooDollars'), () => zoo.dollars, (k) => addDollars(p, zoo, k), (k) => setDollars(p, zoo, k))),
     h('section', {}, ...POINT_KINDS.map((kind) => line(`pts-${kind}`, ui(KIND_LABEL[kind]), () => have(p, kind), (k) => addPoints(p, kind, k), (k) => setPoints(p, kind, k)))),
     h('section', {},
       line('water', ui('testWater'), () => farm.water, (k) => addWater(farm, k), (k) => setWater(farm, k)),
@@ -102,6 +106,7 @@ export async function openTestTools(onClosed?: () => void | Promise<void>, getFa
   };
   const lot = button('primary test-lot', async () => {
     giveALot(p, farm);
+    addDollars(p, zoo, 10000);
     await persist();
   }, ui('testGiveLot'));
   lot.dataset.action = 'give-lot';

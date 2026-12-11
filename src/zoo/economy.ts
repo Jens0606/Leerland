@@ -160,9 +160,9 @@ export function valueHint(price: number, worth: number): Value {
 /** How many guests come on a day at the current price (before the zoo is full). */
 export function guestsPerDay(zoo: Zoo, f: Facts = factsOf(zoo), worth: number = worthOf(zoo, f)): number {
   if (f.animals === 0) return 0;
-  const pull = 5 + 3 * f.species + 0.7 * f.animals * (f.happy / 100) + (zoo.items.some((i) => ITEM.get(i.kind)?.tag === 'show') ? 14 : 0);
-  const pop = 0.55 + 0.14 * zoo.stars;
-  return Math.round(Math.min(260, pull * pop) * priceFactor(zoo.price, worth) * (0.55 + 0.45 * Math.min(1, zoo.mood / 70)));
+  const pull = 10 + 4 * f.species + 0.9 * f.animals * (f.happy / 100) + (zoo.items.some((i) => ITEM.get(i.kind)?.tag === 'show') ? 14 : 0);
+  const pop = 0.55 + 0.12 * zoo.stars;
+  return Math.round(Math.min(160, pull * pop) * priceFactor(zoo.price, worth) * (0.55 + 0.45 * Math.min(1, zoo.mood / 70)));
 }
 
 /** The upkeep of everything for a day: animals, things and wages. */

@@ -12,6 +12,7 @@ import { normGrade } from './levels';
 import { h } from './ui/dom';
 import { closeDialogs } from './ui/common';
 import { farmScreen } from './farm/view';
+import { zooScreen } from './zoo/view';
 import { dailyScreen } from './ui/daily';
 import { mineScreen } from './farm/mine-view';
 import { islandScreen } from './ui/island';
@@ -51,6 +52,7 @@ defineRoute('journey', { make: journeyScreen, needsProfile: true, parent: () => 
 defineRoute('stickers', { make: stickerScreen, needsProfile: true, parent: () => '/map' });
 defineRoute('daily', { make: dailyScreen, needsProfile: true, parent: (args) => (args[0] === 'play' ? '/daily' : '/map') });
 defineRoute('farm', { make: farmScreen, needsProfile: true, parent: () => '/map' });
+defineRoute('zoo', { make: zooScreen, needsProfile: true, parent: () => '/map' });
 defineRoute('mine', { make: mineScreen, needsProfile: true, parent: () => '/farm' });
 defineRoute('game', {
   needsProfile: true,

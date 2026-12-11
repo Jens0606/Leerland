@@ -298,7 +298,7 @@ function lookAt(zoo: Zoo, L: Layout, v: ZooVisitor, exId: number): void {
   v.happy = clamp(v.happy + gain);
 }
 
-function updateVisitor(zoo: Zoo, L: Layout, v: ZooVisitor, dt: number, gm: number, an: Analysis, used: Map<number, number>, ev: Ev[]): boolean {
+function updateVisitor(zoo: Zoo, L: Layout, v: ZooVisitor, dt: number, gm: number, used: Map<number, number>, ev: Ev[]): boolean {
   v.stayed += gm;
   v.hunger = clamp(v.hunger + 0.3 * gm);
   v.thirst = clamp(v.thirst + 0.4 * gm);
@@ -673,7 +673,7 @@ function tick(zoo: Zoo, dt: number, ev: Ev[]): void {
   const used = usage(zoo);
   const gone: number[] = [];
   for (const v of zoo.visitors) {
-    if (updateVisitor(zoo, L, v, dt, gm, an, used, ev)) gone.push(v.id);
+    if (updateVisitor(zoo, L, v, dt, gm, used, ev)) gone.push(v.id);
   }
   if (gone.length) {
     for (const v of zoo.visitors) if (gone.includes(v.id)) zoo.mood += (v.happy - zoo.mood) * 0.06;

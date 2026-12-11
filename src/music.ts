@@ -71,7 +71,7 @@ export type TuneId = keyof typeof TUNES;
 
 /** The tune that belongs to a screen; null where it is quiet (a game, the parents' area). */
 export function tuneFor(screen: string): TuneId | null {
-  if (screen === 'farm') return 'farm';
+  if (screen === 'farm' || screen === 'zoo') return 'farm';
   if (screen === 'map' || screen === 'island' || screen === 'start' || screen === 'profiles') return 'map';
   return null;
 }

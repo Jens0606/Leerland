@@ -3,6 +3,7 @@
 import { refresh, replace, state } from '../app';
 import { saveRound, type RoundSaved } from '../db';
 import { farmRound } from '../farm/store';
+import { zooRound } from '../zoo/state';
 import { game as gameOf } from './registry';
 import { SAY_MANY, lang, t, ui, type SayManyKey } from '../i18n';
 import { CHALLENGE_PIC, CHALLENGE_SAY, type Challenge, type Level } from '../levels';
@@ -69,6 +70,8 @@ export async function storeRound(f: Finished): Promise<RoundSaved> {
   else p.stars = saved.totalStars;
   // Every round brings water to the child's farm.
   saved.water = await farmRound(p.id, p.age, f.game, f.stars).catch(() => undefined);
+  // ... and dollars to the child's zoo (more for more stars and harder settings, less for the same game again and again)
+  saved.dollars = await zooRound(p.id, f.stars, f.setting ?? p.challenge, saved.paid?.factor ?? 1, f.level ?? 0).catch(() => undefined);
   return saved;
 }
 
@@ -110,6 +113,12 @@ export function showResults(host: HTMLElement, f: Finished, saved: RoundSaved, a
     toFarm.dataset.action = 'farm';
     toFarm.setAttribute('aria-label', `${t('farmWaterEarned')} ${t('farmTitle')}`);
   }
+  const toZoo = saved.dollars ? button('pill water-won dollars-won', () => replace('/zoo'), pic('dollar-banknote'), `+$${saved.dollars}`, pic('lion')) : null;
+  if (toZoo) {
+    toZoo.dataset.dollars = String(saved.dollars);
+    toZoo.dataset.action = 'zoo';
+    toZoo.setAttribute('aria-label', `+$${saved.dollars} ${t('zooTitle')}`);
+  }
   const paid = saved.paid;
   const earned = paid && paid.points > 0
     ? h('p', { class: 'earned-line', 'data-kind': paid.kind, 'data-points': paid.points, 'data-bonus': paid.bonus, 'data-factor': paid.factor },
@@ -133,7 +142,7 @@ export function showResults(host: HTMLElement, f: Finished, saved: RoundSaved, a
     row,
     saved.newBest ? h('p', { class: 'new-best' }, t('newBest')) : null,
     score,
-    h('div', { class: 'results-total' }, total, toFarm, earned, won, opened),
+    h('div', { class: 'results-total' }, total, toFarm, toZoo, earned, won, opened),
     h('div', { class: 'results-actions' }, labelled(backBtn, t('back')), labelled(again, t('again')), next ? labelled(next, t('next')) : null));
   host.append(panel);
   void (async () => {

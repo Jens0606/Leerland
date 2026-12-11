@@ -15,7 +15,7 @@ export const CAT_NAME: Record<Cat, Name> = {
   comfort: N('Gaste-gemak', 'Guest comfort'), fun: N('Pret', 'Fun'), scenery: N('Tuin en prag', 'Scenery'), staff: N('Personeel', 'Staff'), land: N('Grond koop', 'Buy land'),
 };
 export const CAT_ICON: Record<Cat, string> = {
-  animals: 'lion', paths: 'person-walking', fences: 'fence', ground: 'herb', habitat: 'rock', food: 'hamburger', shops: 'shopping-bags',
+  animals: 'lion', paths: 'person-walking', fences: 'wood', ground: 'herb', habitat: 'rock', food: 'hamburger', shops: 'shopping-bags',
   comfort: 'toilet', fun: 'carousel-horse', scenery: 'deciduous-tree', staff: 'construction-worker', land: 'world-map',
 };
 
