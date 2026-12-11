@@ -38,6 +38,7 @@ const U1: Unit = {
   blurb: B('Wat is "lewendig" regtig, en waarmee is jou liggaam gebou?', 'What does "alive" really mean, and what is your body built from?'),
   pic: 'microscope',
   ages: ['6-8', '9-11'],
+  caps: [{ grade: 4, term: 1, subject: 'Natural Sciences and Technology', topic: 'Life and Living: Living and non-living things (germs are alive but too small to see)' }],
   pages: [
     {
       title: B('Wat maak iets lewendig?', 'What makes something alive?'),
@@ -177,6 +178,7 @@ const U2: Unit = {
   blurb: B('206 bene wat jou regop hou, beskerm en bloed maak.', '206 bones that hold you up, protect you and make blood.'),
   pic: 'bone',
   ages: ['6-8', '9-11'],
+  caps: [{ grade: 5, term: 1, subject: 'Natural Sciences and Technology', topic: 'Life and Living: Animal skeletons (skull, backbone, ribs, limbs)' }],
   pages: [
     {
       title: B('Die raam van jou liggaam', 'The frame of your body'),
@@ -290,6 +292,7 @@ const U3: Unit = {
   blurb: B('Spiere kan net trek, nooit stoot. Hoe buig jy dan jou arm weer reguit?', 'Muscles can only pull, never push. So how do you straighten your arm again?'),
   pic: 'flexed-biceps',
   ages: ['6-8', '9-11'],
+  caps: [{ grade: 5, term: 1, subject: 'Natural Sciences and Technology', topic: 'Life and Living: Animal skeletons (movement: muscles and joints)' }],
   pages: [
     {
       title: B('Spiere trek', 'Muscles pull'),
@@ -402,6 +405,7 @@ const U4: Unit = {
   blurb: B('Jou grootste orgaan beskerm, voel, koel jou af en maak vitamien D.', 'Your biggest organ protects you, feels, cools you down and makes vitamin D.'),
   pic: 'fingerprint',
   ages: ['6-8', '9-11'],
+  caps: [{ grade: 4, term: 1, subject: 'Natural Sciences and Technology', topic: 'Life and Living: Living and non-living things (life processes: senses and excretion)' }],
   pages: [
     {
       title: B('Die liggaam se jas', 'The body\'s coat'),
@@ -512,6 +516,7 @@ const U5: Unit = {
   blurb: B('Hoe vang ŉ klein bolletjie jou hele wêreld in ŉ prentjie vas?', 'How does a small ball capture your whole world as a picture?'),
   pic: 'eye',
   ages: ['6-8', '9-11'],
+  caps: [{ grade: 4, term: 1, subject: 'Natural Sciences and Technology', topic: 'Life and Living: Living and non-living things (life processes: senses)' }],
   pages: [
     {
       title: B('Hoe ons sien', 'How we see'),

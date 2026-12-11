@@ -56,6 +56,7 @@ const U22: Unit = {
   blurb: B('Wie eet wie, en waar kom die energie vandaan?', 'Who eats whom, and where does the energy come from?'),
   pic: 'lion',
   ages: ['6-8', '9-11'],
+  caps: [{ grade: 5, term: 1, subject: 'Natural Sciences and Technology', topic: 'Life and Living: Food chains' }, { grade: 4, term: 3, subject: 'Natural Sciences and Technology', topic: 'Energy and Change: Energy and energy transfer (energy from the Sun through food)' }],
   pages: [
     {
       title: B('Energie begin by die Son', 'Energy starts with the Sun'),
@@ -163,6 +164,7 @@ const U23: Unit = {
   blurb: B('Hoe maak ŉ groen blaar kos uit lig, water en lug?', 'How does a green leaf make food from light, water and air?'),
   pic: 'leaf-fluttering-in-wind',
   ages: ['9-11'],
+  caps: [{ grade: 6, term: 1, subject: 'Natural Sciences and Technology', topic: 'Life and Living: Photosynthesis' }, { grade: 5, term: 1, subject: 'Natural Sciences and Technology', topic: 'Life and Living: Food chains (green plants make their own food)' }],
   pages: [
     {
       title: B('Die kosfabriek in die blaar', 'The food factory in the leaf'),
@@ -276,6 +278,7 @@ const U24: Unit = {
   blurb: B('Wat gebeur as jy te min of te veel van iets eet?', 'What happens when you eat too little or too much of something?'),
   pic: 'green-salad',
   ages: ['6-8', '9-11'],
+  caps: [{ grade: 6, term: 1, subject: 'Natural Sciences and Technology', topic: 'Life and Living: Nutrition' }, { grade: 6, term: 1, subject: 'Natural Sciences and Technology', topic: 'Life and Living: Nutrients in food (food labels, processed food)' }],
   pages: [
     {
       title: B('Wat is ŉ gebalanseerde dieet?', 'What is a balanced diet?'),
@@ -393,6 +396,7 @@ const U25: Unit = {
   blurb: B('Hoe hang alles in ŉ dam, ŉ veld of ŉ rotspoel aan mekaar vas?', 'How does everything in a dam, a veld or a rock pool hang together?'),
   pic: 'frog',
   ages: ['9-11'],
+  caps: [{ grade: 6, term: 1, subject: 'Natural Sciences and Technology', topic: 'Life and Living: Ecosystems and food webs' }],
   pages: [
     {
       title: B('Wat is ŉ ekostelsel?', 'What is an ecosystem?'),
@@ -505,6 +509,7 @@ const U26: Unit = {
   blurb: B('Piepklein lewendes: sommige maak ons siek, ander maak ons brood en brei die aarde skoon.', 'Tiny living things: some make us ill, others make our bread and clean up the earth.'),
   pic: 'microbe',
   ages: ['6-8', '9-11'],
+  caps: [{ grade: 4, term: 1, subject: 'Natural Sciences and Technology', topic: 'Life and Living: Living and non-living things (germs, mould and yeast are alive)' }, { grade: 6, term: 1, subject: 'Natural Sciences and Technology', topic: 'Life and Living: Ecosystems and food webs (decomposers)' }, { grade: 6, term: 2, subject: 'Natural Sciences and Technology', topic: 'Matter and Materials: Mixtures and water resources (germs and waterborne diseases)' }],
   pages: [
     {
       title: B('Klein, maar lewend', 'Tiny, but alive'),
@@ -604,6 +609,7 @@ const U27: Unit = {
   blurb: B('Hoekom verdwyn diere en plante, en hoe kan ons hulle red?', 'Why are animals and plants disappearing, and how can we save them?'),
   pic: 'rhinoceros',
   ages: ['6-8', '9-11'],
+  caps: [{ grade: 6, term: 1, subject: 'Natural Sciences and Technology', topic: 'Life and Living: Ecosystems and food webs (threats and how to overcome them)' }, { grade: 6, term: 2, subject: 'Natural Sciences and Technology', topic: 'Matter and Materials: Mixtures and water resources (wetlands, pollution)' }],
   pages: [
     {
       title: B('Wat bedreig die natuur?', 'What threatens nature?'),
@@ -715,6 +721,7 @@ const U28: Unit = {
   blurb: B('Hoe oorleef ŉ plant of dier in ŉ woestyn, in die ys of in die nag?', 'How does a plant or animal survive in a desert, in the ice or in the night?'),
   pic: 'camel',
   ages: ['6-8', '9-11'],
+  caps: [{ grade: 4, term: 1, subject: 'Natural Sciences and Technology', topic: 'Life and Living: Habitats of animals (what animals need; suited to their habitat)' }, { grade: 5, term: 1, subject: 'Natural Sciences and Technology', topic: 'Life and Living: Plants and animals on Earth (variety of species in habitats)' }],
   pages: [
     {
       title: B('Gebou pas by werk', 'Structure fits function'),

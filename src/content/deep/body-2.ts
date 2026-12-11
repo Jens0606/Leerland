@@ -41,6 +41,7 @@ const U6: Unit = {
   blurb: B('Hoe verander trillende lug in musiek – en hoekom smaak kos vaal as jou neus toe is?', 'How does shaking air become music – and why does food taste dull when your nose is blocked?'),
   pic: 'ear',
   ages: ['6-8', '9-11'],
+  caps: [{ grade: 4, term: 3, subject: 'Natural Sciences and Technology', topic: 'Energy and Change: Energy and sound (the human ear, how we hear, hearing damage)' }, { grade: 4, term: 1, subject: 'Natural Sciences and Technology', topic: 'Life and Living: Living and non-living things (life processes: senses)' }],
   pages: [
     {
       title: B('Klank is ŉ bewing', 'Sound is a vibration'),
@@ -161,6 +162,7 @@ const U7: Unit = {
   blurb: B('ŉ Spier so groot soos jou vuis wat nooit rus nie: ongeveer 100 000 klop per dag!', 'A muscle the size of your fist that never rests: about 100 000 beats every day!'),
   pic: 'anatomical-heart',
   ages: ['9-11'],
+  caps: [{ grade: 5, term: 1, subject: 'Natural Sciences and Technology', topic: 'Life and Living: Animal skeletons (ribs protect the heart and lungs)' }],
   pages: [
     {
       title: B('Die pomp wat nooit rus nie', 'The pump that never rests'),
@@ -382,6 +384,7 @@ const U9: Unit = {
   blurb: B('Jy haal elke dag omtrent 20 000 keer asem. Wat gebeur met die lug binne-in jou?', 'You breathe about 20 000 times a day. What happens to the air inside you?'),
   pic: 'lungs',
   ages: ['6-8', '9-11'],
+  caps: [{ grade: 4, term: 1, subject: 'Natural Sciences and Technology', topic: 'Life and Living: Living and non-living things (life processes: breathing)' }, { grade: 6, term: 1, subject: 'Natural Sciences and Technology', topic: 'Life and Living: Photosynthesis (animals take in oxygen and give off carbon dioxide)' }],
   pages: [
     {
       title: B('Hoekom ons asemhaal', 'Why we breathe'),
@@ -611,6 +614,7 @@ const U11: Unit = {
   blurb: B('Pap, spinasie, maas en pampoen – wat doen elke kossoort vir jou liggaam?', 'Pap, spinach, maas and pumpkin – what does each kind of food do for your body?'),
   pic: 'green-salad',
   ages: ['6-8', '9-11'],
+  caps: [{ grade: 6, term: 1, subject: 'Natural Sciences and Technology', topic: 'Life and Living: Nutrients in food' }, { grade: 6, term: 1, subject: 'Natural Sciences and Technology', topic: 'Life and Living: Nutrition' }],
   pages: [
     {
       title: B('Hoekom ons kos nodig het', 'Why we need food'),
@@ -725,6 +729,7 @@ const U12: Unit = {
   blurb: B('Die hardste stof in jou liggaam – en die klein bakterieë wat dit wil opeet.', 'The hardest substance in your body – and the tiny bacteria that want to eat it.'),
   pic: 'tooth',
   ages: ['6-8', '9-11'],
+  caps: [{ grade: 6, term: 1, subject: 'Natural Sciences and Technology', topic: 'Life and Living: Nutrition (diet-related disease: tooth decay)' }],
   pages: [
     {
       title: B('Tande vir elke werk', 'A tooth for every job'),
@@ -841,6 +846,7 @@ const U13: Unit = {
   blurb: B('Hoe weet jou hand om weg te spring van ŉ warm pot voordat jy dink?', 'How does your hand know to jump away from a hot pot before you even think?'),
   pic: 'brain',
   ages: ['9-11'],
+  caps: [{ grade: 5, term: 1, subject: 'Natural Sciences and Technology', topic: 'Life and Living: Animal skeletons (the skull protects the brain)' }],
   pages: [
     {
       title: B('Die liggaam se kommunikasienetwerk', 'The body\'s communication network'),
