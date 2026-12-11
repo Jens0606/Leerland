@@ -57,6 +57,7 @@ const U31: Unit = {
   blurb: B('Groepe, rye en gelyke dele', 'Groups, rows and equal shares'),
   pic: 'egg',
   ages: ['6-8'],
+  caps: [{ grade: 3, term: 1, subject: 'Mathematics', topic: 'Numbers, Operations and Relationships: multiplication tables 2, 5, 3, 4' }, { grade: 3, term: 3, subject: 'Mathematics', topic: 'Numbers, Operations and Relationships: multiplication and division, relationship' }],
   pages: [
     {
       title: B('Gelyke groepe', 'Equal groups'),
@@ -152,6 +153,7 @@ const U32: Unit = {
   blurb: B('Helftes, kwarte, derdes en agstes', 'Halves, quarters, thirds and eighths'),
   pic: 'pizza',
   ages: ['6-8'],
+  caps: [{ grade: 3, term: 3, subject: 'Mathematics', topic: 'Numbers, Operations and Relationships: fractions (eighths, sixths, non-unit fractions)' }, { grade: 3, term: 4, subject: 'Mathematics', topic: 'Numbers, Operations and Relationships: fraction of a collection' }],
   pages: [
     {
       title: B('Gelyke dele', 'Equal parts'),
@@ -236,6 +238,7 @@ const U33: Unit = {
   blurb: B('Munte, note en kleingeld', 'Coins, notes and change'),
   pic: 'coin',
   ages: ['6-8'],
+  caps: [{ grade: 3, term: 3, subject: 'Mathematics', topic: 'Numbers, Operations and Relationships: money in rand and cents' }, { grade: 3, term: 4, subject: 'Mathematics', topic: 'Numbers, Operations and Relationships: money problems, change' }],
   pages: [
     {
       title: B('Munte', 'Coins'),
@@ -333,6 +336,7 @@ const U34: Unit = {
   blurb: B('Bal, blik, kubus, keël en piramide', 'Ball, tin, cube, cone and pyramid'),
   pic: 'game-die',
   ages: ['6-8'],
+  caps: [{ grade: 3, term: 1, subject: 'Mathematics', topic: 'Space and Shape (Geometry): 2-D shapes' }, { grade: 3, term: 3, subject: 'Mathematics', topic: 'Space and Shape (Geometry): 3-D objects (pyramids, cones), faces' }],
   pages: [
     {
       title: B('Bal, kubus en silinder', 'Ball, cube and cylinder'),
@@ -416,6 +420,7 @@ const U35: Unit = {
   blurb: B('Lees ’n skoolkaart en volg die pad', 'Read a school map and follow the way'),
   pic: 'world-map',
   ages: ['6-8'],
+  caps: [{ grade: 3, term: 2, subject: 'Mathematics', topic: 'Space and Shape (Geometry): maps, views and directions' }],
   pages: [
     {
       title: B('Kyk van bo af', 'Looking from above'),
@@ -506,6 +511,7 @@ const U36: Unit = {
   blurb: B('Vou en kyk of die helftes pas', 'Fold and see if the halves match'),
   pic: 'butterfly',
   ages: ['6-8'],
+  caps: [{ grade: 3, term: 2, subject: 'Mathematics', topic: 'Space and Shape (Geometry): symmetry (lines of symmetry)' }],
   pages: [
     {
       title: B('Spieëlbeeld-helftes', 'Mirror halves'),
@@ -604,6 +610,7 @@ const U37: Unit = {
   blurb: B('Lees die horlosie en tel die dae', 'Read the clock and count the days'),
   pic: 'alarm-clock',
   ages: ['6-8'],
+  caps: [{ grade: 3, term: 1, subject: 'Mathematics', topic: 'Measurement: time (calendar)' }, { grade: 3, term: 3, subject: 'Mathematics', topic: 'Measurement: time (minutes, duration)' }],
   pages: [
     {
       title: B('Die horlosie', 'The clock'),
@@ -703,6 +710,7 @@ const U38: Unit = {
   blurb: B('Liniaal, skaal en maatbeker', 'Ruler, scale and measuring jug'),
   pic: 'straight-ruler',
   ages: ['6-8'],
+  caps: [{ grade: 3, term: 2, subject: 'Mathematics', topic: 'Measurement: length (cm), mass (g), capacity (ml)' }],
   pages: [
     {
       title: B('Lengte in sentimeter', 'Length in centimetres'),
@@ -783,6 +791,7 @@ const U39: Unit = {
   blurb: B('Die rand rondom en die tegels binne-in', 'The edge around and the tiles inside'),
   pic: 'brick',
   ages: ['6-8'],
+  caps: [{ grade: 3, term: 4, subject: 'Mathematics', topic: 'Measurement: perimeter and area (informal)' }],
   pages: [
     {
       title: B('Omtrek', 'Perimeter'),
@@ -877,6 +886,7 @@ const U40: Unit = {
   blurb: B('Tel, teken en lees ’n grafiek', 'Count, draw and read a graph'),
   pic: 'bar-chart',
   ages: ['6-8'],
+  caps: [{ grade: 3, term: 3, subject: 'Mathematics', topic: 'Data Handling: tally tables and bar graphs' }],
   pages: [
     {
       title: B('Telstreepies', 'Tally marks'),

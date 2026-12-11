@@ -111,6 +111,7 @@ const BUTTERFLY: Diagram = {
 const plants: Unit = {
   id: 'life-g-plants-seeds', title: B('Plante en sade', 'Plants and seeds'), blurb: B('Hoe groei \'n plant uit \'n saadjie?', 'How does a plant grow from a little seed?'),
   pic: 'seedling', ages: ['6-8'],
+  caps: [{ grade: 1, term: 3, subject: 'Life Skills', topic: 'Beginning Knowledge: Plants and seeds' }],
   pages: [
     pg('Plante help ons|Plants help us', 'Plante gee ons kos en skadu. Voëls maak neste in bome.|Plants give us food and shade. Birds build nests in trees.', 'deciduous-tree', 'Die grootste boom is meer as honderd jaar oud.|Some trees are more than a hundred years old.'),
     pg('Die dele van \'n plant|The parts of a plant', 'Wortels, stam, blare en blom. Tik op die dele!|Roots, stem, leaves and flower. Tap the parts!', undefined, undefined, PLANT),
@@ -141,6 +142,7 @@ const plants: Unit = {
 const water: Unit = {
   id: 'life-g-water', title: B('Water', 'Water'), blurb: B('Hoekom is skoon water so kosbaar?', 'Why is clean water so precious?'),
   pic: 'droplet', ages: ['6-8'],
+  caps: [{ grade: 1, term: 4, subject: 'Life Skills', topic: 'Beginning Knowledge: Water' }],
   pages: [
     pg('Ons gebruik water|We use water', 'Ons drink water. Ons was daarmee en maak kos. Plante drink ook water.|We drink water. We wash with it and cook food. Plants drink water too.', 'droplet'),
     pg('Moenie water mors nie|Do not waste water', 'Draai die kraan toe. Gebruik \'n emmer. Dit spaar water.|Close the tap. Use a bucket. This saves water.', 'potable-water', 'Een drupkraan mors baie liter in \'n jaar.|One dripping tap wastes many litres in a year.'),
@@ -171,6 +173,7 @@ const water: Unit = {
 const soil: Unit = {
   id: 'life-g-soil', title: B('Grond', 'Soil'), blurb: B('Wie woon onder ons voete?', 'Who lives under our feet?'),
   pic: 'world-map', ages: ['6-8'],
+  caps: [{ grade: 2, term: 3, subject: 'Life Skills', topic: 'Beginning Knowledge: Soil' }],
   pages: [
     pg('Soorte grond|Kinds of soil', 'Grond is bruin, rooi, swart of geel. Sand voel rof. Klei voel klewerig.|Soil can be brown, red, black or yellow. Sand feels rough. Clay feels sticky.', 'rock', 'Die Karoo het baie rooi grond.|The Karoo has a lot of red soil.'),
     pg('Diere in die grond|Animals in the soil', 'Erdwurms, miere en mulle woon in die grond. Erdwurms maak die grond los.|Earthworms, ants and moles live in the soil. Earthworms make the soil loose.', 'worm', undefined, SOIL),
@@ -201,6 +204,7 @@ const soil: Unit = {
 const sky: Unit = {
   id: 'life-g-night-sky', title: B('Die naghemel', 'The sky at night'), blurb: B('Wat sien jy as die son slaap?', 'What do you see when the sun goes to bed?'),
   pic: 'crescent-moon', ages: ['6-8'],
+  caps: [{ grade: 1, term: 4, subject: 'Life Skills', topic: 'Beginning Knowledge: The sky at night' }],
   pages: [
     pg('Dag en nag|Day and night', 'Bedags skyn die son. In die nag sien ons die maan en sterre.|In the day the sun shines. At night we see the moon and stars.', 'milky-way', 'Kyk nooit reguit na die son nie!|Never look straight at the sun!'),
     pg('Sterre|Stars', '\'n Ster is \'n warm bal van vuur ver weg. Die son is ook \'n ster. Dit is net baie nader.|A star is a hot ball of fire far away. The sun is a star too. It is just much closer.', 'star', 'Sterre lyk klein, maar baie is groter as die son.|Stars look small, but many are bigger than the sun.'),
@@ -231,6 +235,7 @@ const sky: Unit = {
 const space: Unit = {
   id: 'life-g-space', title: B('Ruimte', 'Space'), blurb: B('Wat is daar bo die wolke?', 'What is up above the clouds?'),
   pic: 'ringed-planet', ages: ['6-8'],
+  caps: [{ grade: 3, term: 3, subject: 'Life Skills', topic: 'Beginning Knowledge: Space' }],
   pages: [
     pg('Die aarde van ver|Earth from far away', 'Van ver af lyk die aarde blou en groen. Blou is die see. Wit is wolke.|From far away Earth looks blue and green. Blue is the sea. White is clouds.', 'globe-showing-europe-africa', 'Die aarde is die enigste planeet wat ons ken met lewe.|Earth is the only planet we know that has life.'),
     pg('Planete|Planets', '\'n Planeet is \'n groot bal wat om die son beweeg. Ons het agt planete. Ons woon op die Aarde.|A planet is a big ball that moves around the sun. There are eight planets. We live on Earth.', 'ringed-planet', 'Jupiter is groter as al die ander planete.|Jupiter is bigger than all the other planets.', PLANETS),
@@ -261,6 +266,7 @@ const space: Unit = {
 const pets: Unit = {
   id: 'life-g-pets-helpers', title: B('Troeteldiere en diere wat help', 'Pets and animals that help'), blurb: B('Diere versorg ons, en ons versorg hulle.', 'Animals care for us, and we care for them.'),
   pic: 'dog-face', ages: ['6-8'],
+  caps: [{ grade: 1, term: 3, subject: 'Life Skills', topic: 'Beginning Knowledge: Pets' }, { grade: 3, term: 4, subject: 'Life Skills', topic: 'Beginning Knowledge: Animals and creatures that help us' }],
   pages: [
     pg('Versorg \'n troeteldier|Caring for a pet', '\'n Troeteldier het kos, water en \'n veilige plek nodig. Hou dit skoon. Moenie dit terg nie.|A pet needs food, water and a safe place. Keep it clean. Do not tease it.', 'dog-face', 'Los nooit \'n dier in \'n warm motor nie.|Never leave an animal in a hot car.'),
     pg('Diere gee ons dinge|Animals give us things', 'Bye gee heuning. Henne gee eiers. Koeie gee melk. Skape gee wol.|Bees give honey. Hens give eggs. Cows give milk. Sheep give wool.', 'honeybee'),
@@ -291,6 +297,7 @@ const pets: Unit = {
 const farm: Unit = {
   id: 'life-g-farm-wild', title: B('Plaasdiere en wilde diere', 'Farm and wild animals'), blurb: B('Wie bly op die plaas en wie in die bos?', 'Who lives on the farm and who in the bush?'),
   pic: 'lion', ages: ['6-8'],
+  caps: [{ grade: 2, term: 2, subject: 'Life Skills', topic: 'Beginning Knowledge: Animals (farm and wild animals, camouflage)' }],
   pages: [
     pg('Plaasdiere|Farm animals', 'Die boer hou koeie, skape, varke en henne. Hulle gee ons kos en klere.|The farmer keeps cows, sheep, pigs and hens. They give us food and clothes.', 'cow-face'),
     pg('Wilde diere|Wild animals', 'Wilde diere leef vry in die veld. In Kruger sien ons leeus en olifante. Raak hulle nooit aan nie.|Wild animals live free in the bush. In Kruger we see lions and elephants. Never touch them.', 'elephant', 'Die olifant is die grootste landdier.|The elephant is the biggest land animal.'),
@@ -321,6 +328,7 @@ const farm: Unit = {
 const aquatic: Unit = {
   id: 'life-g-water-animals-homes', title: B('Diere in water en hul huise', 'Animals in water and their homes'), blurb: B('Wie bly in die see, die rivier en die nes?', 'Who lives in the sea, the river and the nest?'),
   pic: 'tropical-fish', ages: ['6-8'],
+  caps: [{ grade: 2, term: 2, subject: 'Life Skills', topic: 'Beginning Knowledge: Animals and creatures that live in water' }, { grade: 2, term: 2, subject: 'Life Skills', topic: 'Beginning Knowledge: Animal shelters' }],
   pages: [
     pg('Varswater en see|Fresh water and sea', 'In riviere en damme is vis, krokodille en paddas. In die see en rotspoele is haaie, krappe en seesterre.|Rivers and dams have fish, crocodiles and frogs. The sea and rock pools have sharks, crabs and starfish.', 'crocodile', 'Seewater is sout. Rivierwater nie.|Sea water is salty. River water is not.'),
     pg('Diere wat bou|Animals that build', 'Voëls bou neste. Bye bou korwe. Miere bou neste in die grond.|Birds build nests. Bees build hives. Ants build nests in the ground.', 'nest-with-eggs'),
@@ -351,6 +359,7 @@ const aquatic: Unit = {
 const insects: Unit = {
   id: 'life-g-insects-cycles', title: B('Insekte en lewensiklusse', 'Insects and life cycles'), blurb: B('Hoe word \'n ruspe \'n skoenlapper?', 'How does a caterpillar become a butterfly?'),
   pic: 'butterfly', ages: ['6-8'],
+  caps: [{ grade: 3, term: 2, subject: 'Life Skills', topic: 'Beginning Knowledge: Insects' }, { grade: 3, term: 2, subject: 'Life Skills', topic: 'Beginning Knowledge: Life cycles' }],
   pages: [
     pg('Wat is \'n insek?|What is an insect?', '\'n Insek het ses bene. Sy lyf het drie dele. Miere, vlieë en kewers is insekte.|An insect has six legs. Its body has three parts. Ants, flies and beetles are insects.', 'ant', '\'n Spinnekop het agt bene. Dit is nie \'n insek nie.|A spider has eight legs. It is not an insect.'),
     pg('Help en skaad|Helping and harming', 'Bye maak heuning. Muskiete byt en kan malaria gee. Vlieë dra kieme.|Bees make honey. Mosquitoes bite and can give malaria. Flies carry germs.', 'mosquito'),
@@ -382,6 +391,7 @@ const insects: Unit = {
 const night: Unit = {
   id: 'life-g-night-life', title: B('Naglewe', 'Night life'), blurb: B('Wie is wakker as ons slaap?', 'Who is awake while we sleep?'),
   pic: 'owl', ages: ['6-8'],
+  caps: [{ grade: 2, term: 4, subject: 'Life Skills', topic: 'Beginning Knowledge: Night life' }],
   pages: [
     pg('Ek gaan slaap|Going to sleep', 'In die aand was ons, borsel tande, lees \'n storie en slaap. Ons droom soms.|In the evening we wash, brush our teeth, read a story and sleep. Sometimes we dream.', 'sleeping-face', 'Kinders het ongeveer tien uur slaap nodig.|Children need about ten hours of sleep.'),
     pg('Mense wat snags werk|People who work at night', 'Nagwagte pas op. Dokters en verpleegsters help siek mense. Vragmotorbestuurders ry ver.|Security guards keep watch. Doctors and nurses help sick people. Truck drivers drive far.', 'health-worker'),

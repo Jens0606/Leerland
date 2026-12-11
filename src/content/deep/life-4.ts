@@ -47,6 +47,7 @@ const U31: Unit = {
   blurb: B('Wie help ons, en wie bel jy as jy hulp nodig het?', 'Who helps us, and who do you call when you need help?'),
   pic: 'police-officer',
   ages: ['6-8'],
+  caps: [{ grade: 1, term: 3, subject: 'Life Skills', topic: 'Beginning Knowledge: My community' }, { grade: 2, term: 3, subject: 'Life Skills', topic: 'Beginning Knowledge: People who help us' }],
   pages: [
     {
       title: B('Plekke waar ons bymekaarkom', 'Places where we meet'),
@@ -144,6 +145,7 @@ const U32: Unit = {
   blurb: B('Op die pad, op spore, in die lug en op die water.', 'On roads, on rails, in the air and on the water.'),
   pic: 'locomotive',
   ages: ['6-8'],
+  caps: [{ grade: 2, term: 3, subject: 'Life Skills', topic: 'Beginning Knowledge: Transport' }],
   pages: [
     {
       title: B('Wat is vervoer?', 'What is transport?'),
@@ -223,6 +225,7 @@ const U33: Unit = {
   blurb: B('Suid-Afrika se provinsies, vlag en volkslied.', 'The provinces, flag and anthem of South Africa.'),
   pic: 'globe-showing-europe-africa',
   ages: ['6-8'],
+  caps: [{ grade: 2, term: 4, subject: 'Life Skills', topic: 'Beginning Knowledge: Our country (map, flag, national anthem)' }],
   pages: [
     {
       title: B('Ons land is Suid-Afrika', 'Our country is South Africa'),
@@ -309,6 +312,7 @@ const U34: Unit = {
   blurb: B('Praat, skryf, lees, luister en wys.', 'Speak, write, read, listen and show.'),
   pic: 'envelope',
   ages: ['6-8'],
+  caps: [{ grade: 2, term: 4, subject: 'Life Skills', topic: 'Beginning Knowledge: Ways we communicate' }],
   pages: [
     {
       title: B('Praat en luister', 'Speak and listen'),
@@ -391,6 +395,7 @@ const U35: Unit = {
   blurb: B('Wat het eerste gebeur, en hoe het mense lank gelede gelewe?', 'What happened first, and how did people live long ago?'),
   pic: 'spiral-calendar',
   ages: ['6-8'],
+  caps: [{ grade: 3, term: 1, subject: 'Life Skills', topic: 'Beginning Knowledge: About me (timeline)' }, { grade: 3, term: 3, subject: 'Life Skills', topic: 'Beginning Knowledge: Ways of life in the past' }],
   pages: [
     {
       title: B('My tydlyn', 'My timeline'),
@@ -471,6 +476,7 @@ const U36: Unit = {
   blurb: B('Wat doen ons met rommel, en hoe help ons die aarde?', 'What do we do with rubbish, and how do we help the Earth?'),
   pic: 'recycling-symbol',
   ages: ['6-8'],
+  caps: [{ grade: 3, term: 2, subject: 'Life Skills', topic: 'Beginning Knowledge: Recycling' }, { grade: 3, term: 3, subject: 'Life Skills', topic: 'Beginning Knowledge: Pollution' }],
   pages: [
     {
       title: B('Rommel', 'Rubbish'),
@@ -557,6 +563,7 @@ const U37: Unit = {
   blurb: B('Hoe word suikerriet suiker en klei \'n baksteen?', 'How does sugarcane become sugar and clay become a brick?'),
   pic: 'brick',
   ages: ['6-8'],
+  caps: [{ grade: 3, term: 4, subject: 'Life Skills', topic: 'Beginning Knowledge: Products and processes' }],
   pages: [
     {
       title: B('Dinge van plante', 'Things from plants'),
@@ -642,6 +649,7 @@ const U38: Unit = {
   blurb: B('Meng kleure en maak patrone soos \'n kunstenaar.', 'Mix colours and make patterns like an artist.'),
   pic: 'artist-palette',
   ages: ['6-8'],
+  caps: [{ grade: 1, term: 1, subject: 'Life Skills', topic: 'Creative Arts: Visual Art: mixing primary and secondary colours' }, { grade: 2, term: 1, subject: 'Life Skills', topic: 'Creative Arts: Visual Art: warm and cool colours, shape and line' }],
   pages: [
     {
       title: B('Primêre en sekondêre kleure', 'Primary and secondary colours'),
@@ -727,6 +735,7 @@ const U39: Unit = {
   blurb: B('Klap die maat, speel \'n trom en speel \'n storie.', 'Clap the beat, play a drum and act a story.'),
   pic: 'musical-note',
   ages: ['6-8'],
+  caps: [{ grade: 1, term: 1, subject: 'Life Skills', topic: 'Creative Arts: Performing Arts: steady beat, rhythm, tempo' }, { grade: 3, term: 3, subject: 'Life Skills', topic: 'Creative Arts: Performing Arts: instruments, dance and drama' }],
   pages: [
     {
       title: B('Maat en ritme', 'Beat and rhythm'),
@@ -816,6 +825,7 @@ const U40: Unit = {
   blurb: B('Reëls, spanne en hoe om veilig te speel.', 'Rules, teams and how to play safely.'),
   pic: 'soccer-ball',
   ages: ['6-8'],
+  caps: [{ grade: 1, term: 4, subject: 'Life Skills', topic: 'Physical Education: games, left and right' }, { grade: 2, term: 4, subject: 'Life Skills', topic: 'Physical Education: games, rules, safe movement' }],
   pages: [
     {
       title: B('Links, regs en kloksgewys', 'Left, right and clockwise'),

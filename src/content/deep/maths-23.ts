@@ -121,6 +121,7 @@ const U21: Unit = {
   blurb: B('Tel groepe vinnig: 4 borde met 3 appels elk!', 'Count groups fast: 4 plates with 3 apples each!'),
   pic: 'bicycle',
   ages: ['6-8'],
+  caps: [{ grade: 2, term: 1, subject: 'Mathematics', topic: 'Numbers, Operations and Relationships: repeated addition and multiplication (x2, x5)' }, { grade: 2, term: 3, subject: 'Mathematics', topic: 'Numbers, Operations and Relationships: multiplication (x4)' }, { grade: 2, term: 4, subject: 'Mathematics', topic: 'Numbers, Operations and Relationships: multiplication (x3)' }],
   pages: [
     {
       title: B('Weer en weer', 'Again and again'),
@@ -211,6 +212,7 @@ const U22: Unit = {
   blurb: B('Wat doen jy met die eiers wat oorbly?', 'What do you do with the eggs that are left over?'),
   pic: 'egg',
   ages: ['6-8'],
+  caps: [{ grade: 2, term: 2, subject: 'Mathematics', topic: 'Numbers, Operations and Relationships: grouping and sharing with remainders' }, { grade: 2, term: 4, subject: 'Mathematics', topic: 'Numbers, Operations and Relationships: grouping and sharing to 100' }],
   pages: [
     {
       title: B('Regverdig deel', 'Sharing fairly'),
@@ -289,6 +291,7 @@ const U23: Unit = {
   blurb: B('Sny die pizza reg, sodat almal ewe veel kry!', 'Cut the pizza so that everyone gets the same!'),
   pic: 'pizza',
   ages: ['6-8'],
+  caps: [{ grade: 2, term: 2, subject: 'Mathematics', topic: 'Numbers, Operations and Relationships: fractions (halves and quarters)' }, { grade: 2, term: 3, subject: 'Mathematics', topic: 'Numbers, Operations and Relationships: fractions (thirds and fifths), fraction of a collection' }],
   pages: [
     {
       title: B('Gelyke dele', 'Equal parts'),
@@ -373,6 +376,7 @@ const U24: Unit = {
   blurb: B('Tel munte en note en bereken jou kleingeld!', 'Count coins and notes and work out your change!'),
   pic: 'coin',
   ages: ['6-8'],
+  caps: [{ grade: 2, term: 1, subject: 'Mathematics', topic: 'Numbers, Operations and Relationships: money problems to R20' }, { grade: 2, term: 4, subject: 'Mathematics', topic: 'Numbers, Operations and Relationships: money to R99, change' }],
   pages: [
     {
       title: B('Munte', 'Coins'),
@@ -460,6 +464,7 @@ const U25: Unit = {
   blurb: B('Watter voorwerp rol en watter een skuif?', 'Which object rolls and which one slides?'),
   pic: 'soccer-ball',
   ages: ['6-8'],
+  caps: [{ grade: 2, term: 1, subject: 'Mathematics', topic: 'Space and Shape (Geometry): 3-D objects (balls, boxes, cylinders)' }, { grade: 2, term: 2, subject: 'Mathematics', topic: 'Space and Shape (Geometry): 2-D shapes and symmetry' }],
   pages: [
     {
       title: B('Voorwerpe wat jy vashou', 'Objects you can hold'),
@@ -551,6 +556,7 @@ const U26: Unit = {
   blurb: B('Lees die tyd en vind die regte dag!', 'Read the time and find the right day!'),
   pic: 'alarm-clock',
   ages: ['6-8'],
+  caps: [{ grade: 2, term: 2, subject: 'Mathematics', topic: 'Measurement: time (hours and half hours)' }, { grade: 2, term: 3, subject: 'Mathematics', topic: 'Measurement: time (quarter hours), calendar' }],
   pages: [
     {
       title: B('Hele en halwe ure', 'Whole and half hours'),
@@ -652,6 +658,7 @@ const U27: Unit = {
   blurb: B('Hoe lank, hoe swaar, hoeveel water?', 'How long, how heavy, how much water?'),
   pic: 'balance-scale',
   ages: ['6-8'],
+  caps: [{ grade: 2, term: 3, subject: 'Mathematics', topic: 'Measurement: length (metre), mass (kilogram), capacity (litre)' }],
   pages: [
     {
       title: B('Meter', 'Metres'),
@@ -752,6 +759,7 @@ const U28: Unit = {
   blurb: B('Vind die reël en lees die grafiek!', 'Find the rule and read the graph!'),
   pic: 'bar-chart',
   ages: ['6-8'],
+  caps: [{ grade: 2, term: 3, subject: 'Mathematics', topic: 'Patterns, Functions and Algebra: growing patterns' }, { grade: 2, term: 2, subject: 'Mathematics', topic: 'Data Handling: tally tables and pictograms' }],
   pages: [
     {
       title: B('Patrone wat groei', 'Growing patterns'),
@@ -847,6 +855,7 @@ const U29: Unit = {
   blurb: B('Honderde, tiene en ene: hoe groot kan jy tel?', 'Hundreds, tens and ones: how big can you count?'),
   pic: 'abacus',
   ages: ['6-8'],
+  caps: [{ grade: 3, term: 1, subject: 'Mathematics', topic: 'Numbers, Operations and Relationships: count, compare and place value to 500' }, { grade: 3, term: 4, subject: 'Mathematics', topic: 'Numbers, Operations and Relationships: numbers to 1 000' }],
   pages: [
     {
       title: B('Honderde, tiene en ene', 'Hundreds, tens and ones'),
@@ -922,6 +931,7 @@ const U30: Unit = {
   blurb: B('Spring op die getallelyn en rond af: hoe vinnig kan jy dit doen?', 'Jump on the number line and round off: how fast can you do it?'),
   pic: 'abacus',
   ages: ['6-8'],
+  caps: [{ grade: 3, term: 2, subject: 'Mathematics', topic: 'Numbers, Operations and Relationships: add and subtract to 400' }, { grade: 3, term: 4, subject: 'Mathematics', topic: 'Numbers, Operations and Relationships: add and subtract to 999, rounding off' }],
   pages: [
     {
       title: B('Spring op die getallelyn', 'Jump on the number line'),

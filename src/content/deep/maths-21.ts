@@ -99,6 +99,7 @@ const U1: Unit = {
   blurb: B('Tel tot 100 en lees die syfers!', 'Count to 100 and read the numerals!'),
   pic: 'input-numbers',
   ages: ['6-8'],
+  caps: [{ grade: 1, term: 1, subject: 'Mathematics', topic: 'Numbers, Operations and Relationships: count objects, read and write numerals' }, { grade: 1, term: 4, subject: 'Mathematics', topic: 'Numbers, Operations and Relationships: count to 50 objects, numerals to 100' }],
   pages: [
     pg(['Tel een vir een', 'Count one by one'], ['Raak elke ding een keer aan. Sê die getalle in orde. Die laaste getal sê hoeveel daar is.', 'Touch each thing once. Say the numbers in order. The last number tells how many there are.'], { diagram: d1a, fun: ['Jy het tien vingers om mee te tel!', 'You have ten fingers to count with!'] }),
     pg(['Tel in tiene', 'Count in tens'], ['Maak groepe van tien. Tel die groepe: 10, 20, 30. Tel dan die res: 31, 32, 33, 34.', 'Make groups of ten. Count the groups: 10, 20, 30. Then count the rest: 31, 32, 33, 34.'], { diagram: d1b }),
@@ -160,6 +161,7 @@ const U2: Unit = {
   blurb: B('Spring in 1’e, 2’e, 5’e en 10’e!', 'Hop in 1s, 2s, 5s and 10s!'),
   pic: 'rocket',
   ages: ['6-8'],
+  caps: [{ grade: 1, term: 2, subject: 'Mathematics', topic: 'Numbers, Operations and Relationships: count on and back in 1s, 2s, 5s and 10s' }, { grade: 1, term: 4, subject: 'Mathematics', topic: 'Numbers, Operations and Relationships: count on and back to 100' }],
   pages: [
     pg(['Tel aan', 'Count on'], ['Begin by ’n getal. Sê die volgende getalle. Aantel maak die getal groter. Ons kan in 1’e, 2’e, 5’e of 10’e tel.', 'Start at a number. Say the next numbers. Counting on makes the number bigger. We can count in 1s, 2s, 5s or 10s.'], { diagram: d2a }),
     pg(['Tel terug', 'Count back'], ['10, 9, 8, 7 … wegspring! Terugtel maak die getal kleiner.', '10, 9, 8, 7 … blast off! Counting back makes the number smaller.'], { pic: 'rocket', fun: ['’n Vuurpylaftelling tel terug na nul.', 'A rocket countdown counts back to zero.'] }),
@@ -216,6 +218,7 @@ const U3: Unit = {
   blurb: B('Wie het meer? Watter getal is groter?', 'Who has more? Which number is bigger?'),
   pic: 'balance-scale',
   ages: ['6-8'],
+  caps: [{ grade: 1, term: 2, subject: 'Mathematics', topic: 'Numbers, Operations and Relationships: compare and order numbers to 10, number line' }, { grade: 1, term: 4, subject: 'Mathematics', topic: 'Numbers, Operations and Relationships: compare and order to 20, before, after, between' }],
   pages: [
     pg(['Meer en minder', 'More and fewer'], ['Een groep het meer. Die ander het minder. 14 is groter as 9. 9 is kleiner as 14. Soms is groepe gelyk.', 'One group has more. The other has fewer. 14 is greater than 9. 9 is smaller than 14. Sometimes groups are equal.'], { diagram: d3a }),
     pg(['Die getallelyn', 'The number line'], ['Op die getallelyn is groter getalle regs. Kleiner getalle is links.', 'On the number line bigger numbers are on the right. Smaller numbers are on the left.'], { diagram: d3b }),
@@ -275,6 +278,7 @@ const U4: Unit = {
   blurb: B('Wie is eerste in die ry?', 'Who is first in the line?'),
   pic: '1st-place-medal',
   ages: ['6-8'],
+  caps: [{ grade: 1, term: 1, subject: 'Mathematics', topic: 'Numbers, Operations and Relationships: ordinal numbers (first to tenth)' }],
   pages: [
     pg(['Eerste, tweede, derde', 'First, second, third'], ['Eerste, tweede, derde wys die plek in ’n ry. Die wenner van ’n wedloop is eerste.', 'First, second, third show the place in a line. The winner of a race is first.'], { diagram: d4a, fun: ['In ’n wedloop kry die eerste plek ’n goue medalje.', 'In a race, first place gets a gold medal.'] }),
     pg(['Tot by tiende', 'Up to tenth'], ['Vierde, vyfde, sesde, sewende, agtste, negende, tiende. Die laaste een is aan die einde.', 'Fourth, fifth, sixth, seventh, eighth, ninth, tenth. The last one is at the end.'], { diagram: d4b }),
@@ -329,6 +333,7 @@ const U5: Unit = {
   blurb: B('Wat steek in die getalle 11 tot 19?', 'What is hiding inside 11 to 19?'),
   pic: 'wood',
   ages: ['6-8'],
+  caps: [{ grade: 1, term: 3, subject: 'Mathematics', topic: 'Numbers, Operations and Relationships: place value (11 to 19)' }, { grade: 1, term: 4, subject: 'Mathematics', topic: 'Numbers, Operations and Relationships: tens and ones to 19' }],
   pages: [
     pg(['Tien en nog bietjie', 'Ten and a bit more'], ['’n Volle tienraam is 10. 13 is 10 en 3. Die 10 is ’n tien. Die 3 is ene.', 'A full ten-frame is 10. 13 is 10 and 3. The 10 is a ten. The 3 are ones.'], { diagram: d5a }),
     pg(['Bondels stokkies', 'Bundles of sticks'], ['Ons bind 10 stokkies in een bondel. Een bondel en 6 los stokkies is 16.', 'We tie 10 sticks in one bundle. One bundle and 6 loose sticks is 16.'], { diagram: d5b, fun: ['Mense het lank gelede stokkies in tiene gebind om te tel.', 'People long ago tied sticks in tens to count.'] }),
@@ -385,6 +390,7 @@ const U6: Unit = {
   blurb: B('Sit groepe saam en kry die antwoord!', 'Put groups together and find the answer!'),
   pic: 'plus',
   ages: ['6-8'],
+  caps: [{ grade: 1, term: 2, subject: 'Mathematics', topic: 'Numbers, Operations and Relationships: addition to 10' }, { grade: 1, term: 4, subject: 'Mathematics', topic: 'Numbers, Operations and Relationships: addition to 20' }],
   pages: [
     pg(['Sit saam', 'Put together'], ['Optel beteken om groepe saam te sit. 5 groen en 8 blou albasters is 13 albasters. Ons skryf 5 + 8 = 13.', 'Adding means putting groups together. 5 green and 8 blue marbles make 13 marbles. We write 5 + 8 = 13.'], { diagram: d6a }),
     pg(['Spring op die lyn', 'Hop on the line'], ['Begin by 8. Spring 5 vorentoe. Jy land op 13. Teken die spronge as jy wil.', 'Start at 8. Hop 5 forward. You land on 13. Draw the hops if you like.'], { diagram: d6b }),
@@ -444,6 +450,7 @@ const U7: Unit = {
   blurb: B('Haal weg en kyk wat oorbly!', 'Take away and see what is left!'),
   pic: 'minus',
   ages: ['6-8'],
+  caps: [{ grade: 1, term: 2, subject: 'Mathematics', topic: 'Numbers, Operations and Relationships: subtraction to 10' }, { grade: 1, term: 4, subject: 'Mathematics', topic: 'Numbers, Operations and Relationships: subtraction to 20' }],
   pages: [
     pg(['Haal weg', 'Take away'], ['Aftrek beteken om weg te haal. 13 piesangs, 5 word geëet. 8 bly oor. Ons skryf 13 − 5 = 8.', 'Subtracting means taking away. 13 bananas, 5 are eaten. 8 are left. We write 13 − 5 = 8.'], { diagram: d7a }),
     pg(['Spring terug', 'Hop back'], ['Begin by 13. Spring 5 terug. Jy land op 8. Terugtel maak die getal kleiner.', 'Start at 13. Hop 5 back. You land on 8. Counting back makes the number smaller.'], { diagram: d7b }),
@@ -499,6 +506,7 @@ const U8: Unit = {
   blurb: B('Watter getalle maak saam 10?', 'Which numbers make 10 together?'),
   pic: 'lady-beetle',
   ages: ['6-8'],
+  caps: [{ grade: 1, term: 3, subject: 'Mathematics', topic: 'Numbers, Operations and Relationships: number combinations to 9' }, { grade: 1, term: 4, subject: 'Mathematics', topic: 'Numbers, Operations and Relationships: number combinations to 10' }],
   pages: [
     pg(['Maak 10', 'Make 10'], ['6 en 4 maak 10. 7 en 3 maak 10. 5 en 5 maak 10. Onthou hierdie pare!', '6 and 4 make 10. 7 and 3 make 10. 5 and 5 make 10. Remember these pairs!'], { diagram: d8a }),
     pg(['Breek ’n getal', 'Break a number'], ['7 is 4 en 3. 7 is ook 5 en 2. ’n Getal kan op baie maniere breek.', '7 is 4 and 3. 7 is also 5 and 2. A number can break in many ways.'], { diagram: d8b }),
@@ -557,6 +565,7 @@ const U9: Unit = {
   blurb: B('Hoeveel wiele het 4 fietse?', 'How many wheels do 4 bicycles have?'),
   pic: 'bicycle',
   ages: ['6-8'],
+  caps: [{ grade: 1, term: 2, subject: 'Mathematics', topic: 'Numbers, Operations and Relationships: repeated addition' }, { grade: 1, term: 3, subject: 'Mathematics', topic: 'Numbers, Operations and Relationships: doubling and halving' }],
   pages: [
     pg(['Verdubbel', 'Double'], ['Verdubbel beteken twee keer so veel. Een fiets het 2 wiele. Vier fietse het 8 wiele.', 'To double means twice as many. One bicycle has 2 wheels. Four bicycles have 8 wheels.'], { diagram: d9a }),
     pg(['Halveer', 'Halve'], ['Halveer beteken in twee gelyke dele deel. Die helfte van 8 is 4.', 'To halve means to split into two equal parts. Half of 8 is 4.'], { diagram: d9b, fun: ['’n Helfte en ’n dubbel is eintlik vriende.', 'A half and a double are really friends.'] }),
@@ -614,6 +623,7 @@ const U10: Unit = {
   blurb: B('Wie kry hoeveel lekkers?', 'Who gets how many sweets?'),
   pic: 'candy',
   ages: ['6-8'],
+  caps: [{ grade: 1, term: 2, subject: 'Mathematics', topic: 'Numbers, Operations and Relationships: grouping and sharing to 10, remainders' }, { grade: 1, term: 4, subject: 'Mathematics', topic: 'Numbers, Operations and Relationships: grouping and sharing to 20' }],
   pages: [
     pg(['Deel eerlik', 'Share fairly'], ['Eerlik deel beteken almal kry ewe veel. 12 lekkers vir 3 kinders: elkeen kry 4.', 'Sharing fairly means everyone gets the same. 12 sweets for 3 children: each gets 4.'], { diagram: d10a }),
     pg(['Wat oorbly', 'What is left over'], ['14 lekkers vir 3 kinders: elkeen kry 4. Daar is 2 oor. Die res is wat oorbly.', '14 sweets for 3 children: each gets 4. There are 2 left over. The remainder is what is left.'], { pic: 'candy', fun: ['Dit gebeur dikwels dat iets oorbly.', 'It often happens that something is left over.'] }),
