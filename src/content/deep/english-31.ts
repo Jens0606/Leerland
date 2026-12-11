@@ -169,6 +169,11 @@ const U8: Unit = {
   ],
   pages: [
     pg(
+      'Reading between the lines',
+      `Longer stories hide things that the writer shows but does not say. To understand them, read between the lines.\n\nMood: the feeling of the story, built from setting, weather and word choice ("flickering lights" feel uneasy).\nInference: a conclusion from clues. If a girl checks her watch again and again, we infer she is worried about time.\nPoint of view: who tells the story, "I" (first person) or "he/she" (third person).\nCentral idea (theme): the big message, such as "kindness comes back to you".\nSymbol: an object that stands for an idea, such as a lamp for hope.\n\nWhile you read the two stories below, notice the clues and ask: what is the writer telling me without saying it?`,
+      { pic: 'thinking-face' },
+    ),
+    pg(
       'Story 1: The last bus',
       `I checked my watch again. Five past six, and the last bus to Nyanga had left at six. Wind pushed a plastic bag across the empty platform, and the lights above me began to flicker. I had promised my mother I would be home before dark, and now the sky was turning the colour of a bruise.\n\nA man in a long grey coat walked towards me. My stomach tightened. He stopped a metre away and cleared his throat. "Are you waiting for the number 14?" he asked. I nodded, unable to speak. "It broke down at the corner," he said kindly. "The driver sent me to tell anyone still here. I'm his brother. My car is outside; I can take you."\n\nI stared at his polished shoes. Something in his calm voice made me want to trust him, but I also remembered Mama's rule. I took out my phone. "Thank you, sir," I said, "but I will phone my father first."\n\nHe smiled. "That is the right thing to do."`,
       { pic: 'bus' },
