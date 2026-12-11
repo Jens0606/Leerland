@@ -55,6 +55,7 @@ const U11: Unit = {
   blurb: B('Hoe sny jy drie pizza’s regverdig vir vier kinders?', 'How do you share three pizzas fairly among four children?'),
   pic: 'pizza',
   ages: ['6-8', '9-11'],
+  caps: [{ grade: 4, term: 2, subject: 'Mathematics', topic: 'Common fractions' }, { grade: 4, term: 3, subject: 'Mathematics', topic: 'Common fractions' }],
   pages: [
     {
       title: B('Gelyke dele', 'Equal parts'),
@@ -156,6 +157,7 @@ const U12: Unit = {
   blurb: B('Verskillende name, dieselfde grootte: hoe weet jy watter breuk wen?', 'Different names, same size: how do you know which fraction wins?'),
   pic: 'balance-scale',
   ages: ['9-11'],
+  caps: [{ grade: 4, term: 3, subject: 'Mathematics', topic: 'Common fractions' }, { grade: 5, term: 2, subject: 'Mathematics', topic: 'Common fractions' }, { grade: 6, term: 1, subject: 'Mathematics', topic: 'Common fractions' }],
   pages: [
     {
       title: B('Dieselfde hoeveelheid, ander naam', 'Same amount, different name'),
@@ -257,6 +259,7 @@ const U13: Unit = {
   blurb: B('Kan jy halwes en derdes saamtel? Eers moet hulle dieselfde “naam” kry.', 'Can you add halves and thirds? First they need the same “name”.'),
   pic: 'plus',
   ages: ['9-11'],
+  caps: [{ grade: 4, term: 3, subject: 'Mathematics', topic: 'Common fractions' }, { grade: 5, term: 3, subject: 'Mathematics', topic: 'Common fractions' }, { grade: 6, term: 1, subject: 'Mathematics', topic: 'Common fractions' }],
   pages: [
     {
       title: B('Dieselfde noemer: tel die tellers', 'Same denominator: add the numerators'),
@@ -363,6 +366,7 @@ const U14: Unit = {
   blurb: B('Elke patroon het ŉ geheime reël. Kan jy die 100ste getal sonder om almal te tel?', 'Every pattern hides a rule. Can you find the 100th number without counting them all?'),
   pic: 'input-numbers',
   ages: ['6-8', '9-11'],
+  caps: [{ grade: 4, term: 1, subject: 'Mathematics', topic: 'Numeric patterns' }, { grade: 5, term: 1, subject: 'Mathematics', topic: 'Numeric patterns' }, { grade: 6, term: 1, subject: 'Mathematics', topic: 'Numeric patterns' }],
   pages: [
     {
       title: B('Die reël van ŉ patroon', 'The rule of a pattern'),
@@ -472,6 +476,7 @@ const U15: Unit = {
   blurb: B('ŉ Getalmasjien wat jou getalle in iets anders verander, kan jy sy geheim raai?', 'A number machine turns your numbers into something else. Can you guess its secret?'),
   pic: 'gear',
   ages: ['6-8', '9-11'],
+  caps: [{ grade: 4, term: 1, subject: 'Mathematics', topic: 'Input and output values' }, { grade: 5, term: 1, subject: 'Mathematics', topic: 'Input and output values' }, { grade: 6, term: 1, subject: 'Mathematics', topic: 'Input and output values' }],
   pages: [
     {
       title: B('Die reëlmasjien', 'The rule machine'),
@@ -599,6 +604,7 @@ const U16: Unit = {
   blurb: B('Vuurhoutjies, teëls en kolletjies: sê vooruit hoeveel jy by stap 50 nodig het.', 'Matchsticks, tiles and dots: predict how many you need at step 50.'),
   pic: 'triangular-ruler',
   ages: ['6-8', '9-11'],
+  caps: [{ grade: 4, term: 2, subject: 'Mathematics', topic: 'Geometric patterns' }, { grade: 5, term: 4, subject: 'Mathematics', topic: 'Geometric patterns' }, { grade: 6, term: 2, subject: 'Mathematics', topic: 'Geometric patterns' }],
   pages: [
     {
       title: B('ŉ Patroon van vorms wat groei', 'A pattern of shapes that grows'),
@@ -708,6 +714,7 @@ const U17: Unit = {
   blurb: B('Waarom het ŉ stopteken agt sye? En is elke vierkant ŉ reghoek?', 'Why does a stop sign have eight sides? And is every square a rectangle?'),
   pic: 'red-triangle-pointed-up',
   ages: ['6-8', '9-11'],
+  caps: [{ grade: 4, term: 1, subject: 'Mathematics', topic: 'Properties of 2-D shapes' }, { grade: 5, term: 1, subject: 'Mathematics', topic: 'Properties of 2-D shapes' }, { grade: 6, term: 1, subject: 'Mathematics', topic: 'Properties of 2-D shapes' }],
   pages: [
     {
       title: B('Veelhoeke en hul name', 'Polygons and their names'),
@@ -821,6 +828,7 @@ const U18: Unit = {
   blurb: B('Kan jy ŉ kubus uit ŉ plat kruis van vierkante vou, in jou kop?', 'Can you fold a cube from a flat cross of squares, in your head?'),
   pic: 'package',
   ages: ['6-8', '9-11'],
+  caps: [{ grade: 4, term: 2, subject: 'Mathematics', topic: 'Properties of 3-D objects' }, { grade: 5, term: 3, subject: 'Mathematics', topic: 'Properties of 3-D objects' }, { grade: 6, term: 2, subject: 'Mathematics', topic: 'Properties of 3-D objects' }],
   pages: [
     {
       title: B('Vlakke, rande en hoekpunte', 'Faces, edges and vertices'),
@@ -933,6 +941,7 @@ const U19: Unit = {
   blurb: B('Hoe tel jy die spieëllyne van ŉ vlinder, ŉ vierkant en ŉ letter?', 'How many mirror lines does a butterfly, a square or a letter have?'),
   pic: 'butterfly',
   ages: ['6-8', '9-11'],
+  caps: [{ grade: 4, term: 2, subject: 'Mathematics', topic: 'Symmetry' }, { grade: 5, term: 2, subject: 'Mathematics', topic: 'Symmetry' }, { grade: 6, term: 2, subject: 'Mathematics', topic: 'Symmetry' }],
   pages: [
     {
       title: B('Die spieëllyn', 'The mirror line'),
@@ -1045,6 +1054,7 @@ const U20: Unit = {
   blurb: B('Hoeveel millimeters is ŉ kilometer? En watter eenheid pas by ŉ potlood of ŉ pad?', 'How many millimetres are in a kilometre? And which unit fits a pencil or a road?'),
   pic: 'straight-ruler',
   ages: ['6-8', '9-11'],
+  caps: [{ grade: 4, term: 2, subject: 'Mathematics', topic: 'Length' }, { grade: 5, term: 2, subject: 'Mathematics', topic: 'Length' }, { grade: 6, term: 2, subject: 'Mathematics', topic: 'Length' }],
   pages: [
     {
       title: B('Vier eenhede van lengte', 'Four units of length'),

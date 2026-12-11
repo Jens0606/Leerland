@@ -92,6 +92,7 @@ const u41: Unit = {
   blurb: B('Tel by, trek af en skakel om sonder om die komma te verloor.', 'Add, subtract and convert without losing the comma.'),
   pic: 'abacus',
   ages: ['9-11'],
+  caps: [{ grade: 6, term: 1, subject: 'Mathematics', topic: 'Decimal fractions' }, { grade: 6, term: 2, subject: 'Mathematics', topic: 'Length' }, { grade: 6, term: 3, subject: 'Mathematics', topic: 'Mass' }, { grade: 6, term: 2, subject: 'Mathematics', topic: 'Capacity/volume' }],
   pages: [
     {
       title: B('Komma onder komma', 'Comma under comma'),
@@ -191,6 +192,7 @@ const u42: Unit = {
   blurb: B('Korting, toetspunte en pizza-stukke: alles in honderdstes.', 'Discounts, test marks and pizza slices: everything in hundredths.'),
   pic: 'hundred-points',
   ages: ['9-11'],
+  caps: [{ grade: 6, term: 3, subject: 'Mathematics', topic: 'Percentages' }, { grade: 6, term: 3, subject: 'Mathematics', topic: 'Interpret, analyse and report data' }],
   pages: [
     {
       title: B('Per honderd', 'Per hundred'),
@@ -280,6 +282,7 @@ const u43: Unit = {
   blurb: B('Hoeveel botter vir 50 koppies suiker? Vergelyk, deel en skaal op.', 'How much butter for 50 cups of sugar? Compare, share and scale up.'),
   pic: 'balance-scale',
   ages: ['9-11'],
+  caps: [{ grade: 4, term: 2, subject: 'Mathematics', topic: 'Problem solving: sharing, grouping, comparing, ratio and rate' }, { grade: 5, term: 3, subject: 'Mathematics', topic: 'Problem solving: sharing, grouping, comparing, ratio and rate' }, { grade: 6, term: 3, subject: 'Mathematics', topic: 'Problem solving: sharing, grouping, comparing, ratio and rate' }],
   pages: [
     {
       title: B('Wat is ŉ verhouding?', 'What is a ratio?'),
@@ -425,6 +428,7 @@ const u44: Unit = {
   blurb: B('Die boustene van alle getalle: breek enige getal in priemgetalle op.', 'The building blocks of all numbers: break any number into primes.'),
   pic: 'dna',
   ages: ['9-11'],
+  caps: [{ grade: 6, term: 1, subject: 'Mathematics', topic: 'Multiples and factors' }, { grade: 6, term: 3, subject: 'Mathematics', topic: 'Properties of whole numbers' }],
   pages: [
     {
       title: B('Priemgetalle en saamgestelde getalle', 'Prime and composite numbers'),
@@ -514,6 +518,7 @@ const u45: Unit = {
   blurb: B('Kouer as nul: koue Karoo-oggende, diepe myne en kelderverdiepings.', 'Colder than zero: icy Karoo mornings, deep mines and basement floors.'),
   pic: 'thermometer',
   ages: ['6-8', '9-11'],
+  caps: [{ grade: 6, term: 3, subject: 'Mathematics', topic: 'Temperature' }],
   pages: [
     {
       title: B('Onder nul', 'Below zero'),
@@ -691,6 +696,7 @@ const u46: Unit = {
   blurb: B('ŉ Letter vir ŉ onbekende getal: los raaisels op soos ŉ speurder.', 'A letter for a hidden number: solve puzzles like a detective.'),
   pic: 'input-latin-letters',
   ages: ['6-8', '9-11'],
+  caps: [{ grade: 6, term: 1, subject: 'Mathematics', topic: 'Number sentences' }, { grade: 6, term: 2, subject: 'Mathematics', topic: 'Numeric patterns' }],
   pages: [
     {
       title: B('ŉ Letter vir ŉ getal', 'A letter for a number'),
@@ -768,6 +774,7 @@ const u47: Unit = {
   blurb: B('Getalle wat vierkante en blokke vorm, en hoe jy dit ongedaan maak.', 'Numbers that make squares and blocks, and how to undo them.'),
   pic: 'brick',
   ages: ['9-11'],
+  caps: [{ grade: 6, term: 2, subject: 'Mathematics', topic: 'Numeric patterns' }, { grade: 6, term: 4, subject: 'Mathematics', topic: 'Properties of whole numbers' }],
   pages: [
     {
       title: B('Kwadraatgetalle', 'Square numbers'),
@@ -855,6 +862,7 @@ const u48: Unit = {
   blurb: B('Elke kol op ŉ kaart het ŉ adres van twee getalle.', 'Every spot on a map has an address of two numbers.'),
   pic: 'world-map',
   ages: ['6-8', '9-11'],
+  caps: [{ grade: 6, term: 4, subject: 'Mathematics', topic: 'Position and movement' }],
   pages: [
     {
       title: B('Geordende pare', 'Ordered pairs'),
@@ -945,6 +953,7 @@ const u49: Unit = {
   blurb: B('Hoe waarskynlik is dit? Sit ŉ getal tussen 0 en 1 daaraan.', 'How likely is it? Put a number between 0 and 1 on it.'),
   pic: 'game-die',
   ages: ['9-11'],
+  caps: [{ grade: 6, term: 4, subject: 'Mathematics', topic: 'Probability' }],
   pages: [
     {
       title: B('Die skaal van 0 tot 1', 'The scale from 0 to 1'),
@@ -1032,6 +1041,7 @@ const u50: Unit = {
   blurb: B('Die geheim van 180°, oppervlakte van ŉ driehoek en hoe ver ŉ wiel rol.', 'The secret of 180°, the area of a triangle and how far a wheel rolls.'),
   pic: 'triangular-ruler',
   ages: ['9-11'],
+  caps: [{ grade: 6, term: 3, subject: 'Mathematics', topic: 'Properties of 2-D shapes' }, { grade: 6, term: 4, subject: 'Mathematics', topic: 'Perimeter, area and volume' }],
   pages: [
     {
       title: B('Die hoeksom van ŉ driehoek', 'The angle sum of a triangle'),

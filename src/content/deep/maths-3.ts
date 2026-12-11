@@ -59,6 +59,7 @@ const U21: Unit = {
   blurb: B('Hoeveel weeg ’n sak meel in gram?', 'How many grams does a bag of flour weigh?'),
   pic: 'balance-scale',
   ages: ['6-8', '9-11'],
+  caps: [{ grade: 4, term: 4, subject: 'Mathematics', topic: 'Mass' }, { grade: 5, term: 3, subject: 'Mathematics', topic: 'Mass' }, { grade: 6, term: 3, subject: 'Mathematics', topic: 'Mass' }],
   pages: [
     pg(
       ['Gram en kilogram', 'Grams and kilograms'],
@@ -164,6 +165,7 @@ const U22: Unit = {
   blurb: B('Hoeveel koppies pas in ’n 2-liter-bottel?', 'How many cups fit into a 2 litre bottle?'),
   pic: 'droplet',
   ages: ['6-8', '9-11'],
+  caps: [{ grade: 4, term: 3, subject: 'Mathematics', topic: 'Capacity/volume' }, { grade: 5, term: 3, subject: 'Mathematics', topic: 'Capacity/volume' }, { grade: 6, term: 2, subject: 'Mathematics', topic: 'Capacity/volume' }],
   pages: [
     pg(
       ['Kapasiteit', 'Capacity'],
@@ -266,6 +268,7 @@ const U23: Unit = {
   blurb: B('Hoe laat is 21:20? En wat is 15:00 in die middag?', 'What time is 21:20? And what is 15:00 in the afternoon?'),
   pic: 'alarm-clock',
   ages: ['6-8', '9-11'],
+  caps: [{ grade: 4, term: 1, subject: 'Mathematics', topic: 'Time' }, { grade: 5, term: 1, subject: 'Mathematics', topic: 'Time' }, { grade: 6, term: 1, subject: 'Mathematics', topic: 'Time' }],
   pages: [
     pg(
       ['Die wysers', 'The hands'],
@@ -390,6 +393,7 @@ const U24: Unit = {
   blurb: B('Hoe laat is dit in Londen as dit 14:00 in Johannesburg is?', 'What time is it in London when it is 14:00 in Johannesburg?'),
   pic: 'calendar',
   ages: ['9-11'],
+  caps: [{ grade: 4, term: 1, subject: 'Mathematics', topic: 'Time' }, { grade: 5, term: 1, subject: 'Mathematics', topic: 'Time' }, { grade: 6, term: 1, subject: 'Mathematics', topic: 'Time' }, { grade: 6, term: 1, subject: 'Mathematics', topic: 'History of measurement' }],
   pages: [
     pg(
       ['Maande, weke en skrikkeljare', 'Months, weeks and leap years'],
@@ -505,6 +509,7 @@ const U25: Unit = {
   blurb: B('Dieselfde omheining, ’n ander tuin: hoe kan dit wees?', 'The same fence, a different garden: how can that be?'),
   pic: 'straight-ruler',
   ages: ['6-8', '9-11'],
+  caps: [{ grade: 4, term: 3, subject: 'Mathematics', topic: 'Perimeter, area and volume' }, { grade: 5, term: 4, subject: 'Mathematics', topic: 'Perimeter, area and volume' }, { grade: 6, term: 4, subject: 'Mathematics', topic: 'Perimeter, area and volume' }],
   pages: [
     pg(
       ['Omtrek: die afstand rondom', 'Perimeter: the distance around'],
@@ -613,6 +618,7 @@ const U26: Unit = {
   blurb: B('Vind die skat: C4, drie blokke oos!', 'Find the treasure: C4, three blocks east!'),
   pic: 'world-map',
   ages: ['6-8', '9-11'],
+  caps: [{ grade: 4, term: 3, subject: 'Mathematics', topic: 'Position and movement' }, { grade: 5, term: 4, subject: 'Mathematics', topic: 'Position and movement' }, { grade: 6, term: 4, subject: 'Mathematics', topic: 'Position and movement' }],
   pages: [
     pg(
       ['Rooster-verwysings', 'Grid references'],
@@ -705,6 +711,7 @@ const U27: Unit = {
   blurb: B('Wat sê die syfers regtig? Leer om grafieke te lees.', 'What do the numbers really say? Learn to read graphs.'),
   pic: 'bar-chart',
   ages: ['6-8', '9-11'],
+  caps: [{ grade: 4, term: 1, subject: 'Mathematics', topic: 'Represent data' }, { grade: 5, term: 1, subject: 'Mathematics', topic: 'Represent data' }, { grade: 6, term: 3, subject: 'Mathematics', topic: 'Collect and organise data' }, { grade: 6, term: 3, subject: 'Mathematics', topic: 'Represent data' }],
   pages: [
     pg(
       ['Versamel en tel', 'Collecting and counting'],
@@ -803,6 +810,7 @@ const U28: Unit = {
   blurb: B('Die hele koek is al die data: hoe groot is jou skyfie?', 'The whole pie is all the data: how big is your slice?'),
   pic: 'pie',
   ages: ['9-11'],
+  caps: [{ grade: 4, term: 3, subject: 'Mathematics', topic: 'Interpret, analyse and report data' }, { grade: 5, term: 3, subject: 'Mathematics', topic: 'Interpret, analyse and report data' }, { grade: 6, term: 3, subject: 'Mathematics', topic: 'Interpret, analyse and report data' }],
   pages: [
     pg(
       ['Die hele koek', 'The whole pie'],
@@ -894,6 +902,7 @@ const U29: Unit = {
   blurb: B('Kan jy ’n 7 gooi met ’n gewone dobbelsteen?', 'Can you roll a 7 with an ordinary die?'),
   pic: 'game-die',
   ages: ['6-8', '9-11'],
+  caps: [{ grade: 4, term: 4, subject: 'Mathematics', topic: 'Probability' }, { grade: 5, term: 4, subject: 'Mathematics', topic: 'Probability' }, { grade: 6, term: 4, subject: 'Mathematics', topic: 'Probability' }],
   pages: [
     pg(
       ['Moontlike uitkomste', 'Possible outcomes'],
@@ -1000,6 +1009,7 @@ const U30: Unit = {
   blurb: B('Van duisende tot honderde miljoene: hoe groot kan ’n getal word?', 'From thousands to hundreds of millions: how big can a number get?'),
   pic: 'input-numbers',
   ages: ['9-11'],
+  caps: [{ grade: 5, term: 2, subject: 'Mathematics', topic: 'Whole numbers: counting, ordering, comparing, representing and place value' }, { grade: 6, term: 2, subject: 'Mathematics', topic: 'Whole numbers: counting, ordering, comparing, representing and place value' }, { grade: 6, term: 3, subject: 'Mathematics', topic: 'Whole numbers: counting, ordering, comparing, representing and place value' }, { grade: 6, term: 4, subject: 'Mathematics', topic: 'Whole numbers: counting, ordering, comparing, representing and place value' }],
   pages: [
     pg(
       ['Groepe van drie', 'Groups of three'],
