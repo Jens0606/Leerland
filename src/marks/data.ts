@@ -9,7 +9,7 @@ import { taskById } from '../content/offline-tasks';
 import { capsCoverage, unitStates, type CoverageSubject, type UnitState } from './coverage';
 import { courseProgress, type CourseProgress } from './course';
 import type { MarkRound, MarksContext } from './model';
-import { loadTaskStore, markedTasks, type TaskStore } from './tasks';
+import { loadTaskStore, markedTasks, taskCoverage, type TaskStore } from './tasks';
 import { markSubjectOf, MARK_SUBJECTS, type MarkSubject } from './subjects';
 import type { GameLevels } from '../levels';
 
@@ -24,6 +24,8 @@ export interface ReportData {
   topicLabel: (key: string) => string;
   progress: Map<MarkSubject, CourseProgress>;
   coverage: CoverageSubject[];
+  /** the coverage again, for a task store that has changed (a mark was just saved) */
+  coverageFor: (store: TaskStore) => CoverageSubject[];
   units: Map<string, UnitState>;
 }
 
@@ -56,7 +58,12 @@ export async function loadReportData(p: Profile): Promise<ReportData> {
   const units = unitStates(levels, ranges);
   const mine = (subject: MarkSubject) => (deep?.courses ?? []).filter((c) => markSubjectOf(`deep-${c.id}`, 'learn', p.lang) === subject).flatMap((c) => unitsAt(c.id, p.age).map((u) => u.id));
   const progress = courseProgress(levels, (g) => markSubjectOf(g, gameOf(g)?.island, p.lang), mine, units, MARK_SUBJECTS);
-  const coverage = capsCoverage((deep?.courses ?? []).flatMap((c) => c.units), units);
+  // the topics of the offline tasks count too: covered once a parent has marked the task as adequate
+  const coverageFor = (st: TaskStore): CoverageSubject[] => {
+    const fromTasks = taskCoverage(st);
+    return capsCoverage([...(deep?.courses ?? []).flatMap((c) => c.units), ...fromTasks.units], new Map([...units, ...fromTasks.states]));
+  };
+  const coverage = coverageFor(store);
   const topicLabel = (key: string): string => {
     const [kind, id] = [key.slice(0, key.indexOf(':')), key.slice(key.indexOf(':') + 1)];
     if (kind === 'unit') return deep?.unit.get(id)?.title[lang()] ?? id;
@@ -64,7 +71,7 @@ export async function loadReportData(p: Profile): Promise<ReportData> {
     const g = gameOf(id);
     return g ? t(g.title) : id;
   };
-  return { rounds, store, levels, ctx, topicLabel, progress, coverage, units };
+  return { rounds, store, levels, ctx, topicLabel, progress, coverage, coverageFor, units };
 }
 
 export { markedTasks };

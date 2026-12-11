@@ -9,9 +9,10 @@ import {
 } from '../src/marks/model';
 import { capsCoverage, unitStates } from '../src/marks/coverage';
 import { courseProgress } from '../src/marks/course';
-import { markSubjectOf, MARK_SUBJECTS, subjectOfIsland } from '../src/marks/subjects';
+import { isMarkSubject, markSubjectOf, MARK_SUBJECTS, subjectOfIsland } from '../src/marks/subjects';
+import { taskRows } from '../src/ui/tasks-list';
 import { periodReport } from '../src/marks/report';
-import { activeTask, emptyStore, loadTaskStore, markedTasks, saveTaskStore, taskPercent, waitingTasks, withMark, withShown } from '../src/marks/tasks';
+import { activeTask, emptyStore, loadTaskStore, markedTasks, saveTaskStore, taskCoverage, taskPercent, waitingTasks, withMark, withShown } from '../src/marks/tasks';
 import { TASKS, offlineTaskClips, taskById, tasksFor } from '../src/content/offline-tasks';
 import { allPhrases } from '../src/voice/phrases';
 import { deleteProfile, listRounds, newProfileId, resetDbForTests, saveProfile, saveRound, type Profile } from '../src/db';
@@ -279,6 +280,13 @@ describe('offline tasks', () => {
     for (const x of TASKS) {
       expect(ids.has(x.id), x.id).toBe(false);
       ids.add(x.id);
+      expect(isMarkSubject(x.subject), `${x.id} subject`).toBe(true);
+      expect(x.ages.length, x.id).toBeGreaterThan(0);
+      for (const a of x.ages) expect(['6-8', '9-11']).toContain(a);
+      expect(x.grade, x.id).toBeGreaterThanOrEqual(1);
+      expect(x.grade, x.id).toBeLessThanOrEqual(6);
+      // the band follows the grade: grades 1 to 3 are 6–8, grades 4 to 6 are 9–11
+      if (x.caps.length > 0) expect(x.ages.includes('6-8'), `${x.id} band`).toBe(x.grade <= 3);
       expect(x.rubric.length, x.id).toBeGreaterThanOrEqual(3);
       expect(x.rubric.length, x.id).toBeLessThanOrEqual(5);
       expect(new Set(x.rubric.map((c) => c.id)).size).toBe(x.rubric.length);
@@ -286,7 +294,75 @@ describe('offline tasks', () => {
         expect(text.af.trim().length, x.id).toBeGreaterThan(2);
         expect(text.en.trim().length, x.id).toBeGreaterThan(2);
       }
+      expect(x.say.af.length, `${x.id} instruction is short`).toBeLessThanOrEqual(330);
+      expect(x.say.en.length, `${x.id} instruction is short`).toBeLessThanOrEqual(330);
+      for (const c of x.caps) {
+        expect(c.grade, x.id).toBe(x.grade);
+        expect(c.subject.length, x.id).toBeGreaterThan(3);
+        expect(c.topic.length, x.id).toBeGreaterThan(5);
+        if (x.term) expect(c.term, x.id).toBe(x.term);
+      }
     }
+  });
+  it('has the tasks of the coverage audits as well as the first 84', () => {
+    expect(TASKS.length).toBeGreaterThanOrEqual(240);
+    expect(TASKS.filter((x) => x.caps.length === 0).length).toBe(84);
+    for (const s of ['afrikaans', 'english', 'maths', 'science', 'biology', 'technology', 'geography', 'history', 'social', 'lifeskills', 'arts'] as const) {
+      expect(TASKS.filter((x) => x.subject === s && x.caps.length > 0).length, s).toBeGreaterThanOrEqual(5);
+    }
+  });
+  it('has no two tasks with the same title in a subject', () => {
+    const titles = new Set<string>();
+    for (const x of TASKS) {
+      expect(titles.has(x.title.en + '|' + x.subject), x.id).toBe(false);
+      titles.add(x.title.en + '|' + x.subject);
+    }
+  });
+  it('gives a child every task of a subject once, the grades taking turns, before any repeats', () => {
+    for (const age of ['6-8', '9-11']) {
+      let store = emptyStore();
+      const seen: string[] = [];
+      for (let i = 0; i < 200; i++) {
+        const next = activeTask('afrikaans', age, store);
+        if (!next) break;
+        seen.push(next.id);
+        store = withMark(withShown(store, next.id, i), next, Object.fromEntries(next.rubric.map((c) => [c.id, 2 as const])), i + 1);
+      }
+      expect(seen.length, age).toBe(tasksFor('afrikaans', age).length);
+      expect(new Set(seen).size, age).toBe(seen.length);
+      // the grades of the band take turns: the first tasks are not all from one grade
+      const grades = seen.slice(0, 4).map((id) => taskById(id)!.grade);
+      expect(new Set(grades).size, `${age} ${grades}`).toBeGreaterThan(1);
+      expect(activeTask('afrikaans', age, store)).toBeUndefined();
+    }
+  });
+  it('counts the CAPS topics of a marked task as covered', () => {
+    const t = TASKS.find((x) => x.caps.length > 0)!;
+    const none = taskCoverage(emptyStore());
+    expect(none.units.length).toBeGreaterThan(150);
+    expect(none.states.get(`task:${t.id}`)?.covered).toBe(false);
+    const done = withMark(emptyStore(), t, Object.fromEntries(t.rubric.map((c) => [c.id, 2 as const])), 1);
+    expect(taskCoverage(done).states.get(`task:${t.id}`)?.covered).toBe(true);
+    const low = withMark(emptyStore(), t, Object.fromEntries(t.rubric.map((c) => [c.id, 0 as const])), 1);
+    expect(taskCoverage(low).states.get(`task:${t.id}`)?.covered).toBe(false);
+    const cov = capsCoverage(taskCoverage(done).units, taskCoverage(done).states);
+    expect(cov.reduce((n, s) => n + s.covered, 0)).toBe(1);
+  });
+  it('lists open, waiting and marked tasks of each child for the parents, and filters are possible by child and subject', () => {
+    const kid = (id: string, age: Profile['age']) => ({ id, name: id, age } as Profile);
+    const a = kid('a', '6-8');
+    const b = kid('b', '9-11');
+    const task = tasksFor('maths', '6-8')[0];
+    let sa = withShown(emptyStore(), task.id, 5);
+    const marked = tasksFor('science', '6-8')[0];
+    sa = withMark(sa, marked, Object.fromEntries(marked.rubric.map((c) => [c.id, 1 as const])), 9);
+    const rows = taskRows([a, b, kid('c', '3-5')], new Map([['a', sa], ['b', emptyStore()], ['c', emptyStore()]]));
+    expect(rows.filter((r) => r.status === 'waiting').map((r) => `${r.child.id}:${r.task.id}`)).toEqual([`a:${task.id}`]);
+    expect(rows.filter((r) => r.status === 'marked').map((r) => `${r.child.id}:${r.task.id}`)).toEqual([`a:${marked.id}`]);
+    // one open task for each subject that has tasks for the band
+    expect(rows.filter((r) => r.status === 'open' && r.child.id === 'b').length).toBe(MARK_SUBJECTS.filter((s) => tasksFor(s, '9-11').length > 0).length);
+    expect(rows.some((r) => r.child.id === 'c')).toBe(false);
+    expect(rows.filter((r) => r.child.id === 'a' && r.task.subject === 'maths').map((r) => r.status)).toEqual(['waiting']);
   });
   it('uses pictures of the set', () => {
     const icons = JSON.parse(readFileSync('node_modules/@iconify-json/noto/icons.json', 'utf8')).icons as Record<string, unknown>;

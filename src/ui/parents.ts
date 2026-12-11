@@ -144,6 +144,11 @@ export function parentsScreen(): Screen {
     h('div', { class: 'parents-body' },
       updateCard(),
       h('section', { class: 'card' }, h('h2', {}, ui('profiles')), children, add),
+      (() => {
+        const b = button('plain tasks-link', () => go('/tasks'), ui('tasksOpenLink'));
+        b.dataset.action = 'all-tasks';
+        return h('section', { class: 'card' }, b);
+      })(),
       testCard,
       h('section', { class: 'card' },
         h('h2', {}, ui('sound')),

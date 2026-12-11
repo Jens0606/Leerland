@@ -6,51 +6,41 @@
 // (see offlineTaskClips, used by src/voice/phrases.ts).
 //
 // To add a task: add a line to TASKS below. `age`: 'b' = both age bands, 'y' = 6–8 only, 'o' = 9–11 only.
-import type { Both } from './knowledge-kit';
 import type { MarkSubject } from '../marks/subjects';
+import { ALONE, CLEAR, EXPLAIN, NEAT, type C, type OfflineTask } from './offline-tasks-kit';
+import { AFRIKAANS_TASKS } from './offline-tasks-afrikaans';
+import { ENGLISH_TASKS } from './offline-tasks-english';
+import { MATHS_TASKS } from './offline-tasks-maths';
+import { SCIENCE_TASKS } from './offline-tasks-science';
+import { BIOLOGY_TASKS } from './offline-tasks-biology';
+import { TECHNOLOGY_TASKS } from './offline-tasks-technology';
+import { HISTORY_TASKS } from './offline-tasks-history';
+import { GEOGRAPHY_TASKS } from './offline-tasks-geography';
+import { SOCIAL_TASKS } from './offline-tasks-social';
+import { LIFESKILLS_TASKS } from './offline-tasks-lifeskills';
+import { ARTS_TASKS } from './offline-tasks-arts';
 
-export type TaskAge = '6-8' | '9-11';
+export type { Criterion, OfflineTask, TaskAge } from './offline-tasks-kit';
 
-export interface Criterion {
-  id: string;
-  text: Both;
-}
-
-export interface OfflineTask {
-  id: string;
-  subject: MarkSubject;
-  ages: TaskAge[];
-  /** an emoji picture (Noto name) */
-  pic: string;
-  title: Both;
-  /** what the child reads and hears: short, friendly, and ending in what to show the parent */
-  say: Both;
-  /** three to five things for the parent to tick */
-  rubric: Criterion[];
-}
-
-type C = [string, string];
 const AGES = { b: ['6-8', '9-11'], y: ['6-8'], o: ['9-11'] } as const;
+/** (the first 84 tasks have no CAPS reference; a grade stands for their age band) */
+const GRADE = { b: 3, y: 2, o: 5 } as const;
 
 function task(subject: MarkSubject, n: number, age: keyof typeof AGES, pic: string, title: C, say: C, rubric: C[]): OfflineTask {
   return {
     id: `${subject}-${n}`,
     subject,
     ages: [...AGES[age]],
+    grade: GRADE[age],
     pic,
     title: { af: title[0], en: title[1] },
     say: { af: say[0], en: say[1] },
     rubric: rubric.map(([af, en], i) => ({ id: `c${i + 1}`, text: { af, en } })),
+    caps: [],
   };
 }
 
-// criteria that many tasks share
-const NEAT: C = ['Netjies en versigtig gedoen', 'Done neatly and carefully'];
-const ALONE: C = ['Self gedoen, sonder baie hulp', 'Done on their own, without much help'];
-const EXPLAIN: C = ['Kon duidelik verduidelik wat hulle gedoen het', 'Could explain clearly what they did'];
-const CLEAR: C = ['Praat duidelik en hard genoeg', 'Speaks clearly and loud enough'];
-
-export const TASKS: OfflineTask[] = [
+const FIRST_TASKS: OfflineTask[] = [
   // ----- Afrikaans -----
   task('afrikaans', 1, 'b', 'pencil', ['Skryf oor jou naweek', 'Write about your weekend'], ['Skryf \'n paar sinne oor jou naweek. Wys dit vir jou ouer.', 'Write a few sentences about your weekend. Show it to your parent.'],
     [['Sinne begin met \'n hoofletter', 'Sentences start with a capital letter'], ['Sinne eindig met \'n punt', 'Sentences end with a full stop'], ['Dit maak sin en vertel wat gebeur het', 'It makes sense and tells what happened'], ['Netjiese handskrif', 'Neat handwriting']]),
@@ -235,10 +225,37 @@ export const TASKS: OfflineTask[] = [
     [['Vertel die storie kortliks oor', 'Retells the story briefly'], ['Sê wat dit leer', 'Says what it teaches'], ['Noem een ding wat hulle sal doen', 'Gives one thing they will do'], ['Duidelik in eie woorde geskryf', 'Written clearly in own words']]),
 ];
 
+/** Every task of the library: the first 84, then the files of the subjects. */
+export const TASKS: OfflineTask[] = [
+  ...FIRST_TASKS,
+  ...AFRIKAANS_TASKS,
+  ...ENGLISH_TASKS,
+  ...MATHS_TASKS,
+  ...SCIENCE_TASKS,
+  ...BIOLOGY_TASKS,
+  ...TECHNOLOGY_TASKS,
+  ...HISTORY_TASKS,
+  ...GEOGRAPHY_TASKS,
+  ...SOCIAL_TASKS,
+  ...LIFESKILLS_TASKS,
+  ...ARTS_TASKS,
+];
+
 export const taskById = (id: string): OfflineTask | undefined => TASKS.find((x) => x.id === id);
 
-/** The tasks of a subject for an age band, in the order a child meets them. */
-export const tasksFor = (subject: MarkSubject, age: string): OfflineTask[] => TASKS.filter((x) => x.subject === subject && (x.ages as string[]).includes(age));
+/**
+ * The tasks of a subject for an age band, in the order a child meets them: the grades of the band take
+ * turns (grade 1, 2, 3, 1, 2, 3 ...), so that a child of any age in the band meets work of every grade.
+ */
+export function tasksFor(subject: MarkSubject, age: string): OfflineTask[] {
+  const mine = TASKS.filter((x) => x.subject === subject && (x.ages as string[]).includes(age));
+  const byGrade = new Map<number, OfflineTask[]>();
+  for (const x of mine) byGrade.set(x.grade, [...(byGrade.get(x.grade) ?? []), x]);
+  const lists = [...byGrade.entries()].sort((a, b) => a[0] - b[0]).map(([, l]) => l);
+  const out: OfflineTask[] = [];
+  for (let i = 0; out.length < mine.length; i++) for (const l of lists) if (i < l.length) out.push(l[i]);
+  return out;
+}
 
 /** Everything a child hears or reads of the tasks (titles and instructions), for the voice clips. */
 export function offlineTaskClips(lang: 'af' | 'en'): string[] {
