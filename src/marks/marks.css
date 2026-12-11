@@ -93,3 +93,7 @@
   body.printing-report .rc-code, body.printing-report .rc-bar i { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   body.printing-report .rc-subject { break-inside: avoid; }
 }
+
+/* the filters of the parents' list of tasks wrap (the chips of an island scroll sideways on a phone) */
+.island-filter.task-filter { flex-wrap: wrap; overflow-x: visible; justify-content: flex-start; padding: 0; }
+.task-group > h2 { font-size: 1.15rem; }

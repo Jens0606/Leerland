@@ -113,7 +113,7 @@ export async function reportScreen(args: string[]): Promise<Screen> {
       l: lang(),
       topicLabel: data.topicLabel,
       minutes: minutesText,
-      coverage: data.coverage,
+      coverage: data.coverageFor(store),
     });
     box.value = text;
     tabs.replaceChildren(...periods.map((x) => {
@@ -136,7 +136,7 @@ export async function reportScreen(args: string[]): Promise<Screen> {
     const scale = h('details', { class: 'caps-note rc-scale' }, h('summary', {}, ui('scaleTitle')),
       h('ul', { class: 'rc-scale-list' }, ...CAPS_BANDS.map((b) => h('li', {}, h('span', { class: `rc-code small code-${b.code}` }, String(b.code)), ` ${b.name[lang()]} ${b.from}–${b.to}%`))),
       h('p', {}, ui('reportMethod')));
-    body.replaceChildren(card, coverageCard(data.coverage), scale);
+    body.replaceChildren(card, coverageCard(data.coverageFor(store)), scale);
     // the tasks are drawn once (they keep an open form while the period changes)
     body.append(tasksHost);
   };

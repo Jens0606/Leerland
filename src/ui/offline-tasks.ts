@@ -12,7 +12,8 @@ import { speaker } from './common';
 
 /** The card on an island: the task of that island's subject, "Show it to your parent". Null when the island has none. */
 export async function offlineCard(islandId: string, p: Profile = state.profile!): Promise<HTMLElement | null> {
-  const subject = subjectOfIsland(islandId);
+  // the reading island is for the child's home language: it offers that language's tasks
+  const subject = islandId === 'reading' ? (p.lang === 'af' ? 'afrikaans' : 'english') : subjectOfIsland(islandId);
   if (!subject || p.age === '3-5') return null;
   const store = await loadTaskStore(p.id);
   const task = activeTask(subject, p.age, store);
@@ -52,7 +53,7 @@ export async function offlineCard(islandId: string, p: Profile = state.profile!)
 
 const SCORE_TEXT: Record<RubricScore, 'rubricNot' | 'rubricAlmost' | 'rubricYes'> = { 0: 'rubricNot', 1: 'rubricAlmost', 2: 'rubricYes' };
 
-function rubricForm(task: OfflineTask, store: TaskStore, onSave: (scores: Record<string, RubricScore>) => void, onCancel: () => void): HTMLElement {
+export function rubricForm(task: OfflineTask, store: TaskStore, onSave: (scores: Record<string, RubricScore>) => void, onCancel: () => void): HTMLElement {
   const l = lang();
   const scores: Record<string, RubricScore | undefined> = { ...(store.marked[task.id]?.scores ?? {}) };
   const note = h('p', { class: 'note rubric-note', role: 'status' });
