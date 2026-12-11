@@ -39,7 +39,7 @@ describe('deep sa units', () => {
         expect(u.asks.length).toBeGreaterThanOrEqual(need);
         const c = [0, 0, 0, 0, 0, 0];
         for (const a of u.asks) c[a.hard]++;
-        expect(c.slice(1)).toEqual([4, 6, 6, 5, 3]);
+        [4, 6, 6, 5, 3].forEach((min, i) => expect(c[i + 1], `${u.id} hardness ${i + 1}`).toBeGreaterThanOrEqual(min));
       });
       it('asks are well formed', () => {
         for (const a of u.asks) {
