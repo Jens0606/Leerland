@@ -113,7 +113,7 @@ export function showResults(host: HTMLElement, f: Finished, saved: RoundSaved, a
     toFarm.dataset.action = 'farm';
     toFarm.setAttribute('aria-label', `${t('farmWaterEarned')} ${t('farmTitle')}`);
   }
-  const toZoo = saved.dollars ? button('pill water-won dollars-won', () => replace('/zoo'), pic('dollar-banknote'), `+$${saved.dollars}`, pic('lion')) : null;
+  const toZoo = saved.dollars ? button('pill dollars-won', () => replace('/zoo'), pic('dollar-banknote'), `+$${saved.dollars}`, pic('lion')) : null;
   if (toZoo) {
     toZoo.dataset.dollars = String(saved.dollars);
     toZoo.dataset.action = 'zoo';

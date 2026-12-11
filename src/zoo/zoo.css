@@ -12,6 +12,8 @@
 .zoo-speed { min-height: 3rem; padding: 0.2rem 0.8rem; font-weight: 700; }
 .zoo-banner { position: absolute; top: 0.6rem; left: 50%; transform: translateX(-50%); z-index: 6; display: flex; align-items: center; gap: 0.6rem; background: #fffbe6; border: 3px solid #ffd54f; border-radius: 1.2rem; padding: 0.5rem 0.8rem; max-width: min(40rem, calc(100% - 7rem)); box-shadow: 0 0.4rem 1rem rgba(0, 0, 0, 0.2); }
 .zoo-banner[hidden] { display: none; }
+.zoo-banner { pointer-events: none; }
+.zoo-banner button { pointer-events: auto; }
 .zoo-banner .hint-pic { width: 2.2rem; height: 2.2rem; flex: none; }
 .hint-text { font-size: 1.1rem; line-height: 1.25; }
 .zoo-chip .chip-day { font-size: 0.8rem; opacity: 0.8; margin-left: 0.3rem; }
@@ -94,6 +96,13 @@
   .zoo-meter { grid-template-columns: 5.5rem 1fr; }
   .zoo-goal { grid-template-columns: 1.2rem 1fr auto; }
   .zoo-goal .goal-bar { display: none; }
-  .zoo-banner { max-width: calc(100% - 4.5rem); left: 0.4rem; transform: none; }
-  .hint-text { font-size: 0.95rem; }
+  .zoo-banner { width: calc(100% - 4.5rem); max-width: none; left: 0.4rem; transform: none; flex-wrap: wrap; padding: 0.4rem 0.6rem; gap: 0.3rem 0.5rem; }
+  .zoo-banner .hint-text { flex: 1 1 10rem; font-size: 0.9rem; }
+  .zoo-banner .hint-pic { width: 1.6rem; height: 1.6rem; }
+  .zoo .bar-side { flex-wrap: nowrap; min-width: 0; }
+  .zoo-chip { font-size: 0.9rem; gap: 0.2rem; }
+  .star-chip { min-width: 3rem; }
+  .zoo-chip .pic { width: 1.4rem; height: 1.4rem; }
+  .zoo-stars .star { font-size: 0.95rem; }
+  .zoo-stars .star:not(.on) { display: none; }
 }

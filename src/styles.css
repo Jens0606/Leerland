@@ -2719,3 +2719,7 @@ img.stop-pic { width: 1.7rem; height: 1.7rem; }
 }
 /* the picture of a lesson question is small ("img.pic" fills its box, so it has to be named as strongly) */
 img.pic.deep-q-pic { width: clamp(4.5rem, 14vh, 8rem); height: clamp(4.5rem, 14vh, 8rem); }
+
+.btn.dollars-won { gap: 0.25rem; min-height: 2.8rem; background: #e3f4d6; box-shadow: 0 0.2rem 0 #b4d79c; padding: 0.2rem 0.8rem 0.2rem 0.6rem; font-weight: 700; }
+.dollars-won img { width: 1.4rem !important; height: 1.4rem !important; }
+.dollars-won img:last-child { width: 2rem !important; height: 2rem !important; margin-left: 0.3rem; }

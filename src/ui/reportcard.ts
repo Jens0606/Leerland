@@ -13,6 +13,7 @@ import { MARK_SUBJECT_NAME, MARK_SUBJECT_PIC } from '../marks/subjects';
 import { periodsAt, type Period, type PeriodId } from '../marks/terms';
 import { levelsLine, reportText, tasksLine, tipFor, trendArrow, trendWord } from '../marks/text';
 import type { TaskStore } from '../marks/tasks';
+import { loadZoo } from '../zoo/state';
 import { avatar, topBar } from './common';
 import { button, h, pic } from './dom';
 import { tasksSection } from './offline-tasks';
@@ -88,6 +89,9 @@ export async function reportScreen(args: string[]): Promise<Screen> {
   unlockParent();
   const now = Date.now();
   const data = await loadReportData(p);
+  const zoo = await loadZoo(p.id).catch(() => null);
+  const zooStarted = Boolean(zoo && (zoo.animals.length > 0 || zoo.stats.guestsTotal > 0 || zoo.stats.rounds > 0));
+  const zooLine = !zoo ? '' : zooStarted ? ui('reportZooLine', { stars: zoo.bestStars || zoo.stars, species: new Set(zoo.animals.map((a) => a.sp)).size, guests: zoo.stats.guestsTotal }) : ui('reportZooNone');
   const periods = periodsAt(now);
   let current: PeriodId = 'term';
   let store: TaskStore = data.store;
@@ -115,6 +119,7 @@ export async function reportScreen(args: string[]): Promise<Screen> {
       minutes: minutesText,
       coverage: data.coverageFor(store),
     });
+    if (zoo) text += `\n${ui('reportZoo')}: ${zooLine}\n`;
     box.value = text;
     tabs.replaceChildren(...periods.map((x) => {
       const b = button(x.id === current ? 'seg on' : 'seg', () => {
@@ -132,6 +137,7 @@ export async function reportScreen(args: string[]): Promise<Screen> {
       r.overall ? h('p', { class: 'rc-overall', 'data-percent': r.overall.percent, 'data-code': r.overall.code }, ui('reportOverall', { n: r.overall.percent, code: r.overall.code, name: capsBand(r.overall.code).name[lang()] })) : null,
       r.rounds === 0 && r.rows.every((x) => !x.mark) ? h('p', { class: 'empty' }, ui('reportNothing')) : null,
       h('div', { class: 'rc-rows' }, ...r.rows.map((x) => subjectRow(x, data))),
+      zoo ? h('p', { class: 'rc-zoo', 'data-started': zooStarted ? 1 : 0, 'data-stars': zoo.bestStars || zoo.stars }, h('strong', {}, `${ui('reportZoo')}: `), zooLine) : null,
       h('small', {}, ui('reportHint')));
     const scale = h('details', { class: 'caps-note rc-scale' }, h('summary', {}, ui('scaleTitle')),
       h('ul', { class: 'rc-scale-list' }, ...CAPS_BANDS.map((b) => h('li', {}, h('span', { class: `rc-code small code-${b.code}` }, String(b.code)), ` ${b.name[lang()]} ${b.from}–${b.to}%`))),

@@ -187,7 +187,8 @@ export async function zooScreen(): Promise<Screen> {
     for (const c of content) if (c) box.append(c);
     box.addEventListener('click', () => box.remove());
     toasts.append(box);
-    setTimeout(() => box.remove(), 5500);
+    while (toasts.children.length > 3) toasts.firstElementChild?.remove();
+    setTimeout(() => box.remove(), 4500);
   }
   const floatAt = (x: number, y: number, text: string, colour = '#ffd54f') => floats.push({ x, y, born: t0, life: 1.6, text, colour });
   const L = (): Layout => layoutOf(zoo);
@@ -1222,6 +1223,11 @@ export async function zooScreen(): Promise<Screen> {
       still = on;
     },
     save: () => save(),
+    give: (n: number) => {
+      zoo.dollars += n;
+      dirty = true;
+      bars();
+    },
     raw: () => JSON.parse(JSON.stringify({ ...zoo, visitors: zoo.visitors.length })),
     clock: (minute: number) => {
       zoo.minute = minute;

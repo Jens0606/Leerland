@@ -1,7 +1,8 @@
 // Everything the voice must be able to say for the zoo: the names of things, the animals and their
 // fun facts, the goals. (The child-facing strings in text.ts are in SAY, so they are listed already.)
 import type { Lang } from '../i18n';
-import { zooCatalogueNames } from './catalogue';
+import { FENCES, zooCatalogueNames } from './catalogue';
+import { ZOO_SAY } from './text';
 import { SPECIES } from './data';
 import { goalNames } from './goals';
 
@@ -11,6 +12,7 @@ export function zooClips(lang: Lang): string[] {
     out.add(lang === 'af' ? s.af : s.en);
     out.add(lang === 'af' ? s.funAf : s.funEn);
   }
+  for (const f of FENCES) out.add(`${ZOO_SAY.zooGate[lang]}: ${f.name[lang]}`);
   for (const g of goalNames(lang)) out.add(g);
   return [...out];
 }
