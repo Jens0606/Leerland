@@ -42,6 +42,13 @@ const U41: Unit = {
   blurb: B(`Skryf soos 'n joernalis: die belangrikste feite eerste!`, `Write like a journalist: the most important facts first!`),
   pic: 'newspaper',
   ages: ['9-11'],
+  caps: [
+    { grade: 4, term: 1, subject: 'Afrikaans Huistaal', topic: 'Writing and Presenting: News and factual reports' },
+    { grade: 4, term: 2, subject: 'Afrikaans Huistaal', topic: 'Writing and Presenting: Factual reports' },
+    { grade: 5, term: 1, subject: 'Afrikaans Huistaal', topic: 'Writing and Presenting: Newspaper reports' },
+    { grade: 5, term: 2, subject: 'Afrikaans Huistaal', topic: 'Writing and Presenting: Reports from tables and maps' },
+    { grade: 6, subject: 'Afrikaans Huistaal', topic: 'Writing and Presenting: Short reports' },
+  ],
   pages: [
     pg(`Wat is 'n verslag?`, `'n Verslag of nuusberig vertel wat regtig gebeur het. Dit gee feite, nie die skrywer se mening nie.
 
@@ -127,6 +134,9 @@ const U42: Unit = {
   blurb: B(`Sinne binne-in sinne! Leer die bouwerk van lang sinne ken.`, `Sentences inside sentences! Learn how long sentences are built.`),
   pic: 'link',
   ages: ['9-11'],
+  caps: [
+    { grade: 6, term: 3, subject: 'Afrikaans Huistaal', topic: 'Language Structures and Conventions: Subordinate clauses and phrases' },
+  ],
   pages: [
     pg(`Hoofsin en bysin`, `'n Hoofsin kan alleen as 'n sin staan: "Die seun praat."
 
@@ -212,6 +222,12 @@ const U43: Unit = {
   blurb: B(`Wie doen wat? Draai 'n sin om sonder om die betekenis te verander.`, `Who does what? Turn a sentence around without changing its meaning.`),
   pic: 'counterclockwise-arrows-button',
   ages: ['9-11'],
+  caps: [
+    { grade: 4, term: 2, subject: 'Afrikaans Huistaal', topic: 'Language Structures and Conventions: Active and passive voice' },
+    { grade: 4, term: 4, subject: 'Afrikaans Huistaal', topic: 'Language Structures and Conventions: Active and passive voice' },
+    { grade: 5, term: 4, subject: 'Afrikaans Huistaal', topic: 'Language Structures and Conventions: Active and passive voice' },
+    { grade: 6, subject: 'Afrikaans Huistaal', topic: 'Language Structures and Conventions: Active and passive voice' },
+  ],
   pages: [
     pg(`Die bedrywende vorm`, `In 'n bedrywende sin doen die onderwerp die handeling: "Die hond byt die man."
 
@@ -307,6 +323,12 @@ const U44: Unit = {
   blurb: B(`Een klein teken kan 'n hele sin verander. Maak 'n gereedskapkis vol leestekens.`, `One small mark can change a whole sentence. Fill a toolbox with punctuation.`),
   pic: 'pencil',
   ages: ['9-11'],
+  caps: [
+    { grade: 4, term: 2, subject: 'Afrikaans Huistaal', topic: 'Language Structures and Conventions: Colon, quotation marks, abbreviations' },
+    { grade: 5, term: 2, subject: 'Afrikaans Huistaal', topic: 'Language Structures and Conventions: Semicolon' },
+    { grade: 5, term: 3, subject: 'Afrikaans Huistaal', topic: 'Language Structures and Conventions: Comma, semicolon, quotation marks and colon' },
+    { grade: 6, subject: 'Afrikaans Huistaal', topic: 'Language Structures and Conventions: Ellipsis, dashes, abbreviations and acronyms' },
+  ],
   pages: [
     pg(`Die komma`, `Die komma gee die leser 'n kort rusplek. Ons gebruik dit:
 • in lyste: "Ek koop appels, pere en piesangs." (Voor "en" kom gewoonlik geen komma nie.)
@@ -397,6 +419,10 @@ const U45: Unit = {
   blurb: B(`Waar kom woorde vandaan? Bou, verander en leen woorde soos 'n taaldetektief.`, `Where do words come from? Build, change and borrow words like a language detective.`),
   pic: 'puzzle-piece',
   ages: ['6-8', '9-11'],
+  caps: [
+    { grade: 5, term: 4, subject: 'Afrikaans Huistaal', topic: 'Language Structures and Conventions: Word formation, sound change and loanwords' },
+    { grade: 6, subject: 'Afrikaans Huistaal', topic: 'Language Structures and Conventions: Word formation, loanwords and word families' },
+  ],
   pages: [
     pg(`Simpleks en kompleks`, `'n Simpleks is 'n woord met net een stam: hond, huis, skool, loop.
 
@@ -485,6 +511,11 @@ const U46: Unit = {
   blurb: B(`Hoe maak 'n digter jou sien, hoor en voel? Ontdek die gereedskap van die digter.`, `How does a poet make you see, hear and feel? Discover the poet's toolkit.`),
   pic: 'scroll',
   ages: ['6-8', '9-11'],
+  caps: [
+    { grade: 5, term: 1, subject: 'Afrikaans Huistaal', topic: 'Reading and Viewing: Poetry: alliteration and assonance' },
+    { grade: 6, term: 1, subject: 'Afrikaans Huistaal', topic: 'Reading and Viewing: Poetry: figures and sound devices' },
+    { grade: 6, term: 4, subject: 'Afrikaans Huistaal', topic: 'Reading and Viewing: Poetry' },
+  ],
   pages: [
     pg(`Die digter se gereedskap`, `'n Digter kies woorde baie noukeurig. Digtersmiddele is die gereedskap wat help om 'n prentjie in jou kop te maak of 'n klank in jou ore.
 
@@ -579,6 +610,11 @@ const U47: Unit = {
   blurb: B(`Moenie alles glo wat jy lees nie! Leer hoe woorde jou kan beïnvloed.`, `Don't believe everything you read! Learn how words can influence you.`),
   pic: 'detective',
   ages: ['9-11'],
+  caps: [
+    { grade: 6, term: 1, subject: 'Afrikaans Huistaal', topic: 'Reading and Viewing: Critical language awareness: stereotypes, bias, exaggeration' },
+    { grade: 6, term: 2, subject: 'Afrikaans Huistaal', topic: 'Reading and Viewing: Critical language awareness' },
+    { grade: 6, term: 4, subject: 'Afrikaans Huistaal', topic: 'Reading and Viewing: Critical language awareness' },
+  ],
   pages: [
     pg(`Stereotipes en vooroordeel`, `'n Stereotipe is 'n vaste, dikwels onregverdige idee oor 'n hele groep: "Alle seuns hou van sokker en meisies nie." Dit is nie waar nie, want mense verskil.
 
@@ -658,6 +694,10 @@ const U48: Unit = {
   blurb: B(`Jy praat nie met die skoolhoof soos met jou boet nie. Leer die regte toon kies.`, `You don't talk to the headmaster like you talk to your brother. Learn to pick the right tone.`),
   pic: 'speaking-head',
   ages: ['9-11'],
+  caps: [
+    { grade: 4, term: 3, subject: 'Afrikaans Huistaal', topic: 'Language Structures and Conventions: Register and audience' },
+    { grade: 6, subject: 'Afrikaans Huistaal', topic: 'Language Structures and Conventions: Register, style and appropriateness' },
+  ],
   pages: [
     pg(`Wat is register?`, `Register is die soort taal wat by die gehoor, die doel en die situasie pas. Jy praat nie met jou boetie soos met die skoolhoof nie, en jy skryf nie 'n sms soos 'n amptelike brief nie.
 
@@ -746,6 +786,11 @@ const U49: Unit = {
   blurb: B(`Skryf oor boeke, mense se lewens en jouself, sonder om die einde weg te gee.`, `Write about books, people's lives and yourself, without giving away the ending.`),
   pic: 'open-book',
   ages: ['9-11'],
+  caps: [
+    { grade: 4, term: 3, subject: 'Afrikaans Huistaal', topic: 'Writing and Presenting: Book report and biography' },
+    { grade: 6, term: 2, subject: 'Afrikaans Huistaal', topic: 'Writing and Presenting: Biography, autobiography and CV' },
+    { grade: 6, term: 4, subject: 'Afrikaans Huistaal', topic: 'Writing and Presenting: Book report and summary' },
+  ],
   pages: [
     pg(`Die boekresensie`, `'n Resensie vertel ander mense wat jy van 'n boek dink, sodat hulle kan besluit of hulle dit wil lees. Dit het drie dele:
 1. Konteks: die titel, skrywer en soort boek.
@@ -838,6 +883,9 @@ const U50: Unit = {
   blurb: B(`Ironie, grappe, raaisels en wie die storie vertel: die geheime van slim skrywers.`, `Irony, jokes, riddles and who tells the story: the secrets of clever writers.`),
   pic: 'performing-arts',
   ages: ['9-11'],
+  caps: [
+    { grade: 6, subject: 'Afrikaans Huistaal', topic: 'Language Structures and Conventions: Figures of speech, wordplay and narrator perspective' },
+  ],
   pages: [
     pg(`Stylfigure`, `Stylfigure is slim maniere om iets te sê wat 'n sin sterker maak.
 

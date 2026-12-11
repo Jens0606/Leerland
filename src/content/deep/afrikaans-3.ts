@@ -36,6 +36,11 @@ const U21: Unit = {
   blurb: A('Twee woorde word een: son + bril = sonbril. Hoe werk dit?'),
   pic: 'link',
   ages: ['6-8', '9-11'],
+  caps: [
+    { grade: 4, term: 2, subject: 'Afrikaans Huistaal', topic: 'Language Structures and Conventions: Word formation: compound words' },
+    { grade: 5, term: 1, subject: 'Afrikaans Huistaal', topic: 'Language Structures and Conventions: Word formation: compound words' },
+    { grade: 6, term: 2, subject: 'Afrikaans Huistaal', topic: 'Language Structures and Conventions: Word formation: compound words' },
+  ],
   pages: [
     pg('Twee woorde word een', `'n Samestelling is 'n woord wat uit twee of meer selfstandige woorde bestaan. Elke deel is 'n stam: 'n woord wat alleen kan staan.\n\nson + bril = sonbril\ntafel + poot = tafelpoot\nreën + boog = reënboog\n\nOns skryf 'n samestelling altyd as een woord, sonder spasie en sonder koppelteken: skoolsak, nie "skool sak" nie.`, 'link', `'n Samestelling kan nog langer word: vuur + toring = vuurtoring, en vuurtoring + wagter = vuurtoringwagter. Dit is een woord met drie stamme!`),
     pg('Die laaste deel dra die betekenis', `Die laaste stam sê wát die ding is. Die eerste stam vertel watter soort of waarvoor.\n\n'n Skoolsak is 'n sak (vir die skool). 'n Melkbottel is 'n bottel (vir melk). Maar bottelmelk is melk (wat in 'n bottel verkoop word).\n\nAs jy die stamme se plek wissel, kry jy dus 'n ander woord met 'n ander betekenis, of soms glad nie 'n woord nie.\n\nOpgelet: vuurtjie is nie 'n samestelling nie. Dit het net een stam (vuur) met 'n kleiner-maak-eindsel (-tjie).`, 'glass-of-milk'),
@@ -99,6 +104,11 @@ const U22: Unit = {
   blurb: A(`Met 'n paar klein stukkies kan jy honderde nuwe woorde bou.`),
   pic: 'seedling',
   ages: ['9-11'],
+  caps: [
+    { grade: 4, term: 2, subject: 'Afrikaans Huistaal', topic: 'Language Structures and Conventions: Word formation: prefixes, suffixes and derivations' },
+    { grade: 5, term: 1, subject: 'Afrikaans Huistaal', topic: 'Language Structures and Conventions: Word formation: derivations' },
+    { grade: 6, subject: 'Afrikaans Huistaal', topic: 'Language Structures and Conventions: Base forms, prefixes and suffixes' },
+  ],
   pages: [
     pg('Stam en afleiding', `Die basisvorm van 'n woord is die stam. Die stam kan alleen staan: seker, lees, vriend.\n\nAs jy 'n stukkie voor of agter die stam voeg, kry jy 'n afleiding:\n• voorvoegsel: staan voor die stam (on-seker)\n• agtervoegsel: staan agter die stam (lees-baar)\n\nVoor- en agtervoegsels kan nie alleen as woorde staan nie. Dit is die verskil met 'n samestelling.`, 'herb', `In die woord "gekoopte" werk drie stukkies saam: ge- + koop + -te. Die stam is koop.`),
     pg('Voorvoegsels', `Die belangrikste voorvoegsels is ge-, be-, ver-, ont-, her- en on-.\n\n• on- maak die teenoorgestelde: seker → onseker\n• her- beteken weer: lees → herlees, bou → herbou\n• ont- haal iets weg of draai dit om: ken → ontken\n• be-, ver- en ge- verander dikwels die soort woord: kyk → bekyk\n\nDie voorvoegsel verander die betekenis, maar die stam bly dieselfde.`, 'plus'),
@@ -161,6 +171,11 @@ const U23: Unit = {
   blurb: A('Slim lesers voorspel, vluglees en soeklees. Weet jy hoe?'),
   pic: 'books',
   ages: ['6-8', '9-11'],
+  caps: [
+    { grade: 4, term: 1, subject: 'Afrikaans Huistaal', topic: 'Reading and Viewing: Reading strategies (predicting, skimming, scanning)' },
+    { grade: 4, term: 2, subject: 'Afrikaans Huistaal', topic: 'Reading and Viewing: Parts of a book and text features' },
+    { grade: 5, term: 1, subject: 'Afrikaans Huistaal', topic: 'Reading and Viewing: Reading strategies and context clues' },
+  ],
   pages: [
     pg('Voorspel voor jy lees', `Goeie lesers dink eers, dan lees hulle. Kyk na die opskrif, die prente en die onderskrifte en voorspel: Waaroor gaan hierdie teks? Wat gaan gebeur?\n\nDie voorspelling hoef nie reg te wees nie. Terwyl jy lees, kyk jy of jy reg geraai het en verander jou voorspelling as dit nodig is.`, 'crystal-ball'),
     pg('Vluglees en soeklees', `Ons lees nie alles op dieselfde manier nie.\n\nVluglees: jy laat jou oë vinnig oor die teks gaan om te sien waaroor dit gaan (kyk na opskrifte, prente en die eerste sin van paragrawe).\n\nSoeklees: jy soek 'n bepaalde feit, soos 'n naam, 'n datum of 'n tyd, en jy slaan alles anders oor.\n\nBy 'n busrooster gebruik jy soeklees. By 'n koerant om te kies wat jy gaan lees, gebruik jy vluglees.`, 'magnifying-glass-tilted-left'),
@@ -220,6 +235,11 @@ const U24: Unit = {
   blurb: A(`Karakters, konflik, klimaks: wat maak 'n storie 'n storie?`),
   pic: 'mountain',
   ages: ['6-8', '9-11'],
+  caps: [
+    { grade: 4, term: 1, subject: 'Afrikaans Huistaal', topic: 'Reading and Viewing: Stories: plot, characters, setting, theme' },
+    { grade: 5, term: 1, subject: 'Afrikaans Huistaal', topic: 'Reading and Viewing: Stories and drama: plot and characters' },
+    { grade: 6, term: 1, subject: 'Afrikaans Huistaal', topic: 'Reading and Viewing: Stories: conflict and climax' },
+  ],
   pages: [
     pg('Wie, waar en wanneer?', `'n Storie het bestanddele. Die karakters is die mense (of diere) in die storie. Die hoofkarakter is die belangrikste een. Die ander is byfigure.\n\nDie ruimte is die plek waar die storie afspeel (die Karoo, 'n skool, die strand). Die tyd is wanneer dit gebeur (November, 'n Sondagoggend).\n\nDie karakters kom jy ook deur hul woorde, dade en gedagtes te ken. As Anna haar boeke vir Pieter gee omdat hy syne vergeet het, weet jy sy is behulpsaam.`, 'busts-in-silhouette'),
     pg('Die storiebult', `Die intrige is die reeks gebeure in 'n storie. Dit het gewoonlik vier dele:\n\n1. Aanloop: ons ontmoet die karakters, die ruimte en die tyd.\n2. Konflik: daar kom 'n probleem. Die spanning styg.\n3. Klimaks: die oomblik van die grootste spanning.\n4. Afloop: die probleem word opgelos en die storie eindig.\n\nTik die kolle op die storiebult.`, 'mountain', undefined, {
@@ -278,6 +298,11 @@ const U25: Unit = {
   blurb: A('Leer om te sien watter soort vraag jy beantwoord, en jy sal altyd beter antwoord.'),
   pic: 'thinking-face',
   ages: ['6-8', '9-11'],
+  caps: [
+    { grade: 4, term: 1, subject: 'Afrikaans Huistaal', topic: 'Reading and Viewing: Comprehension (literal, inference, evaluation)' },
+    { grade: 5, term: 1, subject: 'Afrikaans Huistaal', topic: 'Reading and Viewing: Comprehension and critical reading' },
+    { grade: 6, term: 1, subject: 'Afrikaans Huistaal', topic: 'Reading and Viewing: Comprehension and critical reading' },
+  ],
   pages: [
     pg('Die leesleer', `Nie alle vrae oor 'n teks is dieselfde nie. Daar is vyf soorte, soos trappe van 'n leer, van maklik na moeilik:\n\n1. Letterlik\n2. Herorganisasie\n3. Afleiding\n4. Evaluering\n5. Waardering\n\nAs jy weet watter soort vraag jy kry, weet jy waar om die antwoord te soek. Tik die kolle op die leer.`, 'ladder', undefined, {
       svg: LEESLEER,
@@ -339,6 +364,12 @@ const U26: Unit = {
   blurb: A(`Wat is 'n feit, wat is 'n mening, en hoe is 'n nuusberig gebou?`),
   pic: 'newspaper',
   ages: ['6-8', '9-11'],
+  caps: [
+    { grade: 4, term: 1, subject: 'Afrikaans Huistaal', topic: 'Reading and Viewing: Information texts and news reports' },
+    { grade: 4, term: 2, subject: 'Afrikaans Huistaal', topic: 'Reading and Viewing: Factual reports' },
+    { grade: 5, term: 1, subject: 'Afrikaans Huistaal', topic: 'Reading and Viewing: Newspaper reports' },
+    { grade: 6, term: 1, subject: 'Afrikaans Huistaal', topic: 'Reading and Viewing: Information texts: newspaper and magazine articles' },
+  ],
   pages: [
     pg('Feit of mening?', `'n Feit kan bewys word. 'n Mening is wat iemand dink of voel; ander mag verskil.\n\nFeit: Kaapstad lê aan die see.\nMening: Kaapstad is die mooiste stad.\n\nMeningswoorde help jou: dink, glo, mooi, lekker, die beste, die ergste, sleg. 'n Feitetekst gee feite. Dit sê vir ons hoe dinge is, soos 'n nuusberig, 'n verslag of 'n inligtingsartikel.`, 'balance-scale'),
     pg(`Hoe is 'n nuusberig gebou?`, `Kyk na die koerant en tik die kolle.`, 'newspaper', undefined, {
@@ -401,6 +432,11 @@ const U27: Unit = {
   blurb: A('Klap saam, tel die lettergrepe en vind die rym in vier eie gedigte.'),
   pic: 'musical-notes',
   ages: ['6-8', '9-11'],
+  caps: [
+    { grade: 4, term: 1, subject: 'Afrikaans Huistaal', topic: 'Reading and Viewing: Poetry: rhyme, rhythm and repetition' },
+    { grade: 5, term: 1, subject: 'Afrikaans Huistaal', topic: 'Reading and Viewing: Poetry and songs' },
+    { grade: 6, term: 1, subject: 'Afrikaans Huistaal', topic: 'Reading and Viewing: Poetry' },
+  ],
   pages: [
     pg('Rym en rymskema', `Rym beteken dat woorde dieselfde eindklank het: dak en skoolsak, hek en gek, weer en meer. In 'n gedig kom rym gewoonlik aan die einde van reëls.\n\nOm die rymskema te sien, gee jy elke nuwe eindklank 'n letter:\n\nAABB: reël 1 rym met 2, reël 3 met 4.\nABAB: reël 1 rym met 3, reël 2 met 4.\n\nOnthou: rym gaan oor die klank, nie die spelling nie. "Brood" en "groot" rym, al eindig hulle op verskillende letters.`, 'musical-note'),
     pg('Ritme en lettergrepe', `Ritme is die klop of die vloei van 'n reël. Jy hoor dit as jy saamklap. Elke klap is 'n lettergreep.\n\nSkol-lie wag vir my by die hek: 8 lettergrepe.\nSy stert wip heen en weer en weer: ook 8.\n\nAs reëls ewe veel lettergrepe het, loop die gedig glad. Let op: 'doringboom' is drie lettergrepe (do-ring-boom), en 'plasse' is twee (plas-se).`, 'drum', `Die woord "ritme" kom van die Griekse woord rhythmos, wat "vloei" beteken.`),
@@ -461,6 +497,11 @@ const U28: Unit = {
   blurb: A(`Bou 'n paragraaf soos 'n toebroodjie en werk deur die stappe van goeie skryf.`),
   pic: 'memo',
   ages: ['9-11'],
+  caps: [
+    { grade: 4, term: 1, subject: 'Afrikaans Huistaal', topic: 'Writing and Presenting: Paragraphs and the writing process' },
+    { grade: 5, term: 1, subject: 'Afrikaans Huistaal', topic: 'Writing and Presenting: Paragraphs and the writing process' },
+    { grade: 6, term: 1, subject: 'Afrikaans Huistaal', topic: 'Writing and Presenting: Paragraphs and the writing process' },
+  ],
   pages: [
     pg('Een idee per paragraaf', `'n Paragraaf is 'n groepie sinne oor een idee. As jy by 'n nuwe idee kom, begin jy 'n nuwe paragraaf op 'n nuwe reël.\n\n'n Goeie paragraaf het:\n• 'n kernsin: dit sê waaroor die paragraaf gaan (gewoonlik die eerste sin);\n• ondersteunende sinne: besonderhede, voorbeelde en redes;\n• 'n slotsin: dit rond af.\n\nAlle sinne hoort by dieselfde idee. 'n Sin wat nie pas nie, moet uit.`, 'page-facing-up'),
     pg('Die paragraaf-toebroodjie', `Dink aan 'n toebroodjie: die boonste snytjie is die kernsin, die vulsel is die besonderhede en die onderste snytjie is die slotsin. Alles lê op een bord: een idee.`, 'sandwich', undefined, {
@@ -529,6 +570,11 @@ const U29: Unit = {
   blurb: A(`Skryf 'n storie wat 'n begin, 'n probleem en 'n goeie einde het.`),
   pic: 'writing-hand',
   ages: ['6-8', '9-11'],
+  caps: [
+    { grade: 4, term: 1, subject: 'Afrikaans Huistaal', topic: 'Writing and Presenting: Narrative writing and personal narratives' },
+    { grade: 5, term: 1, subject: 'Afrikaans Huistaal', topic: 'Writing and Presenting: Narrative writing' },
+    { grade: 6, term: 3, subject: 'Afrikaans Huistaal', topic: 'Writing and Presenting: Short stories' },
+  ],
   pages: [
     pg(`Hoe 'n storie gebou is`, `'n Vertelling het dele wat in volgorde kom:\n\n1. Inleiding: wie, waar en wanneer.\n2. Probleem: iets gebeur.\n3. Gebeure: die karakters probeer iets doen.\n4. Oplossing: die probleem word opgelos.\n5. Afsluiting: die einde, dikwels wat die karakter gevoel of geleer het.\n\nTik die kaarte om elke deel te sien.`, 'open-book', undefined, {
       svg: KAARTE,
@@ -593,6 +639,12 @@ const U30: Unit = {
   blurb: A(`Stap vir stap: hoe jy 'n resep, 'n knutsel en 'n roete só skryf dat enigiemand dit kan volg.`),
   pic: 'pancakes',
   ages: ['6-8', '9-11'],
+  caps: [
+    { grade: 4, term: 1, subject: 'Afrikaans Huistaal', topic: 'Writing and Presenting: Instructions, procedures and directions' },
+    { grade: 4, term: 2, subject: 'Afrikaans Huistaal', topic: 'Writing and Presenting: Procedures' },
+    { grade: 5, term: 1, subject: 'Afrikaans Huistaal', topic: 'Writing and Presenting: Instructions and directions' },
+    { grade: 6, term: 2, subject: 'Afrikaans Huistaal', topic: 'Writing and Presenting: Instructions and directions' },
+  ],
   pages: [
     pg(`Wat is 'n prosedure?`, `'n Prosedure sê stap vir stap hoe jy iets doen: 'n resep, 'n knutselinstruksie, 'n speletjie se reëls of aanwysings na 'n plek.\n\nDit het:\n• 'n doel of titel (wat gaan jy maak?),\n• materiaal of bestanddele (wat het jy nodig?),\n• stappe in die regte volgorde, gewoonlik genommer.\n\nElke stap is 'n opdrag: dit begin met die werkwoord. Meng die meel. Klits die eier. Draai links. Moenie die opdragte omruil nie!`, 'clipboard'),
     pg('Resep: pannekoek', `Bestanddele: 1 koppie (250 ml) koekmeel, 1 eier, 1 koppie (250 ml) melk, 'n knippie sout, olie vir bak.\n\n1. Meng die meel en sout in 'n groot bak.\n2. Klits die eier en melk saam in 'n ander bak.\n3. Giet die melkmengsel by die meel en klits tot dit glad is, sodat daar geen klonte is nie.\n4. Laat die beslag 15 minute staan.\n5. Verhit 'n bietjie olie in 'n pan.\n6. Giet 'n lepel beslag in die warm pan en bak tot dit onderaan goudbruin is.\n7. Draai die pannekoek om en bak die ander kant.\n\nDie "sodat" gedeelte gee die rede vir 'n stap.`, 'pancakes'),
