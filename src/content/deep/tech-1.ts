@@ -84,6 +84,7 @@ export const UNITS_TECH1: Unit[] = [
     blurb: B('Elke ding wat mense gemaak het om ’n probleem op te los, is tegnologie.', 'Every thing people made to solve a problem is technology.'),
     pic: 'hammer-and-wrench',
     ages: ['6-8', '9-11'],
+    caps: [{ grade: 4, subject: 'Natural Sciences and Technology', topic: 'Skills: Design, make, evaluate and communicate (technological process)' }, { grade: 5, subject: 'Natural Sciences and Technology', topic: 'Skills: Design, make, evaluate and communicate (technological process)' }, { grade: 6, subject: 'Natural Sciences and Technology', topic: 'Skills: Design, make, evaluate and communicate (technological process)' }],
     pages: [
       {
         title: B('Tegnologie los probleme op', 'Technology solves problems'),
@@ -171,6 +172,7 @@ export const UNITS_TECH1: Unit[] = [
     blurb: B('Waarom is ’n driehoek sterker as ’n vierkant?', 'Why is a triangle stronger than a square?'),
     pic: 'bridge-at-night',
     ages: ['6-8', '9-11'],
+    caps: [{ grade: 4, term: 1, subject: 'Natural Sciences and Technology', topic: 'Structures: Structures for animal shelters (shell and frame structures)' }, { grade: 4, term: 2, subject: 'Natural Sciences and Technology', topic: 'Structures: Strong frame structures' }, { grade: 5, term: 1, subject: 'Natural Sciences and Technology', topic: 'Structures: Skeletons as structures (frame and shell structures)' }],
     pages: [
       {
         title: B('Wat is ’n struktuur?', 'What is a structure?'),
@@ -265,6 +267,7 @@ export const UNITS_TECH1: Unit[] = [
     blurb: B('Waarom is ’n pot van metaal en sy handvatsel van plastiek?', 'Why is a pot made of metal and its handle of plastic?'),
     pic: 'brick',
     ages: ['6-8', '9-11'],
+    caps: [{ grade: 4, term: 2, subject: 'Natural Sciences and Technology', topic: 'Matter and Materials: Properties of materials' }, { grade: 4, term: 2, subject: 'Natural Sciences and Technology', topic: 'Matter and Materials: Unprocessed and processed materials' }, { grade: 5, term: 2, subject: 'Natural Sciences and Technology', topic: 'Processing: Processed materials' }],
     pages: [
       {
         title: B('Materiale rondom ons', 'Materials all around us'),
@@ -511,6 +514,7 @@ export const UNITS_TECH1: Unit[] = [
     blurb: B('Waarom gaan al die ligte uit as een gloeilamp stukkend is?', 'Why do all the lights go out when one bulb breaks?'),
     pic: 'light-bulb',
     ages: ['6-8', '9-11'],
+    caps: [{ grade: 5, term: 3, subject: 'Natural Sciences and Technology', topic: 'Energy and Change: Electric circuits (cells, wires, bulb)' }, { grade: 6, term: 3, subject: 'Natural Sciences and Technology', topic: 'Energy and Change: Electrical conductors and insulators' }],
     pages: [
       {
         title: B('’n Stroombaan is ’n lus', 'A circuit is a loop'),

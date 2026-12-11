@@ -34,6 +34,7 @@ const unitShelters: Unit = {
   blurb: B('Hoekom bou ’n voël ’n nes en nie ’n hok nie? Ontwerp die perfekte skuiling.', 'Why does a bird build a nest and not a kennel? Design the perfect shelter.'),
   pic: 'house-with-garden',
   ages: ['6-8', '9-11'],
+  caps: [{ grade: 4, term: 1, subject: 'Natural Sciences and Technology', topic: 'Structures: Structures for animal shelters' }],
   pages: [
     {
       title: B('Skuilings: natuurlik en mensgemaak', 'Shelters: natural and man-made'),
@@ -125,6 +126,7 @@ const unitFrames: Unit = {
   blurb: B('Hoekom is ’n driehoek sterker as ’n vierkant? Bou ’n brug wat nie breek nie.', 'Why is a triangle stronger than a square? Build a bridge that does not break.'),
   pic: 'triangular-ruler',
   ages: ['6-8', '9-11'],
+  caps: [{ grade: 4, term: 2, subject: 'Natural Sciences and Technology', topic: 'Structures: Strengthening materials (paper pillars)' }, { grade: 4, term: 2, subject: 'Natural Sciences and Technology', topic: 'Structures: Strong frame structures (struts and triangles)' }],
   pages: [
     {
       title: B('Hol pilare van papier', 'Hollow pillars of paper'),
@@ -219,6 +221,7 @@ const unitIndigenous: Unit = {
   blurb: B('Hoe bou jy ’n huis met takke, riete en gras wat jy kan opvou en saamneem?', 'How do you build a home from branches, reeds and grass that you can take with you?'),
   pic: 'hut',
   ages: ['6-8', '9-11'],
+  caps: [{ grade: 4, term: 2, subject: 'Natural Sciences and Technology', topic: 'Structures: Strong frame structures (indigenous structures)' }],
   pages: [
     {
       title: B('’n Raam van takke, ’n bedekking van gras', 'A frame of branches, a covering of grass'),
@@ -306,6 +309,7 @@ const unitInstruments: Unit = {
   blurb: B('Hoe word ’n bewing klank? Ontdek wat in ’n tromme, ’n boog en ’n fluit gebeur.', 'How does a wobble become a sound? Find out what happens in a drum, a bow and a flute.'),
   pic: 'musical-note',
   ages: ['6-8', '9-11'],
+  caps: [{ grade: 4, term: 3, subject: 'Natural Sciences and Technology', topic: 'Systems and Control: Movement and energy in a system (musical instruments)' }],
   pages: [
     {
       title: B('’n Stelsel: inset, verwerking, uitset', 'A system: input, processing, output'),
@@ -394,6 +398,7 @@ const unitRockets: Unit = {
   blurb: B('Hoe skiet ’n vuurpyl na die Maan? Bou ’n ballon wat langs ’n tou ry.', 'How does a rocket fly to the Moon? Build a balloon that races along a line.'),
   pic: 'rocket',
   ages: ['6-8', '9-11'],
+  caps: [{ grade: 4, term: 4, subject: 'Natural Sciences and Technology', topic: 'Systems and Control: Rocket systems' }],
   pages: [
     {
       title: B('’n Ballon op ’n tou', 'A balloon on a line'),
@@ -480,6 +485,7 @@ const unitWheels: Unit = {
   blurb: B('Hoekom rol ’n wiel? Bou ’n voertuig en toets hoe ver dit teen ’n helling afry.', 'Why does a wheel roll? Build a vehicle and test how far it runs down a ramp.'),
   pic: 'automobile',
   ages: ['6-8', '9-11'],
+  caps: [{ grade: 5, term: 3, subject: 'Natural Sciences and Technology', topic: 'Systems and Control: Systems for moving things (wheels and axles)' }, { grade: 6, term: 4, subject: 'Natural Sciences and Technology', topic: 'Systems and Control: Systems to explore the Moon and Mars' }],
   pages: [
     {
       title: B('Rol in plaas van sleep', 'Rolling instead of dragging'),
@@ -570,6 +576,7 @@ const unitProcessing: Unit = {
   blurb: B('Sand, klip, sement en water word beton. Hoe verander mengsels in iets heeltemal nuuts?', 'Sand, stones, cement and water become concrete. How do mixtures turn into something completely new?'),
   pic: 'brick',
   ages: ['6-8', '9-11'],
+  caps: [{ grade: 5, term: 2, subject: 'Natural Sciences and Technology', topic: 'Processing: Processed materials (mixing, heating, cooling, drying)' }, { grade: 5, term: 2, subject: 'Natural Sciences and Technology', topic: 'Processing: Traditional processing' }],
   pages: [
     {
       title: B('Grondstowwe en verwerkte materiale', 'Raw materials and processed materials'),
@@ -677,6 +684,7 @@ const unitWater: Unit = {
   blurb: B('Skoon water is lewensbelangrik. Bou ’n sandfilter en leer hoe dorpe water veilig maak.', 'Clean water is vital. Build a sand filter and learn how towns make water safe.'),
   pic: 'droplet',
   ages: ['6-8', '9-11'],
+  caps: [{ grade: 6, term: 2, subject: 'Natural Sciences and Technology', topic: 'Processing: Processes to purify water' }, { grade: 6, term: 2, subject: 'Natural Sciences and Technology', topic: 'Processing: Municipal water cleaned before and after use' }],
   pages: [
     {
       title: B('Hoekom skoon water belangrik is', 'Why clean water matters'),
@@ -777,6 +785,7 @@ const unitCircuitSystems: Unit = {
   blurb: B('Ontwerp ’n alarm, ’n vuurtoring of ’n elektriese hek met ’n battery, ’n skakelaar en ’n bel.', 'Design an alarm, a lighthouse or an electric gate with a battery, a switch and a buzzer.'),
   pic: 'police-car-light',
   ages: ['6-8', '9-11'],
+  caps: [{ grade: 6, term: 3, subject: 'Natural Sciences and Technology', topic: 'Systems and Control: Systems to solve a problem (electric circuits)' }, { grade: 5, term: 3, subject: 'Natural Sciences and Technology', topic: 'Energy and Change: Safety with electricity' }],
   pages: [
     {
       title: B('Stroombane om ons heen', 'Circuits all around us'),
@@ -868,6 +877,7 @@ const unitSociety: Unit = {
   blurb: B('Van klipwerktuie tot selfone: hoe verander tegnologie ons lewe, ten goede en ten kwade?', 'From stone tools to cellphones: how does technology change our lives, for better and for worse?'),
   pic: 'globe-showing-europe-africa',
   ages: ['6-8', '9-11'],
+  caps: [{ grade: 4, subject: 'Natural Sciences and Technology', topic: 'Introduction: Technology, society and technological methods' }, { grade: 5, subject: 'Natural Sciences and Technology', topic: 'Introduction: Science, technology and society (positive and negative impacts)' }, { grade: 6, subject: 'Natural Sciences and Technology', topic: 'Introduction: Indigenous knowledge systems and technology' }],
   pages: [
     {
       title: B('Behoeftes en begeertes', 'Needs and wants'),
@@ -961,6 +971,7 @@ const unitSystems: Unit = {
   blurb: B('Hoe weet ’n ketel wanneer om af te skakel? Ontdek sensors, beheer en terugvoer.', 'How does a kettle know when to switch off? Discover sensors, control and feedback.'),
   pic: 'level-slider',
   ages: ['6-8', '9-11'],
+  caps: [{ grade: 4, term: 3, subject: 'Natural Sciences and Technology', topic: 'Systems and Control: Movement and energy in a system' }, { grade: 4, term: 4, subject: 'Natural Sciences and Technology', topic: 'Systems and Control: Rocket systems' }, { grade: 6, term: 3, subject: 'Natural Sciences and Technology', topic: 'Systems and Control: Systems to solve a problem' }, { grade: 6, term: 4, subject: 'Natural Sciences and Technology', topic: 'Systems and Control: Systems to explore the Moon and Mars' }],
   pages: [
     {
       title: B('Elke stelsel: inset, verwerking, uitset', 'Every system: input, process, output'),
