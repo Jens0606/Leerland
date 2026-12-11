@@ -3,7 +3,7 @@
 // Decimal comma in both languages (3,5), numbers with a gap (1 250), rand as R12,50. The numeric answers are computed
 // from their expressions (see mathkit.ts) and checked by tests/deep-maths30.test.ts.
 import { B, type Unit } from './kit';
-import { at, c, circ, COL, k, line, path, pg, part, poly, rect } from './mathkit';
+import { c, COL, k, line, path, pg, part, poly, rect } from './mathkit';
 
 const cap = (grade: number, term: 1 | 2 | 3 | 4 | undefined, topic: string) => ({ grade, ...(term ? { term } : {}), subject: 'Mathematics', topic });
 
