@@ -1,6 +1,6 @@
 // Checks quick mental maths, story sums, measure it and graphs in a real browser:  node tests/browser/maths-extras.cjs [width height]
 // (needs the built site to be served, see lib.cjs; LEERLAND_LANG=en checks it in English)
-const { open } = require('./lib.cjs');
+const { open, GRADES, rangeOf, offered } = require('./lib.cjs');
 
 const [w = '1280', h = '800'] = process.argv.slice(2);
 let failed = 0;
@@ -19,8 +19,11 @@ const GAMES = {
   measureit: { '6-8': [1, 4], '9-11': [3, 5] },
   graphs: { '3-5': [1, 1], '6-8': [1, 3], '9-11': [3, 5] },
 };
-const DRILLS = { '3-5': ['bonds', 'addsub', 'double'], '6-8': ['bonds', 'addsub', 'times', 'double', 'round', 'part', 'mix'] };
-DRILLS['9-11'] = DRILLS['6-8'];
+// (the tables are by the old age bands; a grade band's steps are halves of them, see rangeOf in lib.cjs)
+const FULL = ['bonds', 'addsub', 'times', 'double', 'round', 'part', 'mix'];
+const DRILLS = { '1': ['bonds', 'addsub', 'double'], '2-3': FULL, '4-5': FULL, '6-7': FULL };
+// word sums need reading: from Grade 2 (`minGrade`)
+const at = (game, age) => offered(Object.keys(GAMES[game]), age) && !(age === '1' && game === 'wordsum');
 
 (async () => {
   const shots = process.env.SHOTS ? `build/shots/maths-extras-${w}x${h}` : undefined;
@@ -49,18 +52,18 @@ DRILLS['9-11'] = DRILLS['6-8'];
     await toProfiles();
 
     section('the games are on the number island for the right ages');
-    for (const age of ['3-5', '6-8', '9-11']) {
+    for (const age of GRADES) {
       await app.play('Toets', age, 'normal');
       await toIsland('maths');
       const shown = await gamesShown();
       check(`${age}: the drill is there`, shown.includes('drill'), shown.join(' '));
-      for (const g of Object.keys(GAMES)) check(`${age}: ${g} ${GAMES[g][age] ? 'is' : 'is not'} there`, shown.includes(g) === !!GAMES[g][age], shown.join(' '));
+      for (const g of Object.keys(GAMES)) check(`${age}: ${g} ${at(g, age) ? 'is' : 'is not'} there`, shown.includes(g) === at(g, age), shown.join(' '));
       await layout(`the number island for ${age}`);
       await toProfiles();
     }
 
     section('the drills to choose from');
-    for (const age of ['3-5', '6-8']) {
+    for (const age of ['1', '2-3']) {
       await app.play('Toets', age, 'normal');
       await page.evaluate(() => { location.hash = '#/game/drill'; });
       await page.waitForSelector('.picker-drill .tile');
@@ -70,13 +73,13 @@ DRILLS['9-11'] = DRILLS['6-8'];
       check(`${age}: the tiles are big enough to tap`, small === 0);
       const wide = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
       check(`${age}: no sideways scroll`, wide <= 0, String(wide));
-      if (age === '6-8') await app.shot('drill-picker');
+      if (age === '2-3') await app.shot('drill-picker');
       await toProfiles();
     }
 
     section('a drill: friendly clock, a score, every kind and step fits');
-    await app.play('Toets', '9-11', 'normal');
-    for (const type of DRILLS['9-11']) {
+    await app.play('Toets', '4-5', 'normal');
+    for (const type of DRILLS['4-5']) {
       for (const tier of [3, 5]) {
         const q = await openDrill(type, tier);
         check(`drill ${type} step ${tier}: opens at that step`, q.tier === tier && q.index === 0 && q.kind === 'number' && !q.timed, JSON.stringify(q));
@@ -131,11 +134,11 @@ DRILLS['9-11'] = DRILLS['6-8'];
 
     section('story sums, measure it and graphs: every step fits, and the right answer goes on');
     await toProfiles();
-    for (const age of ['6-8', '9-11']) {
+    for (const age of ['2-3', '4-5']) {
       await app.play('Toets', age, 'normal');
       for (const game of Object.keys(GAMES)) {
-        if (!GAMES[game][age]) continue;
-        const [lo, hi] = GAMES[game][age];
+        if (!at(game, age)) continue;
+        const [lo, hi] = rangeOf(GAMES[game], age);
         for (let tier = lo; tier <= hi; tier++) {
           for (let look = 0; look < 3; look++) {
             const q = await openAt(game, tier);
@@ -153,7 +156,7 @@ DRILLS['9-11'] = DRILLS['6-8'];
     section('story sums: after two mistakes a bar model shows how it works out');
     {
       await toProfiles();
-      await app.play('Toets', '9-11', 'normal');
+      await app.play('Toets', '4-5', 'normal');
       for (const tier of [3, 5]) {
         const q = await openAt('wordsum', tier);
         await app.answer(false);

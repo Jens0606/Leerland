@@ -86,7 +86,7 @@ const section = (name) => console.log(`- ${name}`);
     await app.firstRun({ lang: 'en', children: [['Toets', 'lion']] });
     await page.evaluate(() => { location.hash = '#/profiles'; });
     await app.waitScreen('profiles');
-    await app.play('Toets', '6-8', 'normal');
+    await app.play('Toets', '2-3', 'normal');
     await page.evaluate(() => { location.hash = '#/island/thinking'; });
     await app.waitScreen('island');
     check('chess is a game on Thinking Island', (await page.locator('[data-game="chess"]').count()) === 1);

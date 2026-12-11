@@ -636,7 +636,7 @@ public class AppFlowTest {
 
                 tap(".profile-card:nth-of-type(1)");
                 waitScreen("start");
-                tap("[data-age=\"3-5\"]");
+                tap("[data-age=\"1\"]");
                 tap("[data-challenge=\"gentle\"]");
                 tap(".btn.play");
                 waitScreen("map");
@@ -685,7 +685,7 @@ public class AppFlowTest {
                 waitScreen("profiles");
                 tap(".profile-card:nth-of-type(1)");
                 waitScreen("start");
-                assertEquals("the level of last time is still chosen", "3-5", get("document.querySelector('.level-row.ages .on').dataset.age"));
+                assertEquals("the level of last time is still chosen", "1", get("document.querySelector('.level-row.ages .on').dataset.age"));
                 tap(".btn.play");
                 waitScreen("map");
                 tap("[data-island=\"maths\"]");
@@ -721,7 +721,7 @@ public class AppFlowTest {
                 waitScreen("profiles");
                 tap(".profile-card:nth-of-type(2)");
                 waitScreen("start");
-                tap("[data-age=\"9-11\"]");
+                tap("[data-age=\"4-5\"]");
                 tap("[data-challenge=\"hard\"]");
                 tap(".btn.play");
                 waitScreen("map");
@@ -753,7 +753,7 @@ public class AppFlowTest {
                 waitScreen("profiles");
                 tap(".profile-card:nth-of-type(1)");
                 waitScreen("start");
-                assertEquals("the youngest level is still chosen", "3-5", get("document.querySelector('.level-row.ages .on').dataset.age"));
+                assertEquals("the youngest level is still chosen", "1", get("document.querySelector('.level-row.ages .on').dataset.age"));
                 tap(".btn.play");
                 waitScreen("map");
                 tap("[data-island=\"reading\"]");
@@ -835,13 +835,13 @@ public class AppFlowTest {
                 waitScreen("profiles");
                 tap(".profile-card:nth-of-type(2)");
                 waitScreen("start");
-                tap("[data-age=\"6-8\"]");
+                tap("[data-age=\"2-3\"]");
                 tap("[data-challenge=\"normal\"]");
                 tap(".btn.play");
                 waitScreen("map");
                 tap("[data-island=\"maths\"]");
                 waitScreen("island");
-                assertEquals("nineteen games on the Mathematics island at 6-8 (the course and eighteen practice games)", "19", get("document.querySelectorAll('[data-game]').length"));
+                assertEquals("nineteen games on the Mathematics island at Grades 2-3 (the course and eighteen practice games)", "19", get("document.querySelectorAll('[data-game]').length"));
                 assertEquals("every game card has its picture", "true", get("Array.prototype.every.call(document.querySelectorAll('.game-card img'),function(i){return i.complete&&i.naturalWidth>0})"));
                 int starsAtStart = Integer.parseInt(need("the stars", "L.earned()"));
 
@@ -1079,13 +1079,13 @@ public class AppFlowTest {
                 waitScreen("profiles");
                 tap(".profile-card:nth-of-type(2)");
                 waitScreen("start");
-                tap("[data-age=\"6-8\"]");
+                tap("[data-age=\"2-3\"]");
                 tap("[data-challenge=\"normal\"]");
                 tap(".btn.play");
                 waitScreen("map");
                 tap("[data-island=\"thinking\"]");
                 waitScreen("island");
-                assertEquals("seventeen games on the Thinking island at 6-8", "17", get("document.querySelectorAll('[data-game]').length"));
+                assertEquals("seventeen games on the Thinking island at Grades 2-3", "17", get("document.querySelectorAll('[data-game]').length"));
                 assertEquals("every game card has its picture", "true", get("Array.prototype.every.call(document.querySelectorAll('.game-card img'),function(i){return i.complete&&i.naturalWidth>0})"));
                 int starsAtStart = Integer.parseInt(need("the stars", "L.earned()"));
 
@@ -1274,7 +1274,7 @@ public class AppFlowTest {
                 waitScreen("profiles");
                 tap(".profile-card:nth-of-type(2)");
                 waitScreen("start");
-                tap("[data-age=\"6-8\"]");
+                tap("[data-age=\"2-3\"]");
                 tap("[data-challenge=\"normal\"]");
                 tap(".btn.play");
                 waitScreen("map");
@@ -1282,7 +1282,7 @@ public class AppFlowTest {
                 assertEquals("none sticks out sideways (the map scrolls up and down)", "true", get("String(Array.prototype.every.call(document.querySelectorAll('.sea .island'),function(e){var r=e.getBoundingClientRect();return r.left>=0&&r.right<=window.innerWidth+1}))"));
                 tap("[data-island=\"english\"]");
                 waitScreen("island");
-                assertEquals("ten games on the English island at 6-8 (the course, two language games and seven practice games)", "10", get("document.querySelectorAll('[data-game]').length"));
+                assertEquals("ten games on the English island at Grades 2-3 (the course, two language games and seven practice games)", "10", get("document.querySelectorAll('[data-game]').length"));
                 assertEquals("every game card has its picture", "true", get("Array.prototype.every.call(document.querySelectorAll('.game-card img'),function(i){return i.complete&&i.naturalWidth>0})"));
                 int starsAtStart = Integer.parseInt(need("the stars", "L.earned()"));
                 assertEquals("the app is in Afrikaans", "af", get("document.documentElement.lang"));
@@ -1422,7 +1422,7 @@ public class AppFlowTest {
                 waitScreen("profiles");
                 tap(".profile-card:nth-of-type(1)");
                 waitScreen("start");
-                tap("[data-age=\"3-5\"]");
+                tap("[data-age=\"1\"]");
                 tap("[data-challenge=\"normal\"]");
                 tap(".btn.play");
                 waitScreen("map");
@@ -1488,7 +1488,7 @@ public class AppFlowTest {
                 waitScreen("profiles");
                 tap(".profile-card:nth-of-type(2)");
                 waitScreen("start");
-                tap("[data-age=\"9-11\"]");
+                tap("[data-age=\"4-5\"]");
                 tap("[data-challenge=\"hard\"]");
                 tap(".btn.play");
                 waitScreen("map");
@@ -1532,7 +1532,7 @@ public class AppFlowTest {
                 waitScreen("profiles");
                 tap(".profile-card:nth-of-type(2)");
                 waitScreen("start");
-                tap("[data-age=\"6-8\"]");
+                tap("[data-age=\"2-3\"]");
                 tap("[data-challenge=\"normal\"]");
                 tap(".btn.play");
                 waitScreen("map");
@@ -1540,7 +1540,7 @@ public class AppFlowTest {
                 waitScreen("profiles");
                 tap(".profile-card:nth-of-type(1)");
                 waitScreen("start");
-                tap("[data-age=\"3-5\"]");
+                tap("[data-age=\"1\"]");
                 tap("[data-challenge=\"normal\"]");
                 tap(".btn.play");
                 waitScreen("map");
@@ -1559,7 +1559,7 @@ public class AppFlowTest {
                 tap("[data-game=\"tug\"]");
                 waitFor("the match", "L.duel && L.duel.game==='tug' && document.querySelectorAll('.tug-option').length===6", 30_000);
                 waitFor("the rule to be read out", "L.played.some(function(x){return x.indexOf('af:Elkeen het sy eie kant. Elke regte')===0})", 60_000);
-                assertEquals("the two play at their own levels", "3-5,6-8", get("L.duel.players.map(function(p){return p.age}).join()"));
+                assertEquals("the two play at their own levels", "1,2-3", get("L.duel.players.map(function(p){return p.age}).join()"));
                 assertEquals("the whole match is on the screen", "true", get("String(document.documentElement.scrollHeight<=window.innerHeight+1 && Array.prototype.every.call(document.querySelectorAll('.tug-option, .duel-side'),function(e){var r=e.getBoundingClientRect();return r.bottom<=window.innerHeight+1&&r.right<=window.innerWidth+1&&r.left>=-1&&r.top>=-1}))"));
 
                 // Two fingers at the same moment, one on each side: both answers count.
@@ -1634,7 +1634,7 @@ public class AppFlowTest {
                 waitScreen("profiles");
                 tap(".profile-card:nth-of-type(1)");
                 waitScreen("start");
-                tap("[data-age=\"6-8\"]");
+                tap("[data-age=\"2-3\"]");
                 tap("[data-challenge=\"normal\"]");
                 tap(".btn.play");
                 waitScreen("map");

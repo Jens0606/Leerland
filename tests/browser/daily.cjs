@@ -83,7 +83,7 @@ const section = (name) => console.log(`- ${name}`);
     await app.waitScreen('profiles');
     await page.locator('.profile-card', { hasText: 'Toets' }).click();
     await app.waitScreen('start');
-    await page.locator('[data-age="6-8"]').click();
+    await page.locator('[data-age="2-3"]').click();
     await page.locator('.btn.play').click();
     await app.waitScreen('map');
     await sleep(500);

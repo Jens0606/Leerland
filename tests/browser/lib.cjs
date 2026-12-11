@@ -401,4 +401,18 @@ async function open({ width, height, shots, touch = false }) {
   return app;
 }
 
-module.exports = { open, URL };
+// The grades of a child: Grade 1, Grades 2-3, 4-5 and 6-7 (the ids of `data-age` on the start screen). The tier tables of the games
+// are still keyed by the old age bands; a grade band's steps are the lower or upper half of one of them (GRADE_TIERS in src/levels.ts).
+const GRADES = ['1', '2-3', '4-5', '6-7'];
+const TIER = { '1': ['6-8', 'lower', ['3-5', '6-8']], '2-3': ['6-8', 'upper', ['6-8']], '4-5': ['9-11', 'lower', ['9-11']], '6-7': ['9-11', 'upper', ['9-11']] };
+/** The range of steps of a table keyed by the old age bands, for a grade band. */
+function rangeOf(bands, grade) {
+  const [key, half] = TIER[grade];
+  const [min, max] = bands[key];
+  const mid = (min + max) / 2;
+  return half === 'lower' ? [min, Math.ceil(mid)] : [Math.floor(mid), max];
+}
+/** True when a game whose tables have these old age bands is offered at the grade band (`minGrade`, e.g. 2 for the reading games, is checked by the caller). */
+const offered = (ages, grade) => TIER[grade][2].some((a) => ages.includes(a));
+
+module.exports = { open, URL, GRADES, rangeOf, offered };

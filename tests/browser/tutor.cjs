@@ -1,6 +1,6 @@
 // Checks the tutor's lessons in a real browser:  node tests/browser/tutor.cjs [width height]
 // (needs the built site to be served, see lib.cjs)
-const { open } = require('./lib.cjs');
+const { open, GRADES } = require('./lib.cjs');
 
 const [w = '1280', h = '800'] = process.argv.slice(2);
 let failed = 0;
@@ -39,7 +39,7 @@ const section = (name) => console.log(`- ${name}`);
     };
 
     const ids = await page.evaluate(() => null);
-    for (const age of ['3-5', '6-8', '9-11']) {
+    for (const age of GRADES) {
       section(`lessons at ${age}`);
       await page.goto(page.url().replace(/#.*$/, '') + '#/profiles');
       await app.play('Toets', age, 'gentle');

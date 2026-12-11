@@ -1,6 +1,6 @@
 // Checks the puzzle and concentration games of Thinking Island in a real browser:  node tests/browser/puzzle.cjs [width height]
 // (needs the built site to be served, see lib.cjs)
-const { open } = require('./lib.cjs');
+const { open, GRADES, rangeOf, offered } = require('./lib.cjs');
 
 const [w = '1280', h = '800'] = process.argv.slice(2);
 let failed = 0;
@@ -14,7 +14,7 @@ function check(what, ok, detail = '') {
 }
 const section = (name) => console.log(`- ${name}`);
 
-// the steps of every game, and the ages they belong to
+// the steps of every game, by the old age bands (the steps of a grade band are halves of these: see rangeOf in lib.cjs)
 const GAMES = {
   seqmem: { '3-5': [1, 3], '6-8': [2, 6], '9-11': [4, 8] },
   mirror: { '3-5': [1, 2], '6-8': [2, 6], '9-11': [5, 9] },
@@ -140,19 +140,18 @@ const top = (game) => Math.max(...Object.values(GAMES[game]).map((b) => b[1]));
     await toProfiles();
 
     section('the island has the games for the right ages');
-    for (const age of ['3-5', '6-8', '9-11']) {
+    for (const age of GRADES) {
       await app.play('Toets', age, 'normal');
       await toIsland('thinking');
       const shown = await gamesShown();
-      const want = Object.keys(GAMES).filter((g) => GAMES[g][age] || (age !== '3-5' && ['sudoku', 'magic', 'timeline', 'deduce'].includes(g)));
+      const want = Object.keys(GAMES).filter((g) => offered(Object.keys(GAMES[g]), age));
       check(`${age}: the puzzle games are there`, want.every((g) => shown.includes(g)), shown.join(' '));
-      if (age === '3-5') check('3-5: only pattern memory and mirror of the new ones', !['sudoku', 'magic', 'timeline', 'deduce'].some((g) => shown.includes(g)), shown.join(' '));
       await layout(`the island for ${age}`);
       await toProfiles();
     }
 
     section('every step of every game: it fits, and the right answer goes on');
-    await app.play('Toets', '6-8', 'normal');
+    await app.play('Toets', '2-3', 'normal');
     for (const game of names()) {
       for (let tier = 1; tier <= top(game); tier++) {
         for (let look = 0; look < (game === 'seqmem' ? 2 : 3); look++) {
@@ -249,16 +248,16 @@ const top = (game) => Math.max(...Object.values(GAMES[game]).map((b) => b[1]));
     }
 
     section('whole rounds, for each age');
-    for (const age of ['3-5', '9-11']) {
+    for (const age of ['1', '4-5']) {
       await toProfiles();
       await app.play('Toets', age, 'normal');
-      for (const game of names().filter((g) => GAMES[g][age])) {
+      for (const game of names().filter((g) => offered(Object.keys(GAMES[g]), age))) {
         await page.evaluate(() => { location.hash = '#/island/thinking'; });
         await app.waitScreen('island');
         await page.locator(`[data-game="${game}"]`).click();
         await app.waitScreen('game');
         const first = await app.hook('L.q');
-        const [lo, hi] = GAMES[game][age];
+        const [lo, hi] = rangeOf(GAMES[game], age);
         check(`${game} for ${age}: starts at a step of that age`, first && first.tier >= lo && first.tier <= hi, JSON.stringify(first));
         const q = await playRound();
         const stars = Number(await page.locator('.results').getAttribute('data-stars'));
@@ -267,7 +266,7 @@ const top = (game) => Math.max(...Object.values(GAMES[game]).map((b) => b[1]));
       }
     }
     await toProfiles();
-    await app.play('Toets', '9-11', 'hard');
+    await app.play('Toets', '4-5', 'hard');
     for (const game of ['seqmem', 'mirror', 'magic', 'timeline']) {
       await page.evaluate((g) => { window.__leerland.q = null; location.hash = `#/game/${g}`; }, game);
       await page.waitForFunction((g) => window.__leerland.q && window.__leerland.q.game === g, game);

@@ -83,7 +83,7 @@ const section = (name) => console.log(`- ${name}`);
     section('a farm from before the mine');
     await app.firstRun({ lang: 'af', children: [['Toets', 'lion']] });
     await page.evaluate(() => { location.hash = '#/profiles'; });
-    await app.play('Toets', '6-8', 'normal');
+    await app.play('Toets', '2-3', 'normal');
     await app.openFarm();
     await page.evaluate(() => window.__leerland.farmApi.still(true));
     // level 1: no mine button yet
@@ -94,7 +94,7 @@ const section = (name) => console.log(`- ${name}`);
       stars: 300,
       farm: { xp: 2500, mats: { wood: 80, stone: 80, plank: 60, brick: 40, clay: 5 }, workers: [miner(900), miner(901)], nextId: 950, seenLevel: 30, welcomed: true, mine: undefined },
     });
-    await app.play('Toets', '6-8', 'normal');
+    await app.play('Toets', '2-3', 'normal');
     await app.openFarm();
     await page.evaluate(() => window.__leerland.farmApi.still(true));
     const f0 = await app.farm();
@@ -164,7 +164,7 @@ const section = (name) => console.log(`- ${name}`);
         },
       },
     });
-    await app.play('Toets', '6-8', 'normal');
+    await app.play('Toets', '2-3', 'normal');
     await app.openFarm();
     await page.evaluate(() => window.__leerland.farmApi.still(true));
     await page.locator('.farm-tool[data-tool="mine"]').click();

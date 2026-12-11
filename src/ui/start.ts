@@ -27,7 +27,7 @@ export function startScreen(): Screen {
       age = a as GradeBand;
       draw();
       void say(t(GRADE_SAY[a]));
-    }, pic(GRADE_PIC[a]), h('span', { class: 'level-big' }, GRADE_LABEL[a]), h('span', { class: 'level-name' }, t(GRADE_SAY[a])));
+    }, pic(GRADE_PIC[a]), h('span', { class: 'level-big' }, GRADE_LABEL[a]), h('span', { class: 'grade-name' }, t(GRADE_SAY[a])));
     b.dataset.age = a;
     ages.append(b);
   }

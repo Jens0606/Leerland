@@ -29,7 +29,7 @@ const section = (name) => console.log(`- ${name}`);
     await toProfiles();
     await page.locator('.profile-card', { hasText: 'Toets' }).click();
     await app.waitScreen('start');
-    await page.locator('[data-age="9-11"]').click();
+    await page.locator('[data-age="4-5"]').click();
     await page.locator('.btn.play').click();
     await app.waitScreen('map');
 
@@ -141,7 +141,7 @@ const section = (name) => console.log(`- ${name}`);
     section('younger children, fewer questions');
     await page.evaluate(async () => {
       const L = window.__leerland;
-      L.state.profile.age = '3-5';
+      L.state.profile.age = '1';
     });
     await page.goto(page.url().split('#')[0] + '#/game/bible/creation/q');
     await page.waitForSelector('.tale-q', { timeout: 15000 }).catch(() => {});

@@ -92,9 +92,9 @@ const section = (name) => console.log(`- ${name}`);
     await toProfiles();
 
     // The little one first, so that she has her own level.
-    await app.play('Maatjie', '3-5', 'gentle');
+    await app.play('Maatjie', '1', 'gentle');
     await toProfiles();
-    await app.play('Toets', '6-8', 'normal');
+    await app.play('Toets', '2-3', 'normal');
     const people = await profiles();
     const me = people.find((p) => p.name === 'Toets');
     const little = people.find((p) => p.name === 'Maatjie');
@@ -133,7 +133,7 @@ const section = (name) => console.log(`- ${name}`);
         wide: document.documentElement.scrollWidth - innerWidth,
         small: [...document.querySelectorAll('button')].filter((b) => b.getBoundingClientRect().width > 0 && (b.getBoundingClientRect().width < 40 || b.getBoundingClientRect().height < 40)).length,
       }));
-      check('the brother or sister, and a friend of every age', r.partners.join(' ') === `${little.id} guest-3-5 guest-6-8 guest-9-11`, r.partners.join(' '));
+      check('the brother or sister, and a friend of every age', r.partners.join(' ') === `${little.id} guest-1 guest-2-3 guest-4-5 guest-6-7`, r.partners.join(' '));
       check('the sister is shown by her name', r.names.join() === 'Maatjie', r.names.join());
       check('the picker fits the width and nothing is tiny', r.wide <= 0 && r.small === 0, `${r.wide}/${r.small}`);
       await app.shot('who');
@@ -149,7 +149,7 @@ const section = (name) => console.log(`- ${name}`);
       await waitDuel('tug');
       await sleep(600);
       let d = await duel();
-      check('the match has two sides, at their own levels', d.players.length === 2 && d.players[0].age === '6-8' && d.players[1].age === '3-5', JSON.stringify(d.players));
+      check('the match has two sides, at their own levels', d.players.length === 2 && d.players[0].age === '2-3' && d.players[1].age === '1', JSON.stringify(d.players));
       check('the rule is read out once', (await spoken()).slice(before.length).filter((x) => /trek die tou/i.test(x) || /Elkeen het sy eie kant\. Elke regte/.test(x)).length >= 1);
       const sums = await page.evaluate(() => [...document.querySelectorAll('.duel-side')].map((s) => ({ sum: s.querySelector('.tug-stage').textContent, count: s.querySelectorAll('.tug-count img').length, options: s.querySelectorAll('.tug-option').length })));
       check('the older one has a sum, the younger one things to count', /[+−×]/.test(sums[0].sum) && sums[0].count === 0 && sums[1].count >= 1 && sums[1].sum === '', JSON.stringify(sums));
@@ -205,9 +205,9 @@ const section = (name) => console.log(`- ${name}`);
 
     section('tug of war with a friend: nothing is stored for a friend');
     {
-      await toMatch('tug', 'guest-9-11');
+      await toMatch('tug', 'guest-4-5');
       let d = await duel();
-      check('the friend is a guest at their own level', d.players[1].id === null && d.players[1].age === '9-11');
+      check('the friend is a guest at their own level', d.players[1].id === null && d.players[1].age === '4-5');
       for (let i = 0; i < 5 && !(await duel()).over; i++) {
         const cur = await duel();
         const n = cur.scores[1];
@@ -357,14 +357,14 @@ const section = (name) => console.log(`- ${name}`);
 
     section('two children of the same age');
     {
-      await toHash('#/game/four/guest-6-8');
+      await toHash('#/game/four/guest-2-3');
       await page.waitForFunction(() => window.__leerland.duel && window.__leerland.duel.game === 'four', null, { timeout: 10000 });
-      check('same age: both need four', await page.evaluate(() => [...document.querySelectorAll('.duel-need')].map((e) => e.dataset.need).join() === '4,4'));
+      check('same grade: both need four', await page.evaluate(() => [...document.querySelectorAll('.duel-need')].map((e) => e.dataset.need).join() === '4,4'));
       await layout('four in a row, same age');
-      await toHash('#/game/four/guest-3-5');
+      await toHash('#/game/four/guest-1');
       await sleep(500);
-      // me at 6-8 against a 3-5: 4 and 3 again; a 3-5 against a 3-5 would be a smaller board (see the unit tests)
-      check('a friend of three to five: the friend needs three', await page.evaluate(() => [...document.querySelectorAll('.duel-need')].map((e) => e.dataset.need).join() === '4,3'));
+      // me at Grades 2-3 against Grade 1: 4 and 3 again; Grade 1 against Grade 1 would be a smaller board (see the unit tests)
+      check('a friend in Grade 1: the friend needs three', await page.evaluate(() => [...document.querySelectorAll('.duel-need')].map((e) => e.dataset.need).join() === '4,3'));
     }
 
     section('a profile or a friend that does not exist leads back to the choice');
@@ -377,14 +377,14 @@ const section = (name) => console.log(`- ${name}`);
     section('English');
     {
       await toProfiles();
-      await app.play('Toets', '9-11', 'hard');
+      await app.play('Toets', '4-5', 'hard');
       await page.locator('[data-lang="en"]').first().click().catch(() => undefined);
       await sleep(500);
-      await toMatch('tug', 'guest-6-8');
+      await toMatch('tug', 'guest-2-3');
       const d = await duel();
-      check('the older one has bigger sums at the challenge level', d.players[0].age === '9-11');
-      await layout('tug of war, 9-11 against 6-8');
-      await app.shot('tug-9-11');
+      check('the older one has bigger sums at the challenge level', d.players[0].age === '4-5');
+      await layout('tug of war, Grades 4-5 against 2-3');
+      await app.shot('tug-4-5');
     }
 
     section('choosing who plays, whose turn it is, facing each other, and finding it first');
@@ -394,7 +394,7 @@ const section = (name) => console.log(`- ${name}`);
       await tap(`.together-seat[data-seat="0"] [data-profile="${me.id}"]`);
       check('one seat alone is not enough', await page.locator('.together-play').isDisabled());
       await page.locator('.together-seat[data-seat="1"] .together-guest-name').fill('Pieter');
-      await tap('.together-seat[data-seat="1"] [data-guest-age="9-11"]');
+      await tap('.together-seat[data-seat="1"] [data-guest-age="4-5"]');
       check('a profile and a visiting friend can play', !(await page.locator('.together-play').isDisabled()));
       await tap('.together-play');
       await app.waitScreen('island');
@@ -403,7 +403,7 @@ const section = (name) => console.log(`- ${name}`);
       await waitDuel('four');
       await sleep(500);
       let d = await duel();
-      check('the match starts at once with the chosen pair', d.players.length === 2 && d.players[1].id === null && d.players[1].age === '9-11', JSON.stringify(d.players));
+      check('the match starts at once with the chosen pair', d.players.length === 2 && d.players[1].id === null && d.players[1].age === '4-5', JSON.stringify(d.players));
       check('the turn banner shows a name', await page.evaluate(() => /Toets|Pieter/.test(document.querySelector('.duel').dataset.turnName || '')));
       const l0 = await page.evaluate(() => document.querySelector('.duel').dataset.layout);
       await tap('.layout-btn');

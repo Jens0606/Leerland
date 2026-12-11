@@ -30,7 +30,7 @@ const section = (name) => console.log(`- ${name}`);
     await page.locator('.profile-card', { hasText: 'Toets' }).click();
     await app.waitScreen('start');
     check('no difficulty row', (await page.locator('[data-challenge]').count()) === 0);
-    await page.locator('[data-age="6-8"]').click();
+    await page.locator('[data-age="2-3"]').click();
     await page.locator('.btn.play').click();
     await app.waitScreen('map');
 

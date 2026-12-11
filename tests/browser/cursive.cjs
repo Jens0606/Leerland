@@ -133,13 +133,13 @@ const top = (game) => Math.max(...Object.values(GAMES[game]).map((b) => b[1]));
       await app.waitScreen('profiles');
       return shown;
     };
-    for (const [age, want, not] of [['3-5', ['penpattern'], ['cursive', 'joinwrite']], ['6-8', ['cursive', 'joinwrite', 'penpattern'], []], ['9-11', ['cursive', 'joinwrite'], ['penpattern']]]) {
+    for (const [age, want, not] of [['1', ['cursive', 'joinwrite', 'penpattern'], []], ['2-3', ['cursive', 'joinwrite', 'penpattern'], []], ['4-5', ['cursive', 'joinwrite'], ['penpattern']], ['6-7', ['cursive', 'joinwrite'], ['penpattern']]]) {
       const shown = await gamesOf(age);
       check(`${age}: has ${want.join(', ')}`, want.every((g) => shown.includes(g)), shown.join(' '));
       check(`${age}: has none of ${not.join(', ') || '-'}`, not.every((g) => !shown.includes(g)), shown.join(' '));
     }
 
-    await app.play('Toets', '6-8', 'normal');
+    await app.play('Toets', '2-3', 'normal');
     section('every step: it fits, and the right writing is taken');
     for (const game of Object.keys(GAMES)) {
       for (let tier = 1; tier <= top(game); tier++) {
