@@ -55,7 +55,7 @@ const drawing = (): Promise<typeof import('../draw/views')> => import('../draw/v
 import { levelMapScreen } from '../ui/levelmap';
 import { mapsOn, setPlayContext } from './levelplay';
 import { GAMES } from './registry';
-import { CHALLENGES, type Challenge } from '../levels';
+import { normChallenge } from '../levels';
 import { openBible } from '../bible/view';
 import { openDuel } from './duel/view';
 import { DUEL_GAMES, type DuelGame } from './duel/logic';
@@ -185,7 +185,7 @@ export function registerGames(): void {
         // (the tests of single games switch the map off)
         if (!mapsOn()) return round(args);
         if (args[0] === 'play') {
-          const setting = CHALLENGES.includes(args[1] as Challenge) ? (args[1] as Challenge) : 'gentle';
+          const setting = normChallenge(args[1]);
           setPlayContext({ game: g.id, setting, level: Math.max(1, Math.min(100, Number(args[2]) || 1)) });
           return round([]);
         }

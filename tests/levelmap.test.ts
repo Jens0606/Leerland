@@ -5,14 +5,16 @@ import { awardMilestone, type Collection } from '../src/content/stickers';
 const BANDS: TierBands = { '3-5': [1, 4], '6-8': [2, 8], '9-11': [4, 14] };
 
 describe('difficulty of a level', () => {
-  it('rises a very little with each level', () => {
+  it('rises a very little with each level (a quarter of a percent), also from one tier to the next', () => {
     for (const c of CHALLENGES) for (let l = 1; l < LEVELS; l++) {
-      const step = difficulty(c, l + 1) / difficulty(c, l) - 1;
-      expect(step).toBeGreaterThan(0);
-      expect(step).toBeLessThan(0.005);
+      expect(difficulty(c, l + 1) / difficulty(c, l) - 1).toBeCloseTo(0.0025, 9);
     }
+    // the first level of Medium is a bit harder than the last of Easy, and so on up
+    expect(difficulty('normal', 1)).toBeGreaterThan(difficulty('gentle', LEVELS));
+    expect(difficulty('normal', 1) / difficulty('gentle', LEVELS) - 1).toBeCloseTo(0.0025, 9);
+    expect(difficulty('hard', 1)).toBeGreaterThan(difficulty('normal', LEVELS));
   });
-  it('a new setting is 20 to 30 percent harder than the one before', () => {
+  it('a new tier is 20 to 30 percent harder than the one before at the same level', () => {
     expect(SETTING_STEP).toBeGreaterThanOrEqual(0.2);
     expect(SETTING_STEP).toBeLessThanOrEqual(0.3);
     for (let i = 1; i < CHALLENGES.length; i++) {
@@ -24,11 +26,18 @@ describe('difficulty of a level', () => {
   });
   it('the climb runs from 0 to 1, and the tier follows it inside the band', () => {
     expect(climb('gentle', 1)).toBeCloseTo(0, 9);
-    expect(climb('extreme', LEVELS)).toBeCloseTo(1, 9);
+    expect(climb('hard', LEVELS)).toBeCloseTo(1, 9);
+    // Easy is the lower third of the climb, Medium the middle third, Hard the top third
+    expect(climb('gentle', LEVELS)).toBeLessThan(1 / 3);
+    expect(climb('normal', 1)).toBeGreaterThan(climb('gentle', LEVELS));
+    expect(climb('normal', 1)).toBeLessThan(0.34);
+    expect(climb('normal', LEVELS)).toBeLessThan(2 / 3);
+    expect(climb('hard', 1)).toBeGreaterThan(climb('normal', LEVELS));
+    expect(climb('hard', 1)).toBeLessThan(0.67);
     for (const age of ['3-5', '6-8', '9-11'] as const) {
       const [lo, hi] = BANDS[age];
       expect(tierAt(BANDS, age, 'gentle', 1)).toBeCloseTo(lo, 9);
-      expect(tierAt(BANDS, age, 'extreme', LEVELS)).toBeCloseTo(hi, 9);
+      expect(tierAt(BANDS, age, 'hard', LEVELS)).toBeCloseTo(hi, 9);
       let last = 0;
       for (const c of CHALLENGES) for (let l = 1; l <= LEVELS; l++) {
         const t = tierAt(BANDS, age, c, l);

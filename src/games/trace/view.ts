@@ -68,7 +68,7 @@ export function strokePoints(ch: string): Point[][] {
 
 /** How far from the line still counts, in letter units, before the screen size is taken into account. */
 export function baseTolerance(age: string, challenge: string, mode: Mode): number {
-  const byChallenge = ({ gentle: 15, normal: 12, hard: 9.5, veryhard: 8.5, extreme: 7.5 } as Record<string, number>)[challenge] ?? 12;
+  const byChallenge = ({ gentle: 15, normal: 12, hard: 9 } as Record<string, number>)[challenge] ?? 12;
   return (byChallenge + (age === '3-5' ? 2 : 0)) * (mode === 'free' || mode === 'memory' ? 1.4 : 1);
 }
 

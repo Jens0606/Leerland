@@ -59,7 +59,7 @@ export function highestBeaten(p: ChessProgress): number {
 }
 
 /** The setting a game against this level is paid as: the harder the bot, the bigger the bonus (see wallet.ts). */
-export const BOT_SETTING: Challenge[] = ['gentle', 'gentle', 'normal', 'normal', 'hard', 'veryhard', 'veryhard', 'extreme'];
+export const BOT_SETTING: Challenge[] = ['gentle', 'gentle', 'normal', 'normal', 'hard', 'hard', 'hard', 'hard'];
 export const settingOfBot = (level: number): Challenge => BOT_SETTING[Math.max(1, Math.min(8, level)) - 1];
 
 /** A game that ends before this many moves of the child is too short to be paid much. */

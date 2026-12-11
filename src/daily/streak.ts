@@ -85,8 +85,8 @@ export const STREAK_REWARDS: StreakReward[] = [
   { days: 3, stars: 2, setting: 'gentle' },
   { days: 7, stars: 4, setting: 'normal' },
   { days: 14, stars: 6, setting: 'hard' },
-  { days: 30, stars: 10, setting: 'veryhard' },
-  { days: 100, stars: 20, setting: 'extreme' },
+  { days: 30, stars: 10, setting: 'hard' },
+  { days: 100, stars: 20, setting: 'hard' },
 ];
 
 /** The reward for reaching exactly this many days (nothing for the others). */

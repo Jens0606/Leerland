@@ -23,7 +23,7 @@ describe('the challenges: what there is', () => {
     for (const id of ['hang', 'fork', 'back', 'pin', 'skew', 'disc'] as const) expect(puzzlesOf(id).length, id).toBeGreaterThanOrEqual(10);
     expect(puzzlesOf('end').length).toBeGreaterThanOrEqual(15);
     // the packs come in order of difficulty: what they pay never goes down
-    const order = ['gentle', 'normal', 'hard', 'veryhard', 'extreme'];
+    const order = ['gentle', 'normal', 'hard'];
     PACKS.reduce((prev, p) => {
       expect(order.indexOf(p.setting)).toBeGreaterThanOrEqual(prev);
       return order.indexOf(p.setting);

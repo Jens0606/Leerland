@@ -1,4 +1,4 @@
-// Checks the five levels, the points, the stickers, the sticker book and "my journey" in a real browser:
+// Checks the three levels, the points, the stickers, the sticker book and "my journey" in a real browser:
 //   node tests/browser/levels.cjs [width height]     (needs the built site to be served, see lib.cjs)
 const { open } = require('./lib.cjs');
 const kit = require('./kit.cjs');
@@ -26,7 +26,7 @@ const section = (name) => console.log(`- ${name}`);
     await page.evaluate(() => localStorage.removeItem('leerland-unlock-all'));
     await app.firstRun({ lang: 'en', children: [['Toets', 'lion']] });
 
-    section('five levels, earned one by one');
+    section('three levels, earned one by one');
     {
       await toProfiles();
       await page.locator('.profile-card', { hasText: 'Toets' }).click();
@@ -36,8 +36,8 @@ const section = (name) => console.log(`- ${name}`);
         names: [...document.querySelectorAll('.level-name')].map((e) => e.textContent),
         wide: document.documentElement.scrollWidth - innerWidth,
       }));
-      check('five levels, only the first open', r.levels.join(' ') === 'gentle normal:locked hard:locked veryhard:locked extreme:locked', r.levels.join(' '));
-      check('named easy to extremely hard', r.names.join(',') === 'Easy,Medium,Hard,Very hard,Extremely hard', r.names.join(','));
+      check('three levels, only the first open', r.levels.join(' ') === 'gentle normal:locked hard:locked', r.levels.join(' '));
+      check('named Easy, Medium, Hard', r.names.join(',') === 'Easy,Medium,Hard', r.names.join(','));
       check('the start screen fits the width', r.wide <= 0, String(r.wide));
       await page.locator('[data-challenge="hard"]').click();
       check('a locked level cannot be chosen', await page.evaluate(() => document.querySelector('[data-challenge="hard"]').classList.contains('on') === false && document.querySelector('[data-challenge="gentle"]').classList.contains('on')));

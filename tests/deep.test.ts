@@ -78,13 +78,13 @@ describe('the levels of a course', () => {
     expect(spotOf(10, 11)).toEqual({ unit: 1, k: 0, len: 10 });
   });
   it('rises with the level in the unit and with the setting', () => {
-    const at = (k: number, setting: 'gentle' | 'hard' | 'extreme') => hardnessOf({ unit: 0, k, len: 5 }, setting, '9-11');
+    const at = (k: number, setting: 'gentle' | 'normal' | 'hard') => hardnessOf({ unit: 0, k, len: 5 }, setting, '9-11');
     expect(at(1, 'gentle')).toBeLessThan(at(4, 'gentle'));
-    expect(at(2, 'gentle')).toBeLessThan(at(2, 'hard'));
-    expect(at(2, 'hard')).toBeLessThan(at(2, 'extreme'));
+    expect(at(2, 'gentle')).toBeLessThan(at(2, 'normal'));
+    expect(at(2, 'normal')).toBeLessThan(at(2, 'hard'));
     expect(at(0, 'gentle')).toBeLessThan(2);
-    expect(at(4, 'extreme')).toBe(5);
-    expect(hardnessOf({ unit: 0, k: 4, len: 5 }, 'extreme', '6-8')).toBeLessThanOrEqual(3.5);
+    expect(at(4, 'hard')).toBe(5);
+    expect(hardnessOf({ unit: 0, k: 4, len: 5 }, 'hard', '6-8')).toBeLessThanOrEqual(3.5);
     expect(roundSize('6-8')).toBe(8);
     expect(roundSize('9-11')).toBe(10);
   });

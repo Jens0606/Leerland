@@ -7,26 +7,36 @@
 import type { SayKey } from './i18n';
 
 export type AgeBand = '3-5' | '6-8' | '9-11';
-/** easy, medium, hard, very hard, extremely hard (the ids of the first three are older than the names) */
-export type Challenge = 'gentle' | 'normal' | 'hard' | 'veryhard' | 'extreme';
+/**
+ * The three tiers: Easy, Medium, Hard (the ids are older than the names). Each has a map of 100 levels.
+ * Older saves also knew 'veryhard' and 'extreme': those are read as 'hard' (see `normChallenge`).
+ */
+export type Challenge = 'gentle' | 'normal' | 'hard';
+/** What an older save may hold: the three tiers and the two that were dropped. */
+export type LegacyChallenge = Challenge | 'veryhard' | 'extreme';
 
 export const AGE_BANDS: AgeBand[] = ['3-5', '6-8', '9-11'];
-export const CHALLENGES: Challenge[] = ['gentle', 'normal', 'hard', 'veryhard', 'extreme'];
+export const CHALLENGES: Challenge[] = ['gentle', 'normal', 'hard'];
+
+/** Any stored or typed tier name as one of the three ('veryhard' and 'extreme' of older saves are 'hard'). */
+export function normChallenge(c: unknown): Challenge {
+  return c === 'normal' ? 'normal' : c === 'hard' || c === 'veryhard' || c === 'extreme' ? 'hard' : 'gentle';
+}
 
 /** What every round pays extra at each level (a share of the points). */
-export const LEVEL_BONUS: Record<Challenge, number> = { gentle: 0, normal: 0.1, hard: 0.2, veryhard: 0.3, extreme: 0.4 };
+export const LEVEL_BONUS: Record<Challenge, number> = { gentle: 0, normal: 0.15, hard: 0.3 };
 
 /** Rounds with three stars that unlock the next level (at the one before it). */
-export const UNLOCK_THREES: Record<Challenge, number> = { gentle: 0, normal: 3, hard: 5, veryhard: 8, extreme: 12 };
+export const UNLOCK_THREES: Record<Challenge, number> = { gentle: 0, normal: 3, hard: 6 };
 
-/** Hard and above run against the clock (if a parent allows it). */
-export const levelRank = (c: Challenge): number => CHALLENGES.indexOf(c);
+/** Hard runs against the clock (if a parent allows it). */
+export const levelRank = (c: Challenge | LegacyChallenge): number => CHALLENGES.indexOf(normChallenge(c));
 
 export const AGE_SAY: Record<AgeBand, SayKey> = { '3-5': 'age35', '6-8': 'age68', '9-11': 'age911' };
 export const AGE_LABEL: Record<AgeBand, string> = { '3-5': '3–5', '6-8': '6–8', '9-11': '9–11' };
-export const CHALLENGE_SAY: Record<Challenge, SayKey> = { gentle: 'gentle', normal: 'normal', hard: 'hard', veryhard: 'veryhard', extreme: 'extreme' };
+export const CHALLENGE_SAY: Record<Challenge, SayKey> = { gentle: 'gentle', normal: 'normal', hard: 'hard' };
 /** The picture for each challenge level: tortoise, rabbit, leopard. */
-export const CHALLENGE_PIC: Record<Challenge, string> = { gentle: 'turtle', normal: 'rabbit', hard: 'leopard', veryhard: 'tiger', extreme: 'dragon' };
+export const CHALLENGE_PIC: Record<Challenge, string> = { gentle: 'turtle', normal: 'rabbit', hard: 'leopard' };
 
 export interface Level {
   age: AgeBand;
@@ -45,7 +55,8 @@ export interface TierRange {
 export function tierRange(bands: TierBands, level: Level): TierRange {
   const [min, max] = bands[level.age];
   const span = max - min;
-  const part = { gentle: 0, normal: 0.3, hard: 0.6, veryhard: 0.8, extreme: 1 }[level.challenge];
+  // Easy starts at the bottom of the climb, Medium a third of the way up, Hard two thirds up
+  const part = { gentle: 0, normal: 1 / 3, hard: 2 / 3 }[level.challenge];
   return { min, max, start: Math.round(min + span * part) };
 }
 
@@ -71,7 +82,7 @@ export function nextTier(current: number, result: RoundResult, range: TierRange,
 /** Stars for a round of questions. Finishing always earns one. */
 export function roundStars(result: RoundResult, challenge: Challenge): 1 | 2 | 3 {
   const accuracy = result.total === 0 ? 0 : result.firstTry / result.total;
-  const [three, two] = challenge === 'gentle' ? [0.7, 0.4] : challenge === 'veryhard' ? [0.9, 0.7] : challenge === 'extreme' ? [0.95, 0.8] : [0.85, 0.6];
+  const [three, two] = challenge === 'gentle' ? [0.7, 0.4] : challenge === 'hard' ? [0.9, 0.65] : [0.85, 0.6];
   return accuracy >= three ? 3 : accuracy >= two ? 2 : 1;
 }
 
@@ -87,7 +98,7 @@ export function isTimed(level: Level, timersAllowed: boolean): boolean {
 
 /** Shorter clocks at the top levels. */
 export function clockFactor(c: Challenge): number {
-  return c === 'veryhard' ? 0.85 : c === 'extreme' ? 0.7 : 1;
+  return c === 'hard' ? 0.85 : 1;
 }
 
 /** How many levels a child may choose (the first always). Levels already in use stay open. */
@@ -99,20 +110,23 @@ export function levelsOpen(threes: Partial<Record<Challenge, number>> | undefine
 
 // ----- The map of 100 levels -----
 //
-// Every activity has a map of levels 1 to 100 for each of the five difficulty
-// settings. Every level is a very little harder than the one before it; a new
-// setting is about a quarter harder than the one below it. Written as a sum:
+// Every activity has a map of levels 1 to 100 for each of the three tiers (Easy,
+// Medium, Hard): three hundred levels in one climb. Every level is a very little
+// harder than the one before it (0.25%), also from the last level of one tier to
+// the first of the next, so the first level of Medium is a bit harder than the
+// last of Easy. Written as a sum, with n = 100 × (the tier, 0 to 2) + level − 1:
 //
-//   difficulty = 1.25 ^ (the setting, 0 to 4) × (1 + 0.25 × (level − 1) / 99)
+//   difficulty = 1.0025 ^ n
 //
-// so one level is 0.25% harder, and level 100 of one setting is as hard as
-// level 1 of the next one (the settings run on into each other).
+// Easy covers the lower third of the climb, Medium the middle third, Hard the top third.
 
 export const LEVELS = 100;
 /** The most a map can hold (the Bible's map has more stories than a map of levels has levels). */
 export const LEVEL_CAP = 500;
-/** How much harder a setting is than the one below it (a quarter: between a fifth and a third). */
-export const SETTING_STEP = 0.25;
+/** How much harder a level is than the one before it (a quarter of a percent). */
+export const LEVEL_STEP = 0.0025;
+/** How much harder a tier is than the one below it at the same level: a hundred steps of 0.25% (about 28%). */
+export const SETTING_STEP = Math.pow(1 + LEVEL_STEP, 100) - 1;
 /** A level at which the next setting opens: it has to be passed. */
 export const OPEN_AFTER = 50;
 /** A sticker for every this many levels. */
@@ -120,12 +134,12 @@ export const STICKER_EVERY = 10;
 
 export function difficulty(challenge: Challenge, level: number): number {
   const l = Math.max(1, Math.min(LEVELS, level));
-  return Math.pow(1 + SETTING_STEP, levelRank(challenge)) * (1 + (SETTING_STEP * (l - 1)) / (LEVELS - 1));
+  return Math.pow(1 + LEVEL_STEP, levelRank(challenge) * LEVELS + l - 1);
 }
 
 /** Where a level lies on the whole climb from the easiest level (0) to the hardest (1). */
 export function climb(challenge: Challenge, level: number): number {
-  const top = difficulty('extreme', LEVELS);
+  const top = difficulty('hard', LEVELS);
   return Math.log(difficulty(challenge, level)) / Math.log(top);
 }
 
@@ -157,6 +171,33 @@ export interface GameLevels {
 }
 
 export const newGameLevels = (): GameLevels => ({ setting: 'gentle', reached: {} });
+
+/**
+ * Old saves had five settings: 'veryhard' and 'extreme' are now part of 'hard', and the progress
+ * of all three is merged into 'hard' (the furthest of them counts).
+ */
+export function normGameLevels(g: GameLevels | undefined): GameLevels {
+  if (!g) return newGameLevels();
+  const reached: Partial<Record<Challenge, number>> = {};
+  for (const [k, v] of Object.entries(g.reached ?? {})) {
+    if (typeof v !== 'number') continue;
+    const c = normChallenge(k);
+    reached[c] = Math.max(reached[c] ?? 0, v);
+  }
+  return { setting: normChallenge(g.setting), reached };
+}
+
+/** The same for a count per setting (rounds with three stars). */
+export function normCounts(c: Partial<Record<string, number>> | undefined): Partial<Record<Challenge, number>> | undefined {
+  if (!c) return c as undefined;
+  const out: Partial<Record<Challenge, number>> = {};
+  for (const [k, v] of Object.entries(c)) {
+    if (typeof v !== 'number') continue;
+    const n = normChallenge(k);
+    out[n] = Math.max(out[n] ?? 0, v);
+  }
+  return out;
+}
 
 /** The level a child plays next in a setting (the first, until something is passed). */
 export const reachedIn = (g: GameLevels | undefined, c: Challenge): number => Math.max(1, Math.min(LEVEL_CAP, g?.reached[c] ?? 1));

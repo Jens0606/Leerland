@@ -25,7 +25,7 @@ export interface Player {
 }
 
 const AGE_ORDER: Record<AgeBand, number> = { '3-5': 0, '6-8': 1, '9-11': 2 };
-const STEP: Record<Challenge, number> = { gentle: 0, normal: 1, hard: 2, veryhard: 2, extreme: 2 };
+const STEP: Record<Challenge, number> = { gentle: 0, normal: 1, hard: 2 };
 
 export const younger = (a: AgeBand, b: AgeBand): boolean => AGE_ORDER[a] < AGE_ORDER[b];
 export const youngest = (a: AgeBand, b: AgeBand): AgeBand => (younger(b, a) ? b : a);

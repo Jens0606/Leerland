@@ -5,7 +5,7 @@ import { go, state, type Screen } from '../app';
 import { listRounds, type RoundRecord } from '../db';
 import { GAMES, ISLANDS } from '../games/registry';
 import { t, ui } from '../i18n';
-import { CHALLENGES, CHALLENGE_PIC, CHALLENGE_SAY, type Challenge } from '../levels';
+import { CHALLENGES, CHALLENGE_PIC, CHALLENGE_SAY, normChallenge, type Challenge } from '../levels';
 import { say } from '../voice/player';
 import { h, pic } from './dom';
 import { playerChip, topBar } from './common';
@@ -13,12 +13,13 @@ import { playerChip, topBar } from './common';
 /** For each game: the rounds played, and at which levels three stars were had. */
 export function journeyOf(rounds: RoundRecord[]): Map<string, { rounds: number; threes: Record<Challenge, number>; played: Record<Challenge, number> }> {
   const out = new Map<string, { rounds: number; threes: Record<Challenge, number>; played: Record<Challenge, number> }>();
-  const zero = (): Record<Challenge, number> => ({ gentle: 0, normal: 0, hard: 0, veryhard: 0, extreme: 0 });
+  const zero = (): Record<Challenge, number> => ({ gentle: 0, normal: 0, hard: 0 });
   for (const r of rounds) {
     const j = out.get(r.game) ?? { rounds: 0, threes: zero(), played: zero() };
     j.rounds++;
-    j.played[r.challenge]++;
-    if (r.stars === 3) j.threes[r.challenge]++;
+    const c = normChallenge(r.challenge);
+    j.played[c]++;
+    if (r.stars === 3) j.threes[c]++;
     out.set(r.game, j);
   }
   return out;

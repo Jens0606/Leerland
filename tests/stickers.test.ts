@@ -12,10 +12,10 @@ describe('stickers', () => {
   });
 
   it('start grey on the easy level and are better at harder levels', () => {
-    expect(CHALLENGES.map((c) => TIER_OF[c])).toEqual([0, 1, 2, 3, 3]);
+    expect(CHALLENGES.map((c) => TIER_OF[c])).toEqual([0, 1, 2]);
     const col: Collection = {};
     const tiers = CHALLENGES.map((c) => award(col, 'sums', c, '9-11', 'boy')!.sticker.tier);
-    expect(tiers).toEqual([0, 1, 2, 3, 3]);
+    expect(tiers).toEqual([0, 1, 2]);
   });
 
   it('are made better when a collection is full: the weakest one first, never worse', () => {
@@ -29,7 +29,7 @@ describe('stickers', () => {
     for (let i = 0; i < 49; i++) award(col, 'count', 'normal', '6-8', 'boy');
     expect(col.count.every((s) => s.tier === 1)).toBe(true);
     expect(award(col, 'count', 'normal', '6-8', 'boy')).toBeNull();
-    expect(award(col, 'count', 'extreme', '6-8', 'boy')!.sticker.tier).toBe(3);
+    expect(award(col, 'count', 'hard', '6-8', 'boy')!.sticker.tier).toBe(2);
   });
 
   it('are themed by age and by girl or boy', () => {

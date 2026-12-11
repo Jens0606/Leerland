@@ -2,7 +2,7 @@
 // the children's profiles, their stars and progress, and the settings.
 import { openDB, type DBSchema, type IDBPDatabase } from 'idb';
 import type { Avatar, Lang } from './i18n';
-import { CHALLENGES, levelsOpen, newGameLevels, passLevel, type AgeBand, type Challenge, type GameLevels } from './levels';
+import { CHALLENGES, levelsOpen, normChallenge, normCounts, normGameLevels, passLevel, type AgeBand, type Challenge, type GameLevels } from './levels';
 import { award, awardMilestone, type Award, type Collection, type Gender } from './content/stickers';
 import { credit, payout, REPEAT_WINDOW_MS, type Payout, type Pts } from './wallet';
 
@@ -133,13 +133,47 @@ export async function setValue(key: string, value: unknown): Promise<void> {
 
 // ----- profiles -----
 
+/**
+ * Older saves had five settings. 'veryhard' and 'extreme' are read as 'hard': the profile's setting,
+ * its three-star counts (the furthest counts) and the "at" of the stickers of the level maps.
+ */
+export function normProfile(p: Profile): Profile {
+  const stored = p as { challenge?: unknown };
+  const legacy = stored.challenge === 'veryhard' || stored.challenge === 'extreme' || Object.keys(p.threes ?? {}).some((k) => k === 'veryhard' || k === 'extreme');
+  const stickers = p.stickers;
+  const oldAt = stickers && Object.values(stickers).some((l) => l.some((x) => /^(veryhard|extreme):/.test(x.at ?? '')));
+  if (!legacy && !oldAt && stored.challenge && ['gentle', 'normal', 'hard'].includes(stored.challenge as string)) return p;
+  const out: Profile = { ...p, challenge: normChallenge(stored.challenge) };
+  if (p.threes) out.threes = normCounts(p.threes);
+  if (stickers && oldAt) {
+    const fixed: Collection = {};
+    for (const [game, list] of Object.entries(stickers)) {
+      const taken = new Set(list.map((x) => x.at).filter(Boolean));
+      fixed[game] = list.map((x) => {
+        const m = /^(?:veryhard|extreme):(\d+)$/.exec(x.at ?? '');
+        if (!m) return x;
+        const at = `hard:${m[1]}`;
+        if (taken.has(at)) {
+          const { at: _gone, ...rest } = x;
+          return rest;
+        }
+        taken.add(at);
+        return { ...x, at };
+      });
+    }
+    out.stickers = fixed;
+  }
+  return out;
+}
+
 export async function listProfiles(): Promise<Profile[]> {
   const all = await (await db()).getAll('profiles');
-  return all.sort((a, b) => a.createdAt - b.createdAt);
+  return all.map(normProfile).sort((a, b) => a.createdAt - b.createdAt);
 }
 
 export async function getProfile(id: string): Promise<Profile | undefined> {
-  return (await db()).get('profiles', id);
+  const p = await (await db()).get('profiles', id);
+  return p ? normProfile(p) : undefined;
 }
 
 export async function saveProfile(p: Profile): Promise<void> {
@@ -177,14 +211,14 @@ const levelsOf = (game: string, age: AgeBand) => `${game}:${age}`;
 
 export async function getGameLevels(profileId: string, game: string, age: AgeBand): Promise<GameLevels> {
   const all = ((await (await db()).get('kv', levelsKey(profileId))) as Record<string, GameLevels> | undefined) ?? {};
-  return all[levelsOf(game, age)] ?? newGameLevels();
+  return normGameLevels(all[levelsOf(game, age)]);
 }
 
 /** The level and setting of every activity of a child at one age (for the map of journeys). */
 export async function listGameLevels(profileId: string, age: AgeBand): Promise<Record<string, GameLevels>> {
   const all = ((await (await db()).get('kv', levelsKey(profileId))) as Record<string, GameLevels> | undefined) ?? {};
   const out: Record<string, GameLevels> = {};
-  for (const [k, v] of Object.entries(all)) if (k.endsWith(`:${age}`)) out[k.slice(0, -(age.length + 1))] = v;
+  for (const [k, v] of Object.entries(all)) if (k.endsWith(`:${age}`)) out[k.slice(0, -(age.length + 1))] = normGameLevels(v);
   return out;
 }
 
@@ -193,7 +227,7 @@ export async function chooseSetting(profileId: string, game: string, age: AgeBan
   const d = await db();
   const all = ((await d.get('kv', levelsKey(profileId))) as Record<string, GameLevels> | undefined) ?? {};
   const key = levelsOf(game, age);
-  all[key] = { ...(all[key] ?? newGameLevels()), setting };
+  all[key] = { ...normGameLevels(all[key]), setting };
   await d.put('kv', all, levelsKey(profileId));
 }
 
@@ -270,7 +304,8 @@ export async function saveRound(o: RoundOutcome): Promise<RoundSaved> {
   const before = await tx.objectStore('rounds').index('byProfile').getAll(o.profileId);
   const recent = before.filter((r) => r.game === o.game && now - r.at < REPEAT_WINDOW_MS).length;
   await tx.objectStore('rounds').add({ ...o.record, profileId: o.profileId, game: o.game, item: o.item, stars: o.stars, score: o.score, at: now });
-  const profile = await tx.objectStore('profiles').get(o.profileId);
+  const storedProfile = await tx.objectStore('profiles').get(o.profileId);
+  const profile = storedProfile ? normProfile(storedProfile) : undefined;
   let totalStars = o.stars;
   let paid: Payout | undefined;
   let unlocked: Challenge | undefined;
@@ -284,7 +319,7 @@ export async function saveRound(o: RoundOutcome): Promise<RoundSaved> {
       const store = tx.objectStore('kv');
       const all = ((await store.get(levelsKey(o.profileId))) as Record<string, GameLevels> | undefined) ?? {};
       const key = levelsOf(o.game, o.record.age);
-      const result = passLevel(all[key], o.record.challenge, o.level, o.stars);
+      const result = passLevel(all[key] ? normGameLevels(all[key]) : undefined, normChallenge(o.record.challenge), o.level, o.stars);
       all[key] = result.levels;
       await store.put(all, levelsKey(o.profileId));
       unlocked = result.opened;
@@ -308,5 +343,6 @@ export async function saveRound(o: RoundOutcome): Promise<RoundSaved> {
 }
 
 export async function listRounds(profileId: string): Promise<RoundRecord[]> {
-  return (await db()).getAllFromIndex('rounds', 'byProfile', profileId);
+  const all = await (await db()).getAllFromIndex('rounds', 'byProfile', profileId);
+  return all.map((r) => (r.challenge === 'gentle' || r.challenge === 'normal' || r.challenge === 'hard' ? r : { ...r, challenge: normChallenge(r.challenge) }));
 }

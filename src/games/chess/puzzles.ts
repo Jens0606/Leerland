@@ -29,9 +29,9 @@ export const PACKS: Pack[] = [
   { id: 'back', title: 'chessPackBackrank', goal: 'chessGoalBackrank', why: 'chessWhyBackrank', pic: 'brick', setting: 'normal' },
   { id: 'end', title: 'chessPackEndgame', goal: 'chessGoalLone', why: 'chessWhyMate1', pic: 'flag-in-hole', setting: 'hard' },
   { id: 'pin', title: 'chessPackPin', goal: 'chessGoalPin', why: 'chessWhyPin', pic: 'pushpin', setting: 'hard' },
-  { id: 'skew', title: 'chessPackSkewer', goal: 'chessGoalSkewer', why: 'chessWhySkewer', pic: 'dango', setting: 'veryhard' },
-  { id: 'disc', title: 'chessPackDiscovered', goal: 'chessGoalDiscovered', why: 'chessWhyDiscovered', pic: 'magic-wand', setting: 'veryhard' },
-  { id: 'm2', title: 'chessPackMate2', goal: 'chessGoalMate2', why: 'chessWhyMate1', pic: 'trophy', setting: 'extreme' },
+  { id: 'skew', title: 'chessPackSkewer', goal: 'chessGoalSkewer', why: 'chessWhySkewer', pic: 'dango', setting: 'hard' },
+  { id: 'disc', title: 'chessPackDiscovered', goal: 'chessGoalDiscovered', why: 'chessWhyDiscovered', pic: 'magic-wand', setting: 'hard' },
+  { id: 'm2', title: 'chessPackMate2', goal: 'chessGoalMate2', why: 'chessWhyMate1', pic: 'trophy', setting: 'hard' },
 ];
 
 export const packOf = (id: PackId): Pack => PACKS.find((p) => p.id === id)!;

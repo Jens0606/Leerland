@@ -59,7 +59,7 @@ const section = (name) => console.log(`- ${name}`);
     });
     check('a hundred levels', m.count === 100, String(m.count));
     check('a sticker place at every tenth', m.prizes === '10,20,30,40,50,60,70,80,90,100', m.prizes);
-    check('five settings, only the first open', m.settings === 'gentle normal:locked hard:locked veryhard:locked extreme:locked', m.settings);
+    check('three settings, only the first open', m.settings === 'gentle normal:locked hard:locked', m.settings);
     check('the child stands at level 1', m.hereLevel === '1' && /Level 1 of 100/.test(m.info) && /Play level 1/.test(m.play), `${m.hereLevel} ${m.info} ${m.play}`);
     check('and the map is scrolled to them', m.hereVisible);
     check('99 levels ahead', m.ahead === 99, String(m.ahead));

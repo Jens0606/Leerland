@@ -68,7 +68,10 @@ export interface Sticker {
 
 export type Collection = Record<string, Sticker[]>;
 
-export const TIER_OF: Record<Challenge, 0 | 1 | 2 | 3> = { gentle: 0, normal: 1, hard: 2, veryhard: 3, extreme: 3 };
+export const TIER_OF: Record<Challenge, 0 | 1 | 2 | 3> = { gentle: 0, normal: 1, hard: 2 };
+/** Sticker tiers: grey, coloured, gold. The top of the Hard map (level 50 and up, and the long streaks) is shiny. */
+export const SHINY_FROM = 50;
+export const milestoneTier = (setting: Challenge, level: number): 0 | 1 | 2 | 3 => (setting === 'hard' && level >= SHINY_FROM ? 3 : TIER_OF[setting]);
 export const TIER_NAME = ['grey', 'coloured', 'gold', 'shiny'] as const;
 
 /** A number that is always the same for the same text. */
@@ -118,7 +121,7 @@ export function awardMilestone(col: Collection, game: string, setting: Challenge
   const themes = themesFor(age, gender);
   const n = mine.length;
   const base = hashOf(game);
-  const sticker: Sticker = { theme: themes[(n + base) % themes.length], v: (base % 7) + n * 3, tier: TIER_OF[setting], at };
+  const sticker: Sticker = { theme: themes[(n + base) % themes.length], v: (base % 7) + n * 3, tier: milestoneTier(setting, level), at };
   mine.push(sticker);
   return { game, index: n, sticker, upgraded: false };
 }
