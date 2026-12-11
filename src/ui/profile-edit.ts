@@ -7,6 +7,8 @@ import { deleteProfile, newProfileId, saveProfile, type Profile } from '../db';
 import { AVATARS, lang, ui, type Avatar } from '../i18n';
 import { button, h, pic } from './dom';
 import { avatar, dialog } from './common';
+import { voiceSpeedPicker } from './voice-speed';
+import { speedFor } from '../voice/speed';
 
 export const COLOURS = ['#ffd166', '#f79d65', '#ef767a', '#c77dff', '#7fb7ff', '#56cfe1', '#80ed99', '#b5c99a'];
 
@@ -19,6 +21,8 @@ export function editProfile(existing?: Profile): Promise<Profile | null> {
       animal: existing?.animal ?? (AVATARS.find((a) => !used.has(a)) ?? AVATARS[0]),
       colour: existing?.colour ?? COLOURS[state.profiles.length % COLOURS.length],
       gender: (existing?.gender ?? 'other') as NonNullable<Profile['gender']>,
+      // stays unset until a parent chooses, so that the default of the child's band keeps following their grade
+      voiceSpeed: existing?.voiceSpeed as number | undefined,
     };
     const preview = h('div', { class: 'edit-preview' });
     const name = h('input', {
@@ -84,7 +88,7 @@ export function editProfile(existing?: Profile): Promise<Profile | null> {
     };
     async function finish() {
       const p: Profile = existing
-        ? { ...existing, name: draft.name.trim(), animal: draft.animal as Avatar, colour: draft.colour, gender: draft.gender }
+        ? { ...existing, name: draft.name.trim(), animal: draft.animal as Avatar, colour: draft.colour, gender: draft.gender, voiceSpeed: draft.voiceSpeed }
         : {
             id: newProfileId(),
             name: draft.name.trim(),
@@ -93,6 +97,7 @@ export function editProfile(existing?: Profile): Promise<Profile | null> {
             lang: lang(),
             age: '6-8',
             gender: draft.gender,
+            voiceSpeed: draft.voiceSpeed,
             challenge: 'gentle',
             stars: 0,
             spent: 0,
@@ -126,6 +131,9 @@ export function editProfile(existing?: Profile): Promise<Profile | null> {
       h('h3', {}, ui('chooseGender')),
       genders,
       h('small', {}, ui('genderHint')),
+      h('h3', {}, ui('voiceSpeed')),
+      voiceSpeedPicker(speedFor(existing ?? { age: '6-8' }), (s) => { draft.voiceSpeed = s; }),
+      h('small', {}, ui('voiceSpeedHint')),
       h('div', { class: 'dialog-actions' }, remove, button('plain', () => close(null), ui('cancel')), save),
     );
     draw();

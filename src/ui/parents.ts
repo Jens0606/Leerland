@@ -13,6 +13,8 @@ import { COLOURS } from './profile-edit';
 import { childProfiles, newTestProfile, setUnlockAll, testProfileOf } from '../testmode';
 import { reloadProfiles } from '../app';
 import { pinChooser, pinGate } from './pinpad';
+import { voiceSpeedPicker } from './voice-speed';
+import { speedFor } from '../voice/speed';
 import { editProfile } from './profile-edit';
 import { APK_URL, checkForUpdate, currentVersion, loadKnown, newerVersion, type Known } from './update';
 
@@ -155,6 +157,8 @@ export function parentsScreen(): Screen {
         toggle('voice', ui('soundVoice'), state.settings.voice, (on) => void updateSettings({ voice: on })),
         toggle('sfx', ui('soundEffects'), state.settings.sfx, (on) => void updateSettings({ sfx: on })),
         toggle('music', ui('soundMusic'), state.settings.music, (on) => void updateSettings({ music: on }), ui('soundMusicHint')),
+        h('h2', {}, ui('voiceSpeedGlobal')),
+        voiceSpeedPicker(speedFor(null, state.settings.voiceSpeed), (s) => void updateSettings({ voiceSpeed: s })),
         h('h2', {}, ui('language')),
         langs,
         h('small', {}, ui('languageHint')),

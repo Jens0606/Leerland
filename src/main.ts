@@ -30,7 +30,7 @@ import { checkForUpdate } from './ui/update';
 import { welcomeScreen } from './ui/welcome';
 import { withLesson } from './tutor';
 import { togetherScreen } from './ui/together';
-import { missingLog, playedLog, spokenLog, stopVoice } from './voice/player';
+import { getVoiceSpeed, isSpeaking, lastPlayed, missingLog, playedLog, spokenLog, stopVoice } from './voice/player';
 import { sfxLog } from './sfx';
 
 registerGames();
@@ -72,6 +72,10 @@ h0.state = state;
 h0.spoken = spokenLog;
 h0.missing = missingLog;
 h0.played = playedLog;
+/** the voice speed in use and what the last clip played was like (recorded and played length) */
+h0.voiceSpeed = getVoiceSpeed;
+h0.voiceLast = lastPlayed;
+h0.speaking = isSpeaking;
 h0.audioState = () => audio()?.state ?? 'none';
 h0.sfx = sfxLog;
 h0.back = back;
