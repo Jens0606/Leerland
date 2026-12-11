@@ -42,6 +42,18 @@ export interface Ask {
   pic?: string;
 }
 
+/** Where the national curriculum (CAPS) asks for what a unit teaches. */
+export interface CapsRef {
+  /** the school grade: 1–7 (R is 0) */
+  grade: number;
+  /** the term of the school year, 1–4, when the curriculum names one */
+  term?: 1 | 2 | 3 | 4;
+  /** the CAPS subject: 'Mathematics', 'Natural Sciences and Technology', 'Social Sciences', 'English Home Language', 'Afrikaans Huistaal', 'Life Skills' */
+  subject: string;
+  /** the topic or content area as the CAPS names it, in English (for example 'Fractions', 'Life and Living: Plants') */
+  topic: string;
+}
+
 export interface Unit {
   id: string;
   title: Both;
@@ -51,6 +63,8 @@ export interface Unit {
   pic: string;
   /** which ages meet this unit: 6-8 units are gentler and shorter; 9-11 units go deep */
   ages: Ages[];
+  /** the CAPS topics that this unit covers (for the coverage view in the parents' report) */
+  caps?: CapsRef[];
   pages: Page[];
   /** at least 24 for a 9–11 unit (hard 1–5 spread: about 4/6/6/5/3), at least 14 for a 6–8-only unit */
   asks: Ask[];
