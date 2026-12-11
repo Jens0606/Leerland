@@ -442,4 +442,112 @@ const justice: Unit = {
     Q(5, `Hoekom is dit belangrik dat regters redes vir hul uitspraak gee?`, `Why is it important that judges give reasons for their decisions?`, `Redes kan nagegaan en geappelleer word`, `Reasons can be checked and appealed`, [`Dit maak die uitspraak baie korter`, `Niemand lees ooit die regters se redes nie`, `Dit verander die wet self en vir altyd`], [`It makes the verdict much shorter`, `Nobody ever reads the judges' reasons`, `It changes the law itself for good`], `Duidelike redes laat die stelsel deursigtig wees.`, `Clear reasons make the system transparent.`),
   ],
 };
-export const UNITS_SA33: Unit[] = [meetings, sailor, elections, justice];
+
+// ───────────── Remembering ─────────────
+const WHEEL_DAYS: Array<{ id: string; m: number; d: number; r?: number; col: string; name: [string, string]; info: [string, string] }> = [
+  { id: 'hr', m: 2, d: 21, col: '#e8573d', name: [`Menseregtedag, 21 Maart`, `Human Rights Day, 21 March`], info: [`Ons onthou Sharpeville in 1960, toe die polisie op mense geskiet het wat teen onregverdige wette betoog het.`, `We remember Sharpeville in 1960, when police fired on people who were protesting against unfair laws.`] },
+  { id: 'fd', m: 3, d: 27, col: '#f2c230', name: [`Vryheidsdag, 27 April`, `Freedom Day, 27 April`], info: [`Die eerste demokratiese verkiesing in 1994.`, `The first democratic election in 1994.`] },
+  { id: 'wd', m: 4, d: 1, r: 84, col: '#4a90c9', name: [`Werkersdag, 1 Mei`, `Workers' Day, 1 May`], info: [`Ons eer werkers en hul bydrae.`, `We honour workers and their contribution.`] },
+  { id: 'yd', m: 5, d: 16, col: '#5fb58a', name: [`Jeugdag, 16 Junie`, `Youth Day, 16 June`], info: [`Ons onthou die skoolkinders van Soweto in 1976 wat vir beter onderwys opgestaan het.`, `We remember the Soweto schoolchildren of 1976 who stood up for better education.`] },
+  { id: 'wo', m: 7, d: 9, col: '#8c6bc8', name: [`Nasionale Vrouedag, 9 Augustus`, `National Women's Day, 9 August`], info: [`Ons onthou die vroue wat in 1956 na die Uniegebou gemarsjeer het.`, `We remember the women who marched to the Union Buildings in 1956.`] },
+  { id: 'hd', m: 8, d: 24, col: '#f08a4b', name: [`Erfenisdag, 24 September`, `Heritage Day, 24 September`], info: [`Ons vier ons kulture, tale en tradisies.`, `We celebrate our cultures, languages and traditions.`] },
+  { id: 'dr', m: 11, d: 16, col: '#3f9fa8', name: [`Versoeningsdag, 16 Desember`, `Day of Reconciliation, 16 December`], info: [`Ons werk aan vrede en eenheid tussen mense.`, `We work towards peace and unity among people.`] },
+];
+const wheelPos = (m: number, d: number, r: number): [number, number] => {
+  const a = (((m + (d - 1) / 30) * 30) - 90) * (Math.PI / 180);
+  return [Math.round(200 + r * Math.cos(a)), Math.round(150 + r * Math.sin(a))];
+};
+const wheelSvg =
+  `<rect x="0" y="0" width="400" height="300" fill="#f6f1e6"/>` +
+  `<circle cx="200" cy="150" r="112" fill="#fff" stroke="#333" stroke-width="2.5"/><circle cx="200" cy="150" r="64" fill="#efe5c8" stroke="#333" stroke-width="2"/>` +
+  Array.from({ length: 12 }, (_, i) => { const [x1, y1] = wheelPos(i, 1, 64); const [x2, y2] = wheelPos(i, 1, 112); return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#bbb" stroke-width="1.5"/>`; }).join('') +
+  WHEEL_DAYS.map((w) => { const [x, y] = wheelPos(w.m, w.d, w.r ?? 112); return `<circle cx="${x}" cy="${y}" r="9" fill="${w.col}" stroke="#333" stroke-width="2"/>`; }).join('') +
+  `<circle cx="200" cy="150" r="22" fill="#f2c230" stroke="#333" stroke-width="2"/>`;
+
+const remember: Unit = {
+  id: 'sa-remembering',
+  title: B(`Onthou en vier: nasionale dae, gedenkplekke en erfenis`, `Remember and celebrate: national days, memorials and heritage`),
+  blurb: B(`Sewe dae, groot gedenkplekke en hoekom ons die verlede bewaar.`, `Seven days, great memorial places and why we protect the past.`),
+  pic: 'candle',
+  ages: ['6-8', '9-11'],
+  caps: [
+    { grade: 5, term: 4, subject: 'Social Sciences', topic: 'Heritage: what we commemorate, places of significance and why we protect heritage' },
+    { grade: 6, term: 3, subject: 'Social Sciences', topic: 'Democracy and citizenship: national days and commemoration of struggle and freedom' },
+  ],
+  pages: [
+    {
+      title: B(`Onthou of vier?`, `Remember or celebrate?`),
+      pic: 'candle',
+      text: B(
+        `Ons het nasionale openbare vakansiedae wat ons help om na te dink oor ons geskiedenis. Sommige dae is vir onthou (gedenk): ons dink met respek aan mense en gebeurtenisse, dikwels ernstig of hartseer. Ander dae is vir vier: ons is bly oor wat ons het.\n\nBeide is belangrik. As ons onthou wat gebeur het, kan ons leer en regverdiger kies. As ons vier, bou ons trots en eenheid. 'n Nasionale dag is dus meer as 'n vry dag: dit is 'n dag om te dink.`,
+        `We have national public holidays that help us think about our history. Some days are for remembering (commemorating): we think respectfully about people and events, often seriously or sadly. Other days are for celebrating: we are glad about what we have.\n\nBoth matter. When we remember what happened, we can learn and choose more fairly. When we celebrate, we build pride and unity. A national day is therefore more than a day off: it is a day to think.`,
+      ),
+    },
+    {
+      title: B(`Sewe dae wat ons storie vertel`, `Seven days that tell our story`),
+      pic: 'calendar',
+      diagram: {
+        svg: wheelSvg,
+        parts: WHEEL_DAYS.map((w) => {
+          const [x, y] = wheelPos(w.m, w.d, w.r ?? 112);
+          return { id: w.id, x, y, name: B(w.name[0], w.name[1]), info: B(w.info[0], w.info[1]) };
+        }),
+      },
+      text: B(
+        `Die wiel wys die jaar, van Januarie bo tot Desember aan die einde. Elke gekleurde kol is 'n nasionale dag. 21 Maart is Menseregtedag, 27 April Vryheidsdag, 1 Mei Werkersdag, 16 Junie Jeugdag, 9 Augustus Nasionale Vrouedag, 24 September Erfenisdag en 16 Desember Versoeningsdag.\n\nTik op elke kol om te lees waaraan die dag ons herinner. Elke dag het 'n storie van moed, harde werk, eenheid of 'n stryd om regverdigheid.`,
+        `The wheel shows the year, with January at the top and December at the end. Each coloured dot is a national day. 21 March is Human Rights Day, 27 April Freedom Day, 1 May Workers' Day, 16 June Youth Day, 9 August National Women's Day, 24 September Heritage Day and 16 December the Day of Reconciliation.\n\nTap each dot to read what the day reminds us of. Each day has a story of courage, hard work, unity or a struggle for fairness.`,
+      ),
+    },
+    {
+      title: B(`Plekke van herinnering`, `Places of memory`),
+      pic: 'classical-building',
+      text: B(
+        `Sommige plekke bewaar ons verhale. Robbeneiland by Kaapstad, 'n Wêrelderfenisgebied, is waar Nelson Mandela en ander politieke gevangenes aangehou is. Constitution Hill in Johannesburg het 'n ou tronk en die Konstitusionele Hof. Die Hector Pieterson-gedenkplek in Soweto onthou 1976. Vryheidspark in Pretoria eer mense wat vir vryheid gesterf het.\n\nMuseums en gedenkplekke wys voorwerpe, foto's en stories. Hulle help ons om te verstaan wat gebeur het, sodat ons dit nie vergeet of herhaal nie.`,
+        `Some places keep our stories. Robben Island near Cape Town, a World Heritage Site, is where Nelson Mandela and other political prisoners were held. Constitution Hill in Johannesburg has an old prison and the Constitutional Court. The Hector Pieterson Memorial in Soweto remembers 1976. Freedom Park in Pretoria honours people who died for freedom.\n\nMuseums and memorials show objects, photographs and stories. They help us understand what happened, so that we do not forget it or repeat it.`,
+      ),
+    },
+    {
+      title: B(`Erfenis beskerm`, `Protecting heritage`),
+      pic: 'shield',
+      text: B(
+        `Erfenis kan net bly as ons dit beskerm. Die Wet op Nasionale Erfenishulpbronne (1999) beskerm erfenisplekke. Die Suid-Afrikaanse Erfenishulpbronne-agentskap (SAHRA) sorg daarvoor. Strukture ouer as 60 jaar word beskerm: niemand mag hulle verander of afbreek sonder toestemming nie.\n\nOns kan almal help. Besoek plaaslike museums, vra ouer mense vir hul stories, skryf dit neer, en moenie rotsskilderye of ou geboue beskadig nie. Gemeenskappe en skole kan 'n erfenisroete in hul eie omgewing maak.`,
+        `Heritage can only last if we protect it. The National Heritage Resources Act (1999) protects heritage places. The South African Heritage Resources Agency (SAHRA) takes care of this. Structures older than 60 years are protected: nobody may change or demolish them without permission.\n\nWe can all help. Visit local museums, ask older people for their stories, write them down, and do not damage rock paintings or old buildings. Communities and schools can make a heritage route in their own area.`,
+      ),
+    },
+    {
+      title: B(`Wie se storie?`, `Whose story?`),
+      pic: 'speech-balloon',
+      text: B(
+        `Erfenis behoort aan almal, en mense onthou dieselfde gebeurtenis soms verskillend. Daarom moet ons na baie stemme luister: vroue en mans, jonk en oud, mense van verskillende tale en gelowe. Ons Grondwet sê almal se kultuur en taal verdien respek.\n\nSommige ou name, standbeelde en monumente word bespreek, omdat hulle vir sommige mense seer maak en vir ander kosbaar is. In 'n demokrasie praat ons daaroor, kom ons met respek tot 'n besluit, en voeg ons soms nuwe monumente by sodat meer van ons storie vertel word. Dit is hoe 'n land saam bou.`,
+        `Heritage belongs to everyone, and people sometimes remember the same event differently. That is why we must listen to many voices: women and men, young and old, people of different languages and faiths. Our Constitution says everyone's culture and language deserve respect.\n\nSome old names, statues and monuments are debated, because they hurt some people and are precious to others. In a democracy we talk about it, reach a decision with respect, and sometimes add new monuments so that more of our story is told. That is how a country builds together.`,
+      ),
+    },
+  ],
+  asks: [
+    Q(1, `Wanneer is Menseregtedag?`, `When is Human Rights Day?`, `21 Maart`, `21 March`, [`27 April`, `16 Junie`, `24 September`], [`27 April`, `16 June`, `24 September`], `Dit onthou Sharpeville in 1960.`, `It remembers Sharpeville in 1960.`),
+    Q(1, `Wanneer is Vryheidsdag?`, `When is Freedom Day?`, `27 April`, `27 April`, [`21 Maart`, `9 Augustus`, `16 Desember`], [`21 March`, `9 August`, `16 December`], `Dit is die datum van die verkiesing in 1994.`, `It is the date of the 1994 election.`),
+    Q(1, `Wanneer is Jeugdag?`, `When is Youth Day?`, `16 Junie`, `16 June`, [`21 Maart`, `1 Mei`, `9 Augustus`], [`21 March`, `1 May`, `9 August`], `Dit onthou Soweto in 1976.`, `It remembers Soweto in 1976.`),
+    Q(1, `Wanneer is Erfenisdag?`, `When is Heritage Day?`, `24 September`, `24 September`, [`1 Mei`, `16 Junie`, `16 Desember`], [`1 May`, `16 June`, `16 December`], `September is ook Erfenismaand.`, `September is also Heritage Month.`),
+    Q(2, `Waaraan herinner Nasionale Vrouedag ons?`, `What does National Women's Day remind us of?`, `Die vroue wat in 1956 gemarsjeer het`, `The women who marched in 1956`, [`Die eerste verkiesing van 1994 self`, `Die lang oorlog van 1899 tot 1902`, `Die opening van die Parlement in die Kaap`], [`The very first election of 1994`, `The long war from 1899 to 1902`, `The opening of Parliament in the Cape`], `Hulle het teen die pasbooke betoog.`, `They protested against the pass laws.`),
+    Q(2, `Wanneer is Werkersdag?`, `When is Workers' Day?`, `1 Mei`, `1 May`, [`1 Januarie`, `1 Junie`, `1 Desember`], [`1 January`, `1 June`, `1 December`], `Ons eer werkers se bydrae.`, `We honour workers' contribution.`),
+    Q(2, `Wanneer is die Versoeningsdag?`, `When is the Day of Reconciliation?`, `16 Desember`, `16 December`, [`16 Junie`, `27 April`, `25 Desember`], [`16 June`, `27 April`, `25 December`], `Dit gaan oor vrede en eenheid.`, `It is about peace and unity.`),
+    Q(2, `Waar is Nelson Mandela en ander politieke gevangenes aangehou?`, `Where were Nelson Mandela and other political prisoners held?`, `Op Robbeneiland`, `On Robben Island`, [`Op Tafelberg`, `By Kruger`, `Op Mapungubwe`], [`On Table Mountain`, `At Kruger`, `At Mapungubwe`], `Robbeneiland is 'n Wêrelderfenisgebied.`, `Robben Island is a World Heritage Site.`),
+    Q(2, `Watter maand is Erfenismaand?`, `Which month is Heritage Month?`, `September`, `September`, [`Januarie`, `Maart`, `Junie`], [`January`, `March`, `June`], `Erfenisdag is op 24 September.`, `Heritage Day is on 24 September.`),
+    Q(2, `Wat beteken "gedenk"?`, `What does "commemorate" mean?`, `Met respek onthou`, `To remember respectfully`, [`Vinnig weer vergeet`, `Eet en drink saam`, `Speel en sing saam`], [`To forget again quickly`, `To eat and drink together`, `To play and sing together`], `Ons gedenk mense en gebeurtenisse.`, `We commemorate people and events.`),
+    Q(3, `Hoekom vier ons Erfenisdag?`, `Why do we celebrate Heritage Day?`, `Om ons kulture en tale te eer`, `To honour our cultures and languages`, [`Net om vir 'n braai tyd te maak`, `Om die skool vir 'n dag oop te maak`, `Om al die geld in die land te tel`], [`Only to make time for a braai`, `To open the school for a day`, `To count all the money in the country`], `Dit toon die rykdom van ons mense.`, `It shows the richness of our people.`),
+    Q(3, `Watter gebeurtenis in 1960 onthou Menseregtedag?`, `Which event of 1960 does Human Rights Day remember?`, `Sharpeville`, `Sharpeville`, [`Soweto`, `Die verkiesing`, `Die Grondwet`], [`Soweto`, `The election`, `The Constitution`], `Polisie het op betogers geskiet.`, `Police fired on protesters.`),
+    Q(3, `Watter gebeurtenis onthou Jeugdag?`, `Which event does Youth Day remember?`, `Die Soweto-skoolkinders van 1976`, `The Soweto schoolchildren of 1976`, [`Die lang Groot Trek van die Boere`, `Die seereis van Bartolomeu Dias`, `Die oorlog van 1899 tot 1902`], [`The long Great Trek of the Boers`, `The sea voyage of Bartolomeu Dias`, `The war from 1899 to 1902`], `Hulle het vir beter onderwys opgestaan.`, `They stood up for better education.`),
+    Q(3, `In watter stad is Vryheidspark?`, `In which city is Freedom Park?`, `Pretoria`, `Pretoria`, [`Kaapstad`, `Durban`, `Bloemfontein`], [`Cape Town`, `Durban`, `Bloemfontein`], `Dit eer mense wat vir vryheid gesterf het.`, `It honours people who died for freedom.`),
+    Q(3, `Wat is op Constitution Hill?`, `What is on Constitution Hill?`, `'n Ou tronk en 'n hof`, `An old prison and a court`, [`Die groot hekke van Kruger`, `'n Dam met 'n hoë muur`, `Die tuin van die Parlement`], [`The big gates of Kruger Park`, `A dam with a tall wall`, `The garden of Parliament`], `Dit lê in Johannesburg.`, `It lies in Johannesburg.`),
+    Q(3, `Hoekom is museums belangrik?`, `Why are museums important?`, `Hulle bewaar bewyse en leer ons`, `They keep evidence and teach us`, [`Hulle is net bedoel vir toeriste`, `Hulle verander die verlede self`, `Hulle is net vir sakemense`], [`They are meant only for tourists`, `They change the past itself`, `They are only for business people`], `Voorwerpe en stories help ons onthou.`, `Objects and stories help us remember.`),
+    Q(4, `Watter paar is korrek?`, `Which pair is correct?`, `16 Junie – Soweto 1976`, `16 June – Soweto 1976`, [`27 April – Sharpeville 1960`, `9 Augustus – Eerste verkiesing`, `21 Maart – Die Groot Trek`], [`27 April – Sharpeville 1960`, `9 August – First election`, `21 March – The Great Trek`], `Datum en gebeurtenis moet pas.`, `The date and event must match.`),
+    Q(4, `Hoekom is Vryheidsdag op 27 April?`, `Why is Freedom Day on 27 April?`, `Die herdenking van die 1994-verkiesing`, `The anniversary of the 1994 election`, [`Die dag waarop Mandela gebore is self`, `Die dag waarop Dias in Mosselbaai geland het`, `'n Gewone skoolvakansie aan die einde van April`], [`The very day on which Mandela was born`, `The day on which Dias landed at Mossel Bay`, `An ordinary school holiday at the end of April`], `In 1994 het almal vir die eerste keer gestem.`, `In 1994 everyone voted for the first time.`),
+    Q(4, `Wat sê die wet oor strukture ouer as 60 jaar?`, `What does the law say about structures older than 60 years?`, `Hulle word deur die wet beskerm`, `They are protected by the law`, [`Hulle moet binnekort afgebreek word`, `Enigeen mag oor hulle verf`, `Hulle behoort aan wie hulle eerste vind`], [`They must soon all be pulled down`, `Anyone may paint over them freely`, `They belong to whoever finds them first`], `Dit beskerm erfenis.`, `This protects heritage.`),
+    Q(4, `Watter een is ontasbare erfenis?`, `Which one is intangible heritage?`, `'n Lofdig of 'n liedjie`, `A praise poem or a song`, [`'n Klipmuur van 'n ou fort`, `'n Beeld van 'n bekende man`, `'n Gebou met 'n rooi dak`], [`A stone wall of an old fort`, `A statue of a famous man`, `A building with a red roof`], `Ontasbaar is iets wat jy nie kan aanraak nie.`, `Intangible is something you cannot touch.`),
+    Q(4, `Waaraan herinner Jeugdag ons?`, `What does Youth Day remind us of?`, `Moed en die reg op onderwys`, `Courage and the right to education`, [`Net die sportdae wat skole hou`, `Die seereis van Bartolomeu Dias self`, `Die verkiesings van 1994 en hul uitslae`], [`Only the sports days that schools hold`, `The sea voyage of Bartolomeu Dias himself`, `The elections of 1994 and their results`], `Dit eer die leerders van 1976.`, `It honours the learners of 1976.`),
+    Q(5, `Sharpeville was in 1960 en die eerste demokratiese verkiesing in 1994. Hoeveel jaar was daar tussenin?`, `Sharpeville was in 1960 and the first democratic election in 1994. How many years lay between?`, `34 jaar`, `34 years`, [`24 jaar`, `44 jaar`, `134 jaar`], [`24 years`, `44 years`, `134 years`], `1994 − 1960 = 34.`, `1994 − 1960 = 34.`),
+    Q(5, `Watter reeks sit die dae in die volgorde van die jaar?`, `Which list puts the days in the order of the year?`, `Menseregte, Vryheid, Werkers, Jeug, Vroue, Erfenis, Versoening`, `Human Rights, Freedom, Workers, Youth, Women, Heritage, Reconciliation`, [`Vryheid, Menseregte, Jeug, Werkers, Erfenis, Vroue, Versoening`, `Versoening, Vroue, Erfenis, Jeug, Werkers, Vryheid, Menseregte`, `Werkers, Jeug, Menseregte, Vryheid, Vroue, Versoening, Erfenis`], [`Freedom, Human Rights, Youth, Workers, Heritage, Women, Reconciliation`, `Reconciliation, Women, Heritage, Youth, Workers, Freedom, Human Rights`, `Workers, Youth, Human Rights, Freedom, Women, Reconciliation, Heritage`], `Dit volg die datums van Maart tot Desember.`, `It follows the dates from March to December.`),
+    Q(5, `'n Dorp bespreek 'n omstrede standbeeld. Watter benadering pas die Grondwet se waardes die beste?`, `A town debates a controversial statue. Which approach best fits the Constitution's values?`, `Na almal luister en met respek besluit`, `Listen to all and decide respectfully`, [`Dit snags in die geheim vernietig`, `Almal se menings heeltemal ignoreer`, `Die hele bespreking vir almal verbied`], [`Destroy it in secret during the night`, `Completely ignore everybody's opinions`, `Forbid the whole discussion for everyone`], `Demokrasie beteken praat en saam besluit.`, `Democracy means talking and deciding together.`),
+  ],
+};
+export const UNITS_SA33: Unit[] = [meetings, sailor, elections, justice, remember];
