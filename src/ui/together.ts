@@ -1,5 +1,6 @@
 // "Who plays together?": two seats, each a child of the app or a friend who is
 // visiting (a typed name and an age). A visitor earns nothing.
+import { childProfiles } from '../testmode';
 import { chooseProfile, go, state, type Screen, type Seat } from '../app';
 import { AGE_BANDS, AGE_LABEL, type AgeBand } from '../levels';
 import { t, ui } from '../i18n';
@@ -42,7 +43,7 @@ export function togetherScreen(): Screen {
       col.replaceChildren();
       col.append(h('h2', { class: 'together-title' }, ui('togetherPlayer', { n: i + 1 })));
       const cards = h('div', { class: 'together-cards' });
-      for (const p of state.profiles) {
+      for (const p of childProfiles(state.profiles)) {
         const taken = Boolean(other && 'id' in other && other.id === p.id);
         const b = button(`profile-card together-card${seat && 'id' in seat && seat.id === p.id ? ' on' : ''}`, () => {
           seats[i] = { id: p.id };

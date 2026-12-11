@@ -32,6 +32,10 @@ export interface Profile {
   gender?: Gender;
   /** the stickers won, by game */
   stickers?: Collection;
+  /** the parent's test profile: left out of reports and totals, and it has the test tools */
+  test?: boolean;
+  /** test profile only: every level, setting and course unit is open */
+  unlockAll?: boolean;
 }
 
 export interface Settings {
@@ -82,6 +86,8 @@ export interface RoundRecord {
   /** milliseconds the round took */
   duration: number;
   at: number;
+  /** played by the parent's test profile: never counted in reports */
+  test?: boolean;
 }
 
 interface Schema extends DBSchema {
@@ -303,9 +309,9 @@ export async function saveRound(o: RoundOutcome): Promise<RoundSaved> {
   // the same game again and again pays less
   const before = await tx.objectStore('rounds').index('byProfile').getAll(o.profileId);
   const recent = before.filter((r) => r.game === o.game && now - r.at < REPEAT_WINDOW_MS).length;
-  await tx.objectStore('rounds').add({ ...o.record, profileId: o.profileId, game: o.game, item: o.item, stars: o.stars, score: o.score, at: now });
   const storedProfile = await tx.objectStore('profiles').get(o.profileId);
   const profile = storedProfile ? normProfile(storedProfile) : undefined;
+  await tx.objectStore('rounds').add({ ...o.record, profileId: o.profileId, game: o.game, item: o.item, stars: o.stars, score: o.score, at: now, ...(profile?.test ? { test: true } : {}) });
   let totalStars = o.stars;
   let paid: Payout | undefined;
   let unlocked: Challenge | undefined;

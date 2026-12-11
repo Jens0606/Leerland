@@ -6,6 +6,12 @@ import { isApp } from '../platform';
 import { button, h, icon } from './dom';
 import { avatar, dialog, starBadge, topBar } from './common';
 import { totalHave } from '../wallet';
+import { deleteProfile, newProfileId, saveProfile } from '../db';
+import { GAMES } from '../games/registry';
+import { AVATARS } from '../i18n';
+import { COLOURS } from './profile-edit';
+import { childProfiles, newTestProfile, setUnlockAll, testProfileOf } from '../testmode';
+import { reloadProfiles } from '../app';
 import { pinChooser, pinGate } from './pinpad';
 import { editProfile } from './profile-edit';
 import { APK_URL, checkForUpdate, currentVersion, loadKnown, newerVersion, type Known } from './update';
@@ -39,6 +45,43 @@ function updateCard(): HTMLElement {
   return el;
 }
 
+/** The test profile: made with one tap, never counted in any child's report. */
+function testSection(): HTMLElement {
+  const card = h('section', { class: 'card test-card', 'data-section': 'test' }, h('h2', {}, ui('testSection')), h('small', {}, ui('testHint')));
+  const existing = testProfileOf(state.profiles);
+  if (!existing) {
+    const make = button('primary add-test', async () => {
+      const used = new Set(state.profiles.map((x) => x.animal));
+      const animal = AVATARS.find((a) => !used.has(a)) ?? AVATARS[0];
+      await saveProfile(newTestProfile({ id: newProfileId(), name: ui('testProfileName'), animal, colour: COLOURS[state.profiles.length % COLOURS.length], lang: lang() }));
+      await reloadProfiles();
+      await refresh();
+    }, icon('plus'), ui('testCreate'));
+    card.append(make);
+    return card;
+  }
+  const p = existing;
+  const row = h('div', { class: 'child-row test-row-profile' }, avatar(p, 'small'), h('span', { class: 'child-name' }, p.name), h('span', { class: 'test-badge' }, ui('testBadge')), starBadge(totalHave(p)));
+  row.dataset.profile = p.id;
+  const unlock = toggle('unlock-all', ui('testUnlockAll'), p.unlockAll === true, (on) => {
+    setUnlockAll(p, on, GAMES.map((g) => g.id));
+    void saveProfile(p);
+  }, ui('testUnlockAllHint'));
+  const remove = button('plain danger', () => {
+    const ask = dialog('confirm-dialog', h('p', {}, ui('testRemoveAsk')), h('div', { class: 'dialog-actions' },
+      button('plain', () => ask.close(), ui('cancel')),
+      button('danger', async () => {
+        await deleteProfile(p.id);
+        await reloadProfiles();
+        ask.close();
+        await refresh();
+      }, ui('removeYes'))));
+  }, ui('testRemove'));
+  remove.dataset.action = 'remove-test';
+  card.append(row, unlock, remove);
+  return card;
+}
+
 export function parentsScreen(): Screen {
   if (!parentIsUnlocked()) {
     const el = h('main', { class: 'screen parents locked' },
@@ -52,7 +95,7 @@ export function parentsScreen(): Screen {
   unlockParent(); // every visit keeps it open a little longer
 
   const children = h('div', { class: 'child-list' });
-  for (const p of state.profiles) {
+  for (const p of childProfiles(state.profiles)) {
     const progress = button('plain', () => go(`/progress/${p.id}`), icon('chart'), h('span', {}, ui('progress')));
     progress.dataset.action = 'progress';
     progress.setAttribute('aria-label', ui('progress'));
@@ -66,11 +109,13 @@ export function parentsScreen(): Screen {
     row.dataset.profile = p.id;
     children.append(row);
   }
-  if (state.profiles.length === 0) children.append(h('p', { class: 'empty' }, ui('noChildren')));
+  if (childProfiles(state.profiles).length === 0) children.append(h('p', { class: 'empty' }, ui('noChildren')));
   const add = button('primary add-child', async () => {
     await editProfile();
     await refresh();
   }, icon('plus'), ui('addChild'));
+
+  const testCard = testSection();
 
   const langs = h('div', { class: 'segmented' });
   for (const l of LANGS) {
@@ -99,6 +144,7 @@ export function parentsScreen(): Screen {
     h('div', { class: 'parents-body' },
       updateCard(),
       h('section', { class: 'card' }, h('h2', {}, ui('profiles')), children, add),
+      testCard,
       h('section', { class: 'card' },
         h('h2', {}, ui('sound')),
         toggle('voice', ui('soundVoice'), state.settings.voice, (on) => void updateSettings({ voice: on })),

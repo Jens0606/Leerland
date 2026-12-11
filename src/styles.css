@@ -2673,3 +2673,22 @@ img.stop-pic { width: 1.7rem; height: 1.7rem; }
 .game-card.course-card .game-name { font-size: 1.3rem; text-align: left; }
 .game-card .game-sub { font-weight: 700; color: var(--soft); font-size: 1rem; }
 .island-stars img { display: inline-block; width: 1.1rem !important; height: 1.1rem !important; flex: none; }
+/* the parent's test profile and test tools */
+.test-badge { display: inline-block; padding: 0.1rem 0.5rem; border-radius: 999px; background: #7b3fbf; color: #fff; font-size: 0.75rem; font-weight: 800; letter-spacing: 0.05em; }
+.profile-card .test-badge { position: absolute; top: 0.4rem; right: 0.4rem; }
+.profile-card[data-test] { outline: 3px dashed #7b3fbf; outline-offset: -3px; }
+.test-tools-btn { background: #7b3fbf !important; color: #fff !important; font-weight: 800; border-color: #5a2a8f !important; }
+.test-card .add-test, .test-card .setting, .test-card .danger { margin-top: 0.6rem; }
+.test-dialog { width: min(40rem, 96vw); max-height: 92vh; overflow-y: auto; }
+.test-body section { margin: 0.6rem 0; padding: 0.4rem 0; border-top: 1px solid #e3d9c0; }
+.test-amount-row { display: flex; align-items: center; gap: 0.6rem; font-weight: 700; }
+.test-amount { width: 7rem; font-size: 1.1rem; padding: 0.4rem; border-radius: 0.6rem; border: 2px solid #cfc4ab; }
+.test-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.6rem; margin: 0.3rem 0; }
+.test-label { flex: 1 1 8rem; font-weight: 700; }
+.test-pick { flex: 1 1 9rem; min-width: 0; font-size: 1rem; padding: 0.4rem; border-radius: 0.6rem; }
+.test-now { min-width: 5rem; color: var(--soft); font-weight: 700; }
+.test-row .btn, .test-actions .btn { min-height: 2.6rem; }
+.test-actions { flex-wrap: wrap; position: sticky; bottom: 0; background: #fffaf0; padding-top: 0.5rem; }
+@media (max-width: 700px) { .test-tools-btn { padding: 0.2rem 0.5rem; font-size: 0.8rem; } }
+.test-strip { display: flex; justify-content: center; padding: 0.2rem 0; }
+.test-float { position: absolute; left: 0.5rem; top: 0.5rem; z-index: 5; }

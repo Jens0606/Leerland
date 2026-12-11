@@ -1,6 +1,8 @@
 // Which level of the map a round is played at. The map sets this just before a
 // round opens, and the round (src/games/quiz.ts) takes it when it starts.
+import { state } from '../app';
 import type { Challenge } from '../levels';
+import { unlockAllFor } from '../testmode';
 
 /** The map of levels can be switched off by the automatic tests (each of them looks at one thing at a time). */
 export function mapsOn(): boolean {
@@ -11,13 +13,16 @@ export function mapsOn(): boolean {
   }
 }
 
-/** Tests may open every setting and every level. */
+/**
+ * Every setting, level and course unit open: only for the parent's test profile when its switch is on.
+ * (The old localStorage switch is kept for the automatic tests only; the app never sets it.)
+ */
 export function unlockAll(): boolean {
+  let legacy = false;
   try {
-    return localStorage.getItem('leerland-unlock-all') === 'yes';
-  } catch {
-    return false;
-  }
+    legacy = localStorage.getItem('leerland-unlock-all') === 'yes';
+  } catch { /* private mode */ }
+  return unlockAllFor(state.profile, legacy);
 }
 
 export interface PlayContext {

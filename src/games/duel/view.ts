@@ -91,7 +91,7 @@ function guest(age: AgeBand, me: Profile): Player {
 
 function pickerScreen(game: DuelGame): Screen {
   const me = state.profile!;
-  const others = state.profiles.filter((p) => p.id !== me.id);
+  const others = state.profiles.filter((p) => p.id !== me.id && !p.test);
   const cards = h('div', { class: 'duel-partners' });
   for (const p of others) {
     const b = button('profile-card duel-partner', () => go(`/game/${game}/${p.id}`), avatar(p, 'big'), h('strong', {}, p.name), h('small', {}, AGE_LABEL[p.age]));

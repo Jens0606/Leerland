@@ -1,4 +1,5 @@
 // The world map: one island for each area of learning.
+import { testToolsButton } from './testtools';
 import { go, state, type Screen } from '../app';
 import { t, type SayKey } from '../i18n';
 import { say } from '../voice/player';
@@ -60,6 +61,12 @@ function journeyButton(): HTMLElement {
   b.setAttribute('aria-label', t('journeyTitle'));
   b.dataset.action = 'journey';
   return b;
+}
+
+/** The test tools button, in a strip of its own under the title (only for the test profile). */
+function testStrip(): HTMLElement | null {
+  const b = testToolsButton();
+  return b ? h('div', { class: 'test-strip' }, b) : null;
 }
 
 export async function mapScreen(): Promise<Screen> {
@@ -126,6 +133,7 @@ export async function mapScreen(): Promise<Screen> {
     topBar({ back: () => go('/profiles'), right: [playerChip(), journeyButton(), langSwitch(), parentsButton()] }),
     h('div', { class: 'spoken hero' }, h('h1', {}, t(title)), speaker(() => t(title))),
     await mapShortcuts(),
+    testStrip(),
     sea,
   );
   return { el };
