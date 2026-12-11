@@ -30,7 +30,7 @@ const U1: Unit = {
     pg(
       'Play: The missing lunchbox',
       `Characters: THABO, a Grade 5 boy; NALEDI, his friend; MS DUBE, their teacher.\nSetting: a classroom at break time.\n\n(THABO searches in his bag, frowning.)\nTHABO: It's gone! My lunchbox is gone!\nNALEDI: (calmly) Did you leave it at home?\nTHABO: (shouting) No! Mama packed it this morning. I saw her.\n(MS DUBE enters, carrying a bright blue lunchbox.)\nMS DUBE: Is this what you are looking for, Thabo?\nTHABO: (embarrassed) Yes, Ma'am. Where was it?\nMS DUBE: On the bus seat. You left it there.\n(NALEDI giggles. THABO laughs too.)`,
-      { pic: 'school-backpack' },
+      { pic: 'backpack' },
     ),
   ],
   asks: [
