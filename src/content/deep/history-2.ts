@@ -106,6 +106,7 @@ const u9: Unit = {
   blurb: B('Goud, sout, klipmure en Timboektoe: Afrika lank voor die kolonialisme.', 'Gold, salt, stone walls and Timbuktu: Africa long before colonialism.'),
   pic: 'crown',
   ages: ['6-8', '9-11'],
+  caps: [{ grade: 6, term: 1, subject: 'Social Sciences', topic: 'History: An African kingdom long ago in southern Africa: Mapungubwe and Great Zimbabwe' }],
   pages: [
     {
       title: B('Kush: koninkryk langs die Nyl', 'Kush: a kingdom on the Nile'),
@@ -280,6 +281,7 @@ const u11: Unit = {
   blurb: B('Algebra, hospitale, die Syroete en dou-skepe op die moesson.', 'Algebra, hospitals, the Silk Road and dhows on the monsoon.'),
   pic: 'mosque',
   ages: ['9-11'],
+  caps: [{ grade: 6, term: 2, subject: 'Social Sciences', topic: 'History: Explorers from Europe find southern Africa (new knowledge reaching Europe from elsewhere)' }],
   pages: [
     {
       title: B('Bagdad en die Huis van Wysheid', 'Baghdad and the House of Wisdom'),
@@ -368,6 +370,7 @@ const u12: Unit = {
   blurb: B('Leonardo, Gutenberg en die man wat die Aarde laat beweeg het.', 'Leonardo, Gutenberg and the man who set the Earth moving.'),
   pic: 'printer',
   ages: ['9-11'],
+  caps: [{ grade: 6, term: 2, subject: 'Social Sciences', topic: 'History: Explorers from Europe find southern Africa (the Renaissance, Leonardo da Vinci and Galileo)' }],
   pages: [
     {
       title: B('’n Weergeboorte in Italië', 'A rebirth in Italy'),
@@ -466,6 +469,7 @@ const u13: Unit = {
   blurb: B('Seevaarders oor die oseane, en wat dit vir mense beteken het, die goeie en die slegte.', 'Sailors across the oceans, and what it meant for people, the good and the bad.'),
   pic: 'compass',
   ages: ['9-11'],
+  caps: [{ grade: 6, term: 2, subject: 'Social Sciences', topic: 'History: Explorers from Europe find southern Africa (voyages, Dias, Da Gama, VOC)' }],
   pages: [
     {
       title: B('Waarom oor see?', 'Why cross the seas?'),

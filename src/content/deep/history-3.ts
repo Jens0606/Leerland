@@ -24,6 +24,7 @@ const u14: Unit = {
   blurb: B('Twee mense sien dieselfde gebeurtenis en vertel dit verskillend. Wie moet jy glo?', 'Two people see the same event and tell it differently. Whom should you believe?'),
   pic: 'magnifying-glass-tilted-left',
   ages: ['9-11'],
+  caps: [{ grade: 4, subject: 'Social Sciences', topic: 'History skills: evidence, reliability and points of view' }, { grade: 5, subject: 'Social Sciences', topic: 'History skills: evidence, reliability and points of view' }, { grade: 6, subject: 'Social Sciences', topic: 'History skills: evidence, reliability and points of view' }],
   pages: [
     {
       title: B('Vyf vrae vir elke bron', 'Five questions for every source'),
@@ -104,6 +105,7 @@ const u15: Unit = {
   blurb: B('Foto’s, onderhoude en ou voorwerpe: word ’n speurder van jou eie buurt se verlede.', 'Photos, interviews and old objects: become a detective of your own area’s past.'),
   pic: 'house-with-garden',
   ages: ['6-8', '9-11'],
+  caps: [{ grade: 4, term: 1, subject: 'Social Sciences', topic: 'History: Local history' }],
   pages: [
     {
       title: B('Jou plek het ’n storie', 'Your place has a story'),
@@ -213,6 +215,7 @@ const u16: Unit = {
   blurb: B('Wat maak ’n goeie leier? Twee lewens wat die wêreld verander het.', 'What makes a good leader? Two lives that changed the world.'),
   pic: 'raised-fist',
   ages: ['6-8', '9-11'],
+  caps: [{ grade: 4, term: 2, subject: 'Social Sciences', topic: 'History: Learning from leaders' }],
   pages: [
     {
       title: B('Wat maak ’n goeie leier?', 'What makes a good leader?'),
@@ -309,6 +312,7 @@ const u17: Unit = {
   blurb: B('Van ’n ossewa tot ’n minibustaxi: hoe het die wiel, die enjin en die spoor ons wêreld verander?', 'From an ox-wagon to a minibus taxi: how did the wheel, the engine and the rail change our world?'),
   pic: 'locomotive',
   ages: ['6-8', '9-11'],
+  caps: [{ grade: 4, term: 3, subject: 'Social Sciences', topic: 'History: Transport through time (land)' }],
   pages: [
     {
       title: B('Voete, diere en wiele', 'Feet, animals and wheels'),
@@ -419,6 +423,7 @@ const u18: Unit = {
   blurb: B('Van riet-bote en seile tot jetvliegtuie: hoe het mense die see en die lug oorwin?', 'From reed boats and sails to jet planes: how did people conquer the sea and the sky?'),
   pic: 'sailboat',
   ages: ['6-8', '9-11'],
+  caps: [{ grade: 4, term: 3, subject: 'Social Sciences', topic: 'History: Transport through time (water and air)' }],
   pages: [
     {
       title: B('Vlotte, kano’s en rietbote', 'Rafts, canoes and reed boats'),
@@ -510,6 +515,7 @@ const u19: Unit = {
   blurb: B('Voor foon, skryf en pos: taal, liedjies, rotskuns en geskrewe boodskappe.', 'Before phone, writing and post: language, songs, rock art and written messages.'),
   pic: 'speech-balloon',
   ages: ['6-8', '9-11'],
+  caps: [{ grade: 4, term: 4, subject: 'Social Sciences', topic: 'History: Communication through time (oldest forms)' }],
   pages: [
     {
       title: B('Boodskappe sonder skrif', 'Messages without writing'),
@@ -598,6 +604,7 @@ const u20: Unit = {
   blurb: B('Telegraaf, telefoon, radio, TV en die selfoon: boodskappe wat al hoe vinniger reis.', 'Telegraph, telephone, radio, TV and the cell phone: messages that travel faster and faster.'),
   pic: 'mobile-phone',
   ages: ['6-8', '9-11'],
+  caps: [{ grade: 4, term: 4, subject: 'Social Sciences', topic: 'History: Communication through time (post to internet)' }],
   pages: [
     {
       title: B('Die poskantoor en die tikmasjien', 'The post office and the typewriter'),
@@ -686,6 +693,7 @@ const u21: Unit = {
   blurb: B('’n Seunkoning, ’n graf vol goud en dokters wat al 4 000 jaar gelede wond ondersoek het.', 'A boy king, a tomb full of gold and doctors who examined wounds 4 000 years ago.'),
   pic: 'lion',
   ages: ['6-8', '9-11'],
+  caps: [{ grade: 5, term: 3, subject: 'Social Sciences', topic: 'History: An ancient African society: Egypt (medicine, Tutankhamun, spread of knowledge)' }],
   pages: [
     {
       title: B('Die Sfinks, tempels en die Vallei van die Konings', 'The Sphinx, temples and the Valley of the Kings'),
@@ -775,6 +783,7 @@ const u22: Unit = {
   blurb: B('’n Handelaar uit Venesië reis na China, terwyl Mapungubwe in Suider-Afrika floreer.', 'A merchant from Venice travels to China, while Mapungubwe flourishes in southern Africa.'),
   pic: 'world-map',
   ages: ['9-11'],
+  caps: [{ grade: 6, term: 1, subject: 'Social Sciences', topic: 'History: An African kingdom long ago: Mapungubwe (Marco Polo and the world at the same time)' }],
   pages: [
     {
       title: B('Marco Polo se reis', 'Marco Polo’s journey'),
@@ -856,6 +865,7 @@ const u23: Unit = {
   blurb: B('Kruie, kennis en die hele mens: hoe Suider-Afrikaners al eeue lank genees.', 'Herbs, knowledge and the whole person: how southern Africans have healed for centuries.'),
   pic: 'herb',
   ages: ['9-11'],
+  caps: [{ grade: 6, term: 4, subject: 'Social Sciences', topic: 'History: Medicine through time (indigenous healing)' }],
   pages: [
     {
       title: B('Genesing in Suider-Afrika', 'Healing in southern Africa'),
@@ -945,6 +955,7 @@ const u24: Unit = {
   blurb: B('Jenner, Pasteur, Koch, Fleming en Barnard: ontdekkings wat miljoene lewens gered het.', 'Jenner, Pasteur, Koch, Fleming and Barnard: discoveries that saved millions of lives.'),
   pic: 'syringe',
   ages: ['9-11'],
+  caps: [{ grade: 6, term: 4, subject: 'Social Sciences', topic: 'History: Medicine through time (Western scientific discoveries, first heart transplant)' }],
   pages: [
     {
       title: B('Jenner en die eerste entstof', 'Jenner and the first vaccine'),
