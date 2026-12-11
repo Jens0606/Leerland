@@ -62,6 +62,7 @@ export const UNITS_TECH2: Unit[] = [
     blurb: B('Hoe maak ons elektrisiteit uit son, wind en water, en wat is beurtkrag?', 'How do we make electricity from sun, wind and water, and what is load-shedding?'),
     pic: 'sun-with-face',
     ages: ['6-8', '9-11'],
+    caps: [{ grade: 6, term: 3, subject: 'Natural Sciences and Technology', topic: 'Energy and Change: Renewable ways to generate electricity' }, { grade: 6, term: 3, subject: 'Natural Sciences and Technology', topic: 'Energy and Change: Mains electricity (cost and saving)' }],
     pages: [
       {
         title: B('Hernubaar en nie-hernubaar', 'Renewable and non-renewable'),
@@ -138,6 +139,7 @@ export const UNITS_TECH2: Unit[] = [
     blurb: B('Hoe hou biltong maande lank sonder yskas?', 'How does biltong last for months without a fridge?'),
     pic: 'canned-food',
     ages: ['6-8', '9-11'],
+    caps: [{ grade: 6, term: 1, subject: 'Natural Sciences and Technology', topic: 'Processing: Food processing (keeping food longer, edible, nutritional value)' }],
     pages: [
       {
         title: B('Hoekom bederf kos?', 'Why does food go off?'),
@@ -214,6 +216,7 @@ export const UNITS_TECH2: Unit[] = [
     blurb: B('Van skaapwol tot trui: hoe word materiaal gemaak?', 'From sheep’s wool to jersey: how is cloth made?'),
     pic: 't-shirt',
     ages: ['9-11'],
+    caps: [{ grade: 4, term: 2, subject: 'Natural Sciences and Technology', topic: 'Matter and Materials: Unprocessed and processed materials (wool and skin to textiles and leather)' }, { grade: 5, term: 2, subject: 'Natural Sciences and Technology', topic: 'Processing: Objects made of plant fibre (weaving and stitching)' }],
     pages: [
       {
         title: B('Vesels: natuurlik en sinteties', 'Fibres: natural and synthetic'),
