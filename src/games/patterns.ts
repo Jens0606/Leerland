@@ -5,7 +5,7 @@
 // Eleven steps of difficulty.
 import { lang, t } from '../i18n';
 import { word } from '../content/words';
-import type { Level, TierBands } from '../levels';
+import { isOlder, type Level, type TierBands } from '../levels';
 import { MAX_SPOKEN_NUMBER } from '../voice/phrases';
 import { h, pic, pick, shuffle, svg } from '../ui/dom';
 import { hook } from '../hook';
@@ -252,7 +252,7 @@ function patternQuestion(tier: number, rnd: Rnd, level: Level): Question {
   }
   const row = numberRow(tier, rnd);
   // Younger children choose from four numbers; the oldest type the answer.
-  const typed = level.age === '9-11';
+  const typed = isOlder(level.age);
   const choices = typed ? [] : shuffle([row.answer, ...nearbyNumbers(row.answer, 3, rnd)], rnd);
   return {
     show(host) {

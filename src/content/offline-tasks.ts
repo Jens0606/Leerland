@@ -6,6 +6,7 @@
 // (see offlineTaskClips, used by src/voice/phrases.ts).
 //
 // To add a task: add a line to TASKS below. `age`: 'b' = both age bands, 'y' = 6–8 only, 'o' = 9–11 only.
+import { normGrade } from '../levels';
 import type { MarkSubject } from '../marks/subjects';
 import { ALONE, CLEAR, EXPLAIN, NEAT, type C, type OfflineTask } from './offline-tasks-kit';
 import { AFRIKAANS_TASKS } from './offline-tasks-afrikaans';
@@ -247,8 +248,10 @@ export const taskById = (id: string): OfflineTask | undefined => TASKS.find((x) 
  * The tasks of a subject for an age band, in the order a child meets them: the grades of the band take
  * turns (grade 1, 2, 3, 1, 2, 3 ...), so that a child of any age in the band meets work of every grade.
  */
-export function tasksFor(subject: MarkSubject, age: string): OfflineTask[] {
-  const mine = TASKS.filter((x) => x.subject === subject && (x.ages as string[]).includes(age));
+export function tasksFor(subject: MarkSubject, band: string): OfflineTask[] {
+  // Grade 1 meets the tasks made for Grade 1; Grades 2-3 those of the first age band, Grades 4-7 those of the second
+  const g = normGrade(band);
+  const mine = TASKS.filter((x) => x.subject === subject && (g === '1' ? x.grade <= 1 : (x.ages as string[]).includes(g === '2-3' ? '6-8' : '9-11')));
   const byGrade = new Map<number, OfflineTask[]>();
   for (const x of mine) byGrade.set(x.grade, [...(byGrade.get(x.grade) ?? []), x]);
   const lists = [...byGrade.entries()].sort((a, b) => a[0] - b[0]).map(([, l]) => l);

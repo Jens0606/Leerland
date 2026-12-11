@@ -265,4 +265,4 @@ export function seqQuestion(tier: number, rnd: Rnd): Question {
   return board.kind === 'missing' ? missingQuestion(board) : playQuestion(board, seqStep(tier));
 }
 
-export const seqQuiz: QuizSpec = { game: 'seqmem', bands: SEQ_BANDS, length: (lv) => (lv.age === '3-5' ? 4 : 5), make: (tier, rnd) => seqQuestion(tier, rnd) };
+export const seqQuiz: QuizSpec = { game: 'seqmem', bands: SEQ_BANDS, length: (lv) => (lv.age === '1' ? 4 : 5), make: (tier, rnd) => seqQuestion(tier, rnd) };

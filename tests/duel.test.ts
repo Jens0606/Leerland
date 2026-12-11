@@ -9,7 +9,7 @@ import { registerGames } from '../src/games';
 import { report } from '../src/progress';
 import type { RoundRecord } from '../src/db';
 import { LANGS, SAY } from '../src/i18n';
-import { AGE_BANDS, CHALLENGES, type AgeBand, type Challenge } from '../src/levels';
+import { GRADE_BANDS, CHALLENGES, type GradeBand, type Challenge } from '../src/levels';
 import { phrasesFor } from '../src/voice/phrases';
 
 function seeded(seed: number): () => number {
@@ -22,7 +22,7 @@ function seeded(seed: number): () => number {
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
 }
-const levels: Array<{ age: AgeBand; challenge: Challenge }> = AGE_BANDS.flatMap((age) => CHALLENGES.map((challenge) => ({ age, challenge })));
+const levels: Array<{ age: GradeBand; challenge: Challenge }> = GRADE_BANDS.flatMap((age) => CHALLENGES.map((challenge) => ({ age, challenge })));
 
 describe('tug of war', () => {
   it('every sum has its answer among three different numbers, none below zero', () => {
@@ -43,7 +43,7 @@ describe('tug of war', () => {
     for (const level of levels) {
       for (let i = 0; i < 300; i++) {
         const t = tugTask(level, rnd);
-        if (level.age === '3-5') {
+        if (level.age === '1') {
           expect(t.text).toBe('');
           expect(t.count!.n).toBe(t.answer);
           expect(COUNT_PICS).toContain(t.count!.pic);
@@ -66,7 +66,7 @@ describe('tug of war', () => {
 
   it('the oldest get harder sums when the challenge is higher', () => {
     const rnd = seeded(3);
-    const biggest = (challenge: Challenge) => Math.max(...Array.from({ length: 500 }, () => tugTask({ age: '9-11', challenge }, rnd).answer));
+    const biggest = (challenge: Challenge) => Math.max(...Array.from({ length: 500 }, () => tugTask({ age: '4-5', challenge }, rnd).answer));
     expect(biggest('hard')).toBeGreaterThan(biggest('gentle'));
   });
 
@@ -92,16 +92,16 @@ describe('quick eyes', () => {
 
   it('how the target is shown follows the age: a picture, a word, the word of the other language', () => {
     const rnd = seeded(5);
-    expect(eyesBoard({ age: '3-5', challenge: 'normal' }, rnd).show).toBe('pic');
-    expect(eyesBoard({ age: '6-8', challenge: 'normal' }, rnd).show).toBe('word');
-    expect(eyesBoard({ age: '9-11', challenge: 'normal' }, rnd).show).toBe('other');
+    expect(eyesBoard({ age: '1', challenge: 'normal' }, rnd).show).toBe('pic');
+    expect(eyesBoard({ age: '2-3', challenge: 'normal' }, rnd).show).toBe('word');
+    expect(eyesBoard({ age: '4-5', challenge: 'normal' }, rnd).show).toBe('other');
   });
 
   it('the same word does not come twice in a row', () => {
     const rnd = seeded(6);
     let last: string | undefined;
     for (let i = 0; i < 300; i++) {
-      const b = eyesBoard({ age: '3-5', challenge: 'gentle' }, rnd, last);
+      const b = eyesBoard({ age: '1', challenge: 'gentle' }, rnd, last);
       expect(b.target).not.toBe(last);
       last = b.target;
     }
@@ -110,7 +110,7 @@ describe('quick eyes', () => {
   it('the words of a board can be told apart by their written word in both languages', () => {
     const rnd = seeded(7);
     for (let i = 0; i < 300; i++) {
-      const b = eyesBoard({ age: '9-11', challenge: 'hard' }, rnd);
+      const b = eyesBoard({ age: '4-5', challenge: 'hard' }, rnd);
       for (const lang of LANGS) expect(new Set(b.cells.map((c) => WORD_BY_ID.get(c)![lang])).size).toBe(b.cells.length);
     }
   });
@@ -123,42 +123,42 @@ describe('quick eyes', () => {
 describe('memory for two', () => {
   it('a deck has every picture twice, as many pairs as the youngest of the two can follow', () => {
     const rnd = seeded(8);
-    for (const age of AGE_BANDS) {
+    for (const age of GRADE_BANDS) {
       const d = pairsDeck(age, rnd);
       expect(d).toHaveLength(PAIRS_FOR[age] * 2);
       const counts = new Map<string, number>();
       for (const id of d) counts.set(id, (counts.get(id) ?? 0) + 1);
       expect([...counts.values()].every((n) => n === 2)).toBe(true);
     }
-    expect(PAIRS_FOR['3-5']).toBeLessThan(PAIRS_FOR['9-11']);
+    expect(PAIRS_FOR['1']).toBeLessThan(PAIRS_FOR['4-5']);
   });
 
   it('the younger child of two gets a second try, nobody else', () => {
-    expect(triesATurn('3-5', '9-11')).toBe(2);
-    expect(triesATurn('6-8', '9-11')).toBe(2);
-    expect(triesATurn('9-11', '3-5')).toBe(1);
-    expect(triesATurn('6-8', '6-8')).toBe(1);
-    expect(triesATurn('3-5', '3-5')).toBe(1);
+    expect(triesATurn('1', '4-5')).toBe(2);
+    expect(triesATurn('2-3', '4-5')).toBe(2);
+    expect(triesATurn('4-5', '1')).toBe(1);
+    expect(triesATurn('2-3', '2-3')).toBe(1);
+    expect(triesATurn('1', '1')).toBe(1);
   });
 
   it('who is the younger', () => {
-    expect(younger('3-5', '6-8')).toBe(true);
-    expect(younger('9-11', '6-8')).toBe(false);
-    expect(youngest('9-11', '6-8')).toBe('6-8');
-    expect(youngest('3-5', '9-11')).toBe('3-5');
+    expect(younger('1', '2-3')).toBe(true);
+    expect(younger('4-5', '2-3')).toBe(false);
+    expect(youngest('4-5', '2-3')).toBe('2-3');
+    expect(youngest('1', '4-5')).toBe('1');
   });
 });
 
 describe('four in a row', () => {
   it('the youngest need three, the others four, two of the youngest play a small board', () => {
-    expect(fourRules('3-5', '3-5')).toEqual({ cols: 5, rows: 4, need: [3, 3] });
-    expect(fourRules('6-8', '3-5').need).toEqual([4, 3]);
-    expect(fourRules('3-5', '9-11').need).toEqual([3, 4]);
-    expect(fourRules('9-11', '6-8')).toEqual({ cols: 7, rows: 6, need: [4, 4] });
+    expect(fourRules('1', '1')).toEqual({ cols: 5, rows: 4, need: [3, 3] });
+    expect(fourRules('2-3', '1').need).toEqual([4, 3]);
+    expect(fourRules('1', '4-5').need).toEqual([3, 4]);
+    expect(fourRules('4-5', '2-3')).toEqual({ cols: 7, rows: 6, need: [4, 4] });
   });
 
   it('discs fall to the bottom, and a full column is refused', () => {
-    const rules = fourRules('6-8', '6-8');
+    const rules = fourRules('2-3', '2-3');
     const board = newBoard(rules);
     for (let i = 0; i < rules.rows; i++) expect(drop(board, rules, 2, i % 2)).toBe(i);
     expect(drop(board, rules, 2, 0)).toBe(-1);
@@ -168,7 +168,7 @@ describe('four in a row', () => {
   });
 
   it('a line is found across, down and in both diagonals; three are enough for the youngest only', () => {
-    const rules = fourRules('6-8', '3-5');
+    const rules = fourRules('2-3', '1');
     const play = (moves: Array<[number, number]>) => {
       const board = newBoard(rules);
       for (const [col, who] of moves) drop(board, rules, col, who);
@@ -185,14 +185,14 @@ describe('four in a row', () => {
   });
 
   it('a line does not run around the edge of the board', () => {
-    const rules = fourRules('6-8', '6-8');
+    const rules = fourRules('2-3', '2-3');
     const board = newBoard(rules);
     for (const c of [5, 6, 0, 1]) drop(board, rules, c, 0);
     expect(winningLine(board, rules, 0)).toBeNull();
   });
 
   it('a full board is a draw', () => {
-    const rules = fourRules('3-5', '3-5');
+    const rules = fourRules('1', '1');
     const board = newBoard(rules);
     expect(boardFull(board, rules)).toBe(false);
     for (let c = 0; c < rules.cols; c++) for (let r = 0; r < rules.rows; r++) drop(board, rules, c, 0);
@@ -250,7 +250,7 @@ describe('the island for two', () => {
 
 describe('the parents see games for two as fun, not as marks', () => {
   const round = (game: string, at: number, firstTry: number, total: number): RoundRecord => ({
-    profileId: 'p', game, item: 'match', age: '6-8', challenge: 'normal', lang: 'af', tier: 1, total, firstTry, stars: 1, duration: 60000, at,
+    profileId: 'p', game, item: 'match', age: '2-3', challenge: 'normal', lang: 'af', tier: 1, total, firstTry, stars: 1, duration: 60000, at,
   });
 
   it('is "played together" and never "needs practice", however many matches were lost', () => {

@@ -11,7 +11,7 @@ import { PUZZLE_BANDS, magicSquare, pairsThatMake, puzzleTask, puzzlesQuiz, pyra
 import type { QuizSpec } from '../src/games/quiz';
 import { STORY_BANDS, makeStory, segsOf, storiesQuiz, storyText } from '../src/games/stories';
 import { MIX, TABLE_BANDS, tableTask, tablesFor, tablesQuiz } from '../src/games/tables';
-import { AGE_BANDS, type AgeBand } from '../src/levels';
+import { TIER_KEYS, type GradeBand } from '../src/levels';
 import { MAX_SPOKEN_NUMBER, phrasesFor } from '../src/voice/phrases';
 
 function seeded(seed: number): () => number {
@@ -110,9 +110,9 @@ describe('plus and minus with pictures', () => {
 
 describe('times tables', () => {
   it('offers the easy tables to the middle level and all of them to the oldest', () => {
-    expect(tablesFor('6-8')).toEqual(['2', '3', '4', '5', '10']);
-    expect(tablesFor('9-11')).toContain('12');
-    expect(tablesFor('9-11')).toContain(MIX);
+    expect(tablesFor('2-3')).toEqual(['2', '3', '4', '5', '10']);
+    expect(tablesFor('4-5')).toContain('12');
+    expect(tablesFor('4-5')).toContain(MIX);
   });
 
   it('goes through the table in order at the first step, with rows of dots', () => {
@@ -157,8 +157,8 @@ describe('times tables', () => {
   });
 
   it('keeps its stars per table', () => {
-    expect(tablesQuiz('7', '9-11').item).toBe('7');
-    expect(tablesQuiz(MIX, '9-11').item).toBe(MIX);
+    expect(tablesQuiz('7', '4-5').item).toBe('7');
+    expect(tablesQuiz(MIX, '4-5').item).toBe(MIX);
   });
 });
 
@@ -489,7 +489,7 @@ describe('number puzzles', () => {
 describe('every number game', () => {
   const quizzes: Array<[QuizSpec, typeof COMPARE_BANDS]> = [
     [compareQuiz, COMPARE_BANDS], [plusQuiz, PLUS_BANDS], [fractionsQuiz, FRACTION_BANDS], [clockQuiz, CLOCK_BANDS],
-    [moneyQuiz, MONEY_BANDS], [storiesQuiz, STORY_BANDS], [puzzlesQuiz, PUZZLE_BANDS], [tablesQuiz('7', '9-11'), TABLE_BANDS], [tablesQuiz(MIX, '9-11'), TABLE_BANDS],
+    [moneyQuiz, MONEY_BANDS], [storiesQuiz, STORY_BANDS], [puzzlesQuiz, PUZZLE_BANDS], [tablesQuiz('7', '4-5'), TABLE_BANDS], [tablesQuiz(MIX, '4-5'), TABLE_BANDS],
   ];
 
   it('only says things the voice has a clip for, in both languages, at every step', () => {
@@ -498,10 +498,10 @@ describe('every number game', () => {
       setLang(lang);
       const keys = new Set(phrasesFor(lang).map((p) => p.key));
       for (const [quiz, bands] of quizzes) {
-        const top = Math.max(...AGE_BANDS.map((a) => bands[a][1]));
+        const top = Math.max(...TIER_KEYS.map((a) => bands[a][1]));
         for (let tier = 1; tier <= top; tier++) {
           for (let i = 0; i < 150; i++) {
-            const q = quiz.make(tier, rnd, { age: '6-8', challenge: 'normal' });
+            const q = quiz.make(tier, rnd, { age: '2-3', challenge: 'normal' });
             const clips = [...q.say, ...(q.sayEach ?? []), ...(q.explain ?? [])];
             if (q.answer.kind === 'choice') {
               expect(q.answer.correct).toBeGreaterThanOrEqual(0);
@@ -525,7 +525,7 @@ describe('every number game', () => {
 
   it('has steps for the age levels it is offered at, the youngest starting lowest', () => {
     for (const [, bands] of quizzes) {
-      for (const age of AGE_BANDS) expect(bands[age][0]).toBeLessThanOrEqual(bands[age][1]);
+      for (const age of TIER_KEYS) expect(bands[age][0]).toBeLessThanOrEqual(bands[age][1]);
       expect(bands['3-5'][0]).toBeLessThanOrEqual(bands['6-8'][0]);
       expect(bands['6-8'][0]).toBeLessThanOrEqual(bands['9-11'][0]);
       expect(bands['6-8'][1]).toBeLessThanOrEqual(bands['9-11'][1]);
@@ -544,7 +544,7 @@ describe('every number game', () => {
       for (const name of Object.values(NAMED[lang])) expect(byKey.has(name)).toBe(true);
     }
     expect(new Set(namedTimes().map((x) => timeName(x, 'af'))).size).toBe(48);
-    const ages: AgeBand[] = ['6-8', '9-11'];
+    const ages: GradeBand[] = ['2-3', '4-5'];
     for (const age of ages) expect(tablesFor(age).length).toBeGreaterThan(0);
   });
 });

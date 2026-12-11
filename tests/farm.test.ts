@@ -20,7 +20,8 @@ import { hasArt } from '../src/farm/art';
 import { farmRound, loadFarm, playContext, saveFarm } from '../src/farm/store';
 import { deleteProfile, newProfileId, resetDbForTests, saveProfile, type Profile } from '../src/db';
 import { registerGames } from '../src/games';
-import { GAMES } from '../src/games/registry';
+import { GAMES, offeredAt } from '../src/games/registry';
+import { GRADE_BANDS } from '../src/levels';
 import { LANGS, SAY } from '../src/i18n';
 import { allPhrases } from '../src/voice/phrases';
 
@@ -614,7 +615,7 @@ describe('levels and medals', () => {
 });
 
 describe('where the farm is kept', () => {
-  const child = (): Profile => ({ id: newProfileId(), name: 'Toets', animal: 'lion', colour: '#ffd166', lang: 'af', age: '6-8', challenge: 'normal', stars: 0, spent: 0, createdAt: 1 });
+  const child = (): Profile => ({ id: newProfileId(), name: 'Toets', animal: 'lion', colour: '#ffd166', lang: 'af', age: '2-3', challenge: 'normal', stars: 0, spent: 0, createdAt: 1 });
   beforeEach(() => {
     globalThis.indexedDB = new IDBFactory();
     resetDbForTests();
@@ -633,7 +634,7 @@ describe('where the farm is kept', () => {
   it('brings water to the farm after a round, fills the job board and moves the jobs on', async () => {
     const p = child();
     const before = (await loadFarm(p.id)).water;
-    const got = await farmRound(p.id, '6-8', 'count', 3);
+    const got = await farmRound(p.id, '2-3', 'count', 3);
     expect(got).toBe(ROUND_WATER + 3);
     const farm = await loadFarm(p.id);
     expect(farm.water).toBe(before + got);
@@ -641,13 +642,13 @@ describe('where the farm is kept', () => {
     expect(farm.stats.rounds).toBe(1);
   });
   it('gives jobs only for islands that have games at the child\'s level', () => {
-    for (const age of ['3-5', '6-8', '9-11'] as const) {
+    for (const age of GRADE_BANDS) {
       const ctx = playContext(age);
       expect(ctx.islands.length).toBeGreaterThan(0);
-      for (const island of ctx.islands) expect(GAMES.some((g) => g.island === island && g.ages.includes(age)), `${age} ${island}`).toBe(true);
+      for (const island of ctx.islands) expect(GAMES.some((g) => g.island === island && offeredAt(g, age)), `${age} ${island}`).toBe(true);
       // (the games for two are left out: a job has to be one that a child can do alone)
       expect(ctx.islands).not.toContain('together');
-      expect(ctx.games).toBe(GAMES.filter((g) => g.ages.includes(age) && !g.fun).length);
+      expect(ctx.games).toBe(GAMES.filter((g) => offeredAt(g, age) && !g.fun).length);
     }
   });
   it('is thrown away together with the child', async () => {

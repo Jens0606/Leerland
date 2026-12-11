@@ -13,7 +13,7 @@ import { WORD_BY_ID } from '../../content/words';
 import { farmRound } from '../../farm/store';
 import { hook as testHook } from '../../hook';
 import { AVATARS, lang, t, ui, type Lang, type SayKey } from '../../i18n';
-import { AGE_BANDS, AGE_LABEL, type AgeBand } from '../../levels';
+import { GRADE_BANDS, GRADE_LABEL, type GradeBand } from '../../levels';
 import { dayOf } from '../../playtime';
 import { sfx } from '../../sfx';
 import { say, stopVoice } from '../../voice/player';
@@ -81,8 +81,8 @@ function fitSquares(m: { cleanup: Array<() => void> }, room: HTMLElement, grid: 
   fit();
 }
 
-/** A friend who is visiting: plays along at an age level, nothing is stored. */
-function guest(age: AgeBand, me: Profile): Player {
+/** A friend who is visiting: plays along at a grade band, nothing is stored. */
+function guest(age: GradeBand, me: Profile): Player {
   const animal = AVATARS.find((a) => a !== me.animal && !state.profiles.some((p) => p.animal === a)) ?? AVATARS.find((a) => a !== me.animal)!;
   return { id: null, name: ui('duelGuest'), animal, colour: '#c9d6df', lang: lang(), age, challenge: 'normal' };
 }
@@ -94,17 +94,17 @@ function pickerScreen(game: DuelGame): Screen {
   const others = state.profiles.filter((p) => p.id !== me.id && !p.test);
   const cards = h('div', { class: 'duel-partners' });
   for (const p of others) {
-    const b = button('profile-card duel-partner', () => go(`/game/${game}/${p.id}`), avatar(p, 'big'), h('strong', {}, p.name), h('small', {}, AGE_LABEL[p.age]));
+    const b = button('profile-card duel-partner', () => go(`/game/${game}/${p.id}`), avatar(p, 'big'), h('strong', {}, p.name), h('small', {}, GRADE_LABEL[p.age]));
     b.dataset.partner = p.id;
     cards.append(b);
   }
   const ages = h('div', { class: 'duel-guest-ages' });
-  for (const age of AGE_BANDS) {
-    const b = button('seg duel-guest-age', () => go(`/game/${game}/guest-${age}`), AGE_LABEL[age]);
+  for (const age of GRADE_BANDS) {
+    const b = button('seg duel-guest-age', () => go(`/game/${game}/guest-${age}`), GRADE_LABEL[age]);
     b.dataset.partner = `guest-${age}`;
     ages.append(b);
   }
-  cards.append(h('div', { class: 'card duel-guest' }, avatar(guest('6-8', me), 'big'), h('strong', {}, ui('duelGuest')), h('small', {}, ui('duelGuestAge')), ages));
+  cards.append(h('div', { class: 'card duel-guest' }, avatar(guest('2-3', me), 'big'), h('strong', {}, ui('duelGuest')), h('small', {}, ui('duelGuestAge')), ages));
   const title = t('duelWho');
   const el = h('main', { class: 'screen duel-pick' }, topBar({ title, say: [t(TITLE[game]), title] }), cards);
   void say([t(TITLE[game]), title]);
@@ -115,7 +115,7 @@ function pickerScreen(game: DuelGame): Screen {
 
 interface Hook {
   game: DuelGame;
-  players: Array<{ id: string | null; age: AgeBand; lang: Lang }>;
+  players: Array<{ id: string | null; age: GradeBand; lang: Lang }>;
   scores: [number, number];
   /** whose turn it is, in the games with turns */
   turn: number;
@@ -395,8 +395,8 @@ function tugGame(m: Match): void {
 
 // ----- find it first -----
 
-/** The step of the picture for a child of an age level: the race is played at the younger child's. */
-const SEEK_TIER: Record<AgeBand, number> = { '3-5': 2, '6-8': 3, '9-11': 5 };
+/** The step of the picture for a child of a grade band: the race is played at the younger child's. */
+const SEEK_TIER: Record<GradeBand, number> = { '1': 2, '2-3': 3, '4-5': 5, '6-7': 5 };
 
 function seekGame(m: Match): void {
   const tier = SEEK_TIER[youngest(m.players[0].age, m.players[1].age)];
@@ -678,7 +678,7 @@ export function openDuel(game: DuelGame, args: string[]): Screen {
     return matchScreen(game, players, `/game/${game}/together`);
   }
   if (!args[0]) return pickerScreen(game);
-  const guestAge = /^guest-(3-5|6-8|9-11)$/.exec(args[0])?.[1] as AgeBand | undefined;
+  const guestAge = /^guest-(1|2-3|4-5|6-7)$/.exec(args[0])?.[1] as GradeBand | undefined;
   const other = state.profiles.find((p) => p.id === args[0] && p.id !== me.id);
   if (!guestAge && !other) {
     replace(`/game/${game}`);

@@ -1,6 +1,6 @@
 // How the hundred levels of a course are laid over its units, and which question a level asks.
 // (The map itself, the five settings and the stars are the usual ones of src/levels.ts.)
-import { CHALLENGES, LEVELS, levelRank, pickTier, type AgeBand, type Challenge } from '../levels';
+import { CHALLENGES, LEVELS, levelRank, pickTier, type Challenge, type GradeBand } from '../levels';
 import type { Ask, Unit } from '../content/deep/kit';
 
 export interface Spot {
@@ -39,17 +39,17 @@ export function unitRanges(units: number): Array<{ from: number; to: number }> {
  * It rises with the level inside the unit (0.55 of the climb) and with the setting (0.45), and the
  * level that opens with the lesson asks easy questions, as the lesson has just been read.
  */
-export function hardnessOf(spot: Spot, setting: Challenge, age: AgeBand): number {
+export function hardnessOf(spot: Spot, setting: Challenge, age: GradeBand): number {
   const pos = spot.len <= 1 ? 0.5 : spot.k / (spot.len - 1);
   const s = levelRank(setting) / (CHALLENGES.length - 1);
   const raw = 1 + 4 * (0.55 * pos + 0.45 * s);
   const capped = spot.k === 0 ? Math.min(raw, 1.5 + s) : raw;
   // (the youngest do not meet the very hardest questions)
-  return Math.max(1, Math.min(age === '6-8' ? 3.5 : 5, capped));
+  return Math.max(1, Math.min(age === '1' || age === '2-3' ? 3.5 : 5, capped));
 }
 
-/** Questions in a round: 8 for the younger children, 10 for the older. */
-export const roundSize = (age: AgeBand): number => (age === '6-8' ? 8 : 10);
+/** Questions in a round: 8 for Grades 1-3, 10 for the older children. */
+export const roundSize = (age: GradeBand): number => (age === '1' || age === '2-3' ? 8 : 10);
 
 /** One thing a round can ask: a question of the unit, or "tap the part called …" made from a diagram. */
 export interface Item {

@@ -4,6 +4,7 @@ import { parentIsUnlocked, replace, state, unlockParent, type Screen } from '../
 import type { Profile } from '../db';
 import { lang, ui } from '../i18n';
 import { taskById, tasksFor, type OfflineTask } from '../content/offline-tasks';
+import { GRADE_BANDS } from '../levels';
 import { MARK_SUBJECTS, MARK_SUBJECT_NAME, type MarkSubject } from '../marks/subjects';
 import { activeTask, loadTaskStore, saveTaskStore, withMark, type TaskStore } from '../marks/tasks';
 import { childProfiles } from '../testmode';
@@ -26,7 +27,7 @@ export function taskRows(children: readonly Profile[], stores: ReadonlyMap<strin
   const rows: Row[] = [];
   for (const child of children) {
     const store = stores.get(child.id);
-    if (!store || child.age === '3-5') continue;
+    if (!store || false) continue;
     for (const [id, at] of Object.entries(store.shown)) {
       const task = taskById(id);
       if (task && !(id in store.marked)) rows.push({ child, task, status: 'waiting', at });
@@ -49,7 +50,7 @@ export async function tasksListScreen(): Promise<Screen> {
     return { el: h('main', {}) };
   }
   unlockParent();
-  const children = childProfiles(state.profiles).filter((p) => p.age !== '3-5');
+  const children = childProfiles(state.profiles);
   const stores = new Map<string, TaskStore>();
   await Promise.all(children.map(async (p) => stores.set(p.id, await loadTaskStore(p.id))));
   const l = lang();
@@ -116,7 +117,7 @@ export async function tasksListScreen(): Promise<Screen> {
       draw();
     });
     const rows = taskRows(children, stores);
-    chips(subjectChips, [['', ui('tasksFilterAll')], ...MARK_SUBJECTS.filter((s) => tasksFor(s, '6-8').length + tasksFor(s, '9-11').length > 0).map((s): [string, string] => [s, MARK_SUBJECT_NAME[s][l]])], subject, (id) => {
+    chips(subjectChips, [['', ui('tasksFilterAll')], ...MARK_SUBJECTS.filter((s) => GRADE_BANDS.some((g) => tasksFor(s, g).length > 0)).map((s): [string, string] => [s, MARK_SUBJECT_NAME[s][l]])], subject, (id) => {
       subject = id as MarkSubject | '';
       draw();
     });

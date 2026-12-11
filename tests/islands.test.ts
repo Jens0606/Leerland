@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { registerGames } from '../src/games';
-import { AGE_BANDS } from '../src/levels';
+import { GRADE_BANDS } from '../src/levels';
+import { COURSE_BANDS } from '../src/content/deep/bands';
 import { GAMES, ISLANDS, game, gamesFor, islandOfGame, onIsland, rememberIsland } from '../src/games/registry';
 import { SAY } from '../src/i18n';
 import { subjectOf } from '../src/subjects';
@@ -29,7 +30,8 @@ describe('the islands are school subjects', () => {
       if (!g) continue;
       expect(g.island, id).toBe(island);
       expect(g.course, id).toBe(true);
-      expect(gamesFor(g.island, '9-11')[0].course, id).toBe(true);
+      // (the course is the first tile of its island at every grade band it has units for)
+      for (const band of COURSE_BANDS[id.replace('deep-', '')]) expect(gamesFor(g.island, band)[0].course, `${id} ${band}`).toBe(true);
     }
     expect(GAMES.filter((g) => g.course).length).toBeGreaterThanOrEqual(10);
   });
@@ -37,8 +39,8 @@ describe('the islands are school subjects', () => {
     for (const id of ['language', 'words']) {
       expect(onIsland(game(id)!, 'afrikaans')).toBe(true);
       expect(onIsland(game(id)!, 'english')).toBe(true);
-      expect(gamesFor('afrikaans', '9-11').some((g) => g.id === id)).toBe(true);
-      expect(gamesFor('english', '9-11').some((g) => g.id === id)).toBe(true);
+      expect(gamesFor('afrikaans', '4-5').some((g) => g.id === id)).toBe(true);
+      expect(gamesFor('english', '4-5').some((g) => g.id === id)).toBe(true);
       expect(subjectOf(id, 'afrikaans', 'en')).toBe('english');
     }
     // coming back from the English island goes back to it
@@ -62,9 +64,10 @@ describe('the islands are school subjects', () => {
     expect(at('tug')).toBe('together');
   });
   it('show an island only when it has games for the age', () => {
-    expect(gamesFor('zulu', '3-5')).toHaveLength(0);
-    expect(gamesFor('zulu', '6-8').length).toBeGreaterThan(0);
-    for (const age of AGE_BANDS) {
+    // (Grade 1 has the games of the old '3-5' and '6-8' together, so isiZulu is there too)
+    expect(gamesFor('zulu', '1').length).toBeGreaterThan(0);
+    expect(gamesFor('zulu', '2-3').length).toBeGreaterThan(0);
+    for (const age of GRADE_BANDS) {
       expect(gamesFor('reading', age).length).toBeGreaterThan(0);
       expect(gamesFor('thinking', age).length).toBeGreaterThan(0);
     }

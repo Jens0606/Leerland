@@ -3,7 +3,7 @@ import { TOPICS } from '../src/content/knowledge';
 import { registerGames } from '../src/games';
 import { GAMES, ISLANDS, gamesFor } from '../src/games/registry';
 import { knowQuiz } from '../src/games/know';
-import { AGE_BANDS } from '../src/levels';
+import { GRADE_BANDS } from '../src/levels';
 
 const WORLD = ['science', 'sa', 'life', 'animals', 'earth', 'history', 'culture', 'music'];
 
@@ -14,7 +14,7 @@ describe('the games of the world, on the island of their subject', () => {
   it('is on the map with its games', () => {
     const home: Record<string, string> = { science: 'science', sa: 'social', life: 'lifeskills', animals: 'biology', earth: 'science', history: 'history', culture: 'social', music: 'arts' };
     for (const i of new Set(Object.values(home))) expect(ISLANDS.some((x) => x.id === i), i).toBe(true);
-    for (const age of AGE_BANDS) expect(gamesFor('science', age).length, age).toBeGreaterThanOrEqual(2);
+    for (const age of GRADE_BANDS) expect(gamesFor('science', age).length, age).toBeGreaterThanOrEqual(2);
     for (const id of have) expect(GAMES.some((g) => g.id === id && g.island === home[id]), id).toBe(true);
   });
 
@@ -35,7 +35,7 @@ describe('the games of the world, on the island of their subject', () => {
       for (const tier of [1, 2, 3, 4, 5]) {
         const seen = new Set<string>();
         for (let i = 0; i < 12; i++) {
-          const q = spec.make(tier, rnd, { age: '9-11', challenge: 'normal' });
+          const q = spec.make(tier, rnd, { age: '4-5', challenge: 'normal' });
           expect(q.say.length, `${id} tier ${tier}`).toBeGreaterThan(0);
           seen.add([...q.say, ...(q.explain ?? [])].join('|'));
         }

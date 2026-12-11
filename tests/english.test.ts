@@ -10,7 +10,7 @@ import { ALSO_OPPOSITE, NOUNS, VOCAB_BANDS, groupTask, nounTask, oddTask, opposi
 import type { QuizSpec } from '../src/games/quiz';
 import { GROUPS } from '../src/content/groups';
 import { LANGS, SAY, setLang, type Lang } from '../src/i18n';
-import { AGE_BANDS, type TierBands } from '../src/levels';
+import { TIER_KEYS, type TierBands } from '../src/levels';
 import { phrasesFor } from '../src/voice/phrases';
 import { clipLang, inLang } from '../src/voice/player';
 
@@ -337,7 +337,7 @@ describe('the questions of English Island', () => {
   it('have steps for every age that stay within what the game has', () => {
     for (const [spec, bands, steps] of quizzes) {
       expect(spec.bands).toBe(bands);
-      for (const age of AGE_BANDS) {
+      for (const age of TIER_KEYS) {
         const [lo, hi] = bands[age];
         expect(lo, `${spec.game} ${age}`).toBeGreaterThanOrEqual(1);
         expect(hi, `${spec.game} ${age}`).toBeLessThanOrEqual(steps);

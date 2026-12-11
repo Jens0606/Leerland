@@ -91,7 +91,7 @@ export function editProfile(existing?: Profile): Promise<Profile | null> {
             animal: draft.animal as Avatar,
             colour: draft.colour,
             lang: lang(),
-            age: '6-8',
+            age: '2-3',
             gender: draft.gender,
             challenge: 'gentle',
             stars: 0,

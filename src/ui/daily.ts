@@ -7,7 +7,7 @@ import { dailyPool, dailySpecs } from '../daily/pool';
 import {
   DAILY_GAME, DAILY_QUESTIONS, STREAK_REWARDS, computeStreak, dayKeyOf, nextReward, planDay, rewardFor, addDays, seedOf, seeded, type Streak,
 } from '../daily/streak';
-import { game as gameOf } from '../games/registry';
+import { game as gameOf, offeredAt } from '../games/registry';
 import { level } from '../games/common';
 import { quizScreen, type Question, type QuizSpec } from '../games/quiz';
 import { lang, t } from '../i18n';
@@ -54,7 +54,7 @@ export async function mapShortcuts(): Promise<HTMLElement | null> {
   daily.dataset.done = data.streak.doneToday ? '1' : '0';
   row.append(daily);
   // carry on where the child stopped: the last game played (not the daily challenge)
-  const last = data.rounds.filter((r) => r.game !== DAILY_GAME && gameOf(r.game) && gameOf(r.game)!.ages.includes(p.age)).sort((a, b) => b.at - a.at)[0];
+  const last = data.rounds.filter((r) => r.game !== DAILY_GAME && gameOf(r.game) && offeredAt(gameOf(r.game)!, p.age)).sort((a, b) => b.at - a.at)[0];
   if (last) {
     const g = gameOf(last.game)!;
     const carry = button('continue-btn', () => {

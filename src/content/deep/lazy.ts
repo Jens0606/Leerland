@@ -1,4 +1,5 @@
 // The units are loaded when the learning island is first opened (they are large): never at the start of the app.
+import { GRADE_BANDS } from '../../levels';
 import { COURSE_META, collectUnits, unitsFor, type Course, type Unit } from './meta';
 
 const files = import.meta.glob('./*-*.ts') as Record<string, () => Promise<Record<string, unknown>>>;
@@ -13,7 +14,7 @@ export interface Loaded {
   courses: Course[];
   /** a unit by its id */
   unit: Map<string, Unit>;
-  /** the units of a course at an age (computed once) */
+  /** the units of a course at a grade band, by "<course>|<band>" (computed once) */
   byAge: Map<string, Unit[]>;
 }
 
@@ -30,7 +31,7 @@ export function loadDeep(): Promise<Loaded> {
     const byAge = new Map<string, Unit[]>();
     for (const c of courses) {
       for (const u of c.units) unit.set(u.id, u);
-      for (const age of ['3-5', '6-8', '9-11']) byAge.set(`${c.id}|${age}`, unitsFor(c.id, age, courses));
+      for (const band of GRADE_BANDS) byAge.set(`${c.id}|${band}`, unitsFor(c.id, band, courses));
     }
     loaded = { courses, unit, byAge };
     return loaded;
@@ -41,5 +42,5 @@ export function loadDeep(): Promise<Loaded> {
 /** What has been loaded (null before the learning island was opened). */
 export const deepLoaded = (): Loaded | null => loaded;
 
-/** The units of a course for an age, once loaded (the lookup is a map access). */
+/** The units of a course for a grade band, once loaded (the lookup is a map access). */
 export const loadedUnits = (courseId: string, age: string): Unit[] => loaded?.byAge.get(`${courseId}|${age}`) ?? [];

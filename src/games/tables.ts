@@ -5,7 +5,7 @@
 import { go, replace, state, type Screen } from '../app';
 import { listProgress } from '../db';
 import { t } from '../i18n';
-import type { AgeBand, TierBands } from '../levels';
+import { isOlder, type GradeBand, type TierBands } from '../levels';
 import { MAX_SPOKEN_NUMBER } from '../voice/phrases';
 import { button, h, shuffle, stars } from '../ui/dom';
 import { playerChip, topBar } from '../ui/common';
@@ -15,11 +15,11 @@ import { Recent } from './recent';
 
 export const TABLE_BANDS: TierBands = { '3-5': [1, 1], '6-8': [1, 3], '9-11': [2, 4] };
 
-/** `mix` is all the tables of the age level, out of order. */
+/** `mix` is all the tables of the grade band, out of order. */
 export const MIX = 'mix';
 
-export function tablesFor(age: AgeBand): string[] {
-  return age === '9-11' ? ['2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12', MIX] : ['2', '3', '4', '5', '10'];
+export function tablesFor(age: GradeBand): string[] {
+  return isOlder(age) ? ['2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12', MIX] : ['2', '3', '4', '5', '10'];
 }
 
 export interface TableTask {
@@ -101,7 +101,7 @@ function tableQuestion(task: TableTask, tier: number): Question {
 }
 
 /** A round of one table (or of all of them mixed). */
-export function tablesQuiz(item: string, age: AgeBand): QuizSpec {
+export function tablesQuiz(item: string, age: GradeBand): QuizSpec {
   let turn = 0;
   const recent = new Recent<number>(3);
   const all = tablesFor(age).filter((x) => x !== MIX).map(Number);

@@ -281,7 +281,7 @@ function shapeQuestion(tier: number, rnd: Rnd, level: Level): Question {
       };
     }
     case 8: {
-      const p = mirrorPuzzle(rnd, level.age === '9-11' ? 4 : 3);
+      const p = mirrorPuzzle(rnd, (level.age === '4-5' || level.age === '6-7') ? 4 : 3);
       const hex = colour(rnd).hex;
       return {
         show: show(() => gridPicture(p.shown!, p.size, p.size, hex), () => h('span', { class: 'mirror-line' })),

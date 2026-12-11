@@ -3,3 +3,4 @@
 // To add content, add a file src/content/deep/<course>-<n>.ts (see kit.ts and meta.ts).
 export * from './meta';
 export * from './lazy';
+export * from './bands';

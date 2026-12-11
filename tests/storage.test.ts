@@ -8,12 +8,12 @@ import {
 import { checkPin, hasPin, isValidPin, setPin, waitAfterWrongTries } from '../src/pin';
 
 function child(name: string, createdAt: number): Profile {
-  return { id: newProfileId(), name, animal: 'lion', colour: '#ffd166', lang: 'af', age: '6-8', challenge: 'normal', stars: 0, spent: 0, createdAt };
+  return { id: newProfileId(), name, animal: 'lion', colour: '#ffd166', lang: 'af', age: '2-3', challenge: 'normal', stars: 0, spent: 0, createdAt };
 }
 
 const round = (profileId: string, game: string, item: string, stars: number, extra: { tier?: number; score?: number } = {}) => saveRound({
   profileId, game, item, stars, ...extra,
-  record: { age: '6-8', challenge: 'normal', lang: 'af', tier: 1, total: 7, firstTry: 5, duration: 60_000 },
+  record: { age: '2-3', challenge: 'normal', lang: 'af', tier: 1, total: 7, firstTry: 5, duration: 60_000 },
 });
 
 beforeEach(() => {

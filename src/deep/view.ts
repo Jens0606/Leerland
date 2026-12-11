@@ -7,7 +7,7 @@ import type { Ask, Unit } from '../content/deep/kit';
 import { hook as testHook } from '../hook';
 import { lang, ui, type Lang } from '../i18n';
 import { inLang } from '../voice/player';
-import type { AgeBand, Challenge, TierBands } from '../levels';
+import type { Challenge, GradeBand, TierBands } from '../levels';
 import { setPlayContext, takePlayContext, type PlayContext } from '../games/levelplay';
 import { quizScreen, type Question, type QuizSpec, type Rnd } from '../games/quiz';
 import { Recent } from '../games/recent';
@@ -38,7 +38,7 @@ async function markLesson(profileId: string, unit: string, how: 'seen' | 'skippe
 // ----- the map: which unit a level belongs to -----
 
 /** What the map says about a level of a course: its unit, and whether it opens with the lesson. */
-export function levelInfo(courseId: string, age: AgeBand, level: number): { label: string; lesson: boolean } | undefined {
+export function levelInfo(courseId: string, age: GradeBand, level: number): { label: string; lesson: boolean } | undefined {
   const units = loadedUnits(courseId, age);
   const spot = spotOf(units.length, level);
   if (!spot) return undefined;
@@ -81,7 +81,7 @@ export interface DeepRound {
   lang: Lang;
   spot: Spot;
   setting: Challenge;
-  age: AgeBand;
+  age: GradeBand;
   /** opens "read the lesson again" */
   reread: () => void;
 }

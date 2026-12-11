@@ -7,6 +7,7 @@
 // (see the table below); a file with another name may export
 // `DEEP_COURSE = 'body'` to say which course it belongs to.
 import type { SayKey } from '../../i18n';
+import { GRADE_BANDS, gradeBandOfGrade, normGrade, type GradeBand } from '../../levels';
 import { B, type Ages, type Course, type Unit } from './kit';
 
 export type { Ages, Course, Unit };
@@ -58,20 +59,43 @@ export function collectUnits(modules: Modules): Map<string, Unit[]> {
 /** The language a course's text is in when it has one of its own (else the language of the app). */
 export const contentLangOf = (courseId: string): 'af' | 'en' | undefined => COURSE_META.find((c) => c.id === courseId)?.contentLang;
 
-/** The units of a course that a child of this age meets, in order. */
-export function unitsFor(courseId: string, age: string, courses: Course[]): Unit[] {
+/**
+ * The grade bands a unit is offered to. From its CAPS references (grade 1 to 7): a unit is offered to a band
+ * when any of its CAPS grades falls in the band (Grade R counts with Grade 1, anything above 7 with Grades 6-7).
+ * A unit without CAPS references falls back to its `ages`: ['6-8'] is Grades 2-3 (and Grade 1 when its id says g1),
+ * ['9-11'] is Grades 4-5 and 6-7, and a unit for both is Grades 2-3, 4-5 and 6-7.
+ */
+export function bandsOfUnit(u: Unit): GradeBand[] {
+  const out = new Set<GradeBand>();
+  for (const c of u.caps ?? []) out.add(gradeBandOfGrade(c.grade));
+  if (!out.size) {
+    if (u.ages.includes('6-8')) {
+      out.add('2-3');
+      if (/(^|[^a-z0-9])g1([^a-z0-9]|$)/i.test(u.id)) out.add('1');
+    }
+    if (u.ages.includes('9-11')) {
+      out.add('4-5');
+      out.add('6-7');
+    }
+  }
+  return GRADE_BANDS.filter((g) => out.has(g));
+}
+
+/** The units of a course that a child of this grade band meets, in order. */
+export function unitsFor(courseId: string, band: string, courses: Course[]): Unit[] {
   const c = courses.find((x) => x.id === courseId);
   if (!c) return [];
-  const mine = c.units.filter((u) => (u.ages as string[]).includes(age));
-  // the little ones begin with the units made only for them (Grades 1–3), then meet the units that they share with the older children
-  if (age !== '6-8') return mine;
-  const own = (u: Unit): boolean => u.ages.length === 1;
+  const grade = normGrade(band);
+  const mine = c.units.filter((u) => bandsOfUnit(u).includes(grade));
+  // the little ones begin with the units made only for them (the units of '6-8'), then meet the units that they share with the older children
+  if (grade !== '1' && grade !== '2-3') return mine;
+  const own = (u: Unit): boolean => u.ages.length === 1 && u.ages[0] === '6-8';
   return [...mine.filter(own), ...mine.filter((u) => !own(u))];
 }
 
-/** The courses with at least one unit for this age (the others stay hidden). */
-export function coursesFor(age: string, courses: Course[]): Course[] {
-  return courses.filter((c) => unitsFor(c.id, age, courses).length > 0);
+/** The courses with at least one unit for this grade band (the others stay hidden). */
+export function coursesFor(band: string, courses: Course[]): Course[] {
+  return courses.filter((c) => unitsFor(c.id, band, courses).length > 0);
 }
 
 /** The id of the game that plays a course. */

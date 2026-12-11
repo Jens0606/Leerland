@@ -2,7 +2,7 @@
 // buy on the farm) without touching any child's figures. This file has the
 // rules only (no screens): who counts as a test profile, what is left out of
 // the reports, the free currency of the test tools and the unlock switch.
-import type { AgeBand } from './levels';
+import type { GradeBand } from './levels';
 import { MAX_LEVEL, MATS, GOODS, pointsFor } from './farm/catalogue';
 import { levelOf, newFarm, type Farm } from './farm/logic';
 import { FARM_MATS, STUFF, newMine } from './farm/mine-data';
@@ -22,10 +22,10 @@ export function reportRounds(profile: { test?: boolean } | null | undefined, rou
 }
 
 /** A new test profile; the name is the one in the parent's language. */
-export function newTestProfile(o: { id: string; name: string; animal: Profile['animal']; colour: string; lang: Profile['lang']; age?: AgeBand; now?: number }): Profile {
+export function newTestProfile(o: { id: string; name: string; animal: Profile['animal']; colour: string; lang: Profile['lang']; age?: GradeBand; now?: number }): Profile {
   return {
     id: o.id, name: o.name, animal: o.animal, colour: o.colour, lang: o.lang,
-    age: o.age ?? '6-8', challenge: 'gentle', stars: 0, spent: 0, createdAt: o.now ?? Date.now(),
+    age: o.age ?? '2-3', challenge: 'gentle', stars: 0, spent: 0, createdAt: o.now ?? Date.now(),
     test: true, unlockAll: true,
   };
 }

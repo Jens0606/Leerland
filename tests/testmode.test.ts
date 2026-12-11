@@ -13,12 +13,12 @@ import {
 } from '../src/testmode';
 
 function child(name: string): Profile {
-  return { id: newProfileId(), name, animal: 'lion', colour: '#ffd166', lang: 'af', age: '6-8', challenge: 'normal', stars: 0, spent: 0, createdAt: 1 };
+  return { id: newProfileId(), name, animal: 'lion', colour: '#ffd166', lang: 'af', age: '2-3', challenge: 'normal', stars: 0, spent: 0, createdAt: 1 };
 }
 const test = (): Profile => newTestProfile({ id: newProfileId(), name: 'Ouer (toets)', animal: 'owl', colour: '#fff', lang: 'af' });
 const play = (profileId: string) => saveRound({
   profileId, game: 'sums', item: '6-8', stars: 3,
-  record: { age: '6-8', challenge: 'normal', lang: 'af', tier: 1, total: 7, firstTry: 7, duration: 60_000 },
+  record: { age: '2-3', challenge: 'normal', lang: 'af', tier: 1, total: 7, firstTry: 7, duration: 60_000 },
 });
 
 beforeEach(() => {

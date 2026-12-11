@@ -14,7 +14,7 @@ import { speaker } from './common';
 export async function offlineCard(islandId: string, p: Profile = state.profile!): Promise<HTMLElement | null> {
   // the reading island is for the child's home language: it offers that language's tasks
   const subject = islandId === 'reading' ? (p.lang === 'af' ? 'afrikaans' : 'english') : subjectOfIsland(islandId);
-  if (!subject || p.age === '3-5') return null;
+  if (!subject) return null;
   const store = await loadTaskStore(p.id);
   const task = activeTask(subject, p.age, store);
   if (!task) {

@@ -1,8 +1,8 @@
 // The questions the daily challenge draws from: the question makers of the
 // quiz games on the different islands (the same ones the games use).
-import type { AgeBand } from '../levels';
+import type { GradeBand } from '../levels';
 import type { QuizSpec } from '../games/quiz';
-import { game } from '../games/registry';
+import { game, offeredAt } from '../games/registry';
 import { buildQuiz, spellQuiz } from '../games/build';
 import { commonQuiz } from '../games/category';
 import { clockQuiz } from '../games/clock';
@@ -43,15 +43,15 @@ const FIXED: QuizSpec[] = [
   moneyQuiz, storiesQuiz, puzzlesQuiz, findQuiz, oddQuiz, sortQuiz, shapesQuiz, logicQuiz, listenQuiz, nameQuiz, vocabQuiz, sentenceQuiz, gapQuiz,
 ];
 
-/** The question makers that suit a child of this age (a game that is not offered at that age is left out). */
-export function dailySpecs(age: AgeBand): Map<string, QuizSpec> {
+/** The question makers that suit a child of this grade band (a game that is not offered at that grade is left out). */
+export function dailySpecs(age: GradeBand): Map<string, QuizSpec> {
   const out = new Map<string, QuizSpec>();
-  for (const spec of [...FIXED, ...KNOW.map((id) => knowQuiz(id))]) if (game(spec.game)?.ages.includes(age)) out.set(spec.game, spec);
-  if (game('tables')?.ages.includes(age)) out.set('tables', { ...tablesQuiz(MIX, age), game: 'tables' });
+  for (const spec of [...FIXED, ...KNOW.map((id) => knowQuiz(id))]) if (offeredAt(game(spec.game)!, age)) out.set(spec.game, spec);
+  if (offeredAt(game('tables')!, age)) out.set('tables', { ...tablesQuiz(MIX, age), game: 'tables' });
   return out;
 }
 
 /** The pool for planning: each game with its subject. */
-export function dailyPool(age: AgeBand, lang: 'af' | 'en'): PoolGame[] {
+export function dailyPool(age: GradeBand, lang: 'af' | 'en'): PoolGame[] {
   return [...dailySpecs(age).keys()].map((id) => ({ id, group: subjectOfGame(id, game(id)!.island, lang) ?? 'other' }));
 }

@@ -2,7 +2,7 @@
 // the children's profiles, their stars and progress, and the settings.
 import { openDB, type DBSchema, type IDBPDatabase } from 'idb';
 import type { Avatar, Lang } from './i18n';
-import { CHALLENGES, levelsOpen, normChallenge, normCounts, normGameLevels, passLevel, type AgeBand, type Challenge, type GameLevels } from './levels';
+import { CHALLENGES, isLegacyAge, levelsOpen, normChallenge, normCounts, normGameLevels, normGrade, passLevel, type Challenge, type GameLevels, type GradeBand } from './levels';
 import { award, awardMilestone, type Award, type Collection, type Gender } from './content/stickers';
 import { credit, payout, REPEAT_WINDOW_MS, type Payout, type Pts } from './wallet';
 
@@ -13,8 +13,8 @@ export interface Profile {
   animal: Avatar;
   colour: string;
   lang: Lang;
-  /** the level chosen last time */
-  age: AgeBand;
+  /** the grade band chosen last time ('1', '2-3', '4-5' or '6-7'; saves from before the grades hold an age band, read by `normGrade`) */
+  age: GradeBand;
   challenge: Challenge;
   /** stars earned in total (the coins for the animal park) */
   stars: number;
@@ -57,7 +57,7 @@ export interface Progress {
   key: string;
   profileId: string;
   game: string;
-  /** a letter or number for the writing games, otherwise the age level */
+  /** a letter or number for the writing games, otherwise the grade band (older saves: the age band) */
   item: string;
   /** best stars so far, 0 to 3 */
   stars: number;
@@ -75,7 +75,8 @@ export interface RoundRecord {
   profileId: string;
   game: string;
   item: string;
-  age: AgeBand;
+  /** the grade band (older rounds hold an age band: they are read as the grade band, see `listRounds`) */
+  age: GradeBand;
   challenge: Challenge;
   lang: Lang;
   tier: number;
@@ -144,14 +145,16 @@ export async function setValue(key: string, value: unknown): Promise<void> {
 /**
  * Older saves had five settings. 'veryhard' and 'extreme' are read as 'hard': the profile's setting,
  * its three-star counts (the furthest counts) and the "at" of the stickers of the level maps.
+ * Saves from before the grades hold an age band: '3-5' is Grade 1, '6-8' Grades 2-3, '9-11' Grades 4-5.
  */
 export function normProfile(p: Profile): Profile {
   const stored = p as { challenge?: unknown };
   const legacy = stored.challenge === 'veryhard' || stored.challenge === 'extreme' || Object.keys(p.threes ?? {}).some((k) => k === 'veryhard' || k === 'extreme');
   const stickers = p.stickers;
   const oldAt = stickers && Object.values(stickers).some((l) => l.some((x) => /^(veryhard|extreme):/.test(x.at ?? '')));
-  if (!legacy && !oldAt && stored.challenge && ['gentle', 'normal', 'hard'].includes(stored.challenge as string)) return p;
-  const out: Profile = { ...p, challenge: normChallenge(stored.challenge) };
+  const oldAge = isLegacyAge(p.age) || normGrade(p.age) !== p.age;
+  if (!legacy && !oldAt && !oldAge && stored.challenge && ['gentle', 'normal', 'hard'].includes(stored.challenge as string)) return p;
+  const out: Profile = { ...p, challenge: normChallenge(stored.challenge), age: normGrade(p.age) };
   if (p.threes) out.threes = normCounts(p.threes);
   if (stickers && oldAt) {
     const fixed: Collection = {};
@@ -216,30 +219,54 @@ export function newProfileId(): string {
 // ----- the levels of each activity -----
 
 const levelsKey = (profileId: string) => `levels:${profileId}`;
-const levelsOf = (game: string, age: AgeBand) => `${game}:${age}`;
+const levelsOf = (game: string, age: GradeBand) => `${game}:${age}`;
 
-export async function getGameLevels(profileId: string, game: string, age: AgeBand): Promise<GameLevels> {
-  const all = ((await (await db()).get('kv', levelsKey(profileId))) as Record<string, GameLevels> | undefined) ?? {};
-  return normGameLevels(all[levelsOf(game, age)]);
+/** The levels of every activity as stored. Keys of older saves end in an age band ("maths:6-8"): they are read as the grade band ("maths:2-3"), the furthest level of the two counting. */
+export function normLevelStore(all: Record<string, GameLevels> | undefined): Record<string, GameLevels> {
+  const out: Record<string, GameLevels> = {};
+  for (const [k, v] of Object.entries(all ?? {})) {
+    const i = k.lastIndexOf(':');
+    const suffix = k.slice(i + 1);
+    const key = isLegacyAge(suffix) ? `${k.slice(0, i)}:${normGrade(suffix)}` : k;
+    out[key] = key in out ? mergeLevels(out[key], v, !isLegacyAge(suffix)) : v;
+  }
+  return out;
 }
 
-/** The level and setting of every activity of a child at one age (for the map of journeys). */
-export async function listGameLevels(profileId: string, age: AgeBand): Promise<Record<string, GameLevels>> {
-  const all = ((await (await db()).get('kv', levelsKey(profileId))) as Record<string, GameLevels> | undefined) ?? {};
+/** Two records of the same activity: the furthest level of each setting counts; `second` also decides the setting last played when `preferSecond`. */
+function mergeLevels(a: GameLevels, b: GameLevels, preferSecond: boolean): GameLevels {
+  const x = normGameLevels(a);
+  const y = normGameLevels(b);
+  const reached = { ...x.reached };
+  for (const [c, n] of Object.entries(y.reached)) reached[c as Challenge] = Math.max(reached[c as Challenge] ?? 0, n as number);
+  return { setting: preferSecond ? y.setting : x.setting, reached };
+}
+
+async function readLevels(profileId: string): Promise<Record<string, GameLevels>> {
+  return normLevelStore((await (await db()).get('kv', levelsKey(profileId))) as Record<string, GameLevels> | undefined);
+}
+
+export async function getGameLevels(profileId: string, game: string, age: GradeBand): Promise<GameLevels> {
+  return normGameLevels((await readLevels(profileId))[levelsOf(game, age)]);
+}
+
+/** The level and setting of every activity of a child at one grade band (for the map of journeys). */
+export async function listGameLevels(profileId: string, age: GradeBand): Promise<Record<string, GameLevels>> {
+  const all = await readLevels(profileId);
   const out: Record<string, GameLevels> = {};
   for (const [k, v] of Object.entries(all)) if (k.endsWith(`:${age}`)) out[k.slice(0, -(age.length + 1))] = normGameLevels(v);
   return out;
 }
 
-/** The levels of every activity of a child at every age, by "<game>:<age>" (for the report card). */
+/** The levels of every activity of a child at every grade band, by "<game>:<band>" (for the report card). */
 export async function listAllGameLevels(profileId: string): Promise<Record<string, GameLevels>> {
-  return ((await (await db()).get('kv', levelsKey(profileId))) as Record<string, GameLevels> | undefined) ?? {};
+  return readLevels(profileId);
 }
 
 /** Remembers the setting last used in an activity. */
-export async function chooseSetting(profileId: string, game: string, age: AgeBand, setting: Challenge): Promise<void> {
+export async function chooseSetting(profileId: string, game: string, age: GradeBand, setting: Challenge): Promise<void> {
   const d = await db();
-  const all = ((await d.get('kv', levelsKey(profileId))) as Record<string, GameLevels> | undefined) ?? {};
+  const all = normLevelStore((await d.get('kv', levelsKey(profileId))) as Record<string, GameLevels> | undefined);
   const key = levelsOf(game, age);
   all[key] = { ...normGameLevels(all[key]), setting };
   await d.put('kv', all, levelsKey(profileId));
@@ -249,13 +276,33 @@ export async function chooseSetting(profileId: string, game: string, age: AgeBan
 
 const progressKey = (profileId: string, game: string, item: string) => `${profileId}|${game}|${item}`;
 
+/** The old age band that a grade band's progress was kept under before the grades (Grade 1 was '3-5'). */
+const OLD_ITEM: Partial<Record<string, string>> = { '1': '3-5', '2-3': '6-8', '4-5': '9-11' };
+
 export async function getProgress(profileId: string, game: string, item: string): Promise<Progress | undefined> {
-  return (await db()).get('progress', progressKey(profileId, game, item));
+  const d = await db();
+  const now = await d.get('progress', progressKey(profileId, game, item));
+  const old = OLD_ITEM[item] ? await d.get('progress', progressKey(profileId, game, OLD_ITEM[item]!)) : undefined;
+  if (!old) return now;
+  return now ? mergeProgress(now, old) : { ...old, item };
 }
 
+function mergeProgress(a: Progress, b: Progress): Progress {
+  return { ...a, stars: Math.max(a.stars, b.stars), plays: a.plays + b.plays, best: a.best === undefined ? b.best : b.best === undefined ? a.best : Math.max(a.best, b.best), updatedAt: Math.max(a.updatedAt, b.updatedAt) };
+}
+
+/** What is remembered about the games of a child. Rows kept under an age band ("item" '6-8') are read as the grade band ('2-3'). */
 export async function listProgress(profileId: string, game?: string): Promise<Progress[]> {
   const all = await (await db()).getAllFromIndex('progress', 'byProfile', profileId);
-  return game ? all.filter((p) => p.game === game) : all;
+  const rows = new Map<string, Progress>();
+  for (const p of all) {
+    const row = isLegacyAge(p.item) ? { ...p, item: normGrade(p.item) } : p;
+    const key = `${row.game}|${row.item}`;
+    const had = rows.get(key);
+    rows.set(key, had ? mergeProgress(had, row) : row);
+  }
+  const out = [...rows.values()];
+  return game ? out.filter((p) => p.game === game) : out;
 }
 
 export interface RoundOutcome {
@@ -331,8 +378,8 @@ export async function saveRound(o: RoundOutcome): Promise<RoundSaved> {
     if (o.level !== undefined) {
       // the map of levels: a level is passed with enough stars, a sticker comes at every tenth level
       const store = tx.objectStore('kv');
-      const all = ((await store.get(levelsKey(o.profileId))) as Record<string, GameLevels> | undefined) ?? {};
-      const key = levelsOf(o.game, o.record.age);
+      const all = normLevelStore((await store.get(levelsKey(o.profileId))) as Record<string, GameLevels> | undefined);
+      const key = levelsOf(o.game, normGrade(o.record.age));
       const result = passLevel(all[key] ? normGameLevels(all[key]) : undefined, normChallenge(o.record.challenge), o.level, o.stars);
       all[key] = result.levels;
       await store.put(all, levelsKey(o.profileId));
@@ -358,5 +405,9 @@ export async function saveRound(o: RoundOutcome): Promise<RoundSaved> {
 
 export async function listRounds(profileId: string): Promise<RoundRecord[]> {
   const all = await (await db()).getAllFromIndex('rounds', 'byProfile', profileId);
-  return all.map((r) => (r.challenge === 'gentle' || r.challenge === 'normal' || r.challenge === 'hard' ? r : { ...r, challenge: normChallenge(r.challenge) }));
+  return all.map((r) => {
+    const fine = r.challenge === 'gentle' || r.challenge === 'normal' || r.challenge === 'hard';
+    const age = normGrade(r.age);
+    return fine && age === r.age ? r : { ...r, challenge: normChallenge(r.challenge), age };
+  });
 }

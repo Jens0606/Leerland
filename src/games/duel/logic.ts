@@ -4,7 +4,7 @@
 import { GROUP } from '../../content/groups';
 import { WORDS } from '../../content/words';
 import type { Avatar, Lang } from '../../i18n';
-import type { AgeBand, Challenge, Level } from '../../levels';
+import type { Challenge, GradeBand, Level } from '../../levels';
 
 export type Rnd = () => number;
 
@@ -20,15 +20,15 @@ export interface Player {
   animal: Avatar;
   colour: string;
   lang: Lang;
-  age: AgeBand;
+  age: GradeBand;
   challenge: Challenge;
 }
 
-const AGE_ORDER: Record<AgeBand, number> = { '3-5': 0, '6-8': 1, '9-11': 2 };
+const AGE_ORDER: Record<GradeBand, number> = { '1': 0, '2-3': 1, '4-5': 2, '6-7': 3 };
 const STEP: Record<Challenge, number> = { gentle: 0, normal: 1, hard: 2 };
 
-export const younger = (a: AgeBand, b: AgeBand): boolean => AGE_ORDER[a] < AGE_ORDER[b];
-export const youngest = (a: AgeBand, b: AgeBand): AgeBand => (younger(b, a) ? b : a);
+export const younger = (a: GradeBand, b: GradeBand): boolean => AGE_ORDER[a] < AGE_ORDER[b];
+export const youngest = (a: GradeBand, b: GradeBand): GradeBand => (younger(b, a) ? b : a);
 
 const int = (rnd: Rnd, lo: number, hi: number) => lo + Math.floor(rnd() * (hi - lo + 1));
 const pick = <T>(list: readonly T[], rnd: Rnd): T => list[Math.floor(rnd() * list.length)];
@@ -76,11 +76,11 @@ function options(answer: number, near: number[], rnd: Rnd): number[] {
 
 export function tugTask(level: Level, rnd: Rnd): TugTask {
   const step = STEP[level.challenge];
-  if (level.age === '3-5') {
+  if (level.age === '1') {
     const n = int(rnd, 1, [5, 8, 10][step]);
     return { text: '', count: { pic: pick(COUNT_PICS, rnd), n }, answer: n, options: options(n, [n - 1, n + 1, n - 2, n + 2], rnd) };
   }
-  if (level.age === '6-8') {
+  if (level.age === '2-3') {
     const kind = step === 0 ? 'plus' : step === 1 ? pick(['plus', 'minus'], rnd) : pick(['plus', 'minus', 'times'], rnd);
     if (kind === 'times') {
       const a = pick([2, 5, 10], rnd);
@@ -129,7 +129,7 @@ export const EYES_WIN = 7;
 /** The size of the board for a level. */
 export function eyesSize(level: Level): number {
   const step = STEP[level.challenge];
-  return level.age === '3-5' ? [3, 4, 6][step] : level.age === '6-8' ? [6, 9, 12][step] : [9, 12, 16][step];
+  return level.age === '1' ? [3, 4, 6][step] : level.age === '2-3' ? [6, 9, 12][step] : [9, 12, 16][step];
 }
 
 const ANIMALS = GROUP.get('animals')!.words;
@@ -142,7 +142,7 @@ const EYES_POOL: string[] = [...new Set(['animals', 'food', 'vehicles', 'clothes
  */
 export function eyesBoard(level: Level, rnd: Rnd, not?: string): EyesBoard {
   const size = eyesSize(level);
-  const pool = level.age === '9-11' ? ANIMALS : EYES_POOL;
+  const pool = (level.age === '4-5' || level.age === '6-7') ? ANIMALS : EYES_POOL;
   const byId = new Map(WORDS.map((w) => [w.id, w]));
   // (two words that are written the same in a language cannot be told apart by their word)
   const usable = pool.filter((id) => byId.has(id));
@@ -152,15 +152,15 @@ export function eyesBoard(level: Level, rnd: Rnd, not?: string): EyesBoard {
     cells = shuffled(usable, rnd).slice(0, size);
     target = pick(cells, rnd);
   }
-  return { target, show: level.age === '3-5' ? 'pic' : level.age === '6-8' ? 'word' : 'other', cells };
+  return { target, show: level.age === '1' ? 'pic' : level.age === '2-3' ? 'word' : 'other', cells };
 }
 
 // ----- memory for two: one board, turns -----
 
 /** Pairs on the board, by the age of the youngest of the two. */
-export const PAIRS_FOR: Record<AgeBand, number> = { '3-5': 6, '6-8': 8, '9-11': 10 };
+export const PAIRS_FOR: Record<GradeBand, number> = { '1': 6, '2-3': 8, '4-5': 10, '6-7': 10 };
 
-export function pairsDeck(age: AgeBand, rnd: Rnd): string[] {
+export function pairsDeck(age: GradeBand, rnd: Rnd): string[] {
   const words = shuffled(EYES_POOL, rnd).slice(0, PAIRS_FOR[age]);
   return shuffled([...words, ...words], rnd);
 }
@@ -169,7 +169,7 @@ export function pairsDeck(age: AgeBand, rnd: Rnd): string[] {
  * A child who is in a younger age group than the other gets a second try
  * when the first two cards of a turn do not match.
  */
-export function triesATurn(mine: AgeBand, other: AgeBand): number {
+export function triesATurn(mine: GradeBand, other: GradeBand): number {
   return younger(mine, other) ? 2 : 1;
 }
 
@@ -186,9 +186,9 @@ export interface FourRules {
  * The youngest need only three in a row against an older child. Two of the
  * youngest play three in a row on a small board.
  */
-export function fourRules(a: AgeBand, b: AgeBand): FourRules {
-  if (a === '3-5' && b === '3-5') return { cols: 5, rows: 4, need: [3, 3] };
-  return { cols: 7, rows: 6, need: [a === '3-5' ? 3 : 4, b === '3-5' ? 3 : 4] };
+export function fourRules(a: GradeBand, b: GradeBand): FourRules {
+  if (a === '1' && b === '1') return { cols: 5, rows: 4, need: [3, 3] };
+  return { cols: 7, rows: 6, need: [a === '1' ? 3 : 4, b === '1' ? 3 : 4] };
 }
 
 /** The board: columns of discs, from the bottom up; 0 or 1 for whose disc it is. */

@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { TALES, TALE_PICS, taleById, taleClips, talesFor, type Tale } from '../src/content/tales';
 import { EXTRA_PICS, WORD_BY_ID } from '../src/content/words';
-import { GAMES } from '../src/games/registry';
+import { GAMES, offeredAt } from '../src/games/registry';
 import { registerGames } from '../src/games';
 import { TALE_KIND, taleOption, talePic, taleQuiz } from '../src/games/tales';
 import { LANGS, SAY, type Lang } from '../src/i18n';
-import { AGE_BANDS, isTimed } from '../src/levels';
+import { GRADE_BANDS, isTimed } from '../src/levels';
 import { phrasesFor } from '../src/voice/phrases';
 
 function seeded(seed: number): () => number {
@@ -30,12 +30,13 @@ describe('the stories', () => {
     expect(heard.length).toBeGreaterThanOrEqual(8);
     expect(young.length).toBeGreaterThanOrEqual(6);
     expect(old.length).toBeGreaterThanOrEqual(8);
-    expect(talesFor('heard', '3-5')).toEqual(heard);
-    expect(talesFor('heard', '6-8')).toEqual(heard);
-    expect(talesFor('heard', '9-11')).toEqual([]);
-    expect(talesFor('read', '3-5')).toEqual([]);
-    expect(talesFor('read', '6-8')).toEqual(young);
-    expect(talesFor('read', '9-11')).toEqual(old);
+    expect(talesFor('heard', '1')).toEqual(heard);
+    expect(talesFor('heard', '2-3')).toEqual(heard);
+    expect(talesFor('heard', '4-5')).toEqual([]);
+    // (the stories of the first reading level are Grade 1 content too, but the game that reads them starts at Grade 2: see `minGrade`)
+    expect(talesFor('read', '1')).toEqual(young);
+    expect(talesFor('read', '2-3')).toEqual(young);
+    expect(talesFor('read', '4-5')).toEqual(old);
     // no story is offered to two reading levels at once
     for (const x of TALES.filter((t) => t.kind === 'read')) expect(x.ages.length, x.id).toBe(1);
   });
@@ -182,7 +183,7 @@ describe('the stories', () => {
 });
 
 describe('the questions about a story', () => {
-  const level = { age: '6-8', challenge: 'normal' } as const;
+  const level = { age: '2-3', challenge: 'normal' } as const;
 
   it('are asked in their order, with the answers mixed', () => {
     for (const x of TALES) for (const l of LANGS) {
@@ -233,7 +234,7 @@ describe('the questions about a story', () => {
   });
 
   it('a clock would run for the oldest at the challenge level, so the stories switch it off', () => {
-    expect(isTimed({ age: '9-11', challenge: 'hard' }, true)).toBe(true);
+    expect(isTimed({ age: '4-5', challenge: 'hard' }, true)).toBe(true);
     for (const x of TALES) expect(taleQuiz(TALE_KIND[x.kind === 'heard' ? 'hear' : 'read'] === 'heard' ? 'hear' : 'read', x, 'en').untimed).toBe(true);
   });
 });
@@ -248,11 +249,12 @@ describe('the stories on the map (Reading and Writing island)', () => {
     expect(hear.ages).toEqual(['3-5', '6-8']);
     expect(read.ages).toEqual(['6-8', '9-11']);
     expect(hear.picker && read.picker).toBe(true);
-    for (const age of AGE_BANDS) {
-      const n = GAMES.filter((g) => g.island === 'reading' && ['hear', 'read'].includes(g.id) && g.ages.includes(age)).length;
-      expect(n, age).toBe(age === '6-8' ? 2 : 1);
+    for (const age of GRADE_BANDS) {
+      // (reading alone is offered from Grade 2: `minGrade`)
+      const n = GAMES.filter((g) => g.island === 'reading' && ['hear', 'read'].includes(g.id) && offeredAt(g, age)).length;
+      expect(n, age).toBe(age === '2-3' ? 2 : 1);
       // and every game that is offered has stories
-      for (const g of [hear, read]) if (g.ages.includes(age)) expect(talesFor(TALE_KIND[g.id as 'hear' | 'read'], age).length, `${g.id} ${age}`).toBeGreaterThanOrEqual(6);
+      for (const g of [hear, read]) if (offeredAt(g, age)) expect(talesFor(TALE_KIND[g.id as 'hear' | 'read'], age).length, `${g.id} ${age}`).toBeGreaterThanOrEqual(6);
     }
     for (const pic of ['speaking-head', 'open-book', 'red-question-mark']) expect(EXTRA_PICS as readonly string[]).toContain(pic);
     for (const l of LANGS as Lang[]) expect(SAY.islandReading[l]).toBeTruthy();

@@ -3,7 +3,7 @@
 import type { Profile, RoundRecord } from '../db';
 import { game as gameOf } from '../games/registry';
 import { lang, t, ui } from '../i18n';
-import { AGE_LABEL } from '../levels';
+import { GRADE_LABEL } from '../levels';
 import { minutesText } from '../playtime';
 import type { Report } from '../progress';
 import { SUBJECT_NAME, subjectLines, suggestion, summaryText } from '../subjects-text';
@@ -31,7 +31,7 @@ export function subjectCard(p: Profile, rounds: RoundRecord[], r: Report, now: n
 
   const text = summaryText(stats, {
     ...ctx,
-    age: AGE_LABEL[p.age],
+    age: GRADE_LABEL[p.age],
     date: new Date(now).toLocaleDateString(lang() === 'af' ? 'af-ZA' : 'en-ZA', { day: 'numeric', month: 'long', year: 'numeric' }),
     rounds: r.rounds,
     time: minutesText(r.seconds),

@@ -3,7 +3,7 @@
 // ("#/map", "#/game/letters/b") so the tablet's Back button works.
 import { DEFAULT_SETTINGS, getSettings, listProfiles, saveProfile, saveSettings, type Profile, type Settings } from './db';
 import { lang, setLang, type Lang } from './i18n';
-import type { AgeBand } from './levels';
+import type { GradeBand } from './levels';
 import { musicFor, setMusicEnabled } from './music';
 import { PLAY_SCREENS, clockFor, clockIsUp, clockScreen } from './playclock';
 import { setSfxEnabled } from './sfx';
@@ -26,7 +26,7 @@ interface RouteDef {
 }
 
 /** One of the two places at a game for two: a child with a profile, or a friend who is visiting (typed name, nothing is stored). */
-export type Seat = { id: string } | { guest: string; age: AgeBand };
+export type Seat = { id: string } | { guest: string; age: GradeBand };
 
 /** Who has been chosen to play together (the first screen's "play together"). */
 export interface Together {

@@ -7,7 +7,8 @@ import { back, defineRoute, refresh, replace, screenName, startApp, state } from
 import { audio, installAudioUnlock, quietAudio } from './audio';
 import { hook } from './hook';
 import { registerGames } from './games/index';
-import { GAMES, game, islandOfGame } from './games/registry';
+import { GAMES, game, islandOfGame, offeredAt } from './games/registry';
+import { normGrade } from './levels';
 import { h } from './ui/dom';
 import { closeDialogs } from './ui/common';
 import { farmScreen } from './farm/view';
@@ -57,8 +58,8 @@ defineRoute('game', {
   parent: (args) => (args[0] === 'bible' && args.length < 2 ? '/map' : args[1] === 'play' ? `/game/${args[0]}` : args.length > 1 && game(args[0])?.picker ? `/game/${args[0]}` : `/island/${islandOfGame(args[0]) ?? 'reading'}`),
   make: (args) => {
     const g = game(args[0]);
-    // A game that does not exist, or is not offered at this child's age level.
-    if (!g || !state.profile || !g.ages.includes(state.profile.age)) {
+    // A game that does not exist, or is not offered at this child's grade.
+    if (!g || !state.profile || !offeredAt(g, state.profile.age)) {
       replace('/map');
       return { el: h('main', {}) };
     }
@@ -75,7 +76,7 @@ h0.played = playedLog;
 h0.audioState = () => audio()?.state ?? 'none';
 h0.sfx = sfxLog;
 h0.back = back;
-h0.games = (age: string) => GAMES.filter((g) => g.ages.includes(age as never)).map((g) => g.id);
+h0.games = (age: string) => GAMES.filter((g) => offeredAt(g, normGrade(age))).map((g) => g.id);
 h0.music = musicState;
 h0.clock = clockState;
 /** everything a child has earned so far: general stars and the points of all kinds (for the tests) */

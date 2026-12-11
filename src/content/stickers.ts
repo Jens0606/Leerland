@@ -3,7 +3,7 @@
 // a collection is full, a three-star round at a harder level makes the
 // weakest sticker better. A sticker has a tier: grey, coloured, gold, shiny.
 // The pictures are drawn in ui/sticker-art.ts (all of them original).
-import type { AgeBand, Challenge } from '../levels';
+import type { Challenge, GradeBand } from '../levels';
 
 export type Gender = 'girl' | 'boy' | 'other';
 
@@ -29,19 +29,21 @@ export const THEMES: Theme[] = [
   { id: 'heroes', af: 'Helde', en: 'Heroes' },
 ];
 
-const GIRL: Record<AgeBand, ThemeId[]> = {
-  '3-5': ['axo', 'ice'],
-  '6-8': ['ice', 'snow', 'axo', 'pop'],
-  '9-11': ['pop', 'glow', 'snow', 'ice'],
+const GIRL: Record<GradeBand, ThemeId[]> = {
+  '1': ['axo', 'ice'],
+  '2-3': ['ice', 'snow', 'axo', 'pop'],
+  '4-5': ['pop', 'glow', 'snow', 'ice'],
+  '6-7': ['pop', 'glow', 'snow', 'ice'],
 };
-const BOY: Record<AgeBand, ThemeId[]> = {
-  '3-5': ['cars', 'dinos'],
-  '6-8': ['cars', 'trucks', 'dinos', 'robots'],
-  '9-11': ['robots', 'rockets', 'heroes', 'trucks'],
+const BOY: Record<GradeBand, ThemeId[]> = {
+  '1': ['cars', 'dinos'],
+  '2-3': ['cars', 'trucks', 'dinos', 'robots'],
+  '4-5': ['robots', 'rockets', 'heroes', 'trucks'],
+  '6-7': ['robots', 'rockets', 'heroes', 'trucks'],
 };
 
-/** The themes a child gets stickers from: by age, and by the choice of girl or boy (or both). */
-export function themesFor(age: AgeBand, gender: Gender | undefined): ThemeId[] {
+/** The themes a child gets stickers from: by grade band, and by the choice of girl or boy (or both). */
+export function themesFor(age: GradeBand, gender: Gender | undefined): ThemeId[] {
   if (gender === 'girl') return GIRL[age];
   if (gender === 'boy') return BOY[age];
   const mixed: ThemeId[] = [];
@@ -93,7 +95,7 @@ export interface Award {
  * The sticker for a three-star round. Changes the collection and says what was won
  * (nothing when a full collection is already as good as this level can make it).
  */
-export function award(col: Collection, game: string, level: Challenge, age: AgeBand, gender: Gender | undefined): Award | null {
+export function award(col: Collection, game: string, level: Challenge, age: GradeBand, gender: Gender | undefined): Award | null {
   const mine = (col[game] ??= []);
   const tier = TIER_OF[level];
   if (mine.length < PER_GAME) {
@@ -114,7 +116,7 @@ export function award(col: Collection, game: string, level: Challenge, age: AgeB
  * The sticker for passing level 10, 20, ... 100 of an activity for the first time: one for each
  * level of each setting, so fifty in all (the size of a collection). Nothing when it was won before.
  */
-export function awardMilestone(col: Collection, game: string, setting: Challenge, level: number, age: AgeBand, gender: Gender | undefined): Award | null {
+export function awardMilestone(col: Collection, game: string, setting: Challenge, level: number, age: GradeBand, gender: Gender | undefined): Award | null {
   const mine = (col[game] ??= []);
   const at = `${setting}:${level}`;
   if (mine.some((s) => s.at === at)) return null;

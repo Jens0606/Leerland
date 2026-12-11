@@ -3,7 +3,7 @@
 // offline tasks that a parent marks. It can be printed or copied as text; nothing leaves the device.
 import { back, parentIsUnlocked, replace, state, unlockParent, type Screen } from '../app';
 import { lang, ui } from '../i18n';
-import { AGE_LABEL } from '../levels';
+import { GRADE_LABEL } from '../levels';
 import { minutesText } from '../playtime';
 import { CAPS_BANDS, capsBand } from '../marks/caps';
 import { capsSubjectName, type CoverageSubject } from '../marks/coverage';
@@ -107,7 +107,7 @@ export async function reportScreen(args: string[]): Promise<Screen> {
     const r = reportOf(period);
     text = reportText(r, {
       name: p.name,
-      age: AGE_LABEL[p.age],
+      age: GRADE_LABEL[p.age],
       date: new Date(now).toLocaleDateString(lang() === 'af' ? 'af-ZA' : 'en-ZA', { day: 'numeric', month: 'long', year: 'numeric' }),
       periodName: periodName(period),
       l: lang(),
@@ -128,7 +128,7 @@ export async function reportScreen(args: string[]): Promise<Screen> {
     }));
     const card = h('section', { class: 'card rc-card', 'data-period': period.id, 'data-rounds': r.rounds },
       h('h2', {}, ui('reportFor', { name: p.name })),
-      h('p', { class: 'rc-period' }, `${periodName(period)} · ${AGE_LABEL[p.age]}`),
+      h('p', { class: 'rc-period' }, `${periodName(period)} · ${GRADE_LABEL[p.age]}`),
       r.overall ? h('p', { class: 'rc-overall', 'data-percent': r.overall.percent, 'data-code': r.overall.code }, ui('reportOverall', { n: r.overall.percent, code: r.overall.code, name: capsBand(r.overall.code).name[lang()] })) : null,
       r.rounds === 0 && r.rows.every((x) => !x.mark) ? h('p', { class: 'empty' }, ui('reportNothing')) : null,
       h('div', { class: 'rc-rows' }, ...r.rows.map((x) => subjectRow(x, data))),
@@ -182,7 +182,7 @@ export async function reportScreen(args: string[]): Promise<Screen> {
   const el = h('main', { class: 'screen parents progress report-screen', 'data-profile': p.id },
     topBar({ title: ui('reportCard'), back }),
     h('div', { class: 'parents-body' },
-      h('section', { class: 'card child-head rc-head' }, avatar(p, 'big'), h('div', { class: 'child-head-text' }, h('h2', {}, p.name), h('p', {}, `${AGE_LABEL[p.age]} · ${lang().toUpperCase()}`))),
+      h('section', { class: 'card child-head rc-head' }, avatar(p, 'big'), h('div', { class: 'child-head-text' }, h('h2', {}, p.name), h('p', {}, `${GRADE_LABEL[p.age]} · ${lang().toUpperCase()}`))),
       tabs,
       body,
       h('div', { class: 'summary-actions rc-actions' }, copy, print),

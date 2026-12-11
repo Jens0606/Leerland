@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { LANGS, SAY, setLang } from '../src/i18n';
 import { registerGames } from '../src/games/index';
 import { GAMES, gamesFor } from '../src/games/registry';
-import { AGE_BANDS, type TierBands } from '../src/levels';
+import { TIER_KEYS, type GradeBand, type TierBands } from '../src/levels';
 import { phrasesFor } from '../src/voice/phrases';
 import { LESSONS, lessonClips } from '../src/content/lessons';
 import { cursiveGlyph } from '../src/games/cursive/glyphs';
@@ -32,14 +32,15 @@ registerGames();
 
 describe('the handwriting games on the island', () => {
   it('are on the Reading and Writing island at the right ages, and pay as the other games do (stars through the quiz)', () => {
-    const ids = (age: '3-5' | '6-8' | '9-11') => gamesFor('reading', age).map((g) => g.id);
-    expect(ids('3-5')).toContain('penpattern');
-    expect(ids('3-5')).not.toContain('cursive');
-    expect(ids('3-5')).not.toContain('joinwrite');
-    for (const id of ['cursive', 'joinwrite', 'penpattern']) expect(ids('6-8')).toContain(id);
-    expect(ids('9-11')).toContain('cursive');
-    expect(ids('9-11')).toContain('joinwrite');
-    expect(ids('9-11')).not.toContain('penpattern');
+    const ids = (age: GradeBand) => gamesFor('reading', age).map((g) => g.id);
+    // (Grade 1 has the games of the old '3-5' and '6-8' together)
+    for (const id of ['cursive', 'joinwrite', 'penpattern']) expect(ids('1')).toContain(id);
+    for (const id of ['cursive', 'joinwrite', 'penpattern']) expect(ids('2-3')).toContain(id);
+    for (const g of ['4-5', '6-7'] as const) {
+      expect(ids(g)).toContain('cursive');
+      expect(ids(g)).toContain('joinwrite');
+      expect(ids(g)).not.toContain('penpattern');
+    }
     for (const id of ['cursive', 'joinwrite', 'penpattern']) {
       const g = GAMES.find((x) => x.id === id)!;
       expect(g.island).toBe('reading');
@@ -50,7 +51,7 @@ describe('the handwriting games on the island', () => {
 
   it('have steps for the ages they are offered at', () => {
     const check = (bands: TierBands, ages: string[], top: number) => {
-      for (const a of AGE_BANDS) {
+      for (const a of TIER_KEYS) {
         expect(bands[a][0]).toBeLessThanOrEqual(bands[a][1]);
         if (ages.includes(a)) {
           expect(bands[a][0]).toBeGreaterThanOrEqual(1);
@@ -131,7 +132,7 @@ describe('the letters and words that are written', () => {
 });
 
 describe('what the handwriting games ask and say', () => {
-  const quizzes: Array<[string, (tier: number, rnd: () => number, level: { age: '6-8'; challenge: 'normal' }) => ReturnType<typeof cursiveQuestion>, number]> = [
+  const quizzes: Array<[string, (tier: number, rnd: () => number, level: { age: '2-3'; challenge: 'normal' }) => ReturnType<typeof cursiveQuestion>, number]> = [
     ['cursive', cursiveQuestion, CURSIVE_TOP],
     ['joinwrite', joinQuestion, JOIN_TOP],
     ['penpattern', penQuestion, PATTERN_TOP],
@@ -145,7 +146,7 @@ describe('what the handwriting games ask and say', () => {
       for (const [game, make, top] of quizzes) {
         for (let tier = 1; tier <= top; tier++) {
           for (let i = 0; i < 40; i++) {
-            const q = make(tier, rnd, { age: '6-8', challenge: 'normal' });
+            const q = make(tier, rnd, { age: '2-3', challenge: 'normal' });
             const clips = [...q.say, ...(q.sayEach ?? []), ...(q.explain ?? [])];
             expect(q.answer.kind).toBe('custom');
             expect(q.say.length).toBeGreaterThan(0);
@@ -170,7 +171,7 @@ describe('what the handwriting games ask and say', () => {
     setLang('en');
     const seen: string[] = [];
     for (let i = 0; i < 6; i++) {
-      const q = cursiveQuestion(2, rnd, { age: '6-8', challenge: 'normal' });
+      const q = cursiveQuestion(2, rnd, { age: '2-3', challenge: 'normal' });
       seen.push((q.answer as { key: string }).key);
     }
     expect(new Set(seen).size).toBe(6);
@@ -205,7 +206,7 @@ describe('the pen patterns', () => {
 
   it('are given fewer shapes at the first step, and the youngest get more room', () => {
     expect(PATTERN_STEPS[1].every((p) => p.id === 'line' || p.id === 'slope')).toBe(true);
-    expect(penTolerance('3-5', 3)).toBeGreaterThan(penTolerance('6-8', 3));
+    expect(penTolerance('1', 3)).toBeGreaterThan(penTolerance('2-3', 3));
   });
 
   it('are judged gently: a tidy and a wobbly trace pass, the wrong way round is asked for again', () => {
