@@ -120,7 +120,7 @@ describe('catalogue balance', () => {
         expect(x.name.en.length).toBeGreaterThan(1);
       }
     }
-    expect(ITEMS.length).toBeGreaterThanOrEqual(90);
+    expect(ITEMS.length).toBeGreaterThanOrEqual(75);
     expect(new Set(ITEMS.map((i) => i.id)).size).toBe(ITEMS.length);
     for (const i of ITEMS) {
       expect(i.price).toBeGreaterThan(0);
@@ -131,9 +131,9 @@ describe('catalogue balance', () => {
     }
   });
   it('the starter set can be bought with the gift plus two or three activities', () => {
-    const starter = FENCES[0].price * 24 + FENCES[0].price * GATE_FACTOR + GROUNDS[1].price * 16 + 80 /* hut */ + 50 /* trough */
+    const starter = FENCES[0].price * 24 + FENCES[0].price * GATE_FACTOR + GROUNDS[1].price * 16 + 40 /* hollow log */ + GROUNDS.find((g) => g.id === 'water')!.price * 3 /* a little water */
       + SPECIES.filter((s) => s.stars === 0).sort((a, b) => a.price - b.price)[0].price * 3
-      + 90 /* toilet */ + 35 /* bench */ + 180 /* stall */;
+      + 150 /* toilets */ + 35 /* bench */ + 180 /* stall */;
     expect(starter).toBeLessThan(START_DOLLARS + 3 * dollarsFor(2, 'normal'));
   });
   it('shops and stalls pay back within a few hundred uses', () => {

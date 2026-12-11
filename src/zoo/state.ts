@@ -32,7 +32,7 @@ const num = (v: unknown, d: number): number => (typeof v === 'number' && Number.
 const obj = <T extends object>(v: unknown): T => (v && typeof v === 'object' && !Array.isArray(v) ? (v as T) : ({} as T));
 const arr = <T>(v: unknown): T[] => (Array.isArray(v) ? (v as T[]) : []);
 
-const TERRAINS: ReadonlySet<string> = new Set<Terrain>(['grass', 'savanna', 'forest', 'jungle', 'sand', 'snow', 'rock', 'mud', 'water', 'ocean']);
+const TERRAINS: ReadonlySet<string> = new Set<Terrain>(['grass', 'savanna', 'forest', 'jungle', 'sand', 'snow', 'rock', 'mud', 'wetland', 'ice', 'water', 'ocean']);
 
 /** Reads a stored zoo (or nothing) and makes it whole: missing fields get their start values, nonsense is left out. Never throws. */
 export function mend(raw: unknown, now = Date.now()): Zoo {

@@ -154,25 +154,25 @@ const section = (name) => {
     check('the ground inside is painted', z.dollars < 5600 - 22 * 7 - 20 + 1);
     await page.locator('[data-action="mode-cancel"]').click();
     await menu('habitat');
-    await page.locator('.zoo-card[data-kind="wooden-hut"]').click();
+    await page.locator('.zoo-card[data-kind="log-hollow"]').click();
     await gone();
     await tapTile(3, 2);
-    check('a ghost shows where the hut will stand', (await zoo()).placing === 'wooden-hut');
+    check('a ghost shows where the hollow log will stand', (await zoo()).placing === 'log-hollow');
     await page.locator('[data-action="mode-done"]').click();
-    check('the hut is placed', (await zoo()).items.some((i) => i.kind === 'wooden-hut' && i.x === 3 && i.y === 2));
+    check('the hollow log is placed', (await zoo()).items.some((i) => i.kind === 'log-hollow' && i.x === 3 && i.y === 2));
     await page.locator('[data-action="mode-cancel"]').click();
     await menu('habitat');
-    await page.locator('.zoo-card[data-kind="water-trough"]').click();
+    await page.locator('.zoo-card[data-kind="stump"]').click();
     await gone();
     await tapTile(7, 2);
     await page.locator('[data-action="mode-done"]').click();
     await tapTile(5, 5);
     await page.locator('[data-action="mode-done"]').click();
     z = await zoo();
-    check('the trough stands in the enclosure and a bad spot is refused', z.items.filter((i) => i.kind === 'water-trough').length === 2 || z.items.some((i) => i.kind === 'water-trough'), JSON.stringify(z.items.map((i) => i.kind)));
+    check('the stump stands in the enclosure and a bad spot is refused', z.items.filter((i) => i.kind === 'stump').length === 2 || z.items.some((i) => i.kind === 'stump'), JSON.stringify(z.items.map((i) => i.kind)));
     await page.locator('[data-action="mode-cancel"]').click();
     await tapTile(3, 2);
-    check('tapping the hut opens its card', (await page.locator('.zoo-item-card').count()) === 1);
+    check('tapping the hollow log opens its card', (await page.locator('.zoo-item-card').count()) === 1);
     await page.locator('.zoo-panel [data-action="close"]').click();
     await gone();
 
@@ -205,7 +205,7 @@ const section = (name) => {
     await page.touchscreen.tap(ap.x, ap.y);
     await page.waitForSelector('.zoo-animal');
     check('tapping an animal opens its card with the fun fact', (await page.locator('.zoo-animal .zoo-fact').count()) === 1 && (await page.locator('.zoo-animal .zoo-meter').count()) === 4);
-    check('the name and the fun fact are read aloud', await spokenHas(before, /^af:Bok$/) && await spokenHas(before, /^af:Die bok is/));
+    check('the name and the fun fact are read aloud', await spokenHas(before, /^af:Bok$/) && await spokenHas(before, /^af:Bokke het reghoekige/));
     check('the needs are listed with ticks', (await page.locator('.zoo-animal .need').count()) >= 6 && (await page.locator('.zoo-animal .need.ok').count()) >= 4);
     await layout('the animal card');
     await page.locator('.zoo-animal [data-action="close"]').click();
@@ -218,13 +218,13 @@ const section = (name) => {
     await dragTiles([5, 7], [5, 10]);
     await page.locator('[data-action="mode-cancel"]').click();
     await menu('comfort');
-    await page.locator('.zoo-card[data-kind="toilet"]').click();
+    await page.locator('.zoo-card[data-kind="toilets"]').click();
     await gone();
     await tapTile(7, 8);
     await page.locator('[data-action="mode-done"]').click();
     await page.locator('[data-action="mode-cancel"]').click();
     await menu('food');
-    await page.locator('.zoo-card[data-kind="burger-stall"]').click();
+    await page.locator('.zoo-card[data-kind="stall-burger"]').click();
     await gone();
     await tapTile(3, 8);
     await page.locator('[data-action="mode-done"]').click();
@@ -236,7 +236,7 @@ const section = (name) => {
     await page.locator('[data-action="mode-done"]').click();
     await page.locator('[data-action="mode-cancel"]').click();
     z = await zoo();
-    check('facilities stand by the path', ['toilet', 'burger-stall', 'bench'].every((k) => z.items.some((i) => i.kind === k)));
+    check('facilities stand by the path', ["toilets", "stall-burger", "bench"].every((k) => z.items.some((i) => i.kind === k)));
     // the price
     await page.locator('.zoo-price-chip').click();
     await page.waitForSelector('.zoo-price-panel');

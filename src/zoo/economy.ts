@@ -83,7 +83,7 @@ export function factsOf(zoo: Zoo, L: Layout = layoutOf(zoo)): Facts {
   const stars = zoo.stars;
   const parking = (count['car-park'] ?? 0) * 18;
   const capacity = Math.min(220, 12 + 7 * stars + 2 * L.exhibits.length + parking + Math.floor(pathTiles / 6));
-  const toilets = countTag(zoo, 'toilet') + (count['toilet-block'] ?? 0) * 2;
+  const toilets = countTag(zoo, 'toilet') + (count['toilets'] ?? 0) * 2;
   const eats = countTag(zoo, 'food') + countTag(zoo, 'restaurant') * 2 + countTag(zoo, 'snack');
   const drinks = countTag(zoo, 'drink') + countTag(zoo, 'fountain') + countTag(zoo, 'restaurant');
   const seats = countTag(zoo, 'bench') + 0;
@@ -169,7 +169,7 @@ export function guestsPerDay(zoo: Zoo, f: Facts = factsOf(zoo), worth: number = 
 export function costsPerDay(zoo: Zoo): { animals: number; things: number; wages: number; total: number } {
   const animals = zoo.animals.reduce((n, a) => n + (speciesOf(a.sp)?.upkeep ?? 0), 0);
   const things = zoo.items.reduce((n, it) => n + (ITEM.get(it.kind)?.upkeep ?? 0), 0);
-  const wages = zoo.staff.reduce((n, s) => n + s.wage, 0);
+  const wages = Math.round(zoo.staff.reduce((n, s) => n + s.wage, 0) * (zoo.items.some((i) => ITEM.get(i.kind)?.tag === 'staffroom') ? 0.9 : 1));
   return { animals, things, wages, total: animals + things + wages };
 }
 

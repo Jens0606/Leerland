@@ -7,7 +7,7 @@ import { ITEM, type Item } from './catalogue';
 import { speciesOf } from './data';
 import { costsPerDay, factsOf, guestsPerDay, ratingOf, starsOf, worthOf, type Facts } from './economy';
 import { checkGoals } from './goals';
-import { animalsIn, needsOf, sightOf, targetHappy, type Needs } from './habitat';
+import { animalsIn, canStandOn, needsOf, sightOf, targetHappy, type Needs } from './habitat';
 import { ENTRANCE, idx, key, layoutOf, nearestWalk, route, unkey, type Exhibit, type Layout } from './layout';
 import type { Thought, VisitorLook, Zoo, ZooAnimal, ZooStaff, ZooVisitor } from './types';
 
@@ -373,7 +373,7 @@ function updateAnimal(zoo: Zoo, L: Layout, a: ZooAnimal, ex: Exhibit | undefined
   a.happy += (target - a.happy) * Math.min(1, 0.008 * gm);
   // health: slowly worse when starving or miserable, slowly better otherwise (animals never die)
   const bad = a.food < 12 || a.happy < 18 || a.dirt > 92;
-  a.health = clamp(a.health + (bad ? -0.03 : a.happy > 45 ? 0.025 : 0) * gm, 10, 100);
+  a.health = clamp(a.health + (bad ? -0.03 : a.happy > 45 ? 0.025 : 0) * gm + (L.clinic && a.health < 90 && !bad ? 0.04 * gm : 0), 10, 100);
   if (a.dirt > 75 && rand(zoo) < 0.00015 * gm) a.health = clamp(a.health - 25, 10, 100);
   // walking about inside the enclosure
   if (a.wait > 0) {
@@ -389,9 +389,9 @@ function updateAnimal(zoo: Zoo, L: Layout, a: ZooAnimal, ex: Exhibit | undefined
     a.y = a.ty;
     a.wait = between(zoo, 1.5, 7);
     if (ex && ex.tiles.length) {
-      for (let tries = 0; tries < 6; tries++) {
+      for (let tries = 0; tries < 10; tries++) {
         const [tx, ty] = pickOf(zoo, ex.tiles);
-        if (L.cover[idx(L, tx, ty)] < 0) {
+        if (L.cover[idx(L, tx, ty)] < 0 && canStandOn(sp, zoo.ground[key(tx, ty)] ?? 'grass')) {
           a.tx = tx + 0.2 + rand(zoo) * 0.6;
           a.ty = ty + 0.2 + rand(zoo) * 0.6;
           break;

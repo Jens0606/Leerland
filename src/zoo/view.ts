@@ -15,7 +15,6 @@ import {
   brushId, brushPrice, buyAnimal, buyLand, fire, hire, isOpen, landForSale, lineTiles, paint, place, quote, removeItem, research, researchPrice, ringTiles, sellAnimal, sellValue, setPrice, starsFor, canPlace,
   type Brush, type Done, type Why,
 } from './actions';
-import { drawAnimal, drawBuilding, drawDecor } from './artapi';
 import {
   CATS, CAT_ICON, CAT_NAME, FENCES, GROUNDS, ITEM, ITEMS, PATHS, STAFF, STAFF_TYPES, BLOCK, itemsOf, type Cat, type Item,
 } from './catalogue';
@@ -25,9 +24,10 @@ import { goalStates } from './goals';
 import { HEAL_COST, analyse, catchUp, feedEnclosure, healEnclosure, stepZoo, fastForward, DAY_SECONDS, type Ev } from './sim';
 import { animalsIn, type Needs } from './habitat';
 import { ENTRANCE, idx, inside, layoutOf, type Layout } from './layout';
-import { renderZoo, type Floater, type Scene, type Selection } from './render';
-import { loadZoo, saveZoo } from './state';
-import type { Species, Thought, Zoo, ZooAnimal } from './types';
+import { drawAnimalPicture, drawFencePicture, drawGroundPicture, drawThingPicture, renderZoo, type Floater, type Scene, type Selection } from './render';
+import * as ACTIONS from './actions';
+import { loadZoo, mend, saveZoo } from './state';
+import type { PathKind, Species, Terrain, Thought, Zoo, ZooAnimal } from './types';
 
 type Shape = 'line' | 'ring' | 'rect' | 'free';
 type Mode =
@@ -44,7 +44,7 @@ const money = (n: number) => `$${Math.round(n).toLocaleString('en-US')}`;
 
 const WHY: Record<Why, SayKey> = {
   money: 'zooNoMoney', locked: 'zooLockedWhy', blocked: 'zooBlocked', land: 'zooNotYours', entrance: 'zooBlocked', outside: 'zooNotYours', nothing: 'zooNothing', unknown: 'zooNothing',
-  noenclosure: 'zooNeedFence', taken: 'zooBlocked', adjacent: 'zooNotYours', full: 'zooBlocked', straddle: 'zooBlocked',
+  noenclosure: 'zooNeedFence', needwater: 'zooNeedSeaWater', taken: 'zooBlocked', adjacent: 'zooNotYours', full: 'zooBlocked', straddle: 'zooBlocked',
 };
 
 const PIC_FOR_STAFF: Record<string, string> = { keeper: 'paw-prints', cleaner: 'broom', vet: 'hospital', attendant: 'shopping-bags', guide: 'information', entertainer: 'sparkles' };
@@ -61,17 +61,10 @@ function thumb(draw: (g: CanvasRenderingContext2D) => void, size = 64): HTMLCanv
   }
   return c;
 }
-const speciesThumb = (s: Species, size = 64) => thumb((g) => drawAnimal(g, s, 0, size / 2, size * 0.82, size / 80 + 0.25, false), size);
-function itemThumb(it: Item, size = 64): HTMLCanvasElement {
-  return thumb((g) => {
-    const sc = (size / 64) * (it.w > 1 || it.h > 1 ? 0.62 : 0.9);
-    if (it.cat === 'scenery' || it.cat === 'habitat') drawDecor(g, it.id, size / 2, size * 0.85, sc);
-    else drawBuilding(g, it.id, size / 2, size * 0.85, sc);
-  }, size);
-}
-function swatch(colour: string, label?: string): HTMLElement {
-  return h('span', { class: 'zoo-swatch', style: `background:${colour}` }, label ?? '');
-}
+const speciesThumb = (s: Species, size = 84) => thumb((g) => drawAnimalPicture(g, s, size), size);
+const itemThumb = (it: Item, size = 84): HTMLCanvasElement => thumb((g) => drawThingPicture(g, it, size), size);
+const groundThumb = (what: { terrain?: Terrain; path?: PathKind }, size = 84): HTMLCanvasElement => thumb((g) => drawGroundPicture(g, what, size), size);
+const fenceThumb = (kind: string, size = 84, gate = false): HTMLCanvasElement => thumb((g) => drawFencePicture(g, kind, size, gate), size);
 
 export async function zooScreen(): Promise<Screen> {
   const p = state.profile!;
@@ -321,12 +314,11 @@ export async function zooScreen(): Promise<Screen> {
   const SHAPE_KEY: Record<Shape, SayKey> = { line: 'zooShapeLine', ring: 'zooShapeRing', rect: 'zooShapeRect', free: 'zooShapeFree' };
 
   function brushSwatch(b: Brush): HTMLElement {
-    if (b.type === 'path') return swatch(PATHS.find((x) => x.id === b.kind)!.colour);
-    if (b.type === 'fence') return swatch(FENCES.find((x) => x.id === b.kind)!.colour);
-    if (b.type === 'ground') return swatch(GROUND_COLOUR[b.terrain]);
+    if (b.type === 'path') return groundThumb({ path: b.kind }, 36);
+    if (b.type === 'fence') return fenceThumb(b.kind, 36);
+    if (b.type === 'ground') return groundThumb({ terrain: b.terrain }, 36);
     return pic('eraser', 'swatch-pic');
   }
-  const GROUND_COLOUR: Record<string, string> = { grass: '#8fcf6a', savanna: '#dccb74', forest: '#63a456', jungle: '#3f8f4c', sand: '#efdca6', snow: '#f4f9fc', rock: '#ababab', mud: '#8d6c47', water: '#5cabe8', ocean: '#2f80c6' };
 
   function doneButton(): HTMLButtonElement {
     const b = button('round mode-cancel', () => leaveMode(), icon('close'));
@@ -457,12 +449,12 @@ export async function zooScreen(): Promise<Screen> {
         }));
         return [chips, grid];
       }
-      if (cat === 'paths') return [cards(PATHS.map((x) => ({ id: x.id, title: name(x), price: x.price, stars: x.stars, face: swatch(x.colour), pick: () => startBrush({ type: 'path', kind: x.id }, ['line', 'free']) })), 'path')];
+      if (cat === 'paths') return [cards(PATHS.map((x) => ({ id: x.id, title: name(x), price: x.price, stars: x.stars, face: groundThumb({ path: x.id }), pick: () => startBrush({ type: 'path', kind: x.id }, ['line', 'free']) })), 'path')];
       if (cat === 'fences') {
-        const gate = (f: (typeof FENCES)[number]) => ({ id: `gate-${f.id}`, title: `${t('zooGate')}: ${name(f)}`, price: f.price * 2, stars: f.stars, face: swatch(f.colour, '⌂'), pick: () => startBrush({ type: 'fence', kind: f.id, gate: true }, ['free']) });
-        return [cards([...FENCES.map((f) => ({ id: f.id, title: name(f), price: f.price, stars: f.stars, face: swatch(f.colour), pick: () => startBrush({ type: 'fence', kind: f.id }, ['ring', 'line'], 'ring') })), ...FENCES.map(gate)], 'fence')];
+        const gate = (f: (typeof FENCES)[number]) => ({ id: `gate-${f.id}`, title: `${t('zooGate')}: ${name(f)}`, price: f.price * 2, stars: f.stars, face: fenceThumb(f.id, 84, true), pick: () => startBrush({ type: 'fence', kind: f.id, gate: true }, ['free']) });
+        return [cards([...FENCES.map((f) => ({ id: f.id, title: name(f), price: f.price, stars: f.stars, face: fenceThumb(f.id), pick: () => startBrush({ type: 'fence', kind: f.id }, ['ring', 'line'], 'ring') })), ...FENCES.map(gate)], 'fence')];
       }
-      if (cat === 'ground') return [cards(GROUNDS.map((x) => ({ id: x.id, title: name(x), price: x.price, stars: x.stars, face: swatch(GROUND_COLOUR[x.id]), pick: () => startBrush({ type: 'ground', terrain: x.id }, ['rect', 'free'], 'rect') })), 'ground')];
+      if (cat === 'ground') return [cards(GROUNDS.map((x) => ({ id: x.id, title: name(x), price: x.price, stars: x.stars, face: groundThumb({ terrain: x.id }), pick: () => startBrush({ type: 'ground', terrain: x.id }, ['rect', 'free'], 'rect') })), 'ground')];
       if (cat === 'staff') {
         close();
         queueMicrotask(staffPanel);
@@ -1231,6 +1223,33 @@ export async function zooScreen(): Promise<Screen> {
     raw: () => JSON.parse(JSON.stringify({ ...zoo, visitors: zoo.visitors.length })),
     clock: (minute: number) => {
       zoo.minute = minute;
+    },
+    /** (tests) runs one of the zoo actions on the zoo, e.g. act('paint', brush, tiles) */
+    act: (name: string, ...args: unknown[]) => {
+      const f = (ACTIONS as unknown as Record<string, (z: Zoo, ...a: unknown[]) => { ok: boolean; why?: string }>)[name];
+      const r = f(zoo, ...args);
+      touched();
+      bars();
+      return r && typeof r === 'object' ? { ok: r.ok, why: r.ok ? undefined : r.why } : { ok: true, why: undefined };
+    },
+    /** (tests) replaces the zoo by a saved one */
+    load: (raw: unknown) => {
+      const z = mend(raw);
+      for (const k of Object.keys(zoo)) delete (zoo as unknown as Record<string, unknown>)[k];
+      Object.assign(zoo, z);
+      zoo.rev++;
+      touched();
+      bars();
+    },
+    /** (tests) milliseconds to draw the zoo n times as it is now */
+    bench: (n: number) => {
+      const t1 = performance.now();
+      for (let i = 0; i < n; i++) paintFrame();
+      return (performance.now() - t1) / n;
+    },
+    camera: (x: number, y: number, zoom: number) => {
+      const c = toIso(x, y);
+      cam = { x: c.x, y: c.y, zoom: clampZoom(zoom) };
     },
     dayLength: DAY_SECONDS,
     tileAtScreen: (px: number, py: number) => {

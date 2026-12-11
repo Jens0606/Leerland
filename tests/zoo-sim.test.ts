@@ -34,7 +34,7 @@ describe('layout', () => {
 describe('animals', () => {
   it('cannot be put outside an enclosure', () => {
     const z = rich();
-    const r = buyAnimal(z, 'zebra', 5, 5);
+    const r = buyAnimal(z, 'plains-zebra', 5, 5);
     expect(r.ok).toBe(false);
   });
   it('are happy with the right ground, water and shelter, and sad with the wrong ground', () => {
@@ -43,8 +43,8 @@ describe('animals', () => {
     const happy = good.animals.map((a) => a.happy);
     const bad = rich();
     enclosure(bad, 1, 1, 9, 7, 'snow');
-    furnish(bad, 2, 2, ['wooden-hut', 'water-trough']);
-    animals(bad, 'zebra', 3, 3, 4);
+    furnish(bad, 2, 2, ['log-hollow', 'pond']);
+    animals(bad, 'plains-zebra', 3, 3, 5);
     fastForward(bad, 200);
     expect(Math.min(...happy)).toBeGreaterThan(60);
     expect(Math.max(...bad.animals.map((a) => a.happy))).toBeLessThan(Math.min(...happy));
@@ -52,9 +52,9 @@ describe('animals', () => {
   it('predators with prey are unhappy and flagged', () => {
     const z = rich();
     enclosure(z, 1, 1, 9, 9, 'savanna');
-    furnish(z, 2, 2, ['wooden-hut', 'water-trough']);
-    animals(z, 'zebra', 2, 3, 4);
-    animals(z, 'african-lion', 2, 3, 6);
+    furnish(z, 2, 2, ['log-hollow', 'pond']);
+    animals(z, 'plains-zebra', 2, 3, 6);
+    animals(z, 'african-lion', 2, 3, 8);
     const an = analyse(z, true);
     expect([...an.needs.values()].every((n) => n.mixed)).toBe(true);
   });
@@ -80,8 +80,8 @@ describe('animals', () => {
   it('happy pairs have babies over some days', () => {
     const z = rich(3);
     enclosure(z, 1, 1, 10, 10, 'savanna');
-    furnish(z, 2, 2, ['wooden-hut', 'water-trough', 'acacia', 'log']);
-    animals(z, 'zebra', 2, 3, 5);
+    furnish(z, 2, 2, ['log-hollow', 'pond', 'tree-acacia', 'log']);
+    animals(z, 'plains-zebra', 2, 3, 5);
     addStaff(z, 'keeper');
     fastForward(z, DAY_SECONDS * 12);
     expect(z.animals.length).toBeGreaterThan(2);

@@ -1,5 +1,6 @@
 // Goals ("Reach 3 stars", "Own 10 species", "100 guests in one day") that pay dollars. Pure.
 import type { Lang } from '../i18n';
+import { ITEM } from './catalogue';
 import { SPECIES } from './data';
 import type { Analysis } from './sim';
 import type { Zoo } from './types';
@@ -16,24 +17,25 @@ const GOALS_LIST: Goal[] = [];
 function G(id: string, af: string, en: string, dollars: number, progress: Goal['progress']): void {
   GOALS_LIST.push({ id, name: { af, en }, dollars, progress });
 }
-const kinds = (zoo: Zoo, tag: string): number => zoo.items.filter((i) => i.kind === tag).length;
+const kinds = (zoo: Zoo, id: string): number => zoo.items.filter((i) => i.kind === id).length;
+const tagged = (zoo: Zoo, ...tags: string[]): number => zoo.items.filter((i) => tags.includes(ITEM.get(i.kind)?.tag ?? '')).length;
 
 [2, 3, 4, 5].forEach((n, i) => G(`stars-${n}`, `Bereik ${n} sterre`, `Reach ${n} stars`, [200, 500, 1500, 4000][i], (z) => [z.bestStars, n]));
-[1, 3, 5, 10, 20, 35, 50, 75, 100, 150].forEach((n, i) =>
-  G(`species-${n}`, n === 1 ? 'Kry jou eerste dier' : `Kry ${n} soorte diere`, n === 1 ? 'Get your first animal' : `Own ${n} kinds of animals`, [60, 100, 160, 300, 600, 1200, 2000, 3500, 5500, 9000][i], (_z, an) => [an.facts.species, n]));
+[1, 3, 5, 10, 20, 35, 50, 75, 100, 150, 200].forEach((n, i) =>
+  G(`species-${n}`, n === 1 ? 'Kry jou eerste dier' : `Kry ${n} soorte diere`, n === 1 ? 'Get your first animal' : `Own ${n} kinds of animals`, [60, 100, 160, 300, 600, 1200, 2000, 3500, 5500, 9000, 14000][i], (_z, an) => [an.facts.species, n]));
 [5, 10, 25, 50, 100, 200].forEach((n, i) => G(`animals-${n}`, `Hou ${n} diere`, `Keep ${n} animals`, [80, 200, 500, 1100, 2500, 6000][i], (_z, an) => [an.facts.animals, n]));
 [10, 25, 50, 100, 200, 400].forEach((n, i) => G(`day-${n}`, `${n} gaste in een dag`, `${n} guests in one day`, [100, 250, 600, 1500, 3500, 8000][i], (z) => [z.stats.bestDay, n]));
 [100, 500, 2000, 10000].forEach((n, i) => G(`guests-${n}`, `${n} gaste altesaam`, `${n} guests in total`, [150, 600, 2500, 9000][i], (z) => [z.stats.guestsTotal, n]));
 [1, 5, 20].forEach((n, i) => G(`babies-${n}`, n === 1 ? 'Eerste babadier gebore' : `${n} babadiere gebore`, n === 1 ? 'First baby animal born' : `${n} baby animals born`, [150, 600, 3000][i], (z) => [z.stats.babies, n]));
 [2, 4, 8, 16].forEach((n, i) => G(`land-${n}`, `Besit ${n} stukke grond`, `Own ${n} blocks of land`, [200, 800, 3000, 10000][i], (z) => [z.land.length, n]));
 [1, 3, 6, 10].forEach((n, i) => G(`staff-${n}`, `Huur ${n} werkers`, `Hire ${n} workers`, [60, 200, 600, 1800][i], (z) => [z.staff.length, n]));
-G('toilet', 'Bou ’n toilet', 'Build a toilet', 50, (z) => [z.items.filter((i) => i.kind.startsWith('toilet')).length, 1]);
-G('food', 'Bou ’n kos-kraampie', 'Build a food stall', 60, (z) => [z.items.filter((i) => ['burger-stall', 'hotdog-stand', 'pizza-stand', 'pancake-stand'].includes(i.kind)).length, 1]);
-G('shop', 'Bou ’n winkel', 'Build a shop', 80, (z) => [z.items.filter((i) => ['plush-shop', 'gift-shop', 'cap-stand', 'book-shop', 'postcard-stand', 'pet-shop'].includes(i.kind)).length, 1]);
-G('bench', 'Sit ’n bankie neer', 'Put down a bench', 30, (z) => [kinds(z, 'bench'), 1]);
-G('ride', 'Bou ’n pretrit', 'Build a ride', 400, (z) => [z.items.filter((i) => ['carousel', 'train-ride', 'ferris-wheel', 'safari-jeep', 'monorail', 'bouncy-castle'].includes(i.kind)).length, 1]);
+G('toilet', 'Bou toilette', 'Build toilets', 50, (z) => [tagged(z, 'toilet'), 1]);
+G('food', 'Bou ’n kos-kraampie', 'Build a food stall', 60, (z) => [tagged(z, 'food', 'snack', 'drink', 'restaurant'), 1]);
+G('shop', 'Bou ’n winkel', 'Build a shop', 80, (z) => [tagged(z, 'souvenir'), 1]);
+G('bench', 'Sit ’n bankie neer', 'Put down a bench', 30, (z) => [tagged(z, 'bench'), 1]);
+G('ride', 'Bou ’n pretrit', 'Build a ride', 400, (z) => [tagged(z, 'ride'), 1]);
 G('arena', 'Bou ’n skouarena', 'Build a show arena', 1500, (z) => [kinds(z, 'show-arena'), 1]);
-G('trees-10', 'Plant 10 bome', 'Plant 10 trees', 120, (z) => [z.items.filter((i) => /tree|acacia|baobab|oak|pine|palm|birch|jacaranda|bamboo/.test(i.kind)).length, 10]);
+G('trees-10', 'Plant 10 bome', 'Plant 10 trees', 120, (z) => [z.items.filter((i) => ITEM.get(i.kind)?.tag === 'tree').length, 10]);
 G('decor-30', 'Versier jou dieretuin met 30 dinge', 'Decorate your zoo with 30 things', 600, (z) => [z.items.length, 30]);
 G('path-40', 'Lê 40 stukke pad', 'Lay 40 pieces of path', 100, (z) => [Object.keys(z.paths).length, 40]);
 G('learned-1000', 'Verdien $1 000 met leer', 'Earn $1,000 by learning', 200, (z) => [z.stats.learned, 1000]);

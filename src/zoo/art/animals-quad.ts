@@ -79,7 +79,7 @@ function qFor(shape: string, a: A): Q {
       else if (has('lioness')) q.tail = 'tuft';
       if (has('tiger')) { q.stripes = a.c2; q.stripeKind = 'tiger'; q.hgt = 0.42; q.ruff = true; }
       if (has('leopard', 'jaguar')) { q.spots = 'rosette'; q.spotCol = a.c2; }
-      if (has('snow')) { q.spots = 'rosette'; q.spotCol = a.c2; q.tail = 'bushy'; q.tl = 1.0; q.fluffy = true; q.ruff = true; }
+      if (has('snow')) { q.spots = 'rosette'; q.spotCol = a.c2; q.tail = 'whip'; q.tl = 0.95; q.fluffy = true; q.ruff = true; }
       if (has('cheetah')) { q.spots = 'solid'; q.spotCol = a.c2; q.hgt = 0.3; q.leg = 0.46; q.len = 1.05; q.hs = 0.19; q.th = 0.08; }
       if (has('panther', 'black')) q.spotCol = shade(a.c1, 0.85);
       if (has('cougar', 'puma', 'mountain')) { q.spots = undefined; q.tail = 'whip'; q.tl = 0.75; }

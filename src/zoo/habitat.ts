@@ -6,19 +6,27 @@ import type { Habitat, Species, Terrain, Zoo, ZooAnimal } from './types';
 
 /** Which ground suits a habitat, and how well (1 is perfect). */
 export const SUITS: Record<Habitat, Partial<Record<Terrain, number>>> = {
-  savanna: { savanna: 1, grass: 0.5, sand: 0.3 },
-  forest: { forest: 1, grass: 0.5, jungle: 0.5 },
-  jungle: { jungle: 1, forest: 0.6, mud: 0.3 },
+  savanna: { savanna: 1, grass: 0.5, sand: 0.3, rock: 0.2 },
+  forest: { forest: 1, grass: 0.5, jungle: 0.5, mud: 0.2 },
+  jungle: { jungle: 1, forest: 0.6, wetland: 0.4, mud: 0.3 },
   desert: { sand: 1, rock: 0.5, savanna: 0.4 },
-  arctic: { snow: 1, rock: 0.3 },
-  ocean: { ocean: 1 },
-  wetland: { mud: 1, water: 0.9, grass: 0.4 },
+  arctic: { snow: 1, ice: 1, rock: 0.3 },
+  ocean: { ocean: 1, water: 0.4 },
+  wetland: { wetland: 1, mud: 1, water: 0.9, grass: 0.4, forest: 0.2 },
   grass: { grass: 1, forest: 0.5, savanna: 0.5 },
-  rock: { rock: 1, grass: 0.4, sand: 0.3 },
-  aviary: { forest: 1, jungle: 1, grass: 0.8, savanna: 0.5 },
-  reptile: { sand: 1, rock: 1, jungle: 0.6, savanna: 0.6 },
+  rock: { rock: 1, grass: 0.4, sand: 0.3, snow: 0.2 },
+  aviary: { forest: 1, jungle: 1, grass: 0.8, wetland: 0.6, savanna: 0.5 },
+  reptile: { sand: 1, rock: 1, jungle: 0.6, savanna: 0.6, wetland: 0.4 },
   farm: { grass: 1, savanna: 0.6, forest: 0.4 },
 };
+
+/** Whether an animal can stand (or swim) on a tile: sea animals only in water, land animals not in the deep sea, and wading only if they like water. */
+export function canStandOn(sp: Species, t: Terrain): boolean {
+  if (sp.habitat === 'ocean') return t === 'ocean' || t === 'water';
+  if (t === 'ocean') return false;
+  if (t === 'water') return sp.needsWater;
+  return true;
+}
 
 /** How well the ground of an enclosure suits a species, 0..1. Water tiles do not count against land animals (up to a third of the tiles). */
 export function groundFit(sp: Species, ex: Exhibit): number {

@@ -183,10 +183,16 @@ export function fish(a: A): void {
     return;
   }
   if (has('ray', 'manta')) {
-    const fl = Math.sin(a.t * 3) * r * 0.2;
-    blob(ctx, [[-r * 0.2, cy - r * 0.5 + fl], [r * 1.2, cy - r * 0.1], [r * 0.3, cy + r * 0.1], [-r * 1.1, cy + r * 0.6 - fl], [-r * 0.7, cy - r * 0.1]], a.c1, 'rgba(0,0,0,0.25)');
-    stroke(ctx, [[-r * 0.8, cy + r * 0.1], [-r * 2.0, cy + r * 0.3 + wag * 8]], shade(a.c1, 0.8), 1.6);
-    eye(a, r * 0.7, cy - r * 0.15, 1);
+    const fl = Math.sin(a.t * 2.4) * r * 0.35;
+    const dark = shade(a.c1, 0.75);
+    // the far wing (up), the tail, the near wing (down), the head with its two horns
+    blob(ctx, [[r * 0.9, cy - r * 0.1], [-r * 0.1, cy - r * 1.5 - fl], [-r * 1.1, cy - r * 0.9 - fl * 0.5], [-r * 0.9, cy]], dark, 'rgba(0,0,0,0.25)');
+    stroke(ctx, [[-r * 0.9, cy + r * 0.05], [-r * 2.2, cy + r * 0.35 + Math.sin(a.t * 3) * 3]], dark, 1.6);
+    blob(ctx, [[r * 1.15, cy + r * 0.05], [r * 0.2, cy - r * 0.35], [-r * 0.9, cy + r * 0.05], [-r * 0.2, cy + r * 1.0 + fl * 0.6], [r * 0.5, cy + r * 0.45]], a.c1, 'rgba(0,0,0,0.25)');
+    oval(ctx, r * 0.1, cy + r * 0.2, r * 0.5, r * 0.18, a.light, -0.2);
+    stroke(ctx, [[r * 1.1, cy - r * 0.05], [r * 1.45, cy - r * 0.2]], dark, 2);
+    stroke(ctx, [[r * 1.0, cy + r * 0.15], [r * 1.4, cy + r * 0.25]], dark, 2);
+    eye(a, r * 0.75, cy - r * 0.1, 1);
     return;
   }
   const puffer = has('puffer', 'blowfish');

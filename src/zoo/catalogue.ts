@@ -2,6 +2,7 @@
 // paths, fences, ground, buildings, decorations, staff and land. Pure data, so the tests, the voice
 // list and the balance checks can read it. Ids are stable once written.
 import type { Lang } from '../i18n';
+import { ART_ITEMS } from './art/catalogue-art';
 import type { FenceKind, PathKind, StaffKind, Terrain } from './types';
 
 type Name = Record<Lang, string>;
@@ -26,7 +27,8 @@ export const PATHS: PathInfo[] = [
   { id: 'dirt', name: N('Grondpad', 'Dirt path'), price: 1, colour: '#c9a878', edge: '#a8875a', nice: 0, stars: 0 },
   { id: 'stone', name: N('Klippad', 'Stone path'), price: 3, colour: '#c8c8c8', edge: '#9a9a9a', nice: 1, stars: 0 },
   { id: 'brick', name: N('Baksteenpad', 'Brick path'), price: 5, colour: '#c2715a', edge: '#97503d', nice: 1, stars: 1 },
-  { id: 'wood', name: N('Houtbrug-pad', 'Boardwalk'), price: 8, colour: '#b98a55', edge: '#8a6335', nice: 2, stars: 2 },
+  { id: 'wood', name: N('Plankpad', 'Boardwalk'), price: 8, colour: '#b98a55', edge: '#8a6335', nice: 2, stars: 2 },
+  { id: 'plaza', name: N('Plein', 'Plaza'), price: 10, colour: '#d8d2c4', edge: '#b0a998', nice: 2, stars: 2 },
 ];
 export const PATH = new Map(PATHS.map((p) => [p.id, p]));
 
@@ -49,12 +51,14 @@ export const GROUNDS: GroundInfo[] = [
   { id: 'savanna', name: N('Savanne', 'Savanna'), price: 2, stars: 0 },
   { id: 'forest', name: N('Woud-grond', 'Forest floor'), price: 3, stars: 0 },
   { id: 'jungle', name: N('Oerwoud-grond', 'Jungle floor'), price: 4, stars: 1 },
-  { id: 'sand', name: N('Sand', 'Sand'), price: 2, stars: 0 },
+  { id: 'sand', name: N('Woestyn-sand', 'Desert sand'), price: 2, stars: 0 },
   { id: 'rock', name: N('Rotsgrond', 'Rocky ground'), price: 4, stars: 0 },
   { id: 'mud', name: N('Modder', 'Mud'), price: 2, stars: 0 },
-  { id: 'snow', name: N('Sneeu en ys', 'Snow and ice'), price: 5, stars: 1 },
-  { id: 'water', name: N('Water', 'Water'), price: 6, stars: 0 },
-  { id: 'ocean', name: N('Seewater', 'Sea water'), price: 10, stars: 1 },
+  { id: 'wetland', name: N('Vleiland', 'Wetland'), price: 3, stars: 0 },
+  { id: 'snow', name: N('Sneeu', 'Snow'), price: 5, stars: 1 },
+  { id: 'ice', name: N('Ys', 'Ice'), price: 6, stars: 1 },
+  { id: 'water', name: N('Vlak water', 'Shallow water'), price: 6, stars: 0 },
+  { id: 'ocean', name: N('Diep seewater', 'Deep sea water'), price: 10, stars: 1 },
 ];
 export const GROUND = new Map(GROUNDS.map((g) => [g.id, g]));
 
@@ -63,7 +67,7 @@ export const GROUND = new Map(GROUNDS.map((g) => [g.id, g]));
 export type Tag =
   | 'food' | 'drink' | 'snack' | 'restaurant' | 'souvenir'
   | 'toilet' | 'bench' | 'bin' | 'fountain' | 'firstaid' | 'info' | 'lamp' | 'atm' | 'parking' | 'sign'
-  | 'ride' | 'playground' | 'show'
+  | 'ride' | 'playground' | 'show' | 'clinic' | 'staffroom'
   | 'shelter' | 'water' | 'toy' | 'perch' | 'feeder' | 'tree' | 'rock' | 'scenery';
 
 /** What one use does to a guest (negative hunger, thirst or bladder is relief). */
@@ -92,131 +96,120 @@ export interface Item {
   appeal: number;
   /** blocks walking */
   solid: boolean;
+  /** drawn as a building (otherwise as a piece of scenery); the art part's two lists are kept apart */
+  building: boolean;
+  /** may stand in water (rocks, coral and the like) */
+  wet: boolean;
 }
 
-interface Extra { fee?: number; fx?: Fx; time?: number; spots?: number; appeal?: number; solid?: boolean; upkeep?: number; stars?: number }
+interface Extra { fee?: number; fx?: Fx; time?: number; spots?: number; appeal?: number; solid?: boolean; upkeep?: number; stars?: number; af?: string; en?: string; wet?: boolean }
 const ITEMS_LIST: Item[] = [];
-function I(id: string, cat: Cat, af: string, en: string, w: number, h: number, price: number, tag: Tag, x: Extra = {}): void {
+const ART_BY_ID = new Map(ART_ITEMS.map((a) => [a.id, a]));
+/** Every item is one picture of the art part (same id): the name and the footprint come from there. */
+function I(id: string, cat: Cat, price: number, tag: Tag, x: Extra = {}): void {
+  const a = ART_BY_ID.get(id);
+  if (!a) throw new Error(`zoo catalogue: no art for ${id}`);
   ITEMS_LIST.push({
-    id, cat, name: N(af, en), w, h, price, upkeep: x.upkeep ?? Math.max(0, Math.round(price / 90)), stars: x.stars ?? 0, tag,
-    fee: x.fee ?? 0, fx: x.fx ?? {}, time: x.time ?? 6, spots: x.spots ?? 1, appeal: x.appeal ?? 0, solid: x.solid ?? true,
+    id, cat, name: N(x.af ?? a.af, x.en ?? a.en), w: a.w, h: a.h, price, upkeep: x.upkeep ?? Math.max(0, Math.round(price / 90)), stars: x.stars ?? 0, tag,
+    fee: x.fee ?? 0, fx: x.fx ?? {}, time: x.time ?? 6, spots: x.spots ?? 1, appeal: x.appeal ?? 0, solid: x.solid ?? true, building: a.kind === 'building', wet: x.wet ?? false,
   });
 }
 
 // food and drinks: a guest pays `fee`, and hunger/thirst go down
-I('burger-stall', 'food', 'Burgerkraampie', 'Burger stall', 1, 1, 180, 'food', { fee: 6, fx: { hunger: -45, thirst: 10, happy: 4 }, spots: 2 });
-I('hotdog-stand', 'food', 'Worsbroodjie-kraam', 'Hot dog stand', 1, 1, 160, 'food', { fee: 5, fx: { hunger: -40, thirst: 8, happy: 3 }, spots: 2 });
-I('drinks-stall', 'food', 'Koeldrankkraam', 'Cool drinks stall', 1, 1, 120, 'drink', { fee: 3, fx: { thirst: -55, happy: 2 }, spots: 2, time: 4 });
-I('ice-cream-stall', 'food', 'Roomyskraampie', 'Ice cream stall', 1, 1, 150, 'snack', { fee: 4, fx: { hunger: -15, thirst: -20, happy: 8 }, spots: 2, time: 4 });
-I('popcorn-cart', 'food', 'Springmielie-karretjie', 'Popcorn cart', 1, 1, 140, 'snack', { fee: 3, fx: { hunger: -20, thirst: 10, happy: 5 }, time: 4 });
-I('coffee-cart', 'food', 'Tee- en koffiekar', 'Tea and coffee cart', 1, 1, 150, 'drink', { fee: 3, fx: { thirst: -35, energy: 12, happy: 3 }, time: 5 });
-I('pancake-stand', 'food', 'Pannekoekkraam', 'Pancake stand', 1, 1, 200, 'food', { fee: 5, fx: { hunger: -40, happy: 8 }, stars: 1, spots: 2 });
-I('pizza-stand', 'food', 'Pizzakraam', 'Pizza stand', 1, 1, 220, 'food', { fee: 7, fx: { hunger: -55, thirst: 8, happy: 5 }, stars: 1, spots: 2 });
-I('smoothie-bar', 'food', 'Skommelmelk-kroeg', 'Smoothie bar', 1, 1, 260, 'drink', { fee: 4, fx: { thirst: -50, hunger: -10, happy: 6 }, stars: 1, spots: 2 });
-I('braai-area', 'food', 'Braaiplek', 'Braai area', 2, 2, 700, 'food', { fee: 8, fx: { hunger: -60, thirst: 5, happy: 9 }, stars: 2, spots: 4, time: 9 });
-I('cafe', 'food', 'Kafee', 'Cafe', 2, 2, 900, 'restaurant', { fee: 9, fx: { hunger: -50, thirst: -50, energy: 20, happy: 6 }, stars: 2, spots: 6, time: 10 });
-I('restaurant', 'food', 'Restaurant', 'Restaurant', 3, 3, 2600, 'restaurant', { fee: 16, fx: { hunger: -80, thirst: -60, energy: 30, happy: 10 }, stars: 3, spots: 10, time: 14 });
+I('stall-burger', 'food', 180, 'food', { af: 'Burgerkraampie', en: 'Burger stall', fee: 6, fx: { hunger: -45, thirst: 10, happy: 4 }, spots: 2 });
+I('stall-drinks', 'food', 120, 'drink', { af: 'Koeldrankkraam', en: 'Cool drinks stall', fee: 3, fx: { thirst: -55, happy: 2 }, spots: 2, time: 4 });
+I('stall-icecream', 'food', 150, 'snack', { af: 'Roomyskraampie', fx: { hunger: -15, thirst: -20, happy: 8 }, fee: 4, spots: 2, time: 4 });
+I('stall-popcorn', 'food', 140, 'snack', { af: 'Springmielie-kraampie', fee: 3, fx: { hunger: -20, thirst: 10, happy: 5 }, time: 4 });
+I('stall-pancakes', 'food', 200, 'food', { af: 'Pannekoekkraam', fee: 5, fx: { hunger: -40, happy: 8 }, stars: 1, spots: 2 });
+I('stall-pizza', 'food', 220, 'food', { af: 'Pizzakraam', fee: 7, fx: { hunger: -55, thirst: 8, happy: 5 }, stars: 1, spots: 2 });
+I('cafe', 'food', 900, 'restaurant', { fee: 9, fx: { hunger: -50, thirst: -50, energy: 20, happy: 6 }, stars: 1, spots: 6, time: 10 });
+I('restaurant', 'food', 2600, 'restaurant', { fee: 16, fx: { hunger: -80, thirst: -60, energy: 30, happy: 10 }, stars: 3, spots: 10, time: 14 });
 
 // shops
-I('postcard-stand', 'shops', 'Poskaartjie-staander', 'Postcard stand', 1, 1, 120, 'souvenir', { fee: 2, fx: { happy: 3 }, time: 3 });
-I('cap-stand', 'shops', 'Hoedekraam', 'Cap stand', 1, 1, 250, 'souvenir', { fee: 7, fx: { happy: 6 }, time: 4 });
-I('face-paint', 'shops', 'Gesigverf-kraam', 'Face painting', 1, 1, 280, 'souvenir', { fee: 4, fx: { happy: 10 }, time: 8 });
-I('plush-shop', 'shops', 'Speelgoeddier-winkel', 'Plush toy shop', 1, 1, 350, 'souvenir', { fee: 10, fx: { happy: 10 }, spots: 2, time: 5 });
-I('book-shop', 'shops', 'Boekwinkel', 'Book shop', 2, 1, 900, 'souvenir', { fee: 12, fx: { happy: 8 }, stars: 1, spots: 3, time: 6 });
-I('gift-shop', 'shops', 'Geskenkwinkel', 'Gift shop', 2, 2, 1100, 'souvenir', { fee: 15, fx: { happy: 14 }, stars: 2, spots: 5, time: 7 });
-I('pet-shop', 'shops', 'Troeteldier-winkel', 'Pet shop', 2, 2, 1500, 'souvenir', { fee: 18, fx: { happy: 16 }, stars: 3, spots: 5, time: 7 });
+I('shop-souvenir', 'shops', 450, 'souvenir', { fee: 8, fx: { happy: 9 }, spots: 3, time: 5 });
+I('gift-shop', 'shops', 1100, 'souvenir', { fee: 15, fx: { happy: 14 }, stars: 2, spots: 5, time: 7 });
 
 // guest comfort
-I('toilet', 'comfort', 'Toilet', 'Toilet', 1, 1, 90, 'toilet', { fx: { bladder: -100 }, time: 7 });
-I('toilet-block', 'comfort', 'Toiletgebou', 'Toilet block', 2, 2, 320, 'toilet', { fx: { bladder: -100 }, time: 6, spots: 4, stars: 1 });
-I('bench', 'comfort', 'Bankie', 'Bench', 1, 1, 35, 'bench', { fx: { energy: 45 }, time: 12, solid: false, appeal: 1 });
-I('picnic-table', 'comfort', 'Piekniektafel', 'Picnic table', 2, 1, 90, 'bench', { fx: { energy: 50, happy: 3 }, time: 14, spots: 4, appeal: 1 });
-I('rest-area', 'comfort', 'Rusplek met skaduwee', 'Shady rest area', 2, 2, 250, 'bench', { fx: { energy: 70, happy: 4 }, time: 14, spots: 6, stars: 1, appeal: 1 });
-I('gazebo', 'comfort', 'Koepel', 'Gazebo', 2, 2, 420, 'bench', { fx: { energy: 60, happy: 6 }, time: 12, spots: 4, stars: 1, appeal: 2 });
-I('bin', 'comfort', 'Asblik', 'Litter bin', 1, 1, 20, 'bin', { time: 2, solid: false, upkeep: 0 });
-I('drinking-fountain', 'comfort', 'Drinkfontein', 'Drinking fountain', 1, 1, 60, 'fountain', { fx: { thirst: -40 }, time: 3, solid: false });
-I('lamp-post', 'comfort', 'Lamppaal', 'Lamp post', 1, 1, 40, 'lamp', { solid: false, appeal: 1 });
-I('info-kiosk', 'comfort', 'Inligtingskiosk', 'Information kiosk', 1, 1, 200, 'info', { fx: { happy: 4 }, time: 4 });
-I('map-sign', 'comfort', 'Kaartbord', 'Map sign', 1, 1, 50, 'sign', { solid: false, appeal: 1 });
-I('first-aid', 'comfort', 'Noodhulppos', 'First aid post', 1, 1, 300, 'firstaid', { stars: 1, upkeep: 6 });
-I('atm', 'comfort', 'Kontantmasjien', 'Cash machine', 1, 1, 250, 'atm', { fx: { happy: 2 }, time: 4, stars: 1 });
-I('car-park', 'comfort', 'Parkeerarea', 'Car park', 3, 2, 800, 'parking', { stars: 1, solid: false });
+I('toilets', 'comfort', 150, 'toilet', { fx: { bladder: -100 }, time: 6, spots: 3 });
+I('bench', 'comfort', 35, 'bench', { fx: { energy: 45 }, time: 12, solid: false, appeal: 1 });
+I('picnic-table', 'comfort', 90, 'bench', { fx: { energy: 50, happy: 3 }, time: 14, spots: 4, appeal: 1 });
+I('bin', 'comfort', 20, 'bin', { af: 'Asblik', time: 2, solid: false, upkeep: 0 });
+I('drinking-fountain', 'comfort', 60, 'fountain', { fx: { thirst: -40 }, time: 3, solid: false });
+I('lamp-post', 'comfort', 40, 'lamp', { solid: false, appeal: 1 });
+I('signpost', 'comfort', 50, 'sign', { solid: false, appeal: 1 });
+I('info-kiosk', 'comfort', 200, 'info', { fx: { happy: 4 }, time: 4 });
+I('first-aid', 'comfort', 300, 'firstaid', { stars: 1, upkeep: 6 });
+I('vet-clinic', 'comfort', 1500, 'clinic', { stars: 1, upkeep: 12, appeal: 1 });
+I('staff-room', 'comfort', 600, 'staffroom', { stars: 1, upkeep: 4, appeal: 0 });
+I('car-park', 'comfort', 800, 'parking', { stars: 1, solid: false });
 
 // fun
-I('playground', 'fun', 'Speelpark', 'Playground', 3, 3, 900, 'playground', { fx: { happy: 15, energy: -10 }, time: 16, spots: 8, stars: 1, appeal: 2 });
-I('bouncy-castle', 'fun', 'Springkasteel', 'Bouncy castle', 2, 2, 900, 'ride', { fee: 2, fx: { happy: 14, energy: -12 }, time: 14, spots: 6, stars: 1, appeal: 2 });
-I('splash-pad', 'fun', 'Plas-speelplek', 'Splash pad', 2, 2, 1200, 'playground', { fx: { happy: 14, thirst: -10, energy: -8 }, time: 14, spots: 6, stars: 2, appeal: 2 });
-I('carousel', 'fun', 'Mallemeule', 'Carousel', 2, 2, 1600, 'ride', { fee: 3, fx: { happy: 14 }, time: 12, spots: 6, stars: 2, appeal: 3 });
-I('train-ride', 'fun', 'Dieretrein', 'Zoo train', 3, 3, 4000, 'ride', { fee: 5, fx: { happy: 16, energy: 10 }, time: 20, spots: 10, stars: 3, appeal: 4 });
-I('show-arena', 'fun', 'Skouarena', 'Show arena', 4, 4, 5000, 'show', { fee: 4, fx: { happy: 20, energy: 10 }, time: 26, spots: 30, stars: 3, appeal: 5 });
-I('safari-jeep', 'fun', 'Safari-rit', 'Safari jeep ride', 2, 2, 3500, 'ride', { fee: 6, fx: { happy: 18 }, time: 20, spots: 6, stars: 4, appeal: 4 });
-I('ferris-wheel', 'fun', 'Reuserad', 'Big wheel', 3, 3, 6000, 'ride', { fee: 6, fx: { happy: 20 }, time: 24, spots: 12, stars: 4, appeal: 5 });
-I('monorail', 'fun', 'Eenspoortrein', 'Monorail', 3, 2, 7500, 'ride', { fee: 7, fx: { happy: 20, energy: 12 }, time: 24, spots: 12, stars: 5, appeal: 5 });
+I('playground', 'fun', 900, 'playground', { fx: { happy: 15, energy: -10 }, time: 16, spots: 8, stars: 1, appeal: 2 });
+I('carousel', 'fun', 1600, 'ride', { fee: 3, fx: { happy: 14 }, time: 12, spots: 6, stars: 2, appeal: 3 });
+I('train-ride', 'fun', 4000, 'ride', { fee: 5, fx: { happy: 16, energy: 10 }, time: 20, spots: 10, stars: 3, appeal: 4 });
+I('show-arena', 'fun', 6000, 'show', { fee: 4, fx: { happy: 20, energy: 10 }, time: 26, spots: 30, stars: 3, appeal: 5 });
+I('ferris-wheel', 'fun', 6000, 'ride', { fee: 6, fx: { happy: 20 }, time: 24, spots: 12, stars: 4, appeal: 5 });
+// halls: indoor exhibitions that guests walk through (the animals of the zoo live in their enclosures)
+I('aquarium-tank', 'fun', 3500, 'show', { af: 'Akwarium-saal', en: 'Aquarium hall', fee: 3, fx: { happy: 16 }, time: 16, spots: 14, stars: 2, appeal: 4 });
+I('aviary-dome', 'fun', 3000, 'show', { af: 'Voëlhuis-koepel', en: 'Aviary dome', fee: 3, fx: { happy: 16 }, time: 16, spots: 14, stars: 2, appeal: 4 });
+I('reptile-house', 'fun', 2400, 'show', { af: 'Reptielhuis', fee: 3, fx: { happy: 14 }, time: 14, spots: 12, stars: 1, appeal: 3 });
 
 // scenery (trees and so on; inside an enclosure they are shade and something to enjoy)
-const T = (id: string, af: string, en: string, price: number, appeal: number, stars = 0, tag: Tag = 'tree', w = 1): void => I(id, 'scenery', af, en, w, w, price, tag, { appeal, stars, upkeep: 0 });
-T('acacia', 'Kameeldoringboom', 'Acacia tree', 40, 2);
-T('baobab', 'Kremetartboom', 'Baobab', 260, 4, 1, 'tree', 2);
-T('oak', 'Eikeboom', 'Oak tree', 50, 2);
-T('pine', 'Denneboom', 'Pine tree', 45, 2);
-T('palm', 'Palmboom', 'Palm tree', 55, 2);
-T('birch', 'Berkeboom', 'Birch tree', 45, 2);
-T('jacaranda', 'Jakarandaboom', 'Jacaranda', 90, 3, 1);
-T('fever-tree', 'Koorsboom', 'Fever tree', 70, 3);
-T('banana-tree', 'Piesangboom', 'Banana tree', 60, 2);
-T('bamboo', 'Bamboes', 'Bamboo', 35, 2);
-T('cactus', 'Kaktus', 'Cactus', 30, 1);
-T('aloe', 'Aalwyn', 'Aloe', 30, 1);
-T('bush', 'Bos', 'Bush', 15, 1, 0, 'scenery');
-T('fynbos', 'Fynbos', 'Fynbos', 25, 2, 0, 'scenery');
-T('hedge', 'Heining-heg', 'Hedge', 12, 1, 0, 'scenery');
-T('flower-bed', 'Blombedding', 'Flower bed', 30, 2, 0, 'scenery');
-T('sunflowers', 'Sonneblomme', 'Sunflowers', 35, 2, 0, 'scenery');
-T('rock', 'Rots', 'Rock', 20, 1, 0, 'rock');
-T('boulder', 'Rotsblok', 'Boulder', 90, 2, 0, 'rock', 2);
-T('statue-lion', 'Leeu-standbeeld', 'Lion statue', 350, 3, 1, 'scenery');
-T('statue-elephant', 'Olifant-standbeeld', 'Elephant statue', 600, 4, 2, 'scenery');
-T('garden-fountain', 'Tuinfontein', 'Fountain', 700, 4, 2, 'scenery', 2);
-T('pond', 'Visdam', 'Pond', 400, 4, 1, 'water', 2);
-T('wishing-well', 'Wensput', 'Wishing well', 300, 3, 1, 'scenery');
-T('arch', 'Blommeboog', 'Flower arch', 220, 3, 1, 'scenery');
-T('flagpole', 'Vlagpaal', 'Flag pole', 60, 1, 0, 'scenery');
-T('totem', 'Totempaal', 'Totem pole', 260, 3, 1, 'scenery');
-T('topiary', 'Gesnoeide diere-heg', 'Animal hedge', 320, 3, 1, 'scenery');
-T('picnic-lawn', 'Piekniekgras', 'Picnic lawn', 80, 1, 0, 'scenery', 2);
+const T = (id: string, price: number, appeal: number, stars = 0, tag: Tag = 'tree'): void => I(id, 'scenery', price, tag, { appeal, stars, upkeep: 0 });
+T('tree-acacia', 40, 2);
+T('tree-baobab', 260, 4, 1);
+T('tree-oak', 50, 2);
+T('tree-pine', 45, 2);
+T('tree-palm', 55, 2);
+T('tree-birch', 45, 2);
+T('tree-willow', 70, 3);
+T('tree-jungle', 80, 3);
+T('tree-snowpine', 55, 2);
+T('tree-bamboo', 35, 2);
+T('tree-cactus', 30, 1);
+T('tree-dead', 20, 1);
+T('tree-autumn', 60, 3, 1);
+T('bush', 15, 1, 0, 'scenery');
+T('bush-flowers', 25, 2, 0, 'scenery');
+T('hedge', 12, 1, 0, 'scenery');
+T('flower-bed', 30, 2, 0, 'scenery');
+T('flower-bed-round', 25, 2, 0, 'scenery');
+T('statue-lion', 350, 3, 1, 'scenery');
+T('statue-elephant', 600, 4, 2, 'scenery');
+T('fountain', 700, 4, 2, 'scenery');
+T('sand', 25, 0, 0, 'scenery');
 
-// things for an enclosure: shelter, water, toys and food stations
-const H = (id: string, af: string, en: string, w: number, price: number, tag: Tag, appeal: number, stars = 0): void => I(id, 'habitat', af, en, w, w, price, tag, { appeal, stars, upkeep: 0 });
-H('wooden-hut', 'Houthuisie', 'Wooden shelter', 1, 80, 'shelter', 1);
-H('burrow', 'Gat', 'Burrow', 1, 50, 'shelter', 0);
-H('den', 'Hok', 'Den', 1, 70, 'shelter', 1);
-H('nest-box', 'Nesboks', 'Nest box', 1, 40, 'shelter', 1);
-H('reptile-hide', 'Skuilplek', 'Reptile hide', 1, 60, 'shelter', 1);
-H('stable', 'Stal', 'Stable', 2, 220, 'shelter', 1);
-H('cave', 'Grot', 'Cave', 2, 260, 'shelter', 2, 1);
-H('igloo', 'Ysgrot', 'Ice den', 2, 240, 'shelter', 2, 1);
-H('sea-cave', 'Seegrot', 'Sea cave', 1, 90, 'shelter', 2, 1);
-H('water-trough', 'Drinkbak', 'Water trough', 1, 50, 'water', 0);
-H('pool', 'Swembad', 'Pool', 2, 300, 'water', 2);
-H('waterfall', 'Waterval', 'Waterfall', 2, 650, 'water', 4, 2);
-H('log', 'Stomp', 'Log', 1, 20, 'toy', 1);
-H('hay-bale', 'Hooibaal', 'Hay bale', 1, 25, 'feeder', 1);
-H('feeding-station', 'Voerstasie', 'Feeding station', 1, 70, 'feeder', 1);
-H('ball', 'Bal', 'Big ball', 1, 25, 'toy', 2);
-H('rope-swing', 'Toutjie-swaai', 'Rope swing', 1, 60, 'toy', 2);
-H('tyre-swing', 'Bandswaai', 'Tyre swing', 1, 55, 'toy', 2);
-H('climbing-frame', 'Klimraam', 'Climbing frame', 2, 240, 'toy', 3, 1);
-H('scratch-post', 'Krabpaal', 'Scratching post', 1, 45, 'toy', 2);
-H('perch', 'Sitstok', 'Perch', 1, 35, 'perch', 2);
-H('bird-bath', 'Voëlbad', 'Bird bath', 1, 55, 'water', 1);
-H('rock-pile', 'Rotsstapel', 'Rock pile', 1, 60, 'toy', 2);
-H('sun-rock', 'Son-rots', 'Sun rock', 1, 40, 'rock', 1);
-H('termite-mound', 'Termietheuwel', 'Termite mound', 1, 70, 'toy', 2);
-H('ice-slide', 'Yskoker', 'Ice slide', 2, 280, 'toy', 3, 1);
-H('coral', 'Koraal', 'Coral', 1, 45, 'toy', 2, 1);
-H('sea-plants', 'Seeplante', 'Sea plants', 1, 25, 'toy', 1, 1);
-H('shipwreck', 'Skeepswrak', 'Shipwreck', 2, 320, 'toy', 4, 1);
-H('mud-wallow', 'Modderbad', 'Mud wallow', 1, 45, 'toy', 2);
+// things for an enclosure: shelter, water, rocks, toys and food stations
+const H = (id: string, price: number, tag: Tag, appeal: number, stars = 0, wet = false): void => I(id, 'habitat', price, tag, { appeal, stars, upkeep: 0, wet });
+H('shelter-den', 160, 'shelter', 1);
+H('log-hollow', 40, 'shelter', 1);
+H('nest', 40, 'shelter', 1);
+H('cliff', 260, 'shelter', 2, 1);
+H('pond', 400, 'water', 2);
+H('waterfall', 650, 'water', 4, 2);
+H('rock-small', 20, 'rock', 1, 0, true);
+H('rock-big', 45, 'rock', 1, 0, true);
+H('boulders', 90, 'rock', 2, 0, true);
+H('log', 20, 'toy', 1);
+H('stump', 15, 'toy', 1);
+H('feeding-station', 70, 'feeder', 1);
+H('ball', 25, 'toy', 2);
+H('rope-swing', 60, 'toy', 2);
+H('tyre-swing', 55, 'toy', 2);
+H('tyres', 30, 'toy', 1);
+H('climbing-frame', 240, 'toy', 3, 1);
+H('scratch-post', 45, 'toy', 2);
+H('perch', 35, 'perch', 2);
+H('termite-mound', 70, 'toy', 2);
+H('mud-pit', 60, 'toy', 2);
+H('ice-block', 40, 'toy', 1, 1, true);
+H('ice-pile', 55, 'toy', 2, 1, true);
+H('coral', 45, 'toy', 2, 1, true);
+H('seaweed', 25, 'toy', 1, 1, true);
+H('shipwreck', 320, 'toy', 4, 1, true);
+
+/** Art that the zoo draws by itself and that is not for sale (the gate at the entrance). */
+export const ART_NOT_FOR_SALE: readonly string[] = ['entrance-gate'];
 
 export const ITEMS: readonly Item[] = ITEMS_LIST;
 export const ITEM = new Map(ITEMS_LIST.map((i) => [i.id, i]));

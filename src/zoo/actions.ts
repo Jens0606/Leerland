@@ -2,10 +2,11 @@
 // the dollars, changes the zoo and hands back a way to undo it. Pure (no screen).
 import { BLOCK, FENCE, GATE_FACTOR, GROUND, ITEM, PATH, RESEARCH_FACTOR, SELL_BACK, BABY_SELL, STAFF, landPrice } from './catalogue';
 import { speciesOf } from './data';
+import { canStandOn } from './habitat';
 import { ENTRANCE, idx, inside, isOwned, key, layoutOf, unkey } from './layout';
 import type { FenceKind, PathKind, StaffKind, Terrain, Zoo, ZooAnimal } from './types';
 
-export type Why = 'money' | 'locked' | 'blocked' | 'land' | 'entrance' | 'outside' | 'nothing' | 'unknown' | 'noenclosure' | 'taken' | 'adjacent' | 'full' | 'straddle';
+export type Why = 'money' | 'locked' | 'blocked' | 'land' | 'entrance' | 'outside' | 'nothing' | 'unknown' | 'noenclosure' | 'taken' | 'adjacent' | 'full' | 'straddle' | 'needwater';
 export type Done = { ok: true; cost: number; undo: () => void; warn?: 'mixed' | 'ground' | 'lonely' } | { ok: false; why: Why };
 
 export const fail = (why: Why): Done => ({ ok: false, why });
@@ -224,7 +225,7 @@ export function canPlace(zoo: Zoo, kind: string, x: number, y: number): Why | nu
     if (zoo.fences[k]) return 'blocked';
     if (inside(L, tx, ty) && L.cover[idx(L, tx, ty)] >= 0) return 'taken';
     const g = zoo.ground[k] ?? 'grass';
-    if ((g === 'water' || g === 'ocean') && def.tag !== 'water') return 'blocked';
+    if ((g === 'water' || g === 'ocean') && def.tag !== 'water' && !def.wet) return 'blocked';
     const r = inside(L, tx, ty) ? L.ex[idx(L, tx, ty)] : -1;
     if (region === -9) region = r;
     else if (region !== r) return 'straddle';
@@ -292,6 +293,18 @@ export function buyAnimal(zoo: Zoo, sp: string, x: number, y: number): Done {
   if (zoo.dollars < s.price) return fail('money');
   const L = layoutOf(zoo);
   const ex = L.exhibits[e];
+  // sea animals go on water, land animals not in the deep: the nearest right tile of this enclosure
+  if (!canStandOn(s, zoo.ground[key(x, y)] ?? 'grass')) {
+    let best: [number, number] | null = null;
+    let bd = Infinity;
+    for (const [tx, ty] of ex.tiles) {
+      if (L.cover[idx(L, tx, ty)] >= 0 || !canStandOn(s, zoo.ground[key(tx, ty)] ?? 'grass')) continue;
+      const d = Math.hypot(tx - x, ty - y);
+      if (d < bd) { bd = d; best = [tx, ty]; }
+    }
+    if (!best) return fail(s.habitat === 'ocean' ? 'needwater' : 'blocked');
+    [x, y] = best;
+  }
   const here = zoo.animals.filter((a) => { const j = idx(L, Math.floor(a.x), Math.floor(a.y)); return inside(L, Math.floor(a.x), Math.floor(a.y)) && L.ex[j] === e; });
   const a = newAnimal(zoo, sp, x + 0.5, y + 0.5);
   zoo.animals.push(a);

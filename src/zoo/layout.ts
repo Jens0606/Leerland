@@ -59,6 +59,10 @@ export interface Layout {
   access: Map<number, Array<[number, number]>>;
   /** tiles from where an enclosure can be looked at, by enclosure number */
   views: Map<number, Array<[number, number]>>;
+  /** a vet clinic stands in the zoo (sick animals get better faster) */
+  clinic: boolean;
+  /** a staff room stands in the zoo (wages are a tenth less) */
+  staffRoom: boolean;
 }
 
 export const idx = (L: Layout, x: number, y: number): number => (y - L.minY) * L.w + (x - L.minX);
@@ -92,6 +96,7 @@ export function buildLayout(zoo: Zoo): Layout {
     rev: zoo.rev, minX, minY, w, h,
     walk: new Uint8Array(n), cost: new Float32Array(n).fill(1), ex: new Int16Array(n).fill(-1), grounds: new Uint8Array(n),
     exhibits: [], cover: new Int32Array(n).fill(-1), reach: new Uint8Array(n), access: new Map(), views: new Map(),
+    clinic: zoo.items.some((i) => ITEM.get(i.kind)?.tag === 'clinic'), staffRoom: zoo.items.some((i) => ITEM.get(i.kind)?.tag === 'staffroom'),
   };
   const ownedI = new Uint8Array(n);
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) ownedI[y * w + x] = zoo.land.includes(blockKey(minX + x, minY + y)) ? 1 : 0;

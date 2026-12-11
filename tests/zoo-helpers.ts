@@ -1,6 +1,7 @@
 // Builders for the zoo tests: a fenced enclosure, a zoo with facilities, a big zoo.
 import { buyAnimal, buyLand, hire, paint, place, ringTiles, type Brush } from '../src/zoo/actions';
 import type { FenceKind, StaffKind, Terrain, Zoo } from '../src/zoo/types';
+import { ITEM } from '../src/zoo/catalogue';
 import { newZoo } from '../src/zoo/state';
 
 export function rich(seed = 7): Zoo {
@@ -21,10 +22,12 @@ export function enclosure(z: Zoo, x0: number, y0: number, x1: number, y1: number
 }
 
 export function furnish(z: Zoo, x0: number, y0: number, kinds: string[]): void {
-  kinds.forEach((k, i) => {
-    const r = place(z, k, x0 + i, y0);
-    if (!r.ok) throw new Error(`cannot place ${k} at ${x0 + i},${y0}: ${r.why}`);
-  });
+  let x = x0;
+  for (const k of kinds) {
+    const r = place(z, k, x, y0);
+    if (!r.ok) throw new Error(`cannot place ${k} at ${x},${y0}: ${r.why}`);
+    x += ITEM.get(k)?.w ?? 1;
+  }
 }
 
 export function animals(z: Zoo, sp: string, n: number, x: number, y: number): void {
@@ -38,11 +41,11 @@ export function animals(z: Zoo, sp: string, n: number, x: number, y: number): vo
 export function smallZoo(): Zoo {
   const z = rich();
   enclosure(z, 1, 1, 9, 7, 'savanna');
-  furnish(z, 2, 2, ['wooden-hut', 'water-trough']);
-  animals(z, 'zebra', 3, 3, 4);
+  furnish(z, 2, 2, ['log-hollow', 'pond']);
+  animals(z, 'plains-zebra', 3, 3, 5);
   paint(z, { type: 'path', kind: 'stone' }, [[5, 8], [5, 9], [4, 8], [3, 8], [6, 8], [7, 8]]);
-  furnish(z, 8, 9, ['toilet', 'bench', 'burger-stall']);
-  furnish(z, 9, 10, ['drinks-stall', 'bin']);
+  furnish(z, 8, 9, ['toilets', 'bench', 'stall-burger']);
+  furnish(z, 9, 10, ['stall-drinks', 'bin']);
   return z;
 }
 

@@ -27,8 +27,8 @@ export interface Species {
 // ---------------------------------------------------------------------------
 
 /** What a tile of the ground is made of (the "habitat" of an enclosure is the mix of these). */
-export type Terrain = 'grass' | 'savanna' | 'forest' | 'jungle' | 'sand' | 'snow' | 'rock' | 'mud' | 'water' | 'ocean';
-export type PathKind = 'dirt' | 'stone' | 'brick' | 'wood';
+export type Terrain = 'grass' | 'savanna' | 'forest' | 'jungle' | 'sand' | 'snow' | 'rock' | 'mud' | 'wetland' | 'ice' | 'water' | 'ocean';
+export type PathKind = 'dirt' | 'stone' | 'brick' | 'wood' | 'plaza';
 export type FenceKind = 'wire' | 'wood' | 'stone' | 'glass' | 'moat' | 'mesh';
 export type StaffKind = 'keeper' | 'vet' | 'cleaner' | 'guide' | 'entertainer' | 'attendant';
 

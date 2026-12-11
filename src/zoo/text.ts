@@ -122,6 +122,7 @@ export const ZOO_SAY = {
   zooNeedFriends: P('Genoeg maats', 'Enough friends'),
   zooNeedNeighbours: P('Veilige bure', 'Safe neighbours'),
   zooNeedStrongFence: P('’n Sterk heining', 'A strong fence'),
+  zooNeedSeaWater: P('Hierdie diere bly in water: maak eers water in die hok (Grond: water of seewater).', 'These animals live in water: add water to the enclosure first (Ground: water or sea water).'),
   zooNeedMesh: P('Voëlnet om die hok', 'Bird mesh all round'),
   zooTipGround: P('Verf die grond soos sy tuiste (onder Bou: Grond).', 'Paint the ground like its home (Build: Ground).'),
   zooTipSpace: P('Meer plek: ’n groter hok of minder diere.', 'More room: a bigger enclosure or fewer animals.'),
