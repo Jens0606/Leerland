@@ -6,7 +6,8 @@ import { bat, bigbird, insect } from './animals-air';
 import { bird } from './animals-birds';
 import { croc, frog, reptile, snake } from './animals-crawl';
 import { ape, marsupial, primate, sloth } from './animals-primate';
-import { penguin, turtle, waterbird } from './animals-water';
+import { penguin, turtle } from './animals-water';
+import { waterbird } from './animals-wader';
 import { dolphin, fish, jelly, manatee, octopus, ray, seahorse, seal, shark, starfish, whale } from './animals-sea';
 
 export type Family = (a: A) => void;

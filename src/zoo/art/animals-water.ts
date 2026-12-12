@@ -1,87 +1,8 @@
 // Animals of the water and the shore: waterbirds, penguins, fish, sharks,
 // dolphins and whales, seals, turtles.
 import { type A, eye, groundShadow, zzz } from './animal-kit';
-import { ball, blob, curve, mix, oval, poly, shade, stroke } from './kit';
+import { ball, blob, mix, oval, poly, shade, stroke } from './kit';
 import { ripples } from './animals-sea';
-
-export function waterbird(a: A): void {
-  const { ctx, L } = a;
-  const has = a.has;
-  const flam = has('flamingo');
-  const peli = has('pelican');
-  const swimmer = has('swan', 'duck', 'goose', 'mallard', 'coot', 'moorhen', 'teal');
-  const bw = L * 0.3;
-  if (swimmer) {
-    const cy = -bw * 0.45 + Math.sin(a.t * 1.6) * 0.5;
-    ripples(a, bw * 1.8);
-    const nL = has('swan') ? bw * 2.4 : has('goose') ? bw * 1.3 : bw * 0.7;
-    // body + tail
-    poly(ctx, [[-bw * 1.1, cy - bw * 0.2], [-bw * 1.7, cy - bw * 0.7], [-bw * 0.6, cy + bw * 0.1]], a.c1);
-    ctx.save();
-    ctx.beginPath(); ctx.rect(-bw * 3, -bw * 3, bw * 6, bw * 3 + 1); ctx.clip();
-    oval(ctx, 0, cy, bw * 1.3, bw * 0.75, a.c1);
-    oval(ctx, -bw * 0.1, cy + bw * 0.1, bw * 0.9, bw * 0.45, shade(a.c1, 0.9), -0.1);
-    ctx.restore();
-    const dip = a.eat ? Math.max(0, Math.sin(a.t * 2)) : 0;
-    const hx = bw * 1.2 + nL * 0.25 + dip * bw;
-    const hy = cy - nL * 1.0 * (1 - dip * 0.9) - bw * 0.2;
-    if (!has('duck', 'mallard', 'teal', 'coot')) curve(ctx, [[bw * 0.8, cy - bw * 0.2], [bw * 1.5, cy - nL * 0.4], [bw * 0.9, cy - nL * 0.8], [hx, hy]], a.c1, bw * 0.42);
-    else stroke(ctx, [[bw * 0.8, cy - bw * 0.2], [hx, hy]], a.c2, bw * 0.55);
-    ball(ctx, hx, hy, bw * 0.38, has('mallard') ? '#2a8a4a' : a.c2 === a.c1 ? a.c1 : (has('duck', 'goose') ? a.c1 : a.c1), 0.08);
-    const bc = has('swan') ? '#f28a1e' : has('goose') ? '#f2a52a' : '#f2b01e';
-    poly(ctx, [[hx + bw * 0.25, hy - bw * 0.1], [hx + bw * (has('goose') ? 0.8 : 1.0), hy + bw * 0.15], [hx + bw * 0.25, hy + bw * 0.25]], bc);
-    if (has('swan')) ball(ctx, hx + bw * 0.28, hy - bw * 0.02, bw * 0.12, '#1a1410', 0);
-    eye(a, hx + bw * 0.05, hy - bw * 0.1, Math.max(0.9, bw * 0.1));
-    if (a.sleep) zzz(a, hx, hy - bw, 2);
-    return;
-  }
-  // standing waders
-  const legL = L * (peli ? 0.35 : flam ? 0.7 : 0.62);
-  const bob = a.walk ? Math.abs(Math.sin(a.t * 5)) * 1 : 0;
-  const cy = -legL - bw * 0.5 - bob;
-  groundShadow(a, bw * 1.1, 0, 0.18);
-  const oneLeg = flam && !a.walk && !a.eat;
-  for (const [dx, ph, far] of [[-bw * 0.1, Math.PI, true], [bw * 0.25, 0, false]] as const) {
-    const col = far ? shade(a.c2, 0.8) : a.c2;
-    const fx = dx + (a.walk ? Math.sin(a.t * 5 + ph) * bw * 0.7 : 0);
-    const fy = a.walk ? -Math.max(0, Math.cos(a.t * 5 + ph)) * 4 : 0;
-    if (oneLeg && far) {
-      // tucked leg
-      stroke(ctx, [[dx, cy + bw * 0.4], [dx + bw * 0.5, cy + legL * 0.55], [dx, cy + legL * 0.5]], col, Math.max(1.2, L * 0.035));
-      continue;
-    }
-    const kx = (dx + fx) / 2 + (flam ? bw * 0.25 : 0);
-    stroke(ctx, [[dx, cy + bw * 0.4], [kx, cy + legL * 0.5], [fx, fy]], col, Math.max(1.2, L * 0.035));
-    stroke(ctx, [[fx - bw * 0.2, fy], [fx + bw * 0.35, fy]], col, 1.2);
-  }
-  // tail + body
-  poly(ctx, [[-bw * 1.0, cy - bw * 0.1], [-bw * 1.6, cy + bw * 0.2], [-bw * 0.6, cy + bw * 0.4]], shade(a.c1, 0.85));
-  oval(ctx, 0, cy, bw * 1.15, bw * 0.62, a.c1, -0.12);
-  blob(ctx, [[-bw * 0.6, cy - bw * 0.1], [bw * 0.3, cy - bw * 0.2], [bw * 0.7, cy + bw * 0.2], [-bw * 0.2, cy + bw * 0.55], [-bw * 0.9, cy + bw * 0.3]], shade(a.c1, 0.86), false);
-  if (flam) blob(ctx, [[-bw * 0.4, cy], [bw * 0.3, cy - bw * 0.1], [bw * 0.2, cy + bw * 0.35], [-bw * 0.7, cy + bw * 0.3]], a.c2, false);
-  // neck + head
-  const dip = a.eat ? Math.max(0, Math.sin(a.t * 1.6)) : 0;
-  const nbx = bw * 0.9;
-  const nby = cy - bw * 0.2;
-  const nlen = L * (flam ? 0.62 : peli ? 0.4 : 0.55);
-  const tuck = a.sleep ? 1 : 0;
-  const hx = nbx + (flam ? bw * 0.5 : bw * 0.8) * (1 - tuck) + dip * bw * 1.2;
-  const hy = nby - nlen * (1 - dip) * (1 - tuck * 0.8) + (dip * (legL + bw)) * 0.9 + tuck * bw * 0.4;
-  if (flam) curve(ctx, [[nbx, nby], [nbx + bw * 0.9, nby - nlen * 0.35], [nbx - bw * 0.3, nby - nlen * 0.7], [hx, hy]], a.c1, bw * 0.3);
-  else curve(ctx, [[nbx, nby], [nbx + bw * 0.3, nby - nlen * 0.5], [hx - bw * 0.2, hy + nlen * 0.1], [hx, hy]], a.c1, bw * (peli ? 0.4 : 0.26));
-  ball(ctx, hx, hy, bw * (peli ? 0.38 : 0.3), a.c1, 0.08);
-  if (flam) { ball(ctx, hx + 0.5, hy, bw * 0.3, a.c1, 0.08); poly(ctx, [[hx + bw * 0.15, hy - bw * 0.15], [hx + bw * 0.9, hy + bw * 0.25], [hx + bw * 0.1, hy + bw * 0.3]], '#f6e6e0'); poly(ctx, [[hx + bw * 0.55, hy + bw * 0.1], [hx + bw * 0.9, hy + bw * 0.25], [hx + bw * 0.4, hy + bw * 0.3]], '#1a1410'); }
-  else if (peli) {
-    poly(ctx, [[hx + bw * 0.2, hy - bw * 0.1], [hx + bw * 2.2, hy + bw * 0.15], [hx + bw * 0.2, hy + bw * 0.2]], '#e8a850');
-    blob(ctx, [[hx + bw * 0.3, hy + bw * 0.2], [hx + bw * 1.6, hy + bw * 0.2], [hx + bw * 1.5, hy + bw * 0.8], [hx + bw * 0.5, hy + bw * 0.5]], '#e8b878', 'rgba(0,0,0,0.2)');
-  } else {
-    const bl = a.has('spoonbill') ? 1.4 : a.has('ibis') ? 1.6 : 2.0;
-    poly(ctx, [[hx + bw * 0.2, hy - bw * 0.08], [hx + bw * bl, hy + bw * 0.1], [hx + bw * 0.2, hy + bw * 0.12]], '#e8a030');
-    if (has('heron', 'egret', 'crane')) stroke(ctx, [[hx - bw * 0.3, hy - bw * 0.2], [hx - bw * 0.9, hy - bw * 0.5]], a.c1, 1.2);
-  }
-  eye(a, hx + bw * 0.12, hy - bw * 0.08, Math.max(0.9, bw * 0.09), '#111', '#f6e8a0');
-  if (a.sleep) zzz(a, hx + bw, hy - bw, 2);
-}
 
 export function penguin(a: A): void {
   const { ctx, L } = a;
