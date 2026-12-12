@@ -112,7 +112,11 @@ function mendUnsafe(raw: unknown, now: number): Zoo {
   z.bestStars = Math.max(z.stars, Math.min(5, Math.round(num(r.bestStars, z.stars))));
   z.mood = Math.max(0, Math.min(100, num(r.mood, 60)));
   z.stats = { ...newStats(), ...obj<Partial<ZooStats>>(r.stats) };
-  for (const k of Object.keys(z.stats) as Array<keyof ZooStats>) z.stats[k] = Math.max(0, num(z.stats[k], 0));
+  // (only the numbers that exist: a count that an older version kept, such as photos, is let go)
+  for (const k of Object.keys(z.stats) as Array<keyof ZooStats>) {
+    if (!(k in newStats())) delete z.stats[k];
+    else z.stats[k] = Math.max(0, num(z.stats[k], 0));
+  }
   z.history = arr<Zoo['history'][number]>(r.history).filter((d) => d && Number.isFinite(d.day)).slice(-14);
   z.strike = Boolean(r.strike);
   z.news = arr<string>(r.news).filter((s) => typeof s === 'string').slice(0, MAX.news);

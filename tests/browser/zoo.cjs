@@ -666,6 +666,13 @@ const section = (name) => {
     check('every theme can be chosen', (await zoo()).theme === 'jungle');
     await page.locator('[data-action="name-save"]').click();
     await gone();
+    await api('A.look(6, 12, 1.5)');
+    await sleep(300);
+    for (const th of ['classic', 'safari', 'jungle', 'arctic']) {
+      await api(`A.theme('${th}')`);
+      await sleep(250);
+      await app.shot(`zoo-gate-${th}`);
+    }
 
     section('a big zoo on this screen');
     const big = await page.evaluate(() => {
@@ -702,7 +709,7 @@ const section = (name) => {
     await app.waitScreen('zoo');
     await page.waitForFunction(() => window.__leerland.zoo && window.__leerland.zooApi);
     z = await zoo();
-    check('the logo and the theme are as they were', z.logo.colour === kept.logo.colour && z.logo.emblem === kept.logo.emblem && z.theme === kept.theme && kept.theme === 'jungle', JSON.stringify([kept.logo, kept.theme, z.logo, z.theme]));
+    check('the logo and the theme are as they were', z.logo.colour === kept.logo.colour && z.logo.emblem === kept.logo.emblem && z.theme === kept.theme && kept.theme === 'arctic', JSON.stringify([kept.logo, kept.theme, z.logo, z.theme]));
     check('the zoo is as it was', z.items.length === kept.items.length && z.animals.length === kept.animals.length && z.dollars === kept.dollars && z.staff.length === kept.staff.length && kept.staff.length === 1 && z.fences === kept.fences && z.day === kept.day, JSON.stringify([z.staff.length, kept.staff.length, z.items.length, kept.items.length, z.animals.length, kept.animals.length, z.dollars, kept.dollars, z.staff.length, z.fences, kept.fences, z.day, kept.day]));
 
     section('learning pays dollars');

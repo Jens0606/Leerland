@@ -30,7 +30,7 @@ import { giveSticker } from './rewards';
 import { bookCount, giveBookStickers, trackBest } from './book';
 import { bookPanel } from './book-view';
 import { brandPanel } from './brand-view';
-import { logoHex, themeOf } from './brand';
+import { logoHex, setTheme, themeOf } from './brand';
 import { TREATS_PER_DAY, treatAnimal, treatState } from './feed';
 import type { PanelCtx } from './panels';
 import { speakOnTap } from './tapsay';
@@ -1762,6 +1762,7 @@ export async function zooScreen(): Promise<Screen> {
       return pick(px - r.left, py - r.top);
     },
     /** (tests) the ids of all species, and what a thing costs */
+    theme: (id: string) => { const ok = setTheme(zoo, id); touched(); return ok; },
     speciesIds: () => SPECIES.map((x) => x.id),
     itemPrice: (kind: string) => ITEM.get(kind)?.price ?? 0,
     dayLength: DAY_SECONDS,

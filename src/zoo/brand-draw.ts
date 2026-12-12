@@ -66,11 +66,11 @@ export function drawBadge(g: G, zoo: Pick<Zoo, 'logo'>, x: number, y: number, r:
   if (sp) {
     // a pale disc so that any animal can be seen on any colour
     g.beginPath();
-    g.arc(x, y, r * 0.7, 0, Math.PI * 2);
-    g.fillStyle = 'rgba(255,255,255,0.88)';
+    g.arc(x, y, r * 0.78, 0, Math.PI * 2);
+    g.fillStyle = 'rgba(255,255,255,0.9)';
     g.fill();
-    g.translate(x - r * 0.62, y - r * 0.62);
-    animalPic(g, sp, r * 1.24);
+    g.translate(x - r * 0.78, y - r * 0.8);
+    animalPic(g, sp, r * 1.56);
   } else shape(g, em.id, x, y, r * 0.52);
   g.restore();
 }

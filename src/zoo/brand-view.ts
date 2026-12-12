@@ -84,11 +84,12 @@ export function brandPanel(ctx: PanelCtx, ideas: string[], saved: () => void): v
   const section = (key: Parameters<typeof t>[0]): HTMLElement => h('h3', { class: 'zoo-sub' }, t(key));
   ctx.panel('zoo-name zoo-brand zoo-tall', title, [title, t('zooBrandHelp')],
     h('div', { class: 'zoo-scroll' },
-      input, h('p', { class: 'zoo-sub' }, t('zooNameIdeas')), h('div', { class: 'zoo-ideas' }, ...idea),
+      input,
       section('zooBrandPreview'), preview,
       section('zooBrandColour'), colours,
       section('zooBrandEmblem'), emblems,
       section('zooBrandTheme'), themes,
+      h('p', { class: 'zoo-sub' }, t('zooNameIdeas')), h('div', { class: 'zoo-ideas' }, ...idea),
       h('p', { class: 'panel-note' }, t('zooBrandFree'))),
     h('div', { class: 'dialog-actions' }, ok));
   draw();
