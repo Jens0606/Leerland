@@ -57,11 +57,11 @@ export function penalties(v: ZooVisitor): Record<Need, number> {
 
 const clamp = (v: number, a = 0, b = 100): number => Math.max(a, Math.min(b, v));
 
-/** The mood a guest is heading for: half what has happened to them (happy), half how things are right now. */
+/** The mood a guest is heading for: what has happened to them (happy, 40%) and how things are right now (60%). */
 export function moodTarget(v: ZooVisitor): number {
   let sum = 0;
   for (const p of Object.values(penalties(v))) sum += p;
-  return clamp(0.5 * v.happy + 0.5 * (100 - sum));
+  return clamp(0.4 * v.happy + 0.6 * (100 - sum));
 }
 
 /** The face for a mood. `prev` makes the change sticky (a few points of give each way, so that faces do not flicker). */
@@ -72,7 +72,7 @@ export function faceFor(v: Pick<ZooVisitor, 'energy' | 'feel' | 'wait' | 'priceG
   if (mood < 14 && v.role === 'child') return 'cry';
   if (mood < 30 + g('angry', 4)) return 'angry';
   if (mood < 46 + g('sad', 4)) return 'sad';
-  if (mood < 66 - g('neutral', 4) + g('happy', -4)) return 'neutral';
+  if (mood < 66 + g('neutral', 4) - g('happy', 4)) return 'neutral';
   return 'happy';
 }
 
