@@ -1025,7 +1025,7 @@ function tick(zoo: Zoo, dt: number, ev: Ev[]): void {
 const arrive = new WeakMap<Zoo, number>();
 
 /** What the guests need to know to say the right thing (see talk.ts). */
-function talkCtx(zoo: Zoo, an: Analysis): TalkCtx {
+export function talkCtx(zoo: Zoo, an: Analysis): TalkCtx {
   const near = (v: ZooVisitor, what: 'guard' | 'mascot'): boolean => zoo.staff.some((s) => s.kind === (what === 'guard' ? 'security' : 'mascot') && !s.off && !zoo.strike && Math.hypot(s.x - v.x, s.y - v.y) < 6);
   return {
     rnd: () => rand(zoo),
