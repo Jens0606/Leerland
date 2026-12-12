@@ -260,3 +260,15 @@ describe('the stories on the map (Reading and Writing island)', () => {
     for (const l of LANGS as Lang[]) expect(SAY.islandReading[l]).toBeTruthy();
   });
 });
+
+describe('the answers of a story to read are never read out', () => {
+  it('written answers of a read story are silent (no clip, no speaker); those of a heard story are not', () => {
+    for (const x of TALES) {
+      for (const q of x.questions) for (const o of q.options) {
+        const shown = taleOption(o, x.kind, 'en');
+        if (x.kind === 'read' && !shown.pic) expect(shown.silent, `${x.id}`).toBe(true);
+        if (x.kind === 'heard') expect(shown.silent).toBeUndefined();
+      }
+    }
+  });
+});
