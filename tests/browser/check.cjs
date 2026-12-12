@@ -382,6 +382,12 @@ const section = (name) => console.log(`- ${name}`);
       await page.waitForFunction(() => document.querySelectorAll('.slot.filled').length === 2);
       check('a tile dragged onto the word is placed', true);
     }
+    // (a longer word: a finger taps the middle letters, so that only the last one is left for the pen)
+    while ((await filled()) < built.word.length - 1) {
+      const have = await filled();
+      await page.touchscreen.tap(...Object.values(await centre(await nextTile())));
+      await page.waitForFunction((n) => document.querySelectorAll('.slot.filled').length > n, have);
+    }
     // the pen finishes the word while a hand rests on another tile
     before = await spokenCount();
     tile = await nextTile();
