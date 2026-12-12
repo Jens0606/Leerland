@@ -3,7 +3,7 @@
 Generated from `src/zoo/species/*.ts` (358 species). Each species uses exactly one `shape` family; the sprite artist can check the mapping below.
 Raptors, owls, songbirds, parrots, peafowl and gamebirds use `bird` (trait table in `art/animals-birds.ts`); flightless/very large birds use `bigbird`; long-legged, swimming and wading birds use `waterbird`.
 Hoofed animals pick horn/antler/ear/face variants in `art/animals-quad.ts`. Sea turtles have their own flat-shell drawing in `animals-water.ts`.
-Jellyfish, octopus, sea star, seahorse, rays and manta use `fish`. Spiders and scorpions use `insect`.
+Own families for the sea: `whale` (baleen whales), `dolphin` (dolphins, orca, beluga, narwhal), `shark`, `ray` (manta, stingray), `jelly`, `octopus`, `starfish`, `seahorse`, `manatee`, `seal` (seals, sea lions, walrus) and `fish` (clownfish, tang, pufferfish). Spiders and scorpions use `spider` (`art/animals-small.ts`), armadillos and pangolins `armadillo`, hedgehog, porcupines and echidna `spiny`; other insects use `insect` (matched by whole words of the id). Waterbirds (swans, geese, ducks, storks, herons, cranes, ibises, spoonbill, flamingo, pelicans, shoebill) are drawn in `art/animals-wader.ts`.
 
 Every species also has a `continent` (africa, asia, europe, north-america, south-america, oceania, antarctica, arctic, ocean, world) used by the second build-menu filter; `group` stays the habitat-style tab.
 
@@ -37,6 +37,7 @@ Every species also has a `continent` (africa, asia, europe, north-america, south
 ## By family (shape)
 
 - **ape** (5): Siamang, White-handed gibbon, Chimpanzee, Bornean orangutan, Western lowland gorilla
+- **armadillo** (3): Nine-banded armadillo, Indian pangolin, Ground pangolin
 - **bat** (2): Epauletted fruit bat, Large flying fox
 - **bear** (10): Asiatic black bear, Binturong, American black bear, Sloth bear, Brown bear, Sun bear, Grizzly bear, Spectacled bear, Polar bear, Giant panda
 - **bigbird** (5): Emu, Ostrich, Southern ground hornbill, Secretary bird, Southern cassowary
@@ -46,25 +47,34 @@ Every species also has a `continent` (africa, asia, europe, north-america, south
 - **cat** (12): European wildcat, Bobcat, Fishing cat, Pallas's cat, Serval, Caracal, Ocelot, Canada lynx, Eurasian lynx, Cheetah, Red panda, Iberian lynx
 - **croc** (5): Gharial, American crocodile, American alligator, Saltwater crocodile, Nile crocodile
 - **dog** (18): Red fox, Black-backed jackal, Coyote, Grey fox, Dingo, Bat-eared fox, Cape fox, Aardwolf, Arctic fox, Spotted hyena, Fennec fox, Grey wolf, Dhole, Iberian wolf, Brown hyena, Arctic wolf, Maned wolf, African wild dog
-- **dolphin** (7): Common dolphin, Bottlenose dolphin, Beluga whale, Southern right whale, Narwhal, Humpback whale, Orca
+- **dolphin** (5): Common dolphin, Bottlenose dolphin, Beluga whale, Narwhal, Orca
 - **elephant** (2): African elephant, Asian elephant
-- **fish** (9): Clownfish, Sea star, Blue tang, Moon jellyfish, Pufferfish, Seahorse, Stingray, Common octopus, Manta ray
+- **fish** (3): Clownfish, Blue tang, Pufferfish
 - **frog** (8): African clawed frog, American bullfrog, Fire salamander, Red-eyed tree frog, African bullfrog, Axolotl, Poison dart frog, Chinese giant salamander
 - **hippo** (1): Hippopotamus
 - **hoofed** (54): Goat, Sheep, Pygmy goat, Boer goat, Blesbok, Dorper sheep, Springbok, Impala, Shetland pony, Donkey, Highland cow, Pony, Nguni cow, Horse, Icelandic horse, Mustang, Roe deer, Fallow deer, Klipspringer, Mouflon, Common eland, Sika deer, White-tailed deer, Gemsbok, Greater kudu, Texas longhorn, Water buffalo, Chamois, Yak, Nyala, Blue wildebeest, Reindeer, Nilgai, Red deer, Blackbuck, Pronghorn, Alpine ibex, Himalayan tahr, Plains zebra, Saiga, American bison, Elk (wapiti), Mountain goat, Markhor, Bighorn sheep, European bison, Muskox, Takin, Cape mountain zebra, Gaur, Przewalski's horse, Sable antelope, Cape buffalo, Moose
-- **insect** (16): Ladybird, Honey bee, Cicada, Stick insect, Dung beetle, Monarch butterfly, Giant millipede, Praying mantis, Blue morpho butterfly, Dragonfly, Firefly, Leafcutter ant, Rhinoceros beetle, Baboon spider, Emperor scorpion, Atlas moth
+- **insect** (14): Ladybird, Honey bee, Cicada, Stick insect, Dung beetle, Monarch butterfly, Giant millipede, Praying mantis, Blue morpho butterfly, Dragonfly, Firefly, Leafcutter ant, Rhinoceros beetle, Atlas moth
+- **jelly** (1): Moon jellyfish
+- **manatee** (1): West Indian manatee
 - **marsupial** (8): Virginia opossum, Red-necked wallaby, Sugar glider, Red kangaroo, Quokka, Common wombat, Tasmanian devil, Koala
+- **octopus** (1): Common octopus
 - **otter** (10): Striped skunk, European badger, Pine marten, Eurasian otter, North American river otter, Asian small-clawed otter, Honey badger, Wolverine, Sea otter, Platypus
 - **penguin** (6): African penguin, Rockhopper penguin, Adélie penguin, Gentoo penguin, King penguin, Emperor penguin
 - **pig** (8): Pig, Pot-bellied pig, Warthog, Wild boar, South American tapir, Malayan tapir, Aardvark, Giant anteater
 - **primate** (14): Vervet monkey, Rhesus macaque, Slow loris, Chacma baboon, Japanese macaque, Hanuman langur, Squirrel monkey, Philippine tarsier, Howler monkey, Ring-tailed lemur, Spider monkey, Mandrill, Golden snub-nosed monkey, Proboscis monkey
-- **reptile** (12): Leopard gecko, Bearded dragon, Cape dwarf chameleon, Green iguana, Blue-tongued skink, Frilled lizard, Gila monster, Nile monitor, Thorny devil, Indian pangolin, Ground pangolin, Komodo dragon
+- **ray** (2): Stingray, Manta ray
+- **reptile** (10): Leopard gecko, Bearded dragon, Cape dwarf chameleon, Green iguana, Blue-tongued skink, Frilled lizard, Gila monster, Nile monitor, Thorny devil, Komodo dragon
 - **rhino** (4): Sumatran rhino, Indian rhino, White rhino, Black rhino
-- **rodent** (23): Guinea pig, Rabbit, Eastern chipmunk, European hamster, European hedgehog, Muskrat, Red squirrel, Snowshoe hare, European hare, Cape porcupine, Chinchilla, Black-tailed prairie dog, Raccoon, Arctic hare, Alpine marmot, Meerkat, North American porcupine, American beaver, European beaver, Nine-banded armadillo, Capybara, Short-beaked echidna, Greater bilby
-- **seal** (10): Harbour seal, Cape fur seal, Grey seal, California sea lion, Weddell seal, Mediterranean monk seal, Walrus, Leopard seal, West Indian manatee, Southern elephant seal
+- **rodent** (18): Guinea pig, Rabbit, Eastern chipmunk, European hamster, Muskrat, Red squirrel, Snowshoe hare, European hare, Chinchilla, Black-tailed prairie dog, Raccoon, Arctic hare, Alpine marmot, Meerkat, American beaver, European beaver, Capybara, Greater bilby
+- **seahorse** (1): Seahorse
+- **seal** (9): Harbour seal, Cape fur seal, Grey seal, California sea lion, Weddell seal, Mediterranean monk seal, Walrus, Leopard seal, Southern elephant seal
 - **shark** (4): Ragged-tooth shark, Hammerhead shark, Great white shark, Whale shark
 - **sloth** (1): Three-toed sloth
 - **snake** (12): Grass snake, European adder, Western diamondback rattlesnake, Indian cobra, Puff adder, Boomslang, Cape cobra, Southern African python, Black mamba, Reticulated python, Green anaconda, King cobra
+- **spider** (2): Baboon spider, Emperor scorpion
+- **spiny** (4): European hedgehog, Cape porcupine, North American porcupine, Short-beaked echidna
+- **starfish** (1): Sea star
 - **tall** (2): Giraffe, Okapi
 - **turtle** (7): Indian star tortoise, Common snapping turtle, Leopard tortoise, Green sea turtle, Loggerhead turtle, Leatherback turtle, Galápagos giant tortoise
 - **waterbird** (21): Duck, Goose, Mallard, Hadeda ibis, Mandarin duck, African sacred ibis, Grey heron, Bar-headed goose, Great blue heron, Mute swan, White stork, Eurasian spoonbill, Trumpeter swan, Brown pelican, Common crane, Great white pelican, Sandhill crane, Greater flamingo, Blue crane, Red-crowned crane, Shoebill
+- **whale** (2): Southern right whale, Humpback whale

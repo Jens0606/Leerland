@@ -7,7 +7,7 @@ export function reptile(a: A): void {
   const { ctx, L } = a;
   const has = a.has;
   const cham = has('chameleon');
-  const w = L * (has('komodo') ? 0.42 : 0.38);
+  const w = L * (has('komodo') ? 0.42 : 0.46);
   const h = L * (cham ? 0.24 : 0.17);
   const legH = L * (has('komodo') ? 0.14 : 0.09);
   const ph = a.t * 7;
@@ -168,7 +168,7 @@ export function croc(a: A): void {
 export function frog(a: A): void {
   const { ctx, L } = a;
   const has = a.has;
-  const r = L * 0.3;
+  const r = L * 0.4;
   const salam = has('salamander', 'axolotl', 'newt');
   const ph = (a.t * 2.2) % 1;
   const hop = a.walk ? Math.sin(ph * Math.PI) : 0;

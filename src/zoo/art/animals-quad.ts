@@ -218,7 +218,7 @@ function qFor(shape: string, a: A): Q {
       if (has('mongoose', 'meerkat', 'weasel', 'ferret', 'mink', 'stoat')) { q.len = 1.0; q.leg = 0.2; q.tail = 'whip'; q.hgt = 0.24; }
       if (has('badger')) { q.len = 0.9; q.hgt = 0.42; q.leg = 0.14; q.tail = 'stub'; q.head = 'bear'; q.hs = 0.2; q.panda = true; q.ear = 'round'; q.bodyCol = '#8a8a8e'; }
       if (has('skunk')) { q.tail = 'bushy'; q.tl = 0.85; q.panda = true; q.hgt = 0.34; q.len = 0.9; q.head = 'otter'; }
-      if (has('otter') && !has('sea-otter')) { q.tail = 'whip'; q.tl = 0.8; }
+      if (has('otter') && !has('sea-otter')) { q.tail = 'short'; q.tl = 1.0; }
       if (has('sea-otter')) { q.len = 1.1; q.leg = 0.1; q.tail = 'stub'; q.tl = 0.25; }
       if (has('platypus')) { q.tail = 'beaver'; q.tl = 0.5; q.len = 1.0; q.leg = 0.1; }
       if (has('wolverine')) { q.tail = 'bushy'; q.tl = 0.5; q.len = 1.0; q.hgt = 0.34; q.leg = 0.2; }

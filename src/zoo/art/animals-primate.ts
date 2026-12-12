@@ -88,7 +88,7 @@ export function ape(a: A): void {
   const has = a.has;
   const gib = has('gibbon', 'siamang');
   const ora = has('orang');
-  const r = L * (gib ? 0.22 : has('gorilla') ? 0.34 : 0.3);
+  const r = L * (gib ? 0.27 : has('gorilla') ? 0.34 : 0.3);
   const face = has('gorilla') ? '#2a2420' : ora ? '#7a5a40' : '#c8a080';
   groundShadow(a, r * 1.6);
   const ph = a.t * 5;
