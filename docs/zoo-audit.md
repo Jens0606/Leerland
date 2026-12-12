@@ -1,4 +1,4 @@
-# My Zoo: audit against the design brief (docs/zoo-design.md)
+# Zoo Manager: audit against the design brief (docs/zoo-design.md)
 
 Status key: **done** = in the game and tested, **partial** = there but thin or not explained, **missing** = not in the game.
 The first table is the state found at the start of the "finish the gameplay" pass (branch `claude/zoo-int`, commit 62302ba).

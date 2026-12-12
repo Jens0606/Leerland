@@ -1,4 +1,4 @@
-// My Zoo: shared types (agreed between the parts; the core part may add to this file, never rename)
+// Zoo Manager: shared types (agreed between the parts; the core part may add to this file, never rename)
 export type Habitat = 'savanna'|'forest'|'jungle'|'desert'|'arctic'|'ocean'|'wetland'|'grass'|'rock'|'aviary'|'reptile'|'farm';
 /** The part of the world an animal comes from (the build menu can be browsed by it); `world` = found everywhere. */
 export type Continent = 'africa'|'asia'|'europe'|'north-america'|'south-america'|'oceania'|'antarctica'|'arctic'|'ocean'|'world';

@@ -40,6 +40,11 @@ export const ZOO_SAY_MORE = {
   zooBrandEmblem: P('Kies ’n prentjie', 'Pick a picture'),
   zooBrandTheme: P('Kies ’n tema', 'Pick a theme'),
   zooBrandFree: P('Dit kos niks. Net die lyk van jou dieretuin verander.', 'It costs nothing. Only the look of your zoo changes.'),
+  // the speed of the zoo's time
+  zooSpeed: P('Spoed van die tyd', 'Speed of time'),
+  zooSpeedPause: P('Wag', 'Pause'),
+  zooSpeedNormal: P('Gewoon', 'Normal'),
+  zooSpeedFast: P('Vinnig', 'Fast'),
   // treats
   zooTreat: P('Gee ’n lekkerny', 'Give a treat'),
   zooTreatDone: P('Lekker! Die dier is gelukkiger.', 'Yum! The animal is happier.'),

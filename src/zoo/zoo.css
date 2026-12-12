@@ -1,4 +1,4 @@
-/* My Zoo (see view.ts). It borrows the farm's top bar, chips, tool bar, panels, cards and toasts. */
+/* Zoo Manager (see view.ts). It borrows the farm's top bar, chips, tool bar, panels, cards and toasts. */
 .screen.zoo { background: linear-gradient(#bfe6f7, #d6efc0 20%, #c3e3a0); }
 .zoo-canvas { cursor: crosshair; }
 .zoo-corner { position: absolute; left: 0.6rem; bottom: 0.6rem; z-index: 5; display: flex; gap: 0.5rem; align-items: center; }

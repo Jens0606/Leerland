@@ -1,4 +1,4 @@
-// Plays My Zoo like a child would, and takes pictures along the way (to LOOK at):
+// Plays Zoo Manager like a child would, and takes pictures along the way (to LOOK at):
 //   node tests/browser/zoo-play.cjs [width height]     pictures go to $SHOTS (default build/zoo-play)
 // A lion pair, a zebra herd, giraffes, penguins in an arctic exhibit, an aquarium, an aviary, paths, shops, staff.
 const fs = require('fs');

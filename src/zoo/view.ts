@@ -1,4 +1,4 @@
-// "My Zoo": the screen. The child's own zoo, seen from an angle, built with the dollars that learning
+// "Zoo Manager": the screen. The child's own zoo, seen from an angle, built with the dollars that learning
 // pays. A canvas shows the zoo; a bar of tools at the bottom opens the build menu, the staff, the goals
 // and the entrance price; tapping an animal, a guest or a thing opens its card.
 import './zoo.css';
@@ -141,11 +141,23 @@ export async function zooScreen(): Promise<Screen> {
   fitBtn.setAttribute('aria-label', 'Fit');
   const priceChip = button('pill zoo-price-chip', () => pricePanel());
   priceChip.dataset.action = 'price';
-  const speedChip = button('pill zoo-speed', () => {
-    speed = speed === 1 ? 2 : speed === 2 ? 4 : 1;
-    speedChip.textContent = `×${speed}`;
-  }, '×1');
-  speedChip.dataset.action = 'speed';
+  // the speed of the zoo's time: paused, normal or fast (a paused zoo stands still, and the child can still build)
+  const SPEEDS: Array<[number, string, SayKey]> = [[0, '❚❚', 'zooSpeedPause'], [1, '▶', 'zooSpeedNormal'], [3, '▶▶', 'zooSpeedFast']];
+  const speedChip = h('div', { class: 'zoo-speedbar', role: 'group', 'aria-label': t('zooSpeed') }, ...SPEEDS.map(([v, mark, key]) => {
+    const b = button('pill zoo-speed', () => { speed = v; void say(t(key)); drawSpeed(); }, mark);
+    b.dataset.action = 'speed';
+    b.dataset.speed = String(v);
+    b.setAttribute('aria-label', t(key));
+    return b;
+  }));
+  const drawSpeed = (): void => {
+    for (const b of speedChip.querySelectorAll<HTMLElement>('button')) {
+      const on = Number(b.dataset.speed) === speed;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-pressed', String(on));
+    }
+    el.dataset.speed = String(speed);
+  };
   const weatherTag = h('span', { class: 'zoo-weather-tag' });
   stage.append(h('div', { class: 'farm-zooms' }, zoomIn, zoomOut, fitBtn), banner, h('div', { class: 'zoo-corner' }, nameChip, priceChip, speedChip, weatherTag));
   const testBtn = testToolsButton(() => refresh(), undefined, () => zoo);
@@ -1575,7 +1587,7 @@ export async function zooScreen(): Promise<Screen> {
   }
   function advance(dt: number): void {
     t0 += dt;
-    if (!still) {
+    if (!still && speed > 0) {
       react(stepZoo(zoo, dt * speed));
     }
     for (let i = floats.length - 1; i >= 0; i--) if (t0 - floats[i].born > floats[i].life) floats.splice(i, 1);
@@ -1608,6 +1620,7 @@ export async function zooScreen(): Promise<Screen> {
   // ----- start -----
 
   bars();
+  drawSpeed();
   resize();
   frame = requestAnimationFrame(loop);
   touched();
@@ -1618,6 +1631,7 @@ export async function zooScreen(): Promise<Screen> {
     const an = analyse(zoo);
     return {
       mode: mode.type,
+      speed,
       brush: mode.type === 'brush' ? { ...mode.brush, shape: mode.shape } : null,
       placing: mode.type === 'place' ? mode.kind : mode.type === 'animal' ? mode.sp : null,
       dollars: zoo.dollars,
@@ -1724,9 +1738,11 @@ export async function zooScreen(): Promise<Screen> {
     /** (tests) replaces the zoo by a saved one */
     load: (raw: unknown) => {
       const z = mend(raw);
+      const rev = zoo.rev;
       for (const k of Object.keys(zoo)) delete (zoo as unknown as Record<string, unknown>)[k];
       Object.assign(zoo, z);
-      zoo.rev++;
+      // (the revision only goes up, so that the cached layout of an earlier zoo is never taken for this one)
+      zoo.rev = rev + 1;
       touched();
       bars();
     },
@@ -1745,6 +1761,9 @@ export async function zooScreen(): Promise<Screen> {
       const r = canvas.getBoundingClientRect();
       return pick(px - r.left, py - r.top);
     },
+    /** (tests) the ids of all species, and what a thing costs */
+    speciesIds: () => SPECIES.map((x) => x.id),
+    itemPrice: (kind: string) => ITEM.get(kind)?.price ?? 0,
     dayLength: DAY_SECONDS,
     tileAtScreen: (px: number, py: number) => {
       const r = canvas.getBoundingClientRect();

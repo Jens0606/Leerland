@@ -27,3 +27,9 @@
   .zoo-brand-preview canvas:first-child { max-width: 60%; height: auto !important; }
   .zoo-tool { min-width: 3.9rem; }
 }
+
+.zoo-speedbar { display: inline-flex; gap: 0.25rem; }
+.zoo-speedbar .zoo-speed { min-width: 2.8rem; min-height: 3rem; padding: 0.2rem 0.5rem; font-size: 0.85rem; }
+.zoo-speedbar .zoo-speed.on { background: var(--sun); font-weight: 700; }
+.zoo[data-speed='0'] .zoo-canvas { outline: 4px solid rgba(255, 179, 0, 0.7); outline-offset: -4px; }
+.zoo-corner { flex-wrap: wrap; max-width: calc(100% - 4.4rem); }
