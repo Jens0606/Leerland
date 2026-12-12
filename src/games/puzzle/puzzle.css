@@ -151,6 +151,14 @@ img.pic.dd-pet { width: 2.6rem; height: 2.6rem; }
   .dd-options .option.has-read .opt-speak { width: 2.3rem; height: 2.3rem; top: 0.25rem; right: 0.25rem; }
 }
 
+/* ---- a phone upright and not very tall: six clues and the answers with their speakers must still fit ---- */
+@media (max-width: 40rem) and (max-height: 50rem) {
+  .dd-clues { gap: 0.2rem; }
+  .dd-clue { padding: 0.1rem 0.6rem; }
+  .dd-clues .dd-kid img.pic, .dd-clues img.pic.dd-pet { width: 2rem; height: 2rem; }
+  .dd-clues .dd-hat { width: 2.1rem; height: 2.1rem; }
+}
+
 /* ---- low and wide screens (a phone on its side) ---- */
 @media (orientation: landscape) and (max-height: 30rem) {
   .su { flex-direction: row; gap: 1.2rem; }
