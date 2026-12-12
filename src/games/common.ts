@@ -71,7 +71,7 @@ export async function storeRound(f: Finished): Promise<RoundSaved> {
   // Every round brings water to the child's farm.
   saved.water = await farmRound(p.id, p.age, f.game, f.stars).catch(() => undefined);
   // ... and dollars to the child's zoo (more for more stars and harder settings, less for the same game again and again)
-  saved.dollars = await zooRound(p.id, f.stars, f.setting ?? p.challenge, saved.paid?.factor ?? 1, f.level ?? 0).catch(() => undefined);
+  saved.dollars = await zooRound(p.id, f.stars, f.setting ?? p.challenge, saved.paid?.factor ?? 1, f.level ?? 0, f.game).catch(() => undefined);
   return saved;
 }
 

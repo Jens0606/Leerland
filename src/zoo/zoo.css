@@ -355,3 +355,29 @@
 }
 .zoo-gfx img { width: 1.7rem !important; height: 1.7rem !important; }
 .panel-note.zoo-fossil { background: #efe3c4; border: 2px dashed #b08a4a; border-radius: 0.8rem; padding: 0.4rem 0.7rem; font-weight: 700; color: #5a4222; }
+
+/* ---- the meerkat guide (bottom right of the zoo, above the dock) and the Learning Bonus Day ---- */
+.zoo-guide { position: absolute; right: 0.5rem; bottom: 0.4rem; z-index: 5; display: flex; flex-direction: column; align-items: flex-end; gap: 0.15rem; pointer-events: none; max-width: min(17rem, calc(100% - 1rem)); }
+.zoo-guide[hidden] { display: none; }
+.zoo-guide > * { pointer-events: auto; }
+.zoo-guide-btn { background: none; border: 0; padding: 0; cursor: pointer; width: 4.8rem; height: 6.4rem; line-height: 0; -webkit-tap-highlight-color: transparent; }
+.zoo-guide-art { width: 100%; height: 100%; display: block; }
+.zoo-guide-bubble { position: relative; text-align: left; background: #fffdf2; border: 3px solid #ffd54f; border-radius: 1.1rem; padding: 0.4rem 0.7rem; margin-right: 0.4rem; box-shadow: 0 0.3rem 0.8rem rgba(0, 0, 0, 0.2); font: inherit; color: #4a3820; cursor: pointer; animation: zoo-pop 0.3s var(--z-ease, ease) both; }
+.zoo-guide-bubble[hidden] { display: none; }
+.zoo-guide-bubble::after { content: ''; position: absolute; right: 1.6rem; bottom: -0.65rem; width: 0.9rem; height: 0.9rem; background: #fffdf2; border-right: 3px solid #ffd54f; border-bottom: 3px solid #ffd54f; transform: rotate(45deg); }
+.guide-text { margin: 0; font-size: 1rem; font-weight: 700; line-height: 1.25; }
+.zoo-guide-row { display: flex; align-items: center; gap: 0.6rem; flex-wrap: nowrap; margin: 0.3rem 0; }
+.zoo-guide-row .panel-note { flex: 1 1 auto; margin: 0; padding: 0.2rem 0.5rem; font-size: 0.9rem; }
+.zoo-guide-row .btn { flex: none; }
+.zoo-guide-switch.on { background: #c8efc8; border-color: #5aa85a; }
+.zoo-toast.zoo-bonus { border-color: #ffd54f; background: linear-gradient(#fffdf2, #ffeaa0); }
+@media (max-width: 40rem) {
+  .zoo-guide { right: 0.3rem; max-width: calc(100% - 0.6rem); }
+  .zoo-guide-btn { width: 3.3rem; height: 4.4rem; }
+  .zoo-corner { max-width: calc(100% - 5.2rem); }
+  .guide-text { font-size: 0.88rem; }
+  /* the bubble rises above the two rows of chips in the corner, so that it never covers them */
+  .zoo-guide-bubble { max-width: 13.5rem; padding: 0.3rem 0.55rem; margin-bottom: 2.9rem; margin-right: 0; }
+  .zoo-guide-bubble::after { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { .zoo-guide-bubble { animation: none; } }

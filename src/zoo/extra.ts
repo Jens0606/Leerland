@@ -20,6 +20,8 @@ export interface ExtraStats {
   nights: number;
   /** babies the child gave a name */
   named: number;
+  /** Learning Bonus Days that were held */
+  bonusDays: number;
 }
 
 export interface Patient {
@@ -46,19 +48,28 @@ export interface ZooExtra {
   /** every species ever let go (one entry for each release) */
   released: string[];
   stats: ExtraStats;
+  /** the friendly meerkat guide gives hints (on by default) */
+  guide: boolean;
+  /** the real day (year*10000+month*100+day) of the last finished activity, how many that day, and the real day a Learning Bonus Day was held */
+  learnKey: number;
+  learnN: number;
+  bonusKey: number;
 }
 
 export const HOURS = { openMin: 6, openMax: 10, closeMin: 14, closeMax: 20, openDefault: 8, closeDefault: 18 } as const;
 export const NIGHT_PRICE_DEFAULT = 8;
 
-export const newExtraStats = (): ExtraStats => ({ photographed: 0, calmed: 0, mascot: 0, tours: 0, trips: 0, tripTips: 0, eggs: 0, rescued: 0, released: 0, nights: 0, named: 0 });
+export const newExtraStats = (): ExtraStats => ({ photographed: 0, calmed: 0, mascot: 0, tours: 0, trips: 0, tripTips: 0, eggs: 0, rescued: 0, released: 0, nights: 0, named: 0, bonusDays: 0 });
 
 export const newExtra = (): ZooExtra => ({
-  open: HOURS.openDefault, close: HOURS.closeDefault, night: false, nightPrice: NIGHT_PRICE_DEFAULT, ev: {}, offer: null, patient: null, released: [], stats: newExtraStats(),
+  open: HOURS.openDefault, close: HOURS.closeDefault, night: false, nightPrice: NIGHT_PRICE_DEFAULT, ev: {}, offer: null, patient: null, released: [], stats: newExtraStats(), guide: true, learnKey: 0, learnN: 0, bonusKey: 0,
 });
 
 const num = (v: unknown, d: number): number => (typeof v === 'number' && Number.isFinite(v) ? v : d);
 const clampI = (v: number, a: number, b: number): number => Math.max(a, Math.min(b, Math.round(v)));
+
+/** A real day written as year*10000+month*100+day, or 0. */
+const dayNum = (v: unknown): number => (typeof v === 'number' && Number.isInteger(v) && v >= 20000101 && v <= 29991231 ? v : 0);
 
 /** Reads a stored `extra` (or nothing) and makes it whole. Never throws. */
 export function mendExtra(raw: unknown): ZooExtra {
@@ -79,5 +90,7 @@ export function mendExtra(raw: unknown): ZooExtra {
     offer: typeof r.offer === 'string' && r.offer.length < 60 ? r.offer : null, patient,
     released: Array.isArray(r.released) ? r.released.filter((s): s is string => typeof s === 'string' && s.length < 60).slice(0, 300) : [],
     stats,
+    guide: typeof r.guide === 'boolean' ? r.guide : true,
+    learnKey: dayNum(r.learnKey), learnN: clampI(num(r.learnN, 0), 0, 999), bonusKey: dayNum(r.bonusKey),
   };
 }

@@ -2,6 +2,7 @@
 // catalogue.ts and goals.ts). These join the rest in i18n.ts (SAY), so each is also a voice clip.
 import { FB_SAY, FB_UI } from './text-fb';
 import { ZOO_SAY_MORE } from './text-fa';
+import { MK_SAY, MK_UI } from './text-mk';
 
 type Pair = { af: string; en: string };
 const P = (af: string, en: string): Pair => ({ af, en });
@@ -454,6 +455,7 @@ export const ZOO_SAY = {
   zooWeatherLeaves: P('Blare waai', 'Falling leaves'),
   zooWeatherPetals: P('Blomblare waai', 'Blossoms'),
   ...FB_SAY,
+  ...MK_SAY,
 } satisfies Record<string, Pair>;
 
 export type ZooSayKey = keyof typeof ZOO_SAY;
@@ -469,4 +471,5 @@ export const ZOO_UI = {
   reportZooMore: P('{animals} diere gekoop, {healed} genees, {shows} skoue, {goals} doelwitte, {missions} missies', '{animals} animals bought, {healed} healed, {shows} shows, {goals} goals, {missions} missions'),
   testZooUnlock: P('Maak alles oop (5 sterre)', 'Unlock all (5 stars)'),
   ...FB_UI,
+  ...MK_UI,
 } satisfies Record<string, Pair>;

@@ -133,6 +133,18 @@ export function reactFb(e: { type: string }, c: FbCtx): void {
         if (ev.tip) c.floatAt(5.5, 11, `+${money(ev.tip)}`, '#fff59d');
       }
       break;
+    case 'bonus':
+      if (ev.phase === 'start') {
+        c.toast('zoo-yes level-up zoo-bonus', pic('bus', 'toast-pic'), h('strong', { 'data-bonus': 'start' }, t('mkBonusDay')), h('small', {}, t('mkBonusStart')));
+        sfx('fanfare');
+        void say([t('mkBonusDay'), t('mkBonusStart')]);
+        c.burst(5, 10, 24);
+      } else {
+        c.toast('zoo-yes', pic('smiling-face-with-smiling-eyes', 'toast-pic'), h('strong', { 'data-bonus': 'end' }, t(ev.tip ? 'mkBonusEnd' : 'mkBonusBye')), ev.tip ? `+${money(ev.tip)}` : null);
+        sfx(ev.tip ? 'coin' : 'tap');
+        if (ev.tip) c.floatAt(5.5, 11, `+${money(ev.tip)}`, '#fff59d');
+      }
+      break;
     case 'tour': {
       const sp = speciesOf(ev.sp);
       if (sp && Date.now() - lastTour > 40000) {

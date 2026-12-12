@@ -129,6 +129,11 @@ after two weeks; the five-star items need five stars, which need about 82 rating
 
 The missions chain (`missions.ts`) costs roughly $700 to follow (estimated by hand) and pays $530 back (20 + 40 + 60 + 40 + 80 + 30 + 50 + 60 + 150); the zoo starts with $600.
 
+### Meerkat guide and Learning Bonus Day (branch `claude/zoo-mk`)
+
+- Guide: `src/zoo/guide.ts` (pure hint choice), `src/zoo/art/guide.ts` (the meerkat, drawn in code), `zoo.extra.guide` (default on, saved, mended). One hint per two minutes of play at normal speed (`GUIDE_GAP`, about 190 game minutes, counted in zoo time, so a paused zoo or a child who is away gets none), never the same twice in a row, read aloud; tapping the meerkat or its bubble repeats it. Switch: price panel ("Guide on/off"). Phrases: 24 new per language (`text-mk.ts`).
+- Bonus day: three finished activities on one real day, or the daily challenge (`zooRound` gets the game id), set `extra.learnN`; the next time the zoo is open that real day 20 extra guests come once (`startBonus` in events.ts). Money: gate fee at most $4 each (max $80) plus $1 tip for each guest that leaves happy (max $20): at most $100, about one ordinary day of guests, against about $300 for the three activities that earned it, so learning stays the main income. Goal "Have a Learning Bonus Day" (and 5), sticker for the first. Test tool: "Learning Bonus Day" button.
+
 ### Performance (item 42)
 
 * Simulation (node, `scratch/perf.ts`, not committed): 200 animals, 406 tiles of buildings, 153 guests, 8 extra blocks: 1.25 ms per

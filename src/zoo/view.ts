@@ -35,6 +35,8 @@ import { logoHex, setTheme, themeOf } from './brand';
 import { TREATS_PER_DAY, treatAnimal, treatState } from './feed';
 import type { PanelCtx } from './panels';
 import { speakOnTap } from './tapsay';
+import { drawMeerkat, MEERKAT_H, MEERKAT_W } from './art/guide';
+import { HINT_TEXT, hintDue, newGuide, nextHint, type HintId } from './guide';
 import { saveProfile } from '../db';
 import { stickerArt } from '../ui/sticker-art';
 import { SHOW_LENGTH, SHOW_TIMES, PLANS, PLAN, SELL_BACK, canPerform } from './catalogue';
@@ -181,7 +183,18 @@ export async function zooScreen(): Promise<Screen> {
   gfxChip.dataset.action = 'gfx';
   gfxChip.title = t(gfxLevel() === 'normal' ? 'zooGfxNormal' : 'zooGfxLight');
   gfxChip.setAttribute('aria-label', gfxChip.title);
-  stage.append(h('div', { class: 'farm-zooms' }, zoomIn, zoomOut, fitBtn, gfxChip), banner, h('div', { class: 'zoo-corner' }, nameChip, priceChip, speedChip, hoursChip, weatherTag));
+  // the friendly meerkat guide: a bubble with the hint, and the meerkat that repeats it when it is tapped
+  const GS = 1.5;
+  const guideCanvas = h('canvas', { class: 'zoo-guide-art', width: Math.round(MEERKAT_W * GS), height: Math.round(MEERKAT_H * GS), 'aria-hidden': 'true' });
+  const guideText = h('p', { class: 'guide-text' });
+  const guideBubble = button('zoo-guide-bubble', () => guideTap(), guideText);
+  guideBubble.hidden = true;
+  guideBubble.dataset.action = 'guide-bubble';
+  const guideBtn = button('zoo-guide-btn', () => guideTap(), guideCanvas);
+  guideBtn.dataset.action = 'guide';
+  guideBtn.setAttribute('aria-label', t('mkGuideName'));
+  const guideBox = h('div', { class: 'zoo-guide' }, guideBubble, guideBtn);
+  stage.append(h('div', { class: 'farm-zooms' }, zoomIn, zoomOut, fitBtn, gfxChip), banner, guideBox, h('div', { class: 'zoo-corner' }, nameChip, priceChip, speedChip, hoursChip, weatherTag));
   const testBtn = testToolsButton(() => refresh(), undefined, () => zoo);
   if (testBtn) {
     testBtn.classList.add('test-float');
@@ -1349,9 +1362,19 @@ export async function zooScreen(): Promise<Screen> {
     const plus = button('round', () => set(zoo.price + 1), '+');
     minus.dataset.action = 'price-minus';
     plus.dataset.action = 'price-plus';
-    panel('zoo-price-panel', t('zooGateTitle'), [t('zooGateTitle'), t('zooGateHelp')],
+    const guideRow = h('div', { class: 'zoo-guide-row' }, h('p', { class: 'panel-note' }, t('mkGuideHelp')));
+    const guideSwitch = button('pill act zoo-guide-switch', () => { setGuide(!zoo.extra.guide); drawGuideSwitch(); }, '');
+    guideSwitch.dataset.action = 'guide-toggle';
+    const drawGuideSwitch = () => {
+      guideSwitch.textContent = t(zoo.extra.guide ? 'mkGuideOn' : 'mkGuideOff');
+      guideSwitch.setAttribute('aria-pressed', String(zoo.extra.guide));
+      guideSwitch.classList.toggle('on', zoo.extra.guide);
+    };
+    drawGuideSwitch();
+    guideRow.append(guideSwitch);
+    panel('zoo-price-panel', t('zooGateTitle'), [t('zooGateTitle'), t('zooGateHelp'), t('mkGuideHelp')],
       h('p', { class: 'panel-note' }, t('zooGateHelp')),
-      h('div', { class: 'zoo-price-row' }, minus, big, plus), slider, steps, hint, info, hoursHost);
+      h('div', { class: 'zoo-price-row' }, minus, big, plus), slider, steps, hint, info, guideRow, hoursHost);
     drawHours();
     draw();
     if (!zoo.hints.includes('price')) { zoo.hints.push('price'); touched(); }
@@ -1659,6 +1682,7 @@ export async function zooScreen(): Promise<Screen> {
       react(stepZoo(zoo, dt * speed));
     }
     for (let i = floats.length - 1; i >= 0; i--) if (t0 - floats[i].born > floats[i].life) floats.splice(i, 1);
+    stepGuide(dt);
     sinceBest += dt;
     if (sinceBest > 3) {
       sinceBest = 0;
@@ -1684,6 +1708,63 @@ export async function zooScreen(): Promise<Screen> {
   };
   window.addEventListener('pagehide', leaving);
   document.addEventListener('visibilitychange', leaving);
+
+  // ----- the meerkat guide -----
+
+  const gs = newGuide(zoo);
+  let guideNow: HintId | null = null;
+  let guideHideAt = 0;
+  let guideTalkUntil = 0;
+  let guideAcc = 0;
+  let guideCheck = 0;
+  const g2 = guideCanvas.getContext('2d');
+  function sayHint(id: HintId, speak = true): void {
+    guideNow = id;
+    const text = t(HINT_TEXT[id]);
+    guideText.textContent = text;
+    guideBubble.hidden = false;
+    guideHideAt = t0 + Math.max(8, 3 + text.length * 0.1);
+    guideTalkUntil = t0 + 3.5;
+    if (speak) void say(text);
+  }
+  /** Tapping the meerkat (or its bubble) says the hint again; with no hint yet, it gives one. */
+  function guideTap(): void {
+    if (!zoo.extra.guide) return;
+    sfx('tap');
+    const id = guideNow ?? nextHint(zoo, analyse(zoo), gs, true);
+    if (id) sayHint(id);
+  }
+  function applyGuide(): void {
+    guideBox.hidden = !zoo.extra.guide;
+    if (!zoo.extra.guide) { guideBubble.hidden = true; guideNow = null; }
+  }
+  function setGuide(on: boolean): void {
+    zoo.extra.guide = on;
+    touched();
+    applyGuide();
+    if (on) guideTap();
+  }
+  function stepGuide(dt: number): void {
+    if (!zoo.extra.guide) return;
+    if (!guideBubble.hidden && t0 > guideHideAt) guideBubble.hidden = true;
+    guideAcc += dt;
+    if (guideAcc > 0.12) {
+      const talking = t0 < guideTalkUntil;
+      if (g2 && (talking || Math.floor(t0 * 8) !== Math.floor((t0 - guideAcc) * 8))) {
+        g2.clearRect(0, 0, guideCanvas.width, guideCanvas.height);
+        drawMeerkat(g2, guideCanvas.width / 2, (MEERKAT_H - 6) * GS, GS, { t: t0, talk: talking });
+      }
+      guideAcc = 0;
+    }
+    // a hint when it is time (only while the zoo runs, with nothing open on top of it)
+    guideCheck += dt;
+    if (guideCheck > 1.5 && !still && speed > 0 && !open && mode.type === 'play' && hintDue(zoo, gs)) {
+      guideCheck = 0;
+      const id = nextHint(zoo, analyse(zoo), gs);
+      if (id) sayHint(id);
+    }
+  }
+  applyGuide();
 
   // ----- start -----
 
@@ -1849,6 +1930,14 @@ export async function zooScreen(): Promise<Screen> {
     preview: (what: Preview) => { react(runPreview(zoo, what)); return currentHoliday(); },
     /** (tests) what the guests could say now: the id of the sentence of a guest */
     fb: () => ({ phase: phaseOf(zoo), extra: JSON.parse(JSON.stringify(zoo.extra)), holiday: currentHoliday(), eggs: eggsOf(zoo).map((e) => ({ x: e.x, y: e.y })) }),
+    /** (tests) the meerkat guide: what it shows now, tapping it, switching it, and asking for a hint */
+    guide: {
+      state: () => ({ on: zoo.extra.guide, id: guideNow, text: guideText.textContent ?? '', shown: !guideBubble.hidden, box: !guideBox.hidden }),
+      tap: () => guideTap(),
+      set: (on: boolean) => setGuide(on),
+      /** forget the rate limit, so that the next hint is given at the next check */
+      ready: () => { gs.at = -1e9; guideCheck = 9; },
+    },
     /** (tests) taps the card of a guest */
     guestCard: (id: number) => visitorCard(id),
     tileAtScreen: (px: number, py: number) => {

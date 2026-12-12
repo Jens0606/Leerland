@@ -7,6 +7,8 @@ import { BLOCK, FENCE, ITEM, PATH } from './catalogue';
 import { speciesOf } from './data';
 import { dollarsFor } from './economy';
 import { mendExtra, newExtra } from './extra';
+import { dayNumber, noteLearning } from './bonus';
+import { DAILY_GAME } from '../daily/streak';
 import { ENTRANCE, key } from './layout';
 import type { Terrain, ThemeId, Zoo, ZooStats } from './types';
 
@@ -181,13 +183,15 @@ export async function saveZoo(profileId: string, zoo: Zoo): Promise<void> {
 }
 
 /** What an activity paid: the zoo has the dollars at once, even when it is closed. Returns the dollars. */
-export async function zooRound(profileId: string, stars: number, challenge: Challenge, factor = 1, level = 0): Promise<number> {
+export async function zooRound(profileId: string, stars: number, challenge: Challenge, factor = 1, level = 0, game = ''): Promise<number> {
   const d = dollarsFor(stars, challenge, factor, level);
   if (d <= 0) return 0;
   const zoo = await loadZoo(profileId);
   zoo.dollars += d;
   zoo.stats.learned += d;
   zoo.stats.rounds++;
+  // (three activities on one real day, or the daily challenge, earn the Learning Bonus Day)
+  noteLearning(zoo.extra, dayNumber(new Date()), game === DAILY_GAME);
   await setValue(zooKey(profileId), { ...zoo, visitors: [] });
   return d;
 }

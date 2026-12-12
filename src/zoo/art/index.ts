@@ -22,3 +22,6 @@ export { drawTerrain, drawFence, drawFenceBack, drawFenceFront, TERRAIN_KINDS, F
 export type { TerrainKind, FenceKind, FenceEdges } from './terrain';
 export { ART_ITEMS, TERRAIN_ITEMS, FENCE_ITEMS } from './catalogue-art';
 export type { ArtItem } from './catalogue-art';
+
+export { drawMeerkat, MEERKAT_W, MEERKAT_H } from './guide';
+export type { MeerkatFrame } from './guide';

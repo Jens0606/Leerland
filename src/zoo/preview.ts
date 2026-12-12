@@ -1,11 +1,11 @@
 // "Try an event": the parents' test tools can start any of the events at once, to see how it looks (the device date is not needed).
 import { analyse, rand } from './sim';
-import { layEggs, setHolidayOverride, startTrip, babyBonus, HOLIDAYS, type FbEv, type HolidayId } from './events';
+import { layEggs, setHolidayOverride, startTrip, startBonus, babyBonus, HOLIDAYS, type FbEv, type HolidayId } from './events';
 import { RESCUE_IDS } from './rescue';
 import type { Zoo } from './types';
 
-export type Preview = HolidayId | 'trip' | 'baby' | 'rescue' | 'none';
-export const PREVIEWS: readonly Preview[] = [...HOLIDAYS, 'trip', 'baby', 'rescue', 'none'];
+export type Preview = HolidayId | 'trip' | 'bonus' | 'baby' | 'rescue' | 'none';
+export const PREVIEWS: readonly Preview[] = [...HOLIDAYS, 'trip', 'bonus', 'baby', 'rescue', 'none'];
 
 /** Starts the event; the returned events are for the screen to show (toasts, pop-ups). */
 export function runPreview(zoo: Zoo, what: Preview): Array<FbEv | { type: 'baby'; sp: string; x: number; y: number; id: number; bonus: number }> {
@@ -19,6 +19,7 @@ export function runPreview(zoo: Zoo, what: Preview): Array<FbEv | { type: 'baby'
     return ev;
   }
   if (what === 'trip') { startTrip(zoo, analyse(zoo), rnd, ev, true); return ev; }
+  if (what === 'bonus') { startBonus(zoo, analyse(zoo), rnd, ev, true); return ev; }
   if (what === 'rescue') {
     zoo.extra.offer = RESCUE_IDS[Math.floor(rnd() * RESCUE_IDS.length)] ?? null;
     if (zoo.extra.offer) ev.push({ type: 'offer', sp: zoo.extra.offer });

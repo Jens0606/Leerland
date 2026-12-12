@@ -24,7 +24,7 @@ import { PREVIEWS, type Preview } from '../zoo/preview';
 const KIND_LABEL: Record<PointKind, UiKey> = { plant: 'testKindPlant', animal: 'testKindAnimal', building: 'testKindBuilding', decor: 'testKindDecor' };
 
 const EVENT_LABEL: Record<Preview, UiKey> = {
-  christmas: 'fbEvChristmas', easter: 'fbEvEaster', heritage: 'fbEvHeritage', newyear: 'fbEvNewyear', trip: 'fbEvTrip', baby: 'fbEvBaby', rescue: 'fbEvRescue', none: 'fbEvNone',
+  christmas: 'fbEvChristmas', easter: 'fbEvEaster', heritage: 'fbEvHeritage', newyear: 'fbEvNewyear', trip: 'fbEvTrip', bonus: 'fbEvBonus', baby: 'fbEvBaby', rescue: 'fbEvRescue', none: 'fbEvNone',
 };
 
 /** The button that opens the tools, or nothing when the player is not the test profile. */

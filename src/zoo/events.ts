@@ -2,7 +2,8 @@
 // follow the date of the device, the Easter egg hunt, school trips (a bus with a teacher and twenty children), and
 // the little bonus for a baby animal. Pure and quiet: events only happen while the zoo is running on the screen
 // (nothing happens while the child is away), and without a date source (the tests) there are no holidays and no trips.
-import { guestOf, party, type Member } from './guests';
+import { guestOf, party, pickKind, type Member } from './guests';
+import { BONUS_FEE_CAP, BONUS_GUESTS, BONUS_TIP, bonusPending, dayNumber } from './bonus';
 import { ENTRANCE, unkey, type Layout } from './layout';
 import { isNocturnal, phaseOf, sendHome, shutAt, openAt, ticketOf, type Phase } from './hours';
 import type { Analysis } from './sim';
@@ -20,6 +21,8 @@ export type FbEv =
   | { type: 'trip'; phase: 'arrive'; kids: number }
   | { type: 'trip'; phase: 'fact'; sp: string; x: number; y: number }
   | { type: 'trip'; phase: 'end'; happy: boolean; tip: number; kids: number }
+  | { type: 'bonus'; phase: 'start'; guests: number }
+  | { type: 'bonus'; phase: 'end'; happy: number; tip: number; guests: number }
   | { type: 'tour'; sp: string; x: number; y: number }
   | { type: 'offer'; sp: string }
   | { type: 'patient'; phase: 'well'; sp: string }
@@ -99,7 +102,9 @@ export function feeBonus(tag: string, h: HolidayId | null = currentHoliday()): n
 
 export interface Egg { id: number; x: number; y: number; col: number }
 interface Trip { ids: Set<number>; kids: number; moods: Map<number, number>; facts: number; seen: Set<number>; bornAt: number }
+interface Bonus { ids: Set<number>; moods: Map<number, number> }
 interface Rt {
+  bonus: Bonus | null;
   eggs: Egg[];
   eggDay: number;
   announced: number;
@@ -112,7 +117,7 @@ interface Rt {
 const rts = new WeakMap<Zoo, Rt>();
 const rt = (zoo: Zoo): Rt => {
   let r = rts.get(zoo);
-  if (!r) { r = { eggs: [], eggDay: 0, announced: 0, bus: -1, trip: null, phase: null, clock: 0, eggId: 1 }; rts.set(zoo, r); }
+  if (!r) { r = { bonus: null, eggs: [], eggDay: 0, announced: 0, bus: -1, trip: null, phase: null, clock: 0, eggId: 1 }; rts.set(zoo, r); }
   return r;
 };
 const stamp = (zoo: Zoo): number => zoo.day * 1440 + zoo.minute;
@@ -153,6 +158,7 @@ export function stepEvents(zoo: Zoo, L: Layout, an: Analysis, dt: number, rnd: R
   if (phase === 'closed') {
     // the school bus drives off when the day is over
     if (r.trip && zoo.minute >= shutAt(zoo) + 90) endTrip(zoo, r, ev);
+    if (r.bonus) endBonus(zoo, r, ev);
     return;
   }
   const h = currentHoliday();
@@ -169,6 +175,9 @@ export function stepEvents(zoo: Zoo, L: Layout, an: Analysis, dt: number, rnd: R
     if (dayHash(zoo.seed, zoo.day) % 100 < 35 && zoo.visitors.length + 21 <= an.facts.capacity && [...an.byEx.values()].some((a) => a.length > 0)) startTrip(zoo, an, rnd, ev);
   }
   if (r.trip) followTrip(zoo, r, ev);
+  // the Learning Bonus Day: earned by learning, held the next time the zoo is open on that real day
+  if (!r.bonus && phase === 'day' && dateFn && bonusPending(zoo.extra, dayNumber(dateFn())) && [...an.byEx.values()].some((a) => a.length > 0)) startBonus(zoo, an, rnd, ev);
+  if (r.bonus) followBonus(zoo, r, ev);
 }
 
 // ----- Easter eggs -----
@@ -296,6 +305,79 @@ function endTrip(zoo: Zoo, r: Rt, ev: FbEv[]): void {
   zoo.extra.stats.trips++;
   zoo.extra.stats.tripTips += tip;
   ev.push({ type: 'trip', phase: 'end', happy, tip, kids: t.kids });
+}
+
+// ----- the Learning Bonus Day -----
+
+/** The extra guests of a bonus day: a few parties of the usual kinds, twenty people in all. */
+export function bonusParties(rnd: Rnd, n = BONUS_GUESTS): Member[][] {
+  const out: Member[][] = [];
+  let have = 0;
+  while (have < n) {
+    const p = party(rnd, pickKind(rnd)).slice(0, n - have);
+    out.push(p);
+    have += p.length;
+  }
+  return out;
+}
+
+/** The bonus guests arrive in a bus (each pays the gate fee, at most `BONUS_FEE_CAP`). Returns how many came (0 when there is no room). */
+export function startBonus(zoo: Zoo, an: Analysis, rnd: Rnd, ev: FbEv[], force = false, today = dateFn ? dayNumber(dateFn()) : 0): number {
+  const r = rt(zoo);
+  if (r.bonus) return 0;
+  const room = force ? BONUS_GUESTS : Math.min(BONUS_GUESTS, an.facts.capacity - zoo.visitors.length);
+  if (room < 5) return 0;
+  const fee = Math.min(BONUS_FEE_CAP, ticketOf(zoo));
+  const ids = new Set<number>();
+  let k = 0;
+  let paid = 0;
+  for (const members of bonusParties(rnd, room)) {
+    const gid = zoo.nextId++;
+    let leader = 0;
+    for (const m of members) {
+      const v = guestOf(rnd, zoo.nextId++, m, 'tourist', gid, leader, { x: ENTRANCE.x + 0.5, y: ENTRANCE.y + 0.5 });
+      if (!leader) leader = v.id;
+      v.busy = k++ * 0.6;
+      v.fun = 70;
+      v.mood = 80;
+      v.happy = 70;
+      v.stay = between(rnd, 200, 300);
+      zoo.dollars += fee;
+      paid += fee;
+      zoo.stats.guestsToday++;
+      zoo.stats.guestsTotal++;
+      zoo.visitors.push(v);
+      ids.add(v.id);
+    }
+  }
+  zoo.stats.incomeToday += paid;
+  zoo.stats.guestMoney += paid;
+  zoo.stats.peakGuests = Math.max(zoo.stats.peakGuests, zoo.visitors.length);
+  if (today) zoo.extra.bonusKey = today;
+  zoo.extra.stats.bonusDays++;
+  r.bonus = { ids, moods: new Map() };
+  r.bus = Math.max(r.bus, stamp(zoo) + 80);
+  ev.push({ type: 'bonus', phase: 'start', guests: ids.size });
+  return ids.size;
+}
+
+export const bonusOn = (zoo: Zoo): boolean => Boolean(rt(zoo).bonus);
+
+function followBonus(zoo: Zoo, r: Rt, ev: FbEv[]): void {
+  const b = r.bonus!;
+  let here = 0;
+  for (const v of zoo.visitors) if (b.ids.has(v.id)) { here++; b.moods.set(v.id, v.mood); }
+  if (here === 0) endBonus(zoo, r, ev);
+}
+
+function endBonus(zoo: Zoo, r: Rt, ev: FbEv[]): void {
+  const b = r.bonus;
+  if (!b) return;
+  r.bonus = null;
+  const happy = [...b.moods.values()].filter((m) => m >= 55).length;
+  const tip = happy * BONUS_TIP;
+  if (tip) { zoo.dollars += tip; zoo.stats.incomeToday += tip; zoo.stats.guestMoney += tip; }
+  ev.push({ type: 'bonus', phase: 'end', happy, tip, guests: b.ids.size });
 }
 
 // ----- babies -----
