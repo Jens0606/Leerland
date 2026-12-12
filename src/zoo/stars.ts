@@ -64,7 +64,7 @@ export function starPlan(zoo: Zoo, an: Analysis): StarPlan {
   const r = ratingOf(zoo, an.facts);
   const best = Math.max(zoo.stars, zoo.bestStars);
   const next = best >= 5 ? null : best + 1;
-  const target = next ? STAR_AT[next - 2] : 100;
+  const target = next ? STAR_AT[next - 1] : 100;
   const parts = (Object.keys(PART_MAX) as PartKey[])
     .map((key) => ({ key, have: Math.round(r.parts[key] * 10) / 10, max: PART_MAX[key], ...TIP[key] }))
     .sort((a, b) => (b.max - b.have) - (a.max - a.have));

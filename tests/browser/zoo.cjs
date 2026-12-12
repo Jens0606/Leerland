@@ -118,7 +118,12 @@ const section = (name) => {
     await layout('the zoo');
     await app.shot('zoo-new');
     await dismissHint();
-    check('the next hint is about the fence', (await page.locator('.zoo-banner[data-hint="fence"]').count()) === 1);
+    check('the first mission asks for a name, with a pulse and a show-me button', (await page.locator('.zoo-banner[data-mission="name"]').count()) === 1 && (await page.locator('.zoo-name-chip.pulse').count()) === 1 && (await page.locator('[data-action="mission-show"]').count()) === 1);
+    await layout('the mission banner');
+    await app.shot('zoo-mission');
+    await page.locator('[data-action="mission-skip"]').click();
+    await sleep(150);
+    check('putting the missions away shows the plain hints again (no dollars given)', (await page.locator('.zoo-banner[data-hint="fence"]').count()) === 1 && (await zoo()).dollars === 600);
     await dismissHint();
 
     section('building an enclosure with a fence ring and a gate');
@@ -273,12 +278,12 @@ const section = (name) => {
     check('the mood meter shows a face and the complaints', (await page.locator('.mood-chip').getAttribute('data-face')) !== null && Number(await page.locator('.mood-badge').textContent()) >= 4);
     await page.locator('.mood-chip').click();
     await page.waitForSelector('.zoo-mood');
-    check('the top complaint is the toilet, with a count', (await page.locator('.zoo-mood .mood-row').first().getAttribute('data-need')) === 'toilet' && Number(await page.locator('.zoo-mood .mood-row').first().getAttribute('data-count')) >= 4);
-    check('it points at the comfort menu', (await page.locator('.zoo-mood .mood-fix').first().getAttribute('data-fix')) === 'comfort');
+    check('the toilet is among the complaints, with a count', (await page.locator('.zoo-mood .mood-row[data-need="toilet"]').count()) === 1 && Number(await page.locator('.zoo-mood .mood-row[data-need="toilet"]').getAttribute('data-count')) >= 4);
+    check('it points at the comfort menu', (await page.locator('.zoo-mood .mood-row[data-need="toilet"] .mood-fix').getAttribute('data-fix')) === 'comfort');
     await layout('the mood meter');
     await sleep(600);
     await app.shot('zoo-mood-panel');
-    await page.locator('.zoo-mood .mood-fix').first().click();
+    await page.locator('.zoo-mood .mood-row[data-need="toilet"] .mood-fix').click();
     await page.waitForSelector('.zoo-menu');
     check('the fix button opens that build menu tab', (await page.locator('.zoo-tab.on').first().getAttribute('data-cat')) === 'comfort');
     await page.locator('.zoo-menu [data-action="close"]').click();
@@ -295,6 +300,7 @@ const section = (name) => {
     await api(`A.place(${gid}, 5, 8)`);
     await api('A.camera(5.5, 8.5, 1.6)');
     await sleep(200);
+    await page.evaluate(() => document.querySelectorAll('.zoo-toast').forEach((e) => e.remove()));
     const gp = await api(`A.screenOfAt(5.5, 8.5)`);
     await page.touchscreen.tap(gp.x, gp.y - 18);
     await page.waitForSelector('.zoo-visitor', { timeout: 4000 }).catch(() => undefined);

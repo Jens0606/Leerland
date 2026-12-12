@@ -267,7 +267,7 @@ export async function zooScreen(): Promise<Screen> {
     const s = zoo.stars;
     starChip.replaceChildren(h('span', { class: 'zoo-stars', 'data-stars': s }, ...[1, 2, 3, 4, 5].map((i) => h('span', { class: i <= s ? 'star on' : 'star' }, '★'))));
     starChip.dataset.stars = String(s);
-    nameChip.replaceChildren(pic('pencil', 'name-pic'), h('span', {}, zoo.name || t('zooNameZoo')));
+    nameChip.replaceChildren(pic('pencil', 'name-pic'), h('span', {}, zoo.name || t('zooNameShort')));
     nameChip.dataset.named = zoo.name ? '1' : '0';
     const wx = weatherOf(zoo, zoo.day);
     weatherTag.textContent = `${t(SEASON_KEY[seasonOf(zoo.day)])} · ${t(WEATHER_KEY[wx])}`;

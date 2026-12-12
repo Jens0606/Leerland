@@ -347,6 +347,7 @@ export const ZOO_SAY = {
   // naming
   zooNameZoo: P('Naam van jou dieretuin', 'Name of your zoo'),
   zooNameAnimal: P('Gee die dier ’n naam', 'Give the animal a name'),
+  zooNameShort: P('Gee ’n naam', 'Name it'),
   zooNameSave: P('Bêre', 'Save'),
   zooNameHint: P('Tik ’n naam', 'Type a name'),
   zooNameSaved: P('Mooi naam!', 'Nice name!'),
