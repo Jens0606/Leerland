@@ -2182,7 +2182,7 @@ img.stop-pic { width: 1.7rem; height: 1.7rem; }
 }
 
 /* word search */
-.ws-wrap { display: flex; gap: 1.2rem; align-items: center; justify-content: center; flex-wrap: wrap; --side: min(24rem, 52vh, 88vw); }
+.ws-wrap { display: flex; gap: 1.2rem; align-items: center; justify-content: center; flex-wrap: wrap; --side: min(24rem, 52vh, 92vw); }
 .ws-board { display: grid; grid-template-columns: repeat(var(--n), 1fr); gap: 2px; width: var(--side); height: var(--side); touch-action: none; user-select: none; -webkit-user-select: none; background: #fff; padding: 6px; border-radius: 1rem; box-shadow: 0 0.25rem 0 var(--shadow); flex: none; }
 .ws-cell { display: grid; place-items: center; font-weight: 800; font-size: calc(var(--side) / var(--n) * 0.52); text-transform: uppercase; border-radius: 0.35rem; background: #f4efe3; line-height: 1; }
 .ws-cell.pick { background: #ffe08a; }
