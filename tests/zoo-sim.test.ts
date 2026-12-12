@@ -2,9 +2,9 @@ import { describe, expect, it } from 'vitest';
 import { buyAnimal, buyLand, paint, place } from '../src/zoo/actions';
 import { factsOf, guestsPerDay, priceFactor, ratingOf, worthOf } from '../src/zoo/economy';
 import { layoutOf } from '../src/zoo/layout';
-import { analyse, catchUp, fastForward, DAY_SECONDS } from '../src/zoo/sim';
+import { analyse, fastForward, DAY_SECONDS } from '../src/zoo/sim';
 import { addStaff, animals, enclosure, furnish, rich, smallZoo } from './zoo-helpers';
-import { newZoo } from '../src/zoo/state';
+import { mend, newZoo } from '../src/zoo/state';
 import { GOALS } from '../src/zoo/goals';
 
 describe('layout', () => {
@@ -154,21 +154,15 @@ describe('days, bills and strikes', () => {
     fastForward(z, DAY_SECONDS);
     expect(z.strike).toBe(false);
   });
-  it('catching up after time away is gentle: no bills, no deaths, hungry but not starving', () => {
+  it('the zoo has no catch-up for time away: its time is frozen while the child is away', async () => {
+    const mod = await import('../src/zoo/sim');
+    expect('catchUp' in mod).toBe(false);
     const z = smallZoo();
-    const dollars = z.dollars;
-    const r = catchUp(z, 3 * 24 * 3600);
-    expect(r.hours).toBe(6);
-    expect(z.dollars).toBe(dollars);
-    expect(z.animals.length).toBeGreaterThanOrEqual(3);
-    expect(Math.min(...z.animals.map((a) => a.food))).toBeGreaterThanOrEqual(15);
-    expect(z.animals.every((a) => a.food < 100)).toBe(true);
-  });
-  it('keepers keep the animals fed while away', () => {
-    const z = smallZoo();
-    addStaff(z, 'keeper');
-    catchUp(z, 5 * 3600);
-    expect(Math.min(...z.animals.map((a) => a.food))).toBeGreaterThanOrEqual(75);
+    const before = JSON.stringify([z.dollars, z.day, z.minute, z.animals.map((a) => [a.food, a.happy, a.dirt])]);
+    // nothing runs between visits: loading an old save changes nothing, however long ago it was left
+    const back = mend(JSON.parse(JSON.stringify({ ...z, visitors: [], seen: 1 })));
+    expect(JSON.stringify([back.dollars, back.day, back.minute, back.animals.map((a) => [a.food, a.happy, a.dirt])])).toBe(before);
+    expect('seen' in back).toBe(false);
   });
 });
 

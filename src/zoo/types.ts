@@ -240,9 +240,8 @@ export interface ZooStats {
   /** what the guide and the entertainer did */
   guided: number;
   cheered: number;
-  /** animals that were sick, and photos taken */
+  /** animals that were sick */
   sickened: number;
-  photos: number;
   /** shop visits that an attendant helped with */
   served: number;
 }
@@ -260,8 +259,6 @@ export interface Zoo {
   seed: number;
   /** the random number generator's state */
   rnd: number;
-  /** wall clock of the last time the zoo was looked at (ms) */
-  seen: number;
   day: number;
   /** minutes since midnight of the game day, 0..1439 */
   minute: number;

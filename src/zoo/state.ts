@@ -18,14 +18,14 @@ export const zooKey = (profileId: string): string => `zoo1:${profileId}`;
 /** One older copy, kept for the day the main one cannot be read. */
 export const zooBackupKey = (profileId: string): string => `zoo1:${profileId}:bak`;
 
-export const newStats = (): ZooStats => ({ guestsToday: 0, guestsTotal: 0, incomeToday: 0, costToday: 0, bestDay: 0, babies: 0, learned: 0, guestMoney: 0, rounds: 0, litterPicked: 0, animalsFed: 0, healed: 0, peakGuests: 0, bestIncome: 0, animalsBought: 0, animalsSent: 0, shows: 0, showGuests: 0, guided: 0, cheered: 0, sickened: 0, photos: 0, served: 0 });
+export const newStats = (): ZooStats => ({ guestsToday: 0, guestsTotal: 0, incomeToday: 0, costToday: 0, bestDay: 0, babies: 0, learned: 0, guestMoney: 0, rounds: 0, litterPicked: 0, animalsFed: 0, healed: 0, peakGuests: 0, bestIncome: 0, animalsBought: 0, animalsSent: 0, shows: 0, showGuests: 0, guided: 0, cheered: 0, sickened: 0, served: 0 });
 
 /** A brand new zoo: one block of land, the entrance gate and a short path. */
-export function newZoo(seed = Math.floor(Math.random() * 2 ** 31), now = Date.now()): Zoo {
+export function newZoo(seed = Math.floor(Math.random() * 2 ** 31), _now = 0): Zoo {
   const paths: Zoo['paths'] = {};
   for (let y = ENTRANCE.y - 1; y >= ENTRANCE.y - 5; y--) paths[key(ENTRANCE.x, y)] = 'dirt';
   return {
-    v: ZOO_VERSION, seed, rnd: seed >>> 0 || 1, seen: now, day: 1, minute: 8 * 60, dollars: START_DOLLARS, price: START_PRICE,
+    v: ZOO_VERSION, seed, rnd: seed >>> 0 || 1, day: 1, minute: 8 * 60, dollars: START_DOLLARS, price: START_PRICE,
     land: ['0,0'], ground: {}, paths, fences: {}, items: [], animals: [], staff: [], visitors: [], litter: {}, nextId: 1, rev: 1,
     unlocked: [], goals: [], everKept: [], welcomed: false, hints: [], score: 0, stars: 1, bestStars: 1, mood: 60,
     stats: newStats(), history: [], strike: false, news: [],
@@ -59,7 +59,6 @@ function mendUnsafe(raw: unknown, now: number): Zoo {
   const z: Zoo = { ...base };
   z.seed = num(r.seed, base.seed);
   z.rnd = num(r.rnd, base.rnd) >>> 0 || 1;
-  z.seen = num(r.seen, now);
   z.day = Math.max(1, Math.floor(num(r.day, 1)));
   z.minute = Math.max(0, Math.min(1439, num(r.minute, base.minute)));
   z.dollars = Math.max(0, Math.min(1e9, Math.round(num(r.dollars, START_DOLLARS))));
@@ -156,7 +155,7 @@ export async function loadZoo(profileId: string): Promise<Zoo> {
 
 export async function saveZoo(profileId: string, zoo: Zoo): Promise<void> {
   // (guests go home when the zoo is closed; they are not kept)
-  await setValue(zooKey(profileId), { ...zoo, visitors: [], seen: zoo.seen });
+  await setValue(zooKey(profileId), { ...zoo, visitors: [] });
 }
 
 /** What an activity paid: the zoo has the dollars at once, even when it is closed. Returns the dollars. */

@@ -45,12 +45,11 @@ export interface Scene {
   lang: 'af' | 'en';
   /** zoomed far out: skip the details */
   far: boolean;
-  /** only a picture: the weather of the day, the season, confetti of a show, whether a show is on, the photo mode (no rings, no floats) */
+  /** only a picture: the weather of the day, the season, confetti of a show, whether a show is on */
   weather?: Weather;
   season?: 0 | 1 | 2 | 3;
   confetti?: Array<{ x: number; y: number; born: number }>;
   showing?: boolean;
-  photo?: boolean;
 }
 
 /** The zoo's ground names and the art part's. */
@@ -491,7 +490,7 @@ export function renderZoo(g: CanvasRenderingContext2D, s: Scene, dpr: number): v
     });
   }
   // floating text (money)
-  for (const f of s.photo ? [] : s.floats) {
+  for (const f of s.floats) {
     const age = (s.t - f.born) / f.life;
     const c = toIso(f.x, f.y);
     g.globalAlpha = Math.max(0, 1 - age);
