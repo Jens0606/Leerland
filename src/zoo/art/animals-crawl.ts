@@ -67,7 +67,7 @@ export function snake(a: A): void {
   const n = 22;
   const w = L * 0.36;
   const sp = a.walk ? 7 : a.sleep ? 0.4 : 1.4;
-  const wid = L * 0.12;
+  const wid = L * (has('mamba', 'boomslang', 'grass', 'vine') ? 0.16 : has('python', 'anaconda', 'boa', 'viper', 'adder', 'rattle', 'diamondback', 'puff') ? 0.25 : 0.2);
   groundShadow(a, w * 1.5, 0, 0.16);
   const pts: Array<[number, number]> = [];
   if (a.sleep) {
@@ -90,28 +90,33 @@ export function snake(a: A): void {
     const wd = wid * (0.35 + Math.sin(Math.min(1, u * 1.15 + 0.05) * Math.PI) * 0.75) * (u > 0.88 ? 0.9 : 1);
     stroke(ctx, [pts[i], pts[i + 1]], i % 2 && !has('python', 'cobra', 'mamba', 'viper') ? mix(a.c1, a.c2, 0.45) : a.c1, wd);
   }
+  // belly sheen
+  for (let i = 1; i < n - 2; i++) stroke(ctx, [[pts[i][0], pts[i][1] - wid * 0.22], [pts[i + 1][0], pts[i + 1][1] - wid * 0.22]], 'rgba(255,255,255,0.22)', wid * 0.3);
   // pattern
-  if (has('python', 'viper', 'rattle', 'boa', 'anaconda')) for (let i = 2; i < n - 3; i += 2) ball(ctx, pts[i][0], pts[i][1] - 0.5, wid * 0.35, a.c2, 0);
+  if (has('adder', 'diamondback')) for (let i = 2; i < n - 3; i++) { const sg = i % 2 ? -1 : 1; ball(ctx, pts[i][0], pts[i][1] - sg * wid * 0.12, wid * 0.2, a.c2, 0); }
+  if (has('grass-snake')) { ball(ctx, pts[n - 3][0], pts[n - 3][1], wid * 0.4, '#f0d848', 0); }
+  if (has('python', 'viper', 'rattle', 'boa', 'anaconda')) for (let i = 2; i < n - 3; i += 2) ball(ctx, pts[i][0], pts[i][1] - 0.5, wid * 0.26, a.c2, 0);
   else if (has('coral', 'king')) for (let i = 1; i < n - 3; i += 3) stroke(ctx, [[pts[i][0], pts[i][1] - wid * 0.5], [pts[i][0], pts[i][1] + wid * 0.5]], a.c2, wid * 0.3);
   else for (let i = 1; i < n - 3; i += 3) ball(ctx, pts[i][0], pts[i][1] - wid * 0.2, wid * 0.22, a.c2, 0);
   // rattle
   if (has('rattle')) for (let i = 0; i < 3; i++) oval(ctx, pts[0][0] - 2 - i * 2.2, pts[0][1] + Math.sin(a.t * 40) * 0.4, 1.6, 1.4, '#e8dcc0');
   // head
+  const hw = wid * (has('python', 'anaconda', 'boa', 'viper', 'adder', 'rattle', 'diamondback') ? 0.62 : 0.8);
   const hp = pts[n - 1];
   const hd = hp[0] - pts[n - 2][0];
   void hd;
   if (cobra && !a.sleep && !a.walk) {
-    blob(ctx, [[hp[0] - wid * 0.6, hp[1] + wid * 2.8], [hp[0] - wid * 1.8, hp[1] + wid * 1.2], [hp[0] - wid * 1.4, hp[1] - wid * 0.6], [hp[0], hp[1] - wid * 0.3], [hp[0] + wid * 0.8, hp[1] + wid * 1.2]], a.c1, 'rgba(0,0,0,0.25)');
-    oval(ctx, hp[0] - wid * 0.8, hp[1] + wid * 1.0, wid * 0.3, wid * 0.6, a.c2, 0.1);
+    blob(ctx, [[hp[0] - hw * 0.6, hp[1] + hw * 2.8], [hp[0] - hw * 1.8, hp[1] + hw * 1.2], [hp[0] - hw * 1.4, hp[1] - hw * 0.6], [hp[0], hp[1] - hw * 0.3], [hp[0] + hw * 0.8, hp[1] + hw * 1.2]], a.c1, 'rgba(0,0,0,0.25)');
+    oval(ctx, hp[0] - hw * 0.8, hp[1] + hw * 1.0, hw * 0.3, hw * 0.6, a.c2, 0.1);
   }
-  blob(ctx, [[hp[0] - wid * 0.5, hp[1] - wid * 0.7], [hp[0] + wid * 1.2, hp[1] - wid * 0.6], [hp[0] + wid * 1.6, hp[1] + wid * 0.1], [hp[0] + wid * 0.6, hp[1] + wid * 0.7], [hp[0] - wid * 0.5, hp[1] + wid * 0.5]], a.c1, 'rgba(0,0,0,0.25)');
-  eye(a, hp[0] + wid * 0.7, hp[1] - wid * 0.2, Math.max(1, wid * 0.22), '#111', '#e8c040');
+  blob(ctx, [[hp[0] - hw * 0.5, hp[1] - hw * 0.7], [hp[0] + hw * 1.2, hp[1] - hw * 0.6], [hp[0] + hw * 1.6, hp[1] + hw * 0.1], [hp[0] + hw * 0.6, hp[1] + hw * 0.7], [hp[0] - hw * 0.5, hp[1] + hw * 0.5]], a.c1, 'rgba(0,0,0,0.25)');
+  eye(a, hp[0] + hw * 0.7, hp[1] - hw * 0.2, Math.max(1, hw * 0.22), '#111', '#e8c040');
   if (!a.sleep && Math.sin(a.t * 5) > 0.2) {
-    stroke(ctx, [[hp[0] + wid * 1.6, hp[1] + wid * 0.2], [hp[0] + wid * 2.6, hp[1] + wid * 0.2]], '#d8304a', 0.9);
-    stroke(ctx, [[hp[0] + wid * 2.6, hp[1] + wid * 0.2], [hp[0] + wid * 3.0, hp[1] - wid * 0.1]], '#d8304a', 0.9);
-    stroke(ctx, [[hp[0] + wid * 2.6, hp[1] + wid * 0.2], [hp[0] + wid * 3.0, hp[1] + wid * 0.5]], '#d8304a', 0.9);
+    stroke(ctx, [[hp[0] + hw * 1.6, hp[1] + hw * 0.2], [hp[0] + hw * 2.6, hp[1] + hw * 0.2]], '#d8304a', 0.9);
+    stroke(ctx, [[hp[0] + hw * 2.6, hp[1] + hw * 0.2], [hp[0] + hw * 3.0, hp[1] - hw * 0.1]], '#d8304a', 0.9);
+    stroke(ctx, [[hp[0] + hw * 2.6, hp[1] + hw * 0.2], [hp[0] + hw * 3.0, hp[1] + hw * 0.5]], '#d8304a', 0.9);
   }
-  if (a.sleep) zzz(a, hp[0] + wid, hp[1] - wid * 2, 2);
+  if (a.sleep) zzz(a, hp[0] + hw, hp[1] - hw * 2, 2);
 }
 
 export function croc(a: A): void {

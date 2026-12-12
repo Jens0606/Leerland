@@ -73,7 +73,7 @@ export function ape(a: A): void {
   const has = a.has;
   const gib = has('gibbon', 'siamang');
   const ora = has('orang');
-  const r = L * (gib ? 0.22 : 0.3);
+  const r = L * (gib ? 0.22 : has('gorilla') ? 0.34 : 0.3);
   const face = has('gorilla') ? '#2a2420' : ora ? '#7a5a40' : '#c8a080';
   groundShadow(a, r * 1.6);
   const ph = a.t * 5;
@@ -81,7 +81,7 @@ export function ape(a: A): void {
   const stand = !a.sleep;
   const cy = -r * (stand ? 2.0 : 1.0) - Math.abs(sw) * 1.2;
   const sit = a.eat || (!a.walk && !a.sleep && a.seed > 0.5);
-  const lean = a.walk ? 0.5 : sit ? 0.15 : 0.35;
+  const lean = gib ? 0.1 : a.walk ? 0.5 : sit ? 0.15 : 0.35;
   ctx.save();
   ctx.translate(0, 0);
   // legs
@@ -102,16 +102,27 @@ export function ape(a: A): void {
   blob(ctx, [[-r * 1.0, r * 0.3], [-r * 0.9, -r * 0.9], [-r * 0.1, -r * 1.5], [r * 0.9, -r * 1.2], [r * 1.2, -r * 0.1], [r * 0.7, r * 1.0], [-r * 0.4, r * 1.1]], a.c1, false);
   oval(ctx, r * 0.35, r * 0.1, r * 0.6, r * 0.8, a.belly === a.c1 ? a.c1 : mix(a.c1, face, 0.25), 0);
   if (has('gorilla') && has('silver')) blob(ctx, [[-r * 0.9, -r * 0.2], [-r * 0.4, -r * 1.3], [r * 0.6, -r * 1.1], [r * 0.2, r * 0.3]], a.c2, false);
+  if (ora) for (let i = 0; i < 7; i++) { const sx = -r * 0.9 + i * r * 0.28; stroke(ctx, [[sx, -r * 1.0 + (i % 2) * r * 0.2], [sx - r * 0.2, r * 0.8 + (i % 3) * r * 0.15]], mix(a.c1, '#ffb070', 0.35), Math.max(1, r * 0.16)); }
   ctx.restore();
   // arms reaching the ground
   const shoulder: [number, number] = [r * 0.5, cy - r * 0.6];
   const reach = a.walk ? Math.sin(ph) * r * 0.7 : 0;
   const hand: [number, number] = a.eat ? [r * 1.7, cy - r * 1.6 + Math.sin(a.t * 3) * 2] : [r * 1.0 + reach, -2];
   const gx = gib ? r * 0.2 : 0;
+  if (gib) {
+    const sw2 = a.walk ? Math.sin(ph) : 0;
+    const hnd: [number, number] = a.eat ? [r * 1.6, cy - r * 1.7] : [r * 0.9 + sw2 * r * 0.8, -2];
+    const mid: [number, number] = [(shoulder[0] + hnd[0]) / 2 + r * 0.5, (shoulder[1] + hnd[1]) / 2];
+    taper(ctx, shoulder, mid, r * 0.42, r * 0.34, a.c1);
+    taper(ctx, mid, hnd, r * 0.34, r * 0.26, a.c1);
+    ball(ctx, hnd[0], hnd[1], r * 0.26, has('white-handed') ? '#f2eee4' : shade(a.c1, 0.7), 0);
+    if (a.eat) ball(ctx, hnd[0] + 2, hnd[1] - 1, r * 0.25, '#f2d23a', 0.15);
+  } else {
   taper(ctx, shoulder, [(shoulder[0] + hand[0]) / 2 + r * 0.2, (shoulder[1] + hand[1]) / 2], r * 0.7, r * 0.55, a.c1);
   taper(ctx, [(shoulder[0] + hand[0]) / 2 + r * 0.2, (shoulder[1] + hand[1]) / 2], [hand[0] + gx, hand[1]], r * 0.55, r * 0.42, a.c1);
   ball(ctx, hand[0] + gx, hand[1], r * 0.3, shade(a.c1, 0.8), 0);
   if (a.eat) ball(ctx, hand[0] + 2, hand[1] - 1, r * 0.25, '#f2d23a', 0.15);
+  }
   // head
   const hx = r * 1.15 + (a.sleep ? r * 0.3 : 0);
   const hy = topY + r * 0.35 + (a.sleep ? r * 0.7 : 0);
@@ -122,6 +133,7 @@ export function ape(a: A): void {
   if (ora) { oval(ctx, hx + r * 0.1, hy + r * 0.15, r * 0.3, r * 0.5, shade(face, 0.9), 0); }
   if (!has('gorilla', 'orang', 'gibbon')) ball(ctx, hx - r * 0.5, hy, r * 0.3, face, 0);
   stroke(ctx, [[hx + r * 0.1, hy - r * 0.3], [hx + r * 0.65, hy - r * 0.25]], shade(a.c1, 0.5), r * 0.16);
+  if (has('white-handed')) stroke(ctx, [[hx - r * 0.5, hy - r * 0.5], [hx + r * 0.3, hy - r * 0.65], [hx + r * 0.7, hy - r * 0.2]], '#f2eee4', r * 0.2);
   eye(a, hx + r * 0.35, hy - r * 0.1, Math.max(1, r * 0.1), '#2a1c10');
   stroke(ctx, [[hx + r * 0.8, hy + r * 0.35], [hx + r * 0.3, hy + r * 0.4]], 'rgba(20,10,5,0.7)', 0.9);
   ctx.restore();

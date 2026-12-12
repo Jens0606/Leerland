@@ -51,6 +51,7 @@ interface Q {
   fluffy?: boolean;
   tailCol?: string;
   panda?: boolean;
+  rings?: string;
   polar?: boolean;
   big?: number;
   beard?: boolean;
@@ -65,6 +66,7 @@ function qFor(shape: string, a: A): Q {
   switch (shape) {
     case 'cat': {
       const q = base({ len: 1, hgt: 0.38, leg: 0.3, th: 0.115, neck: 0.04, head: 'cat', hs: 0.22, tail: 'whip', tl: 0.6, foot: 'paw', ear: 'point' });
+      if (has('red-panda')) { q.tail = 'bushy'; q.tl = 0.9; q.rings = shade(a.c1, 0.55); q.ear = 'round'; q.leg = 0.22; q.hgt = 0.42; }
       if (has('lynx', 'caracal', 'serval', 'bobcat')) { q.ear = 'point'; q.ruff = true; q.tail = has('lynx', 'bobcat') ? 'stub' : 'whip'; q.leg = 0.36; }
       if (has('serval', 'ocelot', 'leopard-cat', 'wildcat', 'margay')) q.spots = 'solid';
       if (has('serval')) { q.leg = 0.42; q.ear = 'big'; }
@@ -213,8 +215,9 @@ function qFor(shape: string, a: A): Q {
     case 'otter': {
       const q = base({ len: 1.15, hgt: 0.27, leg: 0.15, th: 0.1, neck: 0.03, head: 'otter', hs: 0.2, hang: 0.1, tail: 'rat', tl: 0.8, foot: 'paw', ear: 'small' });
       if (has('mongoose', 'meerkat', 'weasel', 'ferret', 'mink', 'stoat')) { q.len = 1.0; q.leg = 0.2; q.tail = 'whip'; q.hgt = 0.24; }
-      if (has('badger')) { q.len = 0.9; q.hgt = 0.42; q.leg = 0.14; q.tail = 'stub'; q.stripes = a.c2; q.stripeKind = 'zebra'; q.head = 'bear'; q.hs = 0.2; q.panda = true; q.ear = 'round'; }
-      if (has('skunk')) { q.tail = 'bushy'; q.tl = 0.8; q.stripes = '#ffffff'; q.stripeKind = 'zebra'; q.hgt = 0.34; q.len = 0.9; q.head = 'otter'; }
+      if (has('badger')) { q.len = 0.9; q.hgt = 0.42; q.leg = 0.14; q.tail = 'stub'; q.head = 'bear'; q.hs = 0.2; q.panda = true; q.ear = 'round'; q.bodyCol = '#8a8a8e'; }
+      if (has('skunk')) { q.tail = 'bushy'; q.tl = 0.85; q.panda = true; q.hgt = 0.34; q.len = 0.9; q.head = 'otter'; }
+      if (has('otter') && !has('sea-otter')) { q.tail = 'bushy'; q.tl = 0.6; }
       if (has('sea-otter')) { q.len = 1.1; q.leg = 0.1; }
       return q;
     }
@@ -229,8 +232,11 @@ function qFor(shape: string, a: A): Q {
       if (has('rabbit', 'hare', 'bunny')) { q.ear = 'long'; q.tail = 'short'; q.hgt = 0.5; q.len = 0.8; q.leg = 0.24; q.tl = 0.18; }
       if (has('guinea', 'chinchilla', 'hamster', 'gerbil', 'vole', 'lemming', 'degu', 'agouti', 'paca', 'mara')) { q.tail = has('chinchilla') ? 'bushy' : 'none'; q.hgt = 0.5; q.len = 0.8; q.leg = 0.18; }
       if (has('mouse', 'rat', 'jerboa')) { q.tail = 'rat'; q.hgt = 0.36; q.len = 0.8; }
-      if (has('pangolin', 'armadillo', 'anteater', 'aardvark')) { q.pointy = true; q.tail = 'rat'; q.hgt = 0.5; q.leg = 0.16; q.hs = 0.2; }
+      if (has('pangolin', 'armadillo', 'anteater', 'aardvark')) { q.panda = has('armadillo'); q.pointy = true; q.tail = 'rat'; q.hgt = 0.5; q.leg = 0.16; q.hs = 0.2; }
       if (has('wombat', 'devil', 'quokka', 'opossum', 'numbat', 'bilby', 'bandicoot', 'possum', 'quoll')) { q.hgt = 0.5; q.len = 0.95; q.leg = 0.16; q.tail = has('devil', 'wombat') ? 'stub' : 'rat'; q.hs = 0.26; }
+      if (has('raccoon')) { q.tail = 'bushy'; q.tl = 0.65; q.rings = '#2a2622'; q.leg = 0.22; q.hgt = 0.42; q.len = 0.95; q.hs = 0.24; q.ear = 'round'; q.pointy = false; }
+      if (has('prairie-dog', 'marmot', 'groundhog', 'woodchuck')) { q.tail = 'stub'; q.hgt = 0.5; q.len = 0.8; }
+      if (has('opossum')) { q.tail = 'rat'; q.tl = 0.9; }
       if (has('devil')) { q.leg = 0.2; q.hgt = 0.42; q.hs = 0.28; q.panda = true; q.ear = 'round'; }
       if (has('wombat')) { q.hgt = 0.56; q.len = 1.0; q.hs = 0.24; q.ear = 'small'; q.head = 'bear'; }
       return q;
@@ -375,6 +381,9 @@ function markings(a: A, q: Q, pts: Pt[], L: number, cy: number): void {
     // dark shoulder band and rump patches
     if (a.has('panda')) { oval(ctx, hl * 0.5, cy + hh * 0.1, hl * 0.28, hh * 1.5, a.c2); }
     else if (a.has('tapir')) { oval(ctx, -hl * 0.4, cy, hl * 0.8, hh * 1.4, '#f4f2ea'); }
+    else if (a.has('skunk')) { stroke(ctx, [[hl * 0.85, cy - hh * 0.9], [-hl * 0.2, cy - hh * 0.7], [-hl * 1.0, cy - hh * 0.2]], '#ffffff', hh * 0.7); stroke(ctx, [[hl * 0.4, cy - hh * 0.55], [-hl * 0.9, cy - hh * 0.05]], '#ffffff', hh * 0.45); }
+    else if (a.has('armadillo')) { for (let i = -4; i <= 4; i++) stroke(ctx, [[i * hl * 0.2, cy - hh * 1.2], [i * hl * 0.2 - hl * 0.05, cy + hh * 0.5]], 'rgba(40,30,20,0.45)', Math.max(0.8, L * 0.025)); stroke(ctx, [[-hl, cy - hh * 0.2], [hl, cy - hh * 0.2]], 'rgba(255,255,255,0.18)', hh * 0.3); }
+    else if (a.has('badger')) { /* face stripes drawn on the head */ }
     else if (a.has('devil')) { oval(ctx, hl * 0.35, cy + hh * 0.1, hl * 0.22, hh * 0.4, '#ffffff'); }
   }
   if (q.wool) {
@@ -767,6 +776,10 @@ function head(a: A, q: Q, h: number, mouth: number): void {
       oval(ctx, 0.6 * h, 0.35 * h, sn * h, 0.35 * h, isOtter ? mix(c1, '#fff', 0.5) : mix(c1, '#fff', 0.3));
       ball(ctx, (q.pointy ? 1.95 : 1.42) * h, 0.1 * h, Math.max(0.9, h * 0.15), a.has('hedgehog', 'porcupine', 'pangolin') ? '#1a1410' : '#e48e98', 0);
       if (a.has('beaver', 'capybara', 'rat', 'mouse', 'squirrel', 'chipmunk', 'rabbit', 'hare', 'guinea', 'hamster')) poly(ctx, [[1.15 * h, 0.5 * h], [1.3 * h, 0.5 * h], [1.28 * h, 0.82 * h], [1.15 * h, 0.8 * h]], '#fffbe8');
+      if (a.has('raccoon')) { oval(ctx, 0.5 * h, -0.08 * h, 0.5 * h, 0.2 * h, '#2a2622'); oval(ctx, 1.1 * h, 0.4 * h, 0.35 * h, 0.2 * h, '#f4f0e8'); }
+      if (a.has('badger')) { oval(ctx, 0.3 * h, -0.5 * h, 0.9 * h, 0.16 * h, '#f4f2ea'); oval(ctx, 0.6 * h, 0.2 * h, 0.18 * h, 0.55 * h, '#1c1c20', 0.2); oval(ctx, 0.3 * h, 0.0, 0.16 * h, 0.45 * h, '#1c1c20', 0.1); }
+      if (a.has('skunk')) poly(ctx, [[0.2 * h, -0.5 * h], [1.3 * h, 0.1 * h], [1.25 * h, 0.22 * h], [0.1 * h, -0.2 * h]], '#ffffff');
+      if (a.has('opossum')) oval(ctx, 0.9 * h, 0.2 * h, 0.7 * h, 0.5 * h, '#f2eee6');
       eye(a, 0.55 * h, -0.1 * h, Math.max(1, h * 0.13));
       if (h > 4) for (const dy of [-0.1, 0.1, 0.3]) stroke(ctx, [[1.2 * h, 0.35 * h], [1.7 * h, 0.2 * h + dy * h]], 'rgba(255,255,255,0.8)', 0.6);
       ears(a, q, h, true);
@@ -943,6 +956,7 @@ function tail(a: A, q: Q, L: number, cy: number): void {
       const wag = sw * 2;
       blob(ctx, [[bx + 2, by], [bx - tl * 0.3, by - tl * 0.1 + wag * 0.3], [bx - tl * 0.8, by + tl * 0.1 + wag], [bx - tl * 0.9, by + tl * 0.35 + wag], [bx - tl * 0.5, by + tl * 0.4], [bx, by + tl * 0.15]], col, false);
       if (!q.tailCol || q.tailCol === a.c1) poly(ctx, [[bx - tl * 0.78, by + tl * 0.2 + wag], [bx - tl * 0.9, by + tl * 0.35 + wag], [bx - tl * 0.68, by + tl * 0.3 + wag * 0.5]], a.has('fox') ? '#fff' : shade(a.c1, 0.5));
+      if (q.rings) for (const u of [0.25, 0.45, 0.65, 0.85]) stroke(ctx, [[bx - tl * u, by - tl * 0.05 + wag * u], [bx - tl * u + 1, by + tl * 0.33 + wag * u]], q.rings, Math.max(1.2, L * 0.05));
       if (q.stripes && q.stripeKind === 'zebra') for (const u of [0.3, 0.55, 0.8]) stroke(ctx, [[bx - tl * u, by - tl * 0.05 + wag * u], [bx - tl * u + 1, by + tl * 0.3 + wag * u]], q.stripes, Math.max(1, L * 0.04));
       break;
     }

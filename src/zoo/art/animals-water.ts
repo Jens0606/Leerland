@@ -336,9 +336,50 @@ export function seal(a: A): void {
   if (a.sleep) zzz(a, hx + h, hy - h, 2.5);
 }
 
+function seaTurtle(a: A): void {
+  const { ctx, L } = a;
+  const w = L * 0.5;
+  const leather = a.has('leather');
+  const f = Math.sin(a.t * (a.walk ? 5 : 1.8));
+  ripples(a, w * 1.3);
+  const cy = -L * 0.2 + f * L * 0.01;
+  const skin = a.has('green') ? '#8aa05a' : leather ? '#2e3438' : a.c2;
+  // far front flipper
+  ctx.save(); ctx.translate(w * 0.35, cy + L * 0.04); ctx.rotate(-0.9 + f * 0.5);
+  blob(ctx, [[0, 0], [w * 0.55, -L * 0.03], [w * 1.0, L * 0.03], [w * 0.55, L * 0.07]], shade(skin, 0.8), false); ctx.restore();
+  // hind flipper and tail
+  ctx.save(); ctx.translate(-w * 0.8, cy + L * 0.06); ctx.rotate(0.5 - f * 0.25);
+  blob(ctx, [[0, 0], [-w * 0.35, L * 0.0], [-w * 0.45, L * 0.06], [-w * 0.05, L * 0.07]], skin, false); ctx.restore();
+  // head: long neck, rounded skull, beak
+  const hx = w * 1.05 + (a.eat ? Math.max(0, Math.sin(a.t * 2)) * 1.5 : 0);
+  const hy = cy - L * 0.02;
+  stroke(ctx, [[w * 0.6, cy - L * 0.02], [hx - w * 0.1, hy]], skin, L * 0.12);
+  oval(ctx, hx + w * 0.08, hy, L * 0.12, L * 0.09, skin, 0.05);
+  poly(ctx, [[hx + w * 0.15, hy - L * 0.03], [hx + w * 0.32, hy + L * 0.015], [hx + w * 0.12, hy + L * 0.06]], a.has('green', 'hawksbill') ? shade(skin, 0.9) : '#c9a85a');
+  eye(a, hx + w * 0.1, hy - L * 0.02, Math.max(0.9, L * 0.025));
+  // low flat shell
+  const top = cy - L * 0.2;
+  const shell = leather ? '#2a2f33' : a.c1;
+  blob(ctx, [[-w * 0.95, cy + L * 0.02], [-w * 0.7, top + L * 0.04], [-w * 0.1, top], [w * 0.5, top + L * 0.03], [w * 0.85, cy - L * 0.04], [w * 0.7, cy + L * 0.07], [0, cy + L * 0.1], [-w * 0.8, cy + L * 0.08]], shell, 'rgba(0,0,0,0.3)');
+  poly(ctx, [[-w * 0.8, cy + L * 0.06], [w * 0.6, cy + L * 0.06], [w * 0.5, cy + L * 0.095], [-w * 0.6, cy + L * 0.095]], leather ? '#4a5258' : '#e6d49a');
+  ctx.save(); ctx.globalAlpha = 0.55;
+  if (leather) for (let i = -3; i <= 3; i++) stroke(ctx, [[i * w * 0.22 - w * 0.05, top + L * 0.03], [i * w * 0.2 - w * 0.2, cy + L * 0.04]], '#14181a', Math.max(0.8, L * 0.018));
+  else {
+    for (let i = -2; i <= 2; i++) oval(ctx, i * w * 0.32 - w * 0.05, top + L * 0.07, w * 0.14, L * 0.05, a.has('green') ? '#d9c36a' : shade(shell, 0.6), 0);
+    stroke(ctx, [[-w * 0.7, cy - L * 0.02], [w * 0.7, cy - L * 0.02]], shade(shell, 0.6), 1);
+  }
+  ctx.restore();
+  oval(ctx, -w * 0.15, top + L * 0.03, w * 0.35, L * 0.025, 'rgba(255,255,255,0.25)', 0);
+  // near front flipper: big paddle
+  ctx.save(); ctx.translate(w * 0.3, cy + L * 0.07); ctx.rotate(0.55 + f * 0.55);
+  blob(ctx, [[0, 0], [w * 0.5, -L * 0.04], [w * 1.15, L * 0.03], [w * 0.55, L * 0.1]], skin, 'rgba(0,0,0,0.25)'); ctx.restore();
+  if (a.sleep) zzz(a, w * 0.6, top - 2, 2.5);
+}
+
 export function turtle(a: A): void {
   const { ctx, L } = a;
   const sea = a.has('sea', 'green', 'leather', 'hawksbill', 'loggerhead');
+  if (sea) { seaTurtle(a); return; }
   const w = L * 0.48;
   const h = L * (sea ? 0.3 : 0.3);
   const step = a.walk ? Math.sin(a.t * 4) : 0;
