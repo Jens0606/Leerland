@@ -2,10 +2,10 @@
 // angle (the same projection as the farm). All the pictures come from the art part (artapi.ts); the
 // adapters below translate between the zoo's data and what the art part wants (a tile's top corner,
 // the time in seconds, a fence along the line of tiles). Pictures that never change are cached (sprites.ts).
-import { TH, TW, toIso, visible, type Cam, type Size } from '../farm/iso';
+import { TH, TW, fromIso, toIso, visible, type Cam, type Size } from '../farm/iso';
 import { shade } from '../farm/paint';
 import {
-  drawAnimal, drawBubble, drawBuilding, drawDecor, drawFenceBack, drawStaff, drawTerrain, drawVisitor, terrainColour, fromGuest, personHeight,
+  drawAnimal, drawBubble, drawBuilding, drawDecor, drawFenceBack, drawStaff, drawTerrain, drawVisitor, fromGuest, personHeight,
   type AnimalLook, type BubbleIcon, type PersonPose, type StaffRole, type VisitorLook as ArtLook,
 } from './artapi';
 import { drawBadge, gateStyleOf, pathArtOf, tintDecor, tintPath } from './brand-draw';
@@ -15,12 +15,17 @@ import { speciesOf } from './data';
 import { seasonOf, type Weather } from './day';
 import { ENTRANCE, key, type Layout } from './layout';
 import { actOf } from './mood';
-import { moves, sprite, stamp, type Sprite } from './sprites';
+import { moves, sprite, stamp, SPRITE_SCALE, type Sprite } from './sprites';
 import { drawCrew, type CrewRole } from './art/extra';
 import { isCrew } from './crew';
 import type { HolidayId } from './events';
 import { isAsleep } from './hours';
 import { drawSky, drawSpeech, extraDrawables } from './overlay';
+import {
+  ambientOcclusion, blobShadow, shadowFrame, shadowPic, stampShadow, confetti, darkness, drawParticles, drawVignette, dust, fancy, heartAt, lightAt, lruPic,
+  silhouette, splash, steam, sunAt, type Sun,
+} from './gfx';
+import { drawGround, outsideKind, waterLive } from './gfx-ground';
 import { WET } from './art/animal-kit';
 import { glowAtNight, glowTank, inTank, pushTanks, tanksOf, type TankEnv } from './tank';
 import type { PathKind, Species, StaffKind, Terrain, Thought, VisitorLook, Zoo } from './types';
@@ -192,15 +197,61 @@ function fitted(g: CanvasRenderingContext2D, k: string, size: number, max: numbe
   g.restore();
 }
 
-/** A thing standing with the top corner of its footprint at tile (x, y). */
-function drawThing(g: CanvasRenderingContext2D, def: Item, x: number, y: number, t: number, zoo?: Zoo): void {
+/** A thing standing with the top corner of its footprint at tile (x, y). Trees and bushes sway a little in the wind. */
+function drawThing(g: CanvasRenderingContext2D, def: Item, x: number, y: number, t: number, id = 0, zoo?: Zoo): void {
   const p = toIso(x, y);
   const sp = itemSprite(def, zoo);
-  if (sp) stamp(g, sp, p.x, p.y);
+  const sway = sp && fancy() && def.tag === 'tree';
+  if (sway) {
+    const baseY = p.y + (def.w + def.h) * 14;
+    g.save();
+    g.translate(p.x, baseY);
+    g.transform(1, 0, Math.sin(t * 1.25 + id * 1.7) * 0.022 + Math.sin(t * 0.43 + id) * 0.012, 1, 0, 0);
+    g.translate(-p.x, -baseY);
+    stamp(g, sp, p.x, p.y);
+    g.restore();
+  } else if (sp) stamp(g, sp, p.x, p.y);
   else if (def.building) drawBuilding(g, def.id, p.x, p.y, 1, t);
   else drawDecor(g, def.id, p.x, p.y, 1, t);
   // the signs of the zoo carry its logo
   if (zoo && def.tag === 'sign') drawBadge(g, zoo, p.x, p.y + TH / 2 - 36, 6, drawAnimalPicture);
+}
+
+/** The soft occlusion under a thing and the shadow it casts (long in the morning and evening, short at noon). */
+function thingShadow(g: CanvasRenderingContext2D, def: Item, x: number, y: number, sun: Sun): void {
+  const p = toIso(x, y);
+  const flat = def.tag === 'sign' || def.tag === 'bin' || def.tag === 'bench';
+  ambientOcclusion(g, p.x, p.y, def.w, def.h, def.building ? 1 : flat ? 0.5 : 0.8);
+  if (!fancy() || flat) return;
+  const k = `item:${def.id}`;
+  const draw = (gg: CanvasRenderingContext2D, t: number) => (def.building ? drawBuilding(gg, def.id, 0, 0, 1, t) : drawDecor(gg, def.id, 0, 0, 1, t));
+  const sp = cropped(k, draw);
+  if (!sp) return;
+  const sil = silhouette(sp, sp.c, SPRITE_SCALE);
+  if (!sil) return;
+  const pic = shadowPic(def.id, sil, SPRITE_SCALE, sp.ox, sp.oy, sp.w, sp.h, (def.w + def.h) * 12, sun);
+  if (pic) stampShadow(g, pic, p.x, p.y, sun, def.building ? 1 : 0.85);
+}
+
+const nextPuff = new Map<number, number>();
+/** The little maps of timers are emptied when they grow (guests come and go all day). */
+const trim = (m: Map<number, unknown>): void => { if (m.size > 800) m.clear(); };
+/** Small life of a thing: steam over a food stall, a splash at a fountain. */
+function thingLife(def: Item, it: { id: number; x: number; y: number }, t: number): void {
+  if (!fancy()) return;
+  if (def.tag === 'food' || def.tag === 'restaurant' || def.tag === 'snack') {
+    const due = nextPuff.get(it.id) ?? 0;
+    if (t < due) return;
+    nextPuff.set(it.id, t + 0.45 + Math.random() * 0.35);
+    const c = toIso(it.x + def.w / 2, it.y + def.h / 2);
+    steam(c.x + 2, c.y - (def.building ? 24 : 18), 6);
+  } else if (def.tag === 'fountain') {
+    const due = nextPuff.get(it.id) ?? 0;
+    if (t < due) return;
+    nextPuff.set(it.id, t + 0.7 + Math.random() * 0.6);
+    const c = toIso(it.x + def.w / 2, it.y + def.h / 2);
+    splash(c.x + (Math.random() - 0.5) * 10, c.y + 2);
+  }
 }
 
 const looks = new Map<number, ArtLook>();
@@ -227,39 +278,189 @@ export const PEOPLE_SCALE = 1.2;
 
 const animalLook = (sp: Species): AnimalLook => sp;
 
-/** An animal in a pose at a moment: stamped from a small cache of frames (8 a second for walking, 4 for the rest) when that is sharp enough, else drawn live. */
-function drawAnimalCached(g: CanvasRenderingContext2D, sp: Species, pose: 'idle' | 'walk' | 'eat' | 'sleep', t: number, x: number, y: number, scale: number, flip: boolean, live: boolean, under = false): void {
+/** An animal in a pose at a moment: stamped from a small cache of frames (12 a cycle of a step, a few for the rest) with a soft outline and rim light, else drawn live. `under` is the picture inside the water of a tank: no ripples. */
+function drawAnimalCached(g: CanvasRenderingContext2D, sp: Species, pose: 'idle' | 'walk' | 'eat' | 'sleep', t: number, x: number, y: number, scale: number, flip: boolean, live: boolean, res: number, id: number, under = false): void {
   const look = animalLook(sp);
-  /** the picture inside the water of a tank: no ripples and no shadow on the ground */
   const art = (gg: CanvasRenderingContext2D, fr: { pose: 'idle' | 'walk' | 'eat' | 'sleep'; t: number }, ax: number, ay: number, sc: number, fl: boolean): void => {
     WET.under = under;
     try { drawAnimal(gg, look, fr, ax, ay, sc, fl); } finally { WET.under = false; }
   };
   const b = live ? null : boundsOf(`animal${under ? 'u' : ''}:${sp.id}`, (gg, tt) => art(gg, { pose: 'idle', t: tt }, 0, 0, 1, false));
+  // a slow breath (the chest rises), deeper when asleep
+  const breath = fancy() ? 1 + Math.sin(t * (pose === 'sleep' ? 1.6 : 2.3) + id) * (pose === 'sleep' ? 0.022 : 0.012) : 1;
   if (!b) {
-    art(g, { pose, t }, x, y, scale, flip);
+    g.save();
+    g.translate(x, y);
+    g.scale(1, breath);
+    art(g, { pose, t }, 0, 0, scale, flip);
+    g.restore();
     return;
   }
-  const f = pose === 'walk' ? Math.floor(t * 8) % 16 : Math.floor(t * 4) % 8;
+  let f: number;
+  let tq: number;
+  if (pose === 'walk') {
+    // one cycle of steps in 12 pictures
+    const L = [19, 28, 39, 54][Math.max(0, Math.min(3, sp.size - 1))];
+    const per = (Math.PI * 2) / (9 + (5.5 - 9) * Math.max(0, Math.min(1, L / 54)));
+    f = Math.floor(((t / per) % 1) * 12) % 12;
+    tq = (f * per) / 12;
+  } else {
+    f = Math.floor(t * 3) % 12;
+    tq = f / 3;
+  }
   const mx = (b.x1 - b.x0) * 0.35 + 8;
   const my = (b.y1 - b.y0) * 0.35 + 8;
   const x0 = Math.floor(b.x0 - mx);
   const y0 = Math.floor(b.y0 - my);
-  const sp2 = sprite(`animal${under ? 'u' : ''}:${sp.id}:${pose}:${f}`, Math.ceil(b.x1 + mx - x0), Math.ceil(b.y1 + my - y0), -x0, -y0, (gg) => art(gg, { pose, t: f / (pose === 'walk' ? 8 : 4) }, 0, 0, 1, false), 1);
+  const sp2 = lruPic(`animal${under ? 'u' : ''}:${sp.id}:${pose}:${f}:${res}`, Math.ceil(b.x1 + mx - x0), Math.ceil(b.y1 + my - y0), -x0, -y0, res, (gg) => art(gg, { pose, t: tq }, 0, 0, 1, false), 900);
   if (!sp2) {
     art(g, { pose, t }, x, y, scale, flip);
     return;
   }
   g.save();
   g.translate(x, y);
-  g.scale(flip ? -scale : scale, scale);
+  g.scale(flip ? -scale : scale, scale * breath);
   g.drawImage(sp2.c, -sp2.ox, -sp2.oy, sp2.w, sp2.h);
   g.restore();
 }
 
+/** A person (guest or staff) from the cache: a picture per little step of the walk, with an outline. */
+function drawPersonCached(
+  g: CanvasRenderingContext2D, who: string, pose: string, t: number, face: string | undefined, carry: string | null | undefined,
+  x: number, y: number, flip: boolean, res: number, build: number, height: number, draw: (g: CanvasRenderingContext2D, t: number) => void,
+): void {
+  const walking = pose === 'walk' || pose === 'run' || pose === 'search';
+  let f: number;
+  let tq: number;
+  if (walking) {
+    const rate = pose === 'run' ? 13 : build === 1 ? 5.2 : pose === 'search' ? 4.2 : 7.4;
+    const per = (Math.PI * 2) / rate;
+    f = Math.floor(((t / per) % 1) * 10) % 10;
+    tq = (f * per) / 10;
+  } else {
+    f = Math.floor(t * 5) % 30;
+    tq = f / 5;
+  }
+  const h = height + (carry === 'balloon' || who[0] === 's' ? 36 : 8);
+  const pic = lruPic(`${who}:${pose}:${face ?? ''}:${carry ?? ''}:${f}:${res}`, 44, h, 22, h - 4, res, (gg) => draw(gg, tq), 1400);
+  g.save();
+  g.translate(x, y);
+  g.scale(flip ? -PEOPLE_SCALE : PEOPLE_SCALE, PEOPLE_SCALE);
+  if (pic) g.drawImage(pic.c, -pic.ox, -pic.oy, pic.w, pic.h);
+  else draw(g, t);
+  g.restore();
+}
+
+// ----- spacing, habits and little effects of the creatures -----
+
+interface Spread { id: number; x: number; y: number; r: number; ox: number; oy: number }
+/** Pushes creatures that stand on each other gently apart (only for the picture; a smooth function of where they are, so nothing jumps). */
+function spread(list: Spread[]): void {
+  if (list.length < 2) return;
+  const cell = 0.7;
+  const grid = new Map<number, Spread[]>();
+  const cellKey = (cx: number, cy: number) => cx * 4096 + cy;
+  for (const e of list) {
+    const k = cellKey(Math.floor(e.x / cell), Math.floor(e.y / cell));
+    const a = grid.get(k);
+    if (a) a.push(e);
+    else grid.set(k, [e]);
+  }
+  for (const e of list) {
+    const cx = Math.floor(e.x / cell);
+    const cy = Math.floor(e.y / cell);
+    for (let dy = -1; dy <= 1; dy++) {
+      for (let dx = -1; dx <= 1; dx++) {
+        const near = grid.get(cellKey(cx + dx, cy + dy));
+        if (!near) continue;
+        for (const o of near) {
+          if (o === e) continue;
+          let vx = e.x - o.x;
+          let vy = e.y - o.y;
+          const d = Math.hypot(vx, vy);
+          const need = (e.r + o.r) * 0.9;
+          if (d >= need) continue;
+          if (d < 0.001) { const a = ((e.id * 2654435761) >>> 0) / 4294967296 * Math.PI * 2; vx = Math.cos(a); vy = Math.sin(a); } else { vx /= d; vy /= d; }
+          const push = (need - d) * 0.5;
+          e.ox += vx * push;
+          e.oy += vy * push;
+        }
+      }
+    }
+    const m = Math.hypot(e.ox, e.oy);
+    if (m > 0.32) { e.ox *= 0.32 / m; e.oy *= 0.32 / m; }
+  }
+}
+
+interface Habit { drink: boolean; nap: boolean; play: boolean; at: number }
+const habits = new Map<number, Habit>();
+const WET_GROUND: Record<string, boolean> = { water: true, ocean: true };
+/** What an animal does when it stands still: drinks when it is at the water, naps in the shade at noon, plays near a toy (found again every second or so). */
+function habitOf(zoo: Zoo, a: { id: number; x: number; y: number }, t: number): Habit {
+  let h = habits.get(a.id);
+  if (!h) { trim(habits); h = { drink: false, nap: false, play: false, at: -9 }; habits.set(a.id, h); }
+  if (t - h.at < 1.1 + (a.id % 5) * 0.1) return h;
+  h.at = t;
+  let wet = false;
+  for (let dy = -1; dy <= 1 && !wet; dy++) for (let dx = -1; dx <= 1; dx++) if (WET_GROUND[zoo.ground[key(Math.floor(a.x) + dx, Math.floor(a.y) + dy)] ?? '']) { wet = true; break; }
+  let shade = false;
+  let toy = false;
+  for (const it of zoo.items) {
+    if (Math.abs(it.x - a.x) > 3 || Math.abs(it.y - a.y) > 3) continue;
+    const tag = ITEM.get(it.kind)?.tag;
+    if (tag === 'tree' || tag === 'shelter') shade = true;
+    else if (tag === 'toy') toy = true;
+  }
+  const bucket = Math.floor(t / 24 + a.id * 0.19);
+  const r = (n: number) => { let x = Math.imul(a.id * 31 + bucket * 17 + n, 2654435761); x ^= x >>> 15; return ((x >>> 0) % 1000) / 1000; };
+  const noon = zoo.minute > 11 * 60 && zoo.minute < 16 * 60;
+  h.drink = wet && r(1) < 0.5;
+  h.nap = !h.drink && r(2) < (shade && noon ? 0.55 : noon ? 0.14 : 0.07);
+  h.play = toy && r(3) < 0.6;
+  return h;
+}
+
+const nextFx = new Map<number, number>();
+/** Hearts over happy animals, confetti over babies, ripples where one drinks. */
+function animalFx(a: { id: number; baby: boolean; happy: number }, size: number, c: { x: number; y: number }, pose: string, habit: Habit, t: number, zoo: Zoo): void {
+  if (pose === 'walk') {
+    const due = nextFx.get(a.id) ?? 0;
+    if (t >= due && size >= 2 && zoo.minute > 0) {
+      nextFx.set(a.id, t + 0.3 + Math.random() * 0.2);
+      if (dusty(zoo, c)) dust(c.x - 4 + Math.random() * 8, c.y);
+    }
+    return;
+  }
+  const due = nextFx.get(a.id) ?? t + (a.id % 7);
+  if (t < due) { if (!nextFx.has(a.id)) { trim(nextFx); nextFx.set(a.id, due); } return; }
+  if (a.baby) { confetti(c.x, c.y - 14, 4, 8); nextFx.set(a.id, t + 9 + Math.random() * 8); }
+  else if (pose === 'eat' && habit.drink) { splash(c.x + 8, c.y); nextFx.set(a.id, t + 1.8 + Math.random() * 1.5); }
+  else if (pose !== 'sleep' && a.happy > 82) { heartAt(c.x, c.y - 18 - size * 9, 0); nextFx.set(a.id, t + 6 + Math.random() * 9); }
+  else nextFx.set(a.id, t + 3 + Math.random() * 3);
+}
+const DUSTY = new Set(['savanna', 'sand', 'mud', 'rock']);
+function dusty(zoo: Zoo, c: { x: number; y: number }): boolean {
+  const w = fromIso(c.x, c.y);
+  const k = key(Math.floor(w.x), Math.floor(w.y));
+  const p = zoo.paths[k];
+  return p ? p === 'dirt' : DUSTY.has(zoo.ground[k] ?? '');
+}
+const nextDust = new Map<number, number>();
+/** Little puffs of dust under walking feet on dry ground and dirt paths. */
+function walkDust(zoo: Zoo, wx: number, wy: number, c: { x: number; y: number }, id: number, t: number, who: string): void {
+  const k = id * 4 + (who === 'v' ? 1 : 2);
+  const due = nextDust.get(k) ?? 0;
+  if (t < due) return;
+  trim(nextDust);
+  nextDust.set(k, t + 0.28 + Math.random() * 0.2);
+  const key0 = key(Math.floor(wx), Math.floor(wy));
+  const p = zoo.paths[key0];
+  if (p ? p === 'dirt' : DUSTY.has(zoo.ground[key0] ?? '')) dust(c.x - 3 + Math.random() * 6, c.y);
+}
+
 /** What the tanks (tank.ts) need from this file: pictures of animals and things, rings, labels. */
 const tankEnv: TankEnv = {
-  animal: (g, sp, pose, t, scale, live, under) => drawAnimalCached(g, sp, pose, t, 0, 0, scale, false, live, under),
+  animal: (g, sp, pose, t, scale, live, under) => drawAnimalCached(g, sp, pose, t, 0, 0, scale, false, live, 1.5, 0, under),
   body: (sp, under) => {
     const k = `animal${under ? 'u' : ''}:${sp.id}`;
     const b = boundsOf(k, (gg, tt) => { WET.under = under; try { drawAnimal(gg, animalLook(sp), { pose: 'idle', t: tt }, 0, 0, 1, false); } finally { WET.under = false; } });
@@ -274,16 +475,43 @@ export { tankEnv };
 
 type Draw = { d: number; f: () => void };
 
+/** The soft shade a fence leaves on the ground: a dark line under it and a thinner one thrown to the side the sun does not shine from. */
+function fenceShade(g: CanvasRenderingContext2D, c: { x: number; y: number }, hasR: boolean, hasD: boolean, tall: number, sun: Sun): void {
+  g.lineCap = 'round';
+  const stroke = (w: number, a: number, ox: number, oy: number) => {
+    g.strokeStyle = `rgba(28,34,20,${a})`;
+    g.lineWidth = w;
+    g.beginPath();
+    if (hasR) { g.moveTo(c.x + ox, c.y + oy); g.lineTo(c.x + 32 + ox, c.y + 16 + oy); }
+    if (hasD) { g.moveTo(c.x + ox, c.y + oy); g.lineTo(c.x - 32 + ox, c.y + 16 + oy); }
+    if (!hasR && !hasD) { g.moveTo(c.x - 3 + ox, c.y + oy); g.lineTo(c.x + 3 + ox, c.y + oy); }
+    g.stroke();
+  };
+  stroke(5, 0.1, 0, 1.5);
+  if (fancy() && sun.alpha > 0.05) stroke(3, 0.07 + sun.alpha * 0.25, sun.kx * tall * 0.7, 1 + sun.ky * tall * 0.4);
+  g.lineCap = 'butt';
+}
+
 /** The line of fence from the middle of tile (fx, fy) to the middle of its neighbour on the right and the one below. */
 function fenceLines(g: CanvasRenderingContext2D, kind: string, c: { x: number; y: number }, hasR: boolean, hasD: boolean, lone: boolean): void {
   if (hasR || hasD) drawFenceBack(g, kind, c.x, c.y, 1, { n: hasR, w: hasD });
   else if (lone) drawFenceBack(g, kind, c.x, c.y, 1, { n: true });
 }
 
+let profT = 0;
+/** Only when a test has set window.__prof = {}: the time each part of the picture takes (for zoo-play.cjs). */
+const prof = (k: string): void => {
+  const w = window as unknown as { __prof?: Record<string, number> };
+  if (!w.__prof) return;
+  const n = performance.now();
+  w.__prof[k] = (w.__prof[k] ?? 0) + (n - profT);
+  profT = n;
+};
 export function renderZoo(g: CanvasRenderingContext2D, s: Scene, dpr: number): void {
+  if ((window as unknown as { __prof?: unknown }).__prof) profT = performance.now();
   const { zoo, L, cam, size } = s;
   g.setTransform(dpr, 0, 0, dpr, 0, 0);
-  g.fillStyle = '#b9d79a';
+  g.fillStyle = '#80b957';
   g.fillRect(0, 0, size.w, size.h);
   g.setTransform(dpr * cam.zoom, 0, 0, dpr * cam.zoom, dpr * (size.w / 2 - cam.x * cam.zoom), dpr * (size.h / 2 - cam.y * cam.zoom));
   const v = visible(cam, size, 3);
@@ -306,20 +534,25 @@ export function renderZoo(g: CanvasRenderingContext2D, s: Scene, dpr: number): v
     }
   }
 
-  // ground
+  // ground: baked chunks (blended, with shores and kerbs), the live water on top, and the low wall along the edge of the land
   const drawn: Draw[] = [];
+  const lb = landBounds(zoo.land);
+  drawGround(g, {
+    kindAt: (x, y) => {
+      if (!isOwned(x, y)) return outsideKind(x, y);
+      const k = key(x, y);
+      if (tks.floor.has(k)) return 'grass'; // the floor of a tank is drawn with the tank (tank.ts)
+      const path = zoo.paths[k];
+      return path ? pathArtOf(zoo, path, PATH_ART[path]) : GROUND_ART[zoo.ground[k] ?? 'grass'];
+    },
+  }, { px: { x0: cam.x - size.w / (2 * cam.zoom) - 8, y0: cam.y - size.h / (2 * cam.zoom) - 8, x1: cam.x + size.w / (2 * cam.zoom) + 8, y1: cam.y + size.h / (2 * cam.zoom) + 8 }, land: lb, t: s.t, far, zoom: cam.zoom, water: (x, y, art) => waterLive(g, x, y, art, s.t) });
+  prof('ground');
+  const sun = sunAt(zoo.minute);
+  shadowFrame(sun, zoo.minute);
   for (let y = Math.max(v.y0, L.minY - 1); y <= Math.min(v.y1, L.minY + L.h); y++) {
     for (let x = Math.max(v.x0, L.minX - 1); x <= Math.min(v.x1, L.minX + L.w); x++) {
       if (!isOwned(x, y)) continue;
-      const k = key(x, y);
-      const terr = zoo.ground[k] ?? 'grass';
-      const path = zoo.paths[k];
-      if (tks.floor.has(k)) { /* the floor of a tank is drawn with the tank (tank.ts) */ } else if (far) {
-        diamond(g, x, y);
-        g.fillStyle = path ? terrainColour(PATH_ART[path]) : terrainColour(GROUND_ART[terr]);
-        g.fill();
-      } else groundTile(g, path ? pathArtOf(zoo, path, PATH_ART[path]) : GROUND_ART[terr], x, y, s.t);
-      if (path) tintPath(g, zoo, x, y);
+      if (zoo.paths[key(x, y)] && !tks.floor.has(key(x, y))) tintPath(g, zoo, x, y); // the theme's tint over the baked path
       // the low wall along the edge of the land
       if (!isOwned(x + 1, y) || !isOwned(x, y + 1) || !isOwned(x - 1, y) || !isOwned(x, y - 1)) {
         const edges: Array<[number, number, number, number, boolean]> = [];
@@ -330,20 +563,12 @@ export function renderZoo(g: CanvasRenderingContext2D, s: Scene, dpr: number): v
         for (const [ax, ay, bx, by, back] of edges) {
           const a = toIso(ax, ay);
           const b = toIso(bx, by);
-          drawn.push({ d: ax + ay + bx + by - (back ? 4 : 0) + 0.2, f: () => {
-            g.beginPath();
-            g.moveTo(a.x, a.y); g.lineTo(b.x, b.y); g.lineTo(b.x, b.y - 9); g.lineTo(a.x, a.y - 9);
-            g.closePath();
-            g.fillStyle = '#c9b48d';
-            g.fill();
-            g.strokeStyle = '#8f7a55';
-            g.lineWidth = 1;
-            g.stroke();
-          } });
+          drawn.push({ d: ax + ay + bx + by - (back ? 4 : 0) + 0.2, f: () => wallPiece(g, a, b, back, sun) });
         }
       }
     }
   }
+  prof('walls');
   // litter
   if (!far) for (const [k, n] of Object.entries(zoo.litter)) {
     const [lx, ly] = k.split(',').map(Number);
@@ -393,21 +618,25 @@ export function renderZoo(g: CanvasRenderingContext2D, s: Scene, dpr: number): v
         // a gate: two posts and a bar over the opening, and the fence goes on at both sides
         const along: Array<[number, number]> = hasL || hasR ? [[0.5, 0], [-0.5, 0]] : [[0, 0.5], [0, -0.5]];
         const pts = along.map(([dx, dy]) => toIso(fx + 0.5 + dx, fy + 0.5 + dy));
+        fenceShade(g, c, hasR, hasD, info.tall, sun);
         gateFrame(g, pts[0], pts[1], info.tall);
         if (hasR || hasD) fenceLines(g, art, c, hasR && !zoo.fences[key(fx + 1, fy)]?.gate, hasD && !zoo.fences[key(fx, fy + 1)]?.gate, false);
         return;
       }
+      fenceShade(g, c, hasR, hasD, info.tall, sun);
       fenceLines(g, art, c, hasR, hasD, !hasL && !hasU);
     } });
   }
-  // things
+  // things (each with its soft occlusion and its cast shadow; trees sway, food stalls steam)
   for (const it of zoo.items) {
     const def = ITEM.get(it.kind);
     if (!def) continue;
     if (it.x > v.x1 || it.y > v.y1 || it.x + def.w < v.x0 - 2 || it.y + def.h < v.y0 - 4) continue;
     if (tks.items.has(it.id)) continue; // coral and the like inside a tank are drawn in the water
     drawn.push({ d: it.x + def.w + it.y + def.h - 1.1, f: () => {
-      drawThing(g, def, it.x, it.y, s.t, zoo);
+      if (!far) thingShadow(g, def, it.x, it.y, sun);
+      drawThing(g, def, it.x, it.y, s.t, it.id, zoo);
+      if (!far) thingLife(def, it, s.t);
       if (s.selected?.type === 'item' && s.selected.id === it.id) outline(g, it.x, it.y, def.w, def.h, '#ffeb3b');
     } });
   }
@@ -416,55 +645,92 @@ export function renderZoo(g: CanvasRenderingContext2D, s: Scene, dpr: number): v
     const gate = ITEM.get('entrance-gate');
     drawn.push({ d: ENTRANCE.x + ENTRANCE.y + 1.9, f: () => drawEntrance(g, s.t, gate, zoo) });
   }
-  // animals (a pose by what they are doing, and sleeping at night)
+  // animals and guests: spread a little where they crowd each other, then drawn with their shadow
+  let blobs = 0;
+  const res = !fancy() || cam.zoom < 0.6 ? 1 : cam.zoom * dpr > 1.25 ? 2 : 1.5;
+  const crowd: Spread[] = [];
+  for (const a of zoo.animals) if (a.x >= v.x0 && a.x <= v.x1 && a.y >= v.y0 && a.y <= v.y1 && !(tks.list.length && inTank(zoo, L, a))) crowd.push({ id: a.id, x: a.x, y: a.y, r: 0.16 + (speciesOf(a.sp)?.size ?? 2) * 0.1 * (a.baby ? 0.6 : 1), ox: 0, oy: 0 });
+  for (const p of zoo.visitors) if (p.x >= v.x0 && p.x <= v.x1 && p.y >= v.y0 && p.y <= v.y1) crowd.push({ id: -p.id, x: p.x, y: p.y, r: 0.2, ox: 0, oy: 0 });
+  spread(crowd);
+  const off = new Map<number, Spread>();
+  for (const c of crowd) off.set(c.id, c);
   for (const a of zoo.animals) {
     if (a.x < v.x0 || a.x > v.x1 || a.y < v.y0 || a.y > v.y1) continue;
     const sp = speciesOf(a.sp);
     if (!sp) continue;
     if (tks.list.length && inTank(zoo, L, a)) continue; // swimming in a tank (tank.ts)
-    const c = toIso(a.x, a.y);
+    const o = off.get(a.id);
+    const wx = a.x + (o?.ox ?? 0);
+    const wy = a.y + (o?.oy ?? 0);
+    const c = toIso(wx, wy);
     const moving = a.wait <= 0;
-    drawn.push({ d: a.x + a.y, f: () => {
+    drawn.push({ d: wx + wy, f: () => {
       const sc = a.baby ? 0.6 : 1;
-      const eating = !moving && ((Math.floor(s.t / 5) + a.id) % 4 === 0);
-      const pose = moving ? 'walk' : isAsleep(sp.id, zoo.minute) && !(s.selected?.type === 'animal' && s.selected.id === a.id) ? 'sleep' : eating ? 'eat' : 'idle';
-      drawAnimalCached(g, sp, pose, s.t + a.id * 0.37, c.x, c.y, sc, a.dir < 0, cam.zoom > 1.25);
+      const isSel = s.selected?.type === 'animal' && s.selected.id === a.id;
+      const habit = habitOf(zoo, a, s.t);
+      let pose: 'idle' | 'walk' | 'eat' | 'sleep' = 'idle';
+      if (moving) pose = 'walk';
+      else if (isAsleep(sp.id, zoo.minute) && !isSel) pose = 'sleep';
+      else if (!isSel && habit.nap) pose = 'sleep';
+      else if (habit.drink || (Math.floor(s.t / 5) + a.id) % 4 === 0) pose = 'eat';
+      // a look round now and then while standing
+      const turn = pose === 'idle' && Math.floor(s.t / 7 + a.id * 0.37) % 5 === 0 && (s.t / 7 + a.id * 0.37) % 1 > 0.35;
+      const hop = habit.play && pose !== 'walk' ? Math.abs(Math.sin(s.t * 5 + a.id)) * 3 * sc : 0;
+      if (!far && blobs++ < 90) blobShadow(g, c.x, c.y, (6 + sp.size * 6) * sc, (10 + sp.size * 9) * sc, sun);
+      drawAnimalCached(g, sp, pose, s.t + a.id * 0.37, c.x, c.y - hop, sc, a.dir < 0 !== turn, cam.zoom > 2, res, a.id);
       if (s.selected?.type === 'animal' && s.selected.id === a.id) ring(g, c.x, c.y, 16 + sp.size * 3, '#ffeb3b');
       if (a.name && !far && (cam.zoom >= 1.2 || (s.selected?.type === 'animal' && s.selected.id === a.id))) label(g, c.x, c.y + 14, a.name, '#6a4b1e');
       // an animal shows only two bars (health and happiness), no mood pictures: always when zoomed in, else when it needs care
       if (!far && (cam.zoom >= 1.1 || a.health < 60 || a.happy < 40 || a.ill || (s.selected?.type === 'animal' && s.selected.id === a.id))) animalBars(g, a, c.x, c.y - 20 - sp.size * 9);
+      if (!far && fancy()) animalFx(a, sp.size, c, pose, habit, s.t, zoo);
     } });
   }
   // guests (a crowd of more than 90 on the screen: the rest are little dots, so that a full zoo stays quick)
   let shown = 0;
   for (const p of zoo.visitors) {
     if (p.x < v.x0 || p.x > v.x1 || p.y < v.y0 || p.y > v.y1) continue;
-    const c = toIso(p.x, p.y);
+    const o = off.get(-p.id);
+    const wx = p.x + (o?.ox ?? 0);
+    const wy = p.y + (o?.oy ?? 0);
+    const c = toIso(wx, wy);
     if (++shown > 90 && s.selected?.type !== 'visitor') {
-      drawn.push({ d: p.x + p.y + 0.01, f: () => { g.fillStyle = p.look.shirt; g.fillRect(c.x - 2.5, c.y - 12, 5, 10); g.fillStyle = p.look.skin; g.fillRect(c.x - 2.5, c.y - 17, 5, 5); } });
+      drawn.push({ d: wx + wy + 0.01, f: () => { g.fillStyle = p.look.shirt; g.fillRect(c.x - 2.5, c.y - 12, 5, 10); g.fillStyle = p.look.skin; g.fillRect(c.x - 2.5, c.y - 17, 5, 5); } });
       continue;
     }
-    drawn.push({ d: p.x + p.y + 0.01, f: () => {
+    drawn.push({ d: wx + wy + 0.01, f: () => {
       const act = actOf(zoo, p);
-      drawVisitor(g, artLook(p.id, p.look), { pose: POSE_OF[act] ?? 'stand', t: s.t + p.id * 0.31, face: p.face, carry: p.carry }, c.x, c.y, PEOPLE_SCALE, p.dir < 0);
+      const pose = POSE_OF[act] ?? 'stand';
+      const look = artLook(p.id, p.look);
+      if (!far && blobs++ < 90) blobShadow(g, c.x, c.y, 7.5, personHeight(look) * PEOPLE_SCALE, sun);
+      drawPersonCached(g, `v${p.id}`, pose, s.t + p.id * 0.31, p.face, p.carry, c.x, c.y, p.dir < 0, res, look.child ? 2 : look.elder ? 1 : 0, personHeight(look), (gg, tt) => drawVisitor(gg, look, { pose, t: tt, face: p.face, carry: p.carry }, 0, 0, 1, false));
       if (s.selected?.type === 'visitor' && s.selected.id === p.id) ring(g, c.x, c.y, 12, '#ffeb3b');
+      if (!far && fancy() && pose === 'walk') walkDust(zoo, wx, wy, c, p.id, s.t, 'v');
     } });
   }
   // the holiday decorations, Easter eggs, the school bus and the patient of the conservation centre
-  for (const d of extraDrawables(g, s, v, { animal: (sp, x, y, t, asleep) => drawAnimalCached(g, sp, asleep ? 'sleep' : 'idle', t, x, y, 1, false, false) })) drawn.push(d);
+  for (const d of extraDrawables(g, s, v, { animal: (sp, x, y, t, asleep) => drawAnimalCached(g, sp, asleep ? 'sleep' : 'idle', t, x, y, 1, false, false, 1.5, 0) })) drawn.push(d);
   for (const m of zoo.staff) {
     if (m.off || m.x < v.x0 || m.x > v.x1 || m.y < v.y0 || m.y > v.y1) continue;
     const c = toIso(m.x, m.y);
     drawn.push({ d: m.x + m.y + 0.02, f: () => {
-      const frame = { pose: (m.route.length ? 'walk' : m.busy > 0 && m.job && m.job.type !== 'wander' && m.job.type !== 'mind' ? 'work' : 'stand') as PersonPose, t: s.t + m.id * 0.29, bubble: (zoo.strike ? 'tired' : undefined) as BubbleIcon | undefined };
-      if (isCrew(m.kind)) drawCrew(g, m.kind as CrewRole, frame, c.x, c.y, PEOPLE_SCALE, m.dir < 0, m.face);
-      else drawStaff(g, staffRole(m.kind as Exclude<StaffKind, CrewRole>, m.face), frame, c.x, c.y, PEOPLE_SCALE, m.dir < 0, logoHex(zoo));
+      const pose = m.route.length ? 'walk' : m.busy > 0 && m.job && m.job.type !== 'wander' && m.job.type !== 'mind' ? 'work' : 'stand';
+      const role = isCrew(m.kind) ? staffRole('attendant', m.face) : staffRole(m.kind as Exclude<StaffKind, CrewRole>, m.face);
+      const logo = logoHex(zoo);
+      if (!far && blobs++ < 90) blobShadow(g, c.x, c.y, 7.5, 46 * PEOPLE_SCALE, sun);
+      if (isCrew(m.kind)) drawCrew(g, m.kind as CrewRole, { pose: pose as PersonPose, t: s.t + m.id * 0.29, bubble: (zoo.strike ? 'tired' : undefined) as BubbleIcon | undefined }, c.x, c.y, PEOPLE_SCALE, m.dir < 0, m.face);
+      else if (zoo.strike) drawStaff(g, role, { pose, t: s.t + m.id * 0.29, bubble: 'tired' }, c.x, c.y, PEOPLE_SCALE, m.dir < 0, logo);
+      else drawPersonCached(g, `s${m.id}:${logo ?? ''}`, pose, s.t + m.id * 0.29, undefined, null, c.x, c.y, m.dir < 0, res, 3, role === 'entertainer' ? 62 : 46, (gg, tt) => drawStaff(gg, role, { pose, t: tt }, 0, 0, 1, false, logo));
       if (s.selected?.type === 'staff' && s.selected.id === m.id) ring(g, c.x, c.y, 12, '#ffeb3b');
+      if (!far && fancy() && pose === 'walk') walkDust(zoo, m.x, m.y, c, -m.id, s.t, 's');
     } });
   }
+  prof('build');
   pushTanks(drawn, g, tankEnv, { zoo, L, t: s.t, far, zoom: cam.zoom, selected: s.selected, v });
   drawn.sort((a, b) => a.d - b.d);
   for (const d of drawn) d.f();
+  prof('objects');
+  if (!far) drawParticles(g, s.t);
+  prof('particles');
 
   // thoughts over everything (not when far): a picture as big on the screen as a finger can read; they fade in and out
   if (!far) {
@@ -511,7 +777,7 @@ export function renderZoo(g: CanvasRenderingContext2D, s: Scene, dpr: number): v
     const def = s.ghost.kind ? ITEM.get(s.ghost.kind) : undefined;
     if (def && !far) {
       g.globalAlpha = 0.7;
-      drawThing(g, def, s.ghost.x, s.ghost.y, s.t, zoo);
+      drawThing(g, def, s.ghost.x, s.ghost.y, s.t, 0, zoo);
       g.globalAlpha = 1;
     }
     outline(g, s.ghost.x, s.ghost.y, s.ghost.w, s.ghost.h, s.ghost.ok ? '#43a047' : '#e53935', true);
@@ -556,42 +822,73 @@ export function renderZoo(g: CanvasRenderingContext2D, s: Scene, dpr: number): v
     g.globalAlpha = 1;
   }
 
-  // light: night, lamps, the season
+  prof('thoughts');
+  // light: the colour of the hour (multiplied over everything), the season, the weather, lamps, a soft dark rim
   g.setTransform(dpr, 0, 0, dpr, 0, 0);
   const season = seasonOf(zoo.day);
+  const lc = lightAt(zoo.minute);
+  if (lc[0] < 252 || lc[1] < 252 || lc[2] < 252) {
+    g.globalCompositeOperation = 'multiply';
+    g.fillStyle = `rgb(${Math.round(lc[0])},${Math.round(lc[1])},${Math.round(lc[2])})`;
+    g.fillRect(0, 0, size.w, size.h);
+    g.globalCompositeOperation = 'source-over';
+  }
   const tint = ['rgba(150,255,150,0.03)', 'rgba(255,225,110,0.05)', 'rgba(210,120,40,0.07)', 'rgba(170,205,255,0.1)'][season];
   g.fillStyle = tint;
   g.fillRect(0, 0, size.w, size.h);
-  // dusk and dawn: a warm glow
-  const m = zoo.minute;
-  const glow = m >= 17 * 60 && m < 19.5 * 60 ? Math.min(1, (m - 17 * 60) / 60) * Math.min(1, (19.5 * 60 - m) / 45) : m >= 5 * 60 && m < 7.5 * 60 ? Math.min(1, (m - 5 * 60) / 45) * Math.min(1, (7.5 * 60 - m) / 60) : 0;
-  if (glow > 0.01) {
-    g.fillStyle = `rgba(255,150,60,${glow * 0.14})`;
-    g.fillRect(0, 0, size.w, size.h);
-  }
   weatherFx(g, s);
-  const na = nightAlpha(zoo.minute);
-  if (na > 0.01) {
-    g.fillStyle = `rgba(12,20,60,${na})`;
-    g.fillRect(0, 0, size.w, size.h);
+  const na = darkness(zoo.minute);
+  if (fancy()) drawVignette(g, size.w, size.h, 0.2 + na * 0.3);
+  if (na > 0.05) {
     g.globalCompositeOperation = 'lighter';
     for (const it of zoo.items) {
-      if (ITEM.get(it.kind)?.tag !== 'lamp') continue;
-      const c = toIso(it.x + 0.5, it.y + 0.5);
+      const def = ITEM.get(it.kind);
+      if (!def) continue;
+      const lamp = def.tag === 'lamp';
+      if (!lamp && !(fancy() && def.building && na > 0.2)) continue;
+      const c = toIso(it.x + def.w / 2, it.y + def.h / 2);
       const sx = (c.x - cam.x) * cam.zoom + size.w / 2;
-      const sy = (c.y - 30 - cam.y) * cam.zoom + size.h / 2;
-      if (sx < -100 || sy < -100 || sx > size.w + 100 || sy > size.h + 100) continue;
-      const r = 70 * cam.zoom;
-      const grad = g.createRadialGradient(sx, sy, 2, sx, sy, r);
-      grad.addColorStop(0, `rgba(255,220,120,${na * 0.9})`);
-      grad.addColorStop(1, 'rgba(255,220,120,0)');
-      g.fillStyle = grad;
-      g.fillRect(sx - r, sy - r, r * 2, r * 2);
+      const sy = (c.y - cam.y) * cam.zoom + size.h / 2;
+      if (sx < -140 || sy < -140 || sx > size.w + 140 || sy > size.h + 140) continue;
+      if (lamp) {
+        // a warm pool of light on the ground and the glow of the lamp itself
+        if (fancy()) {
+          const pr = 96 * cam.zoom;
+          g.save();
+          g.translate(sx, sy);
+          g.scale(1, 0.55);
+          const pool = g.createRadialGradient(0, 0, 2, 0, 0, pr);
+          pool.addColorStop(0, `rgba(255,190,90,${na * 0.5})`);
+          pool.addColorStop(0.6, `rgba(255,170,70,${na * 0.18})`);
+          pool.addColorStop(1, 'rgba(255,170,70,0)');
+          g.fillStyle = pool;
+          g.fillRect(-pr, -pr, pr * 2, pr * 2);
+          g.restore();
+        }
+        const r = 46 * cam.zoom;
+        const hy = sy - 30 * cam.zoom;
+        const grad = g.createRadialGradient(sx, hy, 1, sx, hy, r);
+        grad.addColorStop(0, `rgba(255,226,140,${na * 0.95})`);
+        grad.addColorStop(0.35, `rgba(255,200,100,${na * 0.35})`);
+        grad.addColorStop(1, 'rgba(255,200,100,0)');
+        g.fillStyle = grad;
+        g.fillRect(sx - r, hy - r, r * 2, r * 2);
+      } else {
+        // lit windows: a faint warm glow over a building
+        const r = 34 * cam.zoom * Math.max(1, Math.sqrt(def.w * def.h) * 0.7);
+        const hy = sy - 14 * cam.zoom;
+        const grad = g.createRadialGradient(sx, hy, 1, sx, hy, r);
+        grad.addColorStop(0, `rgba(255,200,110,${na * 0.26})`);
+        grad.addColorStop(1, 'rgba(255,200,110,0)');
+        g.fillStyle = grad;
+        g.fillRect(sx - r, hy - r, r * 2, r * 2);
+      }
     }
     for (const tk of tks.list) glowAtNight(g, tk, cam, size, na); // a tank is lit from inside
     g.globalCompositeOperation = 'source-over';
   }
   drawSky(g, s, na);
+  prof('light');
 }
 
 /** Only a picture: a few drifting specks for the weather (around forty, so a phone does not mind). */
@@ -632,20 +929,104 @@ function weatherFx(g: CanvasRenderingContext2D, s: Scene): void {
   if (w === 'rain') g.stroke();
 }
 
-/** A gate in a fence: two posts and a bar over the opening, between two points on the ground. */
+/** The bounds (in tiles) of the land that belongs to the zoo (found again only when the number of blocks changes). */
+let boundsKey = '';
+let bounds = { x0: 0, y0: 0, x1: 12, y1: 12 };
+function landBounds(land: string[]): { x0: number; y0: number; x1: number; y1: number } {
+  const k = `${land.length}:${land[land.length - 1]}`;
+  if (k === boundsKey) return bounds;
+  boundsKey = k;
+  let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+  for (const b of land) {
+    const [bx, by] = b.split(',').map(Number);
+    x0 = Math.min(x0, bx * 12); y0 = Math.min(y0, by * 12); x1 = Math.max(x1, bx * 12 + 12); y1 = Math.max(y1, by * 12 + 12);
+  }
+  bounds = x0 > x1 ? { x0: 0, y0: 0, x1: 12, y1: 12 } : { x0, y0, x1, y1 };
+  return bounds;
+}
+
+/** A piece of the low stone wall round the zoo: a lit or a shaded face, a pale cap, mortar and a soft shade on the grass. */
+function wallPiece(g: CanvasRenderingContext2D, a: { x: number; y: number }, b: { x: number; y: number }, back: boolean, sun: Sun): void {
+  const h = 10;
+  const lit = (b.y - a.y) * (b.x - a.x) > 0;
+  if (!back) {
+    g.strokeStyle = `rgba(30,36,20,${0.1 + sun.alpha * 0.3})`;
+    g.lineWidth = 6;
+    g.lineCap = 'round';
+    g.beginPath(); g.moveTo(a.x, a.y + 2.5); g.lineTo(b.x, b.y + 2.5); g.stroke();
+    g.lineCap = 'butt';
+  }
+  g.beginPath();
+  g.moveTo(a.x, a.y); g.lineTo(b.x, b.y); g.lineTo(b.x, b.y - h); g.lineTo(a.x, a.y - h);
+  g.closePath();
+  const grad = g.createLinearGradient(0, Math.min(a.y, b.y) - h, 0, Math.max(a.y, b.y));
+  grad.addColorStop(0, lit ? '#e3d3ae' : '#c9b78f');
+  grad.addColorStop(1, lit ? '#c4ae84' : '#a89570');
+  g.fillStyle = grad;
+  g.fill();
+  g.strokeStyle = '#8a7650';
+  g.lineWidth = 0.8;
+  g.stroke();
+  // pale cap
+  g.strokeStyle = lit ? '#f4e8c8' : '#dccfaa';
+  g.lineWidth = 2.2;
+  g.beginPath(); g.moveTo(a.x, a.y - h); g.lineTo(b.x, b.y - h); g.stroke();
+  // mortar
+  g.strokeStyle = 'rgba(100,80,50,0.35)';
+  g.lineWidth = 0.7;
+  g.beginPath();
+  g.moveTo(a.x, a.y - h / 2); g.lineTo(b.x, b.y - h / 2);
+  const n = 4;
+  for (let i = 1; i < n; i++) { const f = i / n; const x = a.x + (b.x - a.x) * f; const y = a.y + (b.y - a.y) * f; const y0 = y - (i % 2 ? h / 2 : 0); g.moveTo(x, y0); g.lineTo(x, y0 - h / 2); }
+  g.stroke();
+}
+
+/** A gate in a fence: two thick posts with round caps, a top rail and a door leaf standing a little open, between two points on the ground. */
 function gateFrame(g: CanvasRenderingContext2D, a: { x: number; y: number }, b: { x: number; y: number }, tall: number): void {
-  const posts = Math.max(18, Math.min(30, tall));
-  g.strokeStyle = '#d9a441';
-  g.lineWidth = 4;
-  g.beginPath();
-  for (const p of [a, b]) { g.moveTo(p.x, p.y); g.lineTo(p.x, p.y - posts); }
-  g.moveTo(a.x, a.y - posts); g.lineTo(b.x, b.y - posts);
-  g.stroke();
-  g.lineWidth = 2;
-  g.strokeStyle = '#8d5a2b';
-  g.beginPath();
-  g.moveTo(a.x, a.y - posts * 0.5); g.lineTo(b.x, b.y - posts * 0.5);
-  g.stroke();
+  const posts = Math.max(20, Math.min(32, tall + 4));
+  g.save();
+  g.lineCap = 'round';
+  // the door leaf: rails and a brace, hinged on the first post and swung out a little
+  const dx = b.x - a.x;
+  const dy = b.y - a.y;
+  const open = 0.2;
+  const lx = a.x + dx * 0.9;
+  const ly = a.y + dy * 0.9 + 6 * open * 10;
+  g.strokeStyle = 'rgba(30,36,20,0.18)';
+  g.lineWidth = 5;
+  g.beginPath(); g.moveTo(a.x, a.y + 1); g.lineTo(b.x, b.y + 1); g.stroke();
+  g.strokeStyle = '#c98f2e';
+  g.lineWidth = 2.2;
+  for (const f of [0.22, 0.52, 0.82]) {
+    g.beginPath();
+    g.moveTo(a.x, a.y - posts * f);
+    g.lineTo(a.x + (lx - a.x) * 0.95, a.y - posts * f + (ly - a.y) * 0.95 - 0 * f);
+    g.stroke();
+  }
+  g.strokeStyle = '#a56f22';
+  g.lineWidth = 1.5;
+  g.beginPath(); g.moveTo(a.x, a.y - 2); g.lineTo(a.x + (lx - a.x) * 0.95, a.y - posts * 0.82 + (ly - a.y) * 0.95); g.stroke();
+  // top rail over the opening
+  g.strokeStyle = '#e0a83e';
+  g.lineWidth = 3.2;
+  g.beginPath(); g.moveTo(a.x, a.y - posts - 1); g.lineTo(b.x, b.y - posts - 1); g.stroke();
+  g.strokeStyle = '#f6d27a';
+  g.lineWidth = 1;
+  g.beginPath(); g.moveTo(a.x, a.y - posts - 2); g.lineTo(b.x, b.y - posts - 2); g.stroke();
+  // the two posts, lit on the left, with a round cap
+  for (const p of [a, b]) {
+    g.strokeStyle = '#a8731f';
+    g.lineWidth = 5;
+    g.beginPath(); g.moveTo(p.x, p.y); g.lineTo(p.x, p.y - posts); g.stroke();
+    g.strokeStyle = '#e2ac48';
+    g.lineWidth = 2;
+    g.beginPath(); g.moveTo(p.x - 1, p.y - 1); g.lineTo(p.x - 1, p.y - posts + 1); g.stroke();
+    g.fillStyle = '#f0c25e';
+    g.beginPath(); g.arc(p.x, p.y - posts - 1.5, 3.2, 0, Math.PI * 2); g.fill();
+    g.fillStyle = 'rgba(255,255,255,0.55)';
+    g.beginPath(); g.arc(p.x - 1, p.y - posts - 2.6, 1.1, 0, Math.PI * 2); g.fill();
+  }
+  g.restore();
 }
 
 /** The gate of the zoo (a 3 by 1 building of the art part) across the entrance tile. */

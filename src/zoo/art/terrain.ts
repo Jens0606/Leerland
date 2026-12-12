@@ -45,11 +45,15 @@ function clipDiamond(ctx: Ctx): void {
 /** A point in the tile (u, v in 0..1) as picture coordinates. */
 const at = (u: number, v: number): Pt => P(u, v);
 
+/** While on, every tile of a kind has the same base colour (the zoo's ground blends tiles into each other with soft patches instead). */
+let uniform = false;
+export const uniformGround = (on: boolean): void => { uniform = on; };
+
 export function terrainTile(ctx: Ctx, kind: string, seed = 0, t = 0): void {
   const k = (kind in BASE ? kind : 'grass') as TerrainKind;
   const list = BASE[k];
   const r = (n: number) => hash(seed, n, 11);
-  diamond(ctx, list[Math.floor(r(0) * list.length)]);
+  diamond(ctx, uniform ? list[0] : list[Math.floor(r(0) * list.length)]);
   ctx.save();
   clipDiamond(ctx);
   const base = list[0];
