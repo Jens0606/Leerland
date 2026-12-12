@@ -41,7 +41,37 @@ export interface VisitorLook {
   kid: boolean;
   /** 0 none, 1 cap, 2 sun hat */
   hat: 0 | 1 | 2;
+  /** more detail for the code-drawn sprite (all optional: an old look still draws) */
+  hairStyle?: string;
+  dress?: boolean;
+  shorts?: boolean;
+  /** 0 none, 1 glasses, 2 sunglasses */
+  glasses?: 0 | 1 | 2;
+  /** backpack colour */
+  bag?: string;
+  hatKind?: 'none' | 'cap' | 'sun' | 'beanie' | 'straw' | 'school';
+  hatColour?: string;
+  /** an open jacket over the shirt */
+  jacket?: string;
+  stripe?: string;
+  shoes?: string;
+  elder?: boolean;
+  heavy?: boolean;
+  /** what they carry with them */
+  acc?: 'camera' | 'stick' | 'balloon' | 'pram' | 'clipboard' | 'flag' | 'none';
+  balloon?: string;
 }
+
+/** How a guest feels, drawn as a face. */
+export type Face = 'happy' | 'neutral' | 'sad' | 'angry' | 'tired' | 'excited' | 'scared' | 'love' | 'cry';
+/** The kind of party a guest came with. */
+export type GuestKind = 'solo' | 'family' | 'couple' | 'school' | 'tourist' | 'elder' | 'pram';
+export type GuestRole = 'adult' | 'child' | 'teacher' | 'elder';
+/** What a guest is doing, to draw it and to say it. */
+export type Act = 'walk' | 'run' | 'stand' | 'look' | 'photo' | 'pose' | 'eat' | 'drink' | 'sit' | 'queue' | 'cheer' | 'cry' | 'wave' | 'throw' | 'toilet' | 'leave' | 'search';
+/** What a guest could be unhappy about (the pressing needs, most urgent first). */
+export type Need = 'toilet' | 'thirst' | 'hunger' | 'tired' | 'queue' | 'lost' | 'crowded' | 'litter' | 'pricey' | 'sadanimals' | 'bored';
+
 
 export interface Placed {
   id: number;
@@ -76,7 +106,7 @@ export interface ZooAnimal {
   dir: 1 | -1;
 }
 
-export type Thought = 'hungry' | 'thirsty' | 'toilet' | 'tired' | 'love' | 'broke' | 'dirty' | 'scared' | 'pricey' | 'bored' | 'happy';
+export type Thought = 'hungry' | 'thirsty' | 'toilet' | 'tired' | 'love' | 'broke' | 'dirty' | 'scared' | 'pricey' | 'bored' | 'happy' | 'lost' | 'crowded' | 'wow' | 'queue' | 'litter' | 'sadanimals' | 'photo' | 'sad' | 'angry';
 
 export type Plan =
   | { type: 'enter' }
@@ -112,6 +142,49 @@ export interface ZooVisitor {
   dir: 1 | -1;
   /** a wander or walk that found no way */
   stuck: number;
+  // ----- feelings (see mood.ts) -----
+  name: string;
+  kind: GuestKind;
+  role: GuestRole;
+  /** the party: guests with the same number came together, and follow the leader */
+  gid: number;
+  /** the id of the guest to follow (0: none) */
+  follow: number;
+  /** the favourite group of animals */
+  fav: Species['group'];
+  /** 0 bored .. 100 amused (what there is to see and do) */
+  fun: number;
+  /** 0 miserable .. 100 delighted: eased towards what the needs and the surroundings say */
+  mood: number;
+  face: Face;
+  /** a short strong feeling (a baby animal: excited) that shows for a while */
+  feel: Face | null;
+  feelLeft: number;
+  /** something done for a moment (cheer, cry, take a photo) */
+  doing: Act | null;
+  doingLeft: number;
+  /** seconds spent waiting in a queue (or for a free place) */
+  wait: number;
+  using: boolean;
+  /** what is queued for (a catalogue tag) */
+  waitFor: string;
+  /** the thing that could not be found or reached ('' none) */
+  lack: string;
+  carry: 'icecream' | 'cup' | 'burger' | 'balloon' | null;
+  carryLeft: number;
+  /** guests close by, and litter close by (looked at every half second) */
+  crowd: number;
+  litterNear: number;
+  envT: number;
+  /** how much dearer the ticket was than the zoo is worth (0 when fair) */
+  priceGap: number;
+  /** seconds left of being sad about sad animals */
+  sadSeen: number;
+  thoughtAge: number;
+  thoughtCool: number;
+  lastNeed: Need | '';
+  /** what the guest paid in the shops (for the card) */
+  spent: number;
 }
 
 export interface ZooStaff {
