@@ -91,7 +91,91 @@ export function reptile(a: A): void {
   if (a.sleep) zzz(a, hx + w * 0.3, cy - h * 1.2, 2.2);
 }
 
+/** Pythons, anacondas, vipers and rattlesnakes rest in a coil with the head raised on top. */
+function coiledSnake(a: A): void {
+  const { ctx, L } = a;
+  const has = a.has;
+  const rattle = has('rattle', 'diamondback');
+  const fat = has('python', 'anaconda');
+  const wid = L * (fat ? 0.27 : 0.23);
+  const w = L * (fat ? 0.5 : 0.42);
+  const sleep = a.sleep;
+  groundShadow(a, w * 1.1, 0, 0.2);
+  const rings = fat ? 3 : 2;
+  const base = a.c1;
+  for (let k = 0; k < rings; k++) {
+    const cy = -wid * 0.75 - k * wid * 0.78;
+    const rx = w * (1 - k * 0.14);
+    const ry = rx * 0.3;
+    ctx.beginPath();
+    ctx.ellipse(0, cy, rx, ry, 0, 0, Math.PI * 2);
+    ctx.strokeStyle = shade(base, 0.8);
+    ctx.lineWidth = wid * 1.12;
+    ctx.stroke();
+    ctx.strokeStyle = k % 2 ? mix(base, a.c2, 0.2) : base;
+    ctx.lineWidth = wid * 0.95;
+    ctx.stroke();
+    // pattern on the front of the loop
+    const n = fat ? 8 : 7;
+    for (let i = 0; i <= n; i++) {
+      const an = (i / n) * Math.PI;
+      const x = Math.cos(an) * rx;
+      const y = cy + Math.sin(an) * ry;
+      if (rattle) {
+        poly(ctx, [[x, y - wid * 0.3], [x + wid * 0.25, y], [x, y + wid * 0.3], [x - wid * 0.25, y]], a.c2);
+      } else ball(ctx, x, y - wid * 0.05, wid * 0.24, a.c2, 0);
+    }
+    // sheen along the top of the loop
+    ctx.beginPath();
+    ctx.ellipse(0, cy - wid * 0.22, rx, ry, 0, Math.PI * 1.05, Math.PI * 1.95);
+    ctx.strokeStyle = 'rgba(255,255,255,0.18)';
+    ctx.lineWidth = wid * 0.2;
+    ctx.stroke();
+  }
+  const topY = -wid * 0.75 - (rings - 1) * wid * 0.78;
+  const sway = Math.sin(a.t * 1.4) * 1.2;
+  // the neck rises from the front of the top loop
+  const dip = a.eat ? Math.max(0, Math.sin(a.t * 1.6)) : 0;
+  const up = sleep ? L * 0.0 : L * (rattle ? 0.5 : 0.42) * (1 - dip * 0.6);
+  const p0: [number, number] = [w * 0.55, topY + wid * 0.15];
+  const hx = w * (sleep ? 0.8 : 0.95) + sway;
+  const hy = sleep ? topY - wid * 0.2 : topY - up;
+  const pts: Array<[number, number]> = [];
+  for (let i = 0; i <= 8; i++) {
+    const u = i / 8;
+    const x = p0[0] + (hx - p0[0]) * u + Math.sin(u * Math.PI) * w * 0.35;
+    const y = p0[1] + (hy - p0[1]) * u;
+    pts.push([x, y]);
+  }
+  for (let i = 0; i < pts.length - 1; i++) {
+    const wd = wid * (0.95 - (i / 8) * 0.25);
+    stroke(ctx, [pts[i], pts[i + 1]], shade(base, 0.8), wd * 1.1);
+    stroke(ctx, [pts[i], pts[i + 1]], i % 2 ? mix(base, a.c2, 0.15) : base, wd);
+  }
+  // head
+  const hp = pts[pts.length - 1];
+  const hw = wid * (rattle || has('viper', 'adder') ? 0.7 : 0.62);
+  blob(ctx, [[hp[0] - hw * 0.7, hp[1] - hw * 0.5], [hp[0] + hw * 0.8, hp[1] - hw * 0.7], [hp[0] + hw * 1.8, hp[1] - hw * 0.05], [hp[0] + hw * 0.9, hp[1] + hw * 0.6], [hp[0] - hw * 0.7, hp[1] + hw * 0.6]], base, 'rgba(0,0,0,0.25)');
+  if (rattle) stroke(ctx, [[hp[0] - hw * 0.2, hp[1] - hw * 0.4], [hp[0] + hw * 1.2, hp[1] + hw * 0.1]], shade(base, 0.5), Math.max(0.8, hw * 0.2));
+  eye(a, hp[0] + hw * 0.7, hp[1] - hw * 0.15, Math.max(1, hw * 0.24), '#111', '#e8c040');
+  if (!sleep && Math.sin(a.t * 4) > 0.1) {
+    const tx = hp[0] + hw * 1.8;
+    stroke(ctx, [[tx, hp[1] + hw * 0.1], [tx + hw * 0.9, hp[1] + hw * 0.1]], '#d8304a', 0.9);
+    stroke(ctx, [[tx + hw * 0.9, hp[1] + hw * 0.1], [tx + hw * 1.3, hp[1] - hw * 0.2]], '#d8304a', 0.9);
+    stroke(ctx, [[tx + hw * 0.9, hp[1] + hw * 0.1], [tx + hw * 1.3, hp[1] + hw * 0.4]], '#d8304a', 0.9);
+  }
+  if (rattle) {
+    // the tail comes up on the other side with a rattle that shakes
+    const tx = -w * 0.85;
+    const ty = -wid * 0.9;
+    stroke(ctx, [[tx, ty], [tx - wid * 0.2, ty - wid * 0.9]], base, wid * 0.4);
+    for (let i = 0; i < 4; i++) oval(ctx, tx - wid * 0.2 - i * 0.6 + Math.sin(a.t * 45 + i) * 0.5, ty - wid * (1.0 + i * 0.5), wid * 0.26, wid * 0.3, i % 2 ? '#e8dcc0' : '#d4c8a8', 0);
+  }
+  if (sleep) zzz(a, hp[0] + hw, hp[1] - hw * 2, 2);
+}
+
 export function snake(a: A): void {
+  if (!a.walk && a.has('python', 'anaconda', 'rattle', 'diamondback', 'adder', 'puff')) return coiledSnake(a);
   const { ctx, L } = a;
   const has = a.has;
   const cobra = has('cobra');

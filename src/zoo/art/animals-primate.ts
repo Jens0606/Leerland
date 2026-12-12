@@ -84,9 +84,10 @@ export function primate(a: A): void {
 
 /** Gorilla, chimp, orangutan, gibbon: broad apes on their knuckles (walk) or sitting. */
 export function ape(a: A): void {
+  if (a.has('gibbon', 'siamang')) return gibbon(a);
   const { ctx, L } = a;
   const has = a.has;
-  const gib = has('gibbon', 'siamang');
+  const gib = false;
   const ora = has('orang');
   const r = L * (gib ? 0.27 : has('gorilla') ? 0.34 : 0.3);
   const face = has('gorilla') ? '#2a2420' : ora ? '#7a5a40' : '#c8a080';
@@ -152,6 +153,76 @@ export function ape(a: A): void {
   eye(a, hx + r * 0.35, hy - r * 0.1, Math.max(1, r * 0.1), '#2a1c10');
   stroke(ctx, [[hx + r * 0.8, hy + r * 0.35], [hx + r * 0.3, hy + r * 0.4]], 'rgba(20,10,5,0.7)', 0.9);
   ctx.restore();
+  if (a.sleep) zzz(a, hx + r, hy - r, 2.5);
+}
+
+/** Gibbons and siamangs: slim, very long arms; they swing along a branch when they move. */
+function gibbon(a: A): void {
+  const { ctx, L } = a;
+  const siamang = a.has('siamang');
+  const r = L * 0.24;
+  const pale = '#f2eee4';
+  const faceCol = '#2a2220';
+  const hand = a.has('white-handed') ? pale : shade(a.c1, 0.7);
+  const ph = a.t * 3;
+  const eatNow = a.eat;
+  const head = (hx: number, hy: number): void => {
+    ball(ctx, hx, hy, r * 0.64, a.c1, 0.05);
+    if (a.has('white-handed')) {
+      oval(ctx, hx + r * 0.12, hy + r * 0.02, r * 0.55, r * 0.5, pale, 0);
+      oval(ctx, hx + r * 0.2, hy + r * 0.12, r * 0.42, r * 0.4, faceCol, 0);
+    } else oval(ctx, hx + r * 0.25, hy + r * 0.12, r * 0.42, r * 0.42, '#3a302c', 0);
+    eye(a, hx + r * 0.3, hy - r * 0.02, Math.max(1, r * 0.1), '#f4ecd8');
+    stroke(ctx, [[hx + r * 0.55, hy + r * 0.38], [hx + r * 0.2, hy + r * 0.42]], 'rgba(255,255,255,0.35)', 0.8);
+  };
+  if (a.walk) {
+    // hanging from a branch by the arms, swinging
+    const top = -L * 1.25;
+    const sw = Math.sin(ph);
+    stroke(ctx, [[-L * 0.9, top], [L * 0.9, top]], '#6b4524', Math.max(2, L * 0.07));
+    for (const x of [-0.6, 0.7]) ball(ctx, L * x, top - 2, 3, '#6fae5a', 0);
+    const bx = sw * r * 1.1;
+    const by = top + r * 3.2;
+    groundShadow(a, r * 1.2, bx * 0.5, 0.1);
+    // legs dangle, trailing behind
+    for (const [dx, far] of [[-r * 0.2, true], [r * 0.15, false]] as const) taper(ctx, [bx + dx, by + r * 0.6], [bx + dx - r * 0.6 - sw * r * 0.5, by + r * 2.1], r * 0.4, r * 0.24, far ? shade(a.c1, 0.75) : a.c1);
+    // arms up to the branch
+    for (const [dx, far] of [[-r * 0.5, true], [r * 0.4, false]] as const) {
+      const hx = bx + dx + (far ? -r * 0.9 : r * 1.0) + sw * r * 0.6;
+      taper(ctx, [bx + r * 0.1, by - r * 0.7], [hx, top], r * 0.32, r * 0.22, far ? shade(a.c1, 0.75) : a.c1);
+      ball(ctx, hx, top, r * 0.22, hand, 0);
+    }
+    oval(ctx, bx, by, r * 0.7, r * 1.05, a.c1, 0.1);
+    oval(ctx, bx + r * 0.2, by + r * 0.1, r * 0.4, r * 0.7, a.belly === a.c1 ? shade(a.c1, 1.1) : mix(a.c1, '#cbb090', 0.25), 0.1);
+    head(bx + r * 0.5, by - r * 1.5);
+    return;
+  }
+  const sit = !a.sleep;
+  const cy = -r * (sit ? 1.7 : 1.0);
+  groundShadow(a, r * 1.4);
+  // legs
+  for (const [dx, far] of [[-r * 0.1, true], [r * 0.3, false]] as const) {
+    oval(ctx, dx + r * 0.5, -r * 0.4, r * 0.85, r * 0.36, far ? shade(a.c1, 0.75) : a.c1);
+    ball(ctx, dx + r * 1.2, -r * 0.2, r * 0.22, hand, 0);
+  }
+  // long arms hanging down in front, past the feet
+  const sh: [number, number] = [r * 0.2, cy - r * 0.6];
+  taper(ctx, [r * 0.0, cy - r * 0.6], [-r * 0.5, -r * 0.3], r * 0.3, r * 0.22, shade(a.c1, 0.75));
+  ball(ctx, -r * 0.5, -r * 0.3, r * 0.22, hand, 0);
+  oval(ctx, 0, cy, r * 0.85, r * 1.15, a.c1, 0.1);
+  oval(ctx, r * 0.25, cy + r * 0.1, r * 0.45, r * 0.8, a.belly === a.c1 ? shade(a.c1, 1.1) : mix(a.c1, '#cbb090', 0.25), 0.1);
+  const hy = cy - r * 1.5 + (a.sleep ? r * 0.9 : 0);
+  const hx = r * 0.45 + (a.sleep ? r * 0.2 : 0);
+  if (siamang && !a.sleep) {
+    const puff = eatNow ? 0.5 : 0.35 + Math.sin(a.t * 1.3) * 0.12;
+    ball(ctx, hx + r * 0.2, hy + r * 0.75, r * puff * 1.4, '#c89a90', 0.12);
+  }
+  const hand2: [number, number] = eatNow ? [hx + r * 0.75, hy + r * 0.5] : [r * 1.3, cy + r * 0.7];
+  taper(ctx, sh, [(sh[0] + hand2[0]) / 2 + r * 0.4, (sh[1] + hand2[1]) / 2 + r * 0.2], r * 0.32, r * 0.26, a.c1);
+  taper(ctx, [(sh[0] + hand2[0]) / 2 + r * 0.4, (sh[1] + hand2[1]) / 2 + r * 0.2], hand2, r * 0.26, r * 0.2, a.c1);
+  ball(ctx, hand2[0], hand2[1], r * 0.22, hand, 0);
+  if (eatNow) ball(ctx, hand2[0] + 2, hand2[1] - 1, r * 0.25, '#f2d23a', 0.15);
+  head(hx, hy);
   if (a.sleep) zzz(a, hx + r, hy - r, 2.5);
 }
 
