@@ -206,6 +206,7 @@ export async function deleteProfile(id: string): Promise<void> {
   await tx.objectStore('kv').delete(`farm:${id}`);
   await tx.objectStore('kv').delete(`farm2:${id}`);
   await tx.objectStore('kv').delete(`zoo1:${id}`);
+  await tx.objectStore('kv').delete(`zoo1:${id}:bak`);
   await tx.objectStore('kv').delete(`time:${id}`);
   await tx.objectStore('kv').delete(`chess:${id}`);
   await tx.objectStore('kv').delete(`tasks:${id}`);

@@ -46,7 +46,7 @@ const money = (n: number) => `$${Math.round(n).toLocaleString('en-US')}`;
 
 const WHY: Record<Why, SayKey> = {
   money: 'zooNoMoney', locked: 'zooLockedWhy', blocked: 'zooBlocked', land: 'zooNotYours', entrance: 'zooBlocked', outside: 'zooNotYours', nothing: 'zooNothing', unknown: 'zooNothing',
-  noenclosure: 'zooNeedFence', needwater: 'zooNeedSeaWater', taken: 'zooBlocked', adjacent: 'zooNotYours', full: 'zooBlocked', straddle: 'zooBlocked',
+  noenclosure: 'zooNeedFence', needwater: 'zooNeedSeaWater', taken: 'zooBlocked', adjacent: 'zooNotYours', full: 'zooBlocked', straddle: 'zooBlocked', small: 'zooPlanSmall',
 };
 
 const PIC_FOR_STAFF: Record<string, string> = { keeper: 'paw-prints', cleaner: 'broom', vet: 'hospital', attendant: 'shopping-bags', guide: 'information', entertainer: 'sparkles' };

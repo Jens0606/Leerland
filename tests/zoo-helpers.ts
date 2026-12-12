@@ -8,6 +8,8 @@ export function rich(seed = 7): Zoo {
   const z = newZoo(seed, 0);
   z.dollars = 10_000_000;
   z.bestStars = 5;
+  // (the missions of the first visit pay dollars: the tests of the economy do not want them)
+  z.noMissions = true;
   return z;
 }
 

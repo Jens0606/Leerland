@@ -15,6 +15,12 @@ export const unkey = (k: string): [number, number] => {
 export const blockKey = (x: number, y: number): string => `${Math.floor(x / BLOCK)},${Math.floor(y / BLOCK)}`;
 export const isOwned = (zoo: Pick<Zoo, 'land'>, x: number, y: number): boolean => zoo.land.includes(blockKey(x, y));
 
+/**
+ * What an enclosure is: `aviary` when every piece of its fence is bird mesh, `aquarium` when it is walled with glass all round and
+ * mostly water, `reptile` when it is walled with glass all round and mostly dry ground (a reptile house), else a plain `open` enclosure.
+ */
+export type ExhibitKind = 'open' | 'aviary' | 'aquarium' | 'reptile';
+
 export interface Exhibit {
   /** the number of the enclosure (its position in `Layout.exhibits`) */
   id: number;
@@ -34,6 +40,11 @@ export interface Exhibit {
   /** the weakest fence piece (1 wire/wood, 2 mesh, 3 stone/glass/moat); 3 if no fence (it is bounded by land) */
   weakest: number;
   mesh: boolean;
+  /** every piece of the fence is glass (a gate in a glass wall is glass too) */
+  glass: boolean;
+  /** every piece of the fence is bird mesh */
+  meshAll: boolean;
+  kind: ExhibitKind;
 }
 
 export interface Layout {
@@ -155,7 +166,7 @@ export function buildLayout(zoo: Zoo): Layout {
       return;
     }
     if (tiles.length < 2) return;
-    const ex: Exhibit = { id: L.exhibits.length, tiles: [], gates: [], open: [], terrain: {}, water: false, shelters: 0, enrich: 0, items: [], fence: {}, weakest: 3, mesh: false };
+    const ex: Exhibit = { id: L.exhibits.length, tiles: [], gates: [], open: [], terrain: {}, water: false, shelters: 0, enrich: 0, items: [], fence: {}, weakest: 3, mesh: false, glass: false, meshAll: false, kind: 'open' };
     exOf.set(id, ex.id);
     for (const t of tiles) {
       const x = t % w;
@@ -212,6 +223,15 @@ export function buildLayout(zoo: Zoo): Layout {
         }
       }
     }
+  }
+
+  // what kind of house each enclosure is
+  for (const ex of L.exhibits) {
+    const total = Object.values(ex.fence).reduce((a, b) => a + (b ?? 0), 0);
+    ex.glass = total > 0 && (ex.fence.glass ?? 0) === total;
+    ex.meshAll = total > 0 && (ex.fence.mesh ?? 0) === total;
+    const wet = (ex.terrain.water ?? 0) + (ex.terrain.ocean ?? 0);
+    ex.kind = ex.meshAll ? 'aviary' : ex.glass ? (wet >= ex.tiles.length * 0.5 ? 'aquarium' : 'reptile') : 'open';
   }
 
   // walking

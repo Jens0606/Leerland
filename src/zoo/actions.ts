@@ -1,13 +1,14 @@
 // What the child can do to the zoo: build, buy, hire, sell, erase. Each action checks the rules and
 // the dollars, changes the zoo and hands back a way to undo it. Pure (no screen).
-import { BLOCK, FENCE, GATE_FACTOR, GROUND, ITEM, PATH, RESEARCH_FACTOR, SELL_BACK, BABY_SELL, STAFF, landPrice } from './catalogue';
+import { BLOCK, FENCE, GATE_FACTOR, GROUND, ITEM, PATH, PLAN, PLAN_MAX, RESEARCH_FACTOR, SELL_BACK, BABY_SELL, STAFF, landPrice } from './catalogue';
 import { speciesOf } from './data';
 import { canStandOn } from './habitat';
 import { ENTRANCE, idx, inside, isOwned, key, layoutOf, unkey } from './layout';
-import type { FenceKind, PathKind, StaffKind, Terrain, Zoo, ZooAnimal } from './types';
+import type { FenceKind, PathKind, Placed, StaffKind, Terrain, Zoo, ZooAnimal } from './types';
 
-export type Why = 'money' | 'locked' | 'blocked' | 'land' | 'entrance' | 'outside' | 'nothing' | 'unknown' | 'noenclosure' | 'taken' | 'adjacent' | 'full' | 'straddle' | 'needwater';
-export type Done = { ok: true; cost: number; undo: () => void; warn?: 'mixed' | 'ground' | 'lonely' } | { ok: false; why: Why };
+export type Why = 'money' | 'locked' | 'blocked' | 'land' | 'entrance' | 'outside' | 'nothing' | 'unknown' | 'noenclosure' | 'taken' | 'adjacent' | 'full' | 'straddle' | 'needwater' | 'small';
+/** `undo` puts things back as far as they are still as the action left them, and says whether it did anything. */
+export type Done = { ok: true; cost: number; undo: () => boolean; warn?: 'mixed' | 'ground' | 'lonely' } | { ok: false; why: Why };
 
 export const fail = (why: Why): Done => ({ ok: false, why });
 
@@ -96,25 +97,38 @@ export function quote(zoo: Zoo, b: Brush, tiles: ReadonlyArray<[number, number]>
   return { n, cost: b.type === 'ground' && b.terrain === 'grass' ? 0 : n * brushPrice(b) };
 }
 
-/** Lays a path, a fence, some ground (or erases) on tiles. Tiles that do not fit are skipped; the price is for those that changed. */
+interface Layer { path?: PathKind; fence?: { k: FenceKind; gate?: boolean }; ground?: Terrain }
+interface TileChange { k: string; before: Layer; after: Layer; item?: Placed; paid: number; refund: number }
+
+const layerOf = (zoo: Zoo, k: string): Layer => ({ path: zoo.paths[k], fence: zoo.fences[k], ground: zoo.ground[k] });
+const sameFence = (a?: { k: FenceKind; gate?: boolean }, b?: { k: FenceKind; gate?: boolean }): boolean => (!a && !b) || Boolean(a && b && a.k === b.k && Boolean(a.gate) === Boolean(b.gate));
+const setLayer = (zoo: Zoo, k: string, l: Layer): void => {
+  if (l.path) zoo.paths[k] = l.path; else delete zoo.paths[k];
+  if (l.fence) zoo.fences[k] = l.fence; else delete zoo.fences[k];
+  if (l.ground) zoo.ground[k] = l.ground; else delete zoo.ground[k];
+};
+
+/**
+ * Lays a path, a fence, some ground (or erases) on tiles. Tiles that do not fit are skipped; the price is for those that changed.
+ * The undo only puts back tiles that are still as this action left them (so that it can never make dollars out of nothing).
+ */
 export function paint(zoo: Zoo, b: Brush, tiles: ReadonlyArray<[number, number]>): Done {
   if (b.type !== 'erase' && brushStars(b) > starsFor(zoo) && !zoo.unlocked.includes(brushId(b))) return fail('locked');
   const price = brushPrice(b);
-  const changes: Array<{ k: string; path?: PathKind; fence?: { k: FenceKind; gate?: boolean }; ground?: Terrain; gone: boolean; refund: number }> = [];
-  const undone: Array<() => void> = [];
   let cost = 0;
-  let refund = 0;
-  let any = false;
   let skipped = false;
   // plan first, so that nothing changes when the dollars do not reach
   const todo: Array<[number, number]> = [];
   const L = layoutOf(zoo);
+  const seen = new Set<string>();
   for (const [x, y] of tiles) {
+    const k = key(x, y);
+    if (seen.has(k)) continue;
+    seen.add(k);
     if (!brushOk(zoo, b, x, y)) {
       skipped = true;
       continue;
     }
-    const k = key(x, y);
     if (b.type === 'path') {
       if (zoo.paths[k] === b.kind) continue;
       if (inside(L, x, y) && L.ex[idx(L, x, y)] >= 0) {
@@ -133,79 +147,79 @@ export function paint(zoo: Zoo, b: Brush, tiles: ReadonlyArray<[number, number]>
     todo.push([x, y]);
   }
   if (zoo.dollars < cost) return fail('money');
+  const changes: TileChange[] = [];
+  let refund = 0;
   for (const [x, y] of todo) {
     const k = key(x, y);
-    const before = { path: zoo.paths[k], fence: zoo.fences[k], ground: zoo.ground[k], item: coveredBy(zoo, x, y) };
-    if (b.type === 'path') zoo.paths[k] = b.kind;
-    else if (b.type === 'fence') {
+    const before = layerOf(zoo, k);
+    const ch: TileChange = { k, before, after: {}, paid: 0, refund: 0 };
+    if (b.type === 'path') {
+      zoo.paths[k] = b.kind;
+      ch.paid = price;
+    } else if (b.type === 'fence') {
       zoo.fences[k] = { k: b.kind, ...(b.gate ? { gate: true } : {}) };
       delete zoo.paths[k];
+      ch.paid = price;
     } else if (b.type === 'ground') {
       if (b.terrain === 'grass') delete zoo.ground[k];
       else zoo.ground[k] = b.terrain;
+      ch.paid = b.terrain === 'grass' ? 0 : price;
     } else {
       // erase: a thing first, then a fence, then a path, then the ground
-      if (before.item) {
-        const it = before.item;
-        const def = ITEM.get(it.kind);
+      const it = coveredBy(zoo, x, y);
+      if (it) {
         zoo.items = zoo.items.filter((o) => o.id !== it.id);
-        const back = Math.floor((def?.price ?? 0) * SELL_BACK);
-        refund += back;
-        undone.push(() => {
-          zoo.items.push(it);
-        });
+        ch.item = it;
+        ch.refund = Math.floor((ITEM.get(it.kind)?.price ?? 0) * SELL_BACK);
       } else if (before.fence) {
         delete zoo.fences[k];
-        const back = Math.floor((FENCE.get(before.fence.k)?.price ?? 0) * (before.fence.gate ? GATE_FACTOR : 1) * SELL_BACK);
-        refund += back;
-        const f = before.fence;
-        undone.push(() => {
-          zoo.fences[k] = f;
-        });
+        ch.refund = Math.floor((FENCE.get(before.fence.k)?.price ?? 0) * (before.fence.gate ? GATE_FACTOR : 1) * SELL_BACK);
       } else if (before.path) {
         delete zoo.paths[k];
-        const back = Math.floor((PATH.get(before.path)?.price ?? 0) * SELL_BACK);
-        refund += back;
-        const p = before.path;
-        undone.push(() => {
-          zoo.paths[k] = p;
-        });
-      } else if (before.ground) {
-        delete zoo.ground[k];
-        const g = before.ground;
-        undone.push(() => {
-          zoo.ground[k] = g;
-        });
-      } else continue;
-      any = true;
-      continue;
+        ch.refund = Math.floor((PATH.get(before.path)?.price ?? 0) * SELL_BACK);
+      } else if (before.ground) delete zoo.ground[k];
+      else continue;
+      refund += ch.refund;
     }
-    any = true;
-    changes.push({ k, ...(before.path ? { path: before.path } : {}), ...(before.fence ? { fence: before.fence } : {}), ...(before.ground ? { ground: before.ground } : {}), gone: false, refund: 0 });
+    ch.after = layerOf(zoo, k);
+    changes.push(ch);
   }
-  if (!any) return fail(skipped ? 'blocked' : 'nothing');
+  if (!changes.length) return fail(skipped ? 'blocked' : 'nothing');
   zoo.dollars += refund - cost;
   touch(zoo);
   return {
     ok: true,
     cost: cost - refund,
     undo: () => {
-      for (const u of undone) u();
+      let net = 0;
+      let reverted = 0;
       for (const c of changes) {
-        if (b.type === 'path') {
-          if (c.path) zoo.paths[c.k] = c.path;
-          else delete zoo.paths[c.k];
-        } else if (b.type === 'fence') {
-          if (c.fence) zoo.fences[c.k] = c.fence;
-          else delete zoo.fences[c.k];
-          if (c.path) zoo.paths[c.k] = c.path;
-        } else if (b.type === 'ground') {
-          if (c.ground) zoo.ground[c.k] = c.ground;
-          else delete zoo.ground[c.k];
-        }
+        // only what is still as it was left
+        const now = layerOf(zoo, c.k);
+        const same = b.type === 'path' ? now.path === c.after.path : b.type === 'fence' ? sameFence(now.fence, c.after.fence) : b.type === 'ground' ? now.ground === c.after.ground
+          : now.path === c.after.path && sameFence(now.fence, c.after.fence) && now.ground === c.after.ground;
+        if (!same) continue;
+        if (c.item) {
+          // a thing that was erased comes back only if its place is still free
+          const it = c.item;
+          const def = ITEM.get(it.kind);
+          let free = Boolean(def);
+          for (let dy = 0; def && dy < def.h; dy++) for (let dx = 0; dx < def.w; dx++) if (coveredBy(zoo, it.x + dx, it.y + dy) || zoo.fences[key(it.x + dx, it.y + dy)]) free = false;
+          if (!free) continue;
+          zoo.items.push(it);
+        } else if (b.type === 'erase') setLayer(zoo, c.k, c.before);
+        else if (b.type === 'path') { if (c.before.path) zoo.paths[c.k] = c.before.path; else delete zoo.paths[c.k]; }
+        else if (b.type === 'fence') {
+          if (c.before.fence) zoo.fences[c.k] = c.before.fence; else delete zoo.fences[c.k];
+          if (c.before.path) zoo.paths[c.k] = c.before.path;
+        } else if (c.before.ground) zoo.ground[c.k] = c.before.ground; else delete zoo.ground[c.k];
+        net += c.paid - c.refund;
+        reverted++;
       }
-      zoo.dollars += cost - refund;
+      if (!reverted) return false;
+      zoo.dollars = Math.max(0, zoo.dollars + net);
       touch(zoo);
+      return true;
     },
   };
 }
@@ -253,10 +267,13 @@ export function place(zoo: Zoo, kind: string, x: number, y: number): Done {
   return {
     ok: true, cost: def.price,
     undo: () => {
+      // gone already (erased, and the refund given): nothing to undo
+      if (!zoo.items.some((o) => o.id === item.id)) return false;
       zoo.items = zoo.items.filter((o) => o.id !== item.id);
       zoo.dollars += def.price;
-      for (const [k, p] of lost) zoo.paths[k] = p;
+      for (const [k, p] of lost) if (!zoo.paths[k] && !zoo.fences[k]) zoo.paths[k] = p;
       touch(zoo);
+      return true;
     },
   };
 }
@@ -269,7 +286,17 @@ export function removeItem(zoo: Zoo, id: number): Done {
   zoo.items = zoo.items.filter((o) => o.id !== id);
   zoo.dollars += back;
   touch(zoo);
-  return { ok: true, cost: -back, undo: () => { zoo.items.push(it); zoo.dollars -= back; touch(zoo); } };
+  return {
+    ok: true, cost: -back,
+    undo: () => {
+      if (zoo.items.some((o) => o.id === id) || zoo.dollars < back || !def) return false;
+      for (let dy = 0; dy < def.h; dy++) for (let dx = 0; dx < def.w; dx++) if (coveredBy(zoo, it.x + dx, it.y + dy)) return false;
+      zoo.items.push(it);
+      zoo.dollars -= back;
+      touch(zoo);
+      return true;
+    },
+  };
 }
 
 /** Where animals may be put: a tile inside an enclosure with nothing standing on it. */
@@ -309,14 +336,27 @@ export function buyAnimal(zoo: Zoo, sp: string, x: number, y: number): Done {
   const a = newAnimal(zoo, sp, x + 0.5, y + 0.5);
   zoo.animals.push(a);
   zoo.dollars -= s.price;
-  if (!zoo.everKept.includes(sp)) zoo.everKept.push(sp);
+  zoo.stats.animalsBought++;
+  const first = !zoo.everKept.includes(sp);
+  if (first) zoo.everKept.push(sp);
   let warn: 'mixed' | 'ground' | 'lonely' | undefined;
   const mixed = [...here, a].some((o) => speciesOf(o.sp)?.predator) && [...here, a].some((o) => !speciesOf(o.sp)?.predator);
   if (mixed) warn = 'mixed';
   else if (here.filter((o) => o.sp === sp).length + 1 < s.social[0]) warn = 'lonely';
-  void ex;
   touch(zoo);
-  return { ok: true, cost: s.price, ...(warn ? { warn } : {}), undo: () => { zoo.animals = zoo.animals.filter((o) => o.id !== a.id); zoo.dollars += s.price; touch(zoo); } };
+  return {
+    ok: true, cost: s.price, ...(warn ? { warn } : {}),
+    undo: () => {
+      // sold, or sent away, in the meantime: nothing to give back
+      if (!zoo.animals.some((o) => o.id === a.id)) return false;
+      zoo.animals = zoo.animals.filter((o) => o.id !== a.id);
+      zoo.dollars += s.price;
+      zoo.stats.animalsBought = Math.max(0, zoo.stats.animalsBought - 1);
+      if (first && !zoo.animals.some((o) => o.sp === sp)) zoo.everKept = zoo.everKept.filter((k) => k !== sp);
+      touch(zoo);
+      return true;
+    },
+  };
 }
 
 export const sellValue = (a: ZooAnimal): number => Math.floor((speciesOf(a.sp)?.price ?? 0) * (a.baby || a.age < 3 ? BABY_SELL : SELL_BACK));
@@ -328,8 +368,38 @@ export function sellAnimal(zoo: Zoo, id: number): Done {
   const v = sellValue(a);
   zoo.animals = zoo.animals.filter((o) => o.id !== id);
   zoo.dollars += v;
+  zoo.stats.animalsSent++;
   touch(zoo);
-  return { ok: true, cost: -v, undo: () => { zoo.animals.push(a); zoo.dollars -= v; touch(zoo); } };
+  return {
+    ok: true, cost: -v,
+    undo: () => {
+      if (zoo.animals.some((o) => o.id === id) || zoo.dollars < v) return false;
+      zoo.animals.push(a);
+      zoo.dollars -= v;
+      zoo.stats.animalsSent = Math.max(0, zoo.stats.animalsSent - 1);
+      touch(zoo);
+      return true;
+    },
+  };
+}
+
+/** Names an animal (at most 16 letters; an empty name takes the name away). */
+export function nameAnimal(zoo: Zoo, id: number, name: string): boolean {
+  const a = zoo.animals.find((o) => o.id === id);
+  if (!a) return false;
+  const clean = cleanName(name, 16);
+  if (clean) a.name = clean;
+  else delete a.name;
+  return true;
+}
+
+/** Names the zoo (at most 24 letters). */
+export function nameZoo(zoo: Zoo, name: string): void {
+  zoo.name = cleanName(name, 24);
+}
+
+export function cleanName(name: string, max: number): string {
+  return name.replace(/[\u0000-\u001f<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, max);
 }
 
 export function hire(zoo: Zoo, kind: StaffKind): Done {
@@ -341,14 +411,22 @@ export function hire(zoo: Zoo, kind: StaffKind): Done {
   const s = { id: zoo.nextId++, kind, x: ENTRANCE.x, y: ENTRANCE.y - 1, route: [], job: null, busy: 0, face: zoo.staff.length % 6, dir: 1 as const, wage: def.wage, idle: 0 };
   zoo.staff.push(s);
   zoo.strike = false;
-  return { ok: true, cost: def.hire, undo: () => { zoo.staff = zoo.staff.filter((o) => o.id !== s.id); zoo.dollars += def.hire; } };
+  return {
+    ok: true, cost: def.hire,
+    undo: () => {
+      if (!zoo.staff.some((o) => o.id === s.id)) return false;
+      zoo.staff = zoo.staff.filter((o) => o.id !== s.id);
+      zoo.dollars += def.hire;
+      return true;
+    },
+  };
 }
 
 export function fire(zoo: Zoo, id: number): Done {
   const s = zoo.staff.find((o) => o.id === id);
   if (!s) return fail('nothing');
   zoo.staff = zoo.staff.filter((o) => o.id !== id);
-  return { ok: true, cost: 0, undo: () => { zoo.staff.push(s); } };
+  return { ok: true, cost: 0, undo: () => { if (zoo.staff.some((o) => o.id === id)) return false; zoo.staff.push(s); return true; } };
 }
 
 /** The blocks next to the land that can be bought, with their price. */
@@ -374,7 +452,21 @@ export function buyLand(zoo: Zoo, bx: number, by: number): Done {
   zoo.dollars -= price;
   zoo.land.push(k);
   touch(zoo);
-  return { ok: true, cost: price, undo: () => { zoo.land = zoo.land.filter((b) => b !== k); zoo.dollars += price; touch(zoo); } };
+  return {
+    ok: true, cost: price,
+    undo: () => {
+      if (!zoo.land.includes(k)) return false;
+      // a block with things on it is not given back (the child would lose what is built there)
+      const inBlock = (x: number, y: number) => Math.floor(x / BLOCK) === bx && Math.floor(y / BLOCK) === by;
+      const used = zoo.items.some((i) => inBlock(i.x, i.y)) || zoo.animals.some((a) => inBlock(Math.floor(a.x), Math.floor(a.y)))
+        || Object.keys(zoo.fences).some((f) => { const [x, y] = unkey(f); return inBlock(x, y); }) || Object.keys(zoo.paths).some((f) => { const [x, y] = unkey(f); return inBlock(x, y); });
+      if (used || zoo.land.length < 2) return false;
+      zoo.land = zoo.land.filter((b) => b !== k);
+      zoo.dollars += price;
+      touch(zoo);
+      return true;
+    },
+  };
 }
 
 /** What it costs to open something early, before the rating allows it. */
@@ -386,11 +478,122 @@ export function research(zoo: Zoo, id: string, price: number): Done {
   if (zoo.dollars < cost) return fail('money');
   zoo.dollars -= cost;
   zoo.unlocked.push(id);
-  return { ok: true, cost, undo: () => { zoo.unlocked = zoo.unlocked.filter((u) => u !== id); zoo.dollars += cost; } };
+  return { ok: true, cost, undo: () => { if (!zoo.unlocked.includes(id)) return false; zoo.unlocked = zoo.unlocked.filter((u) => u !== id); zoo.dollars += cost; return true; } };
 }
 
 export function setPrice(zoo: Zoo, price: number): void {
   zoo.price = Math.max(0, Math.min(100, Math.round(price)));
+}
+
+// ----- exhibit plans -----
+
+export interface PlanRect { x0: number; y0: number; x1: number; y1: number }
+
+/** The rectangle between two tiles, at most PLAN_MAX across. */
+export function planRect(a: { x: number; y: number }, b: { x: number; y: number }): PlanRect {
+  const x0 = Math.min(a.x, b.x);
+  const y0 = Math.min(a.y, b.y);
+  return { x0, y0, x1: Math.min(Math.max(a.x, b.x), x0 + PLAN_MAX - 1), y1: Math.min(Math.max(a.y, b.y), y0 + PLAN_MAX - 1) };
+}
+
+/** Where the gate of a plan goes: a ring tile (not a corner) whose outside neighbour is on the grounds, the nearest to a path. */
+export function planGate(zoo: Zoo, r: PlanRect): [number, number] | null {
+  const L = layoutOf(zoo);
+  const paths = Object.keys(zoo.paths).map(unkey);
+  let best: { t: [number, number]; d: number } | null = null;
+  const consider = (x: number, y: number, ox: number, oy: number): void => {
+    if (!isOwned(zoo, ox, oy) || !inside(L, ox, oy)) return;
+    if (!L.grounds[idx(L, ox, oy)] || zoo.fences[key(ox, oy)] || (x === ENTRANCE.x && y === ENTRANCE.y)) return;
+    let d = 40;
+    for (const [px, py] of paths) d = Math.min(d, Math.abs(px - ox) + Math.abs(py - oy));
+    // a little preference for the middle of the side
+    d += Math.abs(x - (r.x0 + r.x1) / 2) * 0.01 + Math.abs(y - (r.y0 + r.y1) / 2) * 0.01;
+    if (!best || d < best.d) best = { t: [x, y], d };
+  };
+  for (let x = r.x0 + 1; x < r.x1; x++) { consider(x, r.y0, x, r.y0 - 1); consider(x, r.y1, x, r.y1 + 1); }
+  for (let y = r.y0 + 1; y < r.y1; y++) { consider(r.x0, y, r.x0 - 1, y); consider(r.x1, y, r.x1 + 1, y); }
+  return best ? (best as { t: [number, number] }).t : null;
+}
+
+/** The tiles inside the ring of a rectangle. */
+export function planInner(r: PlanRect): Array<[number, number]> {
+  const out: Array<[number, number]> = [];
+  for (let y = r.y0 + 1; y < r.y1; y++) for (let x = r.x0 + 1; x < r.x1; x++) out.push([x, y]);
+  return out;
+}
+
+/** What a plan on a rectangle costs (the ground, the fence, the gate, the things), or why it cannot be built. */
+export function quotePlan(zoo: Zoo, planId: string, r: PlanRect): { cost: number; why: Why | null; tiles: number } {
+  const plan = PLAN.get(planId);
+  if (!plan) return { cost: 0, why: 'unknown', tiles: 0 };
+  const w = r.x1 - r.x0 + 1;
+  const h = r.y1 - r.y0 + 1;
+  if (w < plan.min || h < plan.min) return { cost: 0, why: 'small', tiles: w * h };
+  const ring = ringTiles({ x: r.x0, y: r.y0 }, { x: r.x1, y: r.y1 });
+  const inner = planInner(r);
+  for (const [x, y] of [...ring, ...inner]) {
+    if (!isOwned(zoo, x, y)) return { cost: 0, why: 'outside', tiles: w * h };
+    if (x === ENTRANCE.x && y === ENTRANCE.y) return { cost: 0, why: 'entrance', tiles: w * h };
+    if (coveredBy(zoo, x, y)) return { cost: 0, why: 'taken', tiles: w * h };
+  }
+  if (inner.some(([x, y]) => zoo.fences[key(x, y)])) return { cost: 0, why: 'blocked', tiles: w * h };
+  const fence = FENCE.get(plan.fence)!;
+  const gate = FENCE.get(plan.gate)!;
+  let cost = (ring.length - 1) * fence.price + gate.price * GATE_FACTOR;
+  if (plan.ground !== 'grass') cost += (GROUND.get(plan.ground)?.price ?? 0) * inner.length;
+  if (plan.pool) cost += (GROUND.get('water')?.price ?? 0) * 2;
+  for (const k of plan.items) cost += ITEM.get(k)?.price ?? 0;
+  return { cost, why: null, tiles: w * h };
+}
+
+/** Builds a plan on a rectangle: ground, ring of fence, a gate, a pool and the first things inside. One undo takes it all back. */
+export function buildPlan(zoo: Zoo, planId: string, a: { x: number; y: number }, b: { x: number; y: number }): Done {
+  const plan = PLAN.get(planId);
+  if (!plan) return fail('unknown');
+  if (plan.stars > starsFor(zoo)) return fail('locked');
+  const r = planRect(a, b);
+  const q = quotePlan(zoo, planId, r);
+  if (q.why) return fail(q.why);
+  if (zoo.dollars < q.cost) return fail('money');
+  const ring = ringTiles({ x: r.x0, y: r.y0 }, { x: r.x1, y: r.y1 });
+  const inner = planInner(r);
+  const gate = planGate(zoo, r);
+  const steps: Done[] = [];
+  const run = (d: Done): void => { if (d.ok) steps.push(d); };
+  // the paths that run through the inside are taken away (a path does not belong in an enclosure)
+  const gone: Array<[string, PathKind]> = [];
+  for (const [x, y] of [...ring, ...inner]) { const k = key(x, y); if (zoo.paths[k]) { gone.push([k, zoo.paths[k]]); delete zoo.paths[k]; } }
+  const before = zoo.dollars;
+  if (plan.ground !== 'grass') run(paint(zoo, { type: 'ground', terrain: plan.ground }, inner));
+  else run(paint(zoo, { type: 'ground', terrain: 'grass' }, inner));
+  run(paint(zoo, { type: 'fence', kind: plan.fence }, ring.filter(([x, y]) => !gate || x !== gate[0] || y !== gate[1])));
+  if (gate) run(paint(zoo, { type: 'fence', kind: plan.gate, gate: true }, [gate]));
+  else {
+    // no way to the grounds from here: the gate goes in the middle of the lower side (the child can move it)
+    const gx = Math.floor((r.x0 + r.x1) / 2);
+    run(paint(zoo, { type: 'fence', kind: plan.gate, gate: true }, [[gx, r.y1]]));
+  }
+  if (plan.pool && inner.length >= 6) run(paint(zoo, { type: 'ground', terrain: 'water' }, [[r.x1 - 1, r.y0 + 1], [r.x1 - 1, r.y0 + 2]]));
+  // the first things inside, in the free tiles near the far corner
+  const spots = [...inner].sort((p, q2) => (p[0] - r.x0) + (r.y1 - p[1]) - ((q2[0] - r.x0) + (r.y1 - q2[1])));
+  for (const k of plan.items) {
+    for (const [x, y] of spots) {
+      if (canPlace(zoo, k, x, y)) continue;
+      const d = place(zoo, k, x, y);
+      if (d.ok) { steps.push(d); break; }
+    }
+  }
+  const spent = before - zoo.dollars;
+  return {
+    ok: true, cost: spent,
+    undo: () => {
+      let any = false;
+      for (const d of [...steps].reverse()) if (d.ok && d.undo()) any = true;
+      for (const [k, p] of gone) if (!zoo.paths[k] && !zoo.fences[k]) zoo.paths[k] = p;
+      touch(zoo);
+      return any;
+    },
+  };
 }
 
 export const BLOCK_SIZE = BLOCK;

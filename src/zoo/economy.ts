@@ -1,6 +1,6 @@
 // Dollars: what a finished activity pays, what the zoo is worth to a guest, how many guests come
 // at a price, and the zoo's rating. Pure.
-import { PATH, ITEM, BLOCK } from './catalogue';
+import { PATH, ITEM, BLOCK, canPerform } from './catalogue';
 import { speciesOf } from './data';
 import { animalsIn } from './habitat';
 import { key, layoutOf, type Layout } from './layout';
@@ -46,6 +46,11 @@ export interface Facts {
   pathTiles: number;
   sick: number;
   hungry: number;
+  /** arenas, and the kinds of animal in the zoo that can perform in a show there */
+  arenas: number;
+  cast: number;
+  /** guests' halls (aquarium hall, aviary dome, reptile house) */
+  halls: number;
 }
 
 export function countTag(zoo: Zoo, tag: string): number {
@@ -100,7 +105,7 @@ export function factsOf(zoo: Zoo, L: Layout = layoutOf(zoo)): Facts {
   for (const p of Object.values(zoo.paths)) scenic += PATH.get(p)?.nice ? 0.3 : 0;
   const land = zoo.land.length * BLOCK * BLOCK;
   const scenery = Math.min(1, scenic / (4 + land / 14));
-  return { species: bySpecies.size, animals, happy: animals ? happy / animals : 0, sights, exhibits: L.exhibits.length, clean, facilities, scenery, capacity, count, pathTiles, sick, hungry };
+  return { species: bySpecies.size, animals, happy: animals ? happy / animals : 0, sights, exhibits: L.exhibits.length, clean, facilities, scenery, capacity, count, pathTiles, sick, hungry, arenas: count['show-arena'] ?? 0, cast: [...bySpecies.keys()].filter(canPerform).length, halls: countTag(zoo, 'hall') };
 }
 
 // ----- rating -----
@@ -160,7 +165,7 @@ export function valueHint(price: number, worth: number): Value {
 /** How many guests come on a day at the current price (before the zoo is full). */
 export function guestsPerDay(zoo: Zoo, f: Facts = factsOf(zoo), worth: number = worthOf(zoo, f)): number {
   if (f.animals === 0) return 0;
-  const pull = 10 + 4 * f.species + 0.9 * f.animals * (f.happy / 100) + (zoo.items.some((i) => ITEM.get(i.kind)?.tag === 'show') ? 14 : 0);
+  const pull = 10 + 4 * f.species + 0.9 * f.animals * (f.happy / 100) + (f.arenas ? 3 * Math.min(4, f.cast) : 0) + 2 * Math.min(3, f.halls);
   const pop = 0.55 + 0.12 * zoo.stars;
   return Math.round(Math.min(160, pull * pop) * priceFactor(zoo.price, worth) * (0.55 + 0.45 * Math.min(1, zoo.mood / 70)));
 }
