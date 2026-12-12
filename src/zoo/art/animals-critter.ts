@@ -325,7 +325,7 @@ function hindFoot(a: A, x: number, y: number, rx: number, col: string): void {
 /** The sitters. */
 function sitter(a: A, c: C): void {
   const { ctx, L } = a;
-  const u = L;
+  const u = L * 1.2;
   const ph = a.t * 7;
   const hopT = a.walk ? Math.abs(Math.sin(ph)) : 0;
   const hopY = c.hop || !a.walk ? hopT * u * 0.28 : hopT * u * 0.1;
@@ -415,7 +415,7 @@ function glide(a: A, c: C): void {
 /** The ones on four short legs. */
 function lowOne(a: A, c: C): void {
   const { ctx, L } = a;
-  const u = L;
+  const u = L * 1.2;
   const ph = a.t * 8;
   const sleep = a.sleep;
   const eat = a.eat;

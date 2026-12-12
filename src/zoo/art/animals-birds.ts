@@ -60,7 +60,7 @@ function traits(a: A): B {
   if (has('puffin')) return Object.assign(t, { r: 0.42, lean: 0.1, legs: 0.14, neck: 0.8, head: 0.7, beak: 'puffin', tail: 'short', tl: 0.6, crest: 'none', legCol: '#f06a28' });
   if (has('kiwi')) return Object.assign(t, { r: 0.5, lean: 0.95, legs: 0.14, neck: 0.7, head: 0.46, beak: 'kiwi', tail: 'short', tl: 0.1, legCol: '#c8a888', beakCol: '#e8d8b8' });
   if (has('humming')) return Object.assign(t, { r: 0.28, lean: 0.75, legs: 0.1, neck: 0.8, head: 0.62, beak: 'hummer', tail: 'wedge', tl: 0.9, legCol: '#3a3a3a', beakCol: '#2a2a2a' });
-  if (has('paradise')) return Object.assign(t, { r: 0.38, lean: 0.4, legs: 0.2, neck: 0.95, head: 0.6, beak: 'cone', tail: 'plumes', tl: 2.4, crest: 'none', beakCol: '#e8d890' });
+  if (has('paradise')) return Object.assign(t, { r: 0.38, lean: 0.45, legs: 0.2, neck: 0.95, head: 0.6, beak: 'cone', tail: 'plumes', tl: 2.4, crest: 'none', beakCol: '#e8d890' });
   if (has('toucan', 'hornbill')) return Object.assign(t, { r: 0.4, lean: 0.3, legs: 0.2, neck: 0.95, head: 0.62, beak: 'toucan', tail: 'wedge', tl: 1.1, legCol: '#8a8a9a', beakCol: has('toucan') ? a.c2 : '#e8b030' });
   if (has('parrot', 'macaw', 'cockatoo', 'budgerigar', 'cockatiel', 'lorikeet', 'lovebird', 'kea')) {
     Object.assign(t, { r: 0.4, lean: 0.25, legs: 0.16, beak: 'parrot', tail: 'long', tl: has('macaw') ? 2.4 : has('cockatoo', 'kea', 'parrot') ? 1.3 : 1.9, legCol: '#8a8078', beakCol: has('macaw') ? '#f4efe4' : '#2a2a2a' });
@@ -126,7 +126,7 @@ export function bird(a: A): void {
   oval(ctx, 0, 0, R * 0.82, R * 1.02, bodyCol);
   const breast = a.belly === a.c1 ? a.light : mix(a.c1, '#f4ead0', 0.55);
   if (a.has('owl', 'eagle', 'hawk', 'vulture', 'condor', 'robin', 'puffin', 'jay', 'roller', 'kookaburra', 'kingfisher', 'kiwi', 'sugarbird', 'hoopoe', 'little', 'capercaillie')) {
-    oval(ctx, R * 0.18, R * 0.15, R * 0.55, R * 0.8, has('robin') ? '#e8602a' : has('puffin', 'jay', 'kingfisher') ? '#f6f4ee' : has('capercaillie') ? shade(a.c1, 0.8) : breast);
+    oval(ctx, R * 0.18, R * 0.15, R * 0.55, R * 0.8, has('robin') ? '#e8602a' : has('roller') ? '#c89ad8' : has('puffin', 'jay', 'kingfisher') ? '#f6f4ee' : has('capercaillie') ? shade(a.c1, 0.8) : breast);
   } else if (!has('parrot', 'macaw', 'cockatoo', 'budgerigar', 'cockatiel', 'peafowl', 'monal', 'turkey', 'cardinal', 'toucan', 'hornbill', 'paradise', 'kea', 'chicken')) {
     oval(ctx, R * 0.18, R * 0.15, R * 0.55, R * 0.8, a.light);
   }
@@ -142,10 +142,11 @@ export function bird(a: A): void {
   ctx.save();
   ctx.translate(cx - R * 0.15, cy - R * 0.2);
   ctx.rotate(lean * 0.6 + 0.15 + flap);
-  const wingCol = has('parrot', 'macaw', 'cockatoo', 'budgerigar', 'cockatiel', 'kea') ? a.c2 : has('puffin') ? '#1a1a1e' : shade(a.c1, 0.78);
+  const wingCol = has('pied') ? '#26262a' : has('parrot', 'macaw', 'cockatoo', 'budgerigar', 'cockatiel', 'kea') ? a.c2 : has('puffin') ? '#1a1a1e' : shade(a.c1, 0.78);
   const wl = t.tail === 'long' || t.beak === 'hook' ? 1.45 : 1.25;
   blob(ctx, [[0, -R * 0.2], [R * 0.5, -R * 0.1], [R * 0.42, R * 0.8], [-R * 0.1, R * wl], [-R * 0.55, R * 0.8], [-R * 0.5, R * 0.1]], wingCol, 'rgba(40,24,10,0.25)');
   if (has('macaw')) blob(ctx, [[-R * 0.3, R * 0.3], [R * 0.3, R * 0.2], [R * 0.2, R * 0.9], [-R * 0.3, R * 0.7]], '#f2d23a', false);
+  if (has('pied')) { for (const y of [0.3, 0.6, 0.9]) stroke(ctx, [[-R * 0.4, R * y], [R * 0.3, R * y]], '#f6f6f6', R * 0.1); }
   if (has('jay')) { stroke(ctx, [[-R * 0.3, R * 0.4], [R * 0.3, R * 0.4]], '#f6f6f6', R * 0.12); stroke(ctx, [[-R * 0.3, R * 0.7], [R * 0.2, R * 0.7]], '#f6f6f6', R * 0.12); }
   if (has('vulture', 'condor', 'eagle')) for (let i = 0; i < 4; i++) stroke(ctx, [[-R * 0.4 + i * R * 0.18, R * 0.8], [-R * 0.45 + i * R * 0.18, R * wl]], shade(a.c1, 0.55), R * 0.1);
   ctx.restore();
@@ -214,10 +215,16 @@ function tail(a: A, t: B, R: number, root: Pt, cy: number): void {
       break;
     }
     case 'plumes': {
-      for (const [k, c] of [[0.8, a.c2], [1.0, a.c1], [1.2, a.c2]] as const) {
-        const end: Pt = [rx - R * 1.1 * k * 1.5, -R * 0.2 * k];
-        stroke(ctx, [[rx, ry], [rx - R * 0.7, ry + R * 0.8 * k], end], c, Math.max(1, R * 0.12));
-        ball(ctx, end[0], end[1], R * 0.2, c, 0.1);
+      // a fan of lacy flank plumes and two long wire tails that curl at the ends
+      for (let k = 0; k < 5; k++) {
+        const u = k / 4;
+        const end: Pt = [rx - R * (1.1 + u * 0.7), ry + R * (0.5 + u * 1.3)];
+        taper(ctx, [rx, ry - R * 0.2], end, R * 0.34, R * 0.1, k % 2 ? a.c2 : mix(a.c1, '#ffd040', 0.5));
+      }
+      for (const s of [0, 1]) {
+        const e1: Pt = [rx - R * (2.2 + s * 0.6), ry + R * (0.9 + s * 0.5)];
+        stroke(ctx, [[rx - R * 0.2, ry + R * 0.1], [rx - R * (1.0 + s * 0.2), ry + R * (0.7 + s * 0.2)], e1, [e1[0] + R * 0.3, e1[1] - R * 0.3]], '#2a2018', Math.max(0.7, R * 0.07));
+        ball(ctx, e1[0] + R * 0.3, e1[1] - R * 0.3, R * 0.16, '#2a9a6a', 0);
       }
       break;
     }
