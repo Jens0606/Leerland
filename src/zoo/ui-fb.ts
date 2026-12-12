@@ -215,7 +215,10 @@ export function rescueSection(c: FbCtx, redraw: () => void): HTMLElement {
     redraw();
   }, pic('heart-with-ribbon'), h('span', {}, wait > 0 && !well ? t('fbRescueRest') : t('fbRescueCare')));
   care.dataset.action = 'rescue-care';
+  const born = performance.now();
   const release = button('pill primary big', () => {
+    // a tap that opened the card must not press the button under the finger as well
+    if (performance.now() - born < 450) return;
     const r = releasePatient(zoo);
     if (!r) return;
     c.touched();
@@ -224,6 +227,7 @@ export function rescueSection(c: FbCtx, redraw: () => void): HTMLElement {
     c.burst(3, 6, 24);
     c.reward({ type: 'release', sp: r.sp, dollars: r.dollars });
     const fact = factOf(r.sp, lang());
+    void say([spName(sp), t('fbRescueReleased'), fact]);
     c.close();
     c.panel('zoo-released', `${spName(sp)} ${t('fbRescueReleased')}`, [`${spName(sp)}`, t('fbRescueReleased'), fact],
       h('div', { class: 'zoo-card-head' }, c.speciesThumb(sp, 96), h('div', {}, h('p', { class: 'zoo-fact', 'data-released': r.sp }, `+${money(r.dollars)}`), h('p', { class: 'zoo-fact' }, fact))));

@@ -39,7 +39,7 @@ import { THOUGHT_ICON, drawAnimalPicture, drawFencePicture, drawGroundPicture, d
 import * as ACTIONS from './actions';
 import { loadZoo, mend, saveZoo } from './state';
 import { animalCall } from './sounds';
-import { currentHoliday, findEgg, resetEvents, setDateSource, setHolidayOverride } from './events';
+import { currentHoliday, eggsOf, findEgg, resetEvents, setDateSource, setHolidayOverride } from './events';
 import { phaseOf } from './hours';
 import { babyParty, guestSentence, hoursSection, hoursTag, reactFb, rescueSection, offerPanel, type FbCtx } from './ui-fb';
 import { runPreview, type Preview } from './preview';
@@ -1148,7 +1148,7 @@ export async function zooScreen(): Promise<Screen> {
     const body = h('div', { class: 'zoo-guest-body' });
     const said = guestSentence(first, talkCtx(zoo, analyse(zoo)));
     panel('zoo-visitor', first.name, [`${first.name}`, t(tipOf(first))], body);
-    void say([first.name, ...said.clips]);
+    void say(said.clips);
     const el = open!.el;
     el.dataset.visitor = String(id);
     const build = (): void => {
@@ -1814,7 +1814,7 @@ export async function zooScreen(): Promise<Screen> {
     /** (tests) starts an event as the parents' "Try event" button does */
     preview: (what: Preview) => { react(runPreview(zoo, what)); return currentHoliday(); },
     /** (tests) what the guests could say now: the id of the sentence of a guest */
-    fb: () => ({ phase: phaseOf(zoo), extra: JSON.parse(JSON.stringify(zoo.extra)), holiday: currentHoliday() }),
+    fb: () => ({ phase: phaseOf(zoo), extra: JSON.parse(JSON.stringify(zoo.extra)), holiday: currentHoliday(), eggs: eggsOf(zoo).map((e) => ({ x: e.x, y: e.y })) }),
     /** (tests) taps the card of a guest */
     guestCard: (id: number) => visitorCard(id),
     tileAtScreen: (px: number, py: number) => {
