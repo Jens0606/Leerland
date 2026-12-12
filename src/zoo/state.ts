@@ -13,7 +13,7 @@ import type { Terrain, ThemeId, Zoo, ZooStats } from './types';
 export const ZOO_VERSION = 3;
 /** What a new zoo starts with. */
 export const START_DOLLARS = 600;
-export const START_PRICE = 5;
+export const START_PRICE = 2;
 
 export const zooKey = (profileId: string): string => `zoo1:${profileId}`;
 /** One older copy, kept for the day the main one cannot be read. */

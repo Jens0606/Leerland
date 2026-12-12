@@ -1282,7 +1282,7 @@ export async function zooScreen(): Promise<Screen> {
       afterAction();
     };
     slider.addEventListener('input', () => set(Number(slider.value)));
-    const steps = h('div', { class: 'zoo-steps' }, ...[0, 2, 5, 10, 15, 20, 30, 50, 75, 100].map((n) => {
+    const steps = h('div', { class: 'zoo-steps' }, ...[0, 1, 2, 3, 5, 8, 12, 20, 50, 100].map((n) => {
       const b = button('pill act step', () => set(n), money(n));
       b.dataset.step = String(n);
       return b;

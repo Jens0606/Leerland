@@ -106,7 +106,7 @@ interface Extra { fee?: number; fx?: Fx; time?: number; spots?: number; appeal?:
 const ITEMS_LIST: Item[] = [];
 const ART_BY_ID = new Map(ART_ITEMS.map((a) => [a.id, a]));
 /** What guests pay at stalls and rides, against the first draft of the prices (learning pays most of what a zoo costs). */
-const FEE_SCALE = 0.75;
+const FEE_SCALE = 0.3;
 
 /** Every item is one picture of the art part (same id): the name and the footprint come from there. */
 function I(id: string, cat: Cat, price: number, tag: Tag, x: Extra = {}): void {

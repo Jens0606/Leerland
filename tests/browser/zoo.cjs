@@ -112,7 +112,7 @@ const section = (name) => {
     await api('A.still(true)');
     await sleep(300);
     let z = await zoo();
-    check('a new zoo has the gift, one block of land and a path', z.dollars === 600 && z.land.length === 1 && z.paths >= 3 && z.stars === 1 && z.price === 5, JSON.stringify([z.dollars, z.land, z.paths, z.stars, z.price]));
+    check('a new zoo has the gift, one block of land and a path', z.dollars === 600 && z.land.length === 1 && z.paths >= 3 && z.stars === 1 && z.price === 2, JSON.stringify([z.dollars, z.land, z.paths, z.stars, z.price]));
     check('the first visit explains what to do', (await page.locator('.zoo-banner[data-hint="welcome"]').count()) === 1 && (await spokenHas(before, /^af:Welkom by jou dieretuin/)));
     check('the dollars are in the top bar', (await page.locator('.dollar-chip').getAttribute('data-dollars')) === '600');
     await layout('the zoo');
@@ -249,8 +249,8 @@ const section = (name) => {
     await layout('the price panel');
     await page.locator('.zoo-steps [data-step="100"]').click();
     check('a price of $100 is called far too dear', (await page.locator('.zoo-value').getAttribute('data-value')) === 'toomuch' && (await zoo()).price === 100);
-    await page.locator('.zoo-steps [data-step="5"]').click();
-    check('a price of $5 is fair at the start', ['fair', 'cheap'].includes(await page.locator('.zoo-value').getAttribute('data-value')) && (await zoo()).price === 5);
+    await page.locator('.zoo-steps [data-step="3"]').click();
+    check('a price of $3 is fair or cheap at the start', ['fair', 'cheap'].includes(await page.locator('.zoo-value').getAttribute('data-value')) && (await zoo()).price === 3);
     await page.locator('.zoo-price-panel [data-action="close"]').click();
     await gone();
     // time passes: guests come, spend and go

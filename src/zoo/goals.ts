@@ -16,7 +16,7 @@ export interface Goal {
 
 const GOALS_LIST: Goal[] = [];
 /** Goals pay about half of what the first draft paid: learning stays the main income, goals are the treat. */
-const GOAL_SCALE = 0.5;
+const GOAL_SCALE = 0.35;
 function G(id: string, af: string, en: string, dollars: number, progress: Goal['progress']): void {
   GOALS_LIST.push({ id, name: { af, en }, dollars: Math.max(20, Math.round((dollars * GOAL_SCALE) / 10) * 10), progress });
 }
