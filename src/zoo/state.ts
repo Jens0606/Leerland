@@ -122,6 +122,9 @@ function mendUnsafe(raw: unknown, now: number): Zoo {
   z.aotdDay = Math.max(0, Math.floor(num(r.aotdDay, 0)));
   z.stickers = arr<string>(r.stickers).filter((s) => typeof s === 'string').slice(0, 200);
   z.extra = mendExtra(r.extra);
+  if (z.extra.patient && !speciesOf(z.extra.patient.sp)) z.extra.patient = null;
+  if (z.extra.offer && !speciesOf(z.extra.offer)) z.extra.offer = null;
+  z.extra.released = z.extra.released.filter((s) => speciesOf(s));
   // a zoo from before the missions existed that is already going: the tutorial is not for it
   if (num(r.v, 1) < 2 && z.welcomed && (z.animals.length > 0 || z.items.length > 0)) z.noMissions = true;
   z.v = ZOO_VERSION;
