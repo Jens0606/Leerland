@@ -107,8 +107,12 @@ export function zzz(a: A, x: number, y: number, s: number): void {
   }
 }
 
+/** Set while a picture is drawn for the inside of a water tank: no ripples, foam or ground shadows (the tank is the water). */
+export const WET = { under: false };
+
 /** Soft ground shadow of an animal of a given half length. */
 export function groundShadow(a: A, rx: number, dx = 0, alpha = 0.24): void {
+  if (WET.under) return;
   const { ctx } = a;
   ctx.fillStyle = `rgba(20,30,10,${alpha})`;
   ctx.beginPath();

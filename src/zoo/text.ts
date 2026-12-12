@@ -363,6 +363,8 @@ export const ZOO_SAY = {
   zooExAviary: P('Voëlhuis', 'Aviary'),
   zooExReptile: P('Reptielhuis', 'Reptile house'),
   zooNeedGlass: P('Glaswande rondom', 'Glass walls all round'),
+  zooNeedTank: P('’n Groot genoeg tenk', 'A big enough tank'),
+  zooTipTank: P('Dié dier is te groot vir die tenk: bou ’n groter, dieper tenk (Hokke: Tenk).', 'This animal is too big for the tank: build a bigger, deeper tank (Exhibits: Tank).'),
   zooTipGlassSea: P('Maak ’n akwarium: glaswande en seewater (Hokke: Akwarium).', 'Make an aquarium: glass walls and sea water (Exhibits: Aquarium).'),
   zooTipGlassReptile: P('Maak ’n reptielhuis: glaswande en sand (Hokke: Reptielhuis).', 'Make a reptile house: glass walls and sand (Exhibits: Reptile house).'),
   zooAboutHall: P('Gaste stap deur, leer van die diere en word baie bly.', 'Guests walk through, learn about the animals and feel very happy.'),

@@ -1,10 +1,11 @@
 // Animals of the open water: whales and dolphins, sharks, rays, jellyfish, octopus, sea stars, seahorses,
 // reef fish, seals, sea lions, walrus and manatee. Drawn at the water line, facing right.
-import { type A, eye, groundShadow, zzz } from './animal-kit';
+import { type A, WET, eye, groundShadow, zzz } from './animal-kit';
 import { type Ctx, type Pt, ball, blob, curve, mix, oval, poly, shade, stroke, taper } from './kit';
 
 /** A ring of ripples on the water at the origin. */
 export function ripples(a: A, rx: number, y = 0): void {
+  if (WET.under) return;
   const { ctx } = a;
   const k = (a.t * 0.6) % 1;
   ctx.strokeStyle = 'rgba(255,255,255,0.55)';
@@ -43,6 +44,7 @@ const scaled = (pts: Array<[number, number]>, w: number, h: number, cy = 0): Pt[
 
 /** A little foam at the water line under a floating animal. */
 function foam(a: A, x0: number, x1: number, y: number): void {
+  if (WET.under) return;
   const { ctx } = a;
   ctx.strokeStyle = 'rgba(255,255,255,0.7)';
   ctx.lineWidth = 1;

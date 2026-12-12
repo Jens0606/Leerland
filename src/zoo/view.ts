@@ -34,7 +34,8 @@ import { actOf, summarise, topNeed, type Fix } from './mood';
 import { drawBubble, drawEmoji } from './artapi';
 import { animalsIn, type Needs } from './habitat';
 import { ENTRANCE, idx, inside, layoutOf, type Layout } from './layout';
-import { THOUGHT_ICON, drawAnimalPicture, drawFencePicture, drawGroundPicture, drawThingPicture, renderZoo, type Floater, type Scene, type Selection } from './render';
+import { THOUGHT_ICON, drawAnimalPicture, drawFencePicture, drawGroundPicture, drawThingPicture, renderZoo, tankEnv, type Floater, type Scene, type Selection } from './render';
+import { tankSpotFor } from './tank';
 import * as ACTIONS from './actions';
 import { loadZoo, mend, saveZoo } from './state';
 import { CONTINENTS, type Act, type Face, type GuestKind, type Need, type PathKind, type Species, type Terrain, type Thought, type Zoo, type ZooAnimal, type ZooVisitor } from './types';
@@ -883,7 +884,9 @@ export async function zooScreen(): Promise<Screen> {
     void consider;
     for (const a of zoo.animals) {
       const sp = speciesOf(a.sp);
-      wrap({ type: 'animal', id: a.id }, a.x, a.y, 16 + (sp?.size ?? 1) * 5, 20 + (sp?.size ?? 1) * 12, 10);
+      const spot = tankSpotFor(tankEnv, zoo, L(), a, t0); // an animal swimming in a tank is above the floor and not where its tile is
+      if (spot) wrap({ type: 'animal', id: a.id }, spot.x, spot.y, 20 + (sp?.size ?? 1) * 6, spot.z + spot.up + 6, 12 - spot.z);
+      else wrap({ type: 'animal', id: a.id }, a.x, a.y, 16 + (sp?.size ?? 1) * 5, 20 + (sp?.size ?? 1) * 12, 10);
     }
     for (const s of zoo.staff) wrap({ type: 'staff', id: s.id }, s.x, s.y, 14, 38, 8);
     for (const v of zoo.visitors) wrap({ type: 'visitor', id: v.id }, v.x, v.y, 12, v.look.kid ? 28 : 36, 8);
@@ -971,7 +974,7 @@ export async function zooScreen(): Promise<Screen> {
       needLine(!n.mixed, t('zooNeedNeighbours'), t('zooTipNeighbours')),
       needLine(!n.weakFence, t('zooNeedStrongFence'), t('zooTipFence')),
       sp.habitat === 'aviary' ? needLine(!n.noMesh, t('zooNeedMesh'), t('zooTipMesh')) : null,
-      sp.habitat === 'ocean' || sp.habitat === 'reptile' ? needLine(!n.noGlass, t('zooNeedGlass'), t(sp.habitat === 'ocean' ? 'zooTipGlassSea' : 'zooTipGlassReptile')) : null,
+      sp.habitat === 'ocean' || sp.habitat === 'reptile' || n.shallow ? needLine(!n.noGlass && !n.shallow, n.shallow ? t('zooNeedTank') : t('zooNeedGlass'), t(n.shallow ? 'zooTipTank' : sp.habitat === 'ocean' ? 'zooTipGlassSea' : 'zooTipGlassReptile')) : null,
     );
   }
   const HABITAT_KEY: Record<string, SayKey> = {
@@ -1695,6 +1698,14 @@ export async function zooScreen(): Promise<Screen> {
       const r = canvas.getBoundingClientRect();
       const s = toScreen(cam, size, x, y);
       return { x: r.left + s.x, y: r.top + s.y };
+    },
+    screenOfAnimal: (id: number) => {
+      const an = zoo.animals.find((q) => q.id === id);
+      if (!an) return null;
+      const r = canvas.getBoundingClientRect();
+      const spot = tankSpotFor(tankEnv, zoo, L(), an, t0);
+      const s = toScreen(cam, size, spot ? spot.x : an.x, spot ? spot.y : an.y);
+      return { x: r.left + s.x, y: r.top + s.y - (spot ? spot.z + spot.up : 12) * cam.zoom };
     },
     look: (tx: number, ty: number, zoom = 1) => {
       const c = toIso(tx + 0.5, ty + 0.5);
