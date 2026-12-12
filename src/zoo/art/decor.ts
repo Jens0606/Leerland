@@ -16,12 +16,39 @@ function trunkShadow(ctx: Ctx, r: number): void {
   shadowAt(ctx, 2, 1, r, r * 0.42, 0.22);
 }
 
+/** A crown of leaves in layers: a dark mass behind, the clusters in the middle, lighter clusters and leaf flecks where the sun hits. */
+function crown(ctx: Ctx, clusters: ReadonlyArray<readonly [number, number, number, number]>, green: string, big = 1): void {
+  // the dark underside and the clusters that sit behind
+  for (const [x, y, r] of clusters) ball(ctx, (x + 1.5) * big, (y + 3) * big, r * big * 0.98, shade(green, 0.62), 0);
+  for (const [x, y, r, s] of clusters) ball(ctx, x * big, y * big, r * big, shade(green, s), 0.1);
+  // lit tops
+  for (const [x, y, r, s] of clusters) {
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(x * big, y * big, r * big, 0, Math.PI * 2);
+    ctx.clip();
+    ball(ctx, (x - r * 0.28) * big, (y - r * 0.38) * big, r * big * 0.62, shade(green, Math.min(1.34, s + 0.3)), 0);
+    ctx.restore();
+  }
+  // leaf flecks
+  let k = 0;
+  for (const [x, y, r] of clusters) {
+    for (let i = 0; i < 3; i++) {
+      k++;
+      const a = (k * 2.4) % (Math.PI * 2);
+      const d = r * (0.25 + ((k * 37) % 50) / 100);
+      oval(ctx, (x + Math.cos(a) * d) * big, (y - Math.abs(Math.sin(a)) * d * 0.9) * big, 2.4 * big, 1.1 * big, shade(green, 1.45), a, false);
+    }
+  }
+}
+
 function oak(ctx: Ctx, green = '#3f9b3b', trunk = BARK, big = 1): void {
   trunkShadow(ctx, 20 * big);
   taper(ctx, [0, 0], [0, -20 * big], 8 * big, 5 * big, trunk);
+  taper(ctx, [2.5 * big, -1], [2.2 * big, -17 * big], 2.2 * big, 1.6 * big, shade(trunk, 0.72));
   stroke(ctx, [[0, -14 * big], [-9 * big, -26 * big]], trunk, 3);
-  for (const [x, y, r, s] of [[-12, -30, 12, 0.88], [12, -29, 12, 0.84], [0, -40, 15, 1], [-5, -26, 11, 0.92], [8, -24, 10, 0.8]] as const) ball(ctx, x * big, y * big, r * big, shade(green, s), 0.1);
-  ball(ctx, -4 * big, -44 * big, 7 * big, shade(green, 1.2), 0.1);
+  stroke(ctx, [[0, -16 * big], [8 * big, -25 * big]], trunk, 2.4);
+  crown(ctx, [[-12, -30, 12, 0.86], [12, -29, 12, 0.82], [0, -41, 15, 0.98], [-5, -26, 11, 0.9], [8, -24, 10, 0.78]], green, big);
 }
 
 function baobab(ctx: Ctx): void {
@@ -72,7 +99,7 @@ function birch(ctx: Ctx): void {
   trunkShadow(ctx, 17);
   curve(ctx, [[0, 0], [1, -18], [-1, -34]], '#f0ece4', 5);
   for (const y of [-6, -13, -20, -27]) stroke(ctx, [[-2, y], [1.5, y - 1]], '#2a2a28', 1.4);
-  for (const [x, y, r, s] of [[-9, -40, 10, 0.9], [9, -41, 10, 0.85], [0, -50, 12, 1], [-3, -36, 9, 0.95]] as const) ball(ctx, x, y, r, shade('#8acc5a', s), 0.12);
+  crown(ctx, [[-9, -40, 10, 0.9], [9, -41, 10, 0.85], [0, -50, 12, 1], [-3, -36, 9, 0.95]], '#8acc5a');
 }
 
 function willow(ctx: Ctx, t: number): void {

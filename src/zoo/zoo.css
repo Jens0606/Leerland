@@ -170,3 +170,174 @@
   .zoo-banner button { padding: 0.2rem 0.55rem; font-size: 0.8rem; }
   .zoo-photobar .photo-hint { display: none; }
 }
+
+/* ---- polish: one rounded, softly shaded style for the bar, the dock, the panels and the cards ---- */
+.screen.zoo {
+  --z-card: #fffdf5;
+  --z-card2: #fff3d4;
+  --z-edge: rgba(110, 76, 24, 0.12);
+  --z-shadow: 0 0.12rem 0 rgba(110, 76, 24, 0.16), 0 0.5rem 1rem rgba(60, 40, 10, 0.14);
+  --z-green: #3f9d46;
+  --z-gold: #ffb629;
+  --z-ease: cubic-bezier(0.2, 0.9, 0.3, 1.2);
+}
+/* the top bar: floating chips */
+.zoo .topbar { gap: 0.45rem; }
+.zoo .btn.round, .zoo .farm-chip, .zoo .zoo-price-chip, .zoo .zoo-speed, .zoo .zoo-name-chip, .zoo .zoo-gfx {
+  background: linear-gradient(#fffefa, var(--z-card2));
+  border: 1px solid var(--z-edge);
+  box-shadow: var(--z-shadow);
+}
+.zoo .btn.speaker { background: linear-gradient(#c9eefc, #95d6f2); border-color: rgba(30, 100, 140, 0.2); box-shadow: 0 0.12rem 0 #5fa9c9, 0 0.5rem 1rem rgba(30, 80, 120, 0.16); }
+.zoo .btn:active:not(:disabled) { transform: translateY(0.12rem) scale(0.98); box-shadow: 0 0.03rem 0 rgba(110, 76, 24, 0.2); }
+.zoo .farm-chip { font-variant-numeric: tabular-nums; letter-spacing: 0.01em; }
+.zoo .dollar-chip { background: linear-gradient(#f6fff0, #d8f0c8); color: #1f5a25; }
+.zoo .dollar-chip .chip-text { font-size: 1.12em; }
+.zoo .star-chip { background: linear-gradient(#fffdf0, #ffeeb0); }
+.zoo-stars .star.on { color: #ffa800; text-shadow: 0 1px 0 #c27a00, 0 0 6px rgba(255, 190, 40, 0.5); }
+.zoo .clock-chip { background: linear-gradient(#f7fbff, #dcefff); }
+.zoo .farm-zooms .btn { width: 3.2rem; height: 3.2rem; font-size: 1.5rem; font-weight: 700; color: #4a3820; }
+.zoo-price-chip { color: #4a3300; }
+.zoo-gfx { font-size: 1.25rem; }
+.zoo-weather-tag { backdrop-filter: blur(4px); box-shadow: 0 0.1rem 0.4rem rgba(60, 40, 10, 0.1); }
+.zoo-corner { gap: 0.45rem; }
+
+/* the dock at the bottom: four big builders, small editors, one gold way to earn */
+.zoo-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  justify-content: center;
+  gap: 0.5rem 0.7rem;
+  margin: 0 0.6rem calc(0.5rem + env(safe-area-inset-bottom, 0px));
+  padding: 0.5rem 0.7rem;
+  background: rgba(255, 252, 238, 0.82);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  border-radius: 1.8rem;
+  box-shadow: 0 0.6rem 1.6rem rgba(40, 60, 20, 0.22), inset 0 0 0 1px var(--z-edge);
+  overflow: visible;
+  font-size: 0.8rem;
+  animation: zoo-dock 0.45s var(--z-ease) both;
+}
+@keyframes zoo-dock { from { opacity: 0; transform: translateY(1.2rem); } }
+.zoo-tg { display: flex; align-items: stretch; gap: 0.4rem; }
+.zoo-tg.tg-edit, .zoo-tg.tg-more { padding-left: 0.7rem; border-left: 2px dotted rgba(110, 76, 24, 0.2); }
+.zoo-tool {
+  background: linear-gradient(#ffffff, #fff1d0);
+  border: 1px solid var(--z-edge);
+  box-shadow: 0 0.14rem 0 rgba(110, 76, 24, 0.2), 0 0.3rem 0.6rem rgba(60, 40, 10, 0.1);
+  transition: transform 0.18s var(--z-ease), box-shadow 0.15s ease, background 0.15s ease;
+}
+.zoo-tool:hover { transform: translateY(-0.15rem); }
+.zoo-tool:active { transform: translateY(0.1rem) scale(0.96); }
+.zoo-tool .tool-name { font-size: 0.78rem; letter-spacing: 0.01em; color: #4a3820; }
+.zoo-tool.t-main { min-width: 5em; min-height: 4.5em; border-radius: 1.3rem; background: linear-gradient(#fffef8, #ffe9b0); }
+.zoo-tool.t-main img { width: 2.5em !important; height: 2.5em !important; filter: drop-shadow(0 0.12rem 0.1rem rgba(100, 60, 0, 0.25)); }
+.zoo-tool.t-main .tool-name { font-size: 0.85rem; }
+.zoo-tool.t-edit, .zoo-tool.t-more { min-width: 3.5em; min-height: 3.5em; align-self: center; border-radius: 1rem; background: linear-gradient(#ffffff, #f4ecd8); box-shadow: 0 0.1rem 0 rgba(110, 76, 24, 0.16); }
+.zoo-tool.t-edit img, .zoo-tool.t-more img { width: 1.6em !important; height: 1.6em !important; }
+.zoo-tool.t-edit .tool-name, .zoo-tool.t-more .tool-name { font-size: 0.7rem; }
+.zoo-tool.t-learn { min-width: 5.4em; min-height: 4.5em; border-radius: 1.3rem; background: linear-gradient(#8fdc6a, #3f9d46); border-color: rgba(20, 80, 20, 0.3); box-shadow: 0 0.16rem 0 #2a6e30, 0 0.4rem 0.8rem rgba(30, 90, 30, 0.3); }
+.zoo-tool.t-learn .tool-name { color: #fff; font-size: 0.85rem; text-shadow: 0 1px 0 rgba(0, 60, 0, 0.45); }
+.zoo-tool.t-learn img { width: 2.5em !important; height: 2.5em !important; filter: drop-shadow(0 0.12rem 0.1rem rgba(0, 60, 0, 0.35)); }
+.zoo-tool .badge { animation: zoo-badge 1.4s ease-in-out infinite; box-shadow: 0 0.1rem 0.3rem rgba(150, 30, 10, 0.4); border: 2px solid #fff; }
+@keyframes zoo-badge { 50% { transform: scale(1.18); } }
+.zoo-tg.tg-main { order: 1; } .zoo-tg.tg-edit { order: 2; } .zoo-tg.tg-more { order: 3; } .zoo-tg.tg-learn { order: 4; }
+
+/* the bar while placing: the same dock, smaller */
+.zoo-modebar { margin: 0 0.6rem 0.5rem; padding: 0.5rem 0.8rem; background: rgba(255, 252, 238, 0.88); border-radius: 1.6rem; box-shadow: 0 0.5rem 1.4rem rgba(40, 60, 20, 0.2), inset 0 0 0 1px var(--z-edge); animation: zoo-dock 0.3s var(--z-ease) both; }
+.zoo-modebar:not([hidden]) { display: flex; }
+.zoo .mode-what { background: linear-gradient(#fff, #fff3d4); border: 1px solid var(--z-edge); }
+
+/* panels: a soft rise, a big title, the tabs as a segmented strip */
+.overlay { backdrop-filter: blur(3px); }
+.dialog.zoo-panel, .dialog.farm-panel.zoo-panel {
+  background: linear-gradient(#fffefa, #fff8e6);
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  border-radius: 1.9rem;
+  box-shadow: 0 1.4rem 3.4rem rgba(40, 24, 0, 0.35), inset 0 0 0 1px var(--z-edge);
+  animation: zoo-pop 0.28s var(--z-ease) both;
+}
+@keyframes zoo-pop { from { opacity: 0; transform: translateY(1.5rem) scale(0.96); } }
+.zoo-panel .panel-head h2 { font-size: 1.55rem; letter-spacing: 0.01em; }
+.zoo-tabs { gap: 0.4rem; padding: 0.3rem; background: rgba(110, 76, 24, 0.08); border-radius: 1.4rem; margin: 0.2rem 0 0.1rem; }
+.zoo-tabs .tab { background: transparent; box-shadow: none; border-radius: 1.1rem; color: #6b5535; transition: background 0.18s ease, transform 0.18s var(--z-ease), color 0.18s ease; }
+.zoo-tabs .tab img { transition: transform 0.2s var(--z-ease); }
+.zoo-tabs .tab:hover img { transform: scale(1.1); }
+.zoo-tabs .tab.on { background: linear-gradient(#ffd25a, #ffb629); color: #3b2a1a; box-shadow: 0 0.14rem 0 #d98a0b, 0 0.3rem 0.6rem rgba(200, 130, 0, 0.3); transform: translateY(-0.05rem); }
+.zoo-tabs .tab.on img { transform: scale(1.12); }
+.zoo-groups .btn { border: 1px solid var(--z-edge); background: linear-gradient(#fff, #fff1d0); box-shadow: 0 0.1rem 0 rgba(110, 76, 24, 0.18); min-height: 2.8rem; transition: background 0.15s, transform 0.15s var(--z-ease); }
+.zoo-groups .btn.on, .zoo-groups .btn.act.on { background: linear-gradient(#ffd25a, #ffb629); box-shadow: 0 0.12rem 0 #d98a0b; font-weight: 700; }
+.zoo-grid { gap: 0.9rem 0.8rem; }
+.zoo-card {
+  background: linear-gradient(#ffffff, #fff9ec);
+  border: 1px solid var(--z-edge);
+  border-radius: 1.3rem;
+  box-shadow: 0 0.14rem 0 rgba(110, 76, 24, 0.16), 0 0.5rem 0.9rem rgba(60, 40, 10, 0.08);
+  padding: 0.6rem 0.4rem 0.5rem;
+  transition: transform 0.18s var(--z-ease), box-shadow 0.15s ease;
+  animation: zoo-card 0.32s var(--z-ease) both;
+}
+.zoo-grid > :nth-child(2) { animation-delay: 0.03s; } .zoo-grid > :nth-child(3) { animation-delay: 0.06s; } .zoo-grid > :nth-child(4) { animation-delay: 0.09s; } .zoo-grid > :nth-child(n+5) { animation-delay: 0.12s; }
+@keyframes zoo-card { from { opacity: 0; transform: translateY(0.6rem) scale(0.96); } }
+.zoo-card:hover { transform: translateY(-0.15rem); box-shadow: 0 0.2rem 0 rgba(110, 76, 24, 0.18), 0 0.8rem 1.2rem rgba(60, 40, 10, 0.12); }
+.zoo-card:active { transform: scale(0.97); }
+.zoo-card .shop-name { font-size: 1rem; color: #3b2a1a; }
+.zoo-card .price { background: linear-gradient(#fff3bf, #ffe38a); box-shadow: inset 0 0 0 1px rgba(200, 140, 0, 0.25); font-size: 0.98rem; }
+.zoo-card .price.short { background: #efe6d8; box-shadow: none; }
+.zoo-card.short { opacity: 0.92; }
+.zoo-card.level { background: #efe8d6; }
+.zoo-card .about { color: #7a6650; }
+.zoo-menu-body { padding-top: 0.6rem; scrollbar-width: thin; }
+.zoo-meter .meter-bar, .meter-bar { height: 1rem; background: #eadfc3; box-shadow: inset 0 0.1rem 0.2rem rgba(80, 50, 10, 0.18); }
+.meter-fill { transition: width 0.5s ease; box-shadow: inset 0 -0.2rem 0 rgba(0, 0, 0, 0.1), inset 0 0.15rem 0 rgba(255, 255, 255, 0.35); }
+.meter-fill.good { background: linear-gradient(#8ddc7a, #4cae45); }
+.meter-fill.mid { background: linear-gradient(#ffe070, #f2b01e); }
+.meter-fill.bad { background: linear-gradient(#ff9a8a, #e5503a); }
+.zoo-banner { border-radius: 1.5rem; background: linear-gradient(#fffdf2, #fff2c4); box-shadow: var(--z-shadow); animation: zoo-pop 0.3s var(--z-ease) both; }
+.zoo-toast { border-radius: 1.3rem; box-shadow: var(--z-shadow); animation: zoo-toast 0.35s var(--z-ease) both; }
+@keyframes zoo-toast { from { opacity: 0; transform: translateY(-0.8rem) scale(0.94); } }
+.zoo-goal, .mood-row, .zoo-staff-row, .zoo-ex-row { border-radius: 1.1rem; }
+.zoo-goal.ready { background: linear-gradient(#fff6c4, #ffe98f); box-shadow: 0 0 0 2px #ffd54f; }
+.zoo-steps .btn { min-width: 3.6rem; min-height: 3rem; }
+.zoo-steps .btn.on { background: linear-gradient(#ffd25a, #ffb629); box-shadow: 0 0.14rem 0 #d98a0b; font-weight: 700; }
+.pulse { outline-color: #ffca28; }
+@media (prefers-reduced-motion: reduce) {
+  .zoo-tools, .zoo-modebar, .zoo-panel, .zoo-card, .zoo-banner, .zoo-toast, .zoo-tool .badge { animation: none; }
+  .zoo-tool, .zoo-card, .zoo-tabs .tab { transition: none; }
+}
+
+/* tablets and phones: two rows in the dock */
+@media (max-width: 72rem) {
+  .zoo-tools { margin: 0 0.35rem calc(0.35rem + env(safe-area-inset-bottom, 0px)); padding: 0.4rem; gap: 0.35rem; border-radius: 1.4rem; }
+  .zoo-tg { gap: 0.3rem; }
+  .zoo-tg.tg-main { order: 1; flex: 0 0 calc(74% - 0.2rem); min-width: 0; }
+  .zoo-tg.tg-learn { order: 2; flex: 1 1 0; min-width: 0; }
+  .zoo-tg.tg-edit { order: 3; flex: 0 0 calc(41% - 0.2rem); padding-left: 0; border-left: 0; min-width: 0; }
+  .zoo-tg.tg-more { order: 4; flex: 1 1 0; padding-left: 0; border-left: 0; min-width: 0; }
+  .zoo-tools .zoo-tool { flex: 1 1 0; min-width: 0; max-width: none; padding: 0.2rem; }
+}
+
+/* a phone (360 px wide): two rows in the dock, small chips, 44 px touch targets */
+@media (max-width: 40rem) {
+  .zoo .topbar { padding: 0.45rem 0.4rem 0.25rem; gap: 0.25rem; }
+  .zoo .btn.round { width: 2.9rem; height: 2.9rem; }
+  .zoo .btn.round.speaker { width: 2.9rem; height: 2.9rem; }
+  .zoo .farm-chip { min-height: 2.9rem; font-size: 0.86rem; padding: 0.15rem 0.45rem 0.15rem 0.35rem; }
+  .zoo .dollar-chip .pic, .zoo .dollar-chip img { width: 1.2rem !important; height: 1.2rem !important; }
+  .zoo .dollar-chip .chip-text { font-size: 1em; }
+  .zoo .star-chip, .zoo .mood-chip { min-width: 2.85rem; justify-content: center; }
+  .zoo-tool.t-main, .zoo-tool.t-learn { min-height: 4.2rem; border-radius: 1.1rem; }
+  .zoo-tool.t-main img, .zoo-tool.t-learn img { width: 2.3rem !important; height: 2.3rem !important; }
+  .zoo-tool.t-main .tool-name, .zoo-tool.t-learn .tool-name { display: block; font-size: 0.68rem; }
+  .zoo-tool.t-edit, .zoo-tool.t-more { min-height: 3rem; align-self: stretch; border-radius: 0.9rem; }
+  .zoo-tool.t-edit img, .zoo-tool.t-more img { width: 1.7rem !important; height: 1.7rem !important; }
+  .zoo-tool.t-edit .tool-name, .zoo-tool.t-more .tool-name { display: none; }
+  .zoo-tabs .tab { min-height: 3.3rem; }
+  .zoo-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.7rem 0.6rem; }
+  .zoo-card .shop-name { overflow-wrap: anywhere; font-size: 0.92rem; }
+  .zoo-panel .panel-head h2 { font-size: 1.3rem; }
+  .zoo-modebar { margin: 0 0.35rem 0.35rem; padding: 0.4rem 0.5rem; }
+}
+.zoo-gfx img { width: 1.7rem !important; height: 1.7rem !important; }

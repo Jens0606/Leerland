@@ -34,6 +34,8 @@ import { actOf, summarise, topNeed, type Fix } from './mood';
 import { drawBubble, drawEmoji } from './artapi';
 import { animalsIn, type Needs } from './habitat';
 import { ENTRANCE, idx, inside, layoutOf, type Layout } from './layout';
+import { at as isoAt, confetti as fxConfetti, gfxLevel, setGfxLevel, sparkles } from './gfx';
+import { groundChanged } from './gfx-ground';
 import { THOUGHT_ICON, drawAnimalPicture, drawFencePicture, drawGroundPicture, drawThingPicture, renderZoo, type Floater, type Scene, type Selection } from './render';
 import * as ACTIONS from './actions';
 import { loadZoo, mend, saveZoo } from './state';
@@ -102,6 +104,7 @@ export async function zooScreen(): Promise<Screen> {
   };
   const touched = () => {
     dirty = true;
+    groundChanged();
   };
   const close = () => {
     open?.close();
@@ -143,11 +146,22 @@ export async function zooScreen(): Promise<Screen> {
   }, '×1');
   speedChip.dataset.action = 'speed';
   const weatherTag = h('span', { class: 'zoo-weather-tag' });
+  const gfxIcon = () => pic(gfxLevel() === 'normal' ? 'glowing-star' : 'leaf-fluttering-in-wind');
+  const gfxChip = button('round farm-zoom zoo-gfx', () => {
+    setGfxLevel(gfxLevel() === 'normal' ? 'light' : 'normal');
+    gfxChip.replaceChildren(gfxIcon());
+    gfxChip.title = t(gfxLevel() === 'normal' ? 'zooGfxNormal' : 'zooGfxLight');
+    gfxChip.setAttribute('aria-label', gfxChip.title);
+    toast('zoo-yes', null, t(gfxLevel() === 'normal' ? 'zooGfxNormal' : 'zooGfxLight'), t('zooGfxHint'));
+  }, gfxIcon());
+  gfxChip.dataset.action = 'gfx';
+  gfxChip.title = t(gfxLevel() === 'normal' ? 'zooGfxNormal' : 'zooGfxLight');
+  gfxChip.setAttribute('aria-label', gfxChip.title);
   const shutter = button('round primary zoo-shutter', () => takePhoto(), pic('camera'));
   shutter.dataset.action = 'shutter';
   shutter.setAttribute('aria-label', t('zooPhoto'));
   const photoBar = h('div', { class: 'zoo-photobar', hidden: true }, h('span', { class: 'photo-hint' }, t('zooPhotoHint')), shutter, (() => { const b = button('pill act', () => leaveMode(), t('zooPhotoDone')); b.dataset.action = 'photo-done'; return b; })());
-  stage.append(h('div', { class: 'farm-zooms' }, zoomIn, zoomOut, fitBtn), banner, photoBar, h('div', { class: 'zoo-corner' }, nameChip, priceChip, speedChip, weatherTag));
+  stage.append(h('div', { class: 'farm-zooms' }, zoomIn, zoomOut, fitBtn, gfxChip), banner, photoBar, h('div', { class: 'zoo-corner' }, nameChip, priceChip, speedChip, weatherTag));
   const testBtn = testToolsButton(() => refresh(), undefined, () => zoo);
   if (testBtn) {
     testBtn.classList.add('test-float');
@@ -248,6 +262,7 @@ export async function zooScreen(): Promise<Screen> {
     touched();
     sfx(r.cost > 0 ? 'build' : 'star');
     if (at && r.cost !== 0) floatAt(at.x, at.y, r.cost > 0 ? `-${money(r.cost)}` : `+${money(-r.cost)}`, r.cost > 0 ? '#ffab91' : '#a5d6a7');
+    if (at && r.cost > 0) { const q = isoAt(at.x, at.y); sparkles(q.x, q.y - 8, 12); }
     afterAction();
     return true;
   }
@@ -338,28 +353,31 @@ export async function zooScreen(): Promise<Screen> {
 
     tools.hidden = mode.type !== 'play';
     tools.replaceChildren();
-    const tool = (id: string, picName: string, title: SayKey, onTap: () => void, badge = 0) => {
-      const b = button('farm-tool zoo-tool', () => {
+    // the tools in groups: what builds (big), what edits and manages (small), and the way to earn dollars (the one that stands out)
+    const groups = { main: h('div', { class: 'zoo-tg tg-main' }), edit: h('div', { class: 'zoo-tg tg-edit' }), more: h('div', { class: 'zoo-tg tg-more' }), learn: h('div', { class: 'zoo-tg tg-learn' }) };
+    tools.append(groups.main, groups.edit, groups.more, groups.learn);
+    const tool = (grp: keyof typeof groups, id: string, picName: string, title: SayKey, onTap: () => void, badge = 0) => {
+      const b = button(`farm-tool zoo-tool t-${grp}`, () => {
         void say(t(title));
         onTap();
       }, pic(picName), h('span', { class: 'tool-name' }, t(title)), badge ? h('span', { class: 'badge' }, String(badge)) : null);
       b.dataset.tool = id;
       b.dataset.badge = String(badge);
-      tools.append(b);
+      groups[grp].append(b);
     };
     const claimable = goalStates(zoo, an).filter((x) => x.done && !x.paid).length;
-    tool('build', 'hammer-and-wrench', 'zooToolBuild', () => buildMenu('plans'));
-    tool('animals', 'lion', 'zooToolAnimals', () => buildMenu('animals'));
-    tool('path', 'person-walking', 'zooToolPath', () => buildMenu('paths'));
-    tool('fence', 'wood', 'zooToolFence', () => buildMenu('fences'));
-    tool('erase', 'eraser', 'zooToolErase', () => startBrush({ type: 'erase' }));
-    tool('undo', 'counterclockwise-arrows-button', 'zooToolUndo', () => undoLast());
-    if (hist.canRedo) tool('redo', 'counterclockwise-arrows-button', 'zooToolRedo', () => redoLast());
-    tool('staff', 'construction-worker', 'zooToolStaff', () => staffPanel());
-    tool('goals', 'trophy', 'zooToolGoals', () => stats('goals'), claimable);
-    tool('land', 'world-map', 'zooToolLand', () => startLand());
-    tool('photo', 'camera', 'zooPhoto', () => startPhoto());
-    tool('learn', 'open-book', 'zooToolLearn', () => void save().then(() => go('/map')));
+    tool('main', 'build', 'hammer-and-wrench', 'zooToolBuild', () => buildMenu('plans'));
+    tool('main', 'animals', 'lion', 'zooToolAnimals', () => buildMenu('animals'));
+    tool('main', 'path', 'person-walking', 'zooToolPath', () => buildMenu('paths'));
+    tool('main', 'fence', 'wood', 'zooToolFence', () => buildMenu('fences'));
+    tool('edit', 'erase', 'eraser', 'zooToolErase', () => startBrush({ type: 'erase' }));
+    tool('edit', 'undo', 'counterclockwise-arrows-button', 'zooToolUndo', () => undoLast());
+    if (hist.canRedo) tool('edit', 'redo', 'counterclockwise-arrows-button', 'zooToolRedo', () => redoLast());
+    tool('more', 'staff', 'construction-worker', 'zooToolStaff', () => staffPanel());
+    tool('more', 'goals', 'trophy', 'zooToolGoals', () => stats('goals'), claimable);
+    tool('more', 'land', 'world-map', 'zooToolLand', () => startLand());
+    tool('more', 'photo', 'camera', 'zooPhoto', () => startPhoto());
+    tool('learn', 'learn', 'open-book', 'zooToolLearn', () => void save().then(() => go('/map')));
     const mi = currentMission(zoo);
     const pulse = mi ? MISSION_TOOL[mi.tool ?? ''] : undefined;
     if (pulse) tools.querySelector<HTMLElement>(`[data-tool="${pulse}"]`)?.classList.add('pulse');
@@ -1517,6 +1535,7 @@ export async function zooScreen(): Promise<Screen> {
       }
       else if (e.type === 'baby') {
         const sp = speciesOf(e.sp);
+        { const q = isoAt(e.x, e.y); fxConfetti(q.x, q.y - 10, 6, 26); }
         toast('zoo-yes', pic('hatching-chick', 'toast-pic'), `${t('zooBabyBorn')} ${sp ? spName(sp) : ''}`);
         sfx('baby');
         void say(t('zooBabyBorn'));
