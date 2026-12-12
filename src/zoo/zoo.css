@@ -86,7 +86,29 @@
 .zoo-toast.zoo-warn { background: #fff3d1; }
 .dollars-won { background: #e8f5e9; }
 .island-stars.dollars img { display: inline-block; width: 1.1rem !important; height: 1.1rem !important; }
+/* guests' moods */
+.mood-chip { position: relative; padding: 0.15rem 0.5rem 0.15rem 0.3rem; gap: 0.2rem; }
+.mood-chip canvas { width: 1.9rem !important; height: 1.9rem !important; }
+.mood-badge { position: absolute; top: -0.35rem; right: -0.3rem; min-width: 1.2rem; height: 1.2rem; padding: 0 0.25rem; border-radius: 999px; background: #e53935; color: #fff; font-size: 0.75rem; font-weight: 700; line-height: 1.2rem; text-align: center; }
+.mood-chip[data-face='happy'], .mood-chip[data-face='neutral'] { background: #f1fbe8; }
+.mood-chip[data-face='sad'] { background: #fff3d1; }
+.mood-chip[data-face='angry'] { background: #ffe0dc; }
+.zoo-mood-head, .zoo-guest-head { display: flex; align-items: center; gap: 0.8rem; margin: 0.3rem 0 0.6rem; }
+.mood-avg { font-size: 1.8rem; }
+.mood-list { list-style: none; padding: 0; margin: 0.3rem 0; display: grid; gap: 0.4rem; }
+.mood-row { display: grid; grid-template-columns: 2.6rem 1fr auto; gap: 0.6rem; align-items: center; padding: 0.4rem 0.5rem; background: #fff8e1; border-radius: 0.8rem; }
+.mood-row small { display: block; color: var(--soft); }
+.mood-fix { min-height: 2.8rem; }
+.guest-feel { font-weight: 700; font-size: 1.1rem; }
+.zoo-tip { background: #eaf6ff; border-radius: 0.8rem; padding: 0.5rem 0.7rem; }
+.guest-doing { margin: 0 0 0.4rem; }
 @media (max-width: 40rem) {
+  .mood-chip canvas { width: 1.5rem !important; height: 1.5rem !important; }
+  .mood-chip { padding: 0.15rem 0.3rem; }
+  .clock-chip .pic { display: none; }
+  .zoo .bar-side { gap: 0.2rem; }
+  .mood-row { grid-template-columns: 2.2rem 1fr; }
+  .mood-row .mood-fix { grid-column: 1 / -1; }
   .zoo .bar-mid > * { display: none; }
   .zoo .bar-side { gap: 0.3rem; }
   .zoo-chip { padding: 0.2rem 0.45rem 0.2rem 0.35rem; }

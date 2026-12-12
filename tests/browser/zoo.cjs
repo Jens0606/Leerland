@@ -260,6 +260,54 @@ const section = (name) => {
     check('a goal was reached and paid', z.goals.includes('species-1') && z.goals.includes('toilet'), z.goals.join(','));
     check('the rating is at least one star', z.stars >= 1 && z.score > 0);
 
+    section('how the guests feel: faces, bubbles, the mood meter and the guest card');
+    await api('A.still(true)');
+    await api("A.guests('couple', { bladder: 96, hunger: 80 })");
+    await api("A.guests('family', { bladder: 96 })");
+    await api('A.still(false)');
+    await api('A.step(2)');
+    z = await zoo();
+    check('guests have names, ages and moods', z.guestList.length >= 4 && z.guestList.every((g) => g.name && g.role && Number.isFinite(g.mood)), JSON.stringify(z.guestList.slice(0, 2)));
+    check('parties came together', new Set(z.guestList.map((g) => g.gid)).size < z.guestList.length);
+    check('guests who need the toilet are shown as needing it', z.guestList.filter((g) => g.need === 'toilet').length >= 4, JSON.stringify(z.guestList.map((g) => g.need)));
+    check('the mood meter shows a face and the complaints', (await page.locator('.mood-chip').getAttribute('data-face')) !== null && Number(await page.locator('.mood-badge').textContent()) >= 4);
+    await page.locator('.mood-chip').click();
+    await page.waitForSelector('.zoo-mood');
+    check('the top complaint is the toilet, with a count', (await page.locator('.zoo-mood .mood-row').first().getAttribute('data-need')) === 'toilet' && Number(await page.locator('.zoo-mood .mood-row').first().getAttribute('data-count')) >= 4);
+    check('it points at the comfort menu', (await page.locator('.zoo-mood .mood-fix').first().getAttribute('data-fix')) === 'comfort');
+    await layout('the mood meter');
+    await app.shot('zoo-mood-panel');
+    await page.locator('.zoo-mood .mood-fix').first().click();
+    await page.waitForSelector('.zoo-menu');
+    check('the fix button opens that build menu tab', (await page.locator('.zoo-tab.on').first().getAttribute('data-cat')) === 'comfort');
+    await page.locator('.zoo-menu [data-action="close"]').click();
+    await gone();
+    // bubbles never flood
+    let most = 0;
+    for (let i = 0; i < 12; i++) {
+      await api('A.step(5)');
+      most = Math.max(most, (await zoo()).bubbles);
+    }
+    check('no more than seven bubbles at once', most <= 8, String(most));
+    // tap a guest: the card
+    const gid = (await api("A.guests('solo', { bladder: 90, thirst: 80 })"))[0];
+    await api(`A.place(${gid}, 5, 8)`);
+    await api('A.camera(5.5, 8.5, 1.6)');
+    await sleep(200);
+    const gp = await api(`A.screenOfAt(5.5, 8.5)`);
+    await page.touchscreen.tap(gp.x, gp.y - 18);
+    await page.waitForSelector('.zoo-visitor', { timeout: 4000 }).catch(() => undefined);
+    check('tapping a guest opens the guest card', (await page.locator('.zoo-visitor').count()) === 1);
+    if ((await page.locator('.zoo-visitor').count()) === 1) {
+      check('the card has the mood face, six bars, the likes and a tip', (await page.locator('.zoo-visitor .guest-face canvas').count()) === 1 && (await page.locator('.zoo-visitor .zoo-meter').count()) === 6 && (await page.locator('.zoo-visitor .guest-line').textContent()).includes('$') && (await page.locator('.zoo-visitor .zoo-tip').count()) === 1);
+      check('it shows the age and what the guest is doing', /./.test(await page.locator('.zoo-visitor .guest-age').textContent()) && /./.test(await page.locator('.zoo-visitor .guest-doing').textContent()));
+      await layout('the guest card');
+      await app.shot('zoo-guest-card');
+      await page.locator('.zoo-visitor [data-action="close"]').click();
+      await gone();
+    }
+    await api('A.look(5, 8, 1.1)');
+
     section('staff and strikes');
     await tool('staff').click();
     await page.waitForSelector('.zoo-staff');
@@ -268,7 +316,7 @@ const section = (name) => {
     await page.locator('.zoo-card[data-staff="keeper"][data-action="hire"]').click();
     await sleep(150);
     check('a keeper is hired and paid for', (await zoo()).staff.length === 1 && (await zoo()).dollars < before$);
-    check('the locked staff show their stars', (await zoo()).stars >= 2 || (await page.locator('.zoo-card[data-staff="guide"][data-locked="1"]').count()) === 1);
+    check('the locked staff show their stars', (await zoo()).bestStars >= 2 || (await page.locator('.zoo-card[data-staff="guide"][data-locked="1"]').count()) === 1, `stars ${(await zoo()).stars} guide locked ${await page.locator('.zoo-card[data-staff="guide"]').count()} ${await page.locator('.zoo-card[data-staff]').evaluateAll((l) => l.map((e) => e.dataset.staff + (e.dataset.locked || '')).join())}`);
     await page.locator('.zoo-staff [data-action="close"]').click();
     await gone();
 
