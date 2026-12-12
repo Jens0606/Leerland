@@ -61,7 +61,7 @@ const section = (name) => console.log(`- ${name}`);
     section('the island and the map of the course');
     check('the subject islands with a course are there', (await page.locator('[data-island="biology"]').count()) === 1 && (await page.locator('[data-island="maths"]').count()) === 1);
     const tiles = await page.evaluate(() => ({ n: document.querySelectorAll('.sea .island').length, wide: document.documentElement.scrollWidth - innerWidth }));
-    check('eighteen tiles on the map (sixteen islands, the farm, the sticker book), nothing sticks out sideways', tiles.n === 18 && tiles.wide <= 0, JSON.stringify(tiles));
+    check('nineteen tiles on the map (sixteen islands, the farm, the zoo, the sticker book), nothing sticks out sideways', tiles.n === 19 && tiles.wide <= 0, JSON.stringify(tiles));
     await app.shot('world-map');
     await page.locator('[data-island="biology"]').click();
     await app.waitScreen('island');

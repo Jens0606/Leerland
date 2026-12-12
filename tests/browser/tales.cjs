@@ -120,7 +120,7 @@ const TRY_AGAIN = /robeer|Amper|Kyk mooi|Try|Almost|Look/;
           tiles: document.querySelector('.sea').dataset.tiles,
         };
       });
-      check('the islands with games for the little ones, the farm and the sticker book are on the map', ['reading', 'afrikaans', 'english', 'zulu', 'maths', 'science', 'biology', 'technology', 'geography', 'history', 'social', 'lifeskills', 'arts', 'thinking', 'bible', 'together', 'farm', 'stickers'].every((i) => r.ids.includes(i)) && r.tiles === '18', r.ids.join(' ') + ' ' + r.tiles);
+      check('the islands with games for the little ones, the farm and the sticker book are on the map', ['reading', 'afrikaans', 'english', 'zulu', 'maths', 'science', 'biology', 'technology', 'geography', 'history', 'social', 'lifeskills', 'arts', 'thinking', 'bible', 'together', 'farm', 'zoo', 'stickers'].every((i) => r.ids.includes(i)) && r.tiles === '19', r.ids.join(' ') + ' ' + r.tiles);
       check('each is whole inside the width of the screen (the map scrolls up and down)', r.out.length === 0 && r.wide <= 0, `${r.out.join(' ')} wide ${r.wide}`);
       check('none is too small to tap', r.small.length === 0, r.small.join(', '));
       check('no name covers another', r.covered.length === 0, r.covered.join(' '));
