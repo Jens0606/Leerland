@@ -1,0 +1,29 @@
+/* The logo panel, the animal book and the treat button (see brand-view.ts, book-view.ts). */
+.zoo-panel.zoo-tall { display: flex; flex-direction: column; height: min(46rem, 92dvh); }
+.zoo-panel .zoo-scroll { overflow-y: auto; flex: 1; min-height: 0; padding-bottom: 0.4rem; }
+.zoo-brand-preview { display: flex; align-items: center; justify-content: center; gap: 1rem; padding: 0.4rem; background: #eaf5d8; border-radius: 1rem; }
+.zoo-colours { padding: 0.2rem 0.1rem 0.5rem; }
+.zoo-colour { flex: none; width: 3.1rem; height: 3.1rem; min-width: 3.1rem; border-radius: 50%; border: 4px solid rgba(255, 255, 255, 0.9); box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.25); cursor: pointer; padding: 0; }
+.zoo-colour.on { box-shadow: 0 0 0 4px #1a1a1a; transform: scale(1.1); }
+.zoo-emblems { padding: 0.2rem 0.1rem 0.5rem; }
+.zoo-emblem { flex: none; width: 3.4rem; height: 3.4rem; min-width: 3.4rem; border-radius: 0.8rem; border: 3px solid rgba(0, 0, 0, 0.15); background: #fff; padding: 0; display: grid; place-items: center; cursor: pointer; }
+.zoo-emblem.on { border-color: #1a1a1a; background: #fff3c4; }
+.zoo-themes { display: grid; grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr)); gap: 0.5rem; }
+.zoo-theme { display: flex; flex-direction: column; align-items: flex-start; gap: 0.1rem; min-height: 3.4rem; padding: 0.4rem 0.7rem; border-radius: 0.9rem; border: 3px solid rgba(0, 0, 0, 0.15); background: #fff; text-align: left; cursor: pointer; }
+.zoo-theme small { color: #555; font-size: 0.78rem; line-height: 1.15; }
+.zoo-theme.on { border-color: #1a1a1a; background: #fff3c4; }
+.zoo-book-head { display: flex; align-items: center; flex-wrap: wrap; gap: 0.2rem 0.6rem; margin-bottom: 0.3rem; }
+.zoo-book-head .book-count { font-size: 1.5rem; }
+.zoo-book-head .book-bar { flex: 1; min-width: 6rem; }
+.zoo-book-search { width: 100%; box-sizing: border-box; font-size: 1.1rem; padding: 0.45rem 0.8rem; border: 3px solid #ffd54f; border-radius: 1rem; margin-bottom: 0.3rem; }
+.zoo-book-filters { flex: none; }
+.zoo-book-filters .zoo-groups { padding-bottom: 0.25rem; }
+.book-card.dark { background: #ece8f0; }
+.book-card.dark .shop-name { font-size: 1.3rem; color: #6a6478; letter-spacing: 0.1em; }
+.book-row span { color: #555; }
+.zoo-book-more { grid-column: 1 / -1; justify-self: center; }
+.treat-left { margin-left: 0.3rem; opacity: 0.75; }
+@media (max-width: 40rem) {
+  .zoo-brand-preview canvas:first-child { max-width: 60%; height: auto !important; }
+  .zoo-tool { min-width: 3.9rem; }
+}

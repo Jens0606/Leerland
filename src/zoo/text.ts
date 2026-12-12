@@ -1,9 +1,12 @@
 // What a child reads and hears in the zoo (the names of animals, things and goals are in species/,
 // catalogue.ts and goals.ts). These join the rest in i18n.ts (SAY), so each is also a voice clip.
+import { ZOO_SAY_MORE } from './text-fa';
+
 type Pair = { af: string; en: string };
 const P = (af: string, en: string): Pair => ({ af, en });
 
 export const ZOO_SAY = {
+  ...ZOO_SAY_MORE,
   zooTitle: P('Dieretuin-bestuurder', 'Zoo Manager'),
   zooDollars: P('Dollars', 'Dollars'),
   zooClock: P('Die tyd in jou dieretuin', 'The time in your zoo'),
@@ -22,7 +25,6 @@ export const ZOO_SAY = {
   zooToolLand: P('Grond koop', 'Buy land'),
   zooToolLearn: P('Leer en verdien', 'Learn and earn'),
   zooBook: P('Diereboek', 'Animal book'),
-  zooBookEmpty: P('Kry diere en hulle kom in jou boek.', 'Get animals and they come into your book.'),
   zooAll: P('Almal', 'All'),
   zooTile: P('blokkie', 'tile'),
   zooTiles: P('blokkies', 'tiles'),

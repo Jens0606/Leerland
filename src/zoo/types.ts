@@ -3,6 +3,8 @@ export type Habitat = 'savanna'|'forest'|'jungle'|'desert'|'arctic'|'ocean'|'wet
 /** The part of the world an animal comes from (the build menu can be browsed by it); `world` = found everywhere. */
 export type Continent = 'africa'|'asia'|'europe'|'north-america'|'south-america'|'oceania'|'antarctica'|'arctic'|'ocean'|'world';
 export const CONTINENTS: Continent[] = ['africa', 'asia', 'europe', 'north-america', 'south-america', 'oceania', 'antarctica', 'arctic', 'ocean', 'world'];
+/** The look of the whole zoo (a cosmetic choice of the child: gate, paths and decor). */
+export type ThemeId = 'classic' | 'safari' | 'jungle' | 'arctic';
 export type Diet = 'meat'|'plants'|'fish'|'both'|'insects'|'nectar';
 export interface Species {
   id: string;               // stable kebab id e.g. 'african-lion'
@@ -311,4 +313,12 @@ export interface Zoo {
   aotdDay: number;
   /** stickers already given by the zoo ("star-3", "goal-species-10"), so that none is given twice */
   stickers: string[];
+  /** the zoo's logo: a colour (an id of brand.ts) and an emblem (an animal's id or a shape) */
+  logo: { colour: string; emblem: string };
+  /** the theme the child chose (cosmetic only) */
+  theme: ThemeId;
+  /** the animal book: for each species the best average happiness of its animals in one enclosure (0..100) */
+  best: Record<string, number>;
+  /** treats given by tapping an animal's card: animal id to the day, the treats today and the game time of the last one */
+  treats: Record<string, { day: number; n: number; at: number }>;
 }

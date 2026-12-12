@@ -291,7 +291,8 @@ export const canPerform = (speciesId: string): boolean => SHOW_CAST.test(species
 
 // ----- what an animal costs to keep and what is paid for a baby -----
 
-export const SELL_BACK = 0.5;
+/** What is paid back for a thing, a fence, a path or an animal that is sold again (the child decided: 70 %). */
+export const SELL_BACK = 0.7;
 export const BABY_SELL = 0.45;
 export const RESEARCH_FACTOR = 2.5;
 

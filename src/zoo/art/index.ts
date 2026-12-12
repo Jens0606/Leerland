@@ -15,6 +15,7 @@ export { drawVisitor, drawStaff, drawBubble, drawEmoji, visitorLook, fromGuest, 
 export type { VisitorLook, PersonFrame, PersonPose, StaffRole, BubbleIcon, HairStyle, HatKind, Face, Carry, Accessory } from './people';
 
 export { drawBuilding, BUILDING_IDS, BUILDINGS } from './buildings';
+export type { GateStyle } from './buildings';
 
 export { drawDecor, DECOR_IDS, DECOR } from './decor';
 export { drawTerrain, drawFence, drawFenceBack, drawFenceFront, TERRAIN_KINDS, FENCE_KINDS, terrainColour } from './terrain';

@@ -2,14 +2,15 @@
 // everything else, one entry per profile) and adding the dollars that a finished activity pays.
 import { getValue, setValue } from '../db';
 import type { Challenge } from '../levels';
+import { validLogo, THEME_IDS, DEFAULT_LOGO } from './brand';
 import { BLOCK, FENCE, ITEM, PATH } from './catalogue';
 import { speciesOf } from './data';
 import { dollarsFor } from './economy';
 import { ENTRANCE, key } from './layout';
-import type { Terrain, Zoo, ZooStats } from './types';
+import type { Terrain, ThemeId, Zoo, ZooStats } from './types';
 
-/** 2: names, missions, stickers, more records, sickness flag. (1 saves are read and made whole.) */
-export const ZOO_VERSION = 2;
+/** 3: logo, theme, animal book (best happiness), treats; no `seen` and no photos. 2: names, missions, stickers, more records, sickness flag. (Older saves are read and made whole.) */
+export const ZOO_VERSION = 3;
 /** What a new zoo starts with. */
 export const START_DOLLARS = 600;
 export const START_PRICE = 5;
@@ -30,6 +31,7 @@ export function newZoo(seed = Math.floor(Math.random() * 2 ** 31), _now = 0): Zo
     unlocked: [], goals: [], everKept: [], welcomed: false, hints: [], score: 0, stars: 1, bestStars: 1, mood: 60,
     stats: newStats(), history: [], strike: false, news: [],
     name: '', missions: [], noMissions: false, aotdDay: 0, stickers: [],
+    logo: { ...DEFAULT_LOGO }, theme: 'classic', best: {}, treats: {},
   };
 }
 
@@ -119,6 +121,17 @@ function mendUnsafe(raw: unknown, now: number): Zoo {
   z.noMissions = Boolean(r.noMissions);
   z.aotdDay = Math.max(0, Math.floor(num(r.aotdDay, 0)));
   z.stickers = arr<string>(r.stickers).filter((s) => typeof s === 'string').slice(0, 200);
+  z.logo = validLogo(r.logo);
+  z.theme = (typeof r.theme === 'string' && THEME_IDS.has(r.theme) ? r.theme : 'classic') as ThemeId;
+  // the animal book: the kinds that live here count as owned even in a zoo from before the book; the best happiness is kept for known kinds only
+  for (const a of z.animals) if (!z.everKept.includes(a.sp)) z.everKept.push(a.sp);
+  z.everKept = z.everKept.filter((id) => speciesOf(id));
+  z.best = {};
+  for (const [k, v] of Object.entries(obj<Record<string, number>>(r.best))) if (speciesOf(k) && Number.isFinite(v)) z.best[k] = Math.max(0, Math.min(100, Math.round(v)));
+  z.treats = {};
+  for (const [k, v] of Object.entries(obj<Record<string, { day: number; n: number; at: number }>>(r.treats))) {
+    if (/^\d+$/.test(k) && v && Number.isFinite(v.day) && Number.isFinite(v.n) && Number.isFinite(v.at) && z.animals.some((a) => String(a.id) === k)) z.treats[k] = { day: Math.floor(v.day), n: Math.max(0, Math.min(99, Math.floor(v.n))), at: v.at };
+  }
   // a zoo from before the missions existed that is already going: the tutorial is not for it
   if (num(r.v, 1) < 2 && z.welcomed && (z.animals.length > 0 || z.items.length > 0)) z.noMissions = true;
   z.v = ZOO_VERSION;
