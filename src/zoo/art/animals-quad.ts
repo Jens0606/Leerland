@@ -93,6 +93,7 @@ function qFor(shape: string, a: A): Q {
       if (has('polar')) { q.hs = 0.22; q.neck = 0.12; q.lean = 1.4; q.polar = true; q.hgt = 0.54; q.len = 1.1; q.hump = 0.03; q.leg = 0.28; }
       if (has('panda')) { q.panda = true; q.hgt = 0.62; q.leg = 0.24; q.legCol = a.c2; q.hs = 0.26; q.hump = 0; }
       if (has('sun')) { q.len = 0.8; q.hgt = 0.5; }
+      if (has('sloth')) { q.fluffy = true; q.ruff = true; }
       if (has('spectacled', 'andean')) q.spotCol = a.c2;
       return q;
     }
@@ -217,8 +218,12 @@ function qFor(shape: string, a: A): Q {
       if (has('mongoose', 'meerkat', 'weasel', 'ferret', 'mink', 'stoat')) { q.len = 1.0; q.leg = 0.2; q.tail = 'whip'; q.hgt = 0.24; }
       if (has('badger')) { q.len = 0.9; q.hgt = 0.42; q.leg = 0.14; q.tail = 'stub'; q.head = 'bear'; q.hs = 0.2; q.panda = true; q.ear = 'round'; q.bodyCol = '#8a8a8e'; }
       if (has('skunk')) { q.tail = 'bushy'; q.tl = 0.85; q.panda = true; q.hgt = 0.34; q.len = 0.9; q.head = 'otter'; }
-      if (has('otter') && !has('sea-otter')) { q.tail = 'bushy'; q.tl = 0.6; }
-      if (has('sea-otter')) { q.len = 1.1; q.leg = 0.1; }
+      if (has('otter') && !has('sea-otter')) { q.tail = 'whip'; q.tl = 0.8; }
+      if (has('sea-otter')) { q.len = 1.1; q.leg = 0.1; q.tail = 'stub'; q.tl = 0.25; }
+      if (has('platypus')) { q.tail = 'beaver'; q.tl = 0.5; q.len = 1.0; q.leg = 0.1; }
+      if (has('wolverine')) { q.tail = 'bushy'; q.tl = 0.5; q.len = 1.0; q.hgt = 0.34; q.leg = 0.2; }
+      if (has('honey-badger')) { q.head = 'bear'; q.tail = 'stub'; q.len = 0.95; q.hgt = 0.34; q.leg = 0.14; q.hs = 0.2; q.ear = 'small'; }
+      if (has('marten')) { q.tail = 'bushy'; q.tl = 0.8; q.len = 1.0; }
       return q;
     }
     case 'rodent':
@@ -622,9 +627,17 @@ function head(a: A, q: Q, h: number, mouth: number): void {
       oval(ctx, 0.88 * h, 0.3 * h, q.polar ? 0.5 * h : 0.55 * h, 0.4 * h, a.has('panda') ? '#f4f0e6' : q.polar ? c1 : mix(c1, '#e8cfa0', 0.45));
       ball(ctx, 1.32 * h, 0.12 * h, h * 0.18, '#16100c', 0);
       stroke(ctx, [[1.3 * h, 0.3 * h], [1.15 * h, 0.58 * h + mouth * h * 0.25], [0.8 * h, 0.55 * h + mouth * h * 0.25]], '#2a1810', Math.max(0.8, h * 0.07));
+      if (a.has('badger')) {
+        // white face with two black stripes from the nose over the eyes to the ears
+        oval(ctx, 0.5 * h, 0.1 * h, 0.95 * h, 0.75 * h, a.has('honey') ? '#f2eee4' : '#f4f2ea');
+        if (a.has('honey')) { oval(ctx, 0.3 * h, 0.55 * h, 1.0 * h, 0.4 * h, a.c1); oval(ctx, 0.8 * h, 0.38 * h, 0.5 * h, 0.3 * h, a.c1); }
+        else for (const s2 of [-1, 1]) curve(ctx, [[1.3 * h, 0.2 * h], [0.8 * h, (s2 < 0 ? -0.35 : 0.1) * h], [0.1 * h, (s2 < 0 ? -0.75 : -0.3) * h]], '#1c1c20', h * 0.28);
+        ball(ctx, 1.32 * h, 0.12 * h, h * 0.18, '#16100c', 0);
+      }
       if (a.has('panda')) { oval(ctx, 0.35 * h, -0.12 * h, 0.3 * h, 0.4 * h, a.c2, 0.5); ball(ctx, -0.55 * h, -0.8 * h, 0.34 * h, a.c2, 0); }
       eye(a, 0.42 * h, -0.14 * h, Math.max(1, h * 0.11), a.has('panda') ? '#fff' : '#1b1410');
       if (a.has('panda') && !a.blink) ball(ctx, 0.42 * h, -0.14 * h, Math.max(0.8, h * 0.08), '#111', 0);
+      if (a.has('sun', 'sloth', 'spectacled')) { oval(ctx, 0.9 * h, 0.28 * h, 0.5 * h, 0.4 * h, a.has('sloth') ? '#d8c8a8' : '#e0b070'); if (a.has('spectacled')) { curve(ctx, [[0.2 * h, -0.2 * h], [0.5 * h, -0.45 * h], [0.9 * h, -0.2 * h]], '#f2ead0', h * 0.16); } }
       ears(a, { ...q, ear: 'round' }, h * 0.95, true);
       break;
     }
@@ -720,10 +733,12 @@ function head(a: A, q: Q, h: number, mouth: number): void {
       ears(a, { ...q, ear: 'point' }, h * 0.6, false);
       blob(ctx, [[-0.7 * h, -0.6 * h], [0.2 * h, -0.8 * h], [1.3 * h, -0.2 * h], [2.0 * h, 0.2 * h], [2.0 * h, 0.7 * h], [1.2 * h, 0.9 * h], [0.0 * h, 0.95 * h], [-0.8 * h, 0.4 * h]], c1, false);
       oval(ctx, 1.75 * h, 0.5 * h, 0.4 * h, 0.35 * h, shade(c1, 0.85));
+      if (a.has('white')) oval(ctx, 1.85 * h, 0.55 * h, 0.5 * h, 0.4 * h, shade(c1, 1.05));
       // horns
       const hornCol = '#d9d2c0';
-      poly(ctx, [[1.3 * h, -0.15 * h], [1.95 * h, 0.05 * h], [1.65 * h, -1.1 * h]], hornCol);
-      if (q.hornCount === 2) poly(ctx, [[0.65 * h, -0.5 * h], [1.15 * h, -0.4 * h], [0.85 * h, -1.0 * h]], shade(hornCol, 0.9));
+      blob(ctx, [[1.2 * h, -0.1 * h], [1.95 * h, 0.05 * h], [1.85 * h, -0.6 * h], [1.62 * h, -1.55 * h], [1.5 * h, -0.7 * h]], hornCol, 'rgba(0,0,0,0.25)');
+      if (q.hornCount === 2) blob(ctx, [[0.55 * h, -0.5 * h], [1.15 * h, -0.4 * h], [1.0 * h, -0.9 * h], [0.85 * h, -1.2 * h], [0.7 * h, -0.8 * h]], shade(hornCol, 0.9), 'rgba(0,0,0,0.25)');
+      if (a.has('indian')) for (const x of [0.3, 0.8, 1.3]) stroke(ctx, [[x * h, -0.5 * h], [(x - 0.1) * h, 0.6 * h]], 'rgba(0,0,0,0.2)', 1);
       stroke(ctx, [[1.95 * h, 0.7 * h], [1.3 * h, 0.75 * h + mouth * h * 0.2]], '#2a1c14', 0.9);
       ball(ctx, 1.9 * h, 0.3 * h, Math.max(0.7, h * 0.07), '#1a1410', 0);
       eye(a, 0.9 * h, 0.0, Math.max(1, h * 0.1));
@@ -731,18 +746,19 @@ function head(a: A, q: Q, h: number, mouth: number): void {
       break;
     }
     case 'hippo': {
-      ears(a, { ...q, ear: 'round' }, h * 0.55, false);
-      blob(ctx, [[-0.8 * h, -0.2 * h], [-0.3 * h, -0.75 * h], [0.6 * h, -0.65 * h], [1.5 * h, -0.45 * h], [2.0 * h, -0.2 * h], [2.1 * h, 0.5 * h], [1.6 * h, 0.9 * h], [0.4 * h, 0.95 * h], [-0.6 * h, 0.7 * h]], c1, false);
-      blob(ctx, [[1.4 * h, -0.2 * h], [2.05 * h, -0.1 * h], [2.1 * h, 0.5 * h], [1.6 * h, 0.85 * h], [1.2 * h, 0.5 * h]], mix(c1, '#e8a8b0', 0.4), false);
-      // nostril bumps and eye bumps
-      ball(ctx, 1.9 * h, -0.28 * h, h * 0.14, shade(c1, 0.85), 0);
-      ball(ctx, 1.9 * h, -0.28 * h, h * 0.06, '#2a1c20', 0);
-      ball(ctx, 0.55 * h, -0.62 * h, h * 0.22, shade(c1, 0.95), 0);
-      eye(a, 0.6 * h, -0.62 * h, Math.max(1, h * 0.1));
-      const o = mouth * h * 0.35;
-      stroke(ctx, [[2.05 * h, 0.5 * h + o], [1.0 * h, 0.55 * h + o * 0.7]], '#4a2a30', Math.max(0.8, h * 0.07));
-      if (mouth > 0.3) { poly(ctx, [[1.95 * h, 0.55 * h], [1.3 * h, 0.6 * h], [1.6 * h, 0.55 * h + o]], '#8a3a48'); for (const x of [1.7, 1.95]) poly(ctx, [[x * h, 0.5 * h], [(x + 0.1) * h, 0.5 * h], [(x + 0.05) * h, 0.7 * h]], '#fff'); }
-      ears(a, { ...q, ear: 'round' }, h * 0.55, true);
+      ears(a, { ...q, ear: 'round' }, h * 0.4, false);
+      // a big boxy head: a rounded skull, then a wide muzzle with nostrils on the top
+      blob(ctx, [[-0.7 * h, -0.2 * h], [-0.2 * h, -0.7 * h], [0.7 * h, -0.8 * h], [1.3 * h, -0.65 * h], [2.2 * h, -0.62 * h], [2.55 * h, -0.3 * h], [2.6 * h, 0.5 * h], [2.1 * h, 1.0 * h], [0.5 * h, 1.0 * h], [-0.5 * h, 0.7 * h]], c1, false);
+      blob(ctx, [[1.4 * h, -0.3 * h], [2.3 * h, -0.5 * h], [2.6 * h, 0.0], [2.6 * h, 0.55 * h], [2.1 * h, 0.95 * h], [1.4 * h, 0.7 * h]], mix(c1, '#e8a8b8', 0.45), false);
+      // nostrils and the bumps of the eyes and ears
+      for (const x of [2.15, 2.4]) { ball(ctx, x * h, -0.6 * h, h * 0.15, shade(c1, 0.8), 0); ball(ctx, x * h + 0.5, -0.6 * h, h * 0.07, '#2a1c20', 0); }
+      ball(ctx, 0.9 * h, -0.8 * h, h * 0.25, shade(c1, 0.95), 0);
+      eye(a, 0.95 * h, -0.8 * h, Math.max(1, h * 0.11));
+      const o = mouth * h * 0.4;
+      stroke(ctx, [[2.5 * h, 0.45 * h + o * 0.5], [1.7 * h, 0.7 * h + o], [1.2 * h, 0.55 * h + o * 0.6]], '#4a2a30', Math.max(0.9, h * 0.08));
+      if (mouth > 0.3) { poly(ctx, [[2.45 * h, 0.5 * h], [1.6 * h, 0.7 * h], [2.0 * h, 0.65 * h + o]], '#8a3a48'); }
+      for (const x of [2.15, 2.4]) poly(ctx, [[x * h, 0.6 * h + o * 0.7], [(x + 0.12) * h, 0.6 * h + o * 0.7], [(x + 0.06) * h, 0.85 * h + o * 0.7]], '#f8f4e6');
+      ears(a, { ...q, ear: 'round' }, h * 0.4, true);
       break;
     }
     case 'pig': {

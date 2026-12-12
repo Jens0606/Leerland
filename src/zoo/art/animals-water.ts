@@ -1,12 +1,12 @@
 // Animals of the water and the shore: waterbirds, penguins, fish, sharks,
 // dolphins and whales, seals, turtles.
 import { type A, eye, groundShadow, zzz } from './animal-kit';
-import { ball, blob, mix, oval, poly, shade, stroke } from './kit';
+import { ball, blob, curve, mix, oval, poly, shade, stroke } from './kit';
 import { ripples } from './animals-sea';
 
 export function penguin(a: A): void {
   const { ctx, L } = a;
-  const r = L * 0.3;
+  const r = L * 0.34;
   const wad = a.walk ? Math.sin(a.t * 8) : 0;
   const lean = a.walk ? wad * 0.08 : Math.sin(a.t * 1) * 0.01;
   const dip = a.eat ? Math.max(0, Math.sin(a.t * 2)) : 0;
@@ -21,6 +21,7 @@ export function penguin(a: A): void {
   const body = [[0, -r * 3.0], [r * 0.9, -r * 2.5], [r * 1.15, -r * 1.3], [r * 0.8, -r * 0.2], [-r * 0.8, -r * 0.2], [-r * 1.15, -r * 1.3], [-r * 0.9, -r * 2.5]] as Array<[number, number]>;
   blob(ctx, body, dark, false);
   blob(ctx, [[r * 0.25, -r * 2.6], [r * 0.85, -r * 1.8], [r * 0.7, -r * 0.3], [-r * 0.5, -r * 0.3], [-r * 0.6, -r * 1.7], [-r * 0.2, -r * 2.6]], '#f8f8f4', false);
+  if (a.has('african', 'magellanic')) { curve(ctx, [[r * 0.2, -r * 2.2], [r * 0.9, -r * 1.5], [r * 0.7, -r * 0.5]], '#22262e', r * 0.22); for (let i = 0; i < 4; i++) ball(ctx, r * (0.1 + i * 0.12), -r * (1.2 - i * 0.25), r * 0.06, '#22262e', 0); }
   // back (dark) over the left side
   blob(ctx, [[-r * 0.3, -r * 2.8], [-r * 0.95, -r * 2.2], [-r * 1.15, -r * 1.2], [-r * 0.9, -r * 0.3], [-r * 0.6, -r * 0.35], [-r * 0.7, -r * 1.4]], dark, false);
   // coloured neck/ear patch
@@ -40,7 +41,7 @@ export function penguin(a: A): void {
   if (a.has('emperor', 'king')) oval(ctx, hx + r * 0.35, hy + r * 0.45, r * 0.35, r * 0.25, a.c2);
   if (a.has('macaroni', 'rockhopper')) { stroke(ctx, [[hx - r * 0.1, hy - r * 0.35], [hx - r * 0.7, hy - r * 0.9]], a.c2, r * 0.18); stroke(ctx, [[hx + r * 0.3, hy - r * 0.3], [hx + r * 0.9, hy - r * 0.8]], a.c2, r * 0.18); }
   if (a.has('gentoo')) stroke(ctx, [[hx - r * 0.5, hy - r * 0.1], [hx + r * 0.6, hy - r * 0.45]], '#f4f4f0', r * 0.14);
-  if (a.has('african', 'magellanic')) { oval(ctx, hx + r * 0.3, hy + r * 0.3, r * 0.3, r * 0.3, '#f8f8f4'); stroke(ctx, [[hx - r * 0.3, hy - r * 0.45], [hx + r * 0.7, hy + r * 0.4]], '#f8f8f4', r * 0.12); }
+  if (a.has('african', 'magellanic')) { oval(ctx, hx + r * 0.3, hy + r * 0.05, r * 0.28, r * 0.2, '#e8728a'); oval(ctx, hx + r * 0.3, hy + r * 0.3, r * 0.3, r * 0.3, '#f8f8f4'); stroke(ctx, [[hx - r * 0.3, hy - r * 0.45], [hx + r * 0.7, hy + r * 0.4]], '#f8f8f4', r * 0.12); }
   poly(ctx, [[hx + r * 0.45, hy - r * 0.12], [hx + r * 1.3, hy + r * 0.12], [hx + r * 0.45, hy + r * 0.3]], a.has('king', 'emperor') ? '#2a2a30' : '#e8742a');
   if (a.has('king', 'emperor')) stroke(ctx, [[hx + r * 0.5, hy + r * 0.2], [hx + r * 1.2, hy + r * 0.15]], '#e8742a', 1.2);
   eye(a, hx + r * 0.15, hy - r * 0.1, Math.max(1, r * 0.1), '#fff');

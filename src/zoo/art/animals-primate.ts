@@ -14,7 +14,10 @@ export function primate(a: A): void {
   const has = a.has;
   const lemur = has('lemur');
   const r = L * 0.38;
-  const face = has('mandrill') ? '#4a78c8' : has('lemur') ? '#f6f2ea' : has('capuchin') ? '#f0d8b8' : mix(a.c1, '#f0d0b0', 0.55);
+  const loris = has('loris', 'tarsier');
+  const stubTail = has('macaque', 'mandrill', 'baboon', 'loris', 'rhesus');
+  const longTail = has('langur', 'spider', 'squirrel', 'tarsier', 'howler');
+  const face = has('mandrill') ? '#4a78c8' : has('lemur') ? '#f6f2ea' : has('capuchin') ? '#f0d8b8' : has('langur', 'vervet') ? '#2a2422' : has('japanese') ? '#d8706a' : has('golden') ? '#6aa8d8' : has('squirrel') ? '#f6efe0' : has('proboscis') ? '#d8946a' : has('howler', 'spider') ? '#3a2e28' : mix(a.c1, '#f0d0b0', 0.55);
   const tailCol = lemur ? undefined : shade(a.c1, 0.85);
   groundShadow(a, r * 1.4);
   const ph = a.t * 8;
@@ -38,7 +41,9 @@ export function primate(a: A): void {
   const nod = a.sleep ? 0.5 : 0;
   // tail curling out to the back
   const tw = Math.sin(a.t * 1.5 + a.seed * 4) * r * 0.2;
-  curve(ctx, [[-r * 0.7, -r * 0.5], [-r * 1.8, -r * 0.2], [-r * 2.3, -r * 1.0 + tw], [-r * 2.0, -r * 1.8 + tw]], tailCol ?? a.c1, r * 0.3);
+  if (stubTail) curve(ctx, [[-r * 0.8, -r * 0.4], [-r * 1.3, -r * 0.3]], tailCol ?? a.c1, r * 0.22);
+  else if (longTail) curve(ctx, [[-r * 0.7, -r * 0.5], [-r * 1.9, -r * 0.1], [-r * 2.8, -r * 0.6 + tw], [-r * 3.0, -r * 1.8 + tw], [-r * 2.4, -r * 2.8 + tw]], tailCol ?? a.c1, r * (has('tarsier') ? 0.12 : 0.26));
+  else curve(ctx, [[-r * 0.7, -r * 0.5], [-r * 1.8, -r * 0.2], [-r * 2.3, -r * 1.0 + tw], [-r * 2.0, -r * 1.8 + tw]], tailCol ?? a.c1, r * 0.3);
   if (lemur) for (let i = 0; i < 6; i++) { const u = i / 6; stroke(ctx, [[-r * (0.9 + u * 1.4), -r * (0.4 + u * 0.1) + (i > 2 ? -r * (i - 2) * 0.3 : 0)], [-r * (1.0 + u * 1.4), -r * (0.2 + u * 0.1) + (i > 2 ? -r * (i - 2) * 0.3 : 0)]], i % 2 ? '#1a1410' : '#e8e8e8', r * 0.26); }
   // legs
   oval(ctx, -r * 0.1, -r * 0.35, r * 0.9, r * 0.38, shade(a.c1, 0.85));
@@ -62,7 +67,17 @@ export function primate(a: A): void {
   if (has('mandrill')) { stroke(ctx, [[hx + r * 0.7, hy - r * 0.2], [hx + r * 0.7, hy + r * 0.4]], '#d83a40', r * 0.22); ball(ctx, hx + r * 0.85, hy + r * 0.15, r * 0.14, '#d83a40', 0); }
   if (lemur) { oval(ctx, hx + r * 0.15, hy - r * 0.05, r * 0.32, r * 0.22, '#1a1410', 0.2); ball(ctx, hx + r * 0.9, hy + r * 0.15, r * 0.14, '#1a1410', 0); poly(ctx, [[hx - r * 0.3, hy - r * 0.6], [hx - r * 0.2, hy - r * 1.1], [hx + r * 0.1, hy - r * 0.7]], '#f0ece4'); }
   else ball(ctx, hx - r * 0.55, hy, r * 0.28, face, 0);
-  eye(a, hx + r * 0.3, hy - r * 0.05, Math.max(1, r * 0.11));
+  if (has('proboscis')) { blob(ctx, [[hx + r * 0.6, hy - r * 0.1], [hx + r * 1.3, hy + r * 0.0], [hx + r * 1.5, hy + r * 0.45], [hx + r * 0.9, hy + r * 0.55]], '#d8946a', 'rgba(0,0,0,0.2)'); oval(ctx, -r * 0.2, -r * 0.9, r * 0.3, r * 0.5, 'rgba(255,255,255,0.12)', 0); }
+  if (has('squirrel')) { oval(ctx, hx + r * 0.55, hy + r * 0.3, r * 0.28, r * 0.22, '#3a3030', 0); oval(ctx, hx + r * 0.15, hy - r * 0.05, r * 0.5, r * 0.4, '#f8f4ea', 0); }
+  if (has('langur')) { ball(ctx, hx + r * 0.1, hy - r * 0.55, r * 0.5, '#e8d8a0', 0); oval(ctx, hx + r * 0.3, hy + r * 0.05, r * 0.45, r * 0.42, '#2a2422', 0); }
+  if (has('vervet')) stroke(ctx, [[hx - r * 0.2, hy - r * 0.55], [hx + r * 0.6, hy - r * 0.5]], '#f4f0e6', r * 0.18);
+  if (has('golden')) { poly(ctx, [[hx + r * 0.5, hy - r * 0.2], [hx + r * 0.7, hy - r * 0.4], [hx + r * 0.75, hy - r * 0.1]], '#4a88c0'); }
+  if (loris) {
+    // huge round eyes with dark rings
+    ball(ctx, hx + r * 0.3, hy - r * 0.05, r * 0.42, '#3a2a20', 0);
+    if (!a.blink) { ball(ctx, hx + r * 0.3, hy - r * 0.05, r * 0.32, '#e8c860', 0); ball(ctx, hx + r * 0.33, hy - r * 0.05, r * 0.19, '#16100c', 0); ball(ctx, hx + r * 0.26, hy - r * 0.15, r * 0.07, '#fff', 0); }
+    if (has('tarsier')) { poly(ctx, [[hx - r * 0.5, hy - r * 0.5], [hx - r * 0.7, hy - r * 1.4], [hx - r * 0.1, hy - r * 0.8]], shade(a.c1, 0.85)); }
+  } else eye(a, hx + r * 0.3, hy - r * 0.05, Math.max(1, r * 0.11));
   stroke(ctx, [[hx + r * 0.75, hy + r * 0.3], [hx + r * 0.4, hy + r * 0.32]], 'rgba(60,30,20,0.6)', 0.8);
   if (a.sleep) zzz(a, hx + r * 0.8, hy - r, 2.2);
 }
