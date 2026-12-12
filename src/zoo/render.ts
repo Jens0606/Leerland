@@ -386,13 +386,13 @@ export function renderZoo(g: CanvasRenderingContext2D, s: Scene, dpr: number): v
       }
     } });
   }
-  // guests (a crowd of more than 140 on the screen: the rest are little dots, so that a full zoo stays quick)
+  // guests (a crowd of more than 90 on the screen: the rest are little dots, so that a full zoo stays quick)
   let shown = 0;
   for (const p of zoo.visitors) {
     if (p.x < v.x0 || p.x > v.x1 || p.y < v.y0 || p.y > v.y1) continue;
     const c = toIso(p.x, p.y);
-    if (++shown > 140 && s.selected?.type !== 'visitor') {
-      drawn.push({ d: p.x + p.y + 0.01, f: () => { g.fillStyle = p.look.shirt; g.fillRect(c.x - 2, c.y - 9, 4, 8); g.fillStyle = p.look.skin; g.fillRect(c.x - 2, c.y - 12, 4, 3); } });
+    if (++shown > 90 && s.selected?.type !== 'visitor') {
+      drawn.push({ d: p.x + p.y + 0.01, f: () => { g.fillStyle = p.look.shirt; g.fillRect(c.x - 2.5, c.y - 12, 5, 10); g.fillStyle = p.look.skin; g.fillRect(c.x - 2.5, c.y - 17, 5, 5); } });
       continue;
     }
     drawn.push({ d: p.x + p.y + 0.01, f: () => {
