@@ -20,6 +20,7 @@ const C3 = 48, D3 = 50, E3 = 52, F3 = 53, G3 = 55, A3 = 57, B3 = 59;
 const C4 = 60, D4 = 62, E4 = 64, G4 = 67, A4 = 69, B4 = 71;
 const C5 = 72, D5 = 74, E5 = 76, G5 = 79, A5 = 81, C6 = 84;
 const G2 = 43, A2 = 45, B2 = 47, E2 = 40;
+const F4s = 66, F5s = 78, B5 = 83, F3s = 54;
 
 /** A row of pitches, one for every step; 0 is a rest. Each note rings until the next one. */
 function line(row: number[], ring = 3): Note[] {
@@ -65,13 +66,48 @@ export const TUNES = {
       C3, 0, G3, 0, D3, 0, A3, 0, G2, 0, D3, 0, G2, 0, 0, 0,
     ], 2),
   },
+  // the zoo: a bright, bouncy little tune in D (a cousin of the farm tune), and a slower, softer one for the night
+  zoo: {
+    bpm: 96,
+    steps: 64,
+    melody: line([
+      D5, 0, F5s, 0, A5, 0, F5s, 0, E5, 0, D5, 0, B4, 0, 0, 0,
+      A4, 0, B4, 0, D5, 0, B4, 0, A4, 0, 0, 0, F4s, 0, 0, 0,
+      D5, 0, F5s, 0, A5, 0, B5, 0, A5, 0, F5s, 0, E5, 0, 0, 0,
+      D5, 0, E5, 0, D5, 0, B4, 0, A4, 0, 0, 0, 0, 0, 0, 0,
+    ], 2),
+    bass: line([
+      D3, 0, 0, 0, A3, 0, 0, 0, D3, 0, 0, 0, A3, 0, 0, 0,
+      B2, 0, 0, 0, F3s, 0, 0, 0, B2, 0, 0, 0, F3s, 0, 0, 0,
+      G2, 0, 0, 0, D3, 0, 0, 0, A2, 0, 0, 0, E3, 0, 0, 0,
+      D3, 0, 0, 0, A3, 0, 0, 0, D3, 0, 0, 0, 0, 0, 0, 0,
+    ], 4),
+  },
+  zoonight: {
+    bpm: 76,
+    steps: 64,
+    melody: line([
+      A4, 0, C5, 0, E5, 0, D5, 0, C5, 0, 0, 0, A4, 0, 0, 0,
+      E5, 0, G5, 0, E5, 0, D5, 0, C5, 0, D5, 0, 0, 0, 0, 0,
+      A4, 0, C5, 0, D5, 0, E5, 0, G5, 0, E5, 0, D5, 0, 0, 0,
+      C5, 0, D5, 0, C5, 0, A4, 0, A4, 0, 0, 0, 0, 0, 0, 0,
+    ], 5),
+    bass: line([
+      A2, 0, 0, 0, E3, 0, 0, 0, A2, 0, 0, 0, E3, 0, 0, 0,
+      D3, 0, 0, 0, A3, 0, 0, 0, A2, 0, 0, 0, E3, 0, 0, 0,
+      F3, 0, 0, 0, C3, 0, 0, 0, G3, 0, 0, 0, D3, 0, 0, 0,
+      D3, 0, 0, 0, A3, 0, 0, 0, A2, 0, 0, 0, 0, 0, 0, 0,
+    ], 6),
+  },
 } satisfies Record<string, Tune>;
 
 export type TuneId = keyof typeof TUNES;
 
 /** The tune that belongs to a screen; null where it is quiet (a game, the parents' area). */
 export function tuneFor(screen: string): TuneId | null {
-  if (screen === 'farm' || screen === 'zoo') return 'farm';
+  if (screen === 'farm') return 'farm';
+  if (screen === 'zoo') return 'zoo';
+  if (screen === 'zoo-night') return 'zoonight';
   if (screen === 'map' || screen === 'island' || screen === 'start' || screen === 'profiles') return 'map';
   return null;
 }

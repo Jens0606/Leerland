@@ -5,6 +5,7 @@ import type { Challenge } from '../levels';
 import { BLOCK, FENCE, ITEM, PATH } from './catalogue';
 import { speciesOf } from './data';
 import { dollarsFor } from './economy';
+import { mendExtra, newExtra } from './extra';
 import { ENTRANCE, key } from './layout';
 import type { Terrain, Zoo, ZooStats } from './types';
 
@@ -29,7 +30,7 @@ export function newZoo(seed = Math.floor(Math.random() * 2 ** 31), now = Date.no
     land: ['0,0'], ground: {}, paths, fences: {}, items: [], animals: [], staff: [], visitors: [], litter: {}, nextId: 1, rev: 1,
     unlocked: [], goals: [], everKept: [], welcomed: false, hints: [], score: 0, stars: 1, bestStars: 1, mood: 60,
     stats: newStats(), history: [], strike: false, news: [],
-    name: '', missions: [], noMissions: false, aotdDay: 0, stickers: [],
+    name: '', missions: [], noMissions: false, aotdDay: 0, stickers: [], extra: newExtra(),
   };
 }
 
@@ -93,7 +94,7 @@ function mendUnsafe(raw: unknown, now: number): Zoo {
       ...(name ? { name } : {}), ...(a.ill ? { ill: true } : {}),
     };
   });
-  z.staff = arr<Zoo['staff'][number]>(r.staff).filter((s) => s && typeof s.kind === 'string' && ['keeper', 'vet', 'cleaner', 'guide', 'entertainer', 'attendant'].includes(s.kind)).slice(0, MAX.staff).map((s) => ({
+  z.staff = arr<Zoo['staff'][number]>(r.staff).filter((s) => s && typeof s.kind === 'string' && ['keeper', 'vet', 'cleaner', 'guide', 'entertainer', 'attendant', 'security', 'photographer', 'mascot'].includes(s.kind)).slice(0, MAX.staff).map((s) => ({
     id: fresh(s.id), kind: s.kind, x: num(s.x, ENTRANCE.x), y: num(s.y, ENTRANCE.y), route: [], job: null, busy: 0, face: Math.max(0, Math.round(num(s.face, 0))) % 6, dir: 1 as const, wage: Math.max(0, Math.min(500, num(s.wage, 20))), idle: 0,
   }));
   z.visitors = [];
@@ -120,6 +121,7 @@ function mendUnsafe(raw: unknown, now: number): Zoo {
   z.noMissions = Boolean(r.noMissions);
   z.aotdDay = Math.max(0, Math.floor(num(r.aotdDay, 0)));
   z.stickers = arr<string>(r.stickers).filter((s) => typeof s === 'string').slice(0, 200);
+  z.extra = mendExtra(r.extra);
   // a zoo from before the missions existed that is already going: the tutorial is not for it
   if (num(r.v, 1) < 2 && z.welcomed && (z.animals.length > 0 || z.items.length > 0)) z.noMissions = true;
   z.v = ZOO_VERSION;

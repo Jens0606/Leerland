@@ -1,6 +1,7 @@
 // The buildings and rides of the zoo, drawn on the angled ground. Every
 // building is drawn with the top corner of its footprint at the origin, and
 // covers `w` by `d` tiles (x grows to the lower right, y to the lower left).
+import { EXTRA_BUILDINGS } from './extra';
 import { type Ctx, type Pt, P, ball, blob, box, colours, cylinderAt, gable, ground, oval, poly, pyramid, shade, shadow, stroke } from './kit';
 
 export interface BuildingDef {
@@ -540,6 +541,7 @@ export const BUILDINGS: Record<string, BuildingDef> = {
   'staff-room': mk(2, 2, staffRoom),
   'car-park': mk(4, 3, carPark),
   'gift-shop': mk(3, 2, giftShop),
+  ...EXTRA_BUILDINGS,
 };
 
 export const BUILDING_IDS: string[] = Object.keys(BUILDINGS);

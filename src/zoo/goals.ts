@@ -66,6 +66,13 @@ G('photo', 'Neem ’n foto van jou dieretuin', 'Take a photo of your zoo', 100, 
 [30, 60, 100].forEach((n, i) => G(`peak-${n}`, `${n} gaste op een slag`, `${n} guests at once`, [300, 1200, 4000][i], (z) => [z.stats.peakGuests, n]));
 G('continents-5', 'Kry diere van 5 vasteland-dele', 'Own animals from 5 parts of the world', 800, (z) => [new Set(z.everKept.map((id) => speciesOf(id)?.continent).filter((c) => c && c !== 'world')).size, 5]);
 
+// opening hours, events, staff and the conservation centre
+G('release-1', 'Laat ’n gered dier vry', 'Set a rescued animal free', 400, (z) => [z.extra.stats.released, 1]);
+G('release-5', 'Laat 5 gered diere vry', 'Set 5 rescued animals free', 2000, (z) => [z.extra.stats.released, 5]);
+G('trip-1', 'Ontvang ’n skoolbus vol kinders', 'Welcome a school bus full of children', 300, (z) => [z.extra.stats.trips, 1]);
+G('night-1', 'Maak die Nag-dieretuin oop', 'Open the Night Zoo', 400, (z) => [z.extra.stats.nights, 1]);
+G('tours-10', 'Gee 10 toere met ’n gids', 'Give 10 tours with a guide', 300, (z) => [z.extra.stats.tours, 10]);
+
 export const GOALS: readonly Goal[] = GOALS_LIST;
 export const GOAL = new Map(GOALS_LIST.map((g) => [g.id, g]));
 

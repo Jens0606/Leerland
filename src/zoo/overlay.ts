@@ -1,0 +1,230 @@
+// Only pictures: what the events and the new staff add to the picture of the zoo. Holiday decorations (lights and a
+// tree at Christmas, flags and braai smoke on Heritage Day, balloons and fireworks at New Year), Easter eggs, the school
+// bus, the patient of the conservation centre, the speech bubbles of guests and the guide, and the fireworks sky.
+// render.ts calls the three functions at its three places; nothing here changes the zoo.
+import { toIso } from '../farm/iso';
+import { personHeight, fromGuest } from './artapi';
+import { drawBus, drawEgg, drawFlag, drawLights, drawXmasTree } from './art/extra';
+import { ITEM } from './catalogue';
+import { speciesOf } from './data';
+import { busUntil, eggsOf, nowStamp } from './events';
+import { ENTRANCE } from './layout';
+import type { Scene } from './render';
+import { CENTRE } from './rescue';
+import { nameInSentence, sayingOf, sentenceText } from './talk';
+import type { Species } from './types';
+
+export interface Drawable { d: number; f: () => void }
+interface View { x0: number; y0: number; x1: number; y1: number }
+export interface Helpers {
+  /** draws an animal standing at a picture position */
+  animal: (sp: Species, x: number, y: number, t: number, asleep: boolean) => void;
+}
+
+/** How big people are drawn (PEOPLE_SCALE of render.ts). */
+const PEOPLE = 1.2;
+
+const tileTop = (x: number, y: number, z: number): [number, number] => {
+  const p = toIso(x, y);
+  return [p.x, p.y - z];
+};
+
+/** The things that stand in the world and are drawn with the animals and guests in their order. */
+export function extraDrawables(g: CanvasRenderingContext2D, s: Scene, v: View, h: Helpers): Drawable[] {
+  const out: Drawable[] = [];
+  const { zoo } = s;
+  const gate = ENTRANCE;
+  const seen = (x: number, y: number): boolean => x >= v.x0 - 2 && x <= v.x1 + 2 && y >= v.y0 - 2 && y <= v.y1 + 2;
+  // holidays
+  const hol = s.holiday;
+  if (hol && !s.far) {
+    if (hol === 'christmas') {
+      out.push({ d: gate.x + 3.4 + gate.y - 0.6, f: () => { const c = toIso(gate.x + 3.4, gate.y - 0.6); drawXmasTree(g, c.x, c.y, 0.8, s.t); } });
+      out.push({ d: gate.x + gate.y + 2.2, f: () => drawLights(g, tileTop(gate.x - 1, gate.y + 0.2, 42), tileTop(gate.x + 2.2, gate.y + 0.2, 42), s.t, 9) });
+      for (const it of zoo.items) {
+        if (ITEM.get(it.kind)?.tag !== 'lamp' || !seen(it.x, it.y)) continue;
+        out.push({ d: it.x + it.y + 1.2, f: () => { const [x, y] = tileTop(it.x + 0.5, it.y + 0.5, 30); drawLights(g, [x - 9, y + 6], [x + 9, y + 6], s.t + it.id, 4); } });
+      }
+    } else if (hol === 'heritage') {
+      for (const dx of [-1.4, 2.4]) out.push({ d: gate.x + dx + gate.y + 0.3, f: () => { const c = toIso(gate.x + dx, gate.y + 0.3); drawFlag(g, c.x, c.y, 0.9, s.t + dx); } });
+      let n = 0;
+      for (const k of Object.keys(zoo.paths)) {
+        if (++n % 5 !== 0 || n > 60) continue;
+        const [px, py] = k.split(',').map(Number);
+        if (!seen(px, py)) continue;
+        out.push({ d: px + py + 0.9, f: () => { const c = toIso(px + 0.9, py + 0.9); drawFlag(g, c.x, c.y, 0.6, s.t + px); } });
+      }
+      // braai smoke over the food stalls
+      for (const it of zoo.items) {
+        const tag = ITEM.get(it.kind)?.tag;
+        if ((tag !== 'food' && tag !== 'restaurant') || !seen(it.x, it.y)) continue;
+        out.push({ d: it.x + it.y + 1.6, f: () => {
+          const [x, y] = tileTop(it.x + 0.5, it.y + 0.5, 28);
+          for (let i = 0; i < 3; i++) {
+            const age = ((s.t * 0.5 + i / 3) % 1);
+            g.fillStyle = `rgba(210,210,215,${0.45 * (1 - age)})`;
+            g.beginPath();
+            g.arc(x + Math.sin(age * 6 + i) * 3, y - age * 22, 2.5 + age * 4, 0, Math.PI * 2);
+            g.fill();
+          }
+        } });
+      }
+    } else if (hol === 'newyear') {
+      const cols = ['#e8442a', '#f2b82a', '#3a78d8', '#3aa860', '#9a4ac8'];
+      for (let i = 0; i < 5; i++) {
+        const dx = -1.8 + i * 1.2;
+        out.push({ d: gate.x + dx + gate.y + 0.5, f: () => {
+          const [x, y] = tileTop(gate.x + dx, gate.y + 0.4, 0);
+          const sway = Math.sin(s.t * 1.6 + i) * 2;
+          g.strokeStyle = 'rgba(60,60,60,0.6)';
+          g.lineWidth = 0.8;
+          g.beginPath();
+          g.moveTo(x, y);
+          g.lineTo(x + sway, y - 42);
+          g.stroke();
+          g.fillStyle = cols[i];
+          g.beginPath();
+          g.ellipse(x + sway, y - 49, 6, 7.5, 0, 0, Math.PI * 2);
+          g.fill();
+        } });
+      }
+    }
+  }
+  // easter eggs
+  for (const e of eggsOf(zoo)) {
+    if (!seen(e.x, e.y)) continue;
+    out.push({ d: e.x + e.y, f: () => { const c = toIso(e.x, e.y); drawEgg(g, c.x, c.y, e.col, 1.15, s.t); } });
+  }
+  // the school bus
+  if (busUntil(zoo) > nowStamp(zoo)) out.push({ d: gate.x + 3.6 + gate.y + 1.6, f: () => { const c = toIso(gate.x + 3.6, gate.y + 1.6); drawBus(g, c.x, c.y, 0.9, false, s.t); } });
+  // the patient of the conservation centre rests in its pen
+  const p = zoo.extra.patient;
+  const sp = p ? speciesOf(p.sp) : undefined;
+  if (p && sp) {
+    const centre = zoo.items.find((i) => i.kind === CENTRE);
+    if (centre) {
+      const px = centre.x + 3.2;
+      const py = centre.y + 1.6;
+      out.push({ d: px + py + 0.2, f: () => {
+        const c = toIso(px, py);
+        h.animal(sp, c.x, c.y, s.t, false);
+        // a bandage, and the care meter
+        g.strokeStyle = '#f4f4f0';
+        g.lineWidth = 3;
+        g.beginPath();
+        g.moveTo(c.x - 7, c.y - 14 - sp.size * 3);
+        g.lineTo(c.x + 7, c.y - 8 - sp.size * 3);
+        g.stroke();
+        const w = 34;
+        const bx = c.x - w / 2;
+        const by = c.y - 36 - sp.size * 9;
+        g.fillStyle = 'rgba(255,255,255,0.9)';
+        g.fillRect(bx - 1.5, by - 1.5, w + 3, 8);
+        g.fillStyle = p.care >= 100 ? '#43a047' : '#4fc3f7';
+        g.fillRect(bx, by, (w * Math.min(100, p.care)) / 100, 5);
+      } });
+    }
+  }
+  return out;
+}
+
+/** Wraps a sentence into lines of at most `max` characters. */
+function wrap(text: string, max: number): string[] {
+  const words = text.split(' ');
+  const lines: string[] = [];
+  let cur = '';
+  for (const w of words) {
+    if (cur && (cur + ' ' + w).length > max) { lines.push(cur); cur = w; } else cur = cur ? `${cur} ${w}` : w;
+  }
+  if (cur) lines.push(cur);
+  return lines;
+}
+
+function speech(g: CanvasRenderingContext2D, x: number, y: number, lines: string[], k: number, alpha: number, colour: string): void {
+  g.save();
+  g.globalAlpha = Math.max(0, Math.min(1, alpha));
+  g.font = `bold ${Math.round(11 * k)}px sans-serif`;
+  g.textAlign = 'center';
+  const w = Math.max(...lines.map((l) => g.measureText(l).width)) + 14 * k;
+  const h = lines.length * 13 * k + 8 * k;
+  g.fillStyle = '#ffffff';
+  g.strokeStyle = colour;
+  g.lineWidth = 1.6;
+  g.beginPath();
+  g.roundRect(x - w / 2, y - h, w, h, 8 * k);
+  g.fill();
+  g.stroke();
+  g.beginPath();
+  g.moveTo(x - 4 * k, y - 0.5);
+  g.lineTo(x, y + 6 * k);
+  g.lineTo(x + 4 * k, y - 0.5);
+  g.closePath();
+  g.fillStyle = '#ffffff';
+  g.fill();
+  g.fillStyle = '#2a2a38';
+  lines.forEach((l, i) => g.fillText(l, x, y - h + 13 * k * (i + 1) + 1 * k));
+  g.restore();
+}
+
+const DID_YOU_KNOW = { af: 'Het jy geweet?', en: 'Did you know?' };
+
+/** The speech bubbles: what guests say, and the "did you know?" of a guide telling a fun fact. Drawn over everything, in the zoo's own coordinates. */
+export function drawSpeech(g: CanvasRenderingContext2D, s: Scene, v: View): void {
+  if (s.far || s.photo) return;
+  const k = Math.max(1, Math.min(2.2, 1.5 / s.cam.zoom));
+  for (const p of s.zoo.visitors) {
+    const say = sayingOf(p);
+    if (!say || p.x < v.x0 || p.x > v.x1 || p.y < v.y0 || p.y > v.y1) continue;
+    const c = toIso(p.x, p.y);
+    const art = fromGuest(p.look);
+    const top = c.y - personHeight(art) * PEOPLE - 4 - (p.thoughtLeft > 0 ? 30 * k : 0);
+    const al = Math.min(1, say.age / 0.25, say.left / 0.5);
+    speech(g, c.x, top, wrap(sentenceText(say.s, say.sp, s.lang), 22), k, al, '#6a8ad8');
+  }
+  for (const m of s.zoo.staff) {
+    if (!m.talk || m.off || m.x < v.x0 || m.x > v.x1 || m.y < v.y0 || m.y > v.y1) continue;
+    const c = toIso(m.x, m.y);
+    const sp = speciesOf(m.talk.sp);
+    const lines = [DID_YOU_KNOW[s.lang]];
+    if (sp) lines.push(nameInSentence(sp[s.lang], s.lang).replace(/^./, (ch) => ch.toUpperCase()) + '!');
+    speech(g, c.x, c.y - 44 * PEOPLE - 10 - (k - 1) * 6, lines, k, Math.min(1, m.talk.left / 0.5), '#d8a02a');
+  }
+}
+
+/** The sky at night on New Year: fireworks (the screen's own coordinates, after the night has been drawn). */
+export function drawSky(g: CanvasRenderingContext2D, s: Scene, dark: number): void {
+  if (s.holiday !== 'newyear' || dark < 0.3 || s.far) return;
+  const { w, h } = s.size;
+  const cols = ['#ff5a4a', '#ffd24a', '#5ac8ff', '#7aff8a', '#ff9ae0'];
+  g.save();
+  g.globalCompositeOperation = 'lighter';
+  for (let b = 0; b < 3; b++) {
+    const period = 3.4;
+    const age = ((s.t + b * 1.15) % period) / period;
+    const n = Math.floor((s.t + b * 1.15) / period);
+    const cx = (0.18 + ((n * 37 + b * 29) % 64) / 100) * w;
+    const cy = (0.12 + ((n * 17 + b * 23) % 24) / 100) * h;
+    const col = cols[(n + b) % cols.length];
+    if (age < 0.18) {
+      // the rocket going up
+      g.fillStyle = col;
+      g.fillRect(cx - 1, cy + (0.18 - age) * 900, 2, 8);
+      continue;
+    }
+    const a = (age - 0.18) / 0.82;
+    g.strokeStyle = col;
+    g.fillStyle = col;
+    g.globalAlpha = Math.max(0, 1 - a) * 0.9 * Math.min(1, dark * 1.6);
+    g.lineWidth = 2;
+    for (let i = 0; i < 14; i++) {
+      const ang = (i / 14) * Math.PI * 2;
+      const r0 = 10 + a * 50;
+      const r1 = 18 + a * 78;
+      g.beginPath();
+      g.moveTo(cx + Math.cos(ang) * r0, cy + Math.sin(ang) * r0 + a * 14);
+      g.lineTo(cx + Math.cos(ang) * r1, cy + Math.sin(ang) * r1 + a * 22);
+      g.stroke();
+    }
+  }
+  g.restore();
+}

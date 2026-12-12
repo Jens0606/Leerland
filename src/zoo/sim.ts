@@ -13,19 +13,26 @@ import { ENTRANCE, idx, key, layoutOf, nearestWalk, route, unkey, type Exhibit, 
 import { guestOf, party, pickKind } from './guests';
 import { PRESS, crowdGrid, doing, envOf, feel, stepMood, topNeed } from './mood';
 import type { GuestKind, Need, Thought, Zoo, ZooAnimal, ZooStaff, ZooVisitor } from './types';
+import { calmGuest, crewGoal, guardNear, isCrew, stepCrew } from './crew';
+import { babyBonus, currentHoliday, feeBonus, hasNightAnimals, holidayMult, isTripGuest, stepEvents, tripLook, type FbEv } from './events';
+import { NIGHT_SHARE, isAsleep, nightWindow, onShift, phaseOf, ticketOf } from './hours';
+import { maybeOffer, stepRescue } from './rescue';
+import { stepTalk, type TalkCtx } from './talk';
 
 /** Seconds a game day lasts while the zoo is open on the screen. */
 export const DAY_SECONDS = 900;
 /** Game minutes that pass in a second. */
 export const GM_PER_SEC = 1440 / DAY_SECONDS;
-export const OPEN_AT = 7 * 60;
+/** The default hours (the child can change them, see hours.ts); `DAY_HOURS` is what a day's guest numbers are counted over. */
+export const OPEN_AT = 8 * 60;
 export const SHUT_AT = 18 * 60;
 export const DARK_AT = 19 * 60 + 30;
 export const DAWN_AT = 6 * 60;
+const DAY_HOURS = SHUT_AT - OPEN_AT;
 
 export type Ev =
   | { type: 'money'; x: number; y: number; n: number }
-  | { type: 'baby'; sp: string; x: number; y: number }
+  | { type: 'baby'; sp: string; x: number; y: number; id?: number; bonus?: number }
   | { type: 'sick'; sp: string; id: number }
   | { type: 'heal'; sp: string }
   | { type: 'show'; phase: 'start' | 'end'; x: number; y: number; cast: number; guests: number; dollars: number }
@@ -36,7 +43,9 @@ export type Ev =
   | { type: 'strike' }
   | { type: 'back' }
   /** a guest goes home: how they feel and what bothers them most */
-  | { type: 'leave'; x: number; y: number; mood: number; face: ZooVisitor['face']; need: Need | null; name: string };
+  | { type: 'leave'; x: number; y: number; mood: number; face: ZooVisitor['face']; need: Need | null; name: string }
+  /** hours, holidays, school trips, tours, rescues (events.ts) */
+  | FbEv;
 
 /** How fast a guest's needs grow, per game minute (a visit lasts 160 to 320 of them). */
 export const RATE = { hunger: 0.62, thirst: 0.78, bladder: 0.6, energy: 0.4, fun: 0.16, fade: 0.004 } as const;
@@ -185,7 +194,7 @@ function goTo(L: Layout, v: { x: number; y: number }, goals: Array<[number, numb
 }
 
 function decide(zoo: Zoo, L: Layout, v: ZooVisitor, used: Map<number, number>): void {
-  const closing = zoo.minute > SHUT_AT + 60 || zoo.minute < OPEN_AT - 60;
+  const closing = phaseOf(zoo) === 'closed';
   if (v.plan.type === 'leave') return;
   const leader = v.follow ? zoo.visitors.find((o) => o.id === v.follow) : undefined;
   if (v.follow && !leader) v.follow = 0;
@@ -254,7 +263,8 @@ function decide(zoo: Zoo, L: Layout, v: ZooVisitor, used: Map<number, number>): 
       if (r) { v.plan = { type: 'item', id: f.item.id, spot: 0 }; v.route = r; return; }
     }
   } else if (roll < 0.4) {
-    const f = findItem(zoo, L, v, v.look.kid ? ['playground', 'ride', 'hall'] : ['ride', 'hall', 'playground'], used);
+    const night = phaseOf(zoo) === 'night';
+    const f = findItem(zoo, L, v, night ? ['night', 'night', 'hall'] : v.look.kid ? ['playground', 'ride', 'hall'] : ['ride', 'hall', 'playground'], used);
     if (f) {
       const r = goTo(L, v, f.spots);
       if (r) { v.plan = { type: 'item', id: f.item.id, spot: 0 }; v.route = r; return; }
@@ -273,7 +283,8 @@ function decide(zoo: Zoo, L: Layout, v: ZooVisitor, used: Map<number, number>): 
   const fresh = choices.filter((e) => !v.seen.includes(`ex${e.id}`));
   const pool = fresh.length ? fresh : v.seen.length >= choices.length && rand(zoo) < 0.3 ? choices : [];
   if (pool.length) {
-    const weights = pool.map((e) => 1 + kept(e).reduce((n, a) => n + (speciesOf(a.sp)?.appeal ?? 0) * (a.happy / 100), 0) + (e.kind !== 'open' ? 1.5 : 0));
+    const nightNow = phaseOf(zoo) === 'night';
+    const weights = pool.map((e) => 1 + kept(e).reduce((n, a) => n + (speciesOf(a.sp)?.appeal ?? 0) * (a.happy / 100), 0) + (e.kind !== 'open' ? 1.5 : 0) + (nightNow && hasNightAnimals(an, e.id) ? 6 : 0));
     let r = rand(zoo) * weights.reduce((a, b) => a + b, 0);
     let ex = pool[0];
     for (let i = 0; i < pool.length; i++) {
@@ -317,7 +328,7 @@ function useItem(zoo: Zoo, v: ZooVisitor, itemId: number, ev: Ev[]): void {
   const def = item && ITEM.get(item.kind);
   if (!item || !def) return;
   const attended = !zoo.strike && zoo.staff.some((s) => s.kind === 'attendant' && Math.hypot(s.x - item.x, s.y - item.y) < 4);
-  const fee = def.fee ? Math.round(def.fee * (attended ? 1.2 : 1)) : 0;
+  const fee = def.fee ? Math.round(def.fee * (attended ? 1.2 : 1) * feeBonus(def.tag)) : 0;
   if (fee > v.money) {
     think(zoo, v, 'broke');
     return;
@@ -383,7 +394,7 @@ function lookAt(zoo: Zoo, L: Layout, v: ZooVisitor, exId: number): void {
     if (s > best.s) best = { sp: a.sp, s };
   }
   const avgHappy = all.reduce((n, a) => n + a.happy, 0) / all.length;
-  const guide = !zoo.strike && zoo.staff.some((s) => s.kind === 'guide' && Math.hypot(s.x - v.x, s.y - v.y) < 7);
+  const guide = !zoo.strike && zoo.staff.some((s) => s.kind === 'guide' && !s.off && Math.hypot(s.x - v.x, s.y - v.y) < 7);
   // an aquarium, an aviary or a reptile house is a treat of its own
   let gain = (Math.min(10, (total / Math.max(1, Math.sqrt(all.length))) * 1.4 + Math.min(3, all.length * 0.4)) + (ex.kind !== 'open' ? 1.5 : 0)) * (guide ? 1.3 : 1);
   if (guide) {
@@ -395,6 +406,8 @@ function lookAt(zoo: Zoo, L: Layout, v: ZooVisitor, exId: number): void {
   const scary = all.some((a) => { const sp = speciesOf(a.sp); return sp && (sp.predator || sp.size >= 3); }) && ex.weakest < 3;
   const baby = all.find((a) => a.baby);
   const liked = all.find((a) => speciesOf(a.sp)?.group === v.fav);
+  // by night the animals that live by night are the stars of the show
+  if (phaseOf(zoo) === 'night' && hasNightAnimals(analyse(zoo), exId)) { gain += 2.5; v.fun = clamp(v.fun + 10); }
   v.fun = clamp(v.fun + Math.max(0, gain) * 3);
   if (scary) { gain -= 4; feel(v, 'scared', 5); think(zoo, v, 'scared'); }
   else if (avgHappy < 40) { gain -= 3; v.fun = clamp(v.fun - 8); v.sadSeen = 40; think(zoo, v, 'sadanimals', best.sp); }
@@ -435,6 +448,7 @@ function updateVisitor(zoo: Zoo, L: Layout, v: ZooVisitor, dt: number, gm: numbe
     const e = envOf(zoo, v, grid);
     v.crowd = e.crowd;
     v.litterNear = e.litter;
+    calmGuest(zoo, v);
   }
   // feelings: the mood follows the needs; a bubble when a need becomes pressing or the feeling changes
   const faceChanged = stepMood(v, dt);
@@ -482,7 +496,7 @@ function updateVisitor(zoo: Zoo, L: Layout, v: ZooVisitor, dt: number, gm: numbe
       v.y = ty + 0.5;
       v.route.shift();
       // unhappy guests drop their litter more readily
-      if (rand(zoo) < (v.mood < 40 ? 0.04 : 0.012)) {
+      if (rand(zoo) < (v.mood < 40 ? 0.04 : 0.012) * (guardNear(zoo, v.x, v.y) ? 0.4 : 1)) {
         dropLitter(zoo, v);
         if (v.mood < 40) doing(v, 'throw', 0.9);
       }
@@ -532,6 +546,7 @@ function updateVisitor(zoo: Zoo, L: Layout, v: ZooVisitor, dt: number, gm: numbe
   if (p.type === 'view') {
     v.busy = between(zoo, 5, 12);
     lookAt(zoo, L, v, p.ex);
+    tripLook(zoo, v, p.ex, analyse(zoo), () => rand(zoo), ev as FbEv[]);
     return false;
   }
   decide(zoo, L, v, used);
@@ -559,6 +574,11 @@ function updateAnimal(zoo: Zoo, L: Layout, a: ZooAnimal, ex: Exhibit | undefined
     ev.push({ type: 'sick', sp: a.sp, id: a.id });
   }
   if (a.ill && a.health >= 70) delete a.ill;
+  // asleep (day animals in the dead of night, night animals in the bright day): they stay where they are
+  if (isAsleep(a.sp, zoo.minute)) {
+    a.wait = Math.max(a.wait, 1);
+    return;
+  }
   // walking about inside the enclosure
   if (a.wait > 0) {
     a.wait -= dt;
@@ -599,6 +619,12 @@ function gateFor(L: Layout, ex: Exhibit, s: ZooStaff): Array<[number, number]> {
 
 function updateStaff(zoo: Zoo, L: Layout, s: ZooStaff, dt: number, an: Analysis, claimed: Set<string>, ev: Ev[]): void {
   if (zoo.strike) return;
+  // shifts: the staff who look after the guests go home when the zoo is shut (keepers and vets always work, the animals are always looked after)
+  if (!onShift(zoo, s.kind)) {
+    if (!s.off) { s.off = true; s.route = []; s.job = null; s.busy = 0; delete s.talk; }
+    return;
+  }
+  if (s.off) { s.off = false; s.x = ENTRANCE.x + 0.5; s.y = ENTRANCE.y - 0.5; s.idle = 0; }
   if (s.busy > 0) {
     s.busy -= dt;
     if (s.busy <= 0 && s.job) finishJob(zoo, L, s, an, ev);
@@ -665,10 +691,10 @@ function updateStaff(zoo: Zoo, L: Layout, s: ZooStaff, dt: number, an: Analysis,
   if (!s.job && s.idle > 2.5) {
     // stroll about: guides and entertainers go where the guests are, the others wander the paths
     let goal: [number, number] | null = null;
-    if ((s.kind === 'guide' || s.kind === 'entertainer') && zoo.visitors.length) {
+    if (s.kind === 'entertainer' && zoo.visitors.length) {
       const v = pickOf(zoo, zoo.visitors);
       goal = nearestWalk(L, Math.floor(v.x), Math.floor(v.y));
-    } else if (s.kind === 'attendant') {
+    } else if ((s.kind === 'guide' || isCrew(s.kind)) && zoo.visitors.length) goal = crewGoal(zoo, L, s, () => rand(zoo)); else if (s.kind === 'attendant') {
       const shops = zoo.items.filter((i) => { const t = ITEM.get(i.kind)?.tag; return t === 'food' || t === 'snack' || t === 'drink' || t === 'souvenir'; });
       if (shops.length) { const sh = pickOf(zoo, shops); goal = nearestWalk(L, sh.x, sh.y + 1); }
     }
@@ -780,7 +806,10 @@ function endOfDay(zoo: Zoo, L: Layout, an: Analysis, ev: Ev[]): void {
       if (rand(zoo) < 0.22 && an.needs.get(adults[0].id)?.mixed !== true) {
         const baby = { id: zoo.nextId++, sp: id, x: adults[0].x, y: adults[0].y, food: 90, health: 100, happy: 70, dirt: 0, age: 0, baby: true, tx: adults[0].x, ty: adults[0].y, wait: 1, dir: 1 as const };
         born.push(baby);
-        ev.push({ type: 'baby', sp: id, x: baby.x, y: baby.y });
+        // a baby is a celebration: a few dollars (the child may name it)
+        const bonus = babyBonus(id);
+        zoo.dollars += bonus;
+        ev.push({ type: 'baby', sp: id, x: baby.x, y: baby.y, id: baby.id, bonus });
       }
     }
   }
@@ -816,20 +845,23 @@ function admit(zoo: Zoo, an: Analysis, members: ZooVisitor[], ev: Ev[], bus?: Se
   let n = 0;
   for (const v of members) {
     if (zoo.visitors.length >= an.facts.capacity) break;
-    if (v.money < zoo.price * 1.2) continue;
-    v.money -= zoo.price;
-    v.happy += Math.max(-14, Math.min(8, (an.worth - zoo.price) * 0.6));
-    if (zoo.price > an.worth * 1.25) {
-      v.priceGap = zoo.price - an.worth;
+    // the day ticket, or the night ticket (a night out is worth more to a guest)
+    const fee = ticketOf(zoo);
+    const worth = an.worth * (phaseOf(zoo) === 'night' ? 1.3 : 1);
+    if (v.money < fee * 1.2) continue;
+    v.money -= fee;
+    v.happy += Math.max(-14, Math.min(8, (worth - fee) * 0.6)) + (currentHoliday() ? 4 : 0);
+    if (fee > worth * 1.25) {
+      v.priceGap = fee - worth;
       think(zoo, v, 'pricey', undefined, 3.5, true);
     }
     v.busy = k++ * 0.9;
-    zoo.dollars += zoo.price;
-    zoo.stats.incomeToday += zoo.price;
-    zoo.stats.guestMoney += zoo.price;
+    zoo.dollars += fee;
+    zoo.stats.incomeToday += fee;
+    zoo.stats.guestMoney += fee;
     zoo.stats.guestsToday++;
     zoo.stats.guestsTotal++;
-    if (zoo.price > 0) ev.push({ type: 'money', x: ENTRANCE.x + 0.5, y: ENTRANCE.y + 0.5, n: zoo.price });
+    if (fee > 0) ev.push({ type: 'money', x: ENTRANCE.x + 0.5, y: ENTRANCE.y + 0.5, n: fee });
     zoo.visitors.push(v);
     bus?.add(v.id);
     n++;
@@ -852,7 +884,7 @@ function stepShow(zoo: Zoo, L: Layout, an: Analysis, gm: number, ev: Ev[]): void
     }
     return;
   }
-  if (!arena || !an.cast.length || zoo.minute < OPEN_AT || zoo.minute >= SHUT_AT) return;
+  if (!arena || !an.cast.length || phaseOf(zoo) !== 'day') return;
   for (let i = 0; i < SHOW_TIMES.length; i++) {
     const t = SHOW_TIMES[i];
     const slot = zoo.day * 10 + i;
@@ -909,6 +941,8 @@ function tick(zoo: Zoo, dt: number, ev: Ev[]): void {
     zoo.minute -= 1440;
     endOfDay(zoo, L, an, ev);
     an = analyse(zoo, true);
+    // a rescued animal may be offered on the new day (at most one a day)
+    maybeOffer(zoo, () => rand(zoo), ev as FbEv[]);
   }
   // rating: it follows the facts slowly, so that stars do not flicker
   const rating = ratingOf(zoo, an.facts);
@@ -922,9 +956,11 @@ function tick(zoo: Zoo, dt: number, ev: Ev[]): void {
     }
   }
   // guests arrive
-  const open = zoo.minute >= OPEN_AT && zoo.minute < SHUT_AT;
-  if (open && an.perDay > 0) {
-    const rate = an.perDay / (SHUT_AT - OPEN_AT);
+  const phase = phaseOf(zoo);
+  if (phase !== 'closed' && an.perDay > 0) {
+    const w = nightWindow(zoo);
+    const base = phase === 'night' && w ? (an.perDay * NIGHT_SHARE) / (w[1] - w[0]) : an.perDay / DAY_HOURS;
+    const rate = base * holidayMult();
     arrive.set(zoo, (arrive.get(zoo) ?? 0) + rate * gm);
     while ((arrive.get(zoo) ?? 0) >= 1) {
       // a whole party comes through the gate (every member counts as a guest, so the numbers per day do not change)
@@ -934,6 +970,9 @@ function tick(zoo: Zoo, dt: number, ev: Ev[]): void {
     }
   }
   stepShow(zoo, L, an, gm, ev);
+  // the gate, holidays, school trips, the conservation centre
+  stepEvents(zoo, L, an, dt, () => rand(zoo), ev as FbEv[]);
+  stepRescue(zoo, gm, ev as FbEv[]);
   // the guests
   const used = usage(zoo);
   const grid = crowdGrid(zoo);
@@ -954,10 +993,13 @@ function tick(zoo: Zoo, dt: number, ev: Ev[]): void {
   const claimed = new Set<string>();
   for (const s of zoo.staff) if (s.job) claimed.add(s.job.type === 'feed' ? `f${s.job.ex}` : s.job.type === 'heal' ? `h${s.job.ex}` : s.job.type === 'litter' ? `l${s.job.key}` : '');
   for (const s of zoo.staff) updateStaff(zoo, L, s, dt, an, claimed, ev);
+  // the crew (guide, guard, photographer, mascot) and what the guests say
+  stepCrew(zoo, an, dt, gm, ev as FbEv[], { rnd: () => rand(zoo), think: (v, t, about, secs, force) => think(zoo, v, t, about, secs, force) });
+  stepTalk(zoo, dt, talkCtx(zoo, an));
   // cheerful staff lift the mood of the guests near them: the entertainer cheers guests up (and makes the waiting shorter), the guide is felt when they look at animals
   const now = zoo.day * 1440 + zoo.minute;
   for (const s of zoo.staff) {
-    if (zoo.strike || s.kind !== 'entertainer') continue;
+    if (zoo.strike || s.off || s.kind !== 'entertainer') continue;
     for (const v of zoo.visitors) {
       if (Math.hypot(v.x - s.x, v.y - s.y) >= 4.5) continue;
       v.happy = clamp(v.happy + 0.16 * gm);
@@ -981,6 +1023,24 @@ function tick(zoo: Zoo, dt: number, ev: Ev[]): void {
 }
 
 const arrive = new WeakMap<Zoo, number>();
+
+/** What the guests need to know to say the right thing (see talk.ts). */
+function talkCtx(zoo: Zoo, an: Analysis): TalkCtx {
+  const near = (v: ZooVisitor, what: 'guard' | 'mascot'): boolean => zoo.staff.some((s) => s.kind === (what === 'guard' ? 'security' : 'mascot') && !s.off && !zoo.strike && Math.hypot(s.x - v.x, s.y - v.y) < 6);
+  return {
+    rnd: () => rand(zoo),
+    holiday: currentHoliday(),
+    night: phaseOf(zoo) === 'night',
+    trip: (v) => isTripGuest(zoo, v),
+    near,
+    species: (v) => {
+      const list = v.plan.type === 'view' ? an.byEx.get(v.plan.ex) ?? [] : [];
+      if (!list.length) return v.about ? { sp: v.about, baby: false, sad: false } : undefined;
+      const a = list.find((x) => x.baby) ?? list[v.id % list.length];
+      return { sp: a.sp, baby: a.baby, sad: a.happy < 40 };
+    },
+  };
+}
 
 // ----- time away -----
 

@@ -1,5 +1,6 @@
 // What a child reads and hears in the zoo (the names of animals, things and goals are in species/,
 // catalogue.ts and goals.ts). These join the rest in i18n.ts (SAY), so each is also a voice clip.
+import { FB_SAY, FB_UI } from './text-fb';
 type Pair = { af: string; en: string };
 const P = (af: string, en: string): Pair => ({ af, en });
 
@@ -455,6 +456,7 @@ export const ZOO_SAY = {
   zooWeatherSnow: P('Sneeu', 'Snow'),
   zooWeatherLeaves: P('Blare waai', 'Falling leaves'),
   zooWeatherPetals: P('Blomblare waai', 'Blossoms'),
+  ...FB_SAY,
 } satisfies Record<string, Pair>;
 
 export type ZooSayKey = keyof typeof ZOO_SAY;
@@ -469,4 +471,5 @@ export const ZOO_UI = {
   reportZooStats: P('{days} dae oop, beste dag {best} gaste, meeste gaste op een slag {peak}, {kinds} soorte ooit gehad', '{days} days open, best day {best} guests, most guests at once {peak}, {kinds} kinds ever kept'),
   reportZooMore: P('{animals} diere gekoop, {healed} genees, {shows} skoue, {goals} doelwitte, {missions} missies', '{animals} animals bought, {healed} healed, {shows} shows, {goals} goals, {missions} missions'),
   testZooUnlock: P('Maak alles oop (5 sterre)', 'Unlock all (5 stars)'),
+  ...FB_UI,
 } satisfies Record<string, Pair>;

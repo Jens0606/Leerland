@@ -14,6 +14,11 @@ import { seasonOf, type Weather } from './day';
 import { ENTRANCE, key, type Layout } from './layout';
 import { actOf } from './mood';
 import { moves, sprite, stamp, type Sprite } from './sprites';
+import { drawCrew, type CrewRole } from './art/extra';
+import { isCrew } from './crew';
+import type { HolidayId } from './events';
+import { isAsleep } from './hours';
+import { drawSky, drawSpeech, extraDrawables } from './overlay';
 import type { PathKind, Species, StaffKind, Terrain, Thought, VisitorLook, Zoo } from './types';
 
 export interface Floater { x: number; y: number; born: number; life: number; text: string; colour: string }
@@ -51,6 +56,8 @@ export interface Scene {
   confetti?: Array<{ x: number; y: number; born: number }>;
   showing?: boolean;
   photo?: boolean;
+  /** the holiday whose decorations are up (events.ts) */
+  holiday?: HolidayId | null;
 }
 
 /** The zoo's ground names and the art part's. */
@@ -59,7 +66,7 @@ const GROUND_ART: Record<Terrain, string> = {
 };
 const PATH_ART: Record<PathKind, string> = { dirt: 'path-dirt', stone: 'path-stone', brick: 'path-brick', wood: 'path-boardwalk', plaza: 'plaza' };
 /** The art part's staff roles for the zoo's staff (cleaners alternate with the maintenance look). */
-const staffRole = (k: StaffKind, face: number): StaffRole => (k === 'attendant' ? 'shop' : k === 'cleaner' && face % 2 === 1 ? 'maintenance' : k);
+const staffRole = (k: Exclude<StaffKind, CrewRole>, face: number): StaffRole => (k === 'attendant' ? 'shop' : k === 'cleaner' && face % 2 === 1 ? 'maintenance' : k);
 
 export function nightAlpha(minute: number): number {
   const m = minute;
@@ -250,7 +257,6 @@ export function renderZoo(g: CanvasRenderingContext2D, s: Scene, dpr: number): v
   const owned = new Set(zoo.land);
   const isOwned = (x: number, y: number) => owned.has(`${Math.floor(x / 12)},${Math.floor(y / 12)}`);
   const far = s.far;
-  const night = nightAlpha(zoo.minute) > 0.3;
 
   // land for sale: a lighter patch with a price
   if (s.forSale) {
@@ -374,7 +380,6 @@ export function renderZoo(g: CanvasRenderingContext2D, s: Scene, dpr: number): v
     drawn.push({ d: ENTRANCE.x + ENTRANCE.y + 1.9, f: () => drawEntrance(g, s.t, gate) });
   }
   // animals (a pose by what they are doing, and sleeping at night)
-  const sleepy = night;
   for (const a of zoo.animals) {
     if (a.x < v.x0 || a.x > v.x1 || a.y < v.y0 || a.y > v.y1) continue;
     const sp = speciesOf(a.sp);
@@ -384,7 +389,7 @@ export function renderZoo(g: CanvasRenderingContext2D, s: Scene, dpr: number): v
     drawn.push({ d: a.x + a.y, f: () => {
       const sc = a.baby ? 0.6 : 1;
       const eating = !moving && ((Math.floor(s.t / 5) + a.id) % 4 === 0);
-      const pose = moving ? 'walk' : sleepy && !(s.selected?.type === 'animal' && s.selected.id === a.id) ? 'sleep' : eating ? 'eat' : 'idle';
+      const pose = moving ? 'walk' : isAsleep(sp.id, zoo.minute) && !(s.selected?.type === 'animal' && s.selected.id === a.id) ? 'sleep' : eating ? 'eat' : 'idle';
       drawAnimalCached(g, sp, pose, s.t + a.id * 0.37, c.x, c.y, sc, a.dir < 0, cam.zoom > 1.25);
       if (s.selected?.type === 'animal' && s.selected.id === a.id) ring(g, c.x, c.y, 16 + sp.size * 3, '#ffeb3b');
       if (a.name && !far && (cam.zoom >= 1.2 || (s.selected?.type === 'animal' && s.selected.id === a.id))) label(g, c.x, c.y + 14, a.name, '#6a4b1e');
@@ -409,11 +414,15 @@ export function renderZoo(g: CanvasRenderingContext2D, s: Scene, dpr: number): v
       if (s.selected?.type === 'visitor' && s.selected.id === p.id) ring(g, c.x, c.y, 12, '#ffeb3b');
     } });
   }
+  // the holiday decorations, Easter eggs, the school bus and the patient of the conservation centre
+  for (const d of extraDrawables(g, s, v, { animal: (sp, x, y, t, asleep) => drawAnimalCached(g, sp, asleep ? 'sleep' : 'idle', t, x, y, 1, false, false) })) drawn.push(d);
   for (const m of zoo.staff) {
-    if (m.x < v.x0 || m.x > v.x1 || m.y < v.y0 || m.y > v.y1) continue;
+    if (m.off || m.x < v.x0 || m.x > v.x1 || m.y < v.y0 || m.y > v.y1) continue;
     const c = toIso(m.x, m.y);
     drawn.push({ d: m.x + m.y + 0.02, f: () => {
-      drawStaff(g, staffRole(m.kind, m.face), { pose: m.route.length ? 'walk' : m.busy > 0 && m.job && m.job.type !== 'wander' && m.job.type !== 'mind' ? 'work' : 'stand', t: s.t + m.id * 0.29, bubble: zoo.strike ? 'tired' : undefined }, c.x, c.y, PEOPLE_SCALE, m.dir < 0);
+      const frame = { pose: (m.route.length ? 'walk' : m.busy > 0 && m.job && m.job.type !== 'wander' && m.job.type !== 'mind' ? 'work' : 'stand') as PersonPose, t: s.t + m.id * 0.29, bubble: (zoo.strike ? 'tired' : undefined) as BubbleIcon | undefined };
+      if (isCrew(m.kind)) drawCrew(g, m.kind as CrewRole, frame, c.x, c.y, PEOPLE_SCALE, m.dir < 0, m.face);
+      else drawStaff(g, staffRole(m.kind as Exclude<StaffKind, CrewRole>, m.face), frame, c.x, c.y, PEOPLE_SCALE, m.dir < 0);
       if (s.selected?.type === 'staff' && s.selected.id === m.id) ring(g, c.x, c.y, 12, '#ffeb3b');
     } });
   }
@@ -438,6 +447,9 @@ export function renderZoo(g: CanvasRenderingContext2D, s: Scene, dpr: number): v
       if ((p.thought === 'love' || p.thought === 'wow') && sp && cam.zoom >= 0.7) label(g, c.x, by - 26 * bs, sp[s.lang], '#c2185b');
     }
   }
+
+  // what the guests say, and the guide's fun facts
+  drawSpeech(g, s, v);
 
   // selected enclosure
   if (s.selected?.type === 'exhibit') {
@@ -539,6 +551,7 @@ export function renderZoo(g: CanvasRenderingContext2D, s: Scene, dpr: number): v
     }
     g.globalCompositeOperation = 'source-over';
   }
+  drawSky(g, s, na);
 }
 
 /** Only a picture: a few drifting specks for the weather (around forty, so a phone does not mind). */

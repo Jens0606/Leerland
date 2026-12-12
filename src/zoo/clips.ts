@@ -5,6 +5,8 @@ import { FENCES, zooCatalogueNames } from './catalogue';
 import { ZOO_SAY } from './text';
 import { SPECIES } from './data';
 import { goalNames } from './goals';
+import { rescueFacts } from './rescue';
+import { allSentenceClips } from './talk';
 
 export function zooClips(lang: Lang): string[] {
   const out = new Set<string>(zooCatalogueNames(lang));
@@ -14,5 +16,8 @@ export function zooClips(lang: Lang): string[] {
   }
   for (const f of FENCES) out.add(`${ZOO_SAY.zooGate[lang]}: ${f.name[lang]}`);
   for (const g of goalNames(lang)) out.add(g);
+  // what guests say (the words before and after the animal's name), and the true facts of the conservation centre
+  for (const c of allSentenceClips(lang)) out.add(c);
+  for (const f of rescueFacts(lang)) out.add(f);
   return [...out];
 }
