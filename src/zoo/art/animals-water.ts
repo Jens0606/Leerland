@@ -93,6 +93,10 @@ export function turtle(a: A): void {
   const { ctx, L } = a;
   const sea = a.has('sea', 'green', 'leather', 'hawksbill', 'loggerhead');
   if (sea) { seaTurtle(a); return; }
+  const star = a.has('star');
+  const spotted = a.has('leopard');
+  const snap = a.has('snapping');
+  const giant = a.has('galapagos');
   const w = L * 0.48;
   const h = L * (sea ? 0.3 : 0.3);
   const step = a.walk ? Math.sin(a.t * 4) : 0;
@@ -113,29 +117,42 @@ export function turtle(a: A): void {
   // head
   const out = a.sleep && !sea ? 0.3 : 1;
   const eat = a.eat ? Math.max(0, Math.sin(a.t * 2)) * h * 0.5 : 0;
-  const hx = w * (sea ? 1.0 : 0.9) + w * 0.5 * out;
-  const hy = cy - h * (sea ? 0.2 : 0.2) + eat;
+  const hx = w * (sea ? 1.0 : giant ? 1.0 : 0.9) + w * (giant ? 0.75 : 0.5) * out;
+  const hy = cy - h * (giant ? 0.55 : 0.2) + eat;
   stroke(ctx, [[w * 0.7, cy - h * 0.1], [hx, hy]], a.c2, w * 0.32);
-  ball(ctx, hx + w * 0.1, hy, w * 0.26, a.c2, 0.1);
+  ball(ctx, hx + w * 0.1, hy, w * (snap ? 0.34 : 0.26), a.c2, 0.1);
+  if (snap) poly(ctx, [[hx + w * 0.25, hy - w * 0.05], [hx + w * 0.55, hy + w * 0.15], [hx + w * 0.2, hy + w * 0.3]], shade(a.c2, 0.85));
   eye(a, hx + w * 0.2, hy - w * 0.08, Math.max(0.9, w * 0.05));
   stroke(ctx, [[hx + w * 0.3, hy + w * 0.1], [hx + w * 0.12, hy + w * 0.12]], 'rgba(0,0,0,0.4)', 0.8);
   // tail
-  poly(ctx, [[-w * 0.95, cy], [-w * 1.3, cy + h * 0.3], [-w * 0.9, cy + h * 0.2]], a.c2);
+  if (snap) { for (let i = 0; i < 5; i++) poly(ctx, [[-w * (0.95 + i * 0.18), cy + h * 0.1], [-w * (1.0 + i * 0.18), cy - h * 0.25], [-w * (1.1 + i * 0.18), cy + h * 0.15]], shade(a.c2, 0.8)); }
+  poly(ctx, [[-w * 0.95, cy], [-w * (snap ? 1.8 : 1.3), cy + h * 0.3], [-w * 0.9, cy + h * 0.2]], a.c2);
   // shell
   const domed = !sea;
-  const top = cy - h * (domed ? 1.5 : 1.25);
+  const top = cy - h * (snap ? 1.0 : giant ? 1.85 : domed ? 1.5 : 1.25);
   blob(ctx, [[-w * 1.0, cy + h * 0.1], [-w * 0.9, cy - h * 0.8], [-w * 0.3, top], [w * 0.3, top], [w * 0.9, cy - h * 0.8], [w * 1.0, cy + h * 0.1], [0, cy + h * 0.4]], a.c1, 'rgba(0,0,0,0.3)');
   poly(ctx, [[-w * 0.95, cy + h * 0.05], [w * 0.95, cy + h * 0.05], [w * 0.8, cy + h * 0.3], [-w * 0.8, cy + h * 0.3]], shade(a.c1, 0.7));
   // scutes
   ctx.save();
   ctx.beginPath(); ctx.moveTo(-w * 1.0, cy + h * 0.1); ctx.quadraticCurveTo(-w * 0.9, top, 0, top); ctx.quadraticCurveTo(w * 0.9, top, w * 1.0, cy + h * 0.1); ctx.closePath(); ctx.clip();
   const sc = shade(a.c1, 0.68);
-  for (let i = -2; i <= 2; i++) {
+  if (star) {
+    for (const cxs of [-0.55, 0, 0.55]) {
+      const px = w * cxs;
+      const py = top + h * 0.75;
+      for (let k = 0; k < 8; k++) { const an = (k / 8) * Math.PI * 2; stroke(ctx, [[px, py], [px + Math.cos(an) * w * 0.28, py + Math.sin(an) * h * 0.55]], '#e8c840', Math.max(0.8, w * 0.04)); }
+      ball(ctx, px, py, w * 0.05, '#e8c840', 0);
+    }
+  } else if (spotted) {
+    for (const [sx, sy] of [[-0.7, 0.5], [-0.35, 0.2], [0, 0.45], [0.35, 0.15], [0.7, 0.5], [-0.15, 0.85], [0.4, 0.85], [-0.6, 0.95]] as const) ball(ctx, w * sx, top + h * sy, w * 0.07, '#3a2a14', 0);
+  } else if (snap) {
+    for (let i = -2; i <= 2; i++) poly(ctx, [[w * i * 0.3 - 1.4, top + h * 0.5], [w * i * 0.3, top + h * 0.1], [w * i * 0.3 + 1.4, top + h * 0.5]], sc);
+    stroke(ctx, [[-w, top + h * 0.6], [w, top + h * 0.6]], sc, 1);
+  } else for (let i = -2; i <= 2; i++) {
     const x = i * w * 0.4;
     poly(ctx, [[x - w * 0.18, top + h * 0.6], [x + w * 0.18, top + h * 0.6], [x + w * 0.26, cy - h * 0.2], [x - w * 0.26, cy - h * 0.2]], 'rgba(0,0,0,0)', sc);
   }
-  stroke(ctx, [[-w, top + h * 0.6], [w, top + h * 0.6]], sc, 1);
-  stroke(ctx, [[-w, cy - h * 0.2], [w, cy - h * 0.2]], sc, 1);
+  if (!star && !spotted && !snap) { stroke(ctx, [[-w, top + h * 0.6], [w, top + h * 0.6]], sc, 1); stroke(ctx, [[-w, cy - h * 0.2], [w, cy - h * 0.2]], sc, 1); }
   oval(ctx, -w * 0.3, top + h * 0.25, w * 0.35, h * 0.12, 'rgba(255,255,255,0.22)', -0.1);
   ctx.restore();
   if (a.sleep) zzz(a, w * 0.6, top - 2, 2.5);
