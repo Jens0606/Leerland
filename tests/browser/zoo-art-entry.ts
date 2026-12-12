@@ -74,7 +74,8 @@ function speciesSheet(list: typeof SPECIES): Sheet {
         const y = Math.floor(i / perRow) * ch;
         const look: AnimalLook = { id: sp.id, shape: sp.shape, size: sp.size, colours: sp.colours };
         backdrop(ctx, x, y, cw, ch, i);
-        drawAnimal(ctx, look, { pose: 'idle', t: 1.3 }, x + 80, y + 112, 2, false);
+        const big = sp.size >= 4 ? 1.05 : sp.size === 3 ? 1.45 : 2;
+        drawAnimal(ctx, look, { pose: 'idle', t: 1.3 }, x + 80, y + 118, big, false);
         drawAnimal(ctx, look, { pose: 'walk', t: 0.62 }, x + 205, y + 78, 1, true);
         drawAnimal(ctx, look, { pose: 'eat', t: 2.2 }, x + 205, y + 132, 1, false);
         label(ctx, `${sp.id} (${sp.shape} ${sp.size})`, x + 4, y + 12);
@@ -247,7 +248,8 @@ const SHEETS: Record<string, () => Sheet> = {
   'buildings-b': () => footprintSheet(BUILDING_IDS.slice(9, 18), (c, id, x, y) => drawBuilding(c, id, x, y, 1, 1.3), (id) => [BUILDINGS[id].w, BUILDINGS[id].d], 3, 420, 380),
   'buildings-c': () => footprintSheet(BUILDING_IDS.slice(18), (c, id, x, y) => drawBuilding(c, id, x, y, 1, 1.3), (id) => [BUILDINGS[id].w, BUILDINGS[id].d], 3, 420, 380),
   people: peopleSheet,
-  pick: () => animalSheet(ALL().filter((s) => ids().includes(s.id)), 3, 4),
+  pick: () => speciesSheet(SPECIES.filter((s) => ids().includes(s.id))),
+  'samples-pick': () => animalSheet(ALL().filter((s) => ids().includes(s.id)), 3, 4),
   'quad-a': () => animalSheet(SAMPLE_QUAD.slice(0, 22), 1.6, 8),
   'quad-b': () => animalSheet(SAMPLE_QUAD.slice(22, 44), 1.6, 8),
   'quad-c': () => animalSheet(SAMPLE_QUAD.slice(44, 66), 1.6, 8),

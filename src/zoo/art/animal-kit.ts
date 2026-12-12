@@ -40,6 +40,8 @@ export interface A {
   /** blinking now? */
   blink: boolean;
   has: (...parts: string[]) => boolean;
+  /** whole words of the id ("barn-owl" has owl; "peafowl" does not) */
+  word: (...words: string[]) => boolean;
 }
 
 export const SIZE_PX = [15, 25, 38, 54];
@@ -50,6 +52,7 @@ export function makeA(ctx: Ctx, s: AnimalLook, f: Frame): A {
   let h = 7;
   for (let i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) >>> 0;
   const seed = (h % 1000) / 1000;
+  const words = id.split('-');
   const blinkPhase = (f.t / 4.2 + seed) % 1;
   return {
     ctx, id, c1, c2,
@@ -66,6 +69,7 @@ export function makeA(ctx: Ctx, s: AnimalLook, f: Frame): A {
     seed,
     blink: f.pose === 'sleep' || blinkPhase > 0.965,
     has: (...parts) => parts.some((p) => id.includes(p)),
+    word: (...ws) => ws.some((w) => words.includes(w)),
   };
 }
 

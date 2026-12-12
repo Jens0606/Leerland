@@ -1,7 +1,8 @@
 // One drawing function per shape family of the zoo animals.
 import { type A } from './animal-kit';
 import { quad } from './animals-quad';
-import { bat, bigbird, bird, insect } from './animals-air';
+import { bat, bigbird, insect } from './animals-air';
+import { bird } from './animals-birds';
 import { croc, frog, reptile, snake } from './animals-crawl';
 import { ape, marsupial, primate, sloth } from './animals-primate';
 import { dolphin, fish, penguin, seal, shark, turtle, waterbird } from './animals-water';
