@@ -1,6 +1,7 @@
 // One drawing function per shape family of the zoo animals.
 import { type A } from './animal-kit';
 import { quad } from './animals-quad';
+import { critter } from './animals-critter';
 import { armadillo, spider, spiny } from './animals-small';
 import { bat, bigbird, insect } from './animals-air';
 import { bird } from './animals-birds';
@@ -23,8 +24,8 @@ export const drawHippo: Family = (a) => quad(a, 'hippo');
 export const drawPig: Family = (a) => quad(a, 'pig');
 export const drawDog: Family = (a) => quad(a, 'dog');
 export const drawCamel: Family = (a) => quad(a, 'camel');
-export const drawOtter: Family = (a) => quad(a, 'otter');
-export const drawRodent: Family = (a) => quad(a, 'rodent');
+export const drawOtter: Family = (a) => (a.has('skunk') ? critter(a) : quad(a, 'otter'));
+export const drawRodent: Family = (a) => (a.has('porcupine', 'hedgehog') ? quad(a, 'rodent') : critter(a));
 
 export const drawBird: Family = bird;
 export const drawBigbird: Family = bigbird;
@@ -54,7 +55,7 @@ export const drawInsect: Family = insect;
 export const drawPrimate: Family = primate;
 export const drawApe: Family = ape;
 export const drawSloth: Family = sloth;
-export const drawMarsupial: Family = marsupial;
+export const drawMarsupial: Family = (a) => (a.has('quokka', 'sugar-glider', 'opossum') ? critter(a) : marsupial(a));
 
 export const FAMILIES: Record<string, Family> = {
   cat: drawCat, bigcat: drawBigcat, bear: drawBear, hoofed: drawHoofed, tall: drawTall, elephant: drawElephant, rhino: drawRhino,

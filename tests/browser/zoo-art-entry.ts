@@ -91,6 +91,36 @@ for (const k of SP_KEYS) {
   for (let i = 0; i * PER_SHEET < list.length; i++) SPECIES_SHEETS[`sp-${k}-${i + 1}`] = () => speciesSheet(list.slice(i * PER_SHEET, (i + 1) * PER_SHEET));
 }
 
+// By shape family across all continents: fam-<shape>-<n>.
+for (const shape of [...new Set(SPECIES.map((s) => s.shape))].sort()) {
+  const list = SPECIES.filter((s) => s.shape === shape);
+  for (let i = 0; i * PER_SHEET < list.length; i++) SPECIES_SHEETS[`fam-${shape}-${i + 1}`] = () => speciesSheet(list.slice(i * PER_SHEET, (i + 1) * PER_SHEET));
+}
+
+// zoom: the species in window.zooIds (env ZOO_IDS), big, idle and eating, for close looks.
+function zoomSheet(): Sheet {
+  const list = ids().map((id) => SPECIES.find((s) => s.id === id)).filter((s): s is (typeof SPECIES)[number] => !!s);
+  const cw = 300;
+  const ch = 220;
+  const perRow = 4;
+  return {
+    w: perRow * cw,
+    h: Math.ceil(list.length / perRow) * ch,
+    draw(ctx) {
+      list.forEach((sp, i) => {
+        const x = (i % perRow) * cw;
+        const y = Math.floor(i / perRow) * ch;
+        const look: AnimalLook = { id: sp.id, shape: sp.shape, size: sp.size, colours: sp.colours };
+        backdrop(ctx, x, y, cw, ch, i);
+        const k = sp.size >= 4 ? 2.2 : sp.size === 3 ? 3 : sp.size === 2 ? 4.2 : 6;
+        drawAnimal(ctx, look, { pose: 'idle', t: 1.3 }, x + 90, y + 190, k, false);
+        drawAnimal(ctx, look, { pose: 'walk', t: 0.62 }, x + 235, y + 100, k * 0.55, true);
+        drawAnimal(ctx, look, { pose: 'eat', t: 2.2 }, x + 235, y + 205, k * 0.55, false);
+        label(ctx, sp.id, x + 4, y + 12);
+      });
+    },
+  };
+}
 const ids = (): string[] => ((window as unknown as { zooIds?: string[] }).zooIds ?? []);
 const KINDS = ['solo', 'family', 'couple', 'school', 'tourist', 'elder', 'pram'] as const;
 function seeded(n: number): () => number {
@@ -342,6 +372,7 @@ function decorSheet(ids: string[]): Sheet {
 }
 const SHEETS: Record<string, () => Sheet> = {
   ...SPECIES_SHEETS,
+  zoom: zoomSheet,
   terrain: terrainSheet,
   fences: fenceSheet,
   scene: sceneSheet,
