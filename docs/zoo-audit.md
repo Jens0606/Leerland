@@ -51,4 +51,109 @@ The "Now" column says what the finishing pass did about it (all implemented, wit
 | 41 | Sounds | **partial** (tap/star/win only) | a few cheap new sfx (coin, build, baby, show fanfare, camera) through the existing system |
 | 42 | Large-zoo performance on a phone | **unchecked** | measured and capped (see Performance) |
 
-(Results of the pass are added below as they are measured.)
+
+## Results
+
+### Visitor mood (item 9)
+
+Probe: one block, 3 zebras, price $5, three zoo days, `scratch` probe (the same checks live in `tests/zoo-mood.test.ts`).
+
+| Zoo | Felt mood of guests | Guests/day |
+|---|---|---|
+| nothing (no toilets, food, benches, bins) | about 48-58 (they leave angry, toilet complaints on top) | 10-14 |
+| small (toilet, burger and drinks stall, bench, bin) | 70-76 | 12-15 |
+| full (keeper, cleaner, fountain, more benches and bins) | 70-75 | 14-21 |
+| great (more stalls, two cleaners) | 79-84 | 13-16 |
+
+Before: 84 for the bare zoo and 90 for the zoo mood (the brief's "98"). Guests per day are the same as before for the small
+zoo (about 14); the bare zoo gets fewer because unhappy guests do not tell friends (guest rate multiplier on the mood).
+
+### Economy over 14 days (`npx vite-node scripts/zoo-balance.ts [activities] [dollars each] [days]`)
+
+A greedy bot plays like a child with a full wallet: learning pays at once (20 activities a day at about $100 each = $2000 a day,
+and also 10 and 6 activities), and everything earned is spent on a plan (enclosure), animals, toilets and stalls, benches and
+bins, keepers and cleaners, and more land; the gate price is set to 85 % of what the zoo is worth.
+
+What the first run showed: guest money (34k in 14 days) was bigger than the learning money (28k) and the goals paid another 25k, so
+the activities were not the main income. Changes (all constants, in one place each):
+
+* goals pay half (`GOAL_SCALE` 0.5 in `goals.ts`): the first draft paid 24850 over 14 days, now about 11000;
+* the gate worth grows slowly in big zoos (`WORTH_KNEE` in `economy.ts`: above $12 an extra dollar of worth counts a third);
+* guests per day: a small zoo draws what it did (pull up to 40), above that each point counts 45 %; each new kind after the
+  tenth draws less than before; the animal term is capped at 50 animals;
+* stall and ride fees are 75 % of the first draft (`FEE_SCALE` in `catalogue.ts`), and still pay back within a couple of hundred uses
+  (`tests/zoo-state.test.ts` checks it).
+
+After (14 days, same bot, same seed):
+
+| Activities a day | Learned | Guests paid | Goals paid | Stars | Kinds / animals |
+|---|---|---|---|---|---|
+| 20 | $28000 | $15400 | $10700 | 4 | 52 / 59 |
+| 10 | $14000 | $14600 | $9200 | 4 | 39 / 53 |
+| 6 | $8400 | $13300 | $6700 | 4 | 31 / 38 |
+
+Learning is the main income for a busy child and about half of it for a casual one; the zoo's own income is the reward for building
+well (it is about 40 % of all dollars at 20 a day). The day-by-day table for 10 activities a day:
+
+```
+bot: 10 activities x $100 a day = $1000 a day, 14 days
+day  earned  cash  stars  kinds animals blocks guests gate$ shops$ costs  mood  next-aim
+  1   1000   1461    2     5      5     2     17  1433    187    34    56 ladybird $50 worth 13.2 price 11 litter1
+  2   1000   1672    3    10     10     3     31  1315    725    40    61 ladybird $50 worth 15.2 price 12 litter2
+  3   1000   1664    3    15     15     4     33  1366    905    89    67 ladybird $50 worth 16.8 price 14 
+  4   1000   2583    4    20     20     5     40  2138   1102    94    69 ladybird $50 worth 18.3 price 15 
+  5   1000   3374    4    23     25     5     35  2434   1128   134    63 ladybird $50 worth 18.9 price 16 
+  6   1000   1701    4    27     31     6     44  1201   1266   146    60 ladybird $50 worth 19.4 price 16 thirst3,hunge
+  7   1000   1879    4    27     31     7     44  1214   1360   146    56 ladybird $50 worth 19.5 price 16 
+  8   1000   1151    4    30     35     7     40   935   1121   187    58 ladybird $50 worth 19.7 price 17 thirst2,hunge
+  9   1000   1599    4    31     38     7     37   898   1096   201    50 ladybird $50 worth 20 price 17 
+ 10   1000   4274    4    31     39     7     41  1675   1126   204    49 ladybird $50 worth 20 price 17 thirst2,hunger1
+ 11   1000   3656    4    35     45     8     46  3444   1260   219    49 ladybird $50 worth 20.3 price 17 thirst2,hunge
+ 12   1000   2266    4    39     51     9     49  2099   1248   250    41 ladybird $50 worth 20.6 price 17 thirst3,hunge
+ 13   1000   4107    4    39     51     9     39   841   1091   250    45 ladybird $50 worth 20.6 price 18 hunger1
+ 14   1000   1517    4    39     53    10     38  1056   1006   252    39 ladybird $50 worth 20.7 price 18 
+end: stars 4 (best 4), kinds 39, animals 53, learned $14000, guest money $14621, goals 36 (paid $9180)
+```
+
+("cash" is what is left after the bot has spent the day; it never piles up: there is always a cheaper animal, a new plan, a block of
+land - priced from $500 and rising 32 % per block to $8000 - or a locked star item to research. Of the 358 species the bot owns at most 60
+after two weeks; the five-star items need five stars, which need about 82 rating points.)
+
+The missions chain (`missions.ts`) costs roughly $700 to follow (estimated by hand) and pays $530 back (20 + 40 + 60 + 40 + 80 + 30 + 50 + 60 + 150); the zoo starts with $600.
+
+### Performance (item 42)
+
+* Simulation (node, `scratch/perf.ts`, not committed): 200 animals, 406 tiles of buildings, 153 guests, 8 extra blocks: 1.25 ms per
+  0.1 s step, `analyse` 0.4 ms (cached by `zoo.rev`), the layout is rebuilt only when something is built.
+* Drawing (playwright, headless Chromium with software rendering, `tests/browser/zoo.cjs`, "a big zoo on this screen"): 176 animals, 80-107 guests,
+  9 enclosures: 20-25 ms a picture at 1280x800 and 360x740 (the browser has no GPU, a phone has one).
+  Guests drawn are capped (90 drawn in full, the rest as dots), animals and things outside the screen are skipped, the far-out view skips details.
+* `tests/zoo-finish.test.ts` also steps a big zoo and fails when a step takes more than 40 ms.
+
+### Voice
+
+`npm run -s voice:list`: af 8650 -> 8794 phrases (+144), en 8987 -> 9134 phrases (+147). Every text the zoo shows is in `ZOO_SAY`
+(so it is a clip) or in `ZOO_UI` (parents' words, never spoken); the plan names and descriptions are added in `zooCatalogueNames`.
+`tests/browser/zoo.cjs` checks that nothing the zoo said is missing from the list.
+
+### Tests
+
+* `npx tsc --noEmit`: clean. `npx vitest run`: all green (including the new `tests/zoo-finish.test.ts`, 20 tests: save safety and mending, exhibit kinds
+  and species rules, plans (every plan builds and undoes in one step; too small; locked; no money), undo/redo guards, shows, sickness and the vet, missions,
+  the star plan, animal of the day and weather, stickers, big zoo; and a new test for the zoo test tools in `tests/testmode.test.ts`).
+* `tests/browser/zoo.cjs`: 187 checks at 1280x800 and at 360x740, all passing (new sections: plans and aquarium, star panel, naming, missions,
+  records and animal of the day, photo mode, big zoo).
+* `tests/browser/farm.cjs` 1280x800: 216 of 217: the one failure is "no errors or warnings in the browser" and is the missing voice pack in the
+  preview ("the af voice could not be loaded", the server answers the clip index with the page); it does not come from the zoo.
+* `tests/browser/check.cjs` 1280x800: 121 checks, then it stops at a different game each time with a timeout (`waitForFunction`, voice again). The
+  same happens on an untouched build of `claude/zoo-int` (checked), so it was not caused by this branch.
+* Pictures: `tests/browser/zoo-play.cjs` at both sizes, looked at; fixed along the way: the name chip text was cut, the next-goals rows did not line up,
+  the rain was too faint.
+
+### Not verified
+
+* Real phone: touch feel, the camera share sheet (`navigator.share` with a file) and long-press save were only tested for the code path and the
+  picture, not on a device; the share sheet is not available in headless Chromium.
+* Sound: the new effects were not heard, only that they are played (the sfx log).
+* The balance bot is a bot: real children will be slower and sloppier; the knobs (`GOAL_SCALE`, `WORTH_KNEE`, `FEE_SCALE`) are meant to be moved after watching a child play.
+* The wording of the new af texts was not read by a mother-tongue speaker.

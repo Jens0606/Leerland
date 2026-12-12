@@ -551,12 +551,12 @@ function weatherFx(g: CanvasRenderingContext2D, s: Scene): void {
     g.fillRect(0, 0, W, H);
     return;
   }
-  const n = w === 'rain' ? 46 : 32;
+  const n = w === 'rain' ? 60 : 40;
   if (w === 'rain') {
-    g.fillStyle = 'rgba(60,80,120,0.07)';
+    g.fillStyle = 'rgba(60,80,120,0.1)';
     g.fillRect(0, 0, W, H);
-    g.strokeStyle = 'rgba(190,215,255,0.7)';
-    g.lineWidth = 1.5;
+    g.strokeStyle = 'rgba(210,228,255,0.9)';
+    g.lineWidth = 2;
     g.beginPath();
   }
   for (let i = 0; i < n; i++) {
@@ -566,13 +566,13 @@ function weatherFx(g: CanvasRenderingContext2D, s: Scene): void {
     if (w === 'rain') {
       const x = (x0 - y * 0.15 + W) % W;
       g.moveTo(x, y);
-      g.lineTo(x - 3, y + 10);
+      g.lineTo(x - 4, y + 14);
       continue;
     }
     const x = (x0 + Math.sin(s.t * 1.3 + i) * 18 + W) % W;
     g.fillStyle = w === 'snow' ? 'rgba(255,255,255,0.9)' : w === 'leaves' ? (i % 2 ? 'rgba(214,120,40,0.9)' : 'rgba(180,70,30,0.9)') : (i % 2 ? 'rgba(255,182,205,0.95)' : 'rgba(255,230,240,0.95)');
     g.beginPath();
-    if (w === 'snow') g.arc(x, y, 2.2, 0, Math.PI * 2);
+    if (w === 'snow') g.arc(x, y, 3, 0, Math.PI * 2);
     else g.ellipse(x, y, 4, 2.2, s.t + i, 0, Math.PI * 2);
     g.fill();
   }

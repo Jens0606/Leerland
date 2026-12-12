@@ -62,7 +62,7 @@ fs.mkdirSync(dir, { recursive: true });
       await page.evaluate(() => { document.querySelectorAll('.zoo-panel [data-action="close"], .zoo-menu [data-action="close"]').forEach((b) => b.click()); });
       await sleep(150);
     };
-    for (const cat of ['animals', 'fences', 'ground', 'paths', 'habitat', 'food', 'comfort', 'fun', 'scenery']) await menuShot(cat, `menu-${cat}`);
+    for (const cat of ['plans', 'animals', 'fences', 'ground', 'paths', 'habitat', 'food', 'comfort', 'fun', 'scenery']) await menuShot(cat, `menu-${cat}`);
     // an animal card, a visitor card, an item card
     const z0 = await zoo();
     const tapAt = async (x, y) => { const p = await api(`A.screenOfAt(${x}, ${y})`); await page.touchscreen.tap(p.x, p.y); await sleep(400); };
@@ -71,6 +71,27 @@ fs.mkdirSync(dir, { recursive: true });
     await tapAt(lion.x, lion.y);
     await shot('card-lion');
     await page.evaluate(() => document.querySelectorAll('.zoo-panel [data-action="close"]').forEach((b) => b.click())); await sleep(200);
+    // the new panels
+    const closeAll = async () => { await page.evaluate(() => document.querySelectorAll('.zoo-panel [data-action="close"]').forEach((b) => b.click())); await sleep(200); };
+    await page.locator('.star-chip').click(); await page.waitForSelector('.zoo-starpanel'); await sleep(250); await shot('starpanel'); await closeAll();
+    await page.locator('.zoo-tool[data-tool="goals"]').click(); await page.waitForSelector('.zoo-stats'); await sleep(250); await shot('goals');
+    await page.locator('.tab[data-tab="records"]').click(); await sleep(200); await shot('records');
+    await page.locator('.tab[data-tab="numbers"]').click(); await sleep(200); await shot('numbers'); await closeAll();
+    await page.locator('.zoo-name-chip').click(); await page.waitForSelector('.zoo-name'); await sleep(250); await shot('name'); await closeAll();
+    const arena = z0.items.find((i) => i.kind === 'show-arena');
+    if (arena) { await api(`A.camera(${arena.x + 2}, ${arena.y + 2}, 1.4)`); await sleep(300); await tapAt(arena.x + 1, arena.y + 1); await shot('card-arena'); await closeAll(); }
+    // the weather and the light, for a few days
+    for (const want of ['rain', 'snow', 'petals', 'leaves']) {
+      const day = await page.evaluate((w) => { const A = window.__leerland.zooApi; const r = A.raw(); for (let d = 1; d < 80; d++) { r.day = d; A.load(r); if (window.__leerland.zoo().weather === w) return d; } return 0; }, want);
+      await api('A.clock(11 * 60)'); await api('A.camera(14, -2, 0.8)'); await sleep(500);
+      await shot(`weather-${want}-day${day}`);
+    }
+    await api('A.clock(18 * 60 + 20)'); await sleep(400); await shot('dusk');
+    await api('A.clock(21 * 60)'); await sleep(400); await shot('night');
+    await api('A.clock(12 * 60)');
+    await page.locator('.zoo-tool[data-tool="photo"]').click(); await sleep(300); await shot('photo-mode');
+    await page.locator('[data-action="shutter"]').click(); await page.waitForSelector('.zoo-photo-img'); await sleep(300); await shot('photo-result'); await closeAll();
+    await page.locator('[data-action="photo-done"]').click(); await sleep(150);
     // a crowd: many animals and the most guests the zoo allows, then what a frame costs
     await page.evaluate(() => { const A = window.__leerland.zooApi; const r = A.raw(); let id = r.nextId + 1; const extra = []; for (let i = 0; i < 140; i++) { const a = r.animals[i % r.animals.length]; extra.push({ ...a, id: id++, x: a.x + ((i * 7) % 5) * 0.1, y: a.y + ((i * 3) % 5) * 0.1 }); } r.animals.push(...extra); r.price = 0; r.nextId = id; A.load(r); A.step(150); A.clock(12 * 60); });
     await api('A.camera(18, 2, 0.9)'); await sleep(500);
