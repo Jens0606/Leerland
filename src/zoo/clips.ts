@@ -5,6 +5,7 @@ import { FENCES, zooCatalogueNames } from './catalogue';
 import { ZOO_SAY } from './text';
 import { SPECIES } from './data';
 import { goalNames } from './goals';
+import { brandNames } from './brand';
 
 export function zooClips(lang: Lang): string[] {
   const out = new Set<string>(zooCatalogueNames(lang));
@@ -14,5 +15,6 @@ export function zooClips(lang: Lang): string[] {
   }
   for (const f of FENCES) out.add(`${ZOO_SAY.zooGate[lang]}: ${f.name[lang]}`);
   for (const g of goalNames(lang)) out.add(g);
+  for (const b of brandNames(lang)) out.add(b);
   return [...out];
 }

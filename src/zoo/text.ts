@@ -1,17 +1,17 @@
 // What a child reads and hears in the zoo (the names of animals, things and goals are in species/,
 // catalogue.ts and goals.ts). These join the rest in i18n.ts (SAY), so each is also a voice clip.
+import { ZOO_SAY_MORE } from './text-fa';
+
 type Pair = { af: string; en: string };
 const P = (af: string, en: string): Pair => ({ af, en });
 
 export const ZOO_SAY = {
-  zooTitle: P('My Dieretuin', 'My Zoo'),
+  ...ZOO_SAY_MORE,
+  zooTitle: P('Dieretuin-bestuurder', 'Zoo Manager'),
   zooDollars: P('Dollars', 'Dollars'),
   zooClock: P('Die tyd in jou dieretuin', 'The time in your zoo'),
   zooDay: P('Dag', 'Day'),
   zooDayShort: P('dag', 'day'),
-  zooWelcomeBack: P('Welkom terug! Jou diere het jou gemis.', 'Welcome back! Your animals missed you.'),
-  zooAwayFed: P('Jou oppassers het die diere versorg terwyl jy weg was.', 'Your keepers looked after the animals while you were away.'),
-  zooAwayHungry: P('Die diere is bietjie honger. Gee hulle kos!', 'The animals are a little hungry. Give them food!'),
   // tools
   zooToolBuild: P('Bou', 'Build'),
   zooToolAnimals: P('Diere', 'Animals'),
@@ -25,7 +25,6 @@ export const ZOO_SAY = {
   zooToolLand: P('Grond koop', 'Buy land'),
   zooToolLearn: P('Leer en verdien', 'Learn and earn'),
   zooBook: P('Diereboek', 'Animal book'),
-  zooBookEmpty: P('Kry diere en hulle kom in jou boek.', 'Get animals and they come into your book.'),
   zooAll: P('Almal', 'All'),
   zooTile: P('blokkie', 'tile'),
   zooTiles: P('blokkies', 'tiles'),
@@ -412,14 +411,6 @@ export const ZOO_SAY = {
   zooIsWell: P('is weer gesond!', 'is well again!'),
   zooSickAnimal: P('Siek', 'Sick'),
   zooHintSick: P('’n Dier is siek! Huur ’n veearts, of tik op die dier en bel die veearts.', 'An animal is sick! Hire a vet, or tap the animal and call the vet.'),
-  // photo
-  zooPhoto: P('Foto', 'Photo'),
-  zooPhotoHint: P('Skuif en zoem, en tik dan op die kamera.', 'Move and zoom, then tap the camera.'),
-  zooPhotoSave: P('Bêre prent', 'Save picture'),
-  zooPhotoShare: P('Deel', 'Share'),
-  zooPhotoSaved: P('Prentjie gebêre!', 'Picture saved!'),
-  zooPhotoHold: P('Hou die prent lank vas om dit te bêre.', 'Press and hold the picture to save it.'),
-  zooPhotoDone: P('Klaar', 'Done'),
   // animal of the day
   zooAotd: P('Dier van die dag', 'Animal of the day'),
   zooAotdHave: P('Hierdie dier bly in jou dieretuin!', 'This animal lives in your zoo!'),
@@ -437,7 +428,6 @@ export const ZOO_SAY = {
   zooRecLitter: P('Rommel opgetel', 'Litter picked up'),
   zooRecShows: P('Skoue', 'Shows'),
   zooRecShowGuests: P('Skou-kykers', 'Show watchers'),
-  zooRecPhotos: P('Foto’s geneem', 'Photos taken'),
   zooRecGoals: P('Doelwitte bereik', 'Goals reached'),
   zooRecKinds: P('Soorte ooit gehad', 'Kinds ever kept'),
   zooRecGuided: P('Gids-vertellings', 'Guide talks'),

@@ -16,7 +16,7 @@ export interface Goal {
 
 const GOALS_LIST: Goal[] = [];
 /** Goals pay about half of what the first draft paid: learning stays the main income, goals are the treat. */
-const GOAL_SCALE = 0.5;
+const GOAL_SCALE = 0.35;
 function G(id: string, af: string, en: string, dollars: number, progress: Goal['progress']): void {
   GOALS_LIST.push({ id, name: { af, en }, dollars: Math.max(20, Math.round((dollars * GOAL_SCALE) / 10) * 10), progress });
 }
@@ -62,7 +62,6 @@ G('reptile-house', 'Maak ’n reptielhuis met 3 soorte reptiele', 'Make a reptil
 [1, 5, 20].forEach((n, i) => G(`healed-${n}`, n === 1 ? 'Genees jou eerste siek dier' : `Genees ${n} siek diere`, n === 1 ? 'Heal your first sick animal' : `Heal ${n} sick animals`, [100, 300, 1200][i], (z) => [z.stats.healed, n]));
 G('name-zoo', 'Gee jou dieretuin ’n naam', 'Name your zoo', 50, (z) => [z.name ? 1 : 0, 1]);
 G('name-animal', 'Gee ’n dier ’n naam', 'Name an animal', 50, (z) => [z.animals.some((a) => a.name) ? 1 : 0, 1]);
-G('photo', 'Neem ’n foto van jou dieretuin', 'Take a photo of your zoo', 100, (z) => [z.stats.photos, 1]);
 [30, 60, 100].forEach((n, i) => G(`peak-${n}`, `${n} gaste op een slag`, `${n} guests at once`, [300, 1200, 4000][i], (z) => [z.stats.peakGuests, n]));
 G('continents-5', 'Kry diere van 5 vasteland-dele', 'Own animals from 5 parts of the world', 800, (z) => [new Set(z.everKept.map((id) => speciesOf(id)?.continent).filter((c) => c && c !== 'world')).size, 5]);
 

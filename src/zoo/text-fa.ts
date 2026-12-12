@@ -1,0 +1,55 @@
+// More words of the zoo (the animal book, the logo panel, treats). They join ZOO_SAY in text.ts, so each is also a voice clip.
+type Pair = { af: string; en: string };
+const P = (af: string, en: string): Pair => ({ af, en });
+
+export const ZOO_SAY_MORE = {
+  // the animal book
+  zooBookPages: P('bladsye', 'pages'),
+  zooBookSearch: P('Soek ’n dier', 'Search for an animal'),
+  zooBookFound: P('Gekry', 'Found'),
+  zooBookMissing: P('Nog nie', 'Not yet'),
+  zooBookUnknown: P('Nog onbekend. Kry hierdie dier vir jou dieretuin en sy bladsy vul.', 'Not known yet. Get this animal for your zoo to fill its page.'),
+  zooBookNone: P('Geen diere gevind nie.', 'No animals found.'),
+  zooBookMore: P('Wys meer', 'Show more'),
+  zooBookBack: P('Terug na die boek', 'Back to the book'),
+  zooBookHome: P('Tuiste', 'Home'),
+  zooBookEats: P('Eet', 'Eats'),
+  zooBookSize: P('Grootte', 'Size'),
+  zooBookWhere: P('Waar in die wêreld', 'Where in the world'),
+  zooBookBest: P('Beste geluk in jou dieretuin', 'Best happiness in your zoo'),
+  zooBookNotYet: P('Nog nie in ’n kamp nie', 'Not in an enclosure yet'),
+  zooBookSticker: P('Plakker by', 'Sticker at'),
+  zooBookStickerWon: P('Jy het ’n bladsy-plakker gekry!', 'You earned a book sticker!'),
+  zooBookNewPage: P('Nuwe bladsy in die diereboek!', 'New page in the animal book!'),
+  zooBookGroup: P('Groep', 'Group'),
+  zooDietMeat: P('Vleis', 'Meat'),
+  zooDietPlants: P('Plante', 'Plants'),
+  zooDietFish: P('Vis', 'Fish'),
+  zooDietBoth: P('Plante en vleis', 'Plants and meat'),
+  zooDietInsects: P('Insekte', 'Insects'),
+  zooDietNectar: P('Nektar', 'Nectar'),
+  zooSize1: P('Piepklein', 'Tiny'),
+  zooSize2: P('Klein', 'Small'),
+  zooSize3: P('Groot', 'Big'),
+  zooSize4: P('Reusagtig', 'Huge'),
+  // the logo panel
+  zooBrandTitle: P('Naam en logo', 'Name and logo'),
+  zooBrandHelp: P('Gee jou dieretuin ’n naam, ’n logo en ’n tema.', 'Give your zoo a name, a logo and a theme.'),
+  zooBrandPreview: P('Jou ingang', 'Your entrance'),
+  zooBrandColour: P('Kies ’n kleur', 'Pick a colour'),
+  zooBrandEmblem: P('Kies ’n prentjie', 'Pick a picture'),
+  zooBrandTheme: P('Kies ’n tema', 'Pick a theme'),
+  zooBrandFree: P('Dit kos niks. Net die lyk van jou dieretuin verander.', 'It costs nothing. Only the look of your zoo changes.'),
+  // the speed of the zoo's time
+  zooSpeed: P('Spoed van die tyd', 'Speed of time'),
+  zooSpeedPause: P('Wag', 'Pause'),
+  zooSpeedNormal: P('Gewoon', 'Normal'),
+  zooSpeedFast: P('Vinnig', 'Fast'),
+  // treats
+  zooTreat: P('Gee ’n lekkerny', 'Give a treat'),
+  zooTreatDone: P('Lekker! Die dier is gelukkiger.', 'Yum! The animal is happier.'),
+  zooTreatWait: P('Gee die dier ’n bietjie tyd om klaar te eet.', 'Give the animal a little time to finish eating.'),
+  zooTreatEnough: P('Die dier het vandag genoeg lekkernye gehad.', 'The animal has had enough treats today.'),
+  zooTreatsLeft: P('lekkernye oor vandag', 'treats left today'),
+  zooKeepersFeed: P('Die oppassers voer die diere self.', 'The keepers feed the animals by themselves.'),
+} satisfies Record<string, Pair>;

@@ -1,4 +1,4 @@
-/* My Zoo (see view.ts). It borrows the farm's top bar, chips, tool bar, panels, cards and toasts. */
+/* Zoo Manager (see view.ts). It borrows the farm's top bar, chips, tool bar, panels, cards and toasts. */
 .screen.zoo { background: linear-gradient(#bfe6f7, #d6efc0 20%, #c3e3a0); }
 .zoo-canvas { cursor: crosshair; }
 .zoo-corner { position: absolute; left: 0.6rem; bottom: 0.6rem; z-index: 5; display: flex; gap: 0.5rem; align-items: center; }
@@ -153,13 +153,6 @@
 .star-part .star-tip { grid-column: 1; font-size: 0.82rem; color: #555; }
 .star-part button { grid-column: 2; grid-row: 2; }
 .star-faces { display: flex; flex-wrap: wrap; gap: 0.3rem; margin-bottom: 0.6rem; }
-.zoo-photobar { position: absolute; left: 50%; bottom: 0.8rem; transform: translateX(-50%); z-index: 7; display: flex; align-items: center; gap: 0.8rem; background: rgba(255, 251, 230, 0.95); border-radius: 2rem; padding: 0.4rem 0.9rem; box-shadow: 0 0.3rem 1rem rgba(0, 0, 0, 0.25); max-width: calc(100% - 1rem); }
-.zoo-photobar[hidden] { display: none; }
-.zoo-photobar .photo-hint { font-size: 0.85rem; max-width: 12rem; }
-.zoo-shutter { width: 3.4rem; height: 3.4rem; }
-.zoo-shutter img { width: 2rem; height: 2rem; }
-.zoo[data-photo='1'] .farm-zooms, .zoo[data-photo='1'] .zoo-corner, .zoo[data-photo='1'] .zoo-banner { display: none; }
-.zoo-photo-img { width: 100%; border-radius: 0.8rem; max-height: 55vh; object-fit: contain; -webkit-touch-callout: default; user-select: auto; }
 .zoo-toast.zoo-aotd { max-width: 22rem; text-align: left; }
 .zoo-toast.zoo-aotd .aotd-body { display: flex; flex-direction: column; gap: 0.1rem; }
 .zoo-toast .toast-sticker { width: 3rem; height: 3rem; }
@@ -168,6 +161,5 @@
   .zoo-weather-tag { display: none; }
   .zoo-name-chip { max-width: 7rem; font-size: 0.85rem; }
   .zoo-banner button { padding: 0.2rem 0.55rem; font-size: 0.8rem; }
-  .zoo-photobar .photo-hint { display: none; }
 }
 .panel-note.zoo-fossil { background: #efe3c4; border: 2px dashed #b08a4a; border-radius: 0.8rem; padding: 0.4rem 0.7rem; font-weight: 700; color: #5a4222; }
