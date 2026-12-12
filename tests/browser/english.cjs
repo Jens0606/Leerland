@@ -169,7 +169,7 @@ const TRY_AGAIN = /robeer|Amper|Kyk mooi|Try|Almost|Look/;
       await nextQuestion(q2.index);
 
       const q4 = await openAt('name', 4);
-      check('from step 4 the English words are written', q4.kind === 'choice' && (await page.locator('.word-options [data-option] span').count()) === 3);
+      check('from step 4 the English words are written', q4.kind === 'choice' && (await page.locator('.word-options [data-option] > span:first-child').count()) === 3);
     }
 
     section('word power');

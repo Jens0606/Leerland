@@ -120,7 +120,7 @@ const TRY_AGAIN = /robeer|Amper|Kyk mooi|Try|Almost|Look/;
           tiles: document.querySelector('.sea').dataset.tiles,
         };
       });
-      check('the islands with games for the little ones, the farm and the sticker book are on the map', ['reading', 'maths', 'thinking', 'english', 'biology', 'together', 'farm'].every((i) => r.ids.includes(i)) && !r.ids.includes('zulu') && r.tiles === '13', r.ids.join(' ') + ' ' + r.tiles);
+      check('the islands with games for the little ones, the farm and the sticker book are on the map', ['reading', 'afrikaans', 'english', 'zulu', 'maths', 'science', 'biology', 'technology', 'geography', 'history', 'social', 'lifeskills', 'arts', 'thinking', 'bible', 'together', 'farm', 'stickers'].every((i) => r.ids.includes(i)) && r.tiles === '18', r.ids.join(' ') + ' ' + r.tiles);
       check('each is whole inside the width of the screen (the map scrolls up and down)', r.out.length === 0 && r.wide <= 0, `${r.out.join(' ')} wide ${r.wide}`);
       check('none is too small to tap', r.small.length === 0, r.small.join(', '));
       check('no name covers another', r.covered.length === 0, r.covered.join(' '));
@@ -315,7 +315,8 @@ const TRY_AGAIN = /robeer|Amper|Kyk mooi|Try|Almost|Look/;
       await page.locator('[data-island="reading"]').click();
       await app.waitScreen('island');
       const games = await page.locator('[data-game]').evaluateAll((els) => els.map((e) => e.dataset.game));
-      check('the island offers both story games, and the games about the world', games.includes('hear') && games.includes('read') && games.includes('body') && games.includes('geo'), games.join(' '));
+      check('the island offers both story games, and the games about the world', games.includes('hear') && games.includes('read'), games.join(' '));
+      check('the games about the world are on the Biology and Geography islands', await (async () => { const got = []; for (const [isl, g] of [['biology', 'body'], ['geography', 'geo']]) { await page.locator('.topbar .btn').first().click(); await app.waitScreen('map'); await page.locator(`[data-island="${isl}"]`).click(); await app.waitScreen('island'); got.push(await page.locator(`[data-game="${g}"]`).count()); } await page.locator('.topbar .btn').first().click(); await app.waitScreen('map'); await page.locator('[data-island="reading"]').click(); await app.waitScreen('island'); return got.every((n) => n > 0); })());
       await page.waitForFunction(() => [...document.querySelectorAll('.game-card img')].every((i) => i.complete && i.naturalWidth > 0), null, { timeout: 8000 }).catch(() => null);
       check('the game cards have their pictures', await page.locator('.game-card img').evaluateAll((els) => els.every((i) => i.complete && i.naturalWidth > 0)));
       await app.shot('island');
