@@ -22,8 +22,8 @@ const TOPS = ['#e0443a', '#3a78d8', '#3aa860', '#f2b82a', '#9a4ac8', '#f08a2a', 
 const BOTTOMS = ['#2a3a6a', '#3a3a44', '#5a4a38', '#4a6a8a', '#6a3a4a', '#2a5a3a', '#7a6a58'];
 const JACKETS = ['#2a4a7a', '#7a3a2a', '#3a5a3a', '#5a4a6a', '#c8b078', '#555a64'];
 const SHOES = ['#3a2a22', '#f4f4f0', '#2a2a30', '#b83a3a', '#3a5aa8'];
-const GROUPS: Species['group'][] = ['africa', 'asia', 'oceania', 'americas', 'polar', 'ocean', 'birds', 'reptiles', 'farm', 'insects'];
-const KID_GROUPS: Species['group'][] = ['farm', 'africa', 'polar', 'ocean', 'insects', 'birds', 'oceania'];
+const GROUPS: Species['group'][] = ['africa', 'asia', 'oceania', 'americas', 'polar', 'ocean', 'birds', 'reptiles', 'farm', 'insects', 'prehistoric'];
+const KID_GROUPS: Species['group'][] = ['farm', 'africa', 'polar', 'ocean', 'insects', 'birds', 'oceania', 'prehistoric'];
 
 const GIRL_HAIR = ['long', 'bun', 'pony', 'braids', 'curly', 'short', 'afro'];
 const BOY_HAIR = ['short', 'bald', 'curly', 'spiky', 'short', 'afro'];

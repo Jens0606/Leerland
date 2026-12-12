@@ -566,7 +566,8 @@ export async function zooScreen(): Promise<Screen> {
           c.dataset.kind = s.id;
           return c;
         }));
-        return [chips, contChips, grid];
+        const fossil = group === 'prehistoric' ? [h('p', { class: 'panel-note zoo-fossil' }, t('zooFossilBanner'))] : [];
+        return [chips, contChips, ...fossil, grid];
       }
       if (cat === 'plans') {
         return [h('p', { class: 'panel-note' }, t('zooPlansHelp')), h('div', { class: 'card-grid zoo-grid zoo-plans' }, ...PLANS.map((pl) => {
@@ -628,7 +629,7 @@ export async function zooScreen(): Promise<Screen> {
   }
 
   const GROUP_KEY: Record<string, SayKey> = {
-    africa: 'zooGrAfrica', asia: 'zooGrAsia', europe: 'zooGrEurope', oceania: 'zooGrOceania', americas: 'zooGrAmericas', polar: 'zooGrPolar', ocean: 'zooGrOcean', birds: 'zooGrBirds', reptiles: 'zooGrReptiles', farm: 'zooGrFarm', insects: 'zooGrInsects',
+    africa: 'zooGrAfrica', asia: 'zooGrAsia', europe: 'zooGrEurope', oceania: 'zooGrOceania', americas: 'zooGrAmericas', polar: 'zooGrPolar', ocean: 'zooGrOcean', birds: 'zooGrBirds', reptiles: 'zooGrReptiles', farm: 'zooGrFarm', insects: 'zooGrInsects', prehistoric: 'zooGrPrehistoric',
   };
 
   const CONT_KEY: Record<string, SayKey> = {
