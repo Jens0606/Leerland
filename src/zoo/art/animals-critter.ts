@@ -339,6 +339,11 @@ function sitter(a: A, c: C): void {
   const cx = -u * 0.02;
   const cy = -bh / 2 - u * 0.03 - hopY;
   const bobHead = Math.sin(a.t * 1.6 + a.seed * 6) * u * 0.006;
+  // a sugar glider clings to a tree trunk
+  if (c.glider) {
+    stroke(ctx, [[cx + bw * 0.05, -u * 1.05], [cx + bw * 0.12, 0]], '#7a5230', u * 0.2);
+    stroke(ctx, [[cx - bw * 0.02, -u * 1.0], [cx + bw * 0.05, -u * 0.1]], '#946a40', u * 0.06);
+  }
   // tail behind
   const tb: Pt = [cx - bw * 0.42, cy + bh * 0.3];
   if (c.glider) tb[1] = cy + bh * 0.1;
@@ -355,7 +360,12 @@ function sitter(a: A, c: C): void {
   if (c.stripes && a.has('meerkat')) {
     for (const dy of [-0.2, 0.05, 0.3]) stroke(ctx, [[cx - bw * 0.46, cy + bh * dy], [cx - bw * 0.18, cy + bh * dy + bh * 0.04]], c.stripes, Math.max(0.8, u * 0.05));
   }
-  if (c.stripes && a.has('glider')) stroke(ctx, [[cx - bw * 0.2, cy - bh * 0.45], [cx - bw * 0.4, cy + bh * 0.3]], c.stripes, Math.max(1, u * 0.06));
+  if (c.stripes && a.has('glider')) {
+    stroke(ctx, [[cx + bw * 0.1, cy - bh * 0.5], [cx - bw * 0.2, cy - bh * 0.1], [cx - bw * 0.4, cy + bh * 0.3]], c.stripes, Math.max(1, u * 0.06));
+    // the folded gliding skin: a soft frill from arm to leg
+    blob(ctx, [[cx + bw * 0.3, cy - bh * 0.1], [cx + bw * 0.62, cy + bh * 0.05], [cx + bw * 0.58, cy + bh * 0.4], [cx + bw * 0.1, cy + bh * 0.46], [cx - bw * 0.1, cy + bh * 0.3]], mix(col, '#ffffff', 0.18), 'rgba(40,30,40,0.3)');
+    stroke(ctx, [[cx + bw * 0.3, cy], [cx + bw * 0.5, cy + bh * 0.3]], 'rgba(0,0,0,0.12)', 0.8);
+  }
   if (c.col2 && a.has('hare') && !a.has('arctic')) oval(ctx, cx - bw * 0.05, cy - bh * 0.25, bw * 0.35, bh * 0.12, c.col2, ang);
   // haunch
   const hx = cx - bw * 0.12;

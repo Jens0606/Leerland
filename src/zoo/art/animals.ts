@@ -1,6 +1,6 @@
 // One drawing function per shape family of the zoo animals.
 import { type A } from './animal-kit';
-import { quad } from './animals-quad';
+import { quad, seaOtter } from './animals-quad';
 import { critter } from './animals-critter';
 import { armadillo, spider, spiny } from './animals-small';
 import { bat, bigbird, insect } from './animals-air';
@@ -24,7 +24,7 @@ export const drawHippo: Family = (a) => quad(a, 'hippo');
 export const drawPig: Family = (a) => quad(a, 'pig');
 export const drawDog: Family = (a) => quad(a, 'dog');
 export const drawCamel: Family = (a) => quad(a, 'camel');
-export const drawOtter: Family = (a) => (a.has('skunk') ? critter(a) : quad(a, 'otter'));
+export const drawOtter: Family = (a) => (a.has('skunk') ? critter(a) : a.has('sea-otter') ? seaOtter(a) : quad(a, 'otter'));
 export const drawRodent: Family = (a) => (a.has('porcupine', 'hedgehog') ? quad(a, 'rodent') : critter(a));
 
 export const drawBird: Family = bird;

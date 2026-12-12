@@ -128,12 +128,15 @@ export function bat(a: A): void {
   // the pale collar over the shoulders
   oval(ctx, 0, by - r * 0.55, r * 0.8, r * 0.38, mantle, 0);
   if (!fox) { ball(ctx, r * 0.85, by - r * 0.55, r * 0.2, '#fbf8f0', 0); ball(ctx, -r * 0.85, by - r * 0.55, r * 0.2, '#fbf8f0', 0); }
-  const hy = by + r * 1.55;
-  ball(ctx, r * 0.15, hy, r * 0.68, a.c1, 0.06);
-  oval(ctx, r * 0.75, hy + r * 0.2, r * 0.55, r * 0.36, mix(a.c1, '#e8c8a0', 0.4));
-  poly(ctx, [[-r * 0.2, hy - r * 0.4], [-r * 0.3, hy - r * 1.15], [r * 0.2, hy - r * 0.6]], a.c1);
-  ball(ctx, r * 1.25, hy + r * 0.1, r * 0.13, '#1a1410', 0);
-  eye(a, r * 0.5, hy - r * 0.05, Math.max(1.1, r * 0.17));
+  // the head hangs at the bottom, face to the front, the ears pointing down
+  const hy = by + r * 1.35;
+  poly(ctx, [[-r * 0.45, hy + r * 0.05], [-r * 0.6, hy + r * 1.0], [-r * 0.05, hy + r * 0.45]], shade(a.c1, 0.85));
+  poly(ctx, [[r * 0.2, hy + r * 0.3], [r * 0.5, hy + r * 1.05], [r * 0.55, hy + r * 0.35]], shade(a.c1, 0.85));
+  ball(ctx, r * 0.1, hy, r * 0.6, a.c1, 0.06);
+  oval(ctx, r * 0.55, hy + r * 0.2, r * 0.38, r * 0.3, mix(a.c1, '#e8c8a0', 0.45));
+  ball(ctx, r * 0.85, hy + r * 0.12, r * 0.1, '#1a1410', 0);
+  eye(a, r * 0.3, hy - r * 0.08, Math.max(1.2, r * 0.17));
+  if (!a.blink && !a.sleep) curve(ctx, [[r * 0.05, hy - r * 0.3], [r * 0.3, hy - r * 0.34], [r * 0.5, hy - r * 0.22]], shade(a.c1, 0.6), 0.8);
   ctx.restore();
   if (a.sleep) zzz(a, r * 1.4, hy - r, 2);
 }

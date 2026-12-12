@@ -81,7 +81,9 @@ function traits(a: A): B {
 }
 
 /** Perched birds. Origin on the ground between the feet, facing right. */
-export function bird(a: A): void {
+export function bird(a0: A): void {
+  // the bird of paradise is a dark chestnut bird with a yellow cape, not a yellow one
+  const a: A = a0.has('paradise') ? { ...a0, c1: '#5a2c1a', c2: '#f0b020', dark: shade('#5a2c1a', 0.74), light: mix('#5a2c1a', '#ffffff', 0.3), belly: mix('#5a2c1a', '#fff4dc', 0.3) } : a0;
   const { ctx, L } = a;
   const has = a.has;
   const t = traits(a);
@@ -134,6 +136,7 @@ export function bird(a: A): void {
   if (has('peafowl', 'monal')) { oval(ctx, R * 0.25, -R * 0.3, R * 0.5, R * 0.55, a.c1); oval(ctx, R * 0.1, R * 0.5, R * 0.6, R * 0.5, shade(a.c2, 0.6)); }
   if (has('turkey')) for (let i = 0; i < 5; i++) stroke(ctx, [[-R * 0.5 + i * R * 0.25, -R * 0.6], [-R * 0.55 + i * R * 0.25, R * 0.5]], shade(a.c1, 0.75), 1);
   if (has('jay')) oval(ctx, R * 0.3, -R * 0.45, R * 0.5, R * 0.12, '#1a1a22', 0.3);
+  if (has('paradise')) { oval(ctx, R * 0.05, -R * 0.62, R * 0.6, R * 0.32, '#f4c020', 0.1); oval(ctx, R * 0.3, R * 0.25, R * 0.45, R * 0.55, '#7a3e1e'); }
   if (has('cardinal')) oval(ctx, R * 0.3, R * 0.2, R * 0.5, R * 0.7, shade(a.c1, 1.12));
   ctx.restore();
 
@@ -218,8 +221,8 @@ function tail(a: A, t: B, R: number, root: Pt, cy: number): void {
       // a fan of lacy flank plumes and two long wire tails that curl at the ends
       for (let k = 0; k < 5; k++) {
         const u = k / 4;
-        const end: Pt = [rx - R * (1.1 + u * 0.7), ry + R * (0.5 + u * 1.3)];
-        taper(ctx, [rx, ry - R * 0.2], end, R * 0.34, R * 0.1, k % 2 ? a.c2 : mix(a.c1, '#ffd040', 0.5));
+        const end: Pt = [rx - R * (1.3 + u * 0.9), ry + R * (0.6 + u * 1.4)];
+        taper(ctx, [rx, ry - R * 0.2], end, R * 0.4, R * 0.08, k % 2 ? '#f08a20' : '#f6cc30');
       }
       for (const s of [0, 1]) {
         const e1: Pt = [rx - R * (2.2 + s * 0.6), ry + R * (0.9 + s * 0.5)];
@@ -273,6 +276,7 @@ function head(a: A, t: B, hx: number, hy: number, hr: number): void {
   if (has('jay')) { oval(ctx, hx + hr * 0.2, hy + hr * 0.55, hr * 0.7, hr * 0.3, '#f4f4f6'); }
   if (has('peafowl')) { oval(ctx, hx + hr * 0.3, hy + hr * 0.05, hr * 0.5, hr * 0.38, '#f4f4f0'); }
   if (has('capercaillie')) oval(ctx, hx + hr * 0.2, hy - hr * 0.28, hr * 0.45, hr * 0.2, '#c83a2a');
+  if (has('paradise')) { ball(ctx, hx - hr * 0.55, hy - hr * 0.1, hr * 0.62, '#f4c020', 0.05); oval(ctx, hx + hr * 0.25, hy + hr * 0.5, hr * 0.6, hr * 0.38, '#1f9a5a'); }
   if (has('toucan')) oval(ctx, hx + hr * 0.6, hy + hr * 0.1, hr * 0.55, hr * 0.5, '#f6d23a');
   if (has('hyacinth')) oval(ctx, hx + hr * 0.7, hy + hr * 0.45, hr * 0.4, hr * 0.3, '#f2d23a');
   if (owl) {

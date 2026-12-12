@@ -512,7 +512,8 @@ export function fish(a: A): void {
     }
   } else if (tang) {
     // the black "palette" and a dark fin edge
-    curve(ctx, [[-bl * 0.7, cy + bh * 0.25], [-bl * 0.35, cy - bh * 0.5], [bl * 0.1, cy - bh * 0.2], [bl * 0.3, cy + bh * 0.3], [bl * 0.0, cy + bh * 0.65], [-bl * 0.5, cy + bh * 0.55]], '#161a2a', bh * 0.55);
+    curve(ctx, [[bl * 0.3, cy - bh * 0.5], [-bl * 0.1, cy - bh * 0.62], [-bl * 0.6, cy - bh * 0.35], [-bl * 0.98, cy - bh * 0.02]], '#161a2a', bh * 0.34);
+    curve(ctx, [[bl * 0.12, cy - bh * 0.2], [bl * 0.22, cy + bh * 0.15], [-bl * 0.08, cy + bh * 0.4]], '#161a2a', bh * 0.28);
     stroke(ctx, [[-bl * 0.9, cy - bh * 0.6], [bl * 0.9, cy - bh * 0.4]], 'rgba(20,30,70,0.35)', 1);
   } else if (angel) {
     for (const x of [-0.45, -0.05, 0.35]) stroke(ctx, [[bl * x, cy - bh], [bl * (x - 0.1), cy + bh]], a.c2, bl * 0.12);

@@ -90,7 +90,7 @@ export function ape(a: A): void {
   const gib = false;
   const ora = has('orang');
   const r = L * (gib ? 0.27 : has('gorilla') ? 0.34 : 0.3);
-  const face = has('gorilla') ? '#2a2420' : ora ? '#7a5a40' : '#c8a080';
+  const face = has('gorilla') ? '#4a3e36' : ora ? '#8a6a4c' : '#c8a080';
   groundShadow(a, r * 1.6);
   const ph = a.t * 5;
   const sw = a.walk ? Math.sin(ph) : 0;
@@ -148,10 +148,12 @@ export function ape(a: A): void {
   oval(ctx, hx + r * 0.3, hy + r * 0.1, r * 0.5, r * 0.5, face, 0);
   if (ora) { oval(ctx, hx + r * 0.1, hy + r * 0.15, r * 0.3, r * 0.5, shade(face, 0.9), 0); }
   if (!has('gorilla', 'orang', 'gibbon')) ball(ctx, hx - r * 0.5, hy, r * 0.3, face, 0);
-  stroke(ctx, [[hx + r * 0.1, hy - r * 0.3], [hx + r * 0.65, hy - r * 0.25]], shade(a.c1, 0.5), r * 0.16);
+  // a soft arched brow and a muzzle that gives a friendly face
+  curve(ctx, [[hx + r * 0.12, hy - r * 0.4], [hx + r * 0.4, hy - r * 0.62], [hx + r * 0.66, hy - r * 0.42]], shade(a.c1, 0.6), Math.max(0.9, r * 0.1));
+  oval(ctx, hx + r * 0.55, hy + r * 0.3, r * 0.3, r * 0.2, has('gorilla') ? '#6a5848' : mix(face, '#ffffff', 0.25), 0);
   if (has('white-handed')) stroke(ctx, [[hx - r * 0.5, hy - r * 0.5], [hx + r * 0.3, hy - r * 0.65], [hx + r * 0.7, hy - r * 0.2]], '#f2eee4', r * 0.2);
-  eye(a, hx + r * 0.35, hy - r * 0.1, Math.max(1, r * 0.1), '#2a1c10');
-  stroke(ctx, [[hx + r * 0.8, hy + r * 0.35], [hx + r * 0.3, hy + r * 0.4]], 'rgba(20,10,5,0.7)', 0.9);
+  eye(a, hx + r * 0.35, hy - r * 0.12, Math.max(1.3, r * 0.14), '#1a1008', has('gorilla') ? '#8a7866' : undefined);
+  curve(ctx, [[hx + r * 0.82, hy + r * 0.28], [hx + r * 0.6, hy + r * 0.48], [hx + r * 0.3, hy + r * 0.36]], 'rgba(20,10,5,0.75)', 0.9);
   ctx.restore();
   if (a.sleep) zzz(a, hx + r, hy - r, 2.5);
 }
