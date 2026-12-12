@@ -403,10 +403,13 @@ const section = (name) => {
     await api('A.look(17, 4, 1.4)');
     await sleep(200);
     const cf = (await zoo()).animals.find((a) => a.sp === 'clownfish');
-    const cp = await api(`A.screenOfAt(${cf.x}, ${cf.y})`);
-    await page.touchscreen.tap(cp.x, cp.y);
-    await sleep(300);
-    if (!(await page.locator('.zoo-animal').count())) { await page.touchscreen.tap(cp.x, cp.y); await sleep(300); } // (the first touch after a mouse drag is sometimes taken by the browser as the end of that drag)
+    await page.waitForFunction(() => !document.querySelector('.zoo-toast'), null, { timeout: 12000 }).catch(() => undefined); // (the toasts sit over the top of the picture and take the touch)
+    for (let k = 0; k < 6 && !(await page.locator('.zoo-animal').count()); k++) { // (the fish keeps swimming: aim again each time)
+      const cp = await api(`A.screenOfAnimal(${cf.id})`);
+      await page.touchscreen.tap(cp.x, cp.y);
+      await sleep(350);
+      if ((await page.locator('.zoo-panel').count()) && !(await page.locator('.zoo-animal').count())) { await page.locator('[data-action="close"]').first().click().catch(() => undefined); await sleep(200); }
+    }
     await page.waitForSelector('.zoo-animal', { timeout: 4000 }).catch(() => undefined);
     check('the animal card says glass is not needed any more (all needs are listed)', (await page.locator('.zoo-animal .need').count()) >= 7);
     await layout('the aquarium animal card');

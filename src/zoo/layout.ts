@@ -2,6 +2,7 @@
 // to which enclosure, and how to find a way from one tile to another. It is worked out from the
 // saved zoo (paths, fences, things) and kept until the zoo changes (`zoo.rev`). Nothing here is saved.
 import { BLOCK, FENCE, ITEM } from './catalogue';
+import { inFront } from './tank';
 import type { FenceKind, Placed, Terrain, Zoo } from './types';
 
 /** The gate of the zoo, where the guests come in and go out. */
@@ -315,7 +316,9 @@ export function buildLayout(zoo: Zoo): Layout {
         spots.push([x, y]);
       }
     }
-    L.views.set(ex.id, spots);
+    // guests look into a tank from the front, where the glass is (not from behind the tank)
+    const front = ex.glass ? spots.filter(([x, y]) => inFront(ex, x, y)) : spots;
+    L.views.set(ex.id, front.length >= 3 ? front : spots);
   }
   return L;
 }

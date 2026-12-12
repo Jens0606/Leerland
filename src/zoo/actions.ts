@@ -574,6 +574,13 @@ export function buildPlan(zoo: Zoo, planId: string, a: { x: number; y: number },
     run(paint(zoo, { type: 'fence', kind: plan.gate, gate: true }, [[gx, r.y1]]));
   }
   if (plan.pool && inner.length >= 6) run(paint(zoo, { type: 'ground', terrain: 'water' }, [[r.x1 - 1, r.y0 + 1], [r.x1 - 1, r.y0 + 2]]));
+  // a tank has a ledge of land in the back corner for the animals that rest out of the water
+  if (plan.ledge) {
+    const cols = inner.length >= 36 ? 2 : 1;
+    const ledge: Array<[number, number]> = [];
+    for (let dy = 0; dy < 2; dy++) for (let dx = 0; dx < cols; dx++) ledge.push([r.x0 + 1 + dx, r.y0 + 1 + dy]);
+    run(paint(zoo, { type: 'ground', terrain: plan.ledge }, ledge));
+  }
   // the first things inside, in the free tiles near the far corner
   const spots = [...inner].sort((p, q2) => (p[0] - r.x0) + (r.y1 - p[1]) - ((q2[0] - r.x0) + (r.y1 - q2[1])));
   for (const k of plan.items) {

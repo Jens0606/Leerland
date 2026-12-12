@@ -14,6 +14,8 @@ import { seasonOf, type Weather } from './day';
 import { ENTRANCE, key, type Layout } from './layout';
 import { actOf } from './mood';
 import { moves, sprite, stamp, type Sprite } from './sprites';
+import { WET } from './art/animal-kit';
+import { glowAtNight, glowTank, inTank, pushTanks, tanksOf, type TankEnv } from './tank';
 import type { PathKind, Species, StaffKind, Terrain, Thought, VisitorLook, Zoo } from './types';
 
 export interface Floater { x: number; y: number; born: number; life: number; text: string; colour: string }
@@ -208,11 +210,16 @@ export const PEOPLE_SCALE = 1.2;
 const animalLook = (sp: Species): AnimalLook => sp;
 
 /** An animal in a pose at a moment: stamped from a small cache of frames (8 a second for walking, 4 for the rest) when that is sharp enough, else drawn live. */
-function drawAnimalCached(g: CanvasRenderingContext2D, sp: Species, pose: 'idle' | 'walk' | 'eat' | 'sleep', t: number, x: number, y: number, scale: number, flip: boolean, live: boolean): void {
+function drawAnimalCached(g: CanvasRenderingContext2D, sp: Species, pose: 'idle' | 'walk' | 'eat' | 'sleep', t: number, x: number, y: number, scale: number, flip: boolean, live: boolean, under = false): void {
   const look = animalLook(sp);
-  const b = live ? null : boundsOf(`animal:${sp.id}`, (gg, tt) => drawAnimal(gg, look, { pose: 'idle', t: tt }, 0, 0, 1, false));
+  /** the picture inside the water of a tank: no ripples and no shadow on the ground */
+  const art = (gg: CanvasRenderingContext2D, fr: { pose: 'idle' | 'walk' | 'eat' | 'sleep'; t: number }, ax: number, ay: number, sc: number, fl: boolean): void => {
+    WET.under = under;
+    try { drawAnimal(gg, look, fr, ax, ay, sc, fl); } finally { WET.under = false; }
+  };
+  const b = live ? null : boundsOf(`animal${under ? 'u' : ''}:${sp.id}`, (gg, tt) => art(gg, { pose: 'idle', t: tt }, 0, 0, 1, false));
   if (!b) {
-    drawAnimal(g, look, { pose, t }, x, y, scale, flip);
+    art(g, { pose, t }, x, y, scale, flip);
     return;
   }
   const f = pose === 'walk' ? Math.floor(t * 8) % 16 : Math.floor(t * 4) % 8;
@@ -220,9 +227,9 @@ function drawAnimalCached(g: CanvasRenderingContext2D, sp: Species, pose: 'idle'
   const my = (b.y1 - b.y0) * 0.35 + 8;
   const x0 = Math.floor(b.x0 - mx);
   const y0 = Math.floor(b.y0 - my);
-  const sp2 = sprite(`animal:${sp.id}:${pose}:${f}`, Math.ceil(b.x1 + mx - x0), Math.ceil(b.y1 + my - y0), -x0, -y0, (gg) => drawAnimal(gg, look, { pose, t: f / (pose === 'walk' ? 8 : 4) }, 0, 0, 1, false), 1);
+  const sp2 = sprite(`animal${under ? 'u' : ''}:${sp.id}:${pose}:${f}`, Math.ceil(b.x1 + mx - x0), Math.ceil(b.y1 + my - y0), -x0, -y0, (gg) => art(gg, { pose, t: f / (pose === 'walk' ? 8 : 4) }, 0, 0, 1, false), 1);
   if (!sp2) {
-    drawAnimal(g, look, { pose, t }, x, y, scale, flip);
+    art(g, { pose, t }, x, y, scale, flip);
     return;
   }
   g.save();
@@ -231,6 +238,21 @@ function drawAnimalCached(g: CanvasRenderingContext2D, sp: Species, pose: 'idle'
   g.drawImage(sp2.c, -sp2.ox, -sp2.oy, sp2.w, sp2.h);
   g.restore();
 }
+
+/** What the tanks (tank.ts) need from this file: pictures of animals and things, rings, labels. */
+const tankEnv: TankEnv = {
+  animal: (g, sp, pose, t, scale, live, under) => drawAnimalCached(g, sp, pose, t, 0, 0, scale, false, live, under),
+  body: (sp, under) => {
+    const k = `animal${under ? 'u' : ''}:${sp.id}`;
+    const b = boundsOf(k, (gg, tt) => { WET.under = under; try { drawAnimal(gg, animalLook(sp), { pose: 'idle', t: tt }, 0, 0, 1, false); } finally { WET.under = false; } });
+    return b ? { up: Math.max(4, -b.y0), down: Math.max(0, b.y1) } : { up: 20, down: 4 };
+  },
+  thing: (g, def, x, y, t) => drawThing(g, def, x, y, t),
+  ring: (g, x, y, r, colour) => ring(g, x, y, r, colour),
+  label: (g, x, y, text, colour) => label(g, x, y, text, colour),
+  bubble: (g, icon, x, y, t) => drawBubble(g, icon, x, y, 1, t),
+};
+export { tankEnv };
 
 type Draw = { d: number; f: () => void };
 
@@ -251,6 +273,7 @@ export function renderZoo(g: CanvasRenderingContext2D, s: Scene, dpr: number): v
   const isOwned = (x: number, y: number) => owned.has(`${Math.floor(x / 12)},${Math.floor(y / 12)}`);
   const far = s.far;
   const night = nightAlpha(zoo.minute) > 0.3;
+  const tks = tanksOf(zoo, L);
 
   // land for sale: a lighter patch with a price
   if (s.forSale) {
@@ -274,7 +297,7 @@ export function renderZoo(g: CanvasRenderingContext2D, s: Scene, dpr: number): v
       const k = key(x, y);
       const terr = zoo.ground[k] ?? 'grass';
       const path = zoo.paths[k];
-      if (far) {
+      if (tks.floor.has(k)) { /* the floor of a tank is drawn with the tank (tank.ts) */ } else if (far) {
         diamond(g, x, y);
         g.fillStyle = path ? terrainColour(PATH_ART[path]) : terrainColour(GROUND_ART[terr]);
         g.fill();
@@ -319,6 +342,7 @@ export function renderZoo(g: CanvasRenderingContext2D, s: Scene, dpr: number): v
   for (const [k, f] of Object.entries(zoo.fences)) {
     const [fx, fy] = k.split(',').map(Number);
     if (fx < v.x0 - 1 || fx > v.x1 || fy < v.y0 - 1 || fy > v.y1) continue;
+    if (tks.walls.has(k)) continue; // the glass of a tank is drawn with the tank
     const info = FENCE.get(f.k)!;
     const c = toIso(fx + 0.5, fy + 0.5);
     const hasR = Boolean(zoo.fences[key(fx + 1, fy)]);
@@ -363,6 +387,7 @@ export function renderZoo(g: CanvasRenderingContext2D, s: Scene, dpr: number): v
     const def = ITEM.get(it.kind);
     if (!def) continue;
     if (it.x > v.x1 || it.y > v.y1 || it.x + def.w < v.x0 - 2 || it.y + def.h < v.y0 - 4) continue;
+    if (tks.items.has(it.id)) continue; // coral and the like inside a tank are drawn in the water
     drawn.push({ d: it.x + def.w + it.y + def.h - 1.1, f: () => {
       drawThing(g, def, it.x, it.y, s.t);
       if (s.selected?.type === 'item' && s.selected.id === it.id) outline(g, it.x, it.y, def.w, def.h, '#ffeb3b');
@@ -379,6 +404,7 @@ export function renderZoo(g: CanvasRenderingContext2D, s: Scene, dpr: number): v
     if (a.x < v.x0 || a.x > v.x1 || a.y < v.y0 || a.y > v.y1) continue;
     const sp = speciesOf(a.sp);
     if (!sp) continue;
+    if (tks.list.length && inTank(zoo, L, a)) continue; // swimming in a tank (tank.ts)
     const c = toIso(a.x, a.y);
     const moving = a.wait <= 0;
     drawn.push({ d: a.x + a.y, f: () => {
@@ -417,6 +443,7 @@ export function renderZoo(g: CanvasRenderingContext2D, s: Scene, dpr: number): v
       if (s.selected?.type === 'staff' && s.selected.id === m.id) ring(g, c.x, c.y, 12, '#ffeb3b');
     } });
   }
+  pushTanks(drawn, g, tankEnv, { zoo, L, t: s.t, far, zoom: cam.zoom, selected: s.selected, photo: s.photo, v });
   drawn.sort((a, b) => a.d - b.d);
   for (const d of drawn) d.f();
 
@@ -442,7 +469,9 @@ export function renderZoo(g: CanvasRenderingContext2D, s: Scene, dpr: number): v
   // selected enclosure
   if (s.selected?.type === 'exhibit') {
     const ex = L.exhibits[s.selected.id];
-    if (ex) for (const [x, y] of ex.tiles) {
+    const tkSel = ex ? tks.byEx.get(ex.id) : undefined;
+    if (tkSel) glowTank(g, tkSel);
+    else if (ex) for (const [x, y] of ex.tiles) {
       diamond(g, x, y);
       g.fillStyle = 'rgba(255,235,59,0.22)';
       g.fill();
@@ -537,6 +566,7 @@ export function renderZoo(g: CanvasRenderingContext2D, s: Scene, dpr: number): v
       g.fillStyle = grad;
       g.fillRect(sx - r, sy - r, r * 2, r * 2);
     }
+    for (const tk of tks.list) glowAtNight(g, tk, cam, size, na); // a tank is lit from inside
     g.globalCompositeOperation = 'source-over';
   }
 }

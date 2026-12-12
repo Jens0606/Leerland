@@ -211,6 +211,11 @@ H('ice-pile', 55, 'toy', 2, 1, true);
 H('coral', 45, 'toy', 2, 1, true);
 H('seaweed', 25, 'toy', 1, 1, true);
 H('shipwreck', 320, 'toy', 4, 1, true);
+// for the bottom of a water tank
+H('kelp', 40, 'toy', 2, 1, true);
+H('anemone', 55, 'toy', 2, 1, true);
+H('treasure-chest', 140, 'toy', 3, 1, true);
+H('rock-arch', 260, 'toy', 4, 2, true);
 
 /** Art that the zoo draws by itself and that is not for sale (the gate at the entrance). */
 export const ART_NOT_FOR_SALE: readonly string[] = ['entrance-gate'];
@@ -254,6 +259,8 @@ export interface Plan {
   ground: Terrain;
   /** a small pool of water for animals that drink and wade */
   pool: boolean;
+  /** a block of land that stands in the water (a tank: a ledge to rest on) */
+  ledge?: Terrain;
   /** things put inside (a shelter, a nest) */
   items: string[];
   /** the smallest rectangle (tiles across, fence included) */
@@ -274,6 +281,7 @@ export const PLANS: Plan[] = [
   { id: 'moat', name: N('Grag-hok', 'Moat yard'), about: N('’n Grag in plaas van ’n muur: gaste sien alles, die diere bly binne.', 'A moat instead of a wall: guests see everything and the animals stay in.'), fence: 'moat', gate: 'stone', ground: 'savanna', pool: false, items: ['shelter-den'], min: 7, stars: 2, sample: 'african-lion' },
   { id: 'aviary', name: N('Voëlhuis', 'Aviary'), about: N('Voëlnet om en bo: voëls kan nie wegvlieg nie.', 'Bird mesh all round: birds cannot fly away.'), fence: 'mesh', gate: 'mesh', ground: 'forest', pool: false, items: ['nest'], min: 5, stars: 1, sample: 'scarlet-macaw' },
   { id: 'aquarium', name: N('Akwarium', 'Aquarium'), about: N('Glaswande en diep seewater vir seediere.', 'Glass walls and deep sea water for sea animals.'), fence: 'glass', gate: 'glass', ground: 'ocean', pool: false, items: [], min: 6, stars: 1, sample: 'clownfish' },
+  { id: 'tank', name: N('Tenk', 'Tank'), about: N('’n Hoë glastenk met diep water, ’n rotsrand en seeplante: die diere swem agter die glas.', 'A tall glass tank with deep water, a rocky ledge and sea plants: the animals swim behind the glass.'), fence: 'glass', gate: 'glass', ground: 'ocean', pool: false, ledge: 'rock', items: ['coral', 'kelp'], min: 6, stars: 1, sample: 'bottlenose-dolphin' },
   { id: 'reptile', name: N('Reptielhuis', 'Reptile house'), about: N('Glaswande en warm sand vir slange en akkedisse.', 'Glass walls and warm sand for snakes and lizards.'), fence: 'glass', gate: 'glass', ground: 'sand', pool: true, items: ['log-hollow'], min: 5, stars: 1, sample: 'leopard-gecko' },
 ];
 export const PLAN = new Map(PLANS.map((p) => [p.id, p]));
