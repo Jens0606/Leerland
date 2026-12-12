@@ -1,4 +1,4 @@
-# My Zoo: audit against the design brief (docs/zoo-design.md)
+# Zoo Manager: audit against the design brief (docs/zoo-design.md)
 
 Status key: **done** = in the game and tested, **partial** = there but thin or not explained, **missing** = not in the game.
 The first table is the state found at the start of the "finish the gameplay" pass (branch `claude/zoo-int`, commit 62302ba).
@@ -34,7 +34,7 @@ The "Now" column says what the finishing pass did about it (all implemented, wit
 | 24 | Goals that pay dollars | done (60 goals) | done; grouped, "next goal", stickers at big ones |
 | 25 | Stickers (reuse the sticker mechanism) | **missing** | the zoo has its own sticker page in the sticker book; stars 2-5 and big goals give stickers |
 | 26 | Day/night and seasons light | **partial** (night + a faint tint) | dusk/dawn glow, lamps, season names and gentle weather (petals, drizzle, leaves, snowflakes) - visuals only |
-| 27 | Offline catch-up gentle, animals never die | done | done; also tells the child what happened |
+| 27 | Offline catch-up gentle, animals never die | done | replaced by the family's decision: zoo time is frozen while the child is away (no catch-up, no message); neglected animals get sad and sick but never die |
 | 28 | Research/unlock by stars or by purchase | **partial** (worked, but nothing said what a star needs) | "What do I need for the next star?" checklist with the six rating parts, the points still missing and what the next star opens |
 | 29 | 150+ species by continent/habitat | done (358) | done (art owned by another agent) |
 | 30 | Prices: starter set in a couple of sessions, big zoo in weeks; visitor income rewarding but not dominant | **unchecked** | simulated: 14 days of 20 activities x ~100$; numbers below; prices tuned |
@@ -43,10 +43,10 @@ The "Now" column says what the finishing pass did about it (all implemented, wit
 | 33 | Home screen tile next to My Farm, dollars in the top bar | done | done |
 | 34 | Saves per profile, migration safe | done (v1 `mend`) | v2: versioned, mended, size-capped, one rolling backup |
 | 35 | Parents' report line | done (one line) | a zoo stats block in the parents' report |
-| 36 | Zoo naming | **missing** | the child names the zoo (top bar, photo frame) |
+| 36 | Zoo naming | **missing** | the child names the zoo and picks a logo (colour + animal) and a theme in the 'Name and logo' panel |
 | 37 | Animal naming | **missing** | the child names any animal (card, selected label) |
 | 38 | Animal of the day | **missing** | daily card, fun fact read aloud |
-| 39 | Photo mode | **missing** | frame + shutter + save/share (the farm has no screenshot facility, so this one is new) |
+| 39 | Photo mode | **missing** | removed by decision (nothing left in code, texts or tests) |
 | 40 | Stats and records | **partial** | records tab: best day, most guests at once, animals born, healed, fed, litter picked... |
 | 41 | Sounds | **partial** (tap/star/win only) | a few cheap new sfx (coin, build, baby, show fanfare, camera) through the existing system |
 | 42 | Large-zoo performance on a phone | **unchecked** | measured and capped (see Performance) |
@@ -74,26 +74,34 @@ A greedy bot plays like a child with a full wallet: learning pays at once (20 ac
 and also 10 and 6 activities), and everything earned is spent on a plan (enclosure), animals, toilets and stalls, benches and
 bins, keepers and cleaners, and more land; the gate price is set to 85 % of what the zoo is worth.
 
-What the first run showed: guest money (34k in 14 days) was bigger than the learning money (28k) and the goals paid another 25k, so
-the activities were not the main income. Changes (all constants, in one place each):
+Decision (the family): learning is the main income, visitors are a bonus. Target: at 6, 10 and 20 activities a day the dollars
+learned are at least 1.5 times the gate + stall + ride money, while a zoo still earns something noticeable.
 
-* goals pay half (`GOAL_SCALE` 0.5 in `goals.ts`): the first draft paid 24850 over 14 days, now about 11000;
-* the gate worth grows slowly in big zoos (`WORTH_KNEE` in `economy.ts`: above $12 an extra dollar of worth counts a third);
-* guests per day: a small zoo draws what it did (pull up to 40), above that each point counts 45 %; each new kind after the
-  tenth draws less than before; the animal term is capped at 50 animals;
-* stall and ride fees are 75 % of the first draft (`FEE_SCALE` in `catalogue.ts`), and still pay back within a couple of hundred uses
-  (`tests/zoo-state.test.ts` checks it).
+What the earlier run showed: guest money (13300 to 15400 in 14 days) was about the same as the learning money at 6 a day, and goals
+paid another 6700 to 10700. Knobs moved (each a constant in one place):
 
-After (14 days, same bot, same seed):
+* `GOAL_SCALE` 0.5 -> 0.35 (`goals.ts`): goals are a reward, not a wage;
+* `WORTH_KNEE` kept (`economy.ts`: above $12 an extra dollar of worth counts a third);
+* new `GATE_SCALE` 0.4 (`economy.ts`): the gate worth is scaled after the knee, so the price a visitor accepts is lower;
+* `FEE_SCALE` 0.75 -> 0.3 (`catalogue.ts`): stall and ride fees;
+* new `POCKET_SCALE` 0.45 (`guests.ts`): how much money a guest brings;
+* `START_PRICE` 5 -> 2 (`state.ts`), the price steps are now 0, 1, 2, 3, 5, 8, 12, 20, 50, 100, because a small zoo is worth about 3.8;
+* selling back pays 70 % (`SELL_BACK` 0.7, was 0.5).
 
-| Activities a day | Learned | Guests paid | Goals paid | Stars | Kinds / animals |
-|---|---|---|---|---|---|
-| 20 | $28000 | $15400 | $10700 | 4 | 52 / 59 |
-| 10 | $14000 | $14600 | $9200 | 4 | 39 / 53 |
-| 6 | $8400 | $13300 | $6700 | 4 | 31 / 38 |
+After (14 days, same bot, same seed, $100 an activity; ratio = learned / guest money):
 
-Learning is the main income for a busy child and about half of it for a casual one; the zoo's own income is the reward for building
-well (it is about 40 % of all dollars at 20 a day). The day-by-day table for 10 activities a day:
+| Activities a day | Learned | Guest money (gate + stalls) | Ratio | Goals paid | Stars | Kinds / animals |
+|---|---|---|---|---|---|---|
+| 20 | $28000 | $6337 | 4.4 : 1 | $6050 | 4 | 42 / 50 |
+| 10 | $14000 | $5458 | 2.6 : 1 | $4760 | 4 | 28 / 40 |
+| 6 | $8400 | $5452 | 1.54 : 1 | $3010 | 4 | 27 / 30 |
+
+Working: 8400 / 5452 = 1.54, 14000 / 5458 = 2.57, 28000 / 6337 = 4.42, so all three pass 1.5. A zoo still earns about $390 to
+$450 a day from its visitors (5452 / 14 = 389, 6337 / 14 = 453), noticeable next to a learning day of $600 to $2000. Visitors are
+a bonus that grows slowly with the zoo and does not grow with more learning. Before the change the ratio was 8400 / 13300 = 0.63 at 6 a day.
+
+The day-by-day table for 6 activities a day is printed by the script; the old 10-a-day table below is from the earlier tuning and is
+kept only as the shape of a run.
 
 ```
 bot: 10 activities x $100 a day = $1000 a day, 14 days
@@ -132,7 +140,7 @@ The missions chain (`missions.ts`) costs roughly $700 to follow (estimated by ha
 
 ### Voice
 
-`npm run -s voice:list`: af 8650 -> 8794 phrases (+144), en 8987 -> 9134 phrases (+147). Every text the zoo shows is in `ZOO_SAY`
+`npm run -s voice:list`: af 8854 and en 9196 phrases at the end of the family decisions batch (earlier: af 8794, en 9134). Every text the zoo shows is in `ZOO_SAY`
 (so it is a clip) or in `ZOO_UI` (parents' words, never spoken); the plan names and descriptions are added in `zooCatalogueNames`.
 `tests/browser/zoo.cjs` checks that nothing the zoo said is missing from the list.
 
@@ -155,5 +163,8 @@ The missions chain (`missions.ts`) costs roughly $700 to follow (estimated by ha
 * Real phone: touch feel, the camera share sheet (`navigator.share` with a file) and long-press save were only tested for the code path and the
   picture, not on a device; the share sheet is not available in headless Chromium.
 * Sound: the new effects were not heard, only that they are played (the sfx log).
-* The balance bot is a bot: real children will be slower and sloppier; the knobs (`GOAL_SCALE`, `WORTH_KNEE`, `FEE_SCALE`) are meant to be moved after watching a child play.
+* The balance bot is a bot: real children will be slower and sloppier; the knobs (`GOAL_SCALE`, `WORTH_KNEE`, `GATE_SCALE`, `FEE_SCALE`, `POCKET_SCALE`) are meant to be moved after watching a child play.
 * The wording of the new af texts was not read by a mother-tongue speaker.
+* Audio: the voice pack is absent in preview, so tap-to-hear and the fun-fact reading were checked as "a known clip is requested", not heard.
+* The sfx `camera` effect is no longer used (left in `src/sfx.ts` to avoid a conflict with another branch).
+* Zoo-born babies still sell back at 45 % (`BABY_SELL`); everything bought sells back at 70 %.

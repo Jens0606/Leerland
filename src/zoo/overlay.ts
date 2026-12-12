@@ -170,7 +170,7 @@ const DID_YOU_KNOW = { af: 'Het jy geweet?', en: 'Did you know?' };
 
 /** The speech bubbles: what guests say, and the "did you know?" of a guide telling a fun fact. Drawn over everything, in the zoo's own coordinates. */
 export function drawSpeech(g: CanvasRenderingContext2D, s: Scene, v: View): void {
-  if (s.far || s.photo) return;
+  if (s.far) return;
   const k = Math.max(1, Math.min(2.2, 1.5 / s.cam.zoom));
   for (const p of s.zoo.visitors) {
     const say = sayingOf(p);

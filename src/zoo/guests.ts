@@ -22,8 +22,8 @@ const TOPS = ['#e0443a', '#3a78d8', '#3aa860', '#f2b82a', '#9a4ac8', '#f08a2a', 
 const BOTTOMS = ['#2a3a6a', '#3a3a44', '#5a4a38', '#4a6a8a', '#6a3a4a', '#2a5a3a', '#7a6a58'];
 const JACKETS = ['#2a4a7a', '#7a3a2a', '#3a5a3a', '#5a4a6a', '#c8b078', '#555a64'];
 const SHOES = ['#3a2a22', '#f4f4f0', '#2a2a30', '#b83a3a', '#3a5aa8'];
-const GROUPS: Species['group'][] = ['africa', 'asia', 'oceania', 'americas', 'polar', 'ocean', 'birds', 'reptiles', 'farm', 'insects'];
-const KID_GROUPS: Species['group'][] = ['farm', 'africa', 'polar', 'ocean', 'insects', 'birds', 'oceania'];
+const GROUPS: Species['group'][] = ['africa', 'asia', 'oceania', 'americas', 'polar', 'ocean', 'birds', 'reptiles', 'farm', 'insects', 'prehistoric'];
+const KID_GROUPS: Species['group'][] = ['farm', 'africa', 'polar', 'ocean', 'insects', 'birds', 'oceania', 'prehistoric'];
 
 const GIRL_HAIR = ['long', 'bun', 'pony', 'braids', 'curly', 'short', 'afro'];
 const BOY_HAIR = ['short', 'bald', 'curly', 'spiky', 'short', 'afro'];
@@ -122,13 +122,16 @@ export function party(rnd: Rnd, kind: GuestKind): Member[] {
   return out;
 }
 
+/** How much a guest brings to spend, compared with the first draft (learning is the main income, guests a bonus). */
+export const POCKET_SCALE = 0.45;
+
 /** A new guest from a member of a party. */
 export function guestOf(rnd: Rnd, id: number, m: Member, kind: GuestKind, gid: number, leader: number, at: { x: number; y: number }): ZooVisitor {
   const kid = m.role === 'child';
   return {
     id, look: m.look, x: at.x, y: at.y, route: [], plan: { type: 'wander' }, busy: 0,
     hunger: between(rnd, 5, 40), thirst: between(rnd, 5, 40), bladder: between(rnd, 0, 30), energy: m.role === 'elder' ? between(rnd, 50, 80) : between(rnd, 65, 100), happy: 62,
-    money: Math.round(kid ? between(rnd, 8, 30) : between(rnd, 25, 90)), stayed: 0, stay: between(rnd, 160, 320), seen: [], thoughtLeft: 0, dir: 1, stuck: 0,
+    money: Math.round((kid ? between(rnd, 8, 30) : between(rnd, 25, 90)) * POCKET_SCALE), stayed: 0, stay: between(rnd, 160, 320), seen: [], thoughtLeft: 0, dir: 1, stuck: 0,
     name: pick(rnd, GUEST_NAMES), kind, role: m.role, gid, follow: leader, fav: pick(rnd, kid ? KID_GROUPS : GROUPS),
     fun: 55, mood: 70, face: 'happy', feel: null, feelLeft: 0, doing: null, doingLeft: 0, wait: 0, using: false, waitFor: '', lack: '',
     carry: m.look.acc === 'balloon' ? 'balloon' : null, carryLeft: m.look.acc === 'balloon' ? 1e9 : 0,

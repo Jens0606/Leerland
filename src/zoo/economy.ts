@@ -135,6 +135,8 @@ export function ratingOf(zoo: Zoo, f: Facts = factsOf(zoo)): Rating {
 
 /** What a guest will pay grows slowly once a zoo is big: past this, each extra dollar of worth counts a third. */
 const WORTH_KNEE = 12;
+/** What the gate may ask is this part of what a zoo was first worth: learning is the main income, guests are the bonus. */
+const GATE_SCALE = 0.4;
 
 /** What the zoo is worth to a guest in dollars: the most they would happily pay at the gate. */
 export function worthOf(zoo: Zoo, f: Facts = factsOf(zoo)): number {
@@ -143,7 +145,7 @@ export function worthOf(zoo: Zoo, f: Facts = factsOf(zoo)): number {
   const fun = zoo.items.reduce((n, it) => n + (ITEM.get(it.kind)?.cat === 'fun' ? 0.8 : 0), 0);
   // (the gate must not pay more than the learning does: a zoo is built with dollars from activities first)
   const w = (2 + sights + comfort * 0.6 + fun) * (0.75 + 0.1 * zoo.stars);
-  return Math.max(2, Math.round((w <= WORTH_KNEE ? w : WORTH_KNEE + (w - WORTH_KNEE) * 0.35) * 10) / 10);
+  return Math.max(2, Math.round((w <= WORTH_KNEE ? w : WORTH_KNEE + (w - WORTH_KNEE) * 0.35) * GATE_SCALE * 10) / 10);
 }
 
 const PRICE_CURVE: Array<[number, number]> = [[0, 1.3], [0.5, 1.15], [1, 0.7], [1.5, 0.25], [2, 0.05], [3, 0]];

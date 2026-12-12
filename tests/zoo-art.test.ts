@@ -5,6 +5,7 @@ import {
 } from '../src/zoo/art';
 import type { Frame } from '../src/zoo/art';
 import { SAMPLE_OTHER, SAMPLE_QUAD } from './browser/zoo-art-samples';
+import { SPECIES } from '../src/zoo/species';
 
 type Fake = { ctx: CanvasRenderingContext2D; stats: { calls: number; depth: number; minDepth: number } };
 
@@ -39,7 +40,7 @@ function run(fn: (c: CanvasRenderingContext2D) => void): void {
 
 describe('zoo art', () => {
   it('has every animal family', () => {
-    const want = 'cat bigcat bear hoofed tall elephant rhino hippo primate ape bird bigbird waterbird penguin reptile snake croc turtle fish shark dolphin seal rodent marsupial bat frog insect sloth camel pig dog otter whale jelly octopus starfish seahorse ray manatee spider armadillo spiny'.split(' ');
+    const want = 'cat bigcat bear hoofed tall elephant rhino hippo primate ape bird bigbird waterbird penguin reptile snake croc turtle fish shark dolphin seal rodent marsupial bat frog insect sloth camel pig dog otter whale jelly octopus starfish seahorse ray manatee spider armadillo spiny theropod sauropod ceratopsian armored hadrosaur pterosaur marine-reptile'.split(' ');
     for (const w of want) expect(FAMILIES[w], w).toBeTypeOf('function');
   });
 
@@ -50,6 +51,17 @@ describe('zoo art', () => {
           const f: Frame = { pose, t: 1.3 };
           run((c) => drawAnimal(c, s, f, 10, 20, 1.5, flip));
         }
+      }
+    }
+  });
+
+  it('draws every animal of the Fossil Park in every pose, both ways, and has its families', () => {
+    for (const f of ['theropod', 'sauropod', 'ceratopsian', 'armored', 'hadrosaur', 'pterosaur', 'marine-reptile']) expect(FAMILIES[f], f).toBeTypeOf('function');
+    const park = SPECIES.filter((s) => s.group === 'prehistoric');
+    expect(park.length).toBeGreaterThanOrEqual(38);
+    for (const s of park) {
+      for (const pose of ['idle', 'walk', 'eat', 'sleep'] as const) {
+        for (const flip of [false, true]) run((c) => drawAnimal(c, s, { pose, t: 0.9 }, 10, 20, 1.2, flip));
       }
     }
   });

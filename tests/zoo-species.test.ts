@@ -2,23 +2,27 @@ import { describe, it, expect } from 'vitest';
 import { SPECIES, speciesById } from '../src/zoo/species';
 import { CONTINENTS, type Species } from '../src/zoo/types';
 
-const GROUPS: Species['group'][] = ['africa', 'asia', 'europe', 'oceania', 'americas', 'polar', 'ocean', 'birds', 'reptiles', 'farm', 'insects'];
+const GROUPS: Species['group'][] = ['africa', 'asia', 'europe', 'oceania', 'americas', 'polar', 'ocean', 'birds', 'reptiles', 'farm', 'insects', 'prehistoric'];
 const HABITATS = ['savanna', 'forest', 'jungle', 'desert', 'arctic', 'ocean', 'wetland', 'grass', 'rock', 'aviary', 'reptile', 'farm'];
 const DIETS = ['meat', 'plants', 'fish', 'both', 'insects', 'nectar'];
 const SHAPES = ['cat', 'bigcat', 'bear', 'hoofed', 'tall', 'elephant', 'rhino', 'hippo', 'primate', 'ape', 'bird', 'bigbird', 'waterbird', 'penguin',
   'reptile', 'snake', 'croc', 'turtle', 'fish', 'shark', 'dolphin', 'seal', 'rodent', 'marsupial', 'bat', 'frog', 'insect', 'sloth', 'camel', 'pig', 'dog', 'otter',
-  'whale', 'jelly', 'octopus', 'starfish', 'seahorse', 'ray', 'manatee', 'spider', 'armadillo', 'spiny'];
-const MIN_PER_GROUP: Record<string, number> = { africa: 30, asia: 40, europe: 30, oceania: 12, americas: 40, polar: 12, ocean: 15, birds: 20, reptiles: 15, farm: 12, insects: 12 };
+  'whale', 'jelly', 'octopus', 'starfish', 'seahorse', 'ray', 'manatee', 'spider', 'armadillo', 'spiny',
+  'theropod', 'sauropod', 'ceratopsian', 'armored', 'hadrosaur', 'pterosaur', 'marine-reptile'];
+const MIN_PER_GROUP: Record<string, number> = { africa: 30, asia: 40, europe: 30, oceania: 12, americas: 40, polar: 12, ocean: 15, birds: 20, reptiles: 15, farm: 12, insects: 12, prehistoric: 38 };
 // Names that are genuinely the same in Afrikaans and English.
 const SAME_NAME_OK = new Set(['koala', 'jaguar', 'boomslang', 'dingo', 'kea', 'ocelot', 'walrus', 'axolotl', 'binturong', 'okapi', 'eland', 'gemsbok',
-  'blesbok', 'springbok', 'klipspringer', 'aardwolf', 'nilgai', 'takin', 'markhor', 'siamang', 'gaur']);
+  'blesbok', 'springbok', 'klipspringer', 'aardwolf', 'nilgai', 'takin', 'markhor', 'siamang', 'gaur',
+  // Latin names of the Fossil Park
+  'triceratops', 'velociraptor', 'diplodocus', 'parasaurolophus', 'compsognathus', 'iguanodon', 'pteranodon', 'quetzalcoatlus', 'archelon', 'dimetrodon', 'megalodon',
+  'mastodon', 'glyptodon', 'moa', 'dodo', 'diprotodon', 'gastornis']);
 // How many species of each continent there must be (the build menu can be browsed by continent).
 const MIN_PER_CONTINENT: Record<string, number> = { africa: 60, asia: 45, europe: 35, 'north-america': 35, 'south-america': 15, oceania: 15, antarctica: 5, arctic: 5, ocean: 15, world: 10 };
 const HEX = /^#[0-9a-fA-F]{6}$/;
 const mean = (a: number[]) => a.reduce((x, y) => x + y, 0) / a.length;
 
 describe('zoo species data', () => {
-  it('has at least 340 species', () => expect(SPECIES.length).toBeGreaterThanOrEqual(340));
+  it('has at least 390 species', () => expect(SPECIES.length).toBeGreaterThanOrEqual(390));
 
   it('has unique kebab ids and a working lookup', () => {
     const ids = SPECIES.map(s => s.id);
@@ -134,6 +138,27 @@ describe('zoo species data', () => {
       'african-wild-dog', 'aardvark', 'ground-pangolin', 'honey-badger', 'meerkat', 'african-penguin', 'cape-fox', 'caracal', 'serval',
       'bat-eared-fox', 'secretary-bird', 'blue-crane', 'greater-flamingo', 'cape-vulture'];
     for (const id of must) expect(speciesById.has(id), id).toBe(true);
+  });
+
+  it('has a Fossil Park of about forty extinct animals that opens at three stars', () => {
+    const park = SPECIES.filter((s) => s.group === 'prehistoric');
+    expect(park.length).toBeGreaterThanOrEqual(38);
+    for (const s of park) {
+      expect(s.stars, s.id).toBeGreaterThanOrEqual(3);
+      expect(s.price, s.id).toBeGreaterThanOrEqual(3000);
+      // a fun fact that says how long ago, in both languages
+      expect(s.funEn, s.id).toMatch(/\d/);
+      expect(s.funAf, s.id).toMatch(/\d/);
+      // sea animals live in tanks, flyers in the aviary
+      if (['marine-reptile', 'shark'].includes(s.shape) || s.id === 'archelon') { expect(s.habitat, s.id).toBe('ocean'); expect(s.needsWater, s.id).toBe(true); }
+      if (s.shape === 'pterosaur') expect(s.habitat, s.id).toBe('aviary');
+    }
+    expect(park.filter((s) => s.stars === 3).length).toBeGreaterThanOrEqual(5);
+    expect(park.filter((s) => s.stars >= 4).length).toBeGreaterThanOrEqual(20);
+    expect(park.filter((s) => s.stars === 5).length).toBeGreaterThanOrEqual(8);
+    for (const id of ['tyrannosaurus-rex', 'triceratops', 'stegosaurus', 'velociraptor', 'brachiosaurus', 'pteranodon', 'plesiosaurus', 'woolly-mammoth', 'smilodon', 'dodo', 'thylacine', 'quagga']) expect(speciesById.has(id), id).toBe(true);
+    expect(speciesById.get('quagga')?.continent).toBe('africa');
+    expect(speciesById.get('tyrannosaurus-rex')?.shape).toBe('theropod');
   });
 
   it('is sorted by stars then price', () => {

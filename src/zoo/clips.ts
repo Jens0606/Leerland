@@ -7,6 +7,7 @@ import { SPECIES } from './data';
 import { goalNames } from './goals';
 import { rescueFacts } from './rescue';
 import { allSentenceClips } from './talk';
+import { brandNames } from './brand';
 
 export function zooClips(lang: Lang): string[] {
   const out = new Set<string>(zooCatalogueNames(lang));
@@ -19,5 +20,6 @@ export function zooClips(lang: Lang): string[] {
   // what guests say (the words before and after the animal's name), and the true facts of the conservation centre
   for (const c of allSentenceClips(lang)) out.add(c);
   for (const f of rescueFacts(lang)) out.add(f);
+  for (const b of brandNames(lang)) out.add(b);
   return [...out];
 }

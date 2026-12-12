@@ -1,4 +1,4 @@
-// Plays My Zoo like a child would, and takes pictures along the way (to LOOK at):
+// Plays Zoo Manager like a child would, and takes pictures along the way (to LOOK at):
 //   node tests/browser/zoo-play.cjs [width height]     pictures go to $SHOTS (default build/zoo-play)
 // A lion pair, a zebra herd, giraffes, penguins in an arctic exhibit, an aquarium, an aviary, paths, shops, staff.
 const fs = require('fs');
@@ -32,7 +32,7 @@ fs.mkdirSync(dir, { recursive: true });
     // a child with a lot of dollars and every star (what a long time of learning gives)
     await page.evaluate(() => { const A = window.__leerland.zooApi; const r = A.raw(); r.dollars = 3000000; r.bestStars = 5; r.stars = 5; A.load(r); });
     // the land: three blocks wide, two deep
-    for (const [bx, by] of [[1, 0], [2, 0], [0, -1], [1, -1], [2, -1]]) await api(`A.act('buyLand', ${bx}, ${by})`);
+    for (const [bx, by] of [[1, 0], [2, 0], [0, -1], [1, -1], [2, -1], [3, -1], [4, -1]]) await api(`A.act('buyLand', ${bx}, ${by})`);
     const script = fs.readFileSync(process.env.ZOO_SCRIPT || `${__dirname}/zoo-play-build.js`, 'utf8');
     const res = await page.evaluate(script);
     console.log('build:', JSON.stringify(res));

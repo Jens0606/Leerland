@@ -2,35 +2,37 @@
 // everything else, one entry per profile) and adding the dollars that a finished activity pays.
 import { getValue, setValue } from '../db';
 import type { Challenge } from '../levels';
+import { validLogo, THEME_IDS, DEFAULT_LOGO } from './brand';
 import { BLOCK, FENCE, ITEM, PATH } from './catalogue';
 import { speciesOf } from './data';
 import { dollarsFor } from './economy';
 import { mendExtra, newExtra } from './extra';
 import { ENTRANCE, key } from './layout';
-import type { Terrain, Zoo, ZooStats } from './types';
+import type { Terrain, ThemeId, Zoo, ZooStats } from './types';
 
-/** 2: names, missions, stickers, more records, sickness flag. (1 saves are read and made whole.) */
-export const ZOO_VERSION = 2;
+/** 3: logo, theme, animal book (best happiness), treats; no `seen` and no photos. 2: names, missions, stickers, more records, sickness flag. (Older saves are read and made whole.) */
+export const ZOO_VERSION = 3;
 /** What a new zoo starts with. */
 export const START_DOLLARS = 600;
-export const START_PRICE = 5;
+export const START_PRICE = 2;
 
 export const zooKey = (profileId: string): string => `zoo1:${profileId}`;
 /** One older copy, kept for the day the main one cannot be read. */
 export const zooBackupKey = (profileId: string): string => `zoo1:${profileId}:bak`;
 
-export const newStats = (): ZooStats => ({ guestsToday: 0, guestsTotal: 0, incomeToday: 0, costToday: 0, bestDay: 0, babies: 0, learned: 0, guestMoney: 0, rounds: 0, litterPicked: 0, animalsFed: 0, healed: 0, peakGuests: 0, bestIncome: 0, animalsBought: 0, animalsSent: 0, shows: 0, showGuests: 0, guided: 0, cheered: 0, sickened: 0, photos: 0, served: 0 });
+export const newStats = (): ZooStats => ({ guestsToday: 0, guestsTotal: 0, incomeToday: 0, costToday: 0, bestDay: 0, babies: 0, learned: 0, guestMoney: 0, rounds: 0, litterPicked: 0, animalsFed: 0, healed: 0, peakGuests: 0, bestIncome: 0, animalsBought: 0, animalsSent: 0, shows: 0, showGuests: 0, guided: 0, cheered: 0, sickened: 0, served: 0 });
 
 /** A brand new zoo: one block of land, the entrance gate and a short path. */
-export function newZoo(seed = Math.floor(Math.random() * 2 ** 31), now = Date.now()): Zoo {
+export function newZoo(seed = Math.floor(Math.random() * 2 ** 31), _now = 0): Zoo {
   const paths: Zoo['paths'] = {};
   for (let y = ENTRANCE.y - 1; y >= ENTRANCE.y - 5; y--) paths[key(ENTRANCE.x, y)] = 'dirt';
   return {
-    v: ZOO_VERSION, seed, rnd: seed >>> 0 || 1, seen: now, day: 1, minute: 8 * 60, dollars: START_DOLLARS, price: START_PRICE,
+    v: ZOO_VERSION, seed, rnd: seed >>> 0 || 1, day: 1, minute: 8 * 60, dollars: START_DOLLARS, price: START_PRICE,
     land: ['0,0'], ground: {}, paths, fences: {}, items: [], animals: [], staff: [], visitors: [], litter: {}, nextId: 1, rev: 1,
     unlocked: [], goals: [], everKept: [], welcomed: false, hints: [], score: 0, stars: 1, bestStars: 1, mood: 60,
     stats: newStats(), history: [], strike: false, news: [],
     name: '', missions: [], noMissions: false, aotdDay: 0, stickers: [], extra: newExtra(),
+    logo: { ...DEFAULT_LOGO }, theme: 'classic', best: {}, treats: {},
   };
 }
 
@@ -60,7 +62,6 @@ function mendUnsafe(raw: unknown, now: number): Zoo {
   const z: Zoo = { ...base };
   z.seed = num(r.seed, base.seed);
   z.rnd = num(r.rnd, base.rnd) >>> 0 || 1;
-  z.seen = num(r.seen, now);
   z.day = Math.max(1, Math.floor(num(r.day, 1)));
   z.minute = Math.max(0, Math.min(1439, num(r.minute, base.minute)));
   z.dollars = Math.max(0, Math.min(1e9, Math.round(num(r.dollars, START_DOLLARS))));
@@ -112,7 +113,11 @@ function mendUnsafe(raw: unknown, now: number): Zoo {
   z.bestStars = Math.max(z.stars, Math.min(5, Math.round(num(r.bestStars, z.stars))));
   z.mood = Math.max(0, Math.min(100, num(r.mood, 60)));
   z.stats = { ...newStats(), ...obj<Partial<ZooStats>>(r.stats) };
-  for (const k of Object.keys(z.stats) as Array<keyof ZooStats>) z.stats[k] = Math.max(0, num(z.stats[k], 0));
+  // (only the numbers that exist: a count that an older version kept, such as photos, is let go)
+  for (const k of Object.keys(z.stats) as Array<keyof ZooStats>) {
+    if (!(k in newStats())) delete z.stats[k];
+    else z.stats[k] = Math.max(0, num(z.stats[k], 0));
+  }
   z.history = arr<Zoo['history'][number]>(r.history).filter((d) => d && Number.isFinite(d.day)).slice(-14);
   z.strike = Boolean(r.strike);
   z.news = arr<string>(r.news).filter((s) => typeof s === 'string').slice(0, MAX.news);
@@ -125,6 +130,17 @@ function mendUnsafe(raw: unknown, now: number): Zoo {
   if (z.extra.patient && !speciesOf(z.extra.patient.sp)) z.extra.patient = null;
   if (z.extra.offer && !speciesOf(z.extra.offer)) z.extra.offer = null;
   z.extra.released = z.extra.released.filter((s) => speciesOf(s));
+  z.logo = validLogo(r.logo);
+  z.theme = (typeof r.theme === 'string' && THEME_IDS.has(r.theme) ? r.theme : 'classic') as ThemeId;
+  // the animal book: the kinds that live here count as owned even in a zoo from before the book; the best happiness is kept for known kinds only
+  for (const a of z.animals) if (!z.everKept.includes(a.sp)) z.everKept.push(a.sp);
+  z.everKept = z.everKept.filter((id) => speciesOf(id));
+  z.best = {};
+  for (const [k, v] of Object.entries(obj<Record<string, number>>(r.best))) if (speciesOf(k) && Number.isFinite(v)) z.best[k] = Math.max(0, Math.min(100, Math.round(v)));
+  z.treats = {};
+  for (const [k, v] of Object.entries(obj<Record<string, { day: number; n: number; at: number }>>(r.treats))) {
+    if (/^\d+$/.test(k) && v && Number.isFinite(v.day) && Number.isFinite(v.n) && Number.isFinite(v.at) && z.animals.some((a) => String(a.id) === k)) z.treats[k] = { day: Math.floor(v.day), n: Math.max(0, Math.min(99, Math.floor(v.n))), at: v.at };
+  }
   // a zoo from before the missions existed that is already going: the tutorial is not for it
   if (num(r.v, 1) < 2 && z.welcomed && (z.animals.length > 0 || z.items.length > 0)) z.noMissions = true;
   z.v = ZOO_VERSION;
@@ -161,7 +177,7 @@ export async function loadZoo(profileId: string): Promise<Zoo> {
 
 export async function saveZoo(profileId: string, zoo: Zoo): Promise<void> {
   // (guests go home when the zoo is closed; they are not kept)
-  await setValue(zooKey(profileId), { ...zoo, visitors: [], seen: zoo.seen });
+  await setValue(zooKey(profileId), { ...zoo, visitors: [] });
 }
 
 /** What an activity paid: the zoo has the dollars at once, even when it is closed. Returns the dollars. */

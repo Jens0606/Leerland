@@ -1042,35 +1042,7 @@ export function talkCtx(zoo: Zoo, an: Analysis): TalkCtx {
   };
 }
 
-// ----- time away -----
-
-export interface Away { hours: number; fed: boolean }
-
-/**
- * The zoo was closed for `seconds` of real time. Gentle: no guests, no wages and no bills; the animals
- * get hungry and a bit dirty (but not starving), unless keepers look after them.
- */
-export function catchUp(zoo: Zoo, seconds: number): Away {
-  const hours = Math.min(6, Math.max(0, seconds) / 3600);
-  if (hours < 0.05) return { hours: 0, fed: true };
-  const L = layoutOf(zoo);
-  const keepers = zoo.staff.filter((s) => s.kind === 'keeper').length;
-  const fed = !zoo.strike && keepers >= Math.ceil(L.exhibits.length / 3) && keepers > 0;
-  for (const a of zoo.animals) {
-    if (fed) {
-      a.food = Math.max(a.food, 75);
-      a.dirt = Math.min(a.dirt, 25);
-    } else {
-      a.food = Math.max(Math.min(a.food, 30), a.food - 12 * hours);
-      a.dirt = Math.min(Math.max(a.dirt, 60), a.dirt + 8 * hours);
-    }
-    a.happy = clamp(a.happy + (50 - a.happy) * Math.min(0.5, hours * 0.1));
-  }
-  zoo.visitors = [];
-  zoo.minute = Math.max(zoo.minute, 8 * 60);
-  zoo.litter = Object.fromEntries(Object.entries(zoo.litter).slice(0, fed ? 0 : 40));
-  return { hours, fed };
-}
+// (The zoo's time is frozen while the child is away: nothing is made up for afterwards, see zoo-state.ts.)
 
 /** For tests and the first look: lets a lot of time pass at once. */
 export function fastForward(zoo: Zoo, seconds: number): Ev[] {

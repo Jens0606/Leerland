@@ -1,4 +1,4 @@
-// Checks "My Zoo" (the angled zoo on a canvas) in a real browser:
+// Checks "Zoo Manager" (the angled zoo on a canvas) in a real browser:
 //   node tests/browser/zoo.cjs [width height]
 // (needs the built site to be served, see lib.cjs; run `npm run voice:list` first for the list of clips)
 const fs = require('fs');
@@ -75,7 +75,7 @@ const section = (name) => {
         return q.width > 0 && (q.width < 40 || q.height < 40);
       }).map((b) => `${b.className} ${Math.round(b.getBoundingClientRect().width)}x${Math.round(b.getBoundingClientRect().height)}`);
       const out = [...document.querySelectorAll('button, a.btn, h1, h2')].filter((b) => {
-        const scroller = b.closest('.card-grid, .zoo-tabs, .zoo-groups, .zoo-menu-body, .farm-tools, .zoo-goals, .zoo-stats-body, .farm-modebar, .zoo-steps, .zoo-hours-host, .zoo-rescue-host, .farm-toasts');
+        const scroller = b.closest('.card-grid, .zoo-tabs, .zoo-groups, .zoo-menu-body, .farm-tools, .zoo-goals, .zoo-stats-body, .farm-modebar, .zoo-steps, .zoo-hours-host, .zoo-rescue-host, .farm-toasts, .zoo-scroll');
         const q = b.getBoundingClientRect();
         if (q.width === 0) return false;
         if (q.left < -1 || q.right > window.innerWidth + 1) return !scroller;
@@ -114,7 +114,7 @@ const section = (name) => {
     await api('A.still(true)');
     await sleep(300);
     let z = await zoo();
-    check('a new zoo has the gift, one block of land and a path', z.dollars === 600 && z.land.length === 1 && z.paths >= 3 && z.stars === 1 && z.price === 5, JSON.stringify([z.dollars, z.land, z.paths, z.stars, z.price]));
+    check('a new zoo has the gift, one block of land and a path', z.dollars === 600 && z.land.length === 1 && z.paths >= 3 && z.stars === 1 && z.price === 2, JSON.stringify([z.dollars, z.land, z.paths, z.stars, z.price]));
     check('the first visit explains what to do', (await page.locator('.zoo-banner[data-hint="welcome"]').count()) === 1 && (await spokenHas(before, /^af:Welkom by jou dieretuin/)));
     check('the dollars are in the top bar', (await page.locator('.dollar-chip').getAttribute('data-dollars')) === '600');
     await layout('the zoo');
@@ -211,7 +211,8 @@ const section = (name) => {
     before = await spokenCount();
     await page.touchscreen.tap(ap.x, ap.y);
     await page.waitForSelector('.zoo-animal');
-    check('tapping an animal opens its card with the fun fact', (await page.locator('.zoo-animal .zoo-fact').count()) === 1 && (await page.locator('.zoo-animal .zoo-meter').count()) === 4);
+    check('tapping an animal opens its card with the fun fact', (await page.locator('.zoo-animal .zoo-fact').count()) === 1 && (await page.locator('.zoo-animal .zoo-meter').count()) === 2);
+    check('an animal shows only its health and happiness bars', (await page.locator('.zoo-animal .zoo-meter.m-health').count()) === 1 && (await page.locator('.zoo-animal .zoo-meter.m-happy').count()) === 1 && (await page.locator('.zoo-animal .m-food, .zoo-animal .m-clean').count()) === 0);
     check('the name and the fun fact are read aloud', await spokenHas(before, /^af:Bok$/) && await spokenHas(before, /^af:Bokke het reghoekige/));
     check('the needs are listed with ticks', (await page.locator('.zoo-animal .need').count()) >= 6 && (await page.locator('.zoo-animal .need.ok').count()) >= 4);
     await layout('the animal card');
@@ -250,8 +251,8 @@ const section = (name) => {
     await layout('the price panel');
     await page.locator('.zoo-steps [data-step="100"]').click();
     check('a price of $100 is called far too dear', (await page.locator('.zoo-value').getAttribute('data-value')) === 'toomuch' && (await zoo()).price === 100);
-    await page.locator('.zoo-steps [data-step="5"]').click();
-    check('a price of $5 is fair at the start', ['fair', 'cheap'].includes(await page.locator('.zoo-value').getAttribute('data-value')) && (await zoo()).price === 5);
+    await page.locator('.zoo-steps [data-step="3"]').click();
+    check('a price of $3 is fair or cheap at the start', ['fair', 'cheap'].includes(await page.locator('.zoo-value').getAttribute('data-value')) && (await zoo()).price === 3);
     await page.locator('.zoo-price-panel [data-action="close"]').click();
     await gone();
     // time passes: guests come, spend and go
@@ -342,9 +343,7 @@ const section = (name) => {
     await layout('the goals');
     await page.locator('.tab[data-tab="numbers"]').click();
     check('the numbers show the rating and facts', (await page.locator('.zoo-facts .zoo-fact-row').count()) >= 6 && (await page.locator('.zoo-meter').count()) >= 6);
-    await page.locator('.tab[data-tab="book"]').click();
-    check('the animal book holds the goat', (await page.locator('.zoo-card[data-kind="goat"]').count()) === 1);
-    await layout('the animal book');
+    check('the old list of kept animals is gone from the goals panel (the Animal book is its own tool)', (await page.locator('.tab[data-tab="book"]').count()) === 0);
     await page.locator('.zoo-stats [data-action="close"]').click();
     await gone();
 
@@ -405,10 +404,13 @@ const section = (name) => {
     await api('A.look(17, 4, 1.4)');
     await sleep(200);
     const cf = (await zoo()).animals.find((a) => a.sp === 'clownfish');
-    const cp = await api(`A.screenOfAt(${cf.x}, ${cf.y})`);
-    await page.touchscreen.tap(cp.x, cp.y);
-    await sleep(300);
-    if (!(await page.locator('.zoo-animal').count())) { await page.touchscreen.tap(cp.x, cp.y); await sleep(300); } // (the first touch after a mouse drag is sometimes taken by the browser as the end of that drag)
+    await page.waitForFunction(() => !document.querySelector('.zoo-toast'), null, { timeout: 12000 }).catch(() => undefined); // (the toasts sit over the top of the picture and take the touch)
+    for (let k = 0; k < 6 && !(await page.locator('.zoo-animal').count()); k++) { // (the fish keeps swimming: aim again each time)
+      const cp = await api(`A.screenOfAnimal(${cf.id})`);
+      await page.touchscreen.tap(cp.x, cp.y);
+      await sleep(350);
+      if ((await page.locator('.zoo-panel').count()) && !(await page.locator('.zoo-animal').count())) { await page.locator('[data-action="close"]').first().click().catch(() => undefined); await sleep(200); }
+    }
     await page.waitForSelector('.zoo-animal', { timeout: 4000 }).catch(() => undefined);
     check('the animal card says glass is not needed any more (all needs are listed)', (await page.locator('.zoo-animal .need').count()) >= 7);
     await layout('the aquarium animal card');
@@ -478,22 +480,204 @@ const section = (name) => {
     await api(`A.load(${JSON.stringify(raw).replace(/</g, '\\u003c')})`);
     await sleep(200);
 
-    section('photo mode');
-    await tool('photo').click();
-    await page.waitForSelector('.zoo-photobar:not([hidden])');
-    check('the photo mode hides the tool bar', (await page.locator('.zoo-tools:not([hidden]), .zoo-tool:visible').count()) === 0);
-    await layout('the photo mode');
-    await page.locator('[data-action="shutter"]').click();
-    await page.waitForSelector('.zoo-photo-img', { timeout: 5000 });
-    check('a picture is shown to save or share', (await page.locator('.zoo-photo [data-action="photo-save"]').count()) === 1 && (await zoo()).stats.photos === 1);
-    const size = await page.locator('[data-size]').first().getAttribute('data-size');
-    check('the picture is as big as the zoo canvas', /^\d+x\d+$/.test(size || ''), size || '');
-    await app.shot('zoo-photo');
-    await page.locator('.zoo-photo [data-action="close"]').click();
+    check('there is no photo mode any more', (await tool('photo').count()) === 0 && (await page.locator('[data-action="shutter"]').count()) === 0);
+
+    section('the Animal book');
+    const speciesIds = await api('A.speciesIds()');
+    await tool('book').click();
+    await page.waitForSelector('.zoo-book');
+    const have0 = Number(await page.locator('.zoo-book-head').getAttribute('data-have'));
+    const total0 = Number(await page.locator('.zoo-book-head').getAttribute('data-total'));
+    check('the book counts the pages as have/total', total0 >= 358 && have0 >= 2 && (await page.locator('.book-count').textContent()) === `${have0}/${total0}`, `${have0}/${total0}`);
+    check('pages not earned are dark with ??? and no name', (await page.locator('.book-card[data-found="0"]').count()) >= 1 && (await page.locator('.book-card[data-found="0"] .shop-name').first().textContent()) === '???' && (await page.locator('.book-card[data-found="0"] canvas.zoo-dark').count()) >= 1);
+    await page.locator('.zoo-book-show [data-show="found"]').click();
+    check('earned pages show the name and the picture in colour', (await page.locator('.book-card[data-found="1"]').count()) === have0 && (await page.locator('.book-card[data-kind="goat"][data-found="1"] .shop-name').textContent()) === 'Bok' && (await page.locator('.book-card[data-found="1"] canvas.zoo-dark').count()) === 0, `${await page.locator('.book-card[data-found="1"]').count()} vs ${have0}; ${await page.locator('.book-card[data-kind="goat"] .shop-name').allTextContents()}`);
+    await layout('the animal book');
+    await app.shot('zoo-book');
+    await page.locator('.zoo-book-search').fill('bok');
+    await sleep(400);
+    check('the search finds an earned animal by name', (await page.locator('.book-card[data-kind="goat"]').count()) === 1);
+    await page.locator('.zoo-book-search').fill('leeu');
+    await sleep(400);
+    check('the search cannot find an animal that is not earned yet', (await page.locator('.book-card').count()) === 0 && (await page.locator('.book-none').count()) === 1);
+    await page.locator('.zoo-book-search').fill('');
+    await sleep(400);
+    check('the filter "found" lists only earned pages', (await page.locator('.book-card[data-found="0"]').count()) === 0 && (await page.locator('.book-card').count()) === have0);
+    await page.locator('.zoo-book-show [data-show="all"]').click();
+    await page.locator('.zoo-book-groups [data-group="africa"]').click();
+    const rowsAfrica = Number(await page.locator('.zoo-book-grid').getAttribute('data-rows'));
+    check('the group filter narrows the list', rowsAfrica >= 20 && rowsAfrica < total0, String(rowsAfrica));
+    await page.locator('.zoo-book-groups [data-group="all"]').click();
+    await page.locator('.zoo-book-conts [data-continent="oceania"]').click();
+    check('the continent filter narrows the list', Number(await page.locator('.zoo-book-grid').getAttribute('data-rows')) < total0);
+    await page.locator('.zoo-book-conts [data-continent="all"]').click();
+    check('"show more" adds pages', (await page.locator('[data-action="book-more"]:not([hidden])').count()) === 1);
+    await page.locator('[data-action="book-more"]').click();
+    check('the list grew', Number(await page.locator('.zoo-book-grid').getAttribute('data-shown')) > 36);
+    before = await spokenCount();
+    await page.locator('.zoo-book-search').fill('bok');
+    await sleep(400);
+    await page.locator('.book-card[data-kind="goat"]').click();
+    await page.waitForSelector('.zoo-book-page');
+    check('a page shows home, food, size, where in the world and the best happiness', (await page.locator('.zoo-book-page .book-row').count()) === 5 && (await page.locator('.zoo-book-page [data-continent]').count()) === 1 && (await page.locator('.zoo-book-page .book-best').count()) === 1);
+    check('the name and the fun fact are read aloud', await spokenHas(before, /^af:Bok$/) && await spokenHas(before, /^af:Bokke het reghoekige/));
+    await layout('a page of the book');
+    await page.locator('[data-action="book-back"]').click();
+    await page.waitForSelector('.zoo-book');
+    await page.locator('.zoo-book [data-action="close"]').click();
     await gone();
-    await page.locator('[data-action="photo-done"]').click();
-    await sleep(100);
-    check('leaving the photo mode brings the tool bar back', (await zoo()).mode === 'play');
+    // the best happiness is remembered, and 25 pages give a sticker (once)
+    const rawB = await api('A.raw()');
+    rawB.everKept = speciesIds.slice(0, 25);
+    await api(`A.load(${JSON.stringify(rawB).replace(/</g, '\\u003c')})`);
+    await sleep(1500);
+    let stickersNow = await app.hook('L.state.profile.stickers && L.state.profile.stickers.zoo ? L.state.profile.stickers.zoo.map((s) => s.at) : []');
+    check('25 pages give a sticker once', stickersNow.filter((x) => x === 'book-25').length === 1 && (await api('A.raw()')).stickers.includes('book-25'), JSON.stringify(stickersNow));
+    rawB.everKept = speciesIds.slice(0, 50);
+    await api(`A.load(${JSON.stringify(Object.assign(rawB, { stickers: (await api('A.raw()')).stickers })).replace(/</g, '\\u003c')})`);
+    await sleep(1500);
+    stickersNow = await app.hook('L.state.profile.stickers.zoo.map((s) => s.at)');
+    check('50 pages give the next one, and the first is not given again', stickersNow.includes('book-50') && stickersNow.filter((x) => x === 'book-25').length === 1, JSON.stringify(stickersNow));
+    await api(`A.load(${JSON.stringify(rawB).replace(/</g, '\\u003c')})`);
+
+    section('treats: tap an animal to feed it');
+    const g1 = (await zoo()).animals.find((a) => a.sp === 'goat');
+    const tapGoat = async () => {
+      for (let i = 0; i < 3 && !(await page.locator('.zoo-animal').count()); i++) {
+        await page.evaluate(() => document.querySelectorAll('.zoo-toast').forEach((e) => e.remove()));
+        const me = (await zoo()).animals.find((x) => x.id === g1.id);
+        const q = await api(`A.screenOfAt(${me.x}, ${me.y})`);
+        await page.touchscreen.tap(q.x, q.y);
+        await sleep(300);
+      }
+      await page.waitForSelector('.zoo-animal', { timeout: 4000 });
+    };
+    await tapGoat();
+    check('the animal card has a treat button; keepers feed by themselves', (await page.locator('.zoo-animal [data-action="treat"]').count()) === 1 && (await page.locator('.zoo-animal [data-action="treat"]').getAttribute('data-left')) === '3');
+    check('the sell button pays back 70 percent', (await page.locator('.zoo-animal [data-action="sell"]').textContent())  .includes(`+$${Math.floor(goatPrice * 0.7)}`), await page.locator('.zoo-animal [data-action="sell"]').textContent());
+    const treatId = Number(await page.locator('[data-animal]').first().getAttribute('data-animal'));
+    const happy0 = (await zoo()).animals.find((a) => a.id === treatId).happy;
+    const left0 = await page.locator('.zoo-animal [data-action="treat"]').getAttribute('data-left');
+    await page.locator('.zoo-animal [data-action="treat"]').click();
+    await sleep(200);
+    z = await zoo();
+    check('a treat cheers the animal up and uses one of today\'s treats', z.animals.find((a) => a.id === treatId).happy > happy0 || z.animals.find((a) => a.id === treatId).happy === 100, `${happy0} -> ${z.animals.find((a) => a.id === treatId).happy}, left ${left0}`);
+    check('the treats left are shown', Number(await page.locator('.zoo-animal [data-action="treat"]').getAttribute('data-left')) === Number(left0) - 1);
+    await page.locator('.zoo-animal [data-action="treat"]').click();
+    await sleep(200);
+    check('a second treat straight away has to wait', Number(await page.locator('.zoo-animal [data-action="treat"]').getAttribute('data-left')) === Number(left0) - 1);
+    for (let i = 0; i < 4; i++) {
+      await api('A.step(12)');
+      await page.locator('.zoo-animal [data-action="treat"]').click().catch(() => undefined);
+      await sleep(150);
+    }
+    check('the treats are limited each day', Number(await page.locator('.zoo-animal [data-action="treat"]').getAttribute('data-left')) === 0);
+    await page.locator('.zoo-animal [data-action="close"]').click();
+    await gone();
+
+    section('tap to hear');
+    const fish = (await zoo()).animals.find((x) => x.sp === 'clownfish');
+    await api(`A.look(${Math.floor(fish.x)}, ${Math.floor(fish.y)}, 1.1)`);
+    await sleep(200);
+    for (let i = 0; i < 3 && !(await page.locator('.zoo-animal').count()); i++) {
+      await page.evaluate(() => document.querySelectorAll('.zoo-toast').forEach((e) => e.remove()));
+      const q = await api(`A.screenOfAnimal(${fish.id})`);
+      await page.touchscreen.tap(q.x, q.y);
+      await sleep(300);
+    }
+    await page.waitForSelector('.zoo-animal', { timeout: 4000 });
+    before = await spokenCount();
+    const needText = (await page.locator('.zoo-animal .need > span:nth-child(2)').first().textContent()).trim();
+    await page.locator('.zoo-animal .need > span:nth-child(2)').first().click();
+    check('tapping a line of a card reads it aloud', await spokenHas(before, new RegExp(`^af:${needText.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`)), needText);
+    await page.locator('.zoo-animal [data-action="close"]').click();
+    await gone();
+
+    section('the speed of time: pause, normal, fast');
+    await api('A.still(false)');
+    check('there are three speeds', (await page.locator('.zoo-speedbar [data-action="speed"]').count()) === 3 && (await page.locator('.zoo-speedbar [data-speed="0"]').count()) === 1);
+    const m0 = (await zoo()).minute;
+    await page.locator('.zoo-speedbar [data-speed="0"]').click();
+    const t0 = (await zoo()).minute;
+    await sleep(1500);
+    check('paused: the clock of the zoo stands still', (await zoo()).minute === t0 && (await zoo()).speed === 0, `${t0} -> ${(await zoo()).minute}`);
+    await page.locator('.zoo-speedbar [data-speed="1"]').click();
+    const n0 = (await zoo()).minute;
+    await sleep(2000);
+    const n1 = (await zoo()).minute;
+    await page.locator('.zoo-speedbar [data-speed="3"]').click();
+    await sleep(2000);
+    const f1 = (await zoo()).minute;
+    check('normal runs, fast runs faster', n1 !== n0 && ((f1 - n1 + 1440) % 1440) > ((n1 - n0 + 1440) % 1440) * 1.5, `${n0} ${n1} ${f1}`);
+    await page.locator('.zoo-speedbar [data-speed="1"]').click();
+    await api('A.still(true)');
+    void m0;
+
+    section('selling gives back 70 percent');
+    const bench = (await zoo()).items.find((i) => i.kind === 'bench');
+    if (bench) {
+      const d0 = (await zoo()).dollars;
+      const r = await api(`A.act('removeItem', ${bench.id})`);
+      check('a thing sold again pays back 70 percent of its price', r.ok && (await zoo()).dollars - d0 === Math.floor((await api("A.itemPrice('bench')")) * 0.7), `${(await zoo()).dollars - d0}`);
+    } else console.log('  (no bench in this zoo: the refund is checked by the unit tests)');
+
+
+    section('name and logo, and the themes');
+    // reads the picture of the zoo (through a copy that is made for reading)
+    const paint = (hex, probe) => page.evaluate(([hex, probe]) => {
+      const c = document.querySelector('.zoo-canvas');
+      const t = document.createElement('canvas');
+      t.width = c.width; t.height = c.height;
+      const tg = t.getContext('2d', { willReadFrequently: true });
+      tg.drawImage(c, 0, 0);
+      const d = tg.getImageData(0, 0, c.width, c.height).data;
+      const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+      let n = 0;
+      for (let i = 0; i < d.length; i += 4) if (Math.abs(d[i] - r) < 14 && Math.abs(d[i + 1] - g) < 14 && Math.abs(d[i + 2] - b) < 14) n++;
+      // the colour at a point (a piece of path): how much bluer than red
+      const rc = c.getBoundingClientRect();
+      const px = Math.round((probe.x - rc.left) * (c.width / rc.width));
+      const py = Math.round((probe.y - rc.top) * (c.height / rc.height));
+      const q = tg.getImageData(px - 2, py - 1, 5, 3).data;
+      let sr = 0; let sb = 0;
+      for (let i = 0; i < q.length; i += 4) { sr += q[i]; sb += q[i + 2]; }
+      return { n, blueness: (sb - sr) / (q.length / 4) };
+    }, [hex, probe]);
+    const pathKey = Object.keys((await api('A.raw()')).paths)[2].split(',').map(Number);
+    await api(`A.look(${pathKey[0]}, ${pathKey[1]}, 1.2)`);
+    await sleep(300);
+    const probe = await api(`A.screenOf(${pathKey[0]}, ${pathKey[1]})`);
+    const base = await paint('#d84a3a', probe);
+    await page.locator('.zoo-name-chip').click();
+    await page.waitForSelector('.zoo-brand');
+    check('the panel is called Name and logo', (await page.locator('.zoo-brand h2').textContent()) === 'Naam en logo');
+    check('it has a name, at least 8 colours, emblems and four themes', (await page.locator('.zoo-brand .zoo-name-input').count()) === 1 && (await page.locator('.zoo-colour').count()) >= 8 && (await page.locator('.zoo-emblem').count()) >= 12 && (await page.locator('.zoo-theme').count()) === 4);
+    check('the emblems are pictures of animals and shapes', (await page.locator('.zoo-emblem[data-emblem="lion"]').count()) === 1 && (await page.locator('.zoo-emblem[data-emblem="star"]').count()) === 1);
+    await layout('the name and logo panel');
+    await app.shot('zoo-brand');
+    await page.locator('.zoo-colour[data-colour="red"]').click();
+    await page.locator('.zoo-emblem[data-emblem="lion"]').click();
+    await page.locator('.zoo-theme[data-theme="arctic"]').click();
+    await sleep(400);
+    z = await zoo();
+    check('the choices are kept with the zoo and cost nothing', z.logo.colour === 'red' && z.logo.emblem === 'lion' && z.theme === 'arctic' && z.dollars === (await api('A.raw()')).dollars);
+    check('the preview shows the choices', (await page.locator('.zoo-brand-preview').getAttribute('data-colour')) === 'red' && (await page.locator('.zoo-brand-preview').getAttribute('data-theme')) === 'arctic');
+    const after = await paint('#d84a3a', probe);
+    check('the gate, the signs and the uniforms are drawn in the logo colour', after.n > base.n + 80, `${base.n} -> ${after.n}`);
+    check('the arctic theme tints the paths blue', after.blueness > base.blueness + 12, `${base.blueness.toFixed(1)} -> ${after.blueness.toFixed(1)}`);
+    await app.shot('zoo-theme-arctic');
+    await page.locator('.zoo-theme[data-theme="safari"]').click();
+    await page.locator('.zoo-theme[data-theme="jungle"]').click();
+    check('every theme can be chosen', (await zoo()).theme === 'jungle');
+    await page.locator('[data-action="name-save"]').click();
+    await gone();
+    await api('A.look(6, 12, 1.5)');
+    await sleep(300);
+    for (const th of ['classic', 'safari', 'jungle', 'arctic']) {
+      await api(`A.theme('${th}')`);
+      await sleep(250);
+      await app.shot(`zoo-gate-${th}`);
+    }
 
 
     section('opening hours, closing time and the night zoo');
@@ -568,7 +752,7 @@ const section = (name) => {
     check('in the evening the night zoo is open', fb.phase === 'night', fb.phase);
     await sleep(900);
     check('the corner says night zoo', (await page.locator('.zoo-hours-tag').getAttribute('data-hours')) === 'night');
-    await api('A.step(40)');
+    for (let i = 0; i < 5 && (await zoo()).visitors === 0; i++) await api('A.step(20)');
     check('night guests come and pay the night ticket', (await zoo()).visitors > 0, String((await zoo()).visitors));
     await api('A.clock(12 * 60)');
 
@@ -734,6 +918,7 @@ const section = (name) => {
     await app.waitScreen('zoo');
     await page.waitForFunction(() => window.__leerland.zoo && window.__leerland.zooApi);
     z = await zoo();
+    check('the logo and the theme are as they were', z.logo.colour === kept.logo.colour && z.logo.emblem === kept.logo.emblem && z.theme === kept.theme && kept.theme === 'arctic', JSON.stringify([kept.logo, kept.theme, z.logo, z.theme]));
     check('the zoo is as it was', z.items.length === kept.items.length && z.animals.length === kept.animals.length && z.dollars === kept.dollars && z.staff.length === kept.staff.length && kept.staff.length >= 1 && z.fences === kept.fences && z.day === kept.day, JSON.stringify([z.staff.length, kept.staff.length, z.items.length, kept.items.length, z.animals.length, kept.animals.length, z.dollars, kept.dollars, z.staff.length, z.fences, kept.fences, z.day, kept.day]));
 
     section('learning pays dollars');
@@ -759,6 +944,16 @@ const section = (name) => {
       check('everything the zoo said is in the voice list', unlisted.length === 0, unlisted.slice(0, 4).join(' | '));
     } else console.log('  (build/phrases.json is missing: run `npm run voice:list` to check the clips)');
     check('no errors or warnings in the browser', app.problems.filter((p) => !/clip|voice|404|getImageData/i.test(p)).length === 0, [...new Set(app.problems)].slice(0, 5).join(' || '));
+
+    section('the zoo counts toward the play-time limit');
+    await app.hook('(L.state.profile.limit = 15, 0)');
+    await app.hook('L.clockSkip(1)');
+    const c0 = await app.hook('L.clock()');
+    check('the clock counts the time in the zoo and has a limit', c0.screen === 'zoo' && c0.left !== null && c0.left > 0, JSON.stringify(c0));
+    await app.hook('L.clockSkip(' + (c0.left + 5) + ')');
+    await app.waitScreen('timeup').then(() => check('when the time is up the zoo is closed with "see you tomorrow"', true)).catch(() => check('when the time is up the zoo is closed with "see you tomorrow"', false));
+    await app.hook('(L.state.profile.limit = 0, 0)');
+    await app.hook('L.clockSkip(-100000)');
   } catch (e) {
     failed++;
     console.log(`  STOPPED at screen "${await app.screen().catch(() => '?')}": ${e.message.split('\n')[0]} @${(e.stack.match(/zoo.cjs:\d+/g) || []).join(',')}`);

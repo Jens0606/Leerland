@@ -2,6 +2,7 @@
 import { ITEM } from './catalogue';
 import { speciesOf } from './data';
 import type { Exhibit, Layout } from './layout';
+import { depthNeeded, isSwimmer, tankShape, tooShallow } from './tank';
 import type { Habitat, Species, Terrain, Zoo, ZooAnimal } from './types';
 
 /** Which ground suits a habitat, and how well (1 is perfect). */
@@ -11,10 +12,10 @@ export const SUITS: Record<Habitat, Partial<Record<Terrain, number>>> = {
   jungle: { jungle: 1, forest: 0.6, wetland: 0.4, mud: 0.3 },
   desert: { sand: 1, rock: 0.5, savanna: 0.4 },
   arctic: { snow: 1, ice: 1, rock: 0.3 },
-  ocean: { ocean: 1, water: 0.4 },
+  ocean: { ocean: 1, water: 0.4, rock: 0.5 },
   wetland: { wetland: 1, mud: 1, water: 0.9, grass: 0.4, forest: 0.2 },
   grass: { grass: 1, forest: 0.5, savanna: 0.5 },
-  rock: { rock: 1, grass: 0.4, sand: 0.3, snow: 0.2 },
+  rock: { rock: 1, grass: 0.4, sand: 0.3, snow: 0.2, ocean: 0.6, water: 0.7 },
   aviary: { forest: 1, jungle: 1, grass: 0.8, wetland: 0.6, savanna: 0.5 },
   reptile: { sand: 1, rock: 1, jungle: 0.6, savanna: 0.6, wetland: 0.4 },
   farm: { grass: 1, savanna: 0.6, forest: 0.4 },
@@ -23,18 +24,19 @@ export const SUITS: Record<Habitat, Partial<Record<Terrain, number>>> = {
 /** Whether an animal can stand (or swim) on a tile: sea animals only in water, land animals not in the deep sea, and wading only if they like water. */
 export function canStandOn(sp: Species, t: Terrain): boolean {
   if (sp.habitat === 'ocean') return t === 'ocean' || t === 'water';
-  if (t === 'ocean') return false;
+  if (t === 'ocean') return isSwimmer(sp);
   if (t === 'water') return sp.needsWater;
   return true;
 }
 
 /** How well the ground of an enclosure suits a species, 0..1. Water tiles do not count against land animals (up to a third of the tiles). */
 export function groundFit(sp: Species, ex: Exhibit): number {
-  const suits = SUITS[sp.habitat];
+  const swims = isSwimmer(sp);
+  const suits = swims ? { ...SUITS[sp.habitat], water: 1, ocean: 0.9 } : SUITS[sp.habitat];
   const total = ex.tiles.length;
   if (!total) return 0;
   const wet = (ex.terrain.water ?? 0) + (ex.terrain.ocean ?? 0);
-  const aquatic = sp.habitat === 'ocean';
+  const aquatic = sp.habitat === 'ocean' || (swims && (ex.terrain.ocean ?? 0) > 0);
   const denom = aquatic ? total : Math.max(1, total - Math.min(wet, Math.floor(total / 3)));
   let sum = 0;
   for (const [t, n] of Object.entries(ex.terrain) as Array<[Terrain, number]>) sum += (suits[t] ?? 0) * n;
@@ -62,6 +64,11 @@ export interface Needs {
   noMesh: boolean;
   /** a sea animal or a reptile in a home that is not walled with glass all round (an aquarium, a reptile house) */
   noGlass: boolean;
+  /** a sea animal (or a swimmer) in a glass tank that is not deep enough for how big it is: it needs a bigger tank */
+  shallow: boolean;
+  /** how deep the tank is and how deep it must be (steps of depth; 0 when the enclosure is not a tank) */
+  depth: number;
+  needDepth: number;
   /** (for the card) the most important thing that is wrong, or null */
   worst: null | 'ground' | 'space' | 'water' | 'shelter' | 'social' | 'mixed' | 'fence' | 'mesh' | 'glass' | 'enrich';
 }
@@ -101,10 +108,13 @@ export function needsOf(_zoo: Zoo, ex: Exhibit, sp: Species, all: ZooAnimal[]): 
   const weakFence = (sp.predator || sp.size >= 3) && ex.weakest < 3;
   const noMesh = sp.habitat === 'aviary' && !aviaryOk(ex);
   const noGlass = (sp.habitat === 'ocean' || sp.habitat === 'reptile') && !ex.glass;
+  const shallow = tooShallow(ex, sp);
   let fit = groundFit(sp, ex);
   if (noMesh || noGlass) fit *= 0.4;
+  else if (shallow) fit *= 0.7;
   let worst: Needs['worst'] = null;
   if (mixed) worst = 'mixed';
+  else if (shallow) worst = 'glass';
   else if (fit < 0.5) worst = noMesh ? 'mesh' : noGlass ? 'glass' : 'ground';
   else if (!water) worst = 'water';
   else if (space < 0.7) worst = 'space';
@@ -112,7 +122,7 @@ export function needsOf(_zoo: Zoo, ex: Exhibit, sp: Species, all: ZooAnimal[]): 
   else if (social < 0.7) worst = 'social';
   else if (weakFence) worst = 'fence';
   else if (enrich < 0.3) worst = 'enrich';
-  return { fit, space, water, shelter, social, enrich, mixed, weakFence, noMesh, noGlass, worst };
+  return { fit, space, water, shelter, social, enrich, mixed, weakFence, noMesh, noGlass, shallow, depth: tankShape(ex)?.depth ?? 0, needDepth: tankShape(ex) ? depthNeeded(sp) : 0, worst };
 }
 
 /** How happy the animal should be, 0..100, given what it needs and how it is right now. */

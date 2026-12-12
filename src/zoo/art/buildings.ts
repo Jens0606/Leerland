@@ -7,7 +7,22 @@ import { type Ctx, type Pt, P, ball, blob, box, colours, cylinderAt, gable, grou
 export interface BuildingDef {
   w: number;
   d: number;
-  draw: (ctx: Ctx, t: number) => void;
+  draw: (ctx: Ctx, t: number, style?: GateStyle) => void;
+}
+
+/** How the zoo dresses its entrance gate (its theme and logo): all optional, the plain gate is the default. */
+export interface GateStyle {
+  /** the sign across the gate, and its edge */
+  board?: string;
+  boardEdge?: string;
+  pillar?: string;
+  pillarTrim?: string;
+  roof?: string;
+  wall?: string;
+  flags?: [string, string];
+  deco?: 'none' | 'thatch' | 'vines' | 'snow';
+  /** draws the logo's badge, with its middle at (x, y) of the picture */
+  logo?: (ctx: Ctx, x: number, y: number) => void;
 }
 
 // ----- faces and parts -----
@@ -131,33 +146,45 @@ function shopBuilding(ctx: Ctx, w: number, d: number, wall: string, roof: string
   foodIcon(ctx, icon, P(w * 0.18, d, 16)[0], P(w * 0.18, d, 16)[1], 3);
 }
 
-function entranceGate(ctx: Ctx, t: number): void {
+function entranceGate(ctx: Ctx, t: number, style: GateStyle = {}): void {
   const w = 3;
   const d = 1;
   shadow(ctx, 1.5, 0.6, 70, 22);
   // ticket booths at both ends
   for (const x0 of [0, 2.2]) {
-    roofBox(ctx, x0 + 0.05, 0.1, 0.7, 0.8, 22, '#f4e2b8', '#c8503a', 10, false);
+    roofBox(ctx, x0 + 0.05, 0.1, 0.7, 0.8, 22, style.wall ?? '#f4e2b8', style.roof ?? '#c8503a', 10, false);
     window2(ctx, faceL(x0 + 0.05, 0.1, 0.7, 0.8, 0.2, 0.8, 8, 18), true);
   }
   // pillars
   for (const x0 of [0.85, 2.05]) {
-    box(ctx, x0, 0.25, 0.1, 0.5, 46, colours('#c8a878'));
-    box(ctx, x0 - 0.03, 0.22, 0.16, 0.56, 6, colours('#a88858'), 46);
+    box(ctx, x0, 0.25, 0.1, 0.5, 46, colours(style.pillar ?? '#c8a878'));
+    box(ctx, x0 - 0.03, 0.22, 0.16, 0.56, 6, colours(style.pillarTrim ?? '#a88858'), 46);
   }
   // sign across
-  box(ctx, 0.9, 0.3, 1.2, 0.4, 12, colours('#3aa850'), 46);
-  box(ctx, 0.88, 0.28, 1.24, 0.44, 3, colours('#2a7a3a'), 58);
-  poly(ctx, faceL(0.9, 0.3, 1.2, 0.4, 0.04, 0.96, 47, 57), '#2f8f48');
+  const board = style.board ?? '#3aa850';
+  const edge = style.boardEdge ?? '#2a7a3a';
+  box(ctx, 0.9, 0.3, 1.2, 0.4, 12, colours(board), 46);
+  box(ctx, 0.88, 0.28, 1.24, 0.44, 3, colours(edge), 58);
+  poly(ctx, faceL(0.9, 0.3, 1.2, 0.4, 0.04, 0.96, 47, 57), style.board ? shade(board, 0.92) : '#2f8f48');
   const [sx, sy] = P(1.5, 0.7, 52);
   sign(ctx, 'ZOO', sx, sy, '#f2c22a', '#2a5a1a', 11);
-  // paw prints and a giraffe head on top
-  const [gx, gy] = P(1.5, 0.5, 62);
-  ball(ctx, gx, gy - 1, 3.2, '#f0b848', 0);
-  ball(ctx, gx - 5, gy + 1, 1.8, '#f0b848', 0);
-  ball(ctx, gx + 5, gy + 1, 1.8, '#f0b848', 0);
+  if (style.logo) {
+    // the logo of the zoo on top of the sign
+    const [lx, ly] = P(1.5, 0.5, 72);
+    style.logo(ctx, lx, ly);
+  } else {
+    // paw prints on top
+    const [gx, gy] = P(1.5, 0.5, 62);
+    ball(ctx, gx, gy - 1, 3.2, '#f0b848', 0);
+    ball(ctx, gx - 5, gy + 1, 1.8, '#f0b848', 0);
+    ball(ctx, gx + 5, gy + 1, 1.8, '#f0b848', 0);
+  }
+  // what the theme adds
+  if (style.deco === 'thatch') for (const x0 of [0, 2.2]) for (const k of [0.15, 0.4, 0.65]) stroke(ctx, [P(x0 + 0.05 + k, 0.1, 32), P(x0 + 0.05 + k, 0.9, 32)], 'rgba(120,80,20,0.55)', 1.2);
+  else if (style.deco === 'vines') for (const x0 of [0.9, 2.1]) for (let k = 0; k < 4; k++) ball(ctx, P(x0 + 0.05, 0.78, 8 + k * 11)[0] + (k % 2 ? 2 : -2), P(x0 + 0.05, 0.78, 8 + k * 11)[1], 3.2, k % 2 ? '#2f8f48' : '#4aa83a', 0.2);
+  else if (style.deco === 'snow') for (const x0 of [0, 2.2]) { const [px, py] = P(x0 + 0.4, 0.5, 36); oval(ctx, px, py, 15, 5, '#ffffff', 0, 'rgba(120,150,180,0.4)'); }
   // flags
-  for (const [fx, c] of [[0.9, '#e8442a'], [2.1, '#3a78d8']] as const) {
+  for (const [fx, c] of [[0.9, style.flags?.[0] ?? '#e8442a'], [2.1, style.flags?.[1] ?? '#3a78d8']] as const) {
     const [px, py] = P(fx, 0.25, 52);
     stroke(ctx, [[px, py], [px, py - 12]], '#6a4a2a', 1.2);
     poly(ctx, [[px, py - 12], [px + 8 + Math.sin(t * 4) * 1.5, py - 9], [px, py - 6]], c);
@@ -547,13 +574,13 @@ export const BUILDINGS: Record<string, BuildingDef> = {
 export const BUILDING_IDS: string[] = Object.keys(BUILDINGS);
 
 /** Draws a building with the top corner of its footprint at (x, y). */
-export function drawBuilding(ctx: Ctx, id: string, x: number, y: number, scale = 1, t = 0): void {
+export function drawBuilding(ctx: Ctx, id: string, x: number, y: number, scale = 1, t = 0, style?: GateStyle): void {
   const b = BUILDINGS[id];
   if (!b) return;
   ctx.save();
   ctx.translate(x, y);
   ctx.scale(scale, scale);
-  b.draw(ctx, t);
+  b.draw(ctx, t, style);
   ctx.restore();
 }
 

@@ -1,7 +1,8 @@
-// "My Zoo": the screen. The child's own zoo, seen from an angle, built with the dollars that learning
+// "Zoo Manager": the screen. The child's own zoo, seen from an angle, built with the dollars that learning
 // pays. A canvas shows the zoo; a bar of tools at the bottom opens the build menu, the staff, the goals
 // and the entrance price; tapping an animal, a guest or a thing opens its card.
 import './zoo.css';
+import './zoo-fa.css';
 import { go, refresh, state, type Screen } from '../app';
 import { hook } from '../hook';
 import { lang, t, ui, type SayKey } from '../i18n';
@@ -27,15 +28,23 @@ import { MISSIONS, checkMissions, currentMission, missionCount, skipMissions, ty
 import { starPlan, type StarPart } from './stars';
 import { animalOfDay, seasonOf, weatherOf, type Weather } from './day';
 import { giveSticker } from './rewards';
+import { bookCount, giveBookStickers, trackBest } from './book';
+import { bookPanel } from './book-view';
+import { brandPanel } from './brand-view';
+import { logoHex, setTheme, themeOf } from './brand';
+import { TREATS_PER_DAY, treatAnimal, treatState } from './feed';
+import type { PanelCtx } from './panels';
+import { speakOnTap } from './tapsay';
 import { saveProfile } from '../db';
 import { stickerArt } from '../ui/sticker-art';
-import { SHOW_LENGTH, SHOW_TIMES, PLANS, PLAN, canPerform } from './catalogue';
-import { HEAL_COST, talkCtx, rand, analyse, catchUp, feedEnclosure, healEnclosure, newParty, nextShow, showOn, stepZoo, fastForward, thoughtOf, DAY_SECONDS, type Ev } from './sim';
+import { SHOW_LENGTH, SHOW_TIMES, PLANS, PLAN, SELL_BACK, canPerform } from './catalogue';
+import { HEAL_COST, talkCtx, rand, analyse, feedEnclosure, healEnclosure, newParty, nextShow, showOn, stepZoo, fastForward, thoughtOf, DAY_SECONDS, type Ev } from './sim';
 import { actOf, summarise, topNeed, type Fix } from './mood';
 import { drawBubble, drawEmoji } from './artapi';
 import { animalsIn, type Needs } from './habitat';
 import { ENTRANCE, idx, inside, layoutOf, type Layout } from './layout';
-import { THOUGHT_ICON, drawAnimalPicture, drawFencePicture, drawGroundPicture, drawThingPicture, renderZoo, type Floater, type Scene, type Selection } from './render';
+import { THOUGHT_ICON, drawAnimalPicture, drawFencePicture, drawGroundPicture, drawThingPicture, renderZoo, tankEnv, type Floater, type Scene, type Selection } from './render';
+import { tankSpotFor } from './tank';
 import * as ACTIONS from './actions';
 import { loadZoo, mend, saveZoo } from './state';
 import { animalCall } from './sounds';
@@ -52,8 +61,7 @@ type Mode =
   | { type: 'place'; kind: string; x: number; y: number }
   | { type: 'animal'; sp: string }
   | { type: 'land' }
-  | { type: 'plan'; id: string }
-  | { type: 'photo' };
+  | { type: 'plan'; id: string };
 
 const name = (x: { name: Record<'af' | 'en', string> }) => x.name[lang()];
 const spName = (s: Species) => (lang() === 'af' ? s.af : s.en);
@@ -87,8 +95,6 @@ const fenceThumb = (kind: string, size = 84, gate = false): HTMLCanvasElement =>
 export async function zooScreen(): Promise<Screen> {
   const p = state.profile!;
   const zoo: Zoo = await loadZoo(p.id);
-  const wasAway = zoo.welcomed ? (Date.now() - zoo.seen) / 1000 : 0;
-  const away = wasAway > 120 ? catchUp(zoo, wasAway) : null;
   let mode: Mode = { type: 'play' };
   let open: Dialog | null = null;
   let disposed = false;
@@ -102,7 +108,6 @@ export async function zooScreen(): Promise<Screen> {
   let t0 = 0;
 
   const save = async () => {
-    zoo.seen = Date.now();
     dirty = false;
     await saveZoo(p.id, zoo);
   };
@@ -143,18 +148,26 @@ export async function zooScreen(): Promise<Screen> {
   fitBtn.setAttribute('aria-label', 'Fit');
   const priceChip = button('pill zoo-price-chip', () => pricePanel());
   priceChip.dataset.action = 'price';
-  const speedChip = button('pill zoo-speed', () => {
-    speed = speed === 1 ? 2 : speed === 2 ? 4 : 1;
-    speedChip.textContent = `×${speed}`;
-  }, '×1');
-  speedChip.dataset.action = 'speed';
+  // the speed of the zoo's time: paused, normal or fast (a paused zoo stands still, and the child can still build)
+  const SPEEDS: Array<[number, string, SayKey]> = [[0, '❚❚', 'zooSpeedPause'], [1, '▶', 'zooSpeedNormal'], [3, '▶▶', 'zooSpeedFast']];
+  const speedChip = h('div', { class: 'zoo-speedbar', role: 'group', 'aria-label': t('zooSpeed') }, ...SPEEDS.map(([v, mark, key]) => {
+    const b = button('pill zoo-speed', () => { speed = v; void say(t(key)); drawSpeed(); }, mark);
+    b.dataset.action = 'speed';
+    b.dataset.speed = String(v);
+    b.setAttribute('aria-label', t(key));
+    return b;
+  }));
+  const drawSpeed = (): void => {
+    for (const b of speedChip.querySelectorAll<HTMLElement>('button')) {
+      const on = Number(b.dataset.speed) === speed;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-pressed', String(on));
+    }
+    el.dataset.speed = String(speed);
+  };
   const weatherTag = h('span', { class: 'zoo-weather-tag' });
   const hoursChip = h('span', { class: 'zoo-hours-tag', 'data-hours': 'open' });
-  const shutter = button('round primary zoo-shutter', () => takePhoto(), pic('camera'));
-  shutter.dataset.action = 'shutter';
-  shutter.setAttribute('aria-label', t('zooPhoto'));
-  const photoBar = h('div', { class: 'zoo-photobar', hidden: true }, h('span', { class: 'photo-hint' }, t('zooPhotoHint')), shutter, (() => { const b = button('pill act', () => leaveMode(), t('zooPhotoDone')); b.dataset.action = 'photo-done'; return b; })());
-  stage.append(h('div', { class: 'farm-zooms' }, zoomIn, zoomOut, fitBtn), banner, photoBar, h('div', { class: 'zoo-corner' }, nameChip, priceChip, speedChip, hoursChip, weatherTag));
+  stage.append(h('div', { class: 'farm-zooms' }, zoomIn, zoomOut, fitBtn), banner, h('div', { class: 'zoo-corner' }, nameChip, priceChip, speedChip, hoursChip, weatherTag));
   const testBtn = testToolsButton(() => refresh(), undefined, () => zoo);
   if (testBtn) {
     testBtn.classList.add('test-float');
@@ -217,6 +230,8 @@ export async function zooScreen(): Promise<Screen> {
   }
   const floatAt = (x: number, y: number, text: string, colour = '#ffd54f') => floats.push({ x, y, born: t0, life: 1.6, text, colour });
   const L = (): Layout => layoutOf(zoo);
+  /** what the extra panels (logo, animal book) use of this screen */
+  const panelCtx: PanelCtx = { zoo, profile: p, panel: (cls, title, clips, ...content) => panel(cls, title, clips, ...content), close: () => close(), toast: (cls, ...c) => toast(cls, ...c), touched: () => touched(), bars: () => bars() };
 
   function panel(cls: string, title: string, clips: string | string[], ...content: Array<Node | null>): Dialog {
     close();
@@ -226,6 +241,7 @@ export async function zooScreen(): Promise<Screen> {
     const head = h('header', { class: 'panel-head' }, h('h2', {}, title), speaker(() => clips), x);
     open = dialog(`farm-panel zoo-panel ${cls}`, head, ...content);
     const mine = open;
+    speakOnTap(mine.el);
     open.el.addEventListener('click', (e) => {
       if (e.target === mine.el) close();
     });
@@ -278,8 +294,6 @@ export async function zooScreen(): Promise<Screen> {
     nameChip.dataset.named = zoo.name ? '1' : '0';
     const wx = weatherOf(zoo, zoo.day);
     weatherTag.textContent = `${t(SEASON_KEY[seasonOf(zoo.day)])} · ${t(WEATHER_KEY[wx])}`;
-    el.dataset.photo = mode.type === 'photo' ? '1' : '0';
-    photoBar.hidden = mode.type !== 'photo';
     const hh = Math.floor(zoo.minute / 60);
     const mm = Math.floor(zoo.minute % 60);
     const phase = phaseOf(zoo);
@@ -296,6 +310,7 @@ export async function zooScreen(): Promise<Screen> {
     moodChip.dataset.avg = String(ms.avg);
     moodChip.dataset.guests = String(ms.guests);
     updateCard();
+    bookTick();
     const hint = valueHint(zoo.price, an.worth);
     priceChip.replaceChildren(pic('admission-tickets'), h('span', {}, money(zoo.price)), h('span', { class: `value-dot ${hint}` }));
     priceChip.dataset.price = String(zoo.price);
@@ -346,7 +361,7 @@ export async function zooScreen(): Promise<Screen> {
       hand.dataset.action = 'pan';
       modeBar.append(hand, undoButton(), doneButton());
     }
-    modeBar.hidden = mode.type === 'play' || mode.type === 'photo';
+    modeBar.hidden = mode.type === 'play';
 
     tools.hidden = mode.type !== 'play';
     tools.replaceChildren();
@@ -369,8 +384,8 @@ export async function zooScreen(): Promise<Screen> {
     if (hist.canRedo) tool('redo', 'counterclockwise-arrows-button', 'zooToolRedo', () => redoLast());
     tool('staff', 'construction-worker', 'zooToolStaff', () => staffPanel());
     tool('goals', 'trophy', 'zooToolGoals', () => stats('goals'), claimable);
+    tool('book', 'open-book', 'zooBook', () => bookPanel(panelCtx));
     tool('land', 'world-map', 'zooToolLand', () => startLand());
-    tool('photo', 'camera', 'zooPhoto', () => startPhoto());
     tool('learn', 'open-book', 'zooToolLearn', () => void save().then(() => go('/map')));
     const mi = currentMission(zoo);
     const pulse = mi ? MISSION_TOOL[mi.tool ?? ''] : undefined;
@@ -436,6 +451,23 @@ export async function zooScreen(): Promise<Screen> {
     touched();
     sfx('build');
     afterAction();
+  }
+
+  // ----- the animal book: new pages and the stickers for them -----
+
+  let pages = bookCount(zoo).have;
+  function bookTick(): void {
+    const n = bookCount(zoo).have;
+    if (n > pages) {
+      toast('zoo-yes', pic('open-book', 'toast-pic'), t('zooBookNewPage'), h('small', {}, `${n}/${bookCount(zoo).total}`));
+      void say(t('zooBookNewPage'));
+    }
+    pages = n;
+    for (const won of giveBookStickers(p, zoo)) {
+      toast('zoo-yes sticker-won', stickerArt(won.sticker, 'toast-sticker'), h('strong', {}, t('zooBookStickerWon')));
+      touched();
+      void saveProfile(p);
+    }
   }
 
   // ----- the hints for the first visit -----
@@ -577,7 +609,8 @@ export async function zooScreen(): Promise<Screen> {
           c.dataset.kind = s.id;
           return c;
         }));
-        return [chips, contChips, grid];
+        const fossil = group === 'prehistoric' ? [h('p', { class: 'panel-note zoo-fossil' }, t('zooFossilBanner'))] : [];
+        return [chips, contChips, ...fossil, grid];
       }
       if (cat === 'plans') {
         return [h('p', { class: 'panel-note' }, t('zooPlansHelp')), h('div', { class: 'card-grid zoo-grid zoo-plans' }, ...PLANS.map((pl) => {
@@ -639,7 +672,7 @@ export async function zooScreen(): Promise<Screen> {
   }
 
   const GROUP_KEY: Record<string, SayKey> = {
-    africa: 'zooGrAfrica', asia: 'zooGrAsia', europe: 'zooGrEurope', oceania: 'zooGrOceania', americas: 'zooGrAmericas', polar: 'zooGrPolar', ocean: 'zooGrOcean', birds: 'zooGrBirds', reptiles: 'zooGrReptiles', farm: 'zooGrFarm', insects: 'zooGrInsects',
+    africa: 'zooGrAfrica', asia: 'zooGrAsia', europe: 'zooGrEurope', oceania: 'zooGrOceania', americas: 'zooGrAmericas', polar: 'zooGrPolar', ocean: 'zooGrOcean', birds: 'zooGrBirds', reptiles: 'zooGrReptiles', farm: 'zooGrFarm', insects: 'zooGrInsects', prehistoric: 'zooGrPrehistoric',
   };
 
   const CONT_KEY: Record<string, SayKey> = {
@@ -678,12 +711,6 @@ export async function zooScreen(): Promise<Screen> {
     preview = null;
     selected = null;
     hook().zooPreview = { n: 0, cost: 0, why: null };
-    bars();
-  }
-  function startPhoto(): void {
-    close();
-    mode = { type: 'photo' };
-    selected = null;
     bars();
   }
   function startPlace(kind: string): void {
@@ -895,7 +922,9 @@ export async function zooScreen(): Promise<Screen> {
     void consider;
     for (const a of zoo.animals) {
       const sp = speciesOf(a.sp);
-      wrap({ type: 'animal', id: a.id }, a.x, a.y, 16 + (sp?.size ?? 1) * 5, 20 + (sp?.size ?? 1) * 12, 10);
+      const spot = tankSpotFor(tankEnv, zoo, L(), a, t0); // an animal swimming in a tank is above the floor and not where its tile is
+      if (spot) wrap({ type: 'animal', id: a.id }, spot.x, spot.y, 20 + (sp?.size ?? 1) * 6, spot.z + spot.up + 6, 12 - spot.z);
+      else wrap({ type: 'animal', id: a.id }, a.x, a.y, 16 + (sp?.size ?? 1) * 5, 20 + (sp?.size ?? 1) * 12, 10);
     }
     for (const s of zoo.staff) wrap({ type: 'staff', id: s.id }, s.x, s.y, 14, 38, 8);
     for (const v of zoo.visitors) wrap({ type: 'visitor', id: v.id }, v.x, v.y, 12, v.look.kid ? 28 : 36, 8);
@@ -994,7 +1023,7 @@ export async function zooScreen(): Promise<Screen> {
       needLine(!n.mixed, t('zooNeedNeighbours'), t('zooTipNeighbours')),
       needLine(!n.weakFence, t('zooNeedStrongFence'), t('zooTipFence')),
       sp.habitat === 'aviary' ? needLine(!n.noMesh, t('zooNeedMesh'), t('zooTipMesh')) : null,
-      sp.habitat === 'ocean' || sp.habitat === 'reptile' ? needLine(!n.noGlass, t('zooNeedGlass'), t(sp.habitat === 'ocean' ? 'zooTipGlassSea' : 'zooTipGlassReptile')) : null,
+      sp.habitat === 'ocean' || sp.habitat === 'reptile' || n.shallow ? needLine(!n.noGlass && !n.shallow, n.shallow ? t('zooNeedTank') : t('zooNeedGlass'), t(n.shallow ? 'zooTipTank' : sp.habitat === 'ocean' ? 'zooTipGlassSea' : 'zooTipGlassReptile')) : null,
     );
   }
   const HABITAT_KEY: Record<string, SayKey> = {
@@ -1021,6 +1050,27 @@ export async function zooScreen(): Promise<Screen> {
     const face = speciesThumb(sp, 96);
     const actions = h('div', { class: 'dialog-actions zoo-actions' });
     const ex = an.exOf.get(a.id);
+    // a treat for this animal: a happiness bonus, with a short wait and a small limit for each day (the keepers feed by themselves)
+    const ts = treatState(zoo, a.id);
+    const treat = button(`pill act ${ts.left <= 0 || ts.wait > 0 ? 'dim' : ''}`.trim(), () => {
+      const r = treatAnimal(zoo, a.id);
+      if (r.ok) {
+        touched();
+        sfx('star');
+        floatAt(a.x, a.y, `+${r.happy} ♥`, '#f48fb1');
+        toast('zoo-yes', pic('ear-of-corn', 'toast-pic'), t('zooTreatDone'));
+        void say(t('zooTreatDone'));
+      } else if (r.why !== 'nothing') {
+        sfx('tap');
+        toast('zoo-no', pic('hourglass-not-done', 'toast-pic'), t(r.why === 'wait' ? 'zooTreatWait' : 'zooTreatEnough'));
+        void say(t(r.why === 'wait' ? 'zooTreatWait' : 'zooTreatEnough'));
+      }
+      bars();
+      animalCard(id);
+    }, pic('ear-of-corn'), h('span', {}, t('zooTreat')), h('small', { class: 'treat-left', 'data-left': ts.left }, `${ts.left}/${TREATS_PER_DAY}`));
+    treat.dataset.action = 'treat';
+    treat.dataset.left = String(ts.left);
+    actions.append(treat);
     if (ex !== undefined) {
       const feed = button('pill act', () => {
         feedEnclosure(zoo, ex);
@@ -1051,7 +1101,7 @@ export async function zooScreen(): Promise<Screen> {
         h('p', { class: 'zoo-fact' }, spFact(sp)),
         h('p', { class: 'zoo-sub' }, [a.baby ? t('zooBaby') : null, a.ill ? t('zooSickAnimal') : null, habitatName(sp), `★${sp.appeal}`].filter(Boolean).join(' · ')))),
       h('div', { class: 'zoo-meters' },
-        meter(t('zooFood'), a.food, 'm-food'), meter(t('zooHealth'), a.health, 'm-health'), meter(t('zooHappy'), a.happy, 'm-happy'), meter(t('zooClean'), 100 - a.dirt, 'm-clean')),
+        meter(t('zooHealth'), a.health, 'm-health'), meter(t('zooHappy'), a.happy, 'm-happy')),
       n ? needsList(n, sp) : h('p', { class: 'panel-note' }, t('zooLoose')),
       actions);
     open!.el.dataset.animal = String(a.id);
@@ -1227,7 +1277,7 @@ export async function zooScreen(): Promise<Screen> {
     const sellB = button('pill act danger', () => {
       const r = removeItem(zoo, it.id);
       if (done(r, 'remove', { x: it.x + 0.5, y: it.y + 0.5 }, () => removeItem(zoo, it.id))) { close(); selected = null; }
-    }, pic('wastebasket'), h('span', {}, `${t('zooRemove')} +${money(Math.floor(def.price * 0.5))}`));
+    }, pic('wastebasket'), h('span', {}, `${t('zooRemove')} +${money(Math.floor(def.price * SELL_BACK))}`));
     sellB.dataset.action = 'remove-item';
     const about = it.kind === 'conservation-centre' ? 'fbAboutCentre' : TAG_ABOUT[def.tag];
     const arena = it.kind === 'show-arena' ? showInfo() : null;
@@ -1270,7 +1320,7 @@ export async function zooScreen(): Promise<Screen> {
       afterAction();
     };
     slider.addEventListener('input', () => set(Number(slider.value)));
-    const steps = h('div', { class: 'zoo-steps' }, ...[0, 2, 5, 10, 15, 20, 30, 50, 75, 100].map((n) => {
+    const steps = h('div', { class: 'zoo-steps' }, ...[0, 1, 2, 3, 5, 8, 12, 20, 50, 100].map((n) => {
       const b = button('pill act step', () => set(n), money(n));
       b.dataset.step = String(n);
       return b;
@@ -1338,6 +1388,7 @@ export async function zooScreen(): Promise<Screen> {
   function namePanel(animalId?: number): void {
     const a = animalId !== undefined ? zoo.animals.find((x) => x.id === animalId) : undefined;
     if (animalId !== undefined && !a) return;
+    if (!a) return brandPanel(panelCtx, ZOO_IDEAS[lang()], () => afterAction());
     const title = t(a ? 'zooNameAnimal' : 'zooNameZoo');
     const input = h('input', { class: 'zoo-name-input', type: 'text', maxlength: a ? '16' : '24', placeholder: t('zooNameHint'), 'aria-label': title, value: (a ? a.name : zoo.name) ?? '' }) as HTMLInputElement;
     const saveIt = (v: string) => {
@@ -1395,61 +1446,6 @@ export async function zooScreen(): Promise<Screen> {
     open!.el.dataset.next = String(sp.next ?? 0);
   }
 
-  // ----- the zoo photo -----
-
-  function takePhoto(): void {
-    const keep = selected;
-    selected = null;
-    paintFrame();
-    selected = keep;
-    sfx('camera');
-    const out = document.createElement('canvas');
-    out.width = canvas.width;
-    out.height = canvas.height;
-    const o = out.getContext('2d');
-    if (!o) return;
-    o.drawImage(canvas, 0, 0);
-    const bw = Math.round(out.width * 0.02);
-    o.lineWidth = bw * 2;
-    o.strokeStyle = '#fffbe6';
-    o.strokeRect(0, 0, out.width, out.height);
-    const label = `${zoo.name || t('zooTitle')} · ${t('zooDay')} ${zoo.day}`;
-    const fs = Math.max(16, Math.round(out.width * 0.035));
-    o.font = `700 ${fs}px system-ui, sans-serif`;
-    const w = o.measureText(label).width + fs;
-    o.fillStyle = 'rgba(255,251,230,0.92)';
-    o.fillRect(bw * 2, out.height - bw * 2 - fs * 1.6, w, fs * 1.4);
-    o.fillStyle = '#3e2f1c';
-    o.fillText(label, bw * 2 + fs / 2, out.height - bw * 2 - fs * 0.5);
-    zoo.stats.photos++;
-    touched();
-    out.toBlob((blob) => {
-      if (!blob) return;
-      const url = URL.createObjectURL(blob);
-      const file = new File([blob], `${(zoo.name || 'zoo').replace(/[^\w-]+/g, '-')}.png`, { type: 'image/png' });
-      const img = h('img', { class: 'zoo-photo-img', src: url, alt: label }) as HTMLImageElement;
-      const share = button('pill act primary', async () => {
-        try {
-          if (navigator.canShare?.({ files: [file] })) await navigator.share({ files: [file], title: label });
-          else saveFile();
-        } catch { /* the child closed the share sheet */ }
-      }, h('span', {}, t('zooPhotoShare')));
-      share.dataset.action = 'photo-share';
-      const saveFile = () => {
-        const a = h('a', { href: url, download: file.name }) as HTMLAnchorElement;
-        document.body.append(a);
-        a.click();
-        a.remove();
-        toast('zoo-yes', pic('camera', 'toast-pic'), t('zooPhotoSaved'));
-      };
-      const sv = button('pill act', saveFile, h('span', {}, t('zooPhotoSave')));
-      sv.dataset.action = 'photo-save';
-      panel('zoo-photo', t('zooPhoto'), [t('zooPhoto'), t('zooPhotoHold')], img, h('p', { class: 'panel-note' }, t('zooPhotoHold')), h('div', { class: 'dialog-actions' }, share, sv));
-      open!.el.dataset.size = `${out.width}x${out.height}`;
-      afterAction();
-    }, 'image/png');
-  }
-
   // ----- the animal of the day -----
 
   function aotdToast(force = false): void {
@@ -1467,13 +1463,13 @@ export async function zooScreen(): Promise<Screen> {
 
   // ----- goals and numbers -----
 
-  function stats(tab: 'goals' | 'numbers' | 'book' | 'records' = 'goals'): void {
+  function stats(tab: 'goals' | 'numbers' | 'records' = 'goals'): void {
     const an = analyse(zoo, true);
     const body = h('div', { class: 'zoo-stats-body' });
     const tabs = h('div', { class: 'tabs zoo-tabs' });
     const draw = () => {
-      tabs.replaceChildren(...(['goals', 'numbers', 'records', 'book'] as const).map((k) => {
-        const b = button(`tab ${k === tab ? 'on' : ''}`.trim(), () => { tab = k; draw(); }, pic(k === 'goals' ? 'trophy' : k === 'numbers' ? 'bar-chart' : k === 'records' ? 'sports-medal' : 'open-book'), h('span', { class: 'tab-name' }, t(k === 'goals' ? 'zooToolGoals' : k === 'numbers' ? 'zooToolStats' : k === 'records' ? 'zooRecords' : 'zooBook')));
+      tabs.replaceChildren(...(['goals', 'numbers', 'records'] as const).map((k) => {
+        const b = button(`tab ${k === tab ? 'on' : ''}`.trim(), () => { tab = k; draw(); }, pic(k === 'goals' ? 'trophy' : k === 'numbers' ? 'bar-chart' : 'sports-medal'), h('span', { class: 'tab-name' }, t(k === 'goals' ? 'zooToolGoals' : k === 'numbers' ? 'zooToolStats' : 'zooRecords')));
         b.dataset.tab = k;
         return b;
       }));
@@ -1519,19 +1515,14 @@ export async function zooScreen(): Promise<Screen> {
         const st = zoo.stats;
         const rows: Array<[string, number | string]> = [
           [t('zooRecBestDay'), st.bestDay], [t('zooRecPeak'), st.peakGuests], [t('zooRecBestIncome'), money(st.bestIncome)], [t('zooRecDays'), zoo.day], [t('zooRecBought'), st.animalsBought], [t('zooRecSent'), st.animalsSent],
-          [t('zooRecFed'), st.animalsFed], [t('zooRecHealed'), st.healed], [t('zooRecLitter'), st.litterPicked], [t('zooRecShows'), st.shows], [t('zooRecShowGuests'), st.showGuests], [t('zooRecPhotos'), st.photos],
+          [t('zooRecFed'), st.animalsFed], [t('zooRecHealed'), st.healed], [t('zooRecLitter'), st.litterPicked], [t('zooRecShows'), st.shows], [t('zooRecShowGuests'), st.showGuests],
           [t('zooRecGoals'), zoo.goals.length], [t('zooRecKinds'), new Set(zoo.everKept).size], [t('zooRecGuided'), st.guided],
         ];
         const aotd = button('pill act', () => aotdToast(true), pic('sparkles'), h('span', {}, t('zooAotd')));
         aotd.dataset.action = 'aotd';
         return [h('div', { class: 'zoo-facts zoo-records' }, ...rows.map(([l, v]) => fact(l, v))), aotd];
       }
-      const kept = [...new Set(zoo.everKept)].map((id) => speciesOf(id)).filter((s): s is Species => Boolean(s));
-      return [kept.length ? h('div', { class: 'card-grid zoo-grid' }, ...kept.map((s) => {
-        const c = button('shop-card zoo-card ok', () => void say([spName(s), spFact(s)]), speciesThumb(s), h('span', { class: 'shop-name' }, spName(s)), h('small', { class: 'about' }, spFact(s)));
-        c.dataset.kind = s.id;
-        return c;
-      })) : h('p', { class: 'panel-note' }, t('zooBookEmpty'))];
+      return [];
     };
     const fact = (label: string, v: string | number) => h('div', { class: 'zoo-fact-row' }, h('span', {}, label), h('strong', {}, String(v)));
     panel('zoo-stats', t('zooToolGoals'), t('zooToolGoals'), tabs, body);
@@ -1628,6 +1619,7 @@ export async function zooScreen(): Promise<Screen> {
   let frame = 0;
   let sinceSave = 0;
   let sinceBars = 0;
+  let sinceBest = 0;
   function loop(now: number): void {
     if (disposed) return;
     frame = requestAnimationFrame(loop);
@@ -1645,10 +1637,15 @@ export async function zooScreen(): Promise<Screen> {
   }
   function advance(dt: number): void {
     t0 += dt;
-    if (!still) {
+    if (!still && speed > 0) {
       react(stepZoo(zoo, dt * speed));
     }
     for (let i = floats.length - 1; i >= 0; i--) if (t0 - floats[i].born > floats[i].life) floats.splice(i, 1);
+    sinceBest += dt;
+    if (sinceBest > 3) {
+      sinceBest = 0;
+      if (trackBest(zoo)) touched();
+    }
     sinceBars += dt;
     if (sinceBars > 0.8) {
       sinceBars = 0;
@@ -1659,7 +1656,7 @@ export async function zooScreen(): Promise<Screen> {
     const scene: Scene = {
       zoo, L: L(), cam, size, t: t0, selected, ghost, preview, floats, words: words(), lang: lang(), far: cam.zoom < 0.55,
       forSale: mode.type === 'land' ? landForSale(zoo) : null,
-      weather: weatherOf(zoo, zoo.day), season: seasonOf(zoo.day), confetti, showing: Boolean(showOn(zoo)), photo: mode.type === 'photo', holiday: currentHoliday(),
+      weather: weatherOf(zoo, zoo.day), season: seasonOf(zoo.day), confetti, showing: Boolean(showOn(zoo)), holiday: currentHoliday(),
     };
     renderZoo(g, scene, dpr);
   }
@@ -1674,13 +1671,10 @@ export async function zooScreen(): Promise<Screen> {
 
   setDateSource(() => new Date());
   bars();
+  drawSpeed();
   resize();
   frame = requestAnimationFrame(loop);
-  if (zoo.extra.offer && !away) setTimeout(() => { if (!disposed && !open && zoo.extra.offer) offerPanel(fb); }, 3000);
-  if (away && away.hours > 0) {
-    toast('away', pic('house-with-garden', 'toast-pic'), away.fed ? t('zooAwayFed') : t('zooAwayHungry'));
-    void say(t('zooWelcomeBack'), { after: true });
-  }
+  if (zoo.extra.offer) setTimeout(() => { if (!disposed && !open && zoo.extra.offer) offerPanel(fb); }, 3000);
   touched();
   const aotdTimer = setTimeout(() => { if (!disposed && mode.type === 'play' && !open) aotdToast(); }, 2500);
 
@@ -1689,6 +1683,7 @@ export async function zooScreen(): Promise<Screen> {
     const an = analyse(zoo);
     return {
       mode: mode.type,
+      speed,
       brush: mode.type === 'brush' ? { ...mode.brush, shape: mode.shape } : null,
       placing: mode.type === 'place' ? mode.kind : mode.type === 'animal' ? mode.sp : null,
       dollars: zoo.dollars,
@@ -1730,6 +1725,13 @@ export async function zooScreen(): Promise<Screen> {
       fences: Object.keys(zoo.fences).length,
       costs: costsPerDay(zoo),
       learned: zoo.stats.learned,
+      logo: { ...zoo.logo },
+      theme: zoo.theme,
+      logoHex: logoHex(zoo),
+      themeName: themeOf(zoo).id,
+      pages: bookCount(zoo),
+      best: { ...zoo.best },
+      treats: JSON.parse(JSON.stringify(zoo.treats)),
     };
   };
   hook().zoo = snapshot;
@@ -1743,6 +1745,14 @@ export async function zooScreen(): Promise<Screen> {
       const r = canvas.getBoundingClientRect();
       const s = toScreen(cam, size, x, y);
       return { x: r.left + s.x, y: r.top + s.y };
+    },
+    screenOfAnimal: (id: number) => {
+      const an = zoo.animals.find((q) => q.id === id);
+      if (!an) return null;
+      const r = canvas.getBoundingClientRect();
+      const spot = tankSpotFor(tankEnv, zoo, L(), an, t0);
+      const s = toScreen(cam, size, spot ? spot.x : an.x, spot ? spot.y : an.y);
+      return { x: r.left + s.x, y: r.top + s.y - (spot ? spot.z + spot.up : 12) * cam.zoom };
     },
     look: (tx: number, ty: number, zoom = 1) => {
       const c = toIso(tx + 0.5, ty + 0.5);
@@ -1788,9 +1798,11 @@ export async function zooScreen(): Promise<Screen> {
     /** (tests) replaces the zoo by a saved one */
     load: (raw: unknown) => {
       const z = mend(raw);
+      const rev = zoo.rev;
       for (const k of Object.keys(zoo)) delete (zoo as unknown as Record<string, unknown>)[k];
       Object.assign(zoo, z);
-      zoo.rev++;
+      // (the revision only goes up, so that the cached layout of an earlier zoo is never taken for this one)
+      zoo.rev = rev + 1;
       resetEvents(zoo);
       touched();
       bars();
@@ -1810,6 +1822,10 @@ export async function zooScreen(): Promise<Screen> {
       const r = canvas.getBoundingClientRect();
       return pick(px - r.left, py - r.top);
     },
+    /** (tests) the ids of all species, and what a thing costs */
+    theme: (id: string) => { const ok = setTheme(zoo, id); touched(); return ok; },
+    speciesIds: () => SPECIES.map((x) => x.id),
+    itemPrice: (kind: string) => ITEM.get(kind)?.price ?? 0,
     dayLength: DAY_SECONDS,
     /** (tests) starts an event as the parents' "Try event" button does */
     preview: (what: Preview) => { react(runPreview(zoo, what)); return currentHoliday(); },
