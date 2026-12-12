@@ -1,6 +1,8 @@
 import type { Species } from '../types';
 import { AFRICA } from './africa';
 import { ASIA } from './asia';
+import { EUROPE } from './europe';
+import { NORTH_AMERICA } from './northamerica';
 import { OCEANIA } from './oceania';
 import { AMERICAS } from './americas';
 import { POLAR } from './polar';
@@ -11,7 +13,7 @@ import { FARM } from './farm';
 import { INSECTS } from './insects';
 
 export const SPECIES: Species[] = [
-  ...AFRICA, ...ASIA, ...OCEANIA, ...AMERICAS, ...POLAR, ...OCEAN, ...BIRDS, ...REPTILES, ...FARM, ...INSECTS,
+  ...AFRICA, ...ASIA, ...EUROPE, ...NORTH_AMERICA, ...OCEANIA, ...AMERICAS, ...POLAR, ...OCEAN, ...BIRDS, ...REPTILES, ...FARM, ...INSECTS,
 ].sort((a, b) => a.stars - b.stars || a.price - b.price || a.id.localeCompare(b.id));
 
 export const speciesById: ReadonlyMap<string, Species> = new Map(SPECIES.map(s => [s.id, s]));

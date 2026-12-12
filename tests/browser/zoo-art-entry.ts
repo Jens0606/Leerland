@@ -1,8 +1,10 @@
 // Bundled for the browser by zoo-art-sheet.cjs: draws the sheets of the zoo art.
 import { DECOR, DECOR_IDS, TERRAIN_KINDS, FENCE_KINDS, drawDecor, drawTerrain, drawFenceBack, drawFenceFront, BUILDING_IDS, BUILDINGS, drawBuilding, BUBBLE_ICONS, STAFF_ROLES, drawBubble, drawStaff, drawVisitor, visitorLook, drawAnimal, type AnimalLook, type Frame, type PoseName } from '../../src/zoo/art';
 import { SAMPLE_OTHER, SAMPLE_QUAD } from './zoo-art-samples';
+import { SPECIES } from '../../src/zoo/species';
 const ALL = (): AnimalLook[] => [...SAMPLE_QUAD, ...SAMPLE_OTHER];
 
+const SPECIES_SHEETS: Record<string, () => Sheet> = {};
 type Sheet = { w: number; h: number; draw: (ctx: CanvasRenderingContext2D) => void };
 const DPR = 2;
 
@@ -54,6 +56,37 @@ function animalSheet(list: AnimalLook[], scale: number, cols: number, poses = PO
       });
     },
   };
+}
+
+// Every real species: idle large, walking and eating at the game size (scale 1), three species to a row.
+const PER_SHEET = 15;
+function speciesSheet(list: typeof SPECIES): Sheet {
+  const cw = 270;
+  const ch = 150;
+  const perRow = 3;
+  const rows = Math.ceil(list.length / perRow);
+  return {
+    w: perRow * cw,
+    h: rows * ch,
+    draw(ctx) {
+      list.forEach((sp, i) => {
+        const x = (i % perRow) * cw;
+        const y = Math.floor(i / perRow) * ch;
+        const look: AnimalLook = { id: sp.id, shape: sp.shape, size: sp.size, colours: sp.colours };
+        backdrop(ctx, x, y, cw, ch, i);
+        drawAnimal(ctx, look, { pose: 'idle', t: 1.3 }, x + 80, y + 112, 2, false);
+        drawAnimal(ctx, look, { pose: 'walk', t: 0.62 }, x + 205, y + 78, 1, true);
+        drawAnimal(ctx, look, { pose: 'eat', t: 2.2 }, x + 205, y + 132, 1, false);
+        label(ctx, `${sp.id} (${sp.shape} ${sp.size})`, x + 4, y + 12);
+      });
+    },
+  };
+}
+const keyOf = (s: (typeof SPECIES)[number]): string => ((s as unknown as { continent?: string }).continent ?? s.group);
+const SP_KEYS = [...new Set(SPECIES.map(keyOf))].sort();
+for (const k of SP_KEYS) {
+  const list = SPECIES.filter((s) => keyOf(s) === k).sort((a, b) => a.shape.localeCompare(b.shape) || a.id.localeCompare(b.id));
+  for (let i = 0; i * PER_SHEET < list.length; i++) SPECIES_SHEETS[`sp-${k}-${i + 1}`] = () => speciesSheet(list.slice(i * PER_SHEET, (i + 1) * PER_SHEET));
 }
 
 const ids = (): string[] => ((window as unknown as { zooIds?: string[] }).zooIds ?? []);
@@ -203,6 +236,7 @@ function decorSheet(ids: string[]): Sheet {
   return footprintSheet(ids, (c, id, x, y) => drawDecor(c, id, x, y, 1.5, 1.1), (id) => [DECOR[id].w, DECOR[id].d], 6, 250, 240);
 }
 const SHEETS: Record<string, () => Sheet> = {
+  ...SPECIES_SHEETS,
   terrain: terrainSheet,
   fences: fenceSheet,
   scene: sceneSheet,

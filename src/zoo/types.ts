@@ -1,11 +1,15 @@
 // My Zoo: shared types (agreed between the parts; the core part may add to this file, never rename)
 export type Habitat = 'savanna'|'forest'|'jungle'|'desert'|'arctic'|'ocean'|'wetland'|'grass'|'rock'|'aviary'|'reptile'|'farm';
+/** The part of the world an animal comes from (the build menu can be browsed by it); `world` = found everywhere. */
+export type Continent = 'africa'|'asia'|'europe'|'north-america'|'south-america'|'oceania'|'antarctica'|'arctic'|'ocean'|'world';
+export const CONTINENTS: Continent[] = ['africa', 'asia', 'europe', 'north-america', 'south-america', 'oceania', 'antarctica', 'arctic', 'ocean', 'world'];
 export type Diet = 'meat'|'plants'|'fish'|'both'|'insects'|'nectar';
 export interface Species {
   id: string;               // stable kebab id e.g. 'african-lion'
   af: string; en: string;   // names
   habitat: Habitat;
-  group: 'africa'|'asia'|'oceania'|'americas'|'polar'|'ocean'|'birds'|'reptiles'|'farm'|'insects';
+  group: 'africa'|'asia'|'europe'|'oceania'|'americas'|'polar'|'ocean'|'birds'|'reptiles'|'farm'|'insects';
+  continent: Continent;     // where it lives in the wild (the second build-menu filter)
   size: 1|2|3|4;            // 1 tiny .. 4 huge: drawn size and space per animal
   space: number;            // tiles needed per animal
   social: [number, number]; // min and ideal group size

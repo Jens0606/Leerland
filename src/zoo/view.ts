@@ -27,7 +27,7 @@ import { ENTRANCE, idx, inside, layoutOf, type Layout } from './layout';
 import { drawAnimalPicture, drawFencePicture, drawGroundPicture, drawThingPicture, renderZoo, type Floater, type Scene, type Selection } from './render';
 import * as ACTIONS from './actions';
 import { loadZoo, mend, saveZoo } from './state';
-import type { PathKind, Species, Terrain, Thought, Zoo, ZooAnimal } from './types';
+import { CONTINENTS, type PathKind, type Species, type Terrain, type Thought, type Zoo, type ZooAnimal } from './types';
 
 type Shape = 'line' | 'ring' | 'rect' | 'free';
 type Mode =
@@ -401,6 +401,7 @@ export async function zooScreen(): Promise<Screen> {
   function buildMenu(start: Cat = 'animals'): void {
     let cat: Cat = start;
     let group = 'all';
+    let cont = 'all';
     const tabs = h('div', { class: 'tabs zoo-tabs' });
     const body = h('div', { class: 'zoo-menu-body' });
     const draw = () => {
@@ -408,6 +409,7 @@ export async function zooScreen(): Promise<Screen> {
         const b = button(`tab zoo-tab ${c === cat ? 'on' : ''}`.trim(), () => {
           cat = c;
           group = 'all';
+          cont = 'all';
           draw();
         }, pic(CAT_ICON[c]), h('span', { class: 'tab-name' }, CAT_NAME[c][lang()]));
         b.dataset.cat = c;
@@ -436,7 +438,16 @@ export async function zooScreen(): Promise<Screen> {
           b.dataset.group = gr;
           return b;
         }));
-        const list = SPECIES.filter((s) => group === 'all' || s.group === group).sort((a, b) => a.stars - b.stars || a.price - b.price);
+        const conts = ['all', ...CONTINENTS.filter((c) => SPECIES.some((s) => s.continent === c))];
+        const contChips = h('div', { class: 'zoo-groups zoo-conts' }, ...conts.map((co) => {
+          const b = button(`pill act ${co === cont ? 'on' : ''}`.trim(), () => {
+            cont = co;
+            draw();
+          }, co === 'all' ? t('zooAll') : t(CONT_KEY[co] ?? 'zooAll'));
+          b.dataset.continent = co;
+          return b;
+        }));
+        const list = SPECIES.filter((s) => (group === 'all' || s.group === group) && (cont === 'all' || s.continent === cont)).sort((a, b) => a.stars - b.stars || a.price - b.price);
         const grid = h('div', { class: 'card-grid zoo-grid' }, ...list.map((s) => {
           if (!isOpen(zoo, s.id, s.stars)) return lockedCard(s.id, spName(s), s.stars, s.price, speciesThumb(s));
           const c = button(`shop-card zoo-card ${zoo.dollars < s.price ? 'short' : 'ok'}`, () => {
@@ -447,7 +458,7 @@ export async function zooScreen(): Promise<Screen> {
           c.dataset.kind = s.id;
           return c;
         }));
-        return [chips, grid];
+        return [chips, contChips, grid];
       }
       if (cat === 'paths') return [cards(PATHS.map((x) => ({ id: x.id, title: name(x), price: x.price, stars: x.stars, face: groundThumb({ path: x.id }), pick: () => startBrush({ type: 'path', kind: x.id }, ['line', 'free']) })), 'path')];
       if (cat === 'fences') {
@@ -494,7 +505,12 @@ export async function zooScreen(): Promise<Screen> {
   }
 
   const GROUP_KEY: Record<string, SayKey> = {
-    africa: 'zooGrAfrica', asia: 'zooGrAsia', oceania: 'zooGrOceania', americas: 'zooGrAmericas', polar: 'zooGrPolar', ocean: 'zooGrOcean', birds: 'zooGrBirds', reptiles: 'zooGrReptiles', farm: 'zooGrFarm', insects: 'zooGrInsects',
+    africa: 'zooGrAfrica', asia: 'zooGrAsia', europe: 'zooGrEurope', oceania: 'zooGrOceania', americas: 'zooGrAmericas', polar: 'zooGrPolar', ocean: 'zooGrOcean', birds: 'zooGrBirds', reptiles: 'zooGrReptiles', farm: 'zooGrFarm', insects: 'zooGrInsects',
+  };
+
+  const CONT_KEY: Record<string, SayKey> = {
+    africa: 'zooCoAfrica', asia: 'zooCoAsia', europe: 'zooCoEurope', 'north-america': 'zooCoNorthAmerica', 'south-america': 'zooCoSouthAmerica', oceania: 'zooCoOceania',
+    antarctica: 'zooCoAntarctica', arctic: 'zooCoArctic', ocean: 'zooCoOcean', world: 'zooCoWorld',
   };
 
   function askResearch(id: string, title: string, stars: number, price: number): void {

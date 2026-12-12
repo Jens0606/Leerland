@@ -1,21 +1,23 @@
 import { describe, it, expect } from 'vitest';
 import { SPECIES, speciesById } from '../src/zoo/species';
-import type { Species } from '../src/zoo/types';
+import { CONTINENTS, type Species } from '../src/zoo/types';
 
-const GROUPS: Species['group'][] = ['africa', 'asia', 'oceania', 'americas', 'polar', 'ocean', 'birds', 'reptiles', 'farm', 'insects'];
+const GROUPS: Species['group'][] = ['africa', 'asia', 'europe', 'oceania', 'americas', 'polar', 'ocean', 'birds', 'reptiles', 'farm', 'insects'];
 const HABITATS = ['savanna', 'forest', 'jungle', 'desert', 'arctic', 'ocean', 'wetland', 'grass', 'rock', 'aviary', 'reptile', 'farm'];
 const DIETS = ['meat', 'plants', 'fish', 'both', 'insects', 'nectar'];
 const SHAPES = ['cat', 'bigcat', 'bear', 'hoofed', 'tall', 'elephant', 'rhino', 'hippo', 'primate', 'ape', 'bird', 'bigbird', 'waterbird', 'penguin',
   'reptile', 'snake', 'croc', 'turtle', 'fish', 'shark', 'dolphin', 'seal', 'rodent', 'marsupial', 'bat', 'frog', 'insect', 'sloth', 'camel', 'pig', 'dog', 'otter'];
-const MIN_PER_GROUP: Record<string, number> = { africa: 30, asia: 15, oceania: 12, americas: 15, polar: 12, ocean: 15, birds: 20, reptiles: 15, farm: 12, insects: 12 };
+const MIN_PER_GROUP: Record<string, number> = { africa: 30, asia: 40, europe: 30, oceania: 12, americas: 40, polar: 12, ocean: 15, birds: 20, reptiles: 15, farm: 12, insects: 12 };
 // Names that are genuinely the same in Afrikaans and English.
 const SAME_NAME_OK = new Set(['koala', 'jaguar', 'boomslang', 'dingo', 'kea', 'ocelot', 'walrus', 'axolotl', 'binturong', 'okapi', 'eland', 'gemsbok',
-  'blesbok', 'springbok', 'klipspringer', 'aardwolf', 'springbok']);
+  'blesbok', 'springbok', 'klipspringer', 'aardwolf', 'nilgai', 'takin', 'markhor', 'siamang', 'gaur']);
+// How many species of each continent there must be (the build menu can be browsed by continent).
+const MIN_PER_CONTINENT: Record<string, number> = { africa: 60, asia: 45, europe: 35, 'north-america': 35, 'south-america': 15, oceania: 15, antarctica: 5, arctic: 5, ocean: 15, world: 10 };
 const HEX = /^#[0-9a-fA-F]{6}$/;
 const mean = (a: number[]) => a.reduce((x, y) => x + y, 0) / a.length;
 
 describe('zoo species data', () => {
-  it('has at least 170 species', () => expect(SPECIES.length).toBeGreaterThanOrEqual(170));
+  it('has at least 340 species', () => expect(SPECIES.length).toBeGreaterThanOrEqual(340));
 
   it('has unique kebab ids and a working lookup', () => {
     const ids = SPECIES.map(s => s.id);
@@ -60,6 +62,7 @@ describe('zoo species data', () => {
   it('has valid fields for every species', () => {
     for (const s of SPECIES) {
       expect(GROUPS, s.id).toContain(s.group);
+      expect(CONTINENTS, s.id).toContain(s.continent);
       expect(HABITATS, s.id).toContain(s.habitat);
       expect(DIETS, s.id).toContain(s.diet);
       expect(SHAPES, s.id).toContain(s.shape);
@@ -101,6 +104,28 @@ describe('zoo species data', () => {
     }
     const used = new Set(SPECIES.map(s => s.shape));
     for (const f of SHAPES) expect(used.has(f), `no species uses family ${f}`).toBe(true);
+  });
+
+  it('covers every continent well', () => {
+    for (const c of CONTINENTS) expect(SPECIES.filter(s => s.continent === c).length, c).toBeGreaterThanOrEqual(MIN_PER_CONTINENT[c]);
+  });
+
+  it('puts species on the right continent', () => {
+    const want: Record<string, string> = { 'african-lion': 'africa', 'bengal-tiger': 'asia', 'european-brown-bear': 'europe', 'american-bison': 'north-america', jaguar: 'south-america',
+      'red-kangaroo': 'oceania', 'emperor-penguin': 'antarctica', 'polar-bear': 'arctic', orca: 'ocean', 'mute-swan': 'europe', moose: 'north-america', 'komodo-dragon': 'asia', 'przewalskis-horse': 'asia', chicken: 'world' };
+    for (const [id, c] of Object.entries(want)) expect(speciesById.get(id)?.continent, id).toBe(c);
+  });
+
+  it('includes the headline animals of Europe, North America and Asia', () => {
+    const must = ['european-brown-bear', 'iberian-wolf', 'eurasian-lynx', 'red-fox', 'red-deer', 'roe-deer', 'fallow-deer', 'european-bison', 'wild-boar', 'chamois', 'alpine-ibex', 'mouflon',
+      'european-beaver', 'eurasian-otter', 'european-badger', 'european-hedgehog', 'red-squirrel', 'european-hamster', 'white-stork', 'mute-swan', 'golden-eagle', 'eurasian-eagle-owl', 'capercaillie',
+      'atlantic-puffin', 'grey-seal', 'iberian-lynx', 'highland-cow', 'shetland-pony',
+      'american-bison', 'grizzly-bear', 'american-black-bear', 'moose', 'elk', 'pronghorn', 'bighorn-sheep', 'mountain-goat', 'puma', 'bobcat', 'coyote', 'raccoon', 'striped-skunk', 'prairie-dog',
+      'american-beaver', 'nine-banded-armadillo', 'virginia-opossum', 'american-alligator', 'american-crocodile', 'western-diamondback', 'gila-monster', 'bald-eagle', 'wild-turkey',
+      'greater-roadrunner', 'sandhill-crane', 'brown-pelican', 'manatee', 'sea-otter', 'california-sea-lion', 'walrus', 'polar-bear',
+      'asian-elephant', 'indian-rhino', 'bengal-tiger', 'siberian-tiger', 'amur-leopard', 'snow-leopard', 'clouded-leopard', 'red-panda', 'giant-panda', 'sloth-bear', 'sun-bear', 'bornean-orangutan',
+      'white-handed-gibbon', 'proboscis-monkey', 'bactrian-camel', 'przewalskis-horse', 'takin', 'himalayan-tahr', 'saiga', 'king-cobra', 'reticulated-python', 'komodo-dragon'];
+    for (const id of must) expect(speciesById.has(id), id).toBe(true);
   });
 
   it('includes the South African highlights', () => {
