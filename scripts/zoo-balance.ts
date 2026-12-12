@@ -5,7 +5,6 @@ import { buildPlan, buyAnimal, buyLand, hire, landForSale, place, paint, setPric
 import { PLANS, PLAN, ITEM } from '../src/zoo/catalogue';
 import { SPECIES } from '../src/zoo/data';
 import { costsPerDay } from '../src/zoo/economy';
-import { layoutOf } from '../src/zoo/layout';
 import { analyse, fastForward, DAY_SECONDS } from '../src/zoo/sim';
 import { newZoo } from '../src/zoo/state';
 import { summarise } from '../src/zoo/mood';

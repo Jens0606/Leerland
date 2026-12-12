@@ -302,5 +302,6 @@ export function zooCatalogueNames(lang: Lang): string[] {
   for (const c of CATS) out.push(CAT_NAME[c][lang]);
   for (const x of [...PATHS, ...FENCES, ...GROUNDS, ...ITEMS_LIST, ...STAFF_TYPES]) out.push(x.name[lang]);
   for (const s of STAFF_TYPES) out.push(s.about[lang]);
+  for (const p of PLANS) out.push(p.name[lang], p.about[lang]);
   return out;
 }

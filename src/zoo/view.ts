@@ -1756,6 +1756,11 @@ export async function zooScreen(): Promise<Screen> {
       const c = toIso(x, y);
       cam = { x: c.x, y: c.y, zoom: clampZoom(zoom) };
     },
+    /** (tests) what a tap at a page position would pick */
+    pickAt: (px: number, py: number) => {
+      const r = canvas.getBoundingClientRect();
+      return pick(px - r.left, py - r.top);
+    },
     dayLength: DAY_SECONDS,
     tileAtScreen: (px: number, py: number) => {
       const r = canvas.getBoundingClientRect();
