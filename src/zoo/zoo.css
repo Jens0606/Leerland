@@ -162,4 +162,26 @@
   .zoo-name-chip { max-width: 7rem; font-size: 0.85rem; }
   .zoo-banner button { padding: 0.2rem 0.55rem; font-size: 0.8rem; }
 }
+
+/* opening hours, the night zoo, what guests say, the conservation centre, the "try an event" tools */
+.zoo-hours-tag { font-size: 0.8rem; background: rgba(255, 255, 255, 0.85); border-radius: 1rem; padding: 0.15rem 0.6rem; color: #2e5d2e; font-weight: 600; }
+.zoo-hours-tag[data-hours='closed'] { color: #8a3b12; }
+.zoo-hours-tag[data-hours='night'] { background: rgba(40, 40, 90, 0.85); color: #ffe9a8; }
+.zoo-hours-host { margin-top: 0.4rem; }
+.zoo-hours h3, .zoo-night h3 { margin: 0.6rem 0 0.2rem; font-size: 1.05rem; }
+.zoo-hours-row { display: flex; align-items: center; justify-content: center; gap: 0.6rem; margin: 0.25rem 0; }
+.zoo-hours-row .hours-label { min-width: 6.5rem; text-align: right; }
+.zoo-hours-row .hours-value { min-width: 4rem; text-align: center; font-size: 1.2rem; }
+.zoo-night .night-needs { margin: 0.2rem 0 0.4rem; }
+.zoo-night .night-toggle { margin: 0.3rem auto; display: flex; align-items: center; gap: 0.4rem; }
+.zoo-night .night-toggle.on { background: #3949ab; color: #fff; }
+.zoo-night .need.no { color: #b71c1c; }
+.zoo-night .need.ok { color: #2e7d32; }
+.zoo-says { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin: 0.4rem 0; padding: 0.4rem 0.6rem; background: #fff8e1; border-radius: 0.8rem; }
+.zoo-says .says-who { color: var(--soft); }
+.zoo-says .says-text { font-size: 1.1rem; font-style: normal; flex: 1 1 10rem; }
+.zoo-rescue .zoo-sub { margin: 0.1rem 0; }
+.baby-born .small, .toast-pic + strong + small { display: block; }
+.test-event-row { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0.4rem 0; }
+.zoo-panel.zoo-price-panel, .zoo-panel.zoo-item-card, .zoo-panel.zoo-visitor { overflow-y: auto; }
 .panel-note.zoo-fossil { background: #efe3c4; border: 2px dashed #b08a4a; border-radius: 0.8rem; padding: 0.4rem 0.7rem; font-weight: 700; color: #5a4222; }

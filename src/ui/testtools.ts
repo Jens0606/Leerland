@@ -18,8 +18,14 @@ import { POINT_KINDS, general, have, type PointKind } from '../wallet';
 import { button, h } from './dom';
 import { dialog } from './common';
 import { askPin } from './pinpad';
+import { hook } from '../hook';
+import { PREVIEWS, type Preview } from '../zoo/preview';
 
 const KIND_LABEL: Record<PointKind, UiKey> = { plant: 'testKindPlant', animal: 'testKindAnimal', building: 'testKindBuilding', decor: 'testKindDecor' };
+
+const EVENT_LABEL: Record<Preview, UiKey> = {
+  christmas: 'fbEvChristmas', easter: 'fbEvEaster', heritage: 'fbEvHeritage', newyear: 'fbEvNewyear', trip: 'fbEvTrip', baby: 'fbEvBaby', rescue: 'fbEvRescue', none: 'fbEvNone',
+};
 
 /** The button that opens the tools, or nothing when the player is not the test profile. */
 export function testToolsButton(onClosed?: () => void | Promise<void>, getFarm?: () => Farm, getZoo?: () => Zoo): HTMLElement | null {
@@ -86,6 +92,14 @@ export async function openTestTools(onClosed?: () => void | Promise<void>, getFa
       line('stars', ui('testGeneralStars'), () => general(p), (k) => addStars(p, k), (k) => setStars(p, k))),
     h('section', {}, line('dollars', ui('testZooDollars'), () => zoo.dollars, (k) => addDollars(p, zoo, k), (k) => setDollars(p, zoo, k)),
       (() => { const b = button('pill test-unlock', async () => { if (unlockAllZoo(p, zoo)) await persist(); }, ui('testZooUnlock')); b.dataset.action = 'unlock-zoo'; return b; })()),
+    h('section', { class: 'test-events' }, h('h3', {}, ui('testZooEvents')), h('div', { class: 'test-event-row' }, ...PREVIEWS.map((id) => {
+      const b = button('pill act test-event', () => {
+        const api = hook().zooApi as { preview?: (w: Preview) => unknown } | undefined;
+        if (api?.preview) { api.preview(id); void close(); }
+      }, ui(EVENT_LABEL[id]));
+      b.dataset.action = `try-event-${id}`;
+      return b;
+    }))),
     h('section', {}, ...POINT_KINDS.map((kind) => line(`pts-${kind}`, ui(KIND_LABEL[kind]), () => have(p, kind), (k) => addPoints(p, kind, k), (k) => setPoints(p, kind, k)))),
     h('section', {},
       line('water', ui('testWater'), () => farm.water, (k) => addWater(farm, k), (k) => setWater(farm, k)),

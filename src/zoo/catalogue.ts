@@ -67,7 +67,7 @@ export const GROUND = new Map(GROUNDS.map((g) => [g.id, g]));
 export type Tag =
   | 'food' | 'drink' | 'snack' | 'restaurant' | 'souvenir'
   | 'toilet' | 'bench' | 'bin' | 'fountain' | 'firstaid' | 'info' | 'lamp' | 'atm' | 'parking' | 'sign'
-  | 'ride' | 'playground' | 'show' | 'hall' | 'clinic' | 'staffroom'
+  | 'ride' | 'playground' | 'show' | 'hall' | 'clinic' | 'staffroom' | 'night'
   | 'shelter' | 'water' | 'toy' | 'perch' | 'feeder' | 'tree' | 'rock' | 'scenery';
 
 /** What one use does to a guest (negative hunger, thirst or bladder is relief). */
@@ -158,6 +158,10 @@ I('aquarium-tank', 'fun', 3500, 'hall', { af: 'Akwarium-saal', en: 'Aquarium hal
 I('aviary-dome', 'fun', 3000, 'hall', { af: 'Voëlhuis-koepel', en: 'Aviary dome', fee: 3, fx: { happy: 16 }, time: 16, spots: 14, stars: 2, appeal: 4 });
 I('reptile-house', 'fun', 2400, 'hall', { af: 'Reptielhuis', fee: 3, fx: { happy: 14 }, time: 14, spots: 12, stars: 1, appeal: 3 });
 
+// the night zoo (opens after closing, see hours.ts) and the animal hospital and conservation centre (also a vet clinic, see rescue.ts)
+I('night-zoo', 'fun', 3200, 'night', { af: 'Nag-dieretuin', en: 'Night Zoo', fee: 3, fx: { happy: 16 }, time: 14, spots: 12, stars: 2, appeal: 4, upkeep: 14 });
+I('conservation-centre', 'comfort', 5200, 'clinic', { af: 'Dierehospitaal en bewaringsentrum', en: 'Animal hospital & conservation centre', stars: 3, upkeep: 25, appeal: 2 });
+
 // scenery (trees and so on; inside an enclosure they are shade and something to enjoy)
 const T = (id: string, price: number, appeal: number, stars = 0, tag: Tag = 'tree'): void => I(id, 'scenery', price, tag, { appeal, stars, upkeep: 0 });
 T('tree-acacia', 40, 2);
@@ -234,6 +238,9 @@ export const STAFF_TYPES: StaffInfo[] = [
   { id: 'attendant', name: N('Winkelhulp', 'Shop assistant'), about: N('Maak winkels en kraampies gouer en gelukkiger.', 'Makes shops and stalls quicker and friendlier.'), wage: 18, hire: 50, stars: 1 },
   { id: 'guide', name: N('Gids', 'Guide'), about: N('Vertel gaste van die diere, so hulle leer en geniet dit meer.', 'Tells guests about the animals, so they learn and enjoy it more.'), wage: 30, hire: 90, stars: 2 },
   { id: 'entertainer', name: N('Vermaker', 'Entertainer'), about: N('Maak gaste bly met grappies en dans.', 'Cheers up guests with jokes and dancing.'), wage: 30, hire: 90, stars: 2 },
+  { id: 'security', name: N('Veiligheidswag', 'Security guard'), about: N('Hou die skare kalm en gelukkig, so min mense kla oor gedrang en rommel.', 'Keeps the crowds calm and happy, so fewer guests mind crowds and litter.'), wage: 22, hire: 70, stars: 1 },
+  { id: 'photographer', name: N('Fotograaf', 'Photographer'), about: N('Neem blye foto’s van gaste by die diere.', 'Takes happy photos of guests next to the animals.'), wage: 20, hire: 60, stars: 1 },
+  { id: 'mascot', name: N('Maskot', 'Mascot'), about: N('’n Dier-kostuum wat gaste, veral kinders, opvrolik.', 'A costumed animal that cheers guests up, especially children.'), wage: 28, hire: 80, stars: 2 },
 ];
 export const STAFF = new Map(STAFF_TYPES.map((s) => [s.id, s]));
 

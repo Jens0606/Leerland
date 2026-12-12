@@ -23,6 +23,7 @@ const NAMES: Record<string, [string, string]> = {
   'ferris-wheel': ['Reuserad', 'Ferris wheel'], 'show-arena': ['Skouarena', 'Show arena'], 'shelter-den': ['Skuiling', 'Shelter'], 'aquarium-tank': ['Akwarium', 'Aquarium'],
   'aviary-dome': ['Voëlhuis-koepel', 'Aviary dome'], 'reptile-house': ['Reptielhuis', 'Reptile house'], 'vet-clinic': ['Veearts-kliniek', 'Vet clinic'], 'staff-room': ['Personeelkamer', 'Staff room'],
   'car-park': ['Parkeerterrein', 'Car park'], 'gift-shop': ['Geskenkwinkel', 'Gift shop'],
+  'night-zoo': ['Nag-dieretuin', 'Night Zoo'], 'conservation-centre': ['Dierehospitaal en bewaringsentrum', 'Animal hospital & conservation centre'],
   'tree-oak': ['Eikeboom', 'Oak tree'], 'tree-baobab': ['Kremetartboom', 'Baobab tree'], 'tree-acacia': ['Doringboom', 'Acacia tree'], 'tree-palm': ['Palmboom', 'Palm tree'],
   'tree-pine': ['Denneboom', 'Pine tree'], 'tree-birch': ['Berkeboom', 'Birch tree'], 'tree-willow': ['Treurwilg', 'Willow tree'], 'tree-jungle': ['Oerwoudboom', 'Jungle tree'],
   'tree-snowpine': ['Sneeudenneboom', 'Snowy pine'], 'tree-bamboo': ['Bamboes', 'Bamboo'], 'tree-cactus': ['Kaktus', 'Cactus'], 'tree-dead': ['Dooie boom', 'Dead tree'], 'tree-autumn': ['Herfsboom', 'Autumn tree'],

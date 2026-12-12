@@ -1,4 +1,5 @@
 // Zoo Manager: shared types (agreed between the parts; the core part may add to this file, never rename)
+import type { ZooExtra } from './extra';
 export type Habitat = 'savanna'|'forest'|'jungle'|'desert'|'arctic'|'ocean'|'wetland'|'grass'|'rock'|'aviary'|'reptile'|'farm';
 /** The part of the world an animal comes from (the build menu can be browsed by it); `world` = found everywhere. */
 export type Continent = 'africa'|'asia'|'europe'|'north-america'|'south-america'|'oceania'|'antarctica'|'arctic'|'ocean'|'world';
@@ -36,7 +37,7 @@ export interface Species {
 export type Terrain = 'grass' | 'savanna' | 'forest' | 'jungle' | 'sand' | 'snow' | 'rock' | 'mud' | 'wetland' | 'ice' | 'water' | 'ocean';
 export type PathKind = 'dirt' | 'stone' | 'brick' | 'wood' | 'plaza';
 export type FenceKind = 'wire' | 'wood' | 'stone' | 'glass' | 'moat' | 'mesh';
-export type StaffKind = 'keeper' | 'vet' | 'cleaner' | 'guide' | 'entertainer' | 'attendant';
+export type StaffKind = 'keeper' | 'vet' | 'cleaner' | 'guide' | 'entertainer' | 'attendant' | 'security' | 'photographer' | 'mascot';
 
 /** How a visitor looks: plain CSS colours, so that the sprite code needs no tables. */
 export interface VisitorLook {
@@ -212,6 +213,10 @@ export interface ZooStaff {
   /** wage paid each day (set when hired) */
   wage: number;
   idle: number;
+  /** off shift (gone home for the night): not drawn, not working, not tappable */
+  off?: boolean;
+  /** a guide telling the guests a fun fact (the species) for a few seconds */
+  talk?: { sp: string; left: number };
 }
 
 export interface ZooStats {
@@ -313,6 +318,8 @@ export interface Zoo {
   aotdDay: number;
   /** stickers already given by the zoo ("star-3", "goal-species-10"), so that none is given twice */
   stickers: string[];
+  /** opening hours, night zoo, events and the conservation centre (see extra.ts) */
+  extra: ZooExtra;
   /** the zoo's logo: a colour (an id of brand.ts) and an emblem (an animal's id or a shape) */
   logo: { colour: string; emblem: string };
   /** the theme the child chose (cosmetic only) */

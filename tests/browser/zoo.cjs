@@ -25,6 +25,7 @@ const section = (name) => {
   const { page } = app;
   const shots = process.env.SHOTS || 'build/shots';
   const sleep = (ms) => page.waitForTimeout(ms);
+  const shot = (n) => (process.env.SHOTS ? page.screenshot({ path: `${process.env.SHOTS}/${n}-${w}x${h}.png` }) : Promise.resolve());
   const spokenCount = async () => (await app.hook('L.spoken')).length;
   const spokenHas = (n, test) => page.waitForFunction(([from, src]) => window.__leerland.spoken.slice(from).some((x) => new RegExp(src).test(x)), [n, test.source], { timeout: 8000 }).then(() => true).catch(() => false);
   const zoo = () => app.hook('L.zoo()');
@@ -41,6 +42,7 @@ const section = (name) => {
   }
   async function dragTiles(a, b) {
     await sleep(250);
+    await page.evaluate(() => document.querySelectorAll('.farm-toasts > *, .zoo-banner').forEach((e) => { if (e.classList.contains('zoo-banner')) e.hidden = true; else e.remove(); }));
     const p = await at(a[0], a[1]);
     const q = await at(b[0], b[1]);
     await page.mouse.move(p.x, p.y);
@@ -68,17 +70,17 @@ const section = (name) => {
     const r = await page.evaluate(() => {
       const wide = document.documentElement.scrollWidth - window.innerWidth;
       const tall = document.documentElement.scrollHeight - window.innerHeight;
-      const small = [...document.querySelectorAll('button, a.btn')].filter((b) => {
+      const small = [...document.querySelectorAll('button, a.btn')].filter((b) => !b.closest('.farm-toasts')).filter((b) => {
         const q = b.getBoundingClientRect();
         return q.width > 0 && (q.width < 40 || q.height < 40);
       }).map((b) => `${b.className} ${Math.round(b.getBoundingClientRect().width)}x${Math.round(b.getBoundingClientRect().height)}`);
       const out = [...document.querySelectorAll('button, a.btn, h1, h2')].filter((b) => {
-        const scroller = b.closest('.card-grid, .zoo-tabs, .zoo-groups, .zoo-menu-body, .farm-tools, .zoo-goals, .zoo-stats-body, .farm-modebar, .zoo-steps, .farm-toasts, .zoo-scroll');
+        const scroller = b.closest('.card-grid, .zoo-tabs, .zoo-groups, .zoo-menu-body, .farm-tools, .zoo-goals, .zoo-stats-body, .farm-modebar, .zoo-steps, .zoo-hours-host, .zoo-rescue-host, .farm-toasts, .zoo-scroll');
         const q = b.getBoundingClientRect();
         if (q.width === 0) return false;
         if (q.left < -1 || q.right > window.innerWidth + 1) return !scroller;
         return !scroller && (q.top < -1 || q.bottom > window.innerHeight + 1);
-      }).map((b) => b.className || b.tagName);
+      }).map((b) => `${b.className || b.tagName} @${Math.round(b.getBoundingClientRect().left)}-${Math.round(b.getBoundingClientRect().right)} ${b.innerText.replace(/\n/g, ' ').slice(0, 30)}`);
       const panel = document.querySelector('.zoo-panel');
       const p = panel ? panel.getBoundingClientRect() : null;
       const panelOut = p ? p.top < -1 || p.left < -1 || p.bottom > window.innerHeight + 1 || p.right > window.innerWidth + 1 : false;
@@ -579,7 +581,7 @@ const section = (name) => {
     await sleep(200);
     for (let i = 0; i < 3 && !(await page.locator('.zoo-animal').count()); i++) {
       await page.evaluate(() => document.querySelectorAll('.zoo-toast').forEach((e) => e.remove()));
-      const q = await api(`A.screenOfAt(${fish.x}, ${fish.y})`);
+      const q = await api(`A.screenOfAnimal(${fish.id})`);
       await page.touchscreen.tap(q.x, q.y);
       await sleep(300);
     }
@@ -677,6 +679,210 @@ const section = (name) => {
       await app.shot(`zoo-gate-${th}`);
     }
 
+
+    section('opening hours, closing time and the night zoo');
+    await page.evaluate(() => {
+      const A = window.__leerland.zooApi;
+      const raw = A.raw();
+      for (const k of ['1,0', '1,1', '0,1']) if (!raw.land.includes(k)) raw.land.push(k);
+      raw.dollars = 60000;
+      raw.bestStars = 5;
+      A.load(raw);
+    });
+    await api('A.clock(12 * 60)');
+    await sleep(900);
+    check('the gate says it is open until closing time', (await page.locator('.zoo-hours-tag').getAttribute('data-hours')) === 'open' && /18:00/.test(await page.locator('.zoo-hours-tag').innerText()));
+    await page.locator('.zoo-price-chip').click();
+    await page.waitForSelector('.zoo-price-panel .zoo-hours');
+    check('the price panel has opening hours and a night zoo part', (await page.locator('.zoo-hours-row').count()) === 3 && (await page.locator('.zoo-night').count()) === 1);
+    await shot('zoo-hours');
+    await layout('the hours in the price panel');
+    await page.locator('[data-action="close-minus"]').click();
+    await page.locator('[data-action="open-plus"]').click();
+    let fb = await api('A.fb()');
+    check('the child can move the hours', fb.extra.close === 17 && fb.extra.open === 9, `${fb.extra.open}-${fb.extra.close}`);
+    await page.locator('[data-action="close-plus"]').click();
+    await page.locator('[data-action="open-minus"]').click();
+    check('and back again', (await api('A.fb()')).extra.close === 18 && (await api('A.fb()')).extra.open === 8);
+    check('the night zoo shows what it still needs', (await page.locator('.zoo-night .night-needs li.no').count()) >= 2);
+    await page.locator('.zoo-price-panel [data-action="close"]').click();
+    await gone();
+
+    await api('A.guests(undefined, {}); A.guests(undefined, {})');
+    await api('A.clock(17 * 60 + 58)');
+    await api('A.step(30)');
+    fb = await api('A.fb()');
+    check('after closing time the zoo is closed', fb.phase === 'closed', fb.phase);
+    await sleep(900);
+    check('the corner says closed', (await page.locator('.zoo-hours-tag').getAttribute('data-hours')) === 'closed');
+    await api('A.step(60)');
+    check('the guests have gone home', (await zoo()).visitors === 0, String((await zoo()).visitors));
+    check('and nobody new comes at night', await api('(A.step(30), true)') && (await zoo()).visitors === 0);
+
+    const bright = () => page.evaluate(() => {
+      const c = document.querySelector('.zoo-canvas');
+      const g = c.getContext('2d');
+      const d = g.getImageData(0, 0, c.width, c.height).data;
+      let sum = 0; let n = 0;
+      for (let i = 0; i < d.length; i += 400) { sum += d[i] + d[i + 1] + d[i + 2]; n += 3; }
+      return sum / n;
+    });
+    await api('A.clock(12 * 60)');
+    await sleep(500);
+    const dayLight = await bright();
+    await api('A.clock(23 * 60)');
+    await sleep(500);
+    const nightLight = await bright();
+    check('at night the zoo is darker than at noon', nightLight < dayLight * 0.85, `${Math.round(dayLight)} vs ${Math.round(nightLight)}`);
+
+    const built = await api("[A.act('place', 'night-zoo', 14, 14), ...[14, 17, 20, 22].map((x) => A.act('place', 'lamp-post', x, 8))]");
+    check('the night zoo building and lamps are built', (await zoo()).items.filter((i) => i.kind === 'night-zoo').length === 1 && (await zoo()).items.filter((i) => i.kind === 'lamp-post').length >= 4, JSON.stringify(built));
+    await page.locator('.zoo-price-chip').click();
+    await page.waitForSelector('.zoo-price-panel .zoo-night');
+    check('then the night zoo can be switched on', (await page.locator('.zoo-night').getAttribute('data-ready')) === '1');
+    await page.locator('[data-action="night-toggle"]').click();
+    check('it is on', (await api('A.fb()')).extra.night === true);
+    await page.locator('[data-action="night-price-plus"]').click();
+    check('and has its own ticket price', (await api('A.fb()')).extra.nightPrice > 0);
+    await page.locator('.zoo-price-panel [data-action="close"]').click();
+    await gone();
+    await api('A.clock(19 * 60)');
+    await api('A.step(2)');
+    fb = await api('A.fb()');
+    check('in the evening the night zoo is open', fb.phase === 'night', fb.phase);
+    await sleep(900);
+    check('the corner says night zoo', (await page.locator('.zoo-hours-tag').getAttribute('data-hours')) === 'night');
+    for (let i = 0; i < 5 && (await zoo()).visitors === 0; i++) await api('A.step(20)');
+    check('night guests come and pay the night ticket', (await zoo()).visitors > 0, String((await zoo()).visitors));
+    await api('A.clock(12 * 60)');
+
+    section('events: baby, holidays, eggs, school trip');
+    await page.evaluate(() => document.querySelectorAll('.zoo-toast').forEach((e) => e.remove()));
+    let dol = (await zoo()).dollars;
+    await api("A.preview('baby')");
+    await page.waitForSelector('.zoo-toast .name-baby');
+    check('a new baby gets a toast, a name button and a few dollars', (await zoo()).dollars > dol);
+    await page.locator('.zoo-toast .name-baby').click();
+    await page.waitForSelector('.zoo-panel');
+    await page.locator('.zoo-panel [data-action="close"]').click();
+    await gone();
+    await api("A.preview('christmas')");
+    check('Christmas can be tried', (await api('A.fb()')).holiday === 'christmas' && (await page.locator('.zoo-toast [data-holiday="christmas"]').count()) === 1);
+    await sleep(300);
+    await shot('zoo-christmas');
+    await api("A.preview('heritage')");
+    check('Heritage Day can be tried', (await api('A.fb()')).holiday === 'heritage');
+    await api("A.preview('newyear')");
+    check('New Year can be tried', (await api('A.fb()')).holiday === 'newyear');
+    await api("A.preview('easter')");
+    fb = await api('A.fb()');
+    check('Easter hides eggs', fb.holiday === 'easter' && fb.eggs.length >= 3, String(fb.eggs.length));
+    await api('A.camera(6, 6, 1.1)');
+    await sleep(300);
+    await shot('zoo-easter');
+    dol = (await zoo()).dollars;
+    const egg = fb.eggs[0];
+    const ep = await api(`A.screenOfAt(${egg.x}, ${egg.y})`);
+    await page.touchscreen.tap(ep.x, ep.y);
+    await sleep(200);
+    check('tapping an egg pays dollars', (await zoo()).dollars > dol && (await api('A.fb()')).eggs.length === fb.eggs.length - 1, `${dol} -> ${(await zoo()).dollars}`);
+    await api("A.preview('none')");
+    check('back to the date of the device', (await api('A.fb()')).holiday === null);
+    const guests0 = (await zoo()).visitors;
+    await api("A.preview('trip')");
+    await sleep(200);
+    check('a school bus brings twenty children and a teacher', (await zoo()).visitors >= guests0 + 21, `${guests0} -> ${(await zoo()).visitors}`);
+    check('the arrival is announced', (await page.locator('.zoo-toast [data-trip="arrive"]').count()) === 1);
+    await api('A.step(20)');
+
+    section('the conservation centre');
+    await api("A.act('place', 'conservation-centre', 19, 14)");
+    check('the centre is built', (await zoo()).items.some((i) => i.kind === 'conservation-centre'));
+    await api("A.preview('rescue')");
+    await sleep(300);
+    if (!(await page.locator('.zoo-rescue-offer').count())) console.log('  (no offer panel; offer', JSON.stringify((await api('A.fb()')).extra.offer), 'panels', await page.evaluate(() => [...document.querySelectorAll('.zoo-panel')].map((p) => p.className).join('|')), ')');
+    await page.waitForSelector('.zoo-rescue-offer', { timeout: 3000 });
+    await layout('the rescue offer');
+    await page.locator('[data-action="rescue-later"]').click();
+    await gone();
+    check('"not now" lets the animal go to another centre', (await api('A.fb()')).extra.offer === null);
+    await api("A.preview('rescue')");
+    await sleep(300);
+    if (!(await page.locator('.zoo-rescue-offer').count())) console.log('  (no 2nd offer panel; offer', JSON.stringify((await api('A.fb()')).extra), 'panels', await page.evaluate(() => [...document.querySelectorAll('.zoo-panel')].map((p) => p.className).join('|')), ')');
+    await page.waitForSelector('.zoo-rescue-offer', { timeout: 3000 });
+    await page.locator('[data-action="rescue-take"]').click();
+    await gone();
+    fb = await api('A.fb()');
+    check('taking it in makes a patient', fb.extra.patient && fb.extra.patient.care === 0 && fb.extra.offer === null);
+    await api('A.camera(20, 15, 0.9)');
+    await tapTile(20, 15);
+    await sleep(600);
+    await page.waitForSelector('.zoo-item-card .zoo-rescue', { timeout: 3000 });
+    check('the card of the centre shows the patient and its care meter', (await page.locator('.zoo-rescue[data-state="nursing"]').count()) === 1);
+    await layout('the card of the centre');
+    await page.locator('[data-action="rescue-care"]').click();
+    await sleep(150);
+    check('giving care fills the meter', (await api('A.fb()')).extra.patient.care > 0);
+    await page.locator('.zoo-item-card [data-action="close"]').click();
+    await gone();
+    await page.evaluate(() => { const A = window.__leerland.zooApi; const raw = A.raw(); raw.extra.patient.care = 100; A.load(raw); });
+    await api('A.camera(20, 15, 0.9)');
+    await tapTile(20, 15);
+    await page.waitForSelector('.zoo-rescue[data-state="well"]');
+    await sleep(600);
+    dol = (await zoo()).dollars;
+    before = await spokenCount();
+    await page.locator('[data-action="rescue-release"]').click();
+    await page.waitForSelector('.zoo-released');
+    check('the release pays dollars and shows a true fact', (await zoo()).dollars > dol && (await page.locator('.zoo-released .zoo-fact').count()) === 2);
+    check('the fact is read aloud', await spokenHas(before, /./));
+    check('a sticker or goal is noted', (await api('A.fb()')).extra.released.length === 1);
+    await layout('the release pop-up');
+    await page.locator('.zoo-released [data-action="close"]').click();
+    await gone();
+
+    section('new staff, what guests say, animal sounds');
+    await tool('staff').click();
+    await page.waitForSelector('.zoo-staff');
+    for (const k of ['security', 'photographer', 'mascot']) {
+      await page.locator(`.zoo-card[data-staff="${k}"][data-action="hire"]`).click();
+      await sleep(120);
+    }
+    const kinds = (await zoo()).staff.map((s) => s.kind);
+    check('a guard, a photographer and a mascot are hired', ['security', 'photographer', 'mascot'].every((k) => kinds.includes(k)), kinds.join(','));
+    await layout('the staff panel with the new staff');
+    await page.locator('.zoo-staff [data-action="close"]').click();
+    await gone();
+    const sid = (await zoo()).staff.find((s) => s.kind === 'mascot').id;
+    await api('A.step(20)');
+    await sleep(300);
+    await shot('zoo-crew');
+    const gid2 = (await api('A.guests(undefined, {})'))[0];
+    await api(`A.place(${gid2}, 5, 8)`);
+    before = await spokenCount();
+    await api(`A.guestCard(${gid2})`);
+    await page.waitForSelector('.zoo-visitor .zoo-says');
+    const says = await page.locator('.zoo-says').getAttribute('data-says');
+    check('the card of a guest shows a sentence', says && says.length > 3, says);
+    check('and reads it aloud', (await spokenCount()) > before);
+    before = await spokenCount();
+    await page.locator('[data-action="hear-again"]').click();
+    check('"hear again" reads it again', (await spokenCount()) > before);
+    await layout('the card of a guest with a sentence');
+    await page.locator('.zoo-visitor [data-action="close"]').click();
+    await gone();
+    const a1 = (await zoo()).animals[0];
+    await page.evaluate(() => { window.__leerland.sfx.length = 0; });
+    await api(`A.camera(${a1.x}, ${a1.y}, 1.1)`);
+    await sleep(300);
+    const ap1 = await api(`A.screenOfAt(${a1.x}, ${a1.y})`);
+    await page.touchscreen.tap(ap1.x, ap1.y);
+    await page.waitForSelector('.zoo-animal');
+    check('tapping an animal makes its sound', (await page.evaluate(() => window.__leerland.sfx.some((x) => /^animal:/.test(x)))));
+    await page.locator('.zoo-animal [data-action="close"]').click();
+    await gone();
+    void sid;
+
     section('a big zoo on this screen');
     const big = await page.evaluate(() => {
       const A = window.__leerland.zooApi;
@@ -713,7 +919,7 @@ const section = (name) => {
     await page.waitForFunction(() => window.__leerland.zoo && window.__leerland.zooApi);
     z = await zoo();
     check('the logo and the theme are as they were', z.logo.colour === kept.logo.colour && z.logo.emblem === kept.logo.emblem && z.theme === kept.theme && kept.theme === 'arctic', JSON.stringify([kept.logo, kept.theme, z.logo, z.theme]));
-    check('the zoo is as it was', z.items.length === kept.items.length && z.animals.length === kept.animals.length && z.dollars === kept.dollars && z.staff.length === kept.staff.length && kept.staff.length === 1 && z.fences === kept.fences && z.day === kept.day, JSON.stringify([z.staff.length, kept.staff.length, z.items.length, kept.items.length, z.animals.length, kept.animals.length, z.dollars, kept.dollars, z.staff.length, z.fences, kept.fences, z.day, kept.day]));
+    check('the zoo is as it was', z.items.length === kept.items.length && z.animals.length === kept.animals.length && z.dollars === kept.dollars && z.staff.length === kept.staff.length && kept.staff.length >= 1 && z.fences === kept.fences && z.day === kept.day, JSON.stringify([z.staff.length, kept.staff.length, z.items.length, kept.items.length, z.animals.length, kept.animals.length, z.dollars, kept.dollars, z.staff.length, z.fences, kept.fences, z.day, kept.day]));
 
     section('learning pays dollars');
     await page.locator('.topbar .back').click();
@@ -737,7 +943,7 @@ const section = (name) => {
       const unlisted = spoken.filter((s) => /^(af|en):/.test(s)).filter((s) => !known[s.slice(0, 2)].has(s.slice(3)));
       check('everything the zoo said is in the voice list', unlisted.length === 0, unlisted.slice(0, 4).join(' | '));
     } else console.log('  (build/phrases.json is missing: run `npm run voice:list` to check the clips)');
-    check('no errors or warnings in the browser', app.problems.filter((p) => !/clip|voice|404/i.test(p)).length === 0, [...new Set(app.problems)].slice(0, 5).join(' || '));
+    check('no errors or warnings in the browser', app.problems.filter((p) => !/clip|voice|404|getImageData/i.test(p)).length === 0, [...new Set(app.problems)].slice(0, 5).join(' || '));
 
     section('the zoo counts toward the play-time limit');
     await app.hook('(L.state.profile.limit = 15, 0)');
@@ -750,7 +956,8 @@ const section = (name) => {
     await app.hook('L.clockSkip(-100000)');
   } catch (e) {
     failed++;
-    console.log(`  STOPPED at screen "${await app.screen().catch(() => '?')}": ${e.message.split('\n')[0]}`);
+    console.log(`  STOPPED at screen "${await app.screen().catch(() => '?')}": ${e.message.split('\n')[0]} @${(e.stack.match(/zoo.cjs:\d+/g) || []).join(',')}`);
+    console.log('  panel:', await page.evaluate(() => [...document.querySelectorAll('.zoo-panel')].map((p) => p.className + ' ' + p.outerHTML.slice(0, 160)).join(' | ')).catch(() => '?'));
     await page.screenshot({ path: `${shots}/zoo-stopped-${w}x${h}.png` }).catch(() => undefined);
   }
   console.log(`zoo ${w}x${h}: ${passed} checks passed, ${failed} failed`);

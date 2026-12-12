@@ -8,6 +8,9 @@ export function setSfxEnabled(on: boolean): void {
   enabled = on;
 }
 
+/** Whether sound effects are on (other sound code, such as the zoo's animal calls, follows the same switch). */
+export const sfxOn = (): boolean => enabled;
+
 /** Names of the effects played, newest last (for the automatic tests). */
 export const sfxLog: string[] = [];
 
