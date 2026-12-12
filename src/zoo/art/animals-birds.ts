@@ -41,7 +41,7 @@ function traits(a: A): B {
     return t;
   }
   if (W('vulture', 'condor')) {
-    Object.assign(t, { r: 0.44, lean: 0.3, legs: 0.2, neck: 1.0, head: 0.46, beak: 'hook', tail: 'wedge', tl: 1.0, crest: 'none', legCol: '#8a8078', beakCol: '#d8c8a0', bare: has('griffon') ? '#e8d8c0' : has('condor') && has('california') ? '#e89a4a' : has('bearded') ? '' : '#d89a8a' });
+    Object.assign(t, { r: 0.44, lean: 0.55, legs: 0.2, neck: 1.3, head: 0.42, beak: 'hook', tail: 'wedge', tl: 1.0, crest: 'none', legCol: '#8a8078', beakCol: '#d8c8a0', bare: has('griffon') ? '#e8d8c0' : has('condor') && has('california') ? '#e89a4a' : has('bearded') ? '' : '#d89a8a' });
     if (has('bearded')) t.bare = undefined;
     if (has('cape')) t.bare = '#c8786a';
     return t;
@@ -152,7 +152,6 @@ export function bird(a: A): void {
 
   // head
   const hr = R * t.head;
-  if (t.bare !== undefined && a.word('vulture', 'condor')) { const [kx, ky] = P(0.75, 0.25); ball(ctx, kx, ky + (peck ? dipPx(L) : 0), R * 0.5, a.has('condor') ? '#f4f2ee' : mix(a.c1, '#f6f0e0', 0.5), 0.05); }
   const dip = peck * (L * 0.5);
   const [nx, ny] = P(t.neck, has('kiwi') ? 0.9 : 0.35);
   const hx = nx + (peck ? R * 0.35 : 0) + (a.word('owl') ? -R * 0.1 : 0);
@@ -162,7 +161,22 @@ export function bird(a: A): void {
     const nb = P(0.4, 0.3);
     taper(ctx, nb, [hx - hr * 0.2, hy + hr * 0.4], R * 0.5, hr * 0.7, has('peafowl') ? a.c1 : t.bare ?? a.c1);
   }
+  if (a.word('vulture', 'condor')) {
+    // a ruff of feathers around the base of the naked neck
+    const [kx, ky] = P(0.45, 0.35);
+    const ruffCol = a.has('condor') ? '#f4f2ee' : a.has('bearded') ? mix(a.c1, '#fff4dc', 0.5) : mix(a.c1, '#f6f0e0', 0.5);
+    for (let i = 0; i < 6; i++) ball(ctx, kx - R * 0.35 + i * R * 0.2, ky + R * 0.1 + (i % 2) * R * 0.15 + (peck ? dipPx(L) * 0.3 : 0), R * 0.3, ruffCol, 0.05);
+  }
   head(a, t, hx, hy, hr);
+  if (a.has('bearded')) {
+    oval(ctx, hx + hr * 0.4, hy + hr * 0.05, hr * 0.45, hr * 0.25, '#1a1a1e', 0);
+    stroke(ctx, [[hx + hr * 0.5, hy + hr * 0.5], [hx + hr * 0.45, hy + hr * 1.1]], '#1a1a1e', Math.max(1, hr * 0.2));
+  }
+  if (a.has('kookaburra')) {
+    oval(ctx, hx + hr * 0.2, hy - hr * 0.5, hr * 0.8, hr * 0.28, '#f4efe4', 0);
+    stroke(ctx, [[hx - hr * 0.3, hy + hr * 0.02], [hx + hr * 0.8, hy + hr * 0.02]], '#4a3a2a', Math.max(1, hr * 0.22));
+    eye(a, hx + hr * 0.35, hy - hr * 0.15, Math.max(1, hr * 0.2));
+  }
   if (sleep) zzz(a, hx + hr, hy - hr, 2.5);
 }
 

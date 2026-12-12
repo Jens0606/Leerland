@@ -8,7 +8,10 @@ export function reptile(a: A): void {
   const has = a.has;
   const cham = has('chameleon');
   const w = L * (has('komodo') ? 0.42 : 0.46);
-  const h = L * (cham ? 0.24 : 0.17);
+  const gecko = has('gecko');
+  const devil = has('thorny');
+  const beard = has('bearded');
+  const h = L * (cham ? 0.24 : gecko ? 0.22 : beard || devil ? 0.2 : 0.17);
   const legH = L * (has('komodo') ? 0.14 : 0.09);
   const ph = a.t * 7;
   const cy = -legH - h * 0.6 + (a.sleep ? legH * 0.8 : 0);
@@ -20,7 +23,7 @@ export function reptile(a: A): void {
     for (let i = 0; i <= 12; i++) { const an = 2.6 + i * 0.5; const r = w * 0.7 * (1 - i / 14); pts.push([-w * 0.9 + Math.cos(an) * r - w * 0.6 + i * 0.2, cy + h * 0.2 + Math.sin(an) * r - w * 0.5]); }
     curve(ctx, [[-w * 0.8, cy], ...pts.slice(0, 11)], a.c1, Math.max(1.6, h * 0.35));
   } else {
-    curve(ctx, [[-w * 0.7, cy], [-w * 1.2, cy + h * 0.2 + wave], [-w * 1.7, cy + h * 0.5 - wave], [-w * 2.1, cy + h * 0.2 + wave]], a.c1, h * 0.75);
+    curve(ctx, [[-w * 0.7, cy], [-w * 1.2, cy + h * 0.2 + wave], [-w * 1.7, cy + h * 0.5 - wave], [-w * 2.1, cy + h * 0.2 + wave]], a.c1, h * (gecko ? 1.0 : 0.75));
     curve(ctx, [[-w * 1.7, cy + h * 0.5 - wave], [-w * 2.1, cy + h * 0.2 + wave], [-w * 2.4, cy + h * 0.4]], a.c1, h * 0.35);
   }
   // legs
@@ -38,7 +41,11 @@ export function reptile(a: A): void {
   blob(ctx, [[-w * 0.95, cy], [-w * 0.5, cy - h * 0.55 - wave * 0.2], [w * 0.3, cy - h * 0.6], [w * 0.8, cy - h * 0.35], [w * 0.8, cy + h * 0.3], [w * 0.2, cy + h * 0.55], [-w * 0.6, cy + h * 0.45]], a.c1, 'rgba(0,0,0,0.2)');
   oval(ctx, 0, cy + h * 0.3, w * 0.65, h * 0.2, a.light, 0);
   if (cham) { oval(ctx, -w * 0.1, cy - h * 0.05, w * 0.5, h * 0.35, a.c2, 0.0); for (const x of [-0.3, 0.1, 0.4]) ball(ctx, w * x, cy - h * 0.05, h * 0.12, a.light, 0); }
-  else if (has('iguana', 'dragon')) for (let i = 0; i < 9; i++) poly(ctx, [[-w * 0.8 + i * w * 0.2, cy - h * 0.5], [-w * 0.75 + i * w * 0.2, cy - h * 1.0], [-w * 0.65 + i * w * 0.2, cy - h * 0.5]], a.c2);
+  else if (has('iguana', 'dragon') && !beard) for (let i = 0; i < 9; i++) poly(ctx, [[-w * 0.8 + i * w * 0.2, cy - h * 0.5], [-w * 0.75 + i * w * 0.2, cy - h * (has('iguana') ? 1.35 : 1.0)], [-w * 0.65 + i * w * 0.2, cy - h * 0.5]], a.c2);
+  else if (beard) { for (let i = 0; i < 10; i++) poly(ctx, [[-w * 0.85 + i * w * 0.18, cy - h * 0.5], [-w * 0.8 + i * w * 0.18, cy - h * 0.8], [-w * 0.7 + i * w * 0.18, cy - h * 0.5]], a.c2); for (let i = 0; i < 5; i++) ball(ctx, -w * 0.6 + i * w * 0.3, cy - h * 0.1, h * 0.14, shade(a.c1, 0.75), 0); }
+  else if (devil) { for (let i = 0; i < 9; i++) poly(ctx, [[-w * 0.85 + i * w * 0.2, cy - h * 0.5], [-w * 0.8 + i * w * 0.2, cy - h * 1.15], [-w * 0.7 + i * w * 0.2, cy - h * 0.5]], a.c2); for (let i = 0; i < 4; i++) poly(ctx, [[-w * 0.5 + i * w * 0.3, cy + h * 0.1], [-w * 0.45 + i * w * 0.3, cy + h * 0.6], [-w * 0.3 + i * w * 0.3, cy + h * 0.15]], a.c2); }
+  else if (has('gila')) for (let i = 0; i < 12; i++) ball(ctx, -w * 0.7 + (i % 6) * w * 0.27, cy - h * 0.2 + Math.floor(i / 6) * h * 0.4, h * 0.14, a.c2, 0);
+  else if (gecko) for (let i = 0; i < 8; i++) ball(ctx, -w * 0.6 + (i % 4) * w * 0.35, cy - h * 0.2 + Math.floor(i / 4) * h * 0.45, h * 0.13, a.c2, 0);
   else for (let i = 0; i < 5; i++) stroke(ctx, [[-w * 0.6 + i * w * 0.28, cy - h * 0.5], [-w * 0.55 + i * w * 0.28, cy]], a.c2, Math.max(1, h * 0.18));
   leg(w * 0.4, Math.PI, false); leg(-w * 0.6, 0, false);
   // head
@@ -52,8 +59,32 @@ export function reptile(a: A): void {
   } else {
     blob(ctx, [[hx - w * 0.3, hy - h * 0.4], [hx + w * 0.2, hy - h * 0.45], [hx + w * 0.75, hy - h * 0.15], [hx + w * 0.75, hy + h * 0.2], [hx + w * 0.1, hy + h * 0.4], [hx - w * 0.3, hy + h * 0.3]], a.c1, 'rgba(0,0,0,0.2)');
     if (has('iguana', 'dragon')) { poly(ctx, [[hx - w * 0.2, hy + h * 0.3], [hx + w * 0.1, hy + h * 1.0], [hx + w * 0.2, hy + h * 0.35]], a.c2); }
-    if (has('frill')) { for (let i = 0; i < 7; i++) { const an = -Math.PI * 0.9 + i * 0.4; stroke(ctx, [[hx - w * 0.1, hy], [hx - w * 0.1 + Math.cos(an) * w * 0.7, hy + Math.sin(an) * w * 0.7]], a.c2, Math.max(1.5, h * 0.3)); } }
-    eye(a, hx + w * 0.25, hy - h * 0.2, Math.max(1, h * 0.17), '#111', '#e8c040');
+    if (has('frill')) {
+      // a big fan of skin round the neck, ribbed
+      const fx = hx - w * 0.15;
+      const fan: Array<[number, number]> = [[fx, hy + h * 0.2]];
+      for (let i = 0; i <= 8; i++) { const an = -Math.PI * 0.05 - i * (Math.PI * 1.25 / 8) + Math.PI * 0.1; const rad = w * (0.95 + (i % 2) * 0.12); fan.push([fx + Math.cos(an) * rad * 0.8 - w * 0.1, hy - h * 0.1 + Math.sin(an) * rad * 1.05]); }
+      poly(ctx, fan, a.c2, 'rgba(0,0,0,0.25)');
+      for (let i = 1; i < fan.length; i += 2) stroke(ctx, [[fx, hy], fan[i]], shade(a.c2, 0.7), 0.9);
+      oval(ctx, fx, hy, w * 0.25, h * 0.45, a.c1, 0);
+    }
+    if (beard) {
+      // wide head with a spiky beard under the chin
+      oval(ctx, hx - w * 0.1, hy + h * 0.05, w * 0.4, h * 0.6, a.c1, 0);
+      for (let i = 0; i < 5; i++) poly(ctx, [[hx - w * 0.3 + i * w * 0.17, hy + h * 0.3], [hx - w * 0.28 + i * w * 0.17, hy + h * 0.95], [hx - w * 0.18 + i * w * 0.17, hy + h * 0.32]], shade(a.c1, 0.65));
+      for (let i = 0; i < 4; i++) poly(ctx, [[hx - w * 0.35, hy - h * 0.3 + i * h * 0.15], [hx - w * 0.6, hy - h * 0.2 + i * h * 0.18], [hx - w * 0.3, hy - h * 0.15 + i * h * 0.15]], a.c2);
+    }
+    if (has('iguana')) {
+      // a big round jowl scale and a loose dewlap
+      ball(ctx, hx - w * 0.1, hy + h * 0.05, h * 0.3, shade(a.c1, 1.1), 0.1);
+      blob(ctx, [[hx - w * 0.25, hy + h * 0.3], [hx + w * 0.3, hy + h * 0.45], [hx + w * 0.1, hy + h * 1.5], [hx - w * 0.3, hy + h * 1.1]], mix(a.c1, a.c2, 0.4), 'rgba(0,0,0,0.2)');
+    }
+    if (devil) {
+      poly(ctx, [[hx - w * 0.1, hy - h * 0.35], [hx - w * 0.2, hy - h * 1.2], [hx + w * 0.15, hy - h * 0.4]], a.c2);
+      poly(ctx, [[hx + w * 0.15, hy - h * 0.4], [hx + w * 0.35, hy - h * 1.0], [hx + w * 0.4, hy - h * 0.3]], a.c2);
+    }
+    eye(a, hx + w * 0.25, hy - h * 0.2, Math.max(1, h * (gecko ? 0.28 : 0.17)), '#111', '#e8c040');
+    if (gecko) for (const fx of [w * 0.4, w * 0.85]) ball(ctx, fx, -0.8, h * 0.18, shade(a.c1, 0.7), 0);
     if (has('komodo', 'monitor', 'gecko', 'lizard') && !a.sleep) { const f = Math.sin(a.t * 6) > 0.3 ? 1 : 0; if (f) { stroke(ctx, [[hx + w * 0.75, hy + h * 0.05], [hx + w * 1.05, hy + h * 0.05]], '#d83a50', 1); poly(ctx, [[hx + w * 1.05, hy + h * 0.05], [hx + w * 1.2, hy - h * 0.05], [hx + w * 1.2, hy + h * 0.15]], '#d83a50'); } }
     stroke(ctx, [[hx + w * 0.7, hy + h * 0.15], [hx + w * 0.2, hy + h * 0.2]], 'rgba(0,0,0,0.4)', 0.8);
   }
