@@ -209,7 +209,9 @@ const top = (game) => Math.max(...Object.values(GAMES[game]).map((b) => b[1]));
       for (let i = 0; i < 20 && (await page.locator('.su-cell:not(.fixed):empty').count()); i++) await page.locator('[data-action="hint"]').click();
       check('hints lead to the answer', await nextQuestion(0).then(() => true).catch(() => false));
 
-      const q = await openAt('mirror', 4);
+      // some questions of the later steps are counting questions (a choice): open again until one has squares to fill
+      let q = await openAt('mirror', 4);
+      for (let again = 0; again < 30 && q.kind === 'choice'; again++) q = await openAt('mirror', 4);
       const wanted = String(q.correct).slice(7).split(' ').map((c) => c.split(',').map(Number));
       // drag over the squares in a row
       const rows = new Map();
