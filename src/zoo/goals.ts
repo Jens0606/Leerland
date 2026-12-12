@@ -15,8 +15,10 @@ export interface Goal {
 }
 
 const GOALS_LIST: Goal[] = [];
+/** Goals pay about half of what the first draft paid: learning stays the main income, goals are the treat. */
+const GOAL_SCALE = 0.5;
 function G(id: string, af: string, en: string, dollars: number, progress: Goal['progress']): void {
-  GOALS_LIST.push({ id, name: { af, en }, dollars, progress });
+  GOALS_LIST.push({ id, name: { af, en }, dollars: Math.max(20, Math.round((dollars * GOAL_SCALE) / 10) * 10), progress });
 }
 const kinds = (zoo: Zoo, id: string): number => zoo.items.filter((i) => i.kind === id).length;
 const tagged = (zoo: Zoo, ...tags: string[]): number => zoo.items.filter((i) => tags.includes(ITEM.get(i.kind)?.tag ?? '')).length;

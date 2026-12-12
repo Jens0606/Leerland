@@ -105,13 +105,16 @@ export interface Item {
 interface Extra { fee?: number; fx?: Fx; time?: number; spots?: number; appeal?: number; solid?: boolean; upkeep?: number; stars?: number; af?: string; en?: string; wet?: boolean }
 const ITEMS_LIST: Item[] = [];
 const ART_BY_ID = new Map(ART_ITEMS.map((a) => [a.id, a]));
+/** What guests pay at stalls and rides, against the first draft of the prices (learning pays most of what a zoo costs). */
+const FEE_SCALE = 0.75;
+
 /** Every item is one picture of the art part (same id): the name and the footprint come from there. */
 function I(id: string, cat: Cat, price: number, tag: Tag, x: Extra = {}): void {
   const a = ART_BY_ID.get(id);
   if (!a) throw new Error(`zoo catalogue: no art for ${id}`);
   ITEMS_LIST.push({
     id, cat, name: N(x.af ?? a.af, x.en ?? a.en), w: a.w, h: a.h, price, upkeep: x.upkeep ?? Math.max(0, Math.round(price / 90)), stars: x.stars ?? 0, tag,
-    fee: x.fee ?? 0, fx: x.fx ?? {}, time: x.time ?? 6, spots: x.spots ?? 1, appeal: x.appeal ?? 0, solid: x.solid ?? true, building: a.kind === 'building', wet: x.wet ?? false,
+    fee: x.fee ? Math.max(1, Math.round(x.fee * FEE_SCALE)) : 0, fx: x.fx ?? {}, time: x.time ?? 6, spots: x.spots ?? 1, appeal: x.appeal ?? 0, solid: x.solid ?? true, building: a.kind === 'building', wet: x.wet ?? false,
   });
 }
 

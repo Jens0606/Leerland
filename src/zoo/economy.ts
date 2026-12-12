@@ -133,12 +133,17 @@ export function ratingOf(zoo: Zoo, f: Facts = factsOf(zoo)): Rating {
 
 // ----- guests, price and value -----
 
+/** What a guest will pay grows slowly once a zoo is big: past this, each extra dollar of worth counts a third. */
+const WORTH_KNEE = 12;
+
 /** What the zoo is worth to a guest in dollars: the most they would happily pay at the gate. */
 export function worthOf(zoo: Zoo, f: Facts = factsOf(zoo)): number {
   const sights = Math.log(1 + f.sights / 5) * 7;
   const comfort = 1 + 3 * f.facilities + 2 * f.clean + 2 * f.scenery;
   const fun = zoo.items.reduce((n, it) => n + (ITEM.get(it.kind)?.cat === 'fun' ? 0.8 : 0), 0);
-  return Math.max(2, Math.round((2 + sights + comfort * 0.6 + fun) * (0.75 + 0.1 * zoo.stars) * 10) / 10);
+  // (the gate must not pay more than the learning does: a zoo is built with dollars from activities first)
+  const w = (2 + sights + comfort * 0.6 + fun) * (0.75 + 0.1 * zoo.stars);
+  return Math.max(2, Math.round((w <= WORTH_KNEE ? w : WORTH_KNEE + (w - WORTH_KNEE) * 0.35) * 10) / 10);
 }
 
 const PRICE_CURVE: Array<[number, number]> = [[0, 1.3], [0.5, 1.15], [1, 0.7], [1.5, 0.25], [2, 0.05], [3, 0]];
@@ -165,7 +170,11 @@ export function valueHint(price: number, worth: number): Value {
 /** How many guests come on a day at the current price (before the zoo is full). */
 export function guestsPerDay(zoo: Zoo, f: Facts = factsOf(zoo), worth: number = worthOf(zoo, f)): number {
   if (f.animals === 0) return 0;
-  const pull = 10 + 4 * f.species + 0.9 * f.animals * (f.happy / 100) + (f.arenas ? 3 * Math.min(4, f.cast) : 0) + 2 * Math.min(3, f.halls);
+  // (each new kind draws fewer guests than the one before after the tenth, so that a big zoo does not pay for itself)
+  const kinds = 4 * Math.min(10, f.species) + 0.9 * Math.max(0, f.species - 10);
+  const raw = 10 + kinds + 0.9 * Math.min(f.animals, 50) * (f.happy / 100) + (f.arenas ? 3 * Math.min(4, f.cast) : 0) + 2 * Math.min(3, f.halls);
+  // a small zoo draws what it always did; past 40 each extra point of pull counts less than half
+  const pull = raw <= 40 ? raw : 40 + (raw - 40) * 0.45;
   const pop = 0.55 + 0.12 * zoo.stars;
   return Math.round(Math.min(160, pull * pop) * priceFactor(zoo.price, worth) * (0.55 + 0.45 * Math.min(1, zoo.mood / 70)));
 }
