@@ -44,7 +44,7 @@ export interface A {
   word: (...words: string[]) => boolean;
 }
 
-export const SIZE_PX = [15, 25, 38, 54];
+export const SIZE_PX = [19, 28, 39, 54];
 
 export function makeA(ctx: Ctx, s: AnimalLook, f: Frame): A {
   const id = s.id;

@@ -13,7 +13,7 @@ export const OCEANIA = build('oceania', [
     'Die voëlbekdier is \'n soogdier wat eiers lê.', 'The platypus is a mammal that lays eggs.'],
   ['tasmanian-devil', 'Tasmaniese duiwel', 'Tasmanian devil', 'forest', 'marsupial', 1, 3, 1, 2, 'meat', 1, 4500, 3, 7, 0, '#2a2523', '#f2eee6',
     'Die Tasmaniese duiwel is die grootste vleisetende buideldier wat vandag leef.', 'The Tasmanian devil is the biggest meat-eating marsupial alive today.'],
-  ['short-beaked-echidna', 'Echidna', 'Short-beaked echidna', 'desert', 'rodent', 1, 2, 1, 1, 'insects', 0, 1800, 2, 7, 0, '#4a3b30', '#d9c7a4',
+  ['short-beaked-echidna', 'Echidna', 'Short-beaked echidna', 'desert', 'spiny', 1, 2, 1, 1, 'insects', 0, 1800, 2, 7, 0, '#4a3b30', '#d9c7a4',
     "'n Echidna is 'n soogdier met stekels wat eiers lê.", 'An echidna is a spiny mammal that lays eggs.'],
   ['sugar-glider', 'Suikerswewer', 'Sugar glider', 'forest', 'marsupial', 1, 1, 3, 5, 'both', 0, 500, 1, 8, 0, '#9fa3a8', '#efece6',
     "Suikerswewers sweef tot 50 meter ver tussen bome met 'n velvlies.", 'Sugar gliders glide up to 50 metres between trees using a flap of skin.'],

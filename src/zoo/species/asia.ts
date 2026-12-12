@@ -93,7 +93,7 @@ export const ASIA = build('asia', [
     'In Japan bring die rooikroon-kraanvoël geluk. Hy dans selfs in die sneeu.', 'In Japan the red-crowned crane is a symbol of luck. It even dances in the snow.'],
   ['markhor', 'Markhor', 'Markhor', 'rock', 'hoofed', 2, 5, 3, 6, 'plants', 0, 1900, 2, 8, 0, '#b8a080', '#f2ece0',
     'Die markhor is Pakistan se nasionale dier en het horings wat soos kurktrekkers draai.', 'The markhor is the national animal of Pakistan and has horns that twist like corkscrews.'],
-  ['indian-pangolin', 'Indiese ietermagô', 'Indian pangolin', 'savanna', 'reptile', 1, 3, 1, 1, 'insects', 0, 2000, 2, 8, 0, '#8a7a5a', '#b8a888',
+  ['indian-pangolin', 'Indiese ietermagô', 'Indian pangolin', 'savanna', 'armadillo', 1, 3, 1, 1, 'insects', 0, 2000, 2, 8, 0, '#8a7a5a', '#b8a888',
     'Die ietermagô rol in \'n bal op as hy bang is. Sy skubbe is van dieselfde stof as ons naels.', 'The pangolin rolls into a ball when scared. Its scales are made of the same stuff as our nails.'],
   ['gharial', 'Gaviaal', 'Gharial', 'wetland', 'croc', 3, 8, 1, 3, 'fish', 1, 2200, 2, 6, 1, '#7a8a5a', '#4a5a3a',
     'Die gaviaal se lang, dun snoet is perfek om vis in die water te vang.', 'The gharial\'s long, thin snout is perfect for catching fish in the water.'],

@@ -23,7 +23,7 @@ export const AMERICAS = build('americas', [
     'Luiaards beweeg so stadig dat daar alge in hul pels groei.', 'Sloths move so slowly that algae grows in their fur.'],
   ['giant-anteater', 'Reuse-miereter', 'Giant anteater', 'grass', 'pig', 3, 6, 1, 1, 'insects', 0, 3800, 3, 7, 0, '#6f6258', '#1f1a18',
     "'n Reuse-miereter kan duisende miere per dag met sy lang tong eet.", 'A giant anteater can eat thousands of ants a day with its long tongue.'],
-  ['nine-banded-armadillo', 'Gordeldier', 'Nine-banded armadillo', 'grass', 'rodent', 1, 2, 1, 1, 'insects', 0, 900, 2, 6, 0, '#a89684', '#6a5a4a',
+  ['nine-banded-armadillo', 'Gordeldier', 'Nine-banded armadillo', 'grass', 'armadillo', 1, 2, 1, 1, 'insects', 0, 900, 2, 6, 0, '#a89684', '#6a5a4a',
     'Armadillo beteken "klein gepantserde" in Spaans.', 'Armadillo means "little armoured one" in Spanish.'],
   ['south-american-tapir', 'Suid-Amerikaanse tapir', 'South American tapir', 'jungle', 'pig', 3, 6, 1, 2, 'plants', 0, 3300, 3, 6, 1, '#5a4a40', '#e0d6c8',
     "'n Tapir gebruik sy kort slurp soos 'n snorkel as hy swem.", 'A tapir uses its short trunk like a snorkel when it swims.'],

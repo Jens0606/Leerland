@@ -21,7 +21,7 @@ export interface Species {
   stars: 0|1|2|3|4|5;       // zoo rating needed to unlock
   needsWater: boolean;
   colours: [string,string]; // body colour, accent (for the code-drawn sprite)
-  shape: string;            // sprite family: 'cat','bigcat','bear','hoofed','tall','elephant','rhino','hippo','primate','bird','bigbird','waterbird','penguin','reptile','snake','croc','turtle','fish','shark','dolphin','seal','rodent','marsupial','bat','frog','insect','sloth','camel','pig','dog','otter','ape' ...
+  shape: string;            // sprite family: 'cat','bigcat','bear','hoofed','tall','elephant','rhino','hippo','primate','bird','bigbird','waterbird','penguin','reptile','snake','croc','turtle','fish','shark','dolphin','whale','seal','manatee','jelly','octopus','starfish','seahorse','ray','spider','armadillo','spiny','rodent','marsupial','bat','frog','insect','sloth','camel','pig','dog','otter','ape' ...
   funAf: string; funEn: string; // one fun fact, 1–2 short sentences, true
   caps?: string;            // optional link to the CAPS animals/habitats topic
 }

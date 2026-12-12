@@ -24,7 +24,7 @@ export const NORTH_AMERICA = build('americas', [
   // ---- one star
   ['gray-fox', 'Grys vos', 'Grey fox', 'forest', 'dog', 1, 3, 1, 2, 'both', 1, 500, 1, 6, 0, '#8a8a8e', '#c8703a',
     'Die grys vos kan in bome klim, iets wat die meeste honde nie kan doen nie.', 'The grey fox can climb trees, something most members of the dog family cannot do.'],
-  ['north-american-porcupine', 'Noord-Amerikaanse ystervark', 'North American porcupine', 'forest', 'rodent', 1, 2, 1, 1, 'plants', 0, 450, 1, 6, 0, '#4a3a2c', '#e8dcc0',
+  ['north-american-porcupine', 'Noord-Amerikaanse ystervark', 'North American porcupine', 'forest', 'spiny', 1, 2, 1, 1, 'plants', 0, 450, 1, 6, 0, '#4a3a2c', '#e8dcc0',
     'Hierdie ystervark het omtrent 30 000 stekels. Hy klim ook in bome.', 'This porcupine has about 30,000 quills. It also climbs trees.'],
   ['white-tailed-deer', 'Witstertbok', 'White-tailed deer', 'forest', 'hoofed', 2, 4, 2, 5, 'plants', 0, 600, 1, 7, 0, '#a8703c', '#f8f0e0',
     'As die witstertbok skrik, lig hy sy wit stert as waarskuwing vir die ander.', 'When a white-tailed deer is startled, it raises its white tail as a warning to the others.'],

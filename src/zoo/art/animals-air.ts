@@ -92,12 +92,13 @@ export function bat(a: A): void {
 export function insect(a: A): void {
   const { ctx, L } = a;
   const has = a.has;
-  const r = L * 0.42;
+  const r = L * 0.5;
   const t = a.t;
   const crawl = a.walk;
   const wob = crawl ? Math.sin(t * 12) : 0;
   const base = -L * 0.12;
-  const kind = has('butterfly', 'moth') ? 'butterfly' : has('bee', 'wasp', 'hornet') ? 'bee' : has('ladybird', 'ladybug') ? 'lady' : has('dragonfly') ? 'dragon' : has('mantis') ? 'mantis' : has('scorpion') ? 'scorpion' : has('spider', 'tarantula') ? 'spider' : has('ant', 'termite') ? 'ant' : has('stick') ? 'stick' : has('caterpillar') ? 'cater' : has('cricket', 'grasshopper', 'locust') ? 'hopper' : 'beetle';
+  const W = a.word;
+  const kind = W('butterfly', 'moth', 'morpho') ? 'butterfly' : W('bee', 'wasp', 'hornet') ? 'bee' : W('ladybird', 'ladybug') ? 'lady' : W('dragonfly') ? 'dragon' : W('mantis') ? 'mantis' : W('millipede') ? 'milli' : W('ant', 'termite') ? 'ant' : W('stick') ? 'stick' : W('caterpillar') ? 'cater' : W('cricket', 'grasshopper', 'locust') ? 'hopper' : 'beetle';
   groundShadow(a, r * 1.3, 0, 0.16);
   const legs6 = (y: number, len: number, col: string, n = 3) => {
     for (let i = 0; i < n; i++) {
@@ -112,7 +113,7 @@ export function insect(a: A): void {
       const cy = -L * (a.sleep ? 0.2 : 0.7) - (a.sleep ? 0 : Math.sin(t * 2) * 3);
       if (!a.sleep) { ctx.fillStyle = 'rgba(20,30,10,0.18)'; ctx.beginPath(); ctx.ellipse(0, 0, r, r * 0.35, 0, 0, 6.3); ctx.fill(); }
       for (const [dy, k, col] of [[-1, 1, a.c1], [1, 0.8, a.c2]] as const) {
-        const w = Math.max(0.15, fl);
+        const w = Math.max(0.55, fl);
         blob(ctx, [[0, cy], [-r * 0.8 * w, cy - r * 1.2 * k * (dy < 0 ? 1 : -0.7)], [-r * 1.6 * w, cy - r * 0.8 * k * (dy < 0 ? 1 : -0.9)], [-r * 1.3 * w, cy + r * 0.1], [-r * 0.5 * w, cy + r * 0.2]], col, 'rgba(0,0,0,0.3)');
         blob(ctx, [[0, cy], [r * 0.8 * w, cy - r * 1.2 * k * (dy < 0 ? 1 : -0.7)], [r * 1.6 * w, cy - r * 0.8 * k * (dy < 0 ? 1 : -0.9)], [r * 1.3 * w, cy + r * 0.1], [r * 0.5 * w, cy + r * 0.2]], shade(col, 0.95), 'rgba(0,0,0,0.3)');
         if (dy < 0) { ball(ctx, -r * 0.8 * w, cy - r * 0.6, r * 0.18, '#fff', 0); ball(ctx, r * 0.8 * w, cy - r * 0.6, r * 0.18, '#fff', 0); }
@@ -162,24 +163,16 @@ export function insect(a: A): void {
       for (const x of [-0.8, -0.3, 0.1]) stroke(ctx, [[x * r, base - r * 0.5], [x * r - r * 0.3, base]], a.c1, 1);
       return;
     }
-    case 'scorpion': {
-      for (let i = 0; i < 5; i++) { const p = i / 4; ball(ctx, -r * 0.6 - p * r * 0.5, base - r * 0.4 - Math.sin(p * 3) * r * 0.9 - p * r * 0.9, r * 0.2 * (1 - p * 0.3), a.c1, 0); }
-      ball(ctx, -r * 1.0, base - r * 2.0, r * 0.22, a.c2, 0);
-      poly(ctx, [[-r * 1.0, base - r * 2.2], [-r * 0.85, base - r * 1.8], [-r * 1.15, base - r * 1.95]], a.c2);
-      oval(ctx, 0, base - r * 0.35, r * 0.8, r * 0.35, a.c1);
-      for (const dy of [-0.15, 0.15]) { stroke(ctx, [[r * 0.6, base - r * 0.4], [r * 1.2, base - r * 0.6 + dy * r]], a.c1, r * 0.18); ball(ctx, r * 1.35, base - r * 0.6 + dy * r * 2, r * 0.28, a.c2, 0); }
-      legs6(base - r * 0.3, r * 0.7, shade(a.c1, 0.8), 4);
-      return;
-    }
-    case 'spider': {
-      for (let i = 0; i < 4; i++) for (const s of [-1, 1]) {
-        const sw = crawl ? Math.sin(t * 12 + i) * 1.5 : 0;
-        stroke(ctx, [[s * r * 0.2, base - r * 0.7], [s * r * (0.8 + i * 0.25) + sw, base - r * 1.3], [s * r * (1.3 + i * 0.3) + sw, 0]], '#2a2018', Math.max(0.8, L * 0.04));
+    case 'milli': {
+      for (let i = 0; i < 12; i++) {
+        const x = -r * 1.7 + i * r * 0.32;
+        const y = base - r * 0.35 - Math.max(0, Math.sin(t * 6 - i * 0.6)) * (crawl ? 2 : 0.6);
+        for (const s2 of [0, 1]) stroke(ctx, [[x, y], [x - 1 + s2 * 2, 0]], '#8a4a2a', 0.8);
+        ball(ctx, x, y, r * 0.34, i % 2 ? a.c1 : shade(a.c1, 1.2), 0.12);
       }
-      oval(ctx, -r * 0.5, base - r * 0.7, r * 0.7, r * 0.6, a.c1);
-      oval(ctx, -r * 0.5, base - r * 0.7, r * 0.3, r * 0.2, a.c2);
-      ball(ctx, r * 0.4, base - r * 0.7, r * 0.34, shade(a.c1, 0.85), 0);
-      for (const dx of [0.5, 0.65]) ball(ctx, r * dx, base - r * 0.9, 0.9, '#fff', 0);
+      ball(ctx, r * 2.1, base - r * 0.4, r * 0.34, shade(a.c1, 0.8), 0.1);
+      stroke(ctx, [[r * 2.3, base - r * 0.6], [r * 2.7, base - r * 0.95]], '#3a2a1a', 0.8);
+      eye(a, r * 2.2, base - r * 0.48, 0.9);
       return;
     }
     case 'ant': {
@@ -216,6 +209,8 @@ export function insect(a: A): void {
     default: {
       // beetle
       const hornB = has('rhino', 'hercules', 'stag', 'goliath');
+      const cicada = has('cicada');
+      const glow = has('firefly');
       legs6(base - r * 0.3, r * 0.8, '#1a1410');
       oval(ctx, -r * 0.1, base - r * 0.55, r * 1.0, r * 0.65, a.c1, 0, 'rgba(0,0,0,0.3)');
       stroke(ctx, [[-r * 0.1, base - r * 1.2], [-r * 0.1, base - r * 0.1]], 'rgba(0,0,0,0.35)', 1);
@@ -224,6 +219,8 @@ export function insect(a: A): void {
       if (hornB) stroke(ctx, [[r * 1.1, base - r * 0.65], [r * 1.6, base - r * 1.3], [r * 1.4, base - r * 1.7]], a.c2, r * 0.15);
       else stroke(ctx, [[r * 1.2, base - r * 0.55], [r * 1.7, base - r * 0.95]], '#1a1410', 0.9);
       eye(a, r * 1.08, base - r * 0.52, 0.9, '#fff');
+      if (cicada) oval(ctx, -r * 0.3, base - r * 1.0, r * 1.0, r * 0.28, 'rgba(210,235,225,0.7)', -0.15, 'rgba(0,0,0,0.25)');
+      if (glow) { ctx.save(); ctx.globalAlpha = 0.55 + Math.sin(t * 4) * 0.35; ball(ctx, -r * 1.1, base - r * 0.45, r * 0.5, '#f4f070', 0); ctx.restore(); }
     }
   }
 }

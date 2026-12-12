@@ -39,7 +39,7 @@ function run(fn: (c: CanvasRenderingContext2D) => void): void {
 
 describe('zoo art', () => {
   it('has every animal family', () => {
-    const want = 'cat bigcat bear hoofed tall elephant rhino hippo primate ape bird bigbird waterbird penguin reptile snake croc turtle fish shark dolphin seal rodent marsupial bat frog insect sloth camel pig dog otter'.split(' ');
+    const want = 'cat bigcat bear hoofed tall elephant rhino hippo primate ape bird bigbird waterbird penguin reptile snake croc turtle fish shark dolphin seal rodent marsupial bat frog insect sloth camel pig dog otter whale jelly octopus starfish seahorse ray manatee spider armadillo spiny'.split(' ');
     for (const w of want) expect(FAMILIES[w], w).toBeTypeOf('function');
   });
 

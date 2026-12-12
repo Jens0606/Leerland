@@ -2,7 +2,7 @@ import { build } from './make';
 
 export const EUROPE = build('europe', [
   // ---- starters ($150 or less)
-  ['european-hedgehog', 'Europese krimpvarkie', 'European hedgehog', 'forest', 'rodent', 1, 1, 1, 1, 'insects', 0, 90, 0, 9, 0, '#8a6a4a', '#e8d8b8',
+  ['european-hedgehog', 'Europese krimpvarkie', 'European hedgehog', 'forest', 'spiny', 1, 1, 1, 1, 'insects', 0, 90, 0, 9, 0, '#8a6a4a', '#e8d8b8',
     'Die krimpvarkie rol hom in \'n bal op as hy bang is. Hy het ongeveer 5 000 stekels.', 'A hedgehog rolls into a ball when it is scared. It has about 5,000 spines.'],
   ['red-squirrel', 'Rooi eekhoring', 'Red squirrel', 'forest', 'rodent', 1, 1, 1, 2, 'plants', 0, 100, 0, 8, 0, '#b8602c', '#f4ead4',
     'Die rooi eekhoring begrawe neute vir die winter en vind nie almal weer nie. So plant hy nuwe bome.', 'A red squirrel buries nuts for the winter and does not find them all again. That is how it plants new trees.'],

@@ -6,7 +6,8 @@ const GROUPS: Species['group'][] = ['africa', 'asia', 'europe', 'oceania', 'amer
 const HABITATS = ['savanna', 'forest', 'jungle', 'desert', 'arctic', 'ocean', 'wetland', 'grass', 'rock', 'aviary', 'reptile', 'farm'];
 const DIETS = ['meat', 'plants', 'fish', 'both', 'insects', 'nectar'];
 const SHAPES = ['cat', 'bigcat', 'bear', 'hoofed', 'tall', 'elephant', 'rhino', 'hippo', 'primate', 'ape', 'bird', 'bigbird', 'waterbird', 'penguin',
-  'reptile', 'snake', 'croc', 'turtle', 'fish', 'shark', 'dolphin', 'seal', 'rodent', 'marsupial', 'bat', 'frog', 'insect', 'sloth', 'camel', 'pig', 'dog', 'otter'];
+  'reptile', 'snake', 'croc', 'turtle', 'fish', 'shark', 'dolphin', 'seal', 'rodent', 'marsupial', 'bat', 'frog', 'insect', 'sloth', 'camel', 'pig', 'dog', 'otter',
+  'whale', 'jelly', 'octopus', 'starfish', 'seahorse', 'ray', 'manatee', 'spider', 'armadillo', 'spiny'];
 const MIN_PER_GROUP: Record<string, number> = { africa: 30, asia: 40, europe: 30, oceania: 12, americas: 40, polar: 12, ocean: 15, birds: 20, reptiles: 15, farm: 12, insects: 12 };
 // Names that are genuinely the same in Afrikaans and English.
 const SAME_NAME_OK = new Set(['koala', 'jaguar', 'boomslang', 'dingo', 'kea', 'ocelot', 'walrus', 'axolotl', 'binturong', 'okapi', 'eland', 'gemsbok',
@@ -93,7 +94,7 @@ describe('zoo species data', () => {
       if (s.group === 'polar') expect(s.habitat, s.id).toBe('arctic');
       if (s.group === 'ocean') expect(['ocean', 'rock'], s.id).toContain(s.habitat);
       if (s.group === 'farm') expect(s.habitat, s.id).toBe('farm');
-      if (s.shape === 'fish' || s.shape === 'shark' || s.shape === 'dolphin') expect(s.needsWater, s.id).toBe(true);
+      if (s.shape === 'fish' || s.shape === 'shark' || s.shape === 'dolphin' || s.shape === 'whale' || s.shape === 'ray') expect(s.needsWater, s.id).toBe(true);
       if (s.diet === 'nectar') expect(s.size, s.id).toBe(1);
     }
   });
