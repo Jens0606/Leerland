@@ -444,6 +444,16 @@ export const ZOO_SAY = {
   zooSeason1: P('Somer', 'Summer'),
   zooSeason2: P('Herfs', 'Autumn'),
   zooSeason3: P('Winter', 'Winter'),
+  zooStickerWon: P('Nuwe plakker!', 'New sticker!'),
+  zooRename: P('Verander die naam', 'Change the name'),
+  zooShowTap: P('Tik op ’n skou-arena om die skoutye te sien.', 'Tap a show arena to see the show times.'),
+  zooTodayWeather: P('Vandag se weer', 'Today’s weather'),
+  zooWeatherSun: P('Sonnig', 'Sunny'),
+  zooWeatherCloud: P('Bewolk', 'Cloudy'),
+  zooWeatherRain: P('Reën', 'Rain'),
+  zooWeatherSnow: P('Sneeu', 'Snow'),
+  zooWeatherLeaves: P('Blare waai', 'Falling leaves'),
+  zooWeatherPetals: P('Blomblare waai', 'Blossoms'),
 } satisfies Record<string, Pair>;
 
 export type ZooSayKey = keyof typeof ZOO_SAY;
@@ -454,4 +464,8 @@ export const ZOO_UI = {
   reportZoo: P('Dieretuin', 'Zoo'),
   reportZooLine: P('{stars} sterre, {species} soorte diere, {guests} gaste', '{stars} stars, {species} kinds of animals, {guests} guests'),
   reportZooNone: P('Nog nie begin nie', 'Not started yet'),
+  reportZooName: P('Naam', 'Name'),
+  reportZooStats: P('{days} dae oop, beste dag {best} gaste, meeste gaste op een slag {peak}, {kinds} soorte ooit gehad', '{days} days open, best day {best} guests, most guests at once {peak}, {kinds} kinds ever kept'),
+  reportZooMore: P('{animals} diere gekoop, {healed} genees, {shows} skoue, {goals} doelwitte, {missions} missies', '{animals} animals bought, {healed} healed, {shows} shows, {goals} goals, {missions} missions'),
+  testZooUnlock: P('Maak alles oop (5 sterre)', 'Unlock all (5 stars)'),
 } satisfies Record<string, Pair>;

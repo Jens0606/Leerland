@@ -120,6 +120,7 @@ export async function reportScreen(args: string[]): Promise<Screen> {
       coverage: data.coverageFor(store),
     });
     if (zoo) text += `\n${ui('reportZoo')}: ${zooLine}\n`;
+    if (zoo && zooStarted) text += `${ui('reportZooStats', { days: zoo.day, best: zoo.stats.bestDay, peak: zoo.stats.peakGuests, kinds: new Set(zoo.everKept).size })}\n${ui('reportZooMore', { animals: zoo.stats.animalsBought, healed: zoo.stats.healed, shows: zoo.stats.shows, goals: zoo.goals.length, missions: zoo.missions.length })}\n`;
     box.value = text;
     tabs.replaceChildren(...periods.map((x) => {
       const b = button(x.id === current ? 'seg on' : 'seg', () => {
@@ -138,6 +139,10 @@ export async function reportScreen(args: string[]): Promise<Screen> {
       r.rounds === 0 && r.rows.every((x) => !x.mark) ? h('p', { class: 'empty' }, ui('reportNothing')) : null,
       h('div', { class: 'rc-rows' }, ...r.rows.map((x) => subjectRow(x, data))),
       zoo ? h('p', { class: 'rc-zoo', 'data-started': zooStarted ? 1 : 0, 'data-stars': zoo.bestStars || zoo.stars }, h('strong', {}, `${ui('reportZoo')}: `), zooLine) : null,
+      zoo && zooStarted ? h('div', { class: 'rc-zoo-stats' },
+        zoo.name ? h('p', {}, `${ui('reportZooName')}: ${zoo.name}`) : null,
+        h('p', {}, ui('reportZooStats', { days: zoo.day, best: zoo.stats.bestDay, peak: zoo.stats.peakGuests, kinds: new Set(zoo.everKept).size })),
+        h('p', {}, ui('reportZooMore', { animals: zoo.stats.animalsBought, healed: zoo.stats.healed, shows: zoo.stats.shows, goals: zoo.goals.length, missions: zoo.missions.length }))) : null,
       h('small', {}, ui('reportHint')));
     const scale = h('details', { class: 'caps-note rc-scale' }, h('summary', {}, ui('scaleTitle')),
       h('ul', { class: 'rc-scale-list' }, ...CAPS_BANDS.map((b) => h('li', {}, h('span', { class: `rc-code small code-${b.code}` }, String(b.code)), ` ${b.name[lang()]} ${b.from}–${b.to}%`))),

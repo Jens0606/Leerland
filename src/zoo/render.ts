@@ -10,6 +10,7 @@ import {
 } from './artapi';
 import { FENCE, ITEM, type Item } from './catalogue';
 import { speciesOf } from './data';
+import { seasonOf, type Weather } from './day';
 import { ENTRANCE, key, type Layout } from './layout';
 import { actOf } from './mood';
 import { moves, sprite, stamp, type Sprite } from './sprites';
@@ -44,6 +45,12 @@ export interface Scene {
   lang: 'af' | 'en';
   /** zoomed far out: skip the details */
   far: boolean;
+  /** only a picture: the weather of the day, the season, confetti of a show, whether a show is on, the photo mode (no rings, no floats) */
+  weather?: Weather;
+  season?: 0 | 1 | 2 | 3;
+  confetti?: Array<{ x: number; y: number; born: number }>;
+  showing?: boolean;
+  photo?: boolean;
 }
 
 /** The zoo's ground names and the art part's. */
@@ -62,7 +69,7 @@ export function nightAlpha(minute: number): number {
   return 0;
 }
 
-export const seasonOf = (day: number): 0 | 1 | 2 | 3 => (Math.floor((day - 1) / 10) % 4) as 0 | 1 | 2 | 3;
+export { seasonOf };
 
 function diamond(g: CanvasRenderingContext2D, tx: number, ty: number, w = 1, h = 1): void {
   const a = toIso(tx, ty);
@@ -380,8 +387,9 @@ export function renderZoo(g: CanvasRenderingContext2D, s: Scene, dpr: number): v
       const pose = moving ? 'walk' : sleepy && !(s.selected?.type === 'animal' && s.selected.id === a.id) ? 'sleep' : eating ? 'eat' : 'idle';
       drawAnimalCached(g, sp, pose, s.t + a.id * 0.37, c.x, c.y, sc, a.dir < 0, cam.zoom > 1.25);
       if (s.selected?.type === 'animal' && s.selected.id === a.id) ring(g, c.x, c.y, 16 + sp.size * 3, '#ffeb3b');
+      if (a.name && !far && (cam.zoom >= 1.2 || (s.selected?.type === 'animal' && s.selected.id === a.id))) label(g, c.x, c.y + 14, a.name, '#6a4b1e');
       if (!far && pose !== 'sleep') {
-        if (a.health < 45) drawBubble(g, 'sick', c.x, c.y - 26 - sp.size * 9, 1, s.t);
+        if (a.health < 45 || a.ill) drawBubble(g, 'sick', c.x, c.y - 26 - sp.size * 9, 1, s.t);
         else if (a.food < 30) drawBubble(g, 'hungry', c.x, c.y - 26 - sp.size * 9, 1, s.t);
       }
     } });
@@ -471,8 +479,19 @@ export function renderZoo(g: CanvasRenderingContext2D, s: Scene, dpr: number): v
       g.fillText(`$${b.price}`, c.x, c.y);
     }
   }
+  // the show: confetti over the arena
+  if (s.confetti && s.confetti.length) {
+    for (let i = s.confetti.length - 1; i >= 0; i--) if (s.t - s.confetti[i].born > 4) s.confetti.splice(i, 1);
+    const cols = ['#ef5350', '#ffca28', '#66bb6a', '#42a5f5', '#ab47bc'];
+    s.confetti.forEach((c, i) => {
+      const age = s.t - c.born;
+      const q = toIso(c.x, c.y);
+      g.fillStyle = cols[i % cols.length];
+      g.fillRect(q.x + Math.sin(age * 4 + i) * 14, q.y - 70 + age * 26, 5, 3);
+    });
+  }
   // floating text (money)
-  for (const f of s.floats) {
+  for (const f of s.photo ? [] : s.floats) {
     const age = (s.t - f.born) / f.life;
     const c = toIso(f.x, f.y);
     g.globalAlpha = Math.max(0, 1 - age);
@@ -492,6 +511,14 @@ export function renderZoo(g: CanvasRenderingContext2D, s: Scene, dpr: number): v
   const tint = ['rgba(150,255,150,0.03)', 'rgba(255,225,110,0.05)', 'rgba(210,120,40,0.07)', 'rgba(170,205,255,0.1)'][season];
   g.fillStyle = tint;
   g.fillRect(0, 0, size.w, size.h);
+  // dusk and dawn: a warm glow
+  const m = zoo.minute;
+  const glow = m >= 17 * 60 && m < 19.5 * 60 ? Math.min(1, (m - 17 * 60) / 60) * Math.min(1, (19.5 * 60 - m) / 45) : m >= 5 * 60 && m < 7.5 * 60 ? Math.min(1, (m - 5 * 60) / 45) * Math.min(1, (7.5 * 60 - m) / 60) : 0;
+  if (glow > 0.01) {
+    g.fillStyle = `rgba(255,150,60,${glow * 0.14})`;
+    g.fillRect(0, 0, size.w, size.h);
+  }
+  weatherFx(g, s);
   const na = nightAlpha(zoo.minute);
   if (na > 0.01) {
     g.fillStyle = `rgba(12,20,60,${na})`;
@@ -512,6 +539,44 @@ export function renderZoo(g: CanvasRenderingContext2D, s: Scene, dpr: number): v
     }
     g.globalCompositeOperation = 'source-over';
   }
+}
+
+/** Only a picture: a few drifting specks for the weather (around forty, so a phone does not mind). */
+function weatherFx(g: CanvasRenderingContext2D, s: Scene): void {
+  const w = s.weather;
+  if (!w || w === 'sun') return;
+  const { w: W, h: H } = s.size;
+  if (w === 'cloud') {
+    g.fillStyle = 'rgba(90,100,120,0.07)';
+    g.fillRect(0, 0, W, H);
+    return;
+  }
+  const n = w === 'rain' ? 46 : 32;
+  if (w === 'rain') {
+    g.fillStyle = 'rgba(60,80,120,0.07)';
+    g.fillRect(0, 0, W, H);
+    g.strokeStyle = 'rgba(190,215,255,0.7)';
+    g.lineWidth = 1.5;
+    g.beginPath();
+  }
+  for (let i = 0; i < n; i++) {
+    const sp = 0.4 + ((i * 37) % 10) / 14;
+    const x0 = ((i * 97.3) % 1) * 0 + ((i * 131) % 997) / 997 * W;
+    const y = ((s.t * (w === 'rain' ? 380 : 60) * sp + ((i * 53) % 541) / 541 * H) % (H + 20)) - 10;
+    if (w === 'rain') {
+      const x = (x0 - y * 0.15 + W) % W;
+      g.moveTo(x, y);
+      g.lineTo(x - 3, y + 10);
+      continue;
+    }
+    const x = (x0 + Math.sin(s.t * 1.3 + i) * 18 + W) % W;
+    g.fillStyle = w === 'snow' ? 'rgba(255,255,255,0.9)' : w === 'leaves' ? (i % 2 ? 'rgba(214,120,40,0.9)' : 'rgba(180,70,30,0.9)') : (i % 2 ? 'rgba(255,182,205,0.95)' : 'rgba(255,230,240,0.95)');
+    g.beginPath();
+    if (w === 'snow') g.arc(x, y, 2.2, 0, Math.PI * 2);
+    else g.ellipse(x, y, 4, 2.2, s.t + i, 0, Math.PI * 2);
+    g.fill();
+  }
+  if (w === 'rain') g.stroke();
 }
 
 /** A gate in a fence: two posts and a bar over the opening, between two points on the ground. */

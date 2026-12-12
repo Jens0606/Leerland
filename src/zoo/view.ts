@@ -12,7 +12,7 @@ import { button, h, icon, pic } from '../ui/dom';
 import { testToolsButton } from '../ui/testtools';
 import { say } from '../voice/player';
 import {
-  brushId, brushPrice, buyAnimal, buyLand, fire, hire, isOpen, landForSale, lineTiles, paint, place, quote, removeItem, research, researchPrice, ringTiles, sellAnimal, sellValue, setPrice, starsFor, canPlace,
+  brushId, brushPrice, buildPlan, buyAnimal, buyLand, fire, hire, nameAnimal, nameZoo, planRect, quotePlan, isOpen, landForSale, lineTiles, paint, place, quote, removeItem, research, researchPrice, ringTiles, sellAnimal, sellValue, setPrice, starsFor, canPlace,
   type Brush, type Done, type Why,
 } from './actions';
 import {
@@ -20,8 +20,16 @@ import {
 } from './catalogue';
 import { SPECIES, speciesOf } from './data';
 import { costsPerDay, ratingOf, valueHint, STAR_AT } from './economy';
-import { goalStates } from './goals';
-import { HEAL_COST, analyse, catchUp, feedEnclosure, healEnclosure, newParty, stepZoo, fastForward, thoughtOf, DAY_SECONDS, type Ev } from './sim';
+import { goalStates, nextGoals } from './goals';
+import { History } from './history';
+import { MISSIONS, checkMissions, currentMission, missionCount, skipMissions, type Mission } from './missions';
+import { starPlan, type StarPart } from './stars';
+import { animalOfDay, seasonOf, weatherOf, type Weather } from './day';
+import { giveSticker } from './rewards';
+import { saveProfile } from '../db';
+import { stickerArt } from '../ui/sticker-art';
+import { SHOW_LENGTH, SHOW_TIMES, PLANS, PLAN, canPerform } from './catalogue';
+import { HEAL_COST, analyse, catchUp, feedEnclosure, healEnclosure, newParty, nextShow, showOn, stepZoo, fastForward, thoughtOf, DAY_SECONDS, type Ev } from './sim';
 import { actOf, summarise, topNeed, type Fix } from './mood';
 import { drawBubble, drawEmoji } from './artapi';
 import { animalsIn, type Needs } from './habitat';
@@ -37,7 +45,9 @@ type Mode =
   | { type: 'brush'; brush: Brush; shape: Shape; shapes: Shape[] }
   | { type: 'place'; kind: string; x: number; y: number }
   | { type: 'animal'; sp: string }
-  | { type: 'land' };
+  | { type: 'land' }
+  | { type: 'plan'; id: string }
+  | { type: 'photo' };
 
 const name = (x: { name: Record<'af' | 'en', string> }) => x.name[lang()];
 const spName = (s: Species) => (lang() === 'af' ? s.af : s.en);
@@ -81,7 +91,7 @@ export async function zooScreen(): Promise<Screen> {
   let still = false;
   let panOnly = false;
   let selected: Selection | null = null;
-  const undos: Array<{ label: string; undo: () => void }> = [];
+  const hist = new History();
   const floats: Floater[] = [];
   let t0 = 0;
 
@@ -102,7 +112,10 @@ export async function zooScreen(): Promise<Screen> {
   // ----- the frame -----
 
   const dollarChip = button('pill farm-chip zoo-chip dollar-chip', () => void say(t('zooDollars')));
-  const starChip = button('pill farm-chip zoo-chip star-chip', () => stats('numbers'));
+  const starChip = button('pill farm-chip zoo-chip star-chip', () => starPanel());
+  starChip.dataset.action = 'stars';
+  const nameChip = button('pill zoo-name-chip', () => namePanel());
+  nameChip.dataset.action = 'name-zoo';
   const clockChip = button('pill farm-chip zoo-chip clock-chip', () => void say(t('zooClock')));
   const moodChip = button('pill farm-chip zoo-chip mood-chip', () => moodPanel());
   moodChip.dataset.action = 'mood';
@@ -129,7 +142,12 @@ export async function zooScreen(): Promise<Screen> {
     speedChip.textContent = `×${speed}`;
   }, '×1');
   speedChip.dataset.action = 'speed';
-  stage.append(h('div', { class: 'farm-zooms' }, zoomIn, zoomOut, fitBtn), banner, h('div', { class: 'zoo-corner' }, priceChip, speedChip));
+  const weatherTag = h('span', { class: 'zoo-weather-tag' });
+  const shutter = button('round primary zoo-shutter', () => takePhoto(), pic('camera'));
+  shutter.dataset.action = 'shutter';
+  shutter.setAttribute('aria-label', t('zooPhoto'));
+  const photoBar = h('div', { class: 'zoo-photobar', hidden: true }, h('span', { class: 'photo-hint' }, t('zooPhotoHint')), shutter, (() => { const b = button('pill act', () => leaveMode(), t('zooPhotoDone')); b.dataset.action = 'photo-done'; return b; })());
+  stage.append(h('div', { class: 'farm-zooms' }, zoomIn, zoomOut, fitBtn), banner, photoBar, h('div', { class: 'zoo-corner' }, nameChip, priceChip, speedChip, weatherTag));
   const testBtn = testToolsButton(() => refresh(), undefined, () => zoo);
   if (testBtn) {
     testBtn.classList.add('test-float');
@@ -188,7 +206,7 @@ export async function zooScreen(): Promise<Screen> {
     box.addEventListener('click', () => box.remove());
     toasts.append(box);
     while (toasts.children.length > 3) toasts.firstElementChild?.remove();
-    setTimeout(() => box.remove(), 4500);
+    setTimeout(() => box.remove(), cls.includes('zoo-aotd') ? 11000 : 4500);
   }
   const floatAt = (x: number, y: number, text: string, colour = '#ffd54f') => floats.push({ x, y, born: t0, life: 1.6, text, colour });
   const L = (): Layout => layoutOf(zoo);
@@ -221,18 +239,23 @@ export async function zooScreen(): Promise<Screen> {
     toast('zoo-no', pic('prohibited', 'toast-pic'), t(WHY[why]), extra ?? null);
     void say(t(WHY[why]));
   }
-  function done(r: Done, label: string, at?: { x: number; y: number }): boolean {
+  function done(r: Done, label: string, at?: { x: number; y: number }, again?: () => Done): boolean {
     if (!r.ok) {
       fail(r.why);
       return false;
     }
-    undos.push({ label, undo: r.undo });
-    if (undos.length > 40) undos.shift();
+    hist.push({ label, undo: r.undo, redo: again ?? (() => r) });
     touched();
-    sfx('star');
+    sfx(r.cost > 0 ? 'build' : 'star');
     if (at && r.cost !== 0) floatAt(at.x, at.y, r.cost > 0 ? `-${money(r.cost)}` : `+${money(-r.cost)}`, r.cost > 0 ? '#ffab91' : '#a5d6a7');
-    bars();
+    afterAction();
     return true;
+  }
+  /** after anything the child did: missions may be done now */
+  function afterAction(): void {
+    const won = checkMissions(zoo, analyse(zoo));
+    react(won.map((m): Ev => ({ type: 'mission', id: m.id, dollars: m.dollars })));
+    bars();
   }
 
   // ----- the bars -----
@@ -244,6 +267,12 @@ export async function zooScreen(): Promise<Screen> {
     const s = zoo.stars;
     starChip.replaceChildren(h('span', { class: 'zoo-stars', 'data-stars': s }, ...[1, 2, 3, 4, 5].map((i) => h('span', { class: i <= s ? 'star on' : 'star' }, '★'))));
     starChip.dataset.stars = String(s);
+    nameChip.replaceChildren(pic('pencil', 'name-pic'), h('span', {}, zoo.name || t('zooNameZoo')));
+    nameChip.dataset.named = zoo.name ? '1' : '0';
+    const wx = weatherOf(zoo, zoo.day);
+    weatherTag.textContent = `${t(SEASON_KEY[seasonOf(zoo.day)])} · ${t(WEATHER_KEY[wx])}`;
+    el.dataset.photo = mode.type === 'photo' ? '1' : '0';
+    photoBar.hidden = mode.type !== 'photo';
     const hh = Math.floor(zoo.minute / 60);
     const mm = Math.floor(zoo.minute % 60);
     const night = zoo.minute >= 19 * 60 + 30 || zoo.minute < 6 * 60;
@@ -297,7 +326,15 @@ export async function zooScreen(): Promise<Screen> {
       modeBar.append(h('span', { class: 'mode-what' }, speciesThumb(sp, 40), h('span', {}, `${spName(sp)} · ${t('zooTapEnclosure')}`), h('span', { class: `price ${zoo.dollars < sp.price ? 'short' : ''}`.trim() }, money(sp.price))), undoButton(), doneButton());
     } else if (mode.type === 'land') {
       modeBar.append(h('span', { class: 'mode-what' }, pic('world-map'), h('span', {}, t('zooTapLand'))), doneButton());
+    } else if (mode.type === 'plan') {
+      const plan = PLAN.get(mode.id)!;
+      const q = hook().zooPreview as { cost: number; why: Why | null } | undefined;
+      modeBar.append(h('span', { class: 'mode-what' }, speciesThumb(speciesOf(plan.sample) ?? SPECIES[0], 40), h('span', {}, `${name(plan)} · ${t('zooPlanDrag')}`), q && q.cost ? h('span', { class: `price ${q.cost > zoo.dollars ? 'short' : ''}`.trim() }, money(q.cost)) : null));
+      const hand = button(`pill act ${panOnly ? 'on' : ''}`.trim(), () => { panOnly = !panOnly; bars(); }, icon('hand'), h('span', {}, t('zooMoveView')));
+      hand.dataset.action = 'pan';
+      modeBar.append(hand, undoButton(), doneButton());
     }
+    modeBar.hidden = mode.type === 'play' || mode.type === 'photo';
 
     tools.hidden = mode.type !== 'play';
     tools.replaceChildren();
@@ -311,18 +348,30 @@ export async function zooScreen(): Promise<Screen> {
       tools.append(b);
     };
     const claimable = goalStates(zoo, an).filter((x) => x.done && !x.paid).length;
-    tool('build', 'hammer-and-wrench', 'zooToolBuild', () => buildMenu());
+    tool('build', 'hammer-and-wrench', 'zooToolBuild', () => buildMenu('plans'));
     tool('animals', 'lion', 'zooToolAnimals', () => buildMenu('animals'));
     tool('path', 'person-walking', 'zooToolPath', () => buildMenu('paths'));
     tool('fence', 'wood', 'zooToolFence', () => buildMenu('fences'));
     tool('erase', 'eraser', 'zooToolErase', () => startBrush({ type: 'erase' }));
     tool('undo', 'counterclockwise-arrows-button', 'zooToolUndo', () => undoLast());
+    if (hist.canRedo) tool('redo', 'counterclockwise-arrows-button', 'zooToolRedo', () => redoLast());
     tool('staff', 'construction-worker', 'zooToolStaff', () => staffPanel());
     tool('goals', 'trophy', 'zooToolGoals', () => stats('goals'), claimable);
     tool('land', 'world-map', 'zooToolLand', () => startLand());
+    tool('photo', 'camera', 'zooPhoto', () => startPhoto());
     tool('learn', 'open-book', 'zooToolLearn', () => void save().then(() => go('/map')));
+    const mi = currentMission(zoo);
+    const pulse = mi ? MISSION_TOOL[mi.tool ?? ''] : undefined;
+    if (pulse) tools.querySelector<HTMLElement>(`[data-tool="${pulse}"]`)?.classList.add('pulse');
+    priceChip.classList.toggle('pulse', mi?.tool === 'price');
+    starChip.classList.toggle('pulse', mi?.tool === 'stars');
+    nameChip.classList.toggle('pulse', mi?.tool === 'name');
     showHint();
   }
+
+  const MISSION_TOOL: Record<string, string> = { plans: 'build', animals: 'animals', paths: 'path', comfort: 'build', staff: 'staff' };
+  const SEASON_KEY: Record<0 | 1 | 2 | 3, SayKey> = { 0: 'zooSeason0', 1: 'zooSeason1', 2: 'zooSeason2', 3: 'zooSeason3' };
+  const WEATHER_KEY: Record<Weather, SayKey> = { sun: 'zooWeatherSun', cloud: 'zooWeatherCloud', rain: 'zooWeatherRain', snow: 'zooWeatherSnow', leaves: 'zooWeatherLeaves', petals: 'zooWeatherPetals' };
 
   const SHAPE_KEY: Record<Shape, SayKey> = { line: 'zooShapeLine', ring: 'zooShapeRing', rect: 'zooShapeRect', free: 'zooShapeFree' };
 
@@ -354,15 +403,27 @@ export async function zooScreen(): Promise<Screen> {
     bars();
   }
   function undoLast(): void {
-    const u = undos.pop();
-    if (!u) {
-      toast('zoo-no', pic('counterclockwise-arrows-button', 'toast-pic'), t('zooNothingToUndo'));
+    const r = hist.undo();
+    if (!r.ok) {
+      toast('zoo-no', pic('counterclockwise-arrows-button', 'toast-pic'), t(r.why === 'stale' ? 'zooCannotUndo' : 'zooNothingToUndo'));
+      bars();
       return;
     }
-    u.undo();
     touched();
     sfx('tap');
     bars();
+  }
+  function redoLast(): void {
+    const r = hist.redo();
+    if (!r.ok) {
+      if (r.why === 'nothing') toast('zoo-no', pic('counterclockwise-arrows-button', 'toast-pic'), t('zooNothingToRedo'));
+      else fail(r.why);
+      bars();
+      return;
+    }
+    touched();
+    sfx('build');
+    afterAction();
   }
 
   // ----- the hints for the first visit -----
@@ -378,16 +439,49 @@ export async function zooScreen(): Promise<Screen> {
     { id: 'food', text: 'zooHintFood', when: () => zoo.stats.guestsTotal >= 6 && !zoo.items.some((i) => ['food', 'snack', 'drink'].includes(ITEM.get(i.kind)?.tag ?? '')) },
     { id: 'staff', text: 'zooHintStaff', when: () => zoo.animals.length > 0 && zoo.staff.length === 0 && zoo.day >= 2 },
     { id: 'price', text: 'zooHintPrice', when: () => zoo.stats.guestsTotal >= 8 },
+    { id: 'sick', text: 'zooHintSick', when: () => zoo.animals.some((a) => a.ill) },
     { id: 'learn', text: 'zooHintLearn', when: () => zoo.dollars < 80 && zoo.animals.length > 0 },
     { id: 'more', text: 'zooHintMore', when: () => zoo.bestStars >= 2 },
   ];
+  /** the hints that the missions already say (so the banner does not say the same twice) */
+  const MISSION_HINTS = new Set(['fence', 'animal', 'path', 'toilet', 'food', 'staff', 'price']);
   let hintShown: string | null = null;
+  function showMission(m: Mission): void {
+    if (hintShown === `m-${m.id}` && !banner.hidden) return;
+    hintShown = `m-${m.id}`;
+    banner.hidden = false;
+    const [n, all] = missionCount(zoo);
+    const go1 = button('pill act primary', () => showMe(m), icon('check'), h('span', {}, t('zooMiShow')));
+    go1.dataset.action = 'mission-show';
+    const later = button('pill act', () => { zoo.hints.push(`skip-${m.id}`); hintShown = null; touched(); bars(); }, h('span', {}, t('zooMiLater')));
+    later.dataset.action = 'mission-later';
+    const skip = button('pill act', () => { skipMissions(zoo); hintShown = null; touched(); bars(); }, h('span', {}, t('zooMiSkipAll')));
+    skip.dataset.action = 'mission-skip';
+    banner.replaceChildren(pic('light-bulb', 'hint-pic'), h('span', { class: 'hint-text' }, h('small', { class: 'mission-count' }, `${t('zooMission')} ${n + 1}/${all} · +${money(m.dollars)}`), h('br'), t(m.say)), speaker(() => t(m.say)), go1, later, skip);
+    banner.dataset.hint = `mission`;
+    banner.dataset.mission = m.id;
+    void say(t(m.say));
+  }
+  /** "Show me": opens the tool that the mission is about */
+  function showMe(m: Mission): void {
+    sfx('tap');
+    if (m.tool === 'name') namePanel();
+    else if (m.tool === 'plans') buildMenu('plans');
+    else if (m.tool === 'animals') buildMenu('animals');
+    else if (m.tool === 'paths') buildMenu('paths');
+    else if (m.tool === 'comfort') buildMenu('comfort');
+    else if (m.tool === 'price') pricePanel();
+    else if (m.tool === 'staff') staffPanel();
+    else if (m.tool === 'stars') starPanel();
+  }
   function showHint(): void {
     if (mode.type !== 'play' || open) {
       banner.hidden = true;
       return;
     }
-    const next = HINTS.find((x) => !zoo.hints.includes(x.id) && x.when());
+    const mi = zoo.hints.includes('welcome') ? currentMission(zoo) : null;
+    if (mi) return showMission(mi);
+    const next = HINTS.find((x) => !zoo.hints.includes(x.id) && x.when() && !(!zoo.noMissions && MISSION_HINTS.has(x.id)));
     if (!next) {
       banner.hidden = true;
       hintShown = null;
@@ -473,6 +567,21 @@ export async function zooScreen(): Promise<Screen> {
         }));
         return [chips, contChips, grid];
       }
+      if (cat === 'plans') {
+        return [h('p', { class: 'panel-note' }, t('zooPlansHelp')), h('div', { class: 'card-grid zoo-grid zoo-plans' }, ...PLANS.map((pl) => {
+          const sp = speciesOf(pl.sample) ?? SPECIES[0];
+          const face = speciesThumb(sp, 72);
+          if (!isOpen(zoo, `plan-${pl.id}`, pl.stars)) return lockedCard(`plan-${pl.id}`, name(pl), pl.stars, 100 * (pl.stars + 1), face);
+          const c = button('shop-card zoo-card ok zoo-plan', () => {
+            void say([name(pl), pl.about[lang()]]);
+            close();
+            startPlan(pl.id);
+          }, face, h('span', { class: 'shop-name' }, name(pl)), h('small', { class: 'about' }, pl.about[lang()]), h('small', { class: 'upkeep' }, `${pl.min}×${pl.min}+ · ${t('zooPlanFor')} ${spName(sp)}`));
+          c.dataset.plan = pl.id;
+          c.dataset.kind = pl.id;
+          return c;
+        }))];
+      }
       if (cat === 'paths') return [cards(PATHS.map((x) => ({ id: x.id, title: name(x), price: x.price, stars: x.stars, face: groundThumb({ path: x.id }), pick: () => startBrush({ type: 'path', kind: x.id }, ['line', 'free']) })), 'path')];
       if (cat === 'fences') {
         const gate = (f: (typeof FENCES)[number]) => ({ id: `gate-${f.id}`, title: `${t('zooGate')}: ${name(f)}`, price: f.price * 2, stars: f.stars, face: fenceThumb(f.id, 84, true), pick: () => startBrush({ type: 'fence', kind: f.id, gate: true }, ['free']) });
@@ -551,6 +660,20 @@ export async function zooScreen(): Promise<Screen> {
     selected = null;
     bars();
   }
+  function startPlan(id: string): void {
+    mode = { type: 'plan', id };
+    ghost = null;
+    preview = null;
+    selected = null;
+    hook().zooPreview = { n: 0, cost: 0, why: null };
+    bars();
+  }
+  function startPhoto(): void {
+    close();
+    mode = { type: 'photo' };
+    selected = null;
+    bars();
+  }
   function startPlace(kind: string): void {
     const it = ITEM.get(kind)!;
     const c = tileAt(cam, size, size.w / 2, size.h / 2);
@@ -579,8 +702,9 @@ export async function zooScreen(): Promise<Screen> {
   function commitPlace(): void {
     if (mode.type !== 'place') return;
     const it = ITEM.get(mode.kind)!;
-    const r = place(zoo, mode.kind, mode.x, mode.y);
-    done(r, name(it), { x: mode.x + it.w / 2, y: mode.y + it.h / 2 });
+    const { kind, x, y } = mode;
+    const r = place(zoo, kind, x, y);
+    done(r, name(it), { x: x + it.w / 2, y: y + it.h / 2 }, () => place(zoo, kind, x, y));
     updateGhost();
     bars();
   }
@@ -598,6 +722,12 @@ export async function zooScreen(): Promise<Screen> {
   };
 
   function strokeTiles(): Array<[number, number]> {
+    if (stroke && mode.type === 'plan') {
+      const r = planRect(stroke.a, stroke.b);
+      const out: Array<[number, number]> = [];
+      for (let x = r.x0; x <= r.x1; x++) for (let y = r.y0; y <= r.y1; y++) out.push([x, y]);
+      return out;
+    }
     if (!stroke || mode.type !== 'brush') return [];
     const { a, b } = stroke;
     const cap = (list: Array<[number, number]>) => list.slice(0, 1600);
@@ -611,6 +741,13 @@ export async function zooScreen(): Promise<Screen> {
     return [...stroke.tiles.values()];
   }
   function updatePreview(): void {
+    if (mode.type === 'plan' && stroke) {
+      const r = planRect(stroke.a, stroke.b);
+      const q = quotePlan(zoo, mode.id, r);
+      preview = { tiles: strokeTiles(), ok: !q.why && q.cost <= zoo.dollars };
+      hook().zooPreview = { n: q.tiles, cost: q.cost, why: q.why };
+      return;
+    }
     if (mode.type !== 'brush' || !stroke) {
       preview = null;
       return;
@@ -629,7 +766,7 @@ export async function zooScreen(): Promise<Screen> {
     if (pointers.size === 1) {
       start = pt;
       moved = false;
-      if (mode.type === 'brush' && !panOnly) {
+      if ((mode.type === 'brush' || mode.type === 'plan') && !panOnly) {
         const tl = tileAt(cam, size, pt.x, pt.y);
         stroke = { a: tl, b: tl, tiles: new Map([[`${tl.x},${tl.y}`, [tl.x, tl.y]]]) };
         updatePreview();
@@ -655,7 +792,7 @@ export async function zooScreen(): Promise<Screen> {
       cam = pan(cam, (pt.x - prev.x) / 2, (pt.y - prev.y) / 2);
       return;
     }
-    if (stroke && mode.type === 'brush') {
+    if (stroke && (mode.type === 'brush' || mode.type === 'plan')) {
       const tl = tileAt(cam, size, pt.x, pt.y);
       stroke.b = tl;
       stroke.tiles.set(`${tl.x},${tl.y}`, [tl.x, tl.y]);
@@ -676,6 +813,21 @@ export async function zooScreen(): Promise<Screen> {
     if (pointers.size === 0 && start) {
       const was = moved;
       start = null;
+      if (stroke && mode.type === 'plan') {
+        const id = mode.id;
+        const a = stroke.a;
+        const b = stroke.b;
+        stroke = null;
+        preview = null;
+        if (!was) { /* a tap: a one-tile block, which is too small and says so */ }
+        const r = buildPlan(zoo, id, a, b);
+        if (done(r, id, { x: a.x + 0.5, y: a.y + 0.5 }, () => buildPlan(zoo, id, a, b))) {
+          toast('zoo-yes', pic('building-construction', 'toast-pic'), t('zooPlanBuilt'));
+          void say(t('zooPlanBuilt'));
+          leaveMode();
+        }
+        return;
+      }
       if (stroke && mode.type === 'brush') {
         const tiles = strokeTiles();
         const b = mode.brush;
@@ -683,7 +835,7 @@ export async function zooScreen(): Promise<Screen> {
         preview = null;
         const first = tiles[0] ?? [0, 0];
         const r = paint(zoo, b, tiles);
-        done(r, brushId(b), { x: first[0] + 0.5, y: first[1] + 0.5 });
+        done(r, brushId(b), { x: first[0] + 0.5, y: first[1] + 0.5 }, () => paint(zoo, b, tiles));
         return;
       }
       if (!was) tap(pt.x, pt.y);
@@ -763,9 +915,10 @@ export async function zooScreen(): Promise<Screen> {
       return;
     }
     if (mode.type === 'animal') {
-      const r = buyAnimal(zoo, mode.sp, tl.x, tl.y);
-      const sp = speciesOf(mode.sp)!;
-      if (done(r, spName(sp), { x: tl.x + 0.5, y: tl.y + 0.5 }) && r.ok) {
+      const spId = mode.sp;
+      const r = buyAnimal(zoo, spId, tl.x, tl.y);
+      const sp = speciesOf(spId)!;
+      if (done(r, spName(sp), { x: tl.x + 0.5, y: tl.y + 0.5 }, () => buyAnimal(zoo, spId, tl.x, tl.y)) && r.ok) {
         void say(spName(sp));
         if (r.warn === 'mixed') toast('zoo-warn', pic('warning', 'toast-pic'), t('zooWarnMixed'));
         else if (r.warn === 'lonely') toast('zoo-warn', pic('people-holding-hands', 'toast-pic'), t('zooWarnLonely'));
@@ -780,7 +933,7 @@ export async function zooScreen(): Promise<Screen> {
         return;
       }
       const r = buyLand(zoo, bx, by);
-      if (done(r, 'land', { x: bx * BLOCK + 6, y: by * BLOCK + 6 })) {
+      if (done(r, 'land', { x: bx * BLOCK + 6, y: by * BLOCK + 6 }, () => buyLand(zoo, bx, by))) {
         sfx('win');
         toast('zoo-yes', pic('world-map', 'toast-pic'), t('zooLandBought'));
       }
@@ -818,6 +971,7 @@ export async function zooScreen(): Promise<Screen> {
       needLine(!n.mixed, t('zooNeedNeighbours'), t('zooTipNeighbours')),
       needLine(!n.weakFence, t('zooNeedStrongFence'), t('zooTipFence')),
       sp.habitat === 'aviary' ? needLine(!n.noMesh, t('zooNeedMesh'), t('zooTipMesh')) : null,
+      sp.habitat === 'ocean' || sp.habitat === 'reptile' ? needLine(!n.noGlass, t('zooNeedGlass'), t(sp.habitat === 'ocean' ? 'zooTipGlassSea' : 'zooTipGlassReptile')) : null,
     );
   }
   const HABITAT_KEY: Record<string, SayKey> = {
@@ -859,24 +1013,29 @@ export async function zooScreen(): Promise<Screen> {
       heal.dataset.action = 'heal';
       actions.append(feed, heal);
     }
+    const rename = button('pill act', () => namePanel(a.id), pic('pencil'), h('span', {}, t('zooRename')));
+    rename.dataset.action = 'name-animal';
+    actions.append(rename);
     const sell = button('pill act danger', () => {
       const r = sellAnimal(zoo, a.id);
-      if (done(r, 'sell')) { close(); selected = null; }
+      if (done(r, 'sell', undefined, () => sellAnimal(zoo, a.id))) { close(); selected = null; }
     }, pic('package'), h('span', {}, `${t(a.baby ? 'zooSendBaby' : 'zooSend')} +${money(sellValue(a))}`));
     sell.dataset.action = 'sell';
     actions.append(sell);
-    panel('zoo-animal', spName(sp), clips,
+    panel('zoo-animal', a.name ? `${a.name} · ${spName(sp)}` : spName(sp), a.name ? [a.name, ...clips] : clips,
       h('div', { class: 'zoo-card-head' }, face, h('div', {},
         h('p', { class: 'zoo-fact' }, spFact(sp)),
-        h('p', { class: 'zoo-sub' }, [a.baby ? t('zooBaby') : null, habitatName(sp), `★${sp.appeal}`].filter(Boolean).join(' · ')))),
+        h('p', { class: 'zoo-sub' }, [a.baby ? t('zooBaby') : null, a.ill ? t('zooSickAnimal') : null, habitatName(sp), `★${sp.appeal}`].filter(Boolean).join(' · ')))),
       h('div', { class: 'zoo-meters' },
         meter(t('zooFood'), a.food, 'm-food'), meter(t('zooHealth'), a.health, 'm-health'), meter(t('zooHappy'), a.happy, 'm-happy'), meter(t('zooClean'), 100 - a.dirt, 'm-clean')),
       n ? needsList(n, sp) : h('p', { class: 'panel-note' }, t('zooLoose')),
       actions);
     open!.el.dataset.animal = String(a.id);
+    open!.el.dataset.ill = a.ill ? '1' : '0';
     void say(clips);
   }
 
+  const EX_KEY: Record<string, SayKey> = { open: 'zooExOpen', aquarium: 'zooExAquarium', aviary: 'zooExAviary', reptile: 'zooExReptile' };
   function exhibitCard(id: number): void {
     const l = L();
     const ex = l.exhibits[id];
@@ -898,6 +1057,7 @@ export async function zooScreen(): Promise<Screen> {
     }, pic('ear-of-corn'), h('span', {}, t('zooFeedAll')));
     feed.dataset.action = 'feed-all';
     panel('zoo-exhibit', t('zooEnclosure'), t('zooEnclosure'),
+      h('p', { class: 'zoo-sub zoo-ex-kind', 'data-kind': ex.kind }, t(EX_KEY[ex.kind])),
       h('p', { class: 'zoo-sub' }, `${ex.tiles.length} ${t('zooTiles')} · ${ex.open.length ? t('zooHasGate') : t('zooNoGate')} · ${ex.shelters ? t('zooHasShelter') : t('zooNoShelter')} · ${ex.water ? t('zooHasWater') : t('zooNoWater')}`),
       all.length ? h('div', {}, ...rows) : h('p', { class: 'panel-note' }, t('zooEmptyEnclosure')),
       all.length ? h('div', { class: 'dialog-actions zoo-actions' }, feed) : null);
@@ -996,36 +1156,55 @@ export async function zooScreen(): Promise<Screen> {
     const s = zoo.staff.find((x) => x.id === id);
     if (!s) return;
     const def = STAFF.get(s.kind)!;
+    const DID: Record<string, [number, SayKey]> = {
+      keeper: [zoo.stats.animalsFed, 'zooStaffDidKeeper'], cleaner: [zoo.stats.litterPicked, 'zooStaffDidCleaner'], vet: [zoo.stats.healed, 'zooStaffDidVet'],
+      guide: [zoo.stats.guided, 'zooStaffDidGuide'], entertainer: [zoo.stats.cheered, 'zooStaffDidEntertainer'], attendant: [zoo.stats.served, 'zooStaffDidAttendant'],
+    };
+    const did = DID[s.kind];
     const sack = button('pill act danger', () => {
       const r = fire(zoo, s.id);
-      if (done(r, 'fire')) { close(); selected = null; }
+      if (done(r, 'fire', undefined, () => fire(zoo, s.id))) { close(); selected = null; }
     }, pic('waving-hand'), h('span', {}, t('zooFire')));
     sack.dataset.action = 'fire';
     panel('zoo-staff-card', name(def), [name(def), def.about[lang()]],
       h('p', { class: 'zoo-fact' }, def.about[lang()]),
       h('p', { class: 'zoo-sub' }, `${t('zooWage')}: ${money(s.wage)}/${t('zooDayShort')}`, zoo.strike ? ` · ${t('zooOnStrike')}` : ''),
+      did ? h('p', { class: 'zoo-sub staff-did', 'data-n': did[0] }, `${t('zooStaffInAll')}: ${did[0]} ${t(did[1])}`) : null,
       h('div', { class: 'dialog-actions zoo-actions' }, sack));
   }
 
   const TAG_ABOUT: Partial<Record<string, SayKey>> = {
     food: 'zooAboutFood', drink: 'zooAboutDrink', snack: 'zooAboutSnack', restaurant: 'zooAboutRestaurant', souvenir: 'zooAboutShop', toilet: 'zooAboutToilet', bench: 'zooAboutBench', bin: 'zooAboutBin',
     fountain: 'zooAboutFountain', firstaid: 'zooAboutFirstAid', info: 'zooAboutInfo', lamp: 'zooAboutLamp', atm: 'zooAboutAtm', parking: 'zooAboutParking', sign: 'zooAboutSign', ride: 'zooAboutRide',
-    playground: 'zooAboutPlay', show: 'zooAboutShow', shelter: 'zooAboutShelter', water: 'zooAboutWater', toy: 'zooAboutToy', perch: 'zooAboutToy', feeder: 'zooAboutToy', tree: 'zooAboutTree', rock: 'zooAboutScenery', scenery: 'zooAboutScenery',
+    playground: 'zooAboutPlay', show: 'zooAboutArena', hall: 'zooAboutHall', shelter: 'zooAboutShelter', water: 'zooAboutWater', toy: 'zooAboutToy', perch: 'zooAboutToy', feeder: 'zooAboutToy', tree: 'zooAboutTree', rock: 'zooAboutScenery', scenery: 'zooAboutScenery',
   };
 
+  const clock = (m: number) => `${String(Math.floor((m % 1440) / 60)).padStart(2, '0')}:${String(Math.floor(m % 60)).padStart(2, '0')}`;
+  /** the show times, the performers and the next show, for the card of the arena */
+  function showInfo(): HTMLElement {
+    const cast = zoo.animals.filter((a) => canPerform(a.sp));
+    const next = nextShow(zoo);
+    const on = showOn(zoo);
+    return h('div', { class: 'zoo-show-info', 'data-cast': cast.length },
+      h('p', { class: 'zoo-sub' }, `${t('zooShowTimes')} ${SHOW_TIMES.map(clock).join(' · ')} (${SHOW_LENGTH} min)`),
+      h('p', { class: 'zoo-sub' }, on ? t('zooShowNow') : next !== null ? `${t('zooShowNext')}: ${clock(next)}` : ''),
+      h('p', { class: cast.length ? 'zoo-sub' : 'panel-note' }, cast.length ? `${t('zooShowCast')}: ${[...new Set(cast.map((a) => (speciesOf(a.sp) ? spName(speciesOf(a.sp)!) : a.sp)))].join(', ')}` : t('zooShowNoCast')));
+  }
   function itemCard(id: number): void {
     const it = zoo.items.find((x) => x.id === id);
     const def = it && ITEM.get(it.kind);
     if (!it || !def) return;
     const sellB = button('pill act danger', () => {
       const r = removeItem(zoo, it.id);
-      if (done(r, 'remove', { x: it.x + 0.5, y: it.y + 0.5 })) { close(); selected = null; }
+      if (done(r, 'remove', { x: it.x + 0.5, y: it.y + 0.5 }, () => removeItem(zoo, it.id))) { close(); selected = null; }
     }, pic('wastebasket'), h('span', {}, `${t('zooRemove')} +${money(Math.floor(def.price * 0.5))}`));
     sellB.dataset.action = 'remove-item';
     const about = TAG_ABOUT[def.tag];
+    const arena = it.kind === 'show-arena' ? showInfo() : null;
     panel('zoo-item-card', name(def), [name(def), about ? t(about) : name(def)],
       h('div', { class: 'zoo-card-head' }, itemThumb(def, 96), h('div', {}, about ? h('p', { class: 'zoo-fact' }, t(about)) : null,
         h('p', { class: 'zoo-sub' }, [def.fee ? `${t('zooFee')} ${money(def.fee)}` : null, def.upkeep ? `${money(def.upkeep)}/${t('zooDayShort')}` : null].filter(Boolean).join(' · ')))),
+      arena,
       h('div', { class: 'dialog-actions zoo-actions' }, sellB));
     open!.el.dataset.item = it.kind;
   }
@@ -1051,8 +1230,10 @@ export async function zooScreen(): Promise<Screen> {
     };
     const set = (n: number) => {
       setPrice(zoo, n);
+      if (!zoo.hints.includes('priceset')) zoo.hints.push('priceset');
       touched();
       draw();
+      afterAction();
     };
     slider.addEventListener('input', () => set(Number(slider.value)));
     const steps = h('div', { class: 'zoo-steps' }, ...[0, 2, 5, 10, 15, 20, 30, 50, 75, 100].map((n) => {
@@ -1096,7 +1277,7 @@ export async function zooScreen(): Promise<Screen> {
         const c = button(`shop-card zoo-card ${zoo.dollars < def.hire ? 'short' : 'ok'}`, () => {
           void say(name(def));
           const r = hire(zoo, def.id);
-          if (done(r, 'hire')) { toast('zoo-yes', pic(PIC_FOR_STAFF[def.id], 'toast-pic'), `${name(def)} ✓`); draw(); }
+          if (done(r, 'hire', undefined, () => hire(zoo, def.id))) { toast('zoo-yes', pic(PIC_FOR_STAFF[def.id], 'toast-pic'), `${name(def)} ✓`); draw(); }
         }, pic(PIC_FOR_STAFF[def.id]), h('span', { class: 'shop-name' }, name(def)),
           h('small', { class: 'about' }, def.about[lang()]),
           h('span', { class: `price ${zoo.dollars < def.hire ? 'short' : ''}`.trim() }, money(def.hire)), h('small', { class: 'upkeep' }, `${money(def.wage)}/${t('zooDayShort')}`));
@@ -1111,24 +1292,165 @@ export async function zooScreen(): Promise<Screen> {
     draw();
   }
 
+
+  // ----- names -----
+
+  const ZOO_IDEAS = { af: ['Wildepark', 'Sonskyn-Dieretuin', 'Dierebos', 'Klein Safari', 'Vriende-Dieretuin', 'Bontland'], en: ['Wild Park', 'Sunshine Zoo', 'Animal Woods', 'Little Safari', 'Friends Zoo', 'Colour Land'] };
+  const PET_IDEAS = ['Simba', 'Bella', 'Max', 'Lola', 'Zuri', 'Bobbie', 'Koko', 'Mimi', 'Rex', 'Tiny'];
+  /** asks for a name: for the zoo, or (with an animal's id) for an animal */
+  function namePanel(animalId?: number): void {
+    const a = animalId !== undefined ? zoo.animals.find((x) => x.id === animalId) : undefined;
+    if (animalId !== undefined && !a) return;
+    const title = t(a ? 'zooNameAnimal' : 'zooNameZoo');
+    const input = h('input', { class: 'zoo-name-input', type: 'text', maxlength: a ? '16' : '24', placeholder: t('zooNameHint'), 'aria-label': title, value: (a ? a.name : zoo.name) ?? '' }) as HTMLInputElement;
+    const saveIt = (v: string) => {
+      if (a) { if (!nameAnimal(zoo, a.id, v)) return; } else nameZoo(zoo, v);
+      touched();
+      sfx('star');
+      close();
+      toast('zoo-yes', pic('sparkles', 'toast-pic'), t('zooNameSaved'));
+      void say(t('zooNameSaved'));
+      afterAction();
+    };
+    const ok = button('pill primary big', () => saveIt(input.value), icon('check'), h('span', {}, t('zooNameSave')));
+    ok.dataset.action = 'name-save';
+    input.addEventListener('keydown', (e) => { if (e.key === 'Enter') saveIt(input.value); });
+    const ideas = (a ? PET_IDEAS : ZOO_IDEAS[lang()]).map((n) => {
+      const b = button('pill act idea', () => { input.value = n; }, n);
+      b.dataset.idea = n;
+      return b;
+    });
+    panel('zoo-name', title, [title], input, h('p', { class: 'zoo-sub' }, t('zooNameIdeas')), h('div', { class: 'zoo-ideas' }, ...ideas), h('div', { class: 'dialog-actions' }, ok));
+    setTimeout(() => input.focus({ preventScroll: true }), 50);
+  }
+
+  // ----- what do I need for the next star -----
+
+  function starPanel(): void {
+    const an = analyse(zoo, true);
+    const sp = starPlan(zoo, an);
+    const go = (fix: StarPart['fix']) => {
+      close();
+      if (fix === 'price') pricePanel();
+      else if (fix === 'staff') staffPanel();
+      else buildMenu(fix);
+    };
+    const head = sp.next
+      ? h('p', { class: 'zoo-fact star-missing', 'data-missing': sp.missing }, `${t('zooStNow')} ${Math.round(sp.score)}/${sp.target}: ${sp.missing} ${t('zooStMore')} (★${sp.next})`)
+      : h('p', { class: 'zoo-fact' }, t('zooStMax'));
+    const parts = h('div', { class: 'star-parts' }, ...sp.parts.map((x, i) => {
+      const row = h('div', { class: 'star-part', 'data-part': x.key },
+        meter(`${t(PART_KEY[x.key])} ${x.have}/${x.max}`, (100 * x.have) / x.max),
+        i < 3 && x.max - x.have >= 1 ? h('small', { class: 'star-tip' }, t(x.tip)) : null,
+        i < 3 && x.max - x.have >= 1 ? (() => { const b = button('pill act', () => go(x.fix), h('span', {}, t('zooStGo'))); b.dataset.fix = String(x.fix); return b; })() : null);
+      return row;
+    }));
+    const opens: Node[] = [];
+    if (sp.next) {
+      const u = sp.unlocks;
+      const faces: Node[] = [
+        ...u.species.slice(0, 6).map((id) => speciesOf(id)).filter((x): x is Species => Boolean(x)).map((x) => speciesThumb(x, 44)),
+        ...u.things.slice(0, 6).map((id) => ITEM.get(id)).filter((x): x is Item => Boolean(x)).map((x) => itemThumb(x, 44)),
+      ];
+      opens.push(h('h3', { class: 'zoo-sub' }, `${t('zooStOpens')}: ${u.species.length} ${t('zooStSpecies')}, ${u.things.length} ${t('zooStThings')}, ${u.other.length} ${t('zooStOther')}`), h('div', { class: 'star-faces' }, ...faces));
+    }
+    panel('zoo-starpanel', t('zooStTitle'), [t('zooStTitle'), sp.next ? t('zooStMore') : t('zooStMax')], head, parts, ...opens, h('p', { class: 'panel-note' }, t('zooStHow')));
+    open!.el.dataset.next = String(sp.next ?? 0);
+  }
+
+  // ----- the zoo photo -----
+
+  function takePhoto(): void {
+    const keep = selected;
+    selected = null;
+    paintFrame();
+    selected = keep;
+    sfx('camera');
+    const out = document.createElement('canvas');
+    out.width = canvas.width;
+    out.height = canvas.height;
+    const o = out.getContext('2d');
+    if (!o) return;
+    o.drawImage(canvas, 0, 0);
+    const bw = Math.round(out.width * 0.02);
+    o.lineWidth = bw * 2;
+    o.strokeStyle = '#fffbe6';
+    o.strokeRect(0, 0, out.width, out.height);
+    const label = `${zoo.name || t('zooTitle')} · ${t('zooDay')} ${zoo.day}`;
+    const fs = Math.max(16, Math.round(out.width * 0.035));
+    o.font = `700 ${fs}px system-ui, sans-serif`;
+    const w = o.measureText(label).width + fs;
+    o.fillStyle = 'rgba(255,251,230,0.92)';
+    o.fillRect(bw * 2, out.height - bw * 2 - fs * 1.6, w, fs * 1.4);
+    o.fillStyle = '#3e2f1c';
+    o.fillText(label, bw * 2 + fs / 2, out.height - bw * 2 - fs * 0.5);
+    zoo.stats.photos++;
+    touched();
+    out.toBlob((blob) => {
+      if (!blob) return;
+      const url = URL.createObjectURL(blob);
+      const file = new File([blob], `${(zoo.name || 'zoo').replace(/[^\w-]+/g, '-')}.png`, { type: 'image/png' });
+      const img = h('img', { class: 'zoo-photo-img', src: url, alt: label }) as HTMLImageElement;
+      const share = button('pill act primary', async () => {
+        try {
+          if (navigator.canShare?.({ files: [file] })) await navigator.share({ files: [file], title: label });
+          else saveFile();
+        } catch { /* the child closed the share sheet */ }
+      }, h('span', {}, t('zooPhotoShare')));
+      share.dataset.action = 'photo-share';
+      const saveFile = () => {
+        const a = h('a', { href: url, download: file.name }) as HTMLAnchorElement;
+        document.body.append(a);
+        a.click();
+        a.remove();
+        toast('zoo-yes', pic('camera', 'toast-pic'), t('zooPhotoSaved'));
+      };
+      const sv = button('pill act', saveFile, h('span', {}, t('zooPhotoSave')));
+      sv.dataset.action = 'photo-save';
+      panel('zoo-photo', t('zooPhoto'), [t('zooPhoto'), t('zooPhotoHold')], img, h('p', { class: 'panel-note' }, t('zooPhotoHold')), h('div', { class: 'dialog-actions' }, share, sv));
+      open!.el.dataset.size = `${out.width}x${out.height}`;
+      afterAction();
+    }, 'image/png');
+  }
+
+  // ----- the animal of the day -----
+
+  function aotdToast(force = false): void {
+    if (!force && (zoo.aotdDay === zoo.day || !zoo.welcomed || zoo.animals.length === 0)) return;
+    const pick = animalOfDay(zoo);
+    if (!pick) return;
+    zoo.aotdDay = zoo.day;
+    touched();
+    const sp = pick.sp;
+    const who = pick.animal?.name ? `${pick.animal.name} (${spName(sp)})` : spName(sp);
+    const box = h('div', { class: 'aotd-body' }, h('strong', {}, `${t('zooAotd')}: ${who}`), h('small', {}, spFact(sp)), h('small', {}, t(pick.animal ? 'zooAotdHave' : 'zooAotdGet')));
+    toast('zoo-yes zoo-aotd', speciesThumb(sp, 56), box);
+    void say([t('zooAotd'), spName(sp), spFact(sp)]);
+  }
+
   // ----- goals and numbers -----
 
-  function stats(tab: 'goals' | 'numbers' | 'book' = 'goals'): void {
+  function stats(tab: 'goals' | 'numbers' | 'book' | 'records' = 'goals'): void {
     const an = analyse(zoo, true);
     const body = h('div', { class: 'zoo-stats-body' });
     const tabs = h('div', { class: 'tabs zoo-tabs' });
     const draw = () => {
-      tabs.replaceChildren(...(['goals', 'numbers', 'book'] as const).map((k) => {
-        const b = button(`tab ${k === tab ? 'on' : ''}`.trim(), () => { tab = k; draw(); }, pic(k === 'goals' ? 'trophy' : k === 'numbers' ? 'bar-chart' : 'open-book'), h('span', { class: 'tab-name' }, t(k === 'goals' ? 'zooToolGoals' : k === 'numbers' ? 'zooToolStats' : 'zooBook')));
+      tabs.replaceChildren(...(['goals', 'numbers', 'records', 'book'] as const).map((k) => {
+        const b = button(`tab ${k === tab ? 'on' : ''}`.trim(), () => { tab = k; draw(); }, pic(k === 'goals' ? 'trophy' : k === 'numbers' ? 'bar-chart' : k === 'records' ? 'sports-medal' : 'open-book'), h('span', { class: 'tab-name' }, t(k === 'goals' ? 'zooToolGoals' : k === 'numbers' ? 'zooToolStats' : k === 'records' ? 'zooRecords' : 'zooBook')));
         b.dataset.tab = k;
         return b;
       }));
-      body.replaceChildren(...content());
+      body.replaceChildren(...content().filter((x): x is Node => Boolean(x)));
     };
-    const content = (): Node[] => {
+    const content = (): Array<Node | null> => {
       if (tab === 'goals') {
         const list = goalStates(zoo, an).sort((a, b) => Number(a.paid) - Number(b.paid) || b.have / b.need - a.have / a.need);
-        return [h('div', { class: 'zoo-goals' }, ...list.map((s) => {
+        const [mn, mall] = missionCount(zoo);
+        const miss = h('div', { class: 'zoo-missions', 'data-done': mn }, h('h3', { class: 'zoo-sub' }, `${t('zooMissions')} ${mn}/${mall}`),
+          ...MISSIONS.map((m) => h('div', { class: `zoo-mission ${zoo.missions.includes(m.id) ? 'paid' : ''}`.trim(), 'data-mission': m.id }, h('span', { class: 'goal-mark' }, zoo.missions.includes(m.id) ? '✓' : ''), h('span', { class: 'goal-name' }, t(m.say)), h('span', { class: 'price' }, `+${money(m.dollars)}`))));
+        const soon = nextGoals(zoo, an, 3);
+        const nextBox = soon.length ? h('div', { class: 'zoo-next-goals' }, h('h3', { class: 'zoo-sub' }, t('zooGoalsNext')), ...soon.map((s) => h('div', { class: 'zoo-goal', 'data-goal': s.goal.id }, h('span', { class: 'goal-name' }, s.goal.name[lang()]), h('span', { class: 'meter-bar goal-bar' }, h('span', { class: 'meter-fill good', style: `width:${Math.min(100, (100 * s.have) / s.need)}%` })), h('span', { class: 'price' }, `+${money(s.goal.dollars)}`)))) : null;
+        return [mn < mall && !zoo.noMissions ? miss : null, nextBox, h('div', { class: 'zoo-goals' }, ...list.map((s) => {
           const row = h('div', { class: `zoo-goal ${s.paid ? 'paid' : s.done ? 'ready' : ''}`.trim(), 'data-goal': s.goal.id, 'data-paid': s.paid ? 1 : 0 },
             h('span', { class: 'goal-mark' }, s.paid ? '✓' : s.done ? '★' : ''),
             h('span', { class: 'goal-name' }, s.goal.name[lang()]),
@@ -1156,6 +1478,17 @@ export async function zooScreen(): Promise<Screen> {
           h('h3', {}, t('zooLastDays')), hist,
         ];
       }
+      if (tab === 'records') {
+        const st = zoo.stats;
+        const rows: Array<[string, number | string]> = [
+          [t('zooRecBestDay'), st.bestDay], [t('zooRecPeak'), st.peakGuests], [t('zooRecBestIncome'), money(st.bestIncome)], [t('zooRecDays'), zoo.day], [t('zooRecBought'), st.animalsBought], [t('zooRecSent'), st.animalsSent],
+          [t('zooRecFed'), st.animalsFed], [t('zooRecHealed'), st.healed], [t('zooRecLitter'), st.litterPicked], [t('zooRecShows'), st.shows], [t('zooRecShowGuests'), st.showGuests], [t('zooRecPhotos'), st.photos],
+          [t('zooRecGoals'), zoo.goals.length], [t('zooRecKinds'), new Set(zoo.everKept).size], [t('zooRecGuided'), st.guided],
+        ];
+        const aotd = button('pill act', () => aotdToast(true), pic('sparkles'), h('span', {}, t('zooAotd')));
+        aotd.dataset.action = 'aotd';
+        return [h('div', { class: 'zoo-facts zoo-records' }, ...rows.map(([l, v]) => fact(l, v))), aotd];
+      }
       const kept = [...new Set(zoo.everKept)].map((id) => speciesOf(id)).filter((s): s is Species => Boolean(s));
       return [kept.length ? h('div', { class: 'card-grid zoo-grid' }, ...kept.map((s) => {
         const c = button('shop-card zoo-card ok', () => void say([spName(s), spFact(s)]), speciesThumb(s), h('span', { class: 'shop-name' }, spName(s)), h('small', { class: 'about' }, spFact(s)));
@@ -1173,7 +1506,10 @@ export async function zooScreen(): Promise<Screen> {
 
   function react(events: Ev[]): void {
     for (const e of events) {
-      if (e.type === 'money') floatAt(e.x, e.y, `+${money(e.n)}`, '#fff59d');
+      if (e.type === 'money') {
+        floatAt(e.x, e.y, `+${money(e.n)}`, '#fff59d');
+        if (t0 - lastCoin > 0.6) { lastCoin = t0; sfx('coin'); }
+      }
       else if (e.type === 'leave') {
         // a last word at the gate: the unhappy complain, the happy say thanks (not every one, so that the gate does not flood)
         if (floats.length < 10 && e.mood < 35) floatAt(e.x, e.y, e.need ? words()[thoughtOf(e.need)] : words().sad, '#ef9a9a');
@@ -1182,7 +1518,7 @@ export async function zooScreen(): Promise<Screen> {
       else if (e.type === 'baby') {
         const sp = speciesOf(e.sp);
         toast('zoo-yes', pic('hatching-chick', 'toast-pic'), `${t('zooBabyBorn')} ${sp ? spName(sp) : ''}`);
-        sfx('star');
+        sfx('baby');
         void say(t('zooBabyBorn'));
       } else if (e.type === 'star') {
         toast('zoo-yes level-up', pic('glowing-star', 'toast-pic'), h('strong', { 'data-new-stars': e.stars }, `${e.stars} ★ ${t('zooNewStar')}`));
@@ -1192,6 +1528,31 @@ export async function zooScreen(): Promise<Screen> {
         const gl = goalStates(zoo, analyse(zoo)).find((x) => x.goal.id === e.id);
         toast('zoo-yes medal-won', pic('trophy', 'toast-pic'), gl?.goal.name[lang()] ?? t('zooGoalDone'), `+${money(e.dollars)}`);
         sfx('win');
+      } else if (e.type === 'mission') {
+        const m = MISSIONS.find((x) => x.id === e.id);
+        toast('zoo-yes medal-won', pic('trophy', 'toast-pic'), `${t('zooMiDone')} +${money(e.dollars)}`, m ? h('small', {}, t(m.say)) : null);
+        sfx('fanfare');
+        void say(t('zooMiDone'));
+        hintShown = null;
+        if (missionCount(zoo)[0] === MISSIONS.length) { toast('zoo-yes', pic('glowing-star', 'toast-pic'), t('zooMiAllDone')); void say(t('zooMiAllDone'), { after: true }); }
+      } else if (e.type === 'sick') {
+        const sp = speciesOf(e.sp);
+        toast('zoo-warn', pic('thermometer', 'toast-pic'), `${sp ? spName(sp) : ''} ${t('zooIsSick')}`);
+        void say(t('zooIsSick'));
+      } else if (e.type === 'heal') {
+        const sp = speciesOf(e.sp);
+        toast('zoo-yes', pic('hospital', 'toast-pic'), `${sp ? spName(sp) : ''} ${t('zooIsWell')}`);
+        sfx('star');
+      } else if (e.type === 'show') {
+        if (e.phase === 'start') {
+          toast('zoo-yes', pic('circus-tent', 'toast-pic'), t('zooShowStart'));
+          sfx('fanfare');
+          void say(t('zooShowStart'));
+          for (let i = 0; i < 14; i++) confetti.push({ x: e.x + (Math.random() - 0.5) * 3, y: e.y + (Math.random() - 0.5) * 3, born: t0 });
+        } else {
+          toast('zoo-yes', pic('circus-tent', 'toast-pic'), `${t('zooShowEnd')} ${e.guests} ${t('zooShowWatched')} +${money(e.dollars)}`);
+          sfx('coin');
+        }
       } else if (e.type === 'strike') {
         toast('zoo-no', pic('zzz', 'toast-pic'), t('zooStrike'));
         void say(t('zooStrike'));
@@ -1201,11 +1562,21 @@ export async function zooScreen(): Promise<Screen> {
         toast('zoo-day', pic('bar-chart', 'toast-pic'), `${t('zooDay')} ${e.day}: ${e.guests} ${t('zooGuestsWord')} · +${money(e.income)} · −${money(e.costs)}`);
       }
     }
+    for (const e of events) {
+      if (e.type !== 'star' && e.type !== 'goal' && e.type !== 'mission') continue;
+      const won = giveSticker(p, zoo, e);
+      if (won) {
+        toast('zoo-yes sticker-won', stickerArt(won.sticker, 'toast-sticker'), h('strong', {}, t('zooStickerWon')));
+        void saveProfile(p);
+      }
+    }
     if (events.length) {
       touched();
       bars();
     }
   }
+  let lastCoin = -9;
+  const confetti: Array<{ x: number; y: number; born: number }> = [];
 
   let last = performance.now();
   let frame = 0;
@@ -1242,6 +1613,7 @@ export async function zooScreen(): Promise<Screen> {
     const scene: Scene = {
       zoo, L: L(), cam, size, t: t0, selected, ghost, preview, floats, words: words(), lang: lang(), far: cam.zoom < 0.55,
       forSale: mode.type === 'land' ? landForSale(zoo) : null,
+      weather: weatherOf(zoo, zoo.day), season: seasonOf(zoo.day), confetti, showing: Boolean(showOn(zoo)), photo: mode.type === 'photo',
     };
     renderZoo(g, scene, dpr);
   }
@@ -1262,6 +1634,7 @@ export async function zooScreen(): Promise<Screen> {
     void say(t('zooWelcomeBack'), { after: true });
   }
   touched();
+  const aotdTimer = setTimeout(() => { if (!disposed && mode.type === 'play' && !open) aotdToast(); }, 2500);
 
   const snapshot = () => {
     const l = L();
@@ -1293,8 +1666,17 @@ export async function zooScreen(): Promise<Screen> {
       strike: zoo.strike,
       selected,
       zoom: cam.zoom,
-      undo: undos.length,
+      undo: hist.size, redo: hist.canRedo,
       stats: { ...zoo.stats },
+      name: zoo.name,
+      missions: [...zoo.missions],
+      mission: currentMission(zoo)?.id ?? null,
+      aotdDay: zoo.aotdDay,
+      season: seasonOf(zoo.day),
+      weather: weatherOf(zoo, zoo.day),
+      showOn: Boolean(showOn(zoo)),
+      kinds: l.exhibits.map((e) => e.kind),
+      sick: zoo.animals.filter((a) => a.ill).length,
       facts: an.facts,
       paths: Object.keys(zoo.paths).length,
       fences: Object.keys(zoo.fences).length,
@@ -1385,6 +1767,7 @@ export async function zooScreen(): Promise<Screen> {
     el,
     dispose() {
       disposed = true;
+      clearTimeout(aotdTimer);
       cancelAnimationFrame(frame);
       watcher?.disconnect();
       window.removeEventListener('pagehide', leaving);

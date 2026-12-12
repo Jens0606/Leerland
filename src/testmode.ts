@@ -172,6 +172,16 @@ export function setDollars(p: Profile, zoo: Zoo, n: number): boolean {
   return true;
 }
 
+/** Opens everything in the zoo (five stars). Test profile only. */
+export function unlockAllZoo(p: Profile, zoo: Zoo): boolean {
+  if (!guard(p)) return false;
+  zoo.bestStars = 5;
+  zoo.stars = Math.max(zoo.stars, 5);
+  zoo.score = Math.max(zoo.score, 100);
+  zoo.rev++;
+  return true;
+}
+
 /** "Give me a lot": a thousand of everything. */
 export function giveALot(p: Profile, farm: Farm, n = 1000): boolean {
   if (!guard(p)) return false;
