@@ -453,7 +453,7 @@ export function renderZoo(g: CanvasRenderingContext2D, s: Scene, dpr: number): v
       if (s.selected?.type === 'staff' && s.selected.id === m.id) ring(g, c.x, c.y, 12, '#ffeb3b');
     } });
   }
-  pushTanks(drawn, g, tankEnv, { zoo, L, t: s.t, far, zoom: cam.zoom, selected: s.selected, photo: s.photo, v });
+  pushTanks(drawn, g, tankEnv, { zoo, L, t: s.t, far, zoom: cam.zoom, selected: s.selected, v });
   drawn.sort((a, b) => a.d - b.d);
   for (const d of drawn) d.f();
 
