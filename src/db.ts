@@ -205,6 +205,8 @@ export async function deleteProfile(id: string): Promise<void> {
   // the child's farm, and how long they have played
   await tx.objectStore('kv').delete(`farm:${id}`);
   await tx.objectStore('kv').delete(`farm2:${id}`);
+  await tx.objectStore('kv').delete(`zoo1:${id}`);
+  await tx.objectStore('kv').delete(`zoo1:${id}:bak`);
   await tx.objectStore('kv').delete(`time:${id}`);
   await tx.objectStore('kv').delete(`chess:${id}`);
   await tx.objectStore('kv').delete(`tasks:${id}`);
@@ -335,6 +337,8 @@ export interface RoundSaved {
   best?: number;
   /** water the round brought to the child's farm */
   water?: number;
+  /** dollars the round brought to the child's zoo */
+  dollars?: number;
   /** what the round paid */
   paid?: Payout;
   /** a level that opened with this round */

@@ -3,13 +3,15 @@ import { IDBFactory } from 'fake-indexeddb';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { listRounds, newProfileId, resetDbForTests, saveProfile, saveRound, type Profile } from '../src/db';
 import { newFarm } from '../src/farm/logic';
+import { newZoo } from '../src/zoo/state';
+import { buyAnimal } from '../src/zoo/actions';
 import { FARM_MATS, STUFF } from '../src/farm/mine-data';
 import { GOODS, MATS } from '../src/farm/catalogue';
 import { PER_GAME } from '../src/content/stickers';
 import { power, pay, general, have } from '../src/wallet';
 import {
   addPoints, addStars, addStock, addWater, childProfiles, giveALot, isTest, newTestProfile, reportRounds, resetFarm, setFarmLevel,
-  setPoints, setStars, setStock, setUnlockAll, farmLevelOf, stockItems, stockOf, unlockAllFor,
+  addDollars, setDollars, unlockAllZoo, setPoints, setStars, setStock, setUnlockAll, farmLevelOf, stockItems, stockOf, unlockAllFor,
 } from '../src/testmode';
 
 function child(name: string): Profile {
@@ -154,5 +156,26 @@ describe('unlock everything', () => {
     const p = test();
     setUnlockAll(p, true, ['sums']);
     expect(unlockAllFor(kid)).toBe(false);
+  });
+});
+
+describe('the zoo test tools', () => {
+  it('give free dollars and open every star, for the test profile only', () => {
+    const p = test();
+    const kid = child('Kind');
+    const z = newZoo(4, 0);
+    expect(addDollars(p, z, 10000)).toBe(true);
+    expect(z.dollars).toBe(10600);
+    expect(setDollars(p, z, 50)).toBe(true);
+    expect(z.dollars).toBe(50);
+    expect(addDollars(kid, z, 99999)).toBe(false);
+    expect(unlockAllZoo(kid, z)).toBe(false);
+    expect(z.bestStars).toBe(1);
+    expect(unlockAllZoo(p, z)).toBe(true);
+    expect(z.bestStars).toBe(5);
+    z.dollars = 100000;
+    // a five-star animal is now for sale (it needs a fence, so the answer is about the fence and not about the stars)
+    const r = buyAnimal(z, 'african-elephant', 3, 3);
+    expect(r.ok === false && r.why).not.toBe('locked');
   });
 });

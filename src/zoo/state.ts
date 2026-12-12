@@ -1,0 +1,174 @@
+// A child's zoo: a new one, reading an old save safely, keeping it on the device (IndexedDB, with
+// everything else, one entry per profile) and adding the dollars that a finished activity pays.
+import { getValue, setValue } from '../db';
+import type { Challenge } from '../levels';
+import { BLOCK, FENCE, ITEM, PATH } from './catalogue';
+import { speciesOf } from './data';
+import { dollarsFor } from './economy';
+import { ENTRANCE, key } from './layout';
+import type { Terrain, Zoo, ZooStats } from './types';
+
+/** 2: names, missions, stickers, more records, sickness flag. (1 saves are read and made whole.) */
+export const ZOO_VERSION = 2;
+/** What a new zoo starts with. */
+export const START_DOLLARS = 600;
+export const START_PRICE = 5;
+
+export const zooKey = (profileId: string): string => `zoo1:${profileId}`;
+/** One older copy, kept for the day the main one cannot be read. */
+export const zooBackupKey = (profileId: string): string => `zoo1:${profileId}:bak`;
+
+export const newStats = (): ZooStats => ({ guestsToday: 0, guestsTotal: 0, incomeToday: 0, costToday: 0, bestDay: 0, babies: 0, learned: 0, guestMoney: 0, rounds: 0, litterPicked: 0, animalsFed: 0, healed: 0, peakGuests: 0, bestIncome: 0, animalsBought: 0, animalsSent: 0, shows: 0, showGuests: 0, guided: 0, cheered: 0, sickened: 0, photos: 0, served: 0 });
+
+/** A brand new zoo: one block of land, the entrance gate and a short path. */
+export function newZoo(seed = Math.floor(Math.random() * 2 ** 31), now = Date.now()): Zoo {
+  const paths: Zoo['paths'] = {};
+  for (let y = ENTRANCE.y - 1; y >= ENTRANCE.y - 5; y--) paths[key(ENTRANCE.x, y)] = 'dirt';
+  return {
+    v: ZOO_VERSION, seed, rnd: seed >>> 0 || 1, seen: now, day: 1, minute: 8 * 60, dollars: START_DOLLARS, price: START_PRICE,
+    land: ['0,0'], ground: {}, paths, fences: {}, items: [], animals: [], staff: [], visitors: [], litter: {}, nextId: 1, rev: 1,
+    unlocked: [], goals: [], everKept: [], welcomed: false, hints: [], score: 0, stars: 1, bestStars: 1, mood: 60,
+    stats: newStats(), history: [], strike: false, news: [],
+    name: '', missions: [], noMissions: false, aotdDay: 0, stickers: [],
+  };
+}
+
+const num = (v: unknown, d: number): number => (typeof v === 'number' && Number.isFinite(v) ? v : d);
+const obj = <T extends object>(v: unknown): T => (v && typeof v === 'object' && !Array.isArray(v) ? (v as T) : ({} as T));
+const arr = <T>(v: unknown): T[] => (Array.isArray(v) ? (v as T[]) : []);
+
+const TERRAINS: ReadonlySet<string> = new Set<Terrain>(['grass', 'savanna', 'forest', 'jungle', 'sand', 'snow', 'rock', 'mud', 'wetland', 'ice', 'water', 'ocean']);
+
+const TILE = /^-?\d+,-?\d+$/;
+const MAX = { items: 4000, animals: 1500, staff: 60, litter: 200, news: 20, tiles: 60000 };
+const short = (v: unknown, n: number): string => (typeof v === 'string' ? v.replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, n) : '');
+
+/** Reads a stored zoo (or nothing) and makes it whole: missing fields get their start values, nonsense is left out. Never throws. */
+export function mend(raw: unknown, now = Date.now()): Zoo {
+  try {
+    return mendUnsafe(raw, now);
+  } catch {
+    return newZoo(num((raw as Partial<Zoo> | undefined)?.seed, 12345), now);
+  }
+}
+
+function mendUnsafe(raw: unknown, now: number): Zoo {
+  const base = newZoo(num((raw as Partial<Zoo> | undefined)?.seed, 12345), now);
+  if (!raw || typeof raw !== 'object') return base;
+  const r = raw as Partial<Zoo>;
+  const z: Zoo = { ...base };
+  z.seed = num(r.seed, base.seed);
+  z.rnd = num(r.rnd, base.rnd) >>> 0 || 1;
+  z.seen = num(r.seen, now);
+  z.day = Math.max(1, Math.floor(num(r.day, 1)));
+  z.minute = Math.max(0, Math.min(1439, num(r.minute, base.minute)));
+  z.dollars = Math.max(0, Math.min(1e9, Math.round(num(r.dollars, START_DOLLARS))));
+  z.price = Math.max(0, Math.min(100, Math.round(num(r.price, START_PRICE))));
+  const land = arr<string>(r.land).filter((b) => typeof b === 'string' && TILE.test(b));
+  z.land = land.length ? [...new Set(land)].slice(0, 400) : base.land;
+  // the layers: only tiles that are written like tiles, with kinds that exist
+  z.ground = {};
+  let n = 0;
+  for (const [k, v] of Object.entries(obj<Record<string, string>>(r.ground))) if (TILE.test(k) && TERRAINS.has(v) && n++ < MAX.tiles) z.ground[k] = v as Terrain;
+  z.paths = {};
+  if (r.paths) {
+    for (const [k, v] of Object.entries(obj<Zoo['paths']>(r.paths))) if (TILE.test(k) && PATH.has(v) && n++ < MAX.tiles * 2) z.paths[k] = v;
+  } else z.paths = base.paths;
+  z.fences = {};
+  for (const [k, v] of Object.entries(obj<Zoo['fences']>(r.fences))) if (TILE.test(k) && v && FENCE.has(v.k) && n++ < MAX.tiles * 3) z.fences[k] = v.gate ? { k: v.k, gate: true } : { k: v.k };
+  const ids = new Set<number>();
+  let top = Math.max(num(r.nextId, 1), 1);
+  const fresh = (id: number): number => {
+    if (Number.isFinite(id) && !ids.has(id)) { ids.add(id); return id; }
+    while (ids.has(top)) top++;
+    ids.add(top);
+    return top++;
+  };
+  z.items = arr<Zoo['items'][number]>(r.items).filter((i) => i && typeof i.kind === 'string' && ITEM.has(i.kind) && Number.isFinite(i.x) && Number.isFinite(i.y)).slice(0, MAX.items).map((i) => ({ id: fresh(i.id), kind: i.kind, x: Math.round(i.x), y: Math.round(i.y) }));
+  z.animals = arr<Zoo['animals'][number]>(r.animals).filter((a) => a && typeof a.sp === 'string' && speciesOf(a.sp) && Number.isFinite(a.x) && Number.isFinite(a.y)).slice(0, MAX.animals).map((a) => {
+    const name = short(a.name, 16);
+    return {
+      id: fresh(a.id), sp: a.sp, x: a.x, y: a.y, food: Math.max(0, Math.min(100, num(a.food, 70))), health: Math.max(10, Math.min(100, num(a.health, 100))), happy: Math.max(0, Math.min(100, num(a.happy, 50))),
+      dirt: Math.max(0, Math.min(100, num(a.dirt, 0))), age: Math.max(0, num(a.age, 5)), baby: Boolean(a.baby), tx: num(a.tx, a.x), ty: num(a.ty, a.y), wait: 0, dir: a.dir === -1 ? -1 : 1,
+      ...(name ? { name } : {}), ...(a.ill ? { ill: true } : {}),
+    };
+  });
+  z.staff = arr<Zoo['staff'][number]>(r.staff).filter((s) => s && typeof s.kind === 'string' && ['keeper', 'vet', 'cleaner', 'guide', 'entertainer', 'attendant'].includes(s.kind)).slice(0, MAX.staff).map((s) => ({
+    id: fresh(s.id), kind: s.kind, x: num(s.x, ENTRANCE.x), y: num(s.y, ENTRANCE.y), route: [], job: null, busy: 0, face: Math.max(0, Math.round(num(s.face, 0))) % 6, dir: 1 as const, wage: Math.max(0, Math.min(500, num(s.wage, 20))), idle: 0,
+  }));
+  z.visitors = [];
+  z.litter = {};
+  for (const [k, v] of Object.entries(obj<Record<string, number>>(r.litter))) if (TILE.test(k) && Number.isFinite(v) && Object.keys(z.litter).length < MAX.litter) z.litter[k] = Math.max(1, Math.min(3, Math.round(v)));
+  z.nextId = Math.max(top, 1 + Math.max(0, ...ids));
+  z.rev = 1;
+  z.unlocked = arr<string>(r.unlocked).filter((s) => typeof s === 'string').slice(0, 800);
+  z.goals = arr<string>(r.goals).filter((s) => typeof s === 'string').slice(0, 400);
+  z.everKept = arr<string>(r.everKept).filter((s) => typeof s === 'string').slice(0, 500);
+  z.welcomed = Boolean(r.welcomed);
+  z.hints = arr<string>(r.hints).filter((s) => typeof s === 'string').slice(0, 60);
+  z.score = Math.max(0, Math.min(100, num(r.score, 0)));
+  z.stars = Math.max(1, Math.min(5, Math.round(num(r.stars, 1))));
+  z.bestStars = Math.max(z.stars, Math.min(5, Math.round(num(r.bestStars, z.stars))));
+  z.mood = Math.max(0, Math.min(100, num(r.mood, 60)));
+  z.stats = { ...newStats(), ...obj<Partial<ZooStats>>(r.stats) };
+  for (const k of Object.keys(z.stats) as Array<keyof ZooStats>) z.stats[k] = Math.max(0, num(z.stats[k], 0));
+  z.history = arr<Zoo['history'][number]>(r.history).filter((d) => d && Number.isFinite(d.day)).slice(-14);
+  z.strike = Boolean(r.strike);
+  z.news = arr<string>(r.news).filter((s) => typeof s === 'string').slice(0, MAX.news);
+  z.name = short(r.name, 24);
+  z.missions = arr<string>(r.missions).filter((s) => typeof s === 'string').slice(0, 60);
+  z.noMissions = Boolean(r.noMissions);
+  z.aotdDay = Math.max(0, Math.floor(num(r.aotdDay, 0)));
+  z.stickers = arr<string>(r.stickers).filter((s) => typeof s === 'string').slice(0, 200);
+  // a zoo from before the missions existed that is already going: the tutorial is not for it
+  if (num(r.v, 1) < 2 && z.welcomed && (z.animals.length > 0 || z.items.length > 0)) z.noMissions = true;
+  z.v = ZOO_VERSION;
+  return z;
+}
+
+/** Whether a stored value looks like a zoo at all (so that a broken one can be given up for the backup). */
+export function looksLikeZoo(raw: unknown): boolean {
+  if (!raw || typeof raw !== 'object') return false;
+  const r = raw as Partial<Zoo>;
+  return Array.isArray(r.land) && r.land.length > 0 && typeof r.dollars === 'number' && Number.isFinite(r.dollars) && typeof r.paths === 'object' && Array.isArray(r.animals);
+}
+
+export async function loadZoo(profileId: string): Promise<Zoo> {
+  let raw: unknown;
+  try {
+    raw = await getValue<unknown>(zooKey(profileId));
+  } catch {
+    raw = undefined;
+  }
+  if (raw !== undefined && !looksLikeZoo(raw)) {
+    // damaged: the copy from an earlier day, if there is one
+    const bak = await getValue<unknown>(zooBackupKey(profileId)).catch(() => undefined);
+    if (looksLikeZoo(bak)) return mend(bak);
+  }
+  const z = mend(raw);
+  // an earlier day is kept as a backup (once a day of the zoo's time)
+  if (looksLikeZoo(raw)) {
+    const bak = await getValue<{ day?: number }>(zooBackupKey(profileId)).catch(() => undefined);
+    if (!bak || (typeof bak.day === 'number' ? bak.day : 0) < z.day) await setValue(zooBackupKey(profileId), raw).catch(() => undefined);
+  }
+  return z;
+}
+
+export async function saveZoo(profileId: string, zoo: Zoo): Promise<void> {
+  // (guests go home when the zoo is closed; they are not kept)
+  await setValue(zooKey(profileId), { ...zoo, visitors: [], seen: zoo.seen });
+}
+
+/** What an activity paid: the zoo has the dollars at once, even when it is closed. Returns the dollars. */
+export async function zooRound(profileId: string, stars: number, challenge: Challenge, factor = 1, level = 0): Promise<number> {
+  const d = dollarsFor(stars, challenge, factor, level);
+  if (d <= 0) return 0;
+  const zoo = await loadZoo(profileId);
+  zoo.dollars += d;
+  zoo.stats.learned += d;
+  zoo.stats.rounds++;
+  await setValue(zooKey(profileId), { ...zoo, visitors: [] });
+  return d;
+}
+
+export const blockOfTile = (x: number, y: number): string => `${Math.floor(x / BLOCK)},${Math.floor(y / BLOCK)}`;

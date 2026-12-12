@@ -34,6 +34,8 @@ export async function stickerScreen(): Promise<Screen> {
   const games: Array<Pick<Game, 'id' | 'title' | 'pic'>> = GAMES.filter((g) => offeredAt(g, p.age) || (col[g.id]?.length ?? 0) > 0);
   // the stickers of the daily challenge (streaks) have a page of their own
   if ((col.daily?.length ?? 0) > 0) games.push({ id: 'daily', title: 'dailyTitle', pic: 'fire' });
+  // and the zoo has a page too (a star, a big goal)
+  if ((col.zoo?.length ?? 0) > 0) games.push({ id: 'zoo', title: 'zooTitle', pic: 'lion' });
 
   const toggle = h('div', { class: 'sticker-toggle' });
   for (const m of ['guided', 'free'] as const) {

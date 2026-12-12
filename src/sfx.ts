@@ -75,6 +75,34 @@ const EFFECTS = {
   ],
   /** the clock is nearly out */
   tick: [{ f: D5, at: 0, len: 0.05, vol: 0.3, type: 'square' }],
+  /** a coin: money earned */
+  coin: [
+    { f: G6, at: 0, len: 0.06, vol: 0.3, type: 'square' },
+    { f: C6 * 2, at: 0.06, len: 0.14, vol: 0.3, type: 'square' },
+  ],
+  /** something built */
+  build: [
+    { f: 196, at: 0, len: 0.07, vol: 0.4, type: 'square' },
+    { f: 262, at: 0.08, len: 0.1, vol: 0.4, type: 'triangle' },
+  ],
+  /** a baby animal */
+  baby: [
+    { f: A5, at: 0, len: 0.1, vol: 0.35, type: 'triangle' },
+    { f: E6, at: 0.1, len: 0.1, vol: 0.35, type: 'triangle' },
+    { f: A5, at: 0.2, len: 0.16, vol: 0.35, type: 'triangle' },
+  ],
+  /** a show begins, a mission is done */
+  fanfare: [
+    { f: C5, at: 0, len: 0.12, type: 'square', vol: 0.3 },
+    { f: C5, at: 0.14, len: 0.12, type: 'square', vol: 0.3 },
+    { f: G5, at: 0.28, len: 0.3, type: 'triangle' },
+    { f: C6, at: 0.5, len: 0.4, type: 'triangle' },
+  ],
+  /** the camera */
+  camera: [
+    { f: 1800, at: 0, len: 0.03, vol: 0.3, type: 'square' },
+    { f: 900, at: 0.05, len: 0.06, vol: 0.3, type: 'square' },
+  ],
 } satisfies Record<string, Note[]>;
 
 export type Effect = keyof typeof EFFECTS;

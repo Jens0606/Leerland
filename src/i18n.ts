@@ -12,6 +12,7 @@ export const LANG_NAME: Record<Lang, string> = { af: 'Afrikaans', en: 'English' 
 
 import { MINE_SAY } from './farm/mine-text';
 import { MARKS_SAY, MARKS_UI } from './marks/say';
+import { ZOO_SAY, ZOO_UI } from './zoo/text';
 
 type Pair = { af: string; en: string };
 type Many = { af: string[]; en: string[] };
@@ -590,6 +591,7 @@ export const SAY = {
   ...WRITING_SAY,
   ...MINE_SAY,
   ...MARKS_SAY,
+  ...ZOO_SAY,
   voiceSample: { af: 'Hallo! Dit is hoe vinnig ek praat.', en: 'Hello! This is how fast I talk.' },
 } satisfies Record<string, Pair>;
 
@@ -1077,6 +1079,7 @@ export const UI = {
   testHave: { af: 'Nou: {n}', en: 'Now: {n}' },
   testNoReport: { af: 'Geen verslag vir die toetsprofiel nie.', en: 'No report for the test profile.' },
   ...MARKS_UI,
+  ...ZOO_UI,
   voiceSpeed: { af: 'Stemspoed', en: 'Voice speed' },
   voiceSpeedHint: { af: 'Hoe vinnig die stem vir hierdie kind praat. Die toonhoogte bly dieselfde.', en: 'How fast the voice talks to this child. The pitch stays the same.' },
   voiceSpeedGlobal: { af: 'Stemspoed (as geen kind speel nie)', en: 'Voice speed (when no child is playing)' },

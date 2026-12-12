@@ -128,4 +128,19 @@ export function awardMilestone(col: Collection, game: string, setting: Challenge
   return { game, index: n, sticker, upgraded: false };
 }
 
+/**
+ * A sticker for something done once (a star of the zoo, a goal): `at` says which, so that it is never given twice.
+ * Nothing when it was given before or when the collection is full.
+ */
+export function awardOnce(col: Collection, game: string, at: string, tier: 0 | 1 | 2 | 3, age: GradeBand, gender: Gender | undefined): Award | null {
+  const mine = (col[game] ??= []);
+  if (mine.some((s) => s.at === at) || mine.length >= PER_GAME) return null;
+  const themes = themesFor(age, gender);
+  const n = mine.length;
+  const base = hashOf(game);
+  const sticker: Sticker = { theme: themes[(n + base) % themes.length], v: (base % 7) + n * 3, tier, at };
+  mine.push(sticker);
+  return { game, index: n, sticker, upgraded: false };
+}
+
 export const countOf = (col: Collection | undefined): number => Object.values(col ?? {}).reduce((n, l) => n + l.length, 0);

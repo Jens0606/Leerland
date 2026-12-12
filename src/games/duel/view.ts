@@ -11,6 +11,7 @@ import { playerOf, playersOfSeats } from './seats';
 import { listRounds, saveRound, type Profile } from '../../db';
 import { WORD_BY_ID } from '../../content/words';
 import { farmRound } from '../../farm/store';
+import { zooRound } from '../../zoo/state';
 import { hook as testHook } from '../../hook';
 import { AVATARS, lang, t, ui, type Lang, type SayKey } from '../../i18n';
 import { GRADE_BANDS, GRADE_LABEL, type GradeBand } from '../../levels';
@@ -280,6 +281,7 @@ async function endOfMatch(m: Match, winner: number, duration: number, again: () 
         else state.profile.stars = saved.totalStars;
       }
       if (earned > 0) await farmRound(p.id, p.age, m.game, earned).catch(() => 0);
+      if (earned > 0) await zooRound(p.id, earned, p.challenge).catch(() => 0);
     }
     stars.push(earned);
     const won = winner === i || winner < 0;

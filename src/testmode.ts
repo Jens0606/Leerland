@@ -9,6 +9,7 @@ import { FARM_MATS, STUFF, newMine } from './farm/mine-data';
 import { PER_GAME, themesFor, type Collection, type Sticker } from './content/stickers';
 import type { Profile, RoundRecord } from './db';
 import { POINT_KINDS, type PointKind, type Purse } from './wallet';
+import type { Zoo } from './zoo/types';
 
 export const isTest = (p: { test?: boolean } | null | undefined): boolean => p?.test === true;
 
@@ -155,6 +156,31 @@ export function addFarmXp(farm: Farm, n: number): void {
 }
 
 export const farmLevelOf = (farm: Farm): number => levelOf(farm.xp).level;
+
+// ----- the test tools: the zoo -----
+
+/** Free dollars for the zoo (test profile only: a child's zoo is never touched). */
+export function addDollars(p: Profile, zoo: Zoo, n: number): boolean {
+  if (!guard(p)) return false;
+  zoo.dollars = Math.max(0, zoo.dollars + Math.round(n));
+  return true;
+}
+
+export function setDollars(p: Profile, zoo: Zoo, n: number): boolean {
+  if (!guard(p)) return false;
+  zoo.dollars = Math.max(0, Math.round(n));
+  return true;
+}
+
+/** Opens everything in the zoo (five stars). Test profile only. */
+export function unlockAllZoo(p: Profile, zoo: Zoo): boolean {
+  if (!guard(p)) return false;
+  zoo.bestStars = 5;
+  zoo.stars = Math.max(zoo.stars, 5);
+  zoo.score = Math.max(zoo.score, 100);
+  zoo.rev++;
+  return true;
+}
 
 /** "Give me a lot": a thousand of everything. */
 export function giveALot(p: Profile, farm: Farm, n = 1000): boolean {
