@@ -5,14 +5,15 @@
 import { TH, TW, toIso, visible, type Cam, type Size } from '../farm/iso';
 import { shade } from '../farm/paint';
 import {
-  drawAnimal, drawBubble, drawBuilding, drawDecor, drawFenceBack, drawStaff, drawTerrain, drawVisitor, terrainColour, visitorLook,
+  drawAnimal, drawBubble, drawBuilding, drawDecor, drawFenceBack, drawStaff, drawTerrain, drawVisitor, terrainColour, fromGuest, personHeight,
   type AnimalLook, type BubbleIcon, type PersonPose, type StaffRole, type VisitorLook as ArtLook,
 } from './artapi';
 import { FENCE, ITEM, type Item } from './catalogue';
 import { speciesOf } from './data';
 import { ENTRANCE, key, type Layout } from './layout';
+import { actOf } from './mood';
 import { moves, sprite, stamp, type Sprite } from './sprites';
-import type { PathKind, Species, StaffKind, Terrain, Thought, VisitorLook, Zoo, ZooVisitor } from './types';
+import type { PathKind, Species, StaffKind, Terrain, Thought, VisitorLook, Zoo } from './types';
 
 export interface Floater { x: number; y: number; born: number; life: number; text: string; colour: string }
 
@@ -176,38 +177,26 @@ function drawThing(g: CanvasRenderingContext2D, def: Item, x: number, y: number,
 }
 
 const looks = new Map<number, ArtLook>();
-/** The look of a guest for the art part: the colours of the saved look on top of a look made from the guest's number. */
+/** The look of a guest for the art part (cached by guest). */
 function artLook(id: number, l: VisitorLook): ArtLook {
   const hit = looks.get(id);
   if (hit) return hit;
-  const base = visitorLook(id);
-  const out: ArtLook = {
-    ...base, skin: l.skin, hair: l.hair, top: l.shirt, bottom: l.pants, child: l.kid,
-    hat: l.hat === 0 ? 'none' : l.hat === 1 ? 'cap' : 'sun', hatColour: undefined,
-  };
+  const out = fromGuest(l);
   if (looks.size > 2000) looks.clear();
   looks.set(id, out);
   return out;
 }
 
-const THOUGHT_ICON: Record<Thought, BubbleIcon> = {
-  hungry: 'hungry', thirsty: 'thirsty', toilet: 'toilet', tired: 'tired', love: 'love', broke: 'money', dirty: 'litter', scared: 'angry', pricey: 'money', bored: 'sad', happy: 'happy',
+export const THOUGHT_ICON: Record<Thought, BubbleIcon> = {
+  hungry: 'hungry', thirsty: 'thirsty', toilet: 'toilet', tired: 'tired', love: 'love', broke: 'money', dirty: 'litter', scared: 'scared', pricey: 'money', bored: 'bored', happy: 'happy',
+  lost: 'lost', crowded: 'crowd', wow: 'wow', queue: 'hourglass', litter: 'litter', sadanimals: 'sad', photo: 'camera', sad: 'sad', angry: 'angry',
 };
 
-function guestPose(zoo: Zoo, p: ZooVisitor, moving: boolean): PersonPose {
-  if (moving) return 'walk';
-  if (p.busy <= 0) return 'stand';
-  if (p.plan.type === 'view') return 'look';
-  if (p.plan.type === 'item') {
-    const planId = p.plan.id;
-    const it = zoo.items.find((i) => i.id === planId);
-    const tag = it ? ITEM.get(it.kind)?.tag : undefined;
-    if (tag === 'bench') return 'sit';
-    if (tag === 'food' || tag === 'snack' || tag === 'drink' || tag === 'restaurant') return 'eat';
-    if (tag === 'ride' || tag === 'show' || tag === 'playground') return 'cheer';
-  }
-  return 'stand';
-}
+const POSE_OF: Record<string, PersonPose> = {
+  walk: 'walk', run: 'run', stand: 'stand', look: 'look', photo: 'photo', pose: 'pose', eat: 'eat', drink: 'drink', sit: 'sit', queue: 'queue', cheer: 'cheer', cry: 'cry', wave: 'wave', throw: 'throw', toilet: 'stand', leave: 'walk', search: 'search',
+};
+/** People are drawn a little bigger than life so that a face can be read. */
+export const PEOPLE_SCALE = 1.2;
 
 const animalLook = (sp: Species): AnimalLook => sp;
 
@@ -397,42 +386,48 @@ export function renderZoo(g: CanvasRenderingContext2D, s: Scene, dpr: number): v
       }
     } });
   }
-  // guests (a crowd of more than 140 on the screen: the rest are little dots, so that a full zoo stays quick)
+  // guests (a crowd of more than 90 on the screen: the rest are little dots, so that a full zoo stays quick)
   let shown = 0;
   for (const p of zoo.visitors) {
     if (p.x < v.x0 || p.x > v.x1 || p.y < v.y0 || p.y > v.y1) continue;
     const c = toIso(p.x, p.y);
-    if (++shown > 140 && s.selected?.type !== 'visitor') {
-      drawn.push({ d: p.x + p.y + 0.01, f: () => { g.fillStyle = p.look.shirt; g.fillRect(c.x - 2, c.y - 9, 4, 8); g.fillStyle = p.look.skin; g.fillRect(c.x - 2, c.y - 12, 4, 3); } });
+    if (++shown > 90 && s.selected?.type !== 'visitor') {
+      drawn.push({ d: p.x + p.y + 0.01, f: () => { g.fillStyle = p.look.shirt; g.fillRect(c.x - 2.5, c.y - 12, 5, 10); g.fillStyle = p.look.skin; g.fillRect(c.x - 2.5, c.y - 17, 5, 5); } });
       continue;
     }
-    const moving = p.route.length > 0 && p.busy <= 0;
     drawn.push({ d: p.x + p.y + 0.01, f: () => {
-      drawVisitor(g, artLook(p.id, p.look), { pose: guestPose(zoo, p, moving), t: s.t + p.id * 0.31 }, c.x, c.y, 1, p.dir < 0);
-      if (s.selected?.type === 'visitor' && s.selected.id === p.id) ring(g, c.x, c.y, 11, '#ffeb3b');
+      const act = actOf(zoo, p);
+      drawVisitor(g, artLook(p.id, p.look), { pose: POSE_OF[act] ?? 'stand', t: s.t + p.id * 0.31, face: p.face, carry: p.carry }, c.x, c.y, PEOPLE_SCALE, p.dir < 0);
+      if (s.selected?.type === 'visitor' && s.selected.id === p.id) ring(g, c.x, c.y, 12, '#ffeb3b');
     } });
   }
   for (const m of zoo.staff) {
     if (m.x < v.x0 || m.x > v.x1 || m.y < v.y0 || m.y > v.y1) continue;
     const c = toIso(m.x, m.y);
     drawn.push({ d: m.x + m.y + 0.02, f: () => {
-      drawStaff(g, staffRole(m.kind, m.face), { pose: m.route.length ? 'walk' : 'stand', t: s.t + m.id * 0.29, bubble: zoo.strike ? 'tired' : undefined }, c.x, c.y, 1, m.dir < 0);
+      drawStaff(g, staffRole(m.kind, m.face), { pose: m.route.length ? 'walk' : m.busy > 0 && m.job && m.job.type !== 'wander' && m.job.type !== 'mind' ? 'work' : 'stand', t: s.t + m.id * 0.29, bubble: zoo.strike ? 'tired' : undefined }, c.x, c.y, PEOPLE_SCALE, m.dir < 0);
       if (s.selected?.type === 'staff' && s.selected.id === m.id) ring(g, c.x, c.y, 12, '#ffeb3b');
     } });
   }
   drawn.sort((a, b) => a.d - b.d);
   for (const d of drawn) d.f();
 
-  // thoughts over everything (not when far): the picture of a thought, as big on the screen as a finger can read
+  // thoughts over everything (not when far): a picture as big on the screen as a finger can read; they fade in and out
   if (!far) {
-    const bs = Math.max(1, Math.min(2.2, 1.15 / cam.zoom));
+    const bs = Math.max(1, Math.min(2.6, 1.7 / cam.zoom));
+    let n = 0;
+    const maxB = size.w < 500 ? 5 : 8;
     for (const p of zoo.visitors) {
-      if (!p.thought || p.x < v.x0 || p.x > v.x1 || p.y < v.y0 || p.y > v.y1) continue;
+      if (!p.thought || p.thoughtLeft <= 0 || p.x < v.x0 || p.x > v.x1 || p.y < v.y0 || p.y > v.y1) continue;
+      if (++n > maxB && !(s.selected?.type === 'visitor' && s.selected.id === p.id)) continue;
       const c = toIso(p.x, p.y);
-      const by = c.y - (p.look.kid ? 27 : 36) * 1 - (bs - 1) * 8;
-      drawBubble(g, THOUGHT_ICON[p.thought], c.x, by, bs, s.t);
+      const al = Math.min(1, p.thoughtAge / 0.3, p.thoughtLeft / 0.6);
+      const pop = 0.75 + 0.25 * Math.min(1, p.thoughtAge / 0.3);
+      const art = artLook(p.id, p.look);
+      const by = c.y - (personHeight(art) * PEOPLE_SCALE + 2) - (bs - 1) * 6;
+      drawBubble(g, THOUGHT_ICON[p.thought], c.x, by, bs * pop, s.t, al);
       const sp = p.about ? speciesOf(p.about) : undefined;
-      if (p.thought === 'love' && sp && cam.zoom >= 0.7) label(g, c.x, by - 14 * bs, sp[s.lang], '#c2185b');
+      if ((p.thought === 'love' || p.thought === 'wow') && sp && cam.zoom >= 0.7) label(g, c.x, by - 26 * bs, sp[s.lang], '#c2185b');
     }
   }
 

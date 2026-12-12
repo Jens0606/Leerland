@@ -21,13 +21,15 @@ import {
 import { SPECIES, speciesOf } from './data';
 import { costsPerDay, ratingOf, valueHint, STAR_AT } from './economy';
 import { goalStates } from './goals';
-import { HEAL_COST, analyse, catchUp, feedEnclosure, healEnclosure, stepZoo, fastForward, DAY_SECONDS, type Ev } from './sim';
+import { HEAL_COST, analyse, catchUp, feedEnclosure, healEnclosure, newParty, stepZoo, fastForward, thoughtOf, DAY_SECONDS, type Ev } from './sim';
+import { actOf, summarise, topNeed, type Fix } from './mood';
+import { drawBubble, drawEmoji } from './artapi';
 import { animalsIn, type Needs } from './habitat';
 import { ENTRANCE, idx, inside, layoutOf, type Layout } from './layout';
-import { drawAnimalPicture, drawFencePicture, drawGroundPicture, drawThingPicture, renderZoo, type Floater, type Scene, type Selection } from './render';
+import { THOUGHT_ICON, drawAnimalPicture, drawFencePicture, drawGroundPicture, drawThingPicture, renderZoo, type Floater, type Scene, type Selection } from './render';
 import * as ACTIONS from './actions';
 import { loadZoo, mend, saveZoo } from './state';
-import { CONTINENTS, type PathKind, type Species, type Terrain, type Thought, type Zoo, type ZooAnimal } from './types';
+import { CONTINENTS, type Act, type Face, type GuestKind, type Need, type PathKind, type Species, type Terrain, type Thought, type Zoo, type ZooAnimal, type ZooVisitor } from './types';
 
 type Shape = 'line' | 'ring' | 'rect' | 'free';
 type Mode =
@@ -94,6 +96,7 @@ export async function zooScreen(): Promise<Screen> {
   const close = () => {
     open?.close();
     open = null;
+    cardUpdate = null;
   };
 
   // ----- the frame -----
@@ -101,6 +104,9 @@ export async function zooScreen(): Promise<Screen> {
   const dollarChip = button('pill farm-chip zoo-chip dollar-chip', () => void say(t('zooDollars')));
   const starChip = button('pill farm-chip zoo-chip star-chip', () => stats('numbers'));
   const clockChip = button('pill farm-chip zoo-chip clock-chip', () => void say(t('zooClock')));
+  const moodChip = button('pill farm-chip zoo-chip mood-chip', () => moodPanel());
+  moodChip.dataset.action = 'mood';
+  moodChip.setAttribute('aria-label', t('zooMoodTitle'));
   const canvas = h('canvas', { class: 'farm-canvas zoo-canvas', 'aria-label': t('zooTitle') });
   const stage = h('div', { class: 'farm-stage zoo-stage' }, canvas);
   const modeBar = h('div', { class: 'farm-modebar zoo-modebar', hidden: true });
@@ -130,7 +136,7 @@ export async function zooScreen(): Promise<Screen> {
     stage.append(testBtn);
   }
   const el = h('main', { class: 'screen farm zoo' },
-    topBar({ title: t('zooTitle'), say: t('zooTitle'), right: [dollarChip, starChip, clockChip] }),
+    topBar({ title: t('zooTitle'), say: t('zooTitle'), right: [dollarChip, moodChip, starChip, clockChip] }),
     stage, modeBar, tools, toasts,
   );
 
@@ -146,6 +152,7 @@ export async function zooScreen(): Promise<Screen> {
   const words = (): Record<Thought, string> => ({
     hungry: t('zooThHungry'), thirsty: t('zooThThirsty'), toilet: t('zooThToilet'), tired: t('zooThTired'), love: t('zooThLove'), broke: t('zooThBroke'),
     dirty: t('zooThDirty'), scared: t('zooThScared'), pricey: t('zooThPricey'), bored: t('zooThBored'), happy: t('zooThHappy'),
+    lost: t('zooThLost'), crowded: t('zooThCrowded'), wow: t('zooThWow'), queue: t('zooThQueue'), litter: t('zooThLitter'), sadanimals: t('zooThSadAnimals'), photo: t('zooThPhoto'), sad: t('zooThSad'), angry: t('zooThAngry'),
   });
   const fitAll = () => {
     const c = fit(size, 0, 0, BLOCK, BLOCK, 0.92);
@@ -242,6 +249,12 @@ export async function zooScreen(): Promise<Screen> {
     const night = zoo.minute >= 19 * 60 + 30 || zoo.minute < 6 * 60;
     clockChip.replaceChildren(pic(night ? 'crescent-moon' : 'sun'), h('span', { class: 'chip-text' }, `${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}`), h('span', { class: 'chip-day' }, `${t('zooDay')} ${zoo.day}`));
     clockChip.dataset.day = String(zoo.day);
+    const ms = summarise(zoo);
+    moodChip.replaceChildren(faceCanvas(ms.face, 30), ...(ms.complaints.length ? [h('span', { class: 'mood-badge' }, String(ms.complaints.reduce((n, c) => n + c.count, 0)))] : []));
+    moodChip.dataset.face = ms.face;
+    moodChip.dataset.avg = String(ms.avg);
+    moodChip.dataset.guests = String(ms.guests);
+    updateCard();
     const hint = valueHint(zoo.price, an.worth);
     priceChip.replaceChildren(pic('admission-tickets'), h('span', {}, money(zoo.price)), h('span', { class: `value-dot ${hint}` }));
     priceChip.dataset.price = String(zoo.price);
@@ -891,18 +904,92 @@ export async function zooScreen(): Promise<Screen> {
     open!.el.dataset.exhibit = String(id);
   }
 
+  // ----- guests' moods -----
+
+  const FACE_KEY: Record<Face, SayKey> = { happy: 'zooFaceHappy', neutral: 'zooFaceNeutral', sad: 'zooFaceSad', angry: 'zooFaceAngry', tired: 'zooFaceTired', excited: 'zooFaceExcited', scared: 'zooFaceScared', love: 'zooFaceLove', cry: 'zooFaceCry' };
+  const ACT_KEY: Record<Act, SayKey> = {
+    walk: 'zooActWalk', run: 'zooActRun', stand: 'zooActStand', look: 'zooActLook', photo: 'zooActPhoto', pose: 'zooActPose', eat: 'zooActEat', drink: 'zooActDrink', sit: 'zooActSit', queue: 'zooActQueue',
+    cheer: 'zooActCheer', cry: 'zooActCry', wave: 'zooActWave', throw: 'zooActThrow', toilet: 'zooActToilet', leave: 'zooActLeave', search: 'zooActSearch',
+  };
+  const KIND_KEY: Record<GuestKind, SayKey> = { solo: 'zooKindSolo', family: 'zooKindFamily', couple: 'zooKindCouple', school: 'zooKindSchool', tourist: 'zooKindTourist', elder: 'zooKindElder', pram: 'zooKindPram' };
+  const NEED_KEYS: Record<Need, { n: SayKey; one: SayKey; tip: SayKey }> = {
+    toilet: { n: 'zooCmToiletN', one: 'zooCmToilet1', tip: 'zooTipToilet' }, thirst: { n: 'zooCmThirstN', one: 'zooCmThirst1', tip: 'zooTipThirst' },
+    hunger: { n: 'zooCmHungerN', one: 'zooCmHunger1', tip: 'zooTipHunger' }, tired: { n: 'zooCmTiredN', one: 'zooCmTired1', tip: 'zooTipTired' },
+    queue: { n: 'zooCmQueueN', one: 'zooCmQueue1', tip: 'zooTipQueue' }, lost: { n: 'zooCmLostN', one: 'zooCmLost1', tip: 'zooTipLost' },
+    crowded: { n: 'zooCmCrowdedN', one: 'zooCmCrowded1', tip: 'zooTipCrowded' }, litter: { n: 'zooCmLitterN', one: 'zooCmLitter1', tip: 'zooTipLitter' },
+    pricey: { n: 'zooCmPriceyN', one: 'zooCmPricey1', tip: 'zooTipPricey' }, sadanimals: { n: 'zooCmSadAnimalsN', one: 'zooCmSadAnimals1', tip: 'zooTipSadAnimals' },
+    bored: { n: 'zooCmBoredN', one: 'zooCmBored1', tip: 'zooTipBored' },
+  };
+  const faceCanvas = (face: Face, size = 40): HTMLCanvasElement => thumb((g) => drawEmoji(g, face, size / 2, size / 2, size / 2 - 1.5, t0), size);
+  const needCanvas = (need: Need, size = 40): HTMLCanvasElement => thumb((g) => drawBubble(g, THOUGHT_ICON[thoughtOf(need)], size / 2, size - 4, size / 24, 0), size);
+  const cmText = (need: Need, n: number): string => (n === 1 ? t(NEED_KEYS[need].one) : `${n} ${t(NEED_KEYS[need].n)}`);
+
+  /** the build menu category (or the price) that fixes a complaint */
+  function goFix(fix: Fix): void {
+    close();
+    if ('price' in fix) pricePanel();
+    else buildMenu(fix.cat);
+  }
+
+  function moodPanel(): void {
+    const ms = summarise(zoo, 3);
+    const head = h('div', { class: 'zoo-mood-head' },
+      h('span', { class: 'mood-face', 'data-face': ms.face }, faceCanvas(ms.face, 64)),
+      h('div', {}, h('strong', { class: 'mood-avg' }, `${ms.avg}%`), h('div', { class: 'zoo-sub' }, ms.guests ? `${ms.guests} ${t('zooMoodGuests')} · ${ms.happy} ${t('zooMoodHappyCount')} · ${ms.unhappy} ${t('zooMoodUnhappyCount')}` : t('zooMoodNone'))));
+    const rows = ms.complaints.map((c) => {
+      const b = button('pill act primary mood-fix', () => goFix(c.fix), h('span', {}, 'price' in c.fix ? t('zooFixPrice') : t('zooFixIt')));
+      b.dataset.fix = 'price' in c.fix ? 'price' : c.fix.cat;
+      const row = h('li', { class: 'mood-row', 'data-need': c.need, 'data-count': c.count }, needCanvas(c.need, 40), h('div', { class: 'mood-what' }, h('strong', {}, cmText(c.need, c.count)), h('small', {}, t(NEED_KEYS[c.need].tip))), b);
+      return row;
+    });
+    const list = rows.length ? h('ul', { class: 'mood-list' }, ...rows) : h('p', { class: 'zoo-fact' }, ms.guests ? t('zooMoodAllGood') : t('zooMoodNone'));
+    panel('zoo-mood', t('zooMoodTitle'), [t('zooMoodTitle'), ...ms.complaints.map((c) => t(NEED_KEYS[c.need].n))], head, rows.length ? h('h3', { class: 'zoo-sub' }, t('zooMoodTopComplaints')) : null, list);
+  }
+
+  let cardUpdate: (() => void) | null = null;
+  function updateCard(): void {
+    cardUpdate?.();
+  }
+  function tipOf(v: ZooVisitor): SayKey {
+    const need = topNeed(v);
+    if (need) return NEED_KEYS[need].tip;
+    if (v.plan.type === 'leave') return 'zooTipLeaving';
+    if (v.money < 3) return 'zooTipBroke';
+    return v.mood >= 66 ? 'zooTipHappy' : 'zooTipOk';
+  }
+
   function visitorCard(id: number): void {
-    const v = zoo.visitors.find((x) => x.id === id);
-    if (!v) return;
-    const face = thumb((g) => {
-      void g;
-    }, 8);
-    void face;
-    const mood = v.happy;
-    panel('zoo-visitor', t(v.look.kid ? 'zooGuestKid' : 'zooGuest'), t(v.look.kid ? 'zooGuestKid' : 'zooGuest'),
-      h('div', { class: 'zoo-meters' }, meter(t('zooHappy'), mood), meter(t('zooHungry'), 100 - v.hunger), meter(t('zooThirsty'), 100 - v.thirst), meter(t('zooBladder'), 100 - v.bladder), meter(t('zooEnergy'), v.energy)),
-      h('p', { class: 'zoo-sub' }, `${t('zooMoney')}: ${money(v.money)}`, v.thought ? ` · ${words()[v.thought]}` : ''));
-    open!.el.dataset.visitor = String(id);
+    const first = zoo.visitors.find((x) => x.id === id);
+    if (!first) return;
+    const body = h('div', { class: 'zoo-guest-body' });
+    panel('zoo-visitor', first.name, [`${first.name}`, t(tipOf(first))], body);
+    const el = open!.el;
+    el.dataset.visitor = String(id);
+    const build = (): void => {
+      const v = zoo.visitors.find((x) => x.id === id);
+      if (!v) {
+        cardUpdate = null;
+        close();
+        selected = null;
+        return;
+      }
+      const group = t(GROUP_KEY[v.fav] ?? 'zooAll');
+      const who = v.role === 'teacher' ? t('zooKindTeacher') : t(KIND_KEY[v.kind]);
+      const need = topNeed(v);
+      el.dataset.face = v.face;
+      el.dataset.need = need ?? '';
+      el.dataset.act = actOf(zoo, v);
+      body.replaceChildren(
+        h('div', { class: 'zoo-guest-head' }, h('span', { class: 'guest-face', 'data-face': v.face }, faceCanvas(v.face, 56)),
+          h('div', {}, h('div', { class: 'guest-feel' }, `${t('zooFeeling')}: ${t(FACE_KEY[v.face])}`), h('div', { class: 'zoo-sub guest-age' }, `${t('zooAge')}: ${t(v.look.kid ? 'zooChild' : 'zooAdult')} · ${who}`))),
+        h('div', { class: 'zoo-meters' }, meter(t('zooHappy'), v.mood, 'm-mood'), meter(t('zooHungry'), 100 - v.hunger, 'm-hunger'), meter(t('zooThirsty'), 100 - v.thirst, 'm-thirst'), meter(t('zooBladder'), 100 - v.bladder, 'm-toilet'), meter(t('zooEnergy'), v.energy, 'm-energy'), meter(t('zooFun'), v.fun, 'm-fun')),
+        h('p', { class: 'zoo-sub guest-line' }, `${t('zooMoney')}: ${money(v.money)} · ${t('zooLikes')}: ${group}`),
+        h('p', { class: 'zoo-sub guest-doing' }, `${t('zooDoing')}: ${t(ACT_KEY[actOf(zoo, v)])}`, v.thought && v.thoughtLeft > 0 ? ` · ${words()[v.thought]}` : ''),
+        h('p', { class: 'zoo-fact zoo-tip' }, t(tipOf(v))),
+      );
+    };
+    cardUpdate = build;
+    build();
   }
 
   function staffCard(id: number): void {
@@ -1087,6 +1174,11 @@ export async function zooScreen(): Promise<Screen> {
   function react(events: Ev[]): void {
     for (const e of events) {
       if (e.type === 'money') floatAt(e.x, e.y, `+${money(e.n)}`, '#fff59d');
+      else if (e.type === 'leave') {
+        // a last word at the gate: the unhappy complain, the happy say thanks (not every one, so that the gate does not flood)
+        if (floats.length < 10 && e.mood < 35) floatAt(e.x, e.y, e.need ? words()[thoughtOf(e.need)] : words().sad, '#ef9a9a');
+        else if (floats.length < 6 && e.mood >= 78 && e.name.length % 3 === 0) floatAt(e.x, e.y, words().happy, '#c5e1a5');
+      }
       else if (e.type === 'baby') {
         const sp = speciesOf(e.sp);
         toast('zoo-yes', pic('hatching-chick', 'toast-pic'), `${t('zooBabyBorn')} ${sp ? spName(sp) : ''}`);
@@ -1191,6 +1283,9 @@ export async function zooScreen(): Promise<Screen> {
       items: zoo.items.map((i) => ({ ...i })),
       animals: zoo.animals.map((a) => ({ id: a.id, sp: a.sp, x: a.x, y: a.y, food: Math.round(a.food), health: Math.round(a.health), happy: Math.round(a.happy), baby: a.baby })),
       visitors: zoo.visitors.length,
+      mood: summarise(zoo),
+      bubbles: zoo.visitors.filter((v) => v.thoughtLeft > 0).length,
+      guestList: zoo.visitors.slice(0, 60).map((v) => ({ id: v.id, name: v.name, kind: v.kind, role: v.role, gid: v.gid, face: v.face, mood: Math.round(v.mood), need: topNeed(v), thought: v.thought ?? null, act: actOf(zoo, v), x: v.x, y: v.y })),
       staff: zoo.staff.map((s) => ({ id: s.id, kind: s.kind, wage: s.wage })),
       exhibits: l.exhibits.map((e) => ({ id: e.id, tiles: e.tiles.length, gates: e.gates.length, open: e.open.length, shelters: e.shelters, water: e.water })),
       goals: [...zoo.goals],
@@ -1229,6 +1324,18 @@ export async function zooScreen(): Promise<Screen> {
     },
     still: (on: boolean) => {
       still = on;
+    },
+    /** (tests) puts a party at the gate, with some fields changed for every member (e.g. { bladder: 95 }) */
+    guests: (kind: GuestKind | undefined, patch: Partial<ZooVisitor> = {}) => {
+      const party = newParty(zoo, kind);
+      for (const v of party) Object.assign(v, patch);
+      zoo.visitors.push(...party);
+      return party.map((v) => v.id);
+    },
+    /** (tests) puts a guest on a tile (the middle of it) */
+    place: (id: number, tx: number, ty: number) => {
+      const v = zoo.visitors.find((x) => x.id === id);
+      if (v) { v.x = tx + 0.5; v.y = ty + 0.5; v.route = []; v.busy = 30; }
     },
     save: () => save(),
     give: (n: number) => {

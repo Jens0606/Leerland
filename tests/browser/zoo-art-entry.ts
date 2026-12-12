@@ -1,7 +1,8 @@
 // Bundled for the browser by zoo-art-sheet.cjs: draws the sheets of the zoo art.
-import { DECOR, DECOR_IDS, TERRAIN_KINDS, FENCE_KINDS, drawDecor, drawTerrain, drawFenceBack, drawFenceFront, BUILDING_IDS, BUILDINGS, drawBuilding, BUBBLE_ICONS, STAFF_ROLES, drawBubble, drawStaff, drawVisitor, visitorLook, drawAnimal, type AnimalLook, type Frame, type PoseName } from '../../src/zoo/art';
+import { DECOR, DECOR_IDS, TERRAIN_KINDS, FENCE_KINDS, drawDecor, drawTerrain, drawFenceBack, drawFenceFront, BUILDING_IDS, BUILDINGS, drawBuilding, BUBBLE_ICONS, STAFF_ROLES, FACES, PERSON_POSES, drawBubble, drawEmoji, drawStaff, drawVisitor, visitorLook, fromGuest, type Face, drawAnimal, type AnimalLook, type Frame, type PoseName } from '../../src/zoo/art';
 import { SAMPLE_OTHER, SAMPLE_QUAD } from './zoo-art-samples';
 import { SPECIES } from '../../src/zoo/species';
+import { party } from '../../src/zoo/guests';
 const ALL = (): AnimalLook[] => [...SAMPLE_QUAD, ...SAMPLE_OTHER];
 
 const SPECIES_SHEETS: Record<string, () => Sheet> = {};
@@ -91,31 +92,134 @@ for (const k of SP_KEYS) {
 }
 
 const ids = (): string[] => ((window as unknown as { zooIds?: string[] }).zooIds ?? []);
+const KINDS = ['solo', 'family', 'couple', 'school', 'tourist', 'elder', 'pram'] as const;
+function seeded(n: number): () => number {
+  let s = n >>> 0 || 1;
+  return () => {
+    s = (s + 0x6d2b79f5) >>> 0;
+    let t = s;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+/** The guests: every kind of party, three rows of each with different poses. */
 function peopleSheet(): Sheet {
-  const cw = 90;
-  const ch = 110;
-  const cols = 14;
-  const rows = 6;
+  const cw = 104;
+  const ch = 124;
+  const cols = 8;
+  const rows = KINDS.length * 2;
+  const poses = ['stand', 'walk', 'look', 'run', 'wave', 'eat', 'photo', 'sit'] as const;
   return {
     w: cols * cw,
     h: rows * ch,
     draw(ctx) {
       for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) backdrop(ctx, c * cw, r * ch, cw, ch, r + c);
-      const poses = ['stand', 'walk', 'sit', 'eat', 'look', 'cheer'] as const;
-      for (let i = 0; i < 28; i++) {
-        const c = i % cols;
-        const r = Math.floor(i / cols);
-        const look = visitorLook(i + 1);
-        drawVisitor(ctx, look, { pose: poses[i % poses.length], t: 0.4 + i * 0.13 }, c * cw + cw / 2, r * ch + 85, 2.2, i % 3 === 0);
-      }
-      STAFF_ROLES.forEach((role, i) => {
-        drawStaff(ctx, role, { pose: i % 2 ? 'walk' : 'stand', t: 0.5 + i * 0.2 }, i * cw * 2 + cw, 2 * ch + 85 + 0, 2.2, false);
-        drawStaff(ctx, role, { pose: 'walk', t: 0.3 }, i * cw * 2 + cw * 1.9, 3 * ch + 85, 2.2, true);
+      KINDS.forEach((kind, ki) => {
+        for (let pass = 0; pass < 2; pass++) {
+          const rnd = seeded(ki * 31 + pass * 7 + 5);
+          const members = party(rnd, kind);
+          const row = ki * 2 + pass;
+          label(ctx, `${kind} #${pass + 1}`, 4, row * ch + 12);
+          members.slice(0, cols).forEach((m, i) => {
+            const look = fromGuest(m.look);
+            const pose = poses[(i + pass * 3 + ki) % poses.length];
+            const faces: Face[] = ['happy', 'happy', 'neutral', 'excited', 'happy', 'love', 'happy', 'neutral'];
+            drawVisitor(ctx, look, { pose, t: 0.4 + i * 0.33 + ki * 0.1, face: faces[(i + pass) % faces.length], carry: pose === 'eat' ? (i % 2 ? 'icecream' : 'burger') : null }, i * cw + cw * (kind === 'pram' ? 0.32 : 0.5), row * ch + ch - 14, 2.2, (i + pass) % 3 === 0 && kind !== 'pram');
+          });
+        }
       });
-      BUBBLE_ICONS.forEach((ic, i) => drawBubble(ctx, ic, i * 100 + 50, 4 * ch + 80, 3, i * 0.2));
     },
   };
 }
+
+/** One adult and one child in every pose. */
+function posesSheet(): Sheet {
+  const cw = 104;
+  const ch = 124;
+  const cols = 9;
+  const rows = Math.ceil(PERSON_POSES.length / cols) * 2;
+  return {
+    w: cols * cw,
+    h: rows * ch,
+    draw(ctx) {
+      for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) backdrop(ctx, c * cw, r * ch, cw, ch, r + c);
+      const rnd = seeded(77);
+      const adult = fromGuest({ ...party(rnd, 'family')[0].look, hat: 0, hatKind: 'none', bag: undefined, acc: 'none' });
+      const kid = fromGuest({ ...party(rnd, 'family')[2].look, hat: 0, hatKind: 'none', bag: undefined, acc: 'none' });
+      PERSON_POSES.forEach((pose, i) => {
+        const c = i % cols;
+        const r = Math.floor(i / cols) * 2;
+        label(ctx, pose, c * cw + 4, r * ch + 12);
+        const face: Face = pose === 'cry' ? 'cry' : pose === 'cheer' ? 'excited' : 'happy';
+        drawVisitor(ctx, adult, { pose, t: 0.7, face, carry: pose === 'eat' ? 'icecream' : pose === 'drink' ? 'cup' : null }, c * cw + cw * 0.45, r * ch + ch - 14, 2.2);
+        drawVisitor(ctx, kid, { pose, t: 0.7, face, carry: pose === 'eat' ? 'icecream' : pose === 'drink' ? 'cup' : null }, c * cw + cw * 0.45, (r + 1) * ch + ch - 14, 2.2);
+      });
+    },
+  };
+}
+
+/** Every face on a body, on a big head, in the round emoji, and every bubble. */
+function emotionsSheet(): Sheet {
+  const cw = 104;
+  const ch = 124;
+  const cols = 9;
+  const rnd = seeded(12);
+  const adult = fromGuest({ ...party(rnd, 'couple')[0].look, hat: 0, hatKind: 'none', acc: 'none', glasses: 0 });
+  const kid = fromGuest({ ...party(rnd, 'family')[2].look, hat: 0, hatKind: 'none', acc: 'none' });
+  const rowsN = 5 + Math.ceil(BUBBLE_ICONS.length / cols) + 1;
+  return {
+    w: cols * cw,
+    h: rowsN * ch,
+    draw(ctx) {
+      for (let r = 0; r < rowsN; r++) for (let c = 0; c < cols; c++) backdrop(ctx, c * cw, r * ch, cw, ch, r + c);
+      FACES.forEach((face, i) => {
+        label(ctx, face, i * cw + 4, 12);
+        drawVisitor(ctx, adult, { pose: face === 'cry' ? 'cry' : face === 'excited' ? 'cheer' : face === 'tired' ? 'stand' : 'stand', t: 0.9 + i * 0.2, face }, i * cw + cw / 2, ch - 14, 2.2);
+        drawVisitor(ctx, kid, { pose: face === 'cry' ? 'cry' : face === 'excited' ? 'cheer' : 'stand', t: 0.9 + i * 0.2, face }, i * cw + cw / 2, 2 * ch - 14, 2.2);
+      });
+      // heads big: draw a person at a high scale and clip to the head
+      FACES.forEach((face, i) => {
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(i * cw, 3 * ch, cw, ch);
+        ctx.clip();
+        drawVisitor(ctx, adult, { pose: 'stand', t: 0.9 + i * 0.2, face }, i * cw + cw / 2 - 4.5, 3 * ch + ch / 2 + 38.5 * 7.5, 7.5);
+        ctx.restore();
+      });
+      FACES.forEach((face, i) => drawEmoji(ctx, face, i * cw + cw / 2, 4 * ch + ch / 2, 22, 1 + i * 0.3));
+      BUBBLE_ICONS.forEach((ic, i) => {
+        const c = i % cols;
+        const r = 5 + Math.floor(i / cols);
+        label(ctx, ic, c * cw + 4, r * ch + 12);
+        drawBubble(ctx, ic, c * cw + cw / 2, r * ch + ch - 30, 3.4, i * 0.2);
+      });
+      // a row of the same bubble at the size it has in the game (1.7 x 18 wide = 30px), on grass
+      const r = rowsN - 1;
+      BUBBLE_ICONS.forEach((ic, i) => drawBubble(ctx, ic, 30 + i * 44, r * ch + ch / 2, 1.7, i * 0.2));
+    },
+  };
+}
+
+/** The staff with their tools, still, walking and working. */
+function staffSheet(): Sheet {
+  const cw = 104;
+  const ch = 124;
+  const poses = ['stand', 'walk', 'work'] as const;
+  return {
+    w: STAFF_ROLES.length * cw,
+    h: poses.length * ch + ch,
+    draw(ctx) {
+      for (let r = 0; r < poses.length + 1; r++) for (let c = 0; c < STAFF_ROLES.length; c++) backdrop(ctx, c * cw, r * ch, cw, ch, r + c);
+      STAFF_ROLES.forEach((role, c) => {
+        label(ctx, role, c * cw + 4, 12);
+        poses.forEach((pose, r) => drawStaff(ctx, role, { pose, t: 0.55 + c * 0.1 }, c * cw + cw * 0.45, r * ch + ch - 16, 2.2, false));
+        drawStaff(ctx, role, { pose: 'walk', t: 0.3, bubble: 'happy' }, c * cw + cw * 0.5, 3 * ch + ch - 14, 2.2, true);
+      });
+    },
+  };
+}
+
 function footprintSheet(ids: string[], draw: (ctx: CanvasRenderingContext2D, id: string, x: number, y: number) => void, dims: (id: string) => [number, number], cols: number, cw = 340, ch = 300): Sheet {
   const rows = Math.ceil(ids.length / cols);
   return {
@@ -250,6 +354,9 @@ const SHEETS: Record<string, () => Sheet> = {
   people: peopleSheet,
   pick: () => speciesSheet(SPECIES.filter((s) => ids().includes(s.id))),
   'samples-pick': () => animalSheet(ALL().filter((s) => ids().includes(s.id)), 3, 4),
+  poses: posesSheet,
+  emotions: emotionsSheet,
+  staff: staffSheet,
   'quad-a': () => animalSheet(SAMPLE_QUAD.slice(0, 22), 1.6, 8),
   'quad-b': () => animalSheet(SAMPLE_QUAD.slice(22, 44), 1.6, 8),
   'quad-c': () => animalSheet(SAMPLE_QUAD.slice(44, 66), 1.6, 8),

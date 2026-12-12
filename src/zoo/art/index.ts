@@ -11,8 +11,8 @@ export function drawAnimal(ctx: Ctx, species: AnimalLook, frame: Frame, x: numbe
   placed(ctx, x, y, scale, flip, () => fn(makeA(ctx, species, frame)));
 }
 
-export { drawVisitor, drawStaff, drawBubble, visitorLook, STAFF_ROLES, BUBBLE_ICONS, SKIN_TONES } from './people';
-export type { VisitorLook, PersonFrame, PersonPose, StaffRole, BubbleIcon, HairStyle, HatKind } from './people';
+export { drawVisitor, drawStaff, drawBubble, drawEmoji, visitorLook, fromGuest, personHeight, STAFF_ROLES, BUBBLE_ICONS, FACES, PERSON_POSES, SKIN_TONES } from './people';
+export type { VisitorLook, PersonFrame, PersonPose, StaffRole, BubbleIcon, HairStyle, HatKind, Face, Carry, Accessory } from './people';
 
 export { drawBuilding, BUILDING_IDS, BUILDINGS } from './buildings';
 

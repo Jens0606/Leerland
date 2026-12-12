@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  ART_ITEMS, BUBBLE_ICONS, BUILDING_IDS, DECOR_IDS, FAMILIES, FENCE_KINDS, STAFF_ROLES, TERRAIN_KINDS,
+  ART_ITEMS, BUBBLE_ICONS, FACES, PERSON_POSES, drawEmoji, BUILDING_IDS, DECOR_IDS, FAMILIES, FENCE_KINDS, STAFF_ROLES, TERRAIN_KINDS,
   drawAnimal, drawBubble, drawBuilding, drawDecor, drawFence, drawFenceBack, drawFenceFront, drawStaff, drawTerrain, drawVisitor, visitorLook,
 } from '../src/zoo/art';
 import type { Frame } from '../src/zoo/art';
@@ -74,6 +74,15 @@ describe('zoo art', () => {
       for (const pose of ['stand', 'walk', 'sit', 'eat'] as const) run((c) => drawStaff(c, role, { pose, t: 0.7 }, 0, 0, 1, false));
     }
     for (const b of BUBBLE_ICONS) run((c) => drawBubble(c, b, 0, 0, 1, 0.5));
+  });
+
+  it('draws every pose with every face, in every outfit', () => {
+    for (let i = 0; i < 40; i++) {
+      const look = visitorLook(i);
+      for (const pose of PERSON_POSES) for (const face of FACES) run((c) => drawVisitor(c, look, { pose, t: i * 0.37, face, carry: i % 3 === 0 ? 'icecream' : i % 3 === 1 ? 'cup' : 'balloon', bubble: 'wow', bubbleA: 0.5 }, 3, 3, 1.2, i % 2 === 0));
+    }
+    for (const role of STAFF_ROLES) for (const pose of PERSON_POSES) run((c) => drawStaff(c, role, { pose, t: 1.1, face: 'angry' }, 0, 0, 1.2, false));
+    for (const f of FACES) run((c) => drawEmoji(c, f, 5, 5, 10, 0.4));
   });
 
   it('draws every building, decor, terrain and fence', () => {
