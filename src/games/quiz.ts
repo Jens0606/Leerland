@@ -28,6 +28,8 @@ export interface Option {
    * read by its `say`, or else by its text (a number, a word). Does not make the option speak when it is tapped.
    */
   read?: string;
+  /** the written answer is the point of the game (reading a story): never read out, whatever the parents chose, and no speaker */
+  silent?: boolean;
 }
 
 /** What a game with its own way of answering (letter tiles) is given to report back with. */
@@ -277,7 +279,7 @@ export function quizScreen(spec: QuizSpec): Promise<Screen> {
       if (current.answer.kind === 'choice') {
         const items: ReadItem[] = current.answer.options.map((o, i) => ({
           el: answers.children[i] as HTMLElement,
-          clips: o.read ? [o.read] : o.say ? [o.say] : o.text ? [o.text] : [],
+          clips: o.silent ? [] : o.read ? [o.read] : o.say ? [o.say] : o.text ? [o.text] : [],
         }));
         reading = attachReader(items, said);
       }

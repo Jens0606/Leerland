@@ -176,10 +176,11 @@ const section = (name) => console.log(`- ${name}`);
 
     section('switched off by the parents');
     await page.evaluate(() => { location.hash = '#/parents'; });
-    await Promise.race([app.waitScreen('parents'), page.waitForSelector('.pin-dialog .pad:not(.off), .pin-panel')]);
-    if ((await app.screen()) !== 'parents') {
+    // (after a long sweep the parents' unlock has run out: the PIN pad is asked for, on the screen or in a dialog)
+    await page.waitForSelector('[data-read-mode], .pin-panel, .pin-dialog .pad:not(.off)');
+    if ((await page.locator('[data-read-mode]').count()) === 0) {
       await app.pin('1234');
-      await app.waitScreen('parents');
+      await page.waitForSelector('[data-read-mode]');
     }
     await page.locator('[data-read-mode="off"]').click();
     check('the choice is shown', (await page.locator('[data-read-mode="off"].on').count()) === 1);
@@ -250,6 +251,111 @@ const section = (name) => console.log(`- ${name}`);
     const g23 = (await played()).slice(n0);
     check('a Grade 2-3 child has to tap the speaker for the page (it says only the title)', !g23.some((x) => x.length > 30) && (await page.locator('[data-action="read"]').count()) === 1, `${JSON.stringify(g23)} vs ${JSON.stringify(g1)}`);
     check('no error in the console', app.problems.filter((p) => !/voice clip|Failed to load resource/.test(p)).length === 0, app.problems.join(' | ').slice(0, 300));
+    // (last: it plays through every course, which takes a while and leaves the lessons seen)
+    section('every game with speakers: no speaker covers the middle of its option or more than ~15% of it, and the middle taps the option');
+    // Looks at every option that has a speaker, on the screen now. Returns what is wrong with them.
+    const speakerProblems = () => page.evaluate(() => {
+      const bad = [];
+      let seen = 0;
+      for (const o of document.querySelectorAll('.option')) {
+        const s = o.querySelector(':scope > .opt-speak');
+        if (!s) continue;
+        const r = o.getBoundingClientRect(), q = s.getBoundingClientRect();
+        if (r.width === 0 || q.width === 0) continue;
+        seen++;
+        // (an option that is lit up is a little bigger; the measure is the same)
+        const ix = Math.max(0, Math.min(r.right, q.right) - Math.max(r.left, q.left));
+        const iy = Math.max(0, Math.min(r.bottom, q.bottom) - Math.max(r.top, q.top));
+        const share = (ix * iy) / (r.width * r.height);
+        const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+        const centre = cx >= q.left && cx <= q.right && cy >= q.top && cy <= q.bottom;
+        const top = document.elementFromPoint(cx, cy);
+        const hit = Boolean(top) && top.closest('.option') === o && !top.closest('.opt-speak');
+        if (centre || share > 0.15 || !hit || q.width < 28 - 0.5) bad.push(`${Math.round(r.width)}x${Math.round(r.height)} speaker ${Math.round(q.width)}px, ${Math.round(share * 100)}% of it${centre ? ', on the middle' : ''}${hit ? '' : ', middle does not tap the option'}`);
+      }
+      return { bad, seen };
+    });
+    const asGrade = async (grade) => {
+      await toProfiles();
+      await page.locator('.profile-card', { hasText: 'Jonk' }).click();
+      await app.waitScreen('start');
+      await page.locator(`[data-age="${grade}"]`).click();
+      await page.locator('.btn.play').click();
+      await app.waitScreen('map');
+    };
+    const gameIds = async () => {
+      const ids = new Set();
+      for (const isl of ['reading', 'afrikaans', 'english', 'zulu', 'maths', 'science', 'biology', 'technology', 'geography', 'history', 'social', 'lifeskills', 'arts', 'thinking', 'bible', 'together']) {
+        await page.evaluate((i) => { location.hash = `#/island/${i}`; }, isl);
+        await page.waitForFunction((i) => document.getElementById('app').dataset.screen === 'island', isl).catch(() => undefined);
+        await sleep(150);
+        for (const g of await page.locator('[data-game]').evaluateAll((e) => e.map((x) => x.dataset.game))) ids.add(g);
+      }
+      return [...ids];
+    };
+    page.setDefaultTimeout(4000);
+    for (const grade of process.env.NO_SWEEP ? [] : ['1', '2-3']) {
+      await page.evaluate(() => { localStorage.setItem('leerland-maps', 'off'); });
+      await asGrade(grade);
+      const ids = (await gameIds()).slice(0, Number(process.env.SWEEP_N || 9999));
+      const failures = [];
+      let looked = 0, withSpeakers = 0;
+      for (const g of ids) {
+        let got = false;
+        for (const tier of g.startsWith('deep-') ? [] : [1, 4]) {
+          try {
+            await openAt(g, tier);
+          } catch { break; } // (not a game of questions)
+          for (let step = 0; step < 2; step++) {
+            // (a game with no voice for its options gets no speakers: nothing to look at, and the next game)
+            if (!(await page.waitForSelector('.q-answers .option .opt-speak', { timeout: step ? 3000 : 1300 }).then(() => true, () => false))) break;
+            await sleep(150);
+            const r = await speakerProblems();
+            looked += r.seen;
+            if (r.seen) got = true;
+            for (const b of r.bad) failures.push(`${g}@${tier}: ${b}`);
+            const cur = await app.hook('L.q');
+            if (!cur || cur.kind !== 'choice' || cur.finished) break;
+            await page.evaluate(() => { window.__qi = window.__leerland.q.index; });
+            await page.locator(`.q-answers .option[data-option="${cur.correct}"]`).click({ force: true }).catch(() => undefined);
+            await page.waitForFunction(() => window.__leerland.q && window.__leerland.q.index !== window.__qi, undefined, { timeout: 3000 }).catch(() => undefined);
+          }
+          if (!got) break;
+        }
+        if (got) withSpeakers++;
+      }
+      check(`Grade ${grade}: ${looked} options of ${withSpeakers} games checked, speakers are clear of the answers`, failures.length === 0, [...new Set(failures)].slice(0, 6).join(' | '));
+      check(`Grade ${grade}: the sweep really reached many games`, withSpeakers >= 15, `${withSpeakers} games`);
+      // the lessons: every course, the first question with options
+      const deep = ids.filter((g) => g.startsWith('deep-'));
+      const dfail = [];
+      let dseen = 0;
+      for (const g of deep) {
+        try {
+          await page.evaluate((id) => { window.__leerland.q = null; location.hash = `#/game/${id}`; }, g);
+          await page.waitForSelector('.map-play, .deep-lesson, .q-answers', { timeout: 4000 });
+          if (await page.locator('.map-play').count()) await page.locator('.map-play').click();
+          await page.waitForFunction(() => window.__leerland.lesson || window.__leerland.q, undefined, { timeout: 4000 });
+          if (await page.evaluate(() => Boolean(window.__leerland.lesson))) await page.locator('[data-action="skip"], [data-action="close"]').first().click();
+          for (let i = 0; i < 4; i++) {
+            await page.waitForFunction(() => window.__leerland.q && document.querySelector('.q-answers .option, .q-answers .deep-dot'), undefined, { timeout: 4000 });
+            if ((await page.locator('.q-answers .option').count()) > 0) {
+              await page.waitForSelector('.q-answers .option .opt-speak', { timeout: 1500 }).catch(() => undefined);
+              const r = await speakerProblems();
+              dseen += r.seen;
+              for (const b of r.bad) dfail.push(`${g}: ${b}`);
+              break;
+            }
+            await page.locator('.q-answers .deep-dot').first().click();
+            await page.waitForSelector('[data-action="note-next"]', { timeout: 4000 });
+            await page.locator('[data-action="note-next"]').click();
+          }
+        } catch { /* a course that does not open here */ }
+      }
+      check(`Grade ${grade}: ${dseen} options of the lesson courses, speakers are clear of the answers`, dfail.length === 0, [...new Set(dfail)].slice(0, 6).join(' | '));
+    }
+    page.setDefaultTimeout(30000);
+
   } catch (e) {
     failed++;
     console.log('  CRASH:', e.stack || e);

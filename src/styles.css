@@ -2702,10 +2702,10 @@ img.stop-pic { width: 1.7rem; height: 1.7rem; }
 .option.has-read:not(.with-pic):not(.drawn) { padding-right: 3.6rem; padding-left: 3.6rem; }
 .opt-speak {
   position: absolute; top: 50%; right: 0.35rem; transform: translateY(-50%);
-  width: 2.9rem; height: 2.9rem; border-radius: 50%; display: grid; place-items: center;
+  width: var(--spk, 2.9rem); height: var(--spk, 2.9rem); border-radius: 50%; display: grid; place-items: center;
   background: var(--sky); color: #1f4b6b; box-shadow: 0 0.15rem 0 rgba(0, 0, 0, 0.18); cursor: pointer;
 }
-.opt-speak .icon { width: 1.6rem; height: 1.6rem; }
+.opt-speak .icon { width: 56%; height: 56%; }
 .option.with-pic .opt-speak, .option.drawn .opt-speak { top: 0.3rem; right: 0.3rem; transform: none; }
 .opt-speak:active { transform: translateY(-50%) scale(0.92); }
 .option.with-pic .opt-speak:active, .option.drawn .opt-speak:active { transform: scale(0.92); }
@@ -2714,7 +2714,7 @@ img.stop-pic { width: 1.7rem; height: 1.7rem; }
 .read-answers { margin: 0.4rem 0; }
 .setting-block { display: flex; flex-direction: column; gap: 0.4rem; }
 @media (max-width: 40rem) {
-  .opt-speak { width: 2.6rem; height: 2.6rem; right: 0.25rem; }
+  .opt-speak { width: var(--spk, 2.6rem); height: var(--spk, 2.6rem); right: 0.25rem; }
   .option.has-read:not(.with-pic):not(.drawn) { padding-right: 3.2rem; padding-left: 3.2rem; }
 }
 /* the picture of a lesson question is small ("img.pic" fills its box, so it has to be named as strongly) */

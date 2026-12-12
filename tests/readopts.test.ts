@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { READ_GAP, childReach, createReader, readAnswersOn, readPagesOn, type ReadDeps, type ReadRow } from '../src/ui/readopts';
+import { READ_GAP, speakerSize, childReach, createReader, readAnswersOn, readPagesOn, type ReadDeps, type ReadRow } from '../src/ui/readopts';
 import { state } from '../src/app';
 import { COURSES } from '../src/content/deep/all';
 import { COURSE_META } from '../src/content/deep';
@@ -210,5 +210,17 @@ describe('the clips for the options of the lessons', () => {
       for (const c of COURSES) for (const u of c.units) for (const k of unitAnswers(u, lang, onlyOf(c.id))) uses.set(k, (uses.get(k) ?? 0) + 1);
       for (const p of phrases[`${lang}@${ANSWERS_PACK}`]) expect(uses.get(p.key) ?? 0, p.key).toBeGreaterThanOrEqual(SHARED_FROM);
     }
+  });
+});
+
+describe('the size of the speaker of an option', () => {
+  it('is never more than ~13% of the option, never under 28px, never over 46px', () => {
+    for (const [w, h] of [[70, 86], [86, 86], [116, 61], [124, 86], [165, 115], [320, 90], [500, 300]]) {
+      const s = speakerSize(w, h);
+      expect(s).toBeGreaterThanOrEqual(28);
+      expect(s).toBeLessThanOrEqual(46);
+      if (s > 28) expect((s * s) / (w * h)).toBeLessThanOrEqual(0.13);
+    }
+    expect(speakerSize(300, 200)).toBe(46);
   });
 });

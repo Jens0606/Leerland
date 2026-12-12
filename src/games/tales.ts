@@ -37,6 +37,8 @@ export function taleOption(o: TaleOption, kind: Tale['kind'], l: Lang): Option {
     pic: w ? w.pic : o.pic ? talePic(o.pic) : undefined,
     text,
     say: kind === 'heard' ? text : undefined,
+    // (reading the story is the game: its written answers are not read out, not even to Grade 1 or with "Always")
+    silent: kind === 'read' && !w && !o.pic ? true : undefined,
   };
 }
 

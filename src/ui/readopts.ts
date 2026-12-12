@@ -182,4 +182,17 @@ function addSpeaker(el: HTMLElement, onTap: () => void): void {
   });
   el.classList.add('has-read');
   el.append(s);
+  // The speaker is as big as the option can spare (at most ~13% of its area, never under 28px), so that it never
+  // covers the middle of a small answer; a roomy option keeps the full-size one (see `speakerSize`).
+  if (typeof ResizeObserver !== 'undefined') {
+    new ResizeObserver(() => {
+      const r = el.getBoundingClientRect();
+      if (r.width > 0) s.style.setProperty('--spk', `${speakerSize(el.offsetWidth, el.offsetHeight)}px`);
+    }).observe(el);
+  }
+}
+
+/** The side, in pixels, of the speaker of an option of this size: 28..46, and no more than ~13% of the option's area. */
+export function speakerSize(width: number, height: number): number {
+  return Math.max(28, Math.min(46, Math.floor(Math.sqrt(0.13 * width * height))));
 }

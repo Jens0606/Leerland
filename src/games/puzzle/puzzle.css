@@ -138,7 +138,7 @@ img.pic.dd-pet { width: 2.6rem; height: 2.6rem; }
 .dd-options .dd-kid img.pic { width: 2.8rem; height: 2.8rem; }
 /* the little speaker of an option (read aloud) sits in a strip of its own above the child, so that it never covers the middle of the answer */
 .q-answers.dd-options .option.has-read { padding-top: 2.1rem; }
-.dd-options .option.has-read .opt-speak { width: 1.9rem; height: 1.9rem; top: 0.15rem; right: 0.15rem; }
+.dd-options .option.has-read .opt-speak { width: 1.75rem; height: 1.75rem; top: 0.15rem; right: 0.15rem; }
 .dd-options .option.has-read .opt-speak .icon { width: 1.1rem; height: 1.1rem; }
 .dd-options .option.has-read .dd-kid img.pic { width: 2.2rem; height: 2.2rem; }
 @media (min-width: 40rem) {
