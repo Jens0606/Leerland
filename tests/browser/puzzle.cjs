@@ -159,6 +159,13 @@ const top = (game) => Math.max(...Object.values(GAMES[game]).map((b) => b[1]));
           check(`${game} step ${tier}: opens at that step`, q.tier === tier && q.index === 0, JSON.stringify(q));
           if (game === 'seqmem' && !String(q.correct).startsWith('seq:missing')) await page.waitForSelector('.sq-board.ready', { timeout: 20000 });
           await layout(`${game} step ${tier}`);
+          // the little speaker of an option (read aloud) must not lie over the middle of it: a tap there is an answer
+          const covered = await page.evaluate(() => [...document.querySelectorAll('[data-option]')].filter((o) => {
+            const r = o.getBoundingClientRect();
+            const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+            return r.width > 0 && hit && hit.closest('.opt-speak');
+          }).length);
+          check(`${game} step ${tier}: the middle of an answer is not covered by its speaker`, covered === 0, String(covered));
           if (look === 0) await app.shot(`${game}-${String(tier).padStart(2, '0')}`);
           if (String(q.correct).startsWith('seq:missing')) {
             await page.locator('[data-action="look"]').click();
