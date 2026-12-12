@@ -8,6 +8,8 @@ import {
   drawAnimal, drawBubble, drawBuilding, drawDecor, drawFenceBack, drawStaff, drawTerrain, drawVisitor, fromGuest, personHeight,
   type AnimalLook, type BubbleIcon, type PersonPose, type StaffRole, type VisitorLook as ArtLook,
 } from './artapi';
+import { drawBadge, gateStyleOf, pathArtOf, tintDecor, tintPath } from './brand-draw';
+import { logoHex, themeOf } from './brand';
 import { FENCE, ITEM, type Item } from './catalogue';
 import { speciesOf } from './data';
 import { seasonOf, type Weather } from './day';
@@ -19,6 +21,8 @@ import {
   silhouette, splash, steam, sunAt, type Sun,
 } from './gfx';
 import { drawGround, outsideKind, waterLive } from './gfx-ground';
+import { WET } from './art/animal-kit';
+import { glowAtNight, glowTank, inTank, pushTanks, tanksOf, type TankEnv } from './tank';
 import type { PathKind, Species, StaffKind, Terrain, Thought, VisitorLook, Zoo } from './types';
 
 export interface Floater { x: number; y: number; born: number; life: number; text: string; colour: string }
@@ -50,12 +54,11 @@ export interface Scene {
   lang: 'af' | 'en';
   /** zoomed far out: skip the details */
   far: boolean;
-  /** only a picture: the weather of the day, the season, confetti of a show, whether a show is on, the photo mode (no rings, no floats) */
+  /** only a picture: the weather of the day, the season, confetti of a show, whether a show is on */
   weather?: Weather;
   season?: 0 | 1 | 2 | 3;
   confetti?: Array<{ x: number; y: number; born: number }>;
   showing?: boolean;
-  photo?: boolean;
 }
 
 /** The zoo's ground names and the art part's. */
@@ -113,9 +116,17 @@ function groundTile(g: CanvasRenderingContext2D, art: string, x: number, y: numb
 let scratch: HTMLCanvasElement | null = null;
 const SC = { w: 760, h: 640, ox: 380, oy: 500 };
 /** A thing of the zoo (a building or scenery), drawn once into a cropped sprite when it never moves. */
-function itemSprite(def: Item): Sprite | null {
-  const k = `item:${def.id}`;
-  const draw = (g: CanvasRenderingContext2D, t: number) => (def.building ? drawBuilding(g, def.id, 0, 0, 1, t) : drawDecor(g, def.id, 0, 0, 1, t));
+function itemSprite(def: Item, zoo?: Zoo): Sprite | null {
+  // scenery gets the soft tint of the zoo's theme (a cached picture for each theme)
+  const tint = zoo && !def.building && themeOf(zoo).decor.alpha > 0 ? zoo : null;
+  const k = tint ? `item:${def.id}:${tint.theme}` : `item:${def.id}`;
+  const draw = (g: CanvasRenderingContext2D, t: number) => {
+    if (def.building) drawBuilding(g, def.id, 0, 0, 1, t);
+    else {
+      drawDecor(g, def.id, 0, 0, 1, t);
+      if (tint) tintDecor(g, tint);
+    }
+  };
   if (moves(k, draw)) return null;
   return cropped(k, draw);
 }
@@ -180,9 +191,9 @@ function fitted(g: CanvasRenderingContext2D, k: string, size: number, max: numbe
 }
 
 /** A thing standing with the top corner of its footprint at tile (x, y). Trees and bushes sway a little in the wind. */
-function drawThing(g: CanvasRenderingContext2D, def: Item, x: number, y: number, t: number, id = 0): void {
+function drawThing(g: CanvasRenderingContext2D, def: Item, x: number, y: number, t: number, id = 0, zoo?: Zoo): void {
   const p = toIso(x, y);
-  const sp = itemSprite(def);
+  const sp = itemSprite(def, zoo);
   const sway = sp && fancy() && def.tag === 'tree';
   if (sway) {
     const baseY = p.y + (def.w + def.h) * 14;
@@ -195,6 +206,8 @@ function drawThing(g: CanvasRenderingContext2D, def: Item, x: number, y: number,
   } else if (sp) stamp(g, sp, p.x, p.y);
   else if (def.building) drawBuilding(g, def.id, p.x, p.y, 1, t);
   else drawDecor(g, def.id, p.x, p.y, 1, t);
+  // the signs of the zoo carry its logo
+  if (zoo && def.tag === 'sign') drawBadge(g, zoo, p.x, p.y + TH / 2 - 36, 6, drawAnimalPicture);
 }
 
 /** The soft occlusion under a thing and the shadow it casts (long in the morning and evening, short at noon). */
@@ -258,17 +271,21 @@ export const PEOPLE_SCALE = 1.2;
 
 const animalLook = (sp: Species): AnimalLook => sp;
 
-/** An animal in a pose at a moment: stamped from a small cache of frames (12 a cycle of a step, a few for the rest) with a soft outline and rim light, else drawn live. */
-function drawAnimalCached(g: CanvasRenderingContext2D, sp: Species, pose: 'idle' | 'walk' | 'eat' | 'sleep', t: number, x: number, y: number, scale: number, flip: boolean, live: boolean, res: number, id: number): void {
+/** An animal in a pose at a moment: stamped from a small cache of frames (12 a cycle of a step, a few for the rest) with a soft outline and rim light, else drawn live. `under` is the picture inside the water of a tank: no ripples. */
+function drawAnimalCached(g: CanvasRenderingContext2D, sp: Species, pose: 'idle' | 'walk' | 'eat' | 'sleep', t: number, x: number, y: number, scale: number, flip: boolean, live: boolean, res: number, id: number, under = false): void {
   const look = animalLook(sp);
-  const b = live ? null : boundsOf(`animal:${sp.id}`, (gg, tt) => drawAnimal(gg, look, { pose: 'idle', t: tt }, 0, 0, 1, false));
+  const art = (gg: CanvasRenderingContext2D, fr: { pose: 'idle' | 'walk' | 'eat' | 'sleep'; t: number }, ax: number, ay: number, sc: number, fl: boolean): void => {
+    WET.under = under;
+    try { drawAnimal(gg, look, fr, ax, ay, sc, fl); } finally { WET.under = false; }
+  };
+  const b = live ? null : boundsOf(`animal${under ? 'u' : ''}:${sp.id}`, (gg, tt) => art(gg, { pose: 'idle', t: tt }, 0, 0, 1, false));
   // a slow breath (the chest rises), deeper when asleep
   const breath = fancy() ? 1 + Math.sin(t * (pose === 'sleep' ? 1.6 : 2.3) + id) * (pose === 'sleep' ? 0.022 : 0.012) : 1;
   if (!b) {
     g.save();
     g.translate(x, y);
     g.scale(1, breath);
-    drawAnimal(g, look, { pose, t }, 0, 0, scale, flip);
+    art(g, { pose, t }, 0, 0, scale, flip);
     g.restore();
     return;
   }
@@ -288,9 +305,9 @@ function drawAnimalCached(g: CanvasRenderingContext2D, sp: Species, pose: 'idle'
   const my = (b.y1 - b.y0) * 0.35 + 8;
   const x0 = Math.floor(b.x0 - mx);
   const y0 = Math.floor(b.y0 - my);
-  const sp2 = lruPic(`animal:${sp.id}:${pose}:${f}:${res}`, Math.ceil(b.x1 + mx - x0), Math.ceil(b.y1 + my - y0), -x0, -y0, res, (gg) => drawAnimal(gg, look, { pose, t: tq }, 0, 0, 1, false), 900);
+  const sp2 = lruPic(`animal${under ? 'u' : ''}:${sp.id}:${pose}:${f}:${res}`, Math.ceil(b.x1 + mx - x0), Math.ceil(b.y1 + my - y0), -x0, -y0, res, (gg) => art(gg, { pose, t: tq }, 0, 0, 1, false), 900);
   if (!sp2) {
-    drawAnimal(g, look, { pose, t }, x, y, scale, flip);
+    art(g, { pose, t }, x, y, scale, flip);
     return;
   }
   g.save();
@@ -370,7 +387,7 @@ function spread(list: Spread[]): void {
 
 interface Habit { drink: boolean; nap: boolean; play: boolean; at: number }
 const habits = new Map<number, Habit>();
-const WET: Record<string, boolean> = { water: true, ocean: true };
+const WET_GROUND: Record<string, boolean> = { water: true, ocean: true };
 /** What an animal does when it stands still: drinks when it is at the water, naps in the shade at noon, plays near a toy (found again every second or so). */
 function habitOf(zoo: Zoo, a: { id: number; x: number; y: number }, t: number): Habit {
   let h = habits.get(a.id);
@@ -378,7 +395,7 @@ function habitOf(zoo: Zoo, a: { id: number; x: number; y: number }, t: number): 
   if (t - h.at < 1.1 + (a.id % 5) * 0.1) return h;
   h.at = t;
   let wet = false;
-  for (let dy = -1; dy <= 1 && !wet; dy++) for (let dx = -1; dx <= 1; dx++) if (WET[zoo.ground[key(Math.floor(a.x) + dx, Math.floor(a.y) + dy)] ?? '']) { wet = true; break; }
+  for (let dy = -1; dy <= 1 && !wet; dy++) for (let dx = -1; dx <= 1; dx++) if (WET_GROUND[zoo.ground[key(Math.floor(a.x) + dx, Math.floor(a.y) + dy)] ?? '']) { wet = true; break; }
   let shade = false;
   let toy = false;
   for (const it of zoo.items) {
@@ -434,6 +451,21 @@ function walkDust(zoo: Zoo, wx: number, wy: number, c: { x: number; y: number },
   if (p ? p === 'dirt' : DUSTY.has(zoo.ground[key0] ?? '')) dust(c.x - 3 + Math.random() * 6, c.y);
 }
 
+/** What the tanks (tank.ts) need from this file: pictures of animals and things, rings, labels. */
+const tankEnv: TankEnv = {
+  animal: (g, sp, pose, t, scale, live, under) => drawAnimalCached(g, sp, pose, t, 0, 0, scale, false, live, 1.5, 0, under),
+  body: (sp, under) => {
+    const k = `animal${under ? 'u' : ''}:${sp.id}`;
+    const b = boundsOf(k, (gg, tt) => { WET.under = under; try { drawAnimal(gg, animalLook(sp), { pose: 'idle', t: tt }, 0, 0, 1, false); } finally { WET.under = false; } });
+    return b ? { up: Math.max(4, -b.y0), down: Math.max(0, b.y1) } : { up: 20, down: 4 };
+  },
+  thing: (g, def, x, y, t) => drawThing(g, def, x, y, t),
+  ring: (g, x, y, r, colour) => ring(g, x, y, r, colour),
+  label: (g, x, y, text, colour) => label(g, x, y, text, colour),
+  bubble: (g, icon, x, y, t) => drawBubble(g, icon, x, y, 1, t),
+};
+export { tankEnv };
+
 type Draw = { d: number; f: () => void };
 
 /** The soft shade a fence leaves on the ground: a dark line under it and a thinner one thrown to the side the sun does not shine from. */
@@ -480,6 +512,7 @@ export function renderZoo(g: CanvasRenderingContext2D, s: Scene, dpr: number): v
   const isOwned = (x: number, y: number) => owned.has(`${Math.floor(x / 12)},${Math.floor(y / 12)}`);
   const far = s.far;
   const night = nightAlpha(zoo.minute) > 0.3;
+  const tks = tanksOf(zoo, L);
 
   // land for sale: a lighter patch with a price
   if (s.forSale) {
@@ -502,8 +535,9 @@ export function renderZoo(g: CanvasRenderingContext2D, s: Scene, dpr: number): v
     kindAt: (x, y) => {
       if (!isOwned(x, y)) return outsideKind(x, y);
       const k = key(x, y);
+      if (tks.floor.has(k)) return 'grass'; // the floor of a tank is drawn with the tank (tank.ts)
       const path = zoo.paths[k];
-      return path ? PATH_ART[path] : GROUND_ART[zoo.ground[k] ?? 'grass'];
+      return path ? pathArtOf(zoo, path, PATH_ART[path]) : GROUND_ART[zoo.ground[k] ?? 'grass'];
     },
   }, { px: { x0: cam.x - size.w / (2 * cam.zoom) - 8, y0: cam.y - size.h / (2 * cam.zoom) - 8, x1: cam.x + size.w / (2 * cam.zoom) + 8, y1: cam.y + size.h / (2 * cam.zoom) + 8 }, land: lb, t: s.t, far, zoom: cam.zoom, water: (x, y, art) => waterLive(g, x, y, art, s.t) });
   prof('ground');
@@ -512,6 +546,7 @@ export function renderZoo(g: CanvasRenderingContext2D, s: Scene, dpr: number): v
   for (let y = Math.max(v.y0, L.minY - 1); y <= Math.min(v.y1, L.minY + L.h); y++) {
     for (let x = Math.max(v.x0, L.minX - 1); x <= Math.min(v.x1, L.minX + L.w); x++) {
       if (!isOwned(x, y)) continue;
+      if (zoo.paths[key(x, y)] && !tks.floor.has(key(x, y))) tintPath(g, zoo, x, y); // the theme's tint over the baked path
       // the low wall along the edge of the land
       if (!isOwned(x + 1, y) || !isOwned(x, y + 1) || !isOwned(x - 1, y) || !isOwned(x, y - 1)) {
         const edges: Array<[number, number, number, number, boolean]> = [];
@@ -544,6 +579,7 @@ export function renderZoo(g: CanvasRenderingContext2D, s: Scene, dpr: number): v
   for (const [k, f] of Object.entries(zoo.fences)) {
     const [fx, fy] = k.split(',').map(Number);
     if (fx < v.x0 - 1 || fx > v.x1 || fy < v.y0 - 1 || fy > v.y1) continue;
+    if (tks.walls.has(k)) continue; // the glass of a tank is drawn with the tank
     const info = FENCE.get(f.k)!;
     const c = toIso(fx + 0.5, fy + 0.5);
     const hasR = Boolean(zoo.fences[key(fx + 1, fy)]);
@@ -590,9 +626,10 @@ export function renderZoo(g: CanvasRenderingContext2D, s: Scene, dpr: number): v
     const def = ITEM.get(it.kind);
     if (!def) continue;
     if (it.x > v.x1 || it.y > v.y1 || it.x + def.w < v.x0 - 2 || it.y + def.h < v.y0 - 4) continue;
+    if (tks.items.has(it.id)) continue; // coral and the like inside a tank are drawn in the water
     drawn.push({ d: it.x + def.w + it.y + def.h - 1.1, f: () => {
       if (!far) thingShadow(g, def, it.x, it.y, sun);
-      drawThing(g, def, it.x, it.y, s.t, it.id);
+      drawThing(g, def, it.x, it.y, s.t, it.id, zoo);
       if (!far) thingLife(def, it, s.t);
       if (s.selected?.type === 'item' && s.selected.id === it.id) outline(g, it.x, it.y, def.w, def.h, '#ffeb3b');
     } });
@@ -600,14 +637,14 @@ export function renderZoo(g: CanvasRenderingContext2D, s: Scene, dpr: number): v
   // the gate of the zoo
   {
     const gate = ITEM.get('entrance-gate');
-    drawn.push({ d: ENTRANCE.x + ENTRANCE.y + 1.9, f: () => drawEntrance(g, s.t, gate) });
+    drawn.push({ d: ENTRANCE.x + ENTRANCE.y + 1.9, f: () => drawEntrance(g, s.t, gate, zoo) });
   }
   // animals and guests: spread a little where they crowd each other, then drawn with their shadow
   let blobs = 0;
   const res = !fancy() || cam.zoom < 0.6 ? 1 : cam.zoom * dpr > 1.25 ? 2 : 1.5;
   const sleepy = night;
   const crowd: Spread[] = [];
-  for (const a of zoo.animals) if (a.x >= v.x0 && a.x <= v.x1 && a.y >= v.y0 && a.y <= v.y1) crowd.push({ id: a.id, x: a.x, y: a.y, r: 0.16 + (speciesOf(a.sp)?.size ?? 2) * 0.1 * (a.baby ? 0.6 : 1), ox: 0, oy: 0 });
+  for (const a of zoo.animals) if (a.x >= v.x0 && a.x <= v.x1 && a.y >= v.y0 && a.y <= v.y1 && !(tks.list.length && inTank(zoo, L, a))) crowd.push({ id: a.id, x: a.x, y: a.y, r: 0.16 + (speciesOf(a.sp)?.size ?? 2) * 0.1 * (a.baby ? 0.6 : 1), ox: 0, oy: 0 });
   for (const p of zoo.visitors) if (p.x >= v.x0 && p.x <= v.x1 && p.y >= v.y0 && p.y <= v.y1) crowd.push({ id: -p.id, x: p.x, y: p.y, r: 0.2, ox: 0, oy: 0 });
   spread(crowd);
   const off = new Map<number, Spread>();
@@ -616,6 +653,7 @@ export function renderZoo(g: CanvasRenderingContext2D, s: Scene, dpr: number): v
     if (a.x < v.x0 || a.x > v.x1 || a.y < v.y0 || a.y > v.y1) continue;
     const sp = speciesOf(a.sp);
     if (!sp) continue;
+    if (tks.list.length && inTank(zoo, L, a)) continue; // swimming in a tank (tank.ts)
     const o = off.get(a.id);
     const wx = a.x + (o?.ox ?? 0);
     const wy = a.y + (o?.oy ?? 0);
@@ -637,10 +675,8 @@ export function renderZoo(g: CanvasRenderingContext2D, s: Scene, dpr: number): v
       drawAnimalCached(g, sp, pose, s.t + a.id * 0.37, c.x, c.y - hop, sc, a.dir < 0 !== turn, cam.zoom > 2, res, a.id);
       if (s.selected?.type === 'animal' && s.selected.id === a.id) ring(g, c.x, c.y, 16 + sp.size * 3, '#ffeb3b');
       if (a.name && !far && (cam.zoom >= 1.2 || (s.selected?.type === 'animal' && s.selected.id === a.id))) label(g, c.x, c.y + 14, a.name, '#6a4b1e');
-      if (!far && pose !== 'sleep') {
-        if (a.health < 45 || a.ill) drawBubble(g, 'sick', c.x, c.y - 26 - sp.size * 9, 1, s.t);
-        else if (a.food < 30) drawBubble(g, 'hungry', c.x, c.y - 26 - sp.size * 9, 1, s.t);
-      }
+      // an animal shows only two bars (health and happiness), no mood pictures: always when zoomed in, else when it needs care
+      if (!far && (cam.zoom >= 1.1 || a.health < 60 || a.happy < 40 || a.ill || (s.selected?.type === 'animal' && s.selected.id === a.id))) animalBars(g, a, c.x, c.y - 20 - sp.size * 9);
       if (!far && fancy()) animalFx(a, sp.size, c, pose, habit, s.t, zoo);
     } });
   }
@@ -672,18 +708,20 @@ export function renderZoo(g: CanvasRenderingContext2D, s: Scene, dpr: number): v
     drawn.push({ d: m.x + m.y + 0.02, f: () => {
       const pose = m.route.length ? 'walk' : m.busy > 0 && m.job && m.job.type !== 'wander' && m.job.type !== 'mind' ? 'work' : 'stand';
       const role = staffRole(m.kind, m.face);
+      const logo = logoHex(zoo);
       if (!far && blobs++ < 90) blobShadow(g, c.x, c.y, 7.5, 46 * PEOPLE_SCALE, sun);
-      if (zoo.strike) drawStaff(g, role, { pose, t: s.t + m.id * 0.29, bubble: 'tired' }, c.x, c.y, PEOPLE_SCALE, m.dir < 0);
-      else drawPersonCached(g, `s${m.id}`, pose, s.t + m.id * 0.29, undefined, null, c.x, c.y, m.dir < 0, res, 3, role === 'entertainer' ? 62 : 46, (gg, tt) => drawStaff(gg, role, { pose, t: tt }, 0, 0, 1, false));
+      if (zoo.strike) drawStaff(g, role, { pose, t: s.t + m.id * 0.29, bubble: 'tired' }, c.x, c.y, PEOPLE_SCALE, m.dir < 0, logo);
+      else drawPersonCached(g, `s${m.id}:${logo ?? ''}`, pose, s.t + m.id * 0.29, undefined, null, c.x, c.y, m.dir < 0, res, 3, role === 'entertainer' ? 62 : 46, (gg, tt) => drawStaff(gg, role, { pose, t: tt }, 0, 0, 1, false, logo));
       if (s.selected?.type === 'staff' && s.selected.id === m.id) ring(g, c.x, c.y, 12, '#ffeb3b');
       if (!far && fancy() && pose === 'walk') walkDust(zoo, m.x, m.y, c, -m.id, s.t, 's');
     } });
   }
   prof('build');
+  pushTanks(drawn, g, tankEnv, { zoo, L, t: s.t, far, zoom: cam.zoom, selected: s.selected, v });
   drawn.sort((a, b) => a.d - b.d);
   for (const d of drawn) d.f();
   prof('objects');
-  if (!far && !s.photo) drawParticles(g, s.t);
+  if (!far) drawParticles(g, s.t);
   prof('particles');
 
   // thoughts over everything (not when far): a picture as big on the screen as a finger can read; they fade in and out
@@ -708,7 +746,9 @@ export function renderZoo(g: CanvasRenderingContext2D, s: Scene, dpr: number): v
   // selected enclosure
   if (s.selected?.type === 'exhibit') {
     const ex = L.exhibits[s.selected.id];
-    if (ex) for (const [x, y] of ex.tiles) {
+    const tkSel = ex ? tks.byEx.get(ex.id) : undefined;
+    if (tkSel) glowTank(g, tkSel);
+    else if (ex) for (const [x, y] of ex.tiles) {
       diamond(g, x, y);
       g.fillStyle = 'rgba(255,235,59,0.22)';
       g.fill();
@@ -726,7 +766,7 @@ export function renderZoo(g: CanvasRenderingContext2D, s: Scene, dpr: number): v
     const def = s.ghost.kind ? ITEM.get(s.ghost.kind) : undefined;
     if (def && !far) {
       g.globalAlpha = 0.7;
-      drawThing(g, def, s.ghost.x, s.ghost.y, s.t);
+      drawThing(g, def, s.ghost.x, s.ghost.y, s.t, 0, zoo);
       g.globalAlpha = 1;
     }
     outline(g, s.ghost.x, s.ghost.y, s.ghost.w, s.ghost.h, s.ghost.ok ? '#43a047' : '#e53935', true);
@@ -757,7 +797,7 @@ export function renderZoo(g: CanvasRenderingContext2D, s: Scene, dpr: number): v
     });
   }
   // floating text (money)
-  for (const f of s.photo ? [] : s.floats) {
+  for (const f of s.floats) {
     const age = (s.t - f.born) / f.life;
     const c = toIso(f.x, f.y);
     g.globalAlpha = Math.max(0, 1 - age);
@@ -833,6 +873,7 @@ export function renderZoo(g: CanvasRenderingContext2D, s: Scene, dpr: number): v
         g.fillRect(sx - r, hy - r, r * 2, r * 2);
       }
     }
+    for (const tk of tks.list) glowAtNight(g, tk, cam, size, na); // a tank is lit from inside
     g.globalCompositeOperation = 'source-over';
   }
   prof('light');
@@ -977,9 +1018,34 @@ function gateFrame(g: CanvasRenderingContext2D, a: { x: number; y: number }, b: 
 }
 
 /** The gate of the zoo (a 3 by 1 building of the art part) across the entrance tile. */
-function drawEntrance(g: CanvasRenderingContext2D, t: number, def: Item | undefined): void {
+function drawEntrance(g: CanvasRenderingContext2D, t: number, def: Item | undefined, zoo: Zoo): void {
   const w = def?.w ?? 3;
-  drawBuilding(g, 'entrance-gate', toIso(ENTRANCE.x + 0.5 - w / 2, ENTRANCE.y).x, toIso(ENTRANCE.x + 0.5 - w / 2, ENTRANCE.y).y, 1, t);
+  drawBuilding(g, 'entrance-gate', toIso(ENTRANCE.x + 0.5 - w / 2, ENTRANCE.y).x, toIso(ENTRANCE.x + 0.5 - w / 2, ENTRANCE.y).y, 1, t, gateStyleOf(zoo, drawAnimalPicture));
+}
+
+/** The gate of a zoo (with its theme and logo) as a picture of size by size (for the logo panel). */
+export function drawGatePicture(g: CanvasRenderingContext2D, zoo: Pick<Zoo, 'logo' | 'theme'>, size: number): void {
+  fitted(g, 'gate', size, 2.2, (gg, t) => drawBuilding(gg, 'entrance-gate', 0, 0, 1, t, gateStyleOf(zoo, drawAnimalPicture)));
+}
+
+/** The logo of a zoo as a round badge that fills a size by size square. */
+export function drawLogoPicture(g: CanvasRenderingContext2D, zoo: Pick<Zoo, 'logo'>, size: number): void {
+  drawBadge(g, zoo, size / 2, size / 2, size / 2 - 1, drawAnimalPicture);
+}
+
+/** The two little bars over an animal: health (red to green) and happiness (yellow). */
+function animalBars(g: CanvasRenderingContext2D, a: { health: number; happy: number }, x: number, y: number): void {
+  const w = 26;
+  g.save();
+  g.fillStyle = 'rgba(30,30,30,0.55)';
+  g.fillRect(x - w / 2 - 1, y - 1, w + 2, 11);
+  for (const [i, v, good, bad] of [[0, a.health, '#4caf50', '#e53935'], [1, a.happy, '#ffca28', '#ef6c00']] as const) {
+    g.fillStyle = 'rgba(255,255,255,0.3)';
+    g.fillRect(x - w / 2, y + i * 5, w, 4);
+    g.fillStyle = v >= 40 ? good : bad;
+    g.fillRect(x - w / 2, y + i * 5, (w * Math.max(0, Math.min(100, v))) / 100, 4);
+  }
+  g.restore();
 }
 
 function label(g: CanvasRenderingContext2D, x: number, y: number, text: string, colour: string): void {

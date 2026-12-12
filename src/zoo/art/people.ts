@@ -623,8 +623,15 @@ const STAFF: Record<StaffRole, Outfit> = {
   entertainer: { skin: '#e0a878', hair: '#e8542a', hairStyle: 'afro', top: '#9a4ac8', bottom: '#f2b82a', shoes: '#e03a30', child: false, hat: 'mascot', hatColour: '#3a98d8', stripe: '#f2d22a', prop: 'balloons' },
 };
 
-export function drawStaff(ctx: Ctx, role: StaffRole, frame: PersonFrame, x: number, y: number, scale = 1, flip = false): void {
-  const o = STAFF[role] ?? STAFF.keeper;
+/** The staff's uniform in the zoo's colour: the shirt, the collar and the hat (the props still say who is who). */
+function uniform(o: Outfit, colour: string): Outfit {
+  const hat = o.hat === 'visor' || o.hat === 'mascot' || o.hat === 'vet' ? o.hat : o.hat && o.hat !== 'none' ? 'cap' : o.hat;
+  return { ...o, top: colour, collar: o.collar ? colour : o.collar, hat, hatColour: colour, apron: o.apron ? colour : o.apron, vest: o.vest ? colour : o.vest };
+}
+
+export function drawStaff(ctx: Ctx, role: StaffRole, frame: PersonFrame, x: number, y: number, scale = 1, flip = false, tint?: string): void {
+  const base = STAFF[role] ?? STAFF.keeper;
+  const o = tint ? uniform(base, tint) : base;
   const f: PersonFrame = frame.pose === 'eat' || frame.pose === 'sit' || frame.pose === 'drink' ? { ...frame, pose: 'stand' } : frame;
   placed(ctx, x, y, scale, flip, () => drawPerson(ctx, o, { ...f, face: f.face ?? (f.pose === 'work' ? 'neutral' : 'happy') }));
   if (frame.bubble) drawBubble(ctx, frame.bubble, x, y - (role === 'entertainer' ? 60 : 47) * scale, scale, frame.t, frame.bubbleA ?? 1);

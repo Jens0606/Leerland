@@ -15,15 +15,15 @@
   path('wood', rect(24, -2, 35, -2));
   path('brick', rect(0, 7, 35, 7));
   path('plaza', rect(2, 10, 8, 10));
-  // aquarium (north row): deep sea in glass
+  // aquarium (north row): a tall glass tank of deep sea with decor and reef fish
   ground('ocean', 7, -10, 15, -4); fence('glass', 6, -11, 16, -3, [10, -3]);
-  put('coral', 8, -9); put('seaweed', 10, -9); put('shipwreck', 12, -8); put('coral', 14, -5); put('seaweed', 8, -6);
-  buy('clownfish', 8, -7, 3); buy('blue-tang', 11, -6, 3); buy('green-sea-turtle', 13, -7, 1);
-  // penguins: snow, ice and water, glass
-  ground('snow', 19, -10, 27, -4); ground('ice', 19, -10, 22, -7); ground('water', 23, -7, 26, -5);
+  put('coral', 8, -9); put('kelp', 10, -9); put('shipwreck', 12, -8); put('anemone', 14, -5); put('seaweed', 8, -6); put('treasure-chest', 11, -5);
+  buy('clownfish', 8, -7, 3); buy('blue-tang', 11, -6, 3); buy('green-sea-turtle', 14, -7, 1); buy('seahorse', 9, -8, 2); buy('moon-jellyfish', 13, -9, 3); buy('common-octopus', 10, -5, 1);
+  // penguin pool: a glass tank of cool water with an ice ledge to stand on
+  ground('water', 19, -10, 27, -4); ground('ice', 19, -10, 22, -8); ground('snow', 19, -7, 21, -7);
   fence('glass', 18, -11, 28, -3, [22, -3]);
-  put('shelter-den', 20, -6); put('ice-block', 24, -9); put('ice-pile', 26, -9); put('tree-snowpine', 27, -4);
-  buy('emperor-penguin', 19, -5, 4);
+  put('ice-block', 20, -9); put('ice-pile', 26, -9); put('rock-small', 24, -6);
+  buy('emperor-penguin', 19, -8, 5); buy('cape-fur-seal', 25, -8, 2);
   // aviary: jungle, mesh all round
   ground('jungle', 30, -10, 34, -4); fence('mesh', 29, -11, 35, -3, [32, -3]);
   put('tree-jungle', 30, -9); put('tree-palm', 34, -9); put('perch', 32, -7); put('nest', 31, -5);
@@ -43,6 +43,13 @@
   fence('wood', 29, -1, 35, 6, [32, -1]);
   put('tree-acacia', 30, 1); put('log-hollow', 31, 5);
   buy('giraffe', 31, 2, 2);
+  // the new tank plan: a shark tank and a dolphin tank
+  say('shark tank', A.act('buildPlan', 'tank', { x: 37, y: -11 }, { x: 47, y: -3 }));
+  put('rock-arch', 40, -8); put('kelp', 43, -6); put('coral', 45, -9);
+  buy('hammerhead-shark', 41, -6, 2); buy('manta-ray', 43, -9, 1); buy('southern-stingray', 39, -5, 1);
+  say('dolphin tank', A.act('buildPlan', 'tank', { x: 49, y: -11 }, { x: 59, y: -2 }));
+  put('coral', 52, -6); put('seaweed', 56, -7);
+  buy('bottlenose-dolphin', 52, -8, 3); buy('california-sea-lion', 55, -5, 2); buy('sea-otter', 54, -4, 2);
   // kids' corner and gardens
   put('playground', 1, 0); put('carousel', 1, -9); put('flower-bed', 2, 4); put('statue-lion', 3, 3); put('tree-oak', 0, 6);
   // facilities along street B

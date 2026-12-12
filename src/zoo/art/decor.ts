@@ -2,6 +2,7 @@
 // aquarium things. Everything is drawn with its origin at the middle of its
 // footprint on the ground (drawDecor moves it there), so a 1 by 1 tile thing
 // stands at (0, 0) and its footprint is the diamond around it.
+import { TANK_DECOR } from './tank-decor';
 import { type Ctx, type Pt, P, ball, blob, box, colours, curve, cylinderAt, ground, oval, poly, shade, shadowAt, stroke, taper } from './kit';
 
 export interface DecorDef {
@@ -541,6 +542,7 @@ export const DECOR: Record<string, DecorDef> = {
   'mud-pit': mk(2, 2, mudPit),
   sand: mk(2, 2, sandPatch),
   'termite-mound': mk(1, 1, termiteMound),
+  ...TANK_DECOR,
 };
 
 export const DECOR_IDS: string[] = Object.keys(DECOR);

@@ -136,8 +136,10 @@ describe('catalogue balance', () => {
       + 150 /* toilets */ + 35 /* bench */ + 180 /* stall */;
     expect(starter).toBeLessThan(START_DOLLARS + 3 * dollarsFor(2, 'normal'));
   });
-  it('shops and stalls pay back within a few hundred uses', () => {
-    for (const i of ITEMS.filter((x) => x.fee > 0 && (x.cat === 'food' || x.cat === 'shops'))) expect(i.price / i.fee).toBeLessThan(250);
+  it('shops and stalls pay back within a few hundred uses (the fees are small: guests are a bonus, learning is the main income)', () => {
+    for (const i of ITEMS.filter((x) => x.fee > 0 && (x.cat === 'food' || x.cat === 'shops'))) expect(i.price / i.fee).toBeLessThan(600);
+    // (the little stalls pay back much sooner than the big restaurant)
+    for (const i of ITEMS.filter((x) => x.fee > 0 && x.cat === 'food' && x.spots === 1)) expect(i.price / i.fee).toBeLessThan(250);
   });
   it('items at higher stars cost more than those at the start, on average', () => {
     const avg = (n: number) => { const l = ITEMS.filter((i) => i.stars === n); return l.reduce((a, b) => a + b.price, 0) / l.length; };

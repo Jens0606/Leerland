@@ -14,7 +14,7 @@ export type Row = [
 /** The continent of a group when a species does not say otherwise (see CONTINENT_OF for the ones that differ). */
 const GROUP_CONTINENT: Record<Species['group'], Continent> = {
   africa: 'africa', asia: 'asia', europe: 'europe', oceania: 'oceania', americas: 'south-america', polar: 'arctic', ocean: 'ocean',
-  birds: 'world', reptiles: 'world', farm: 'world', insects: 'world',
+  birds: 'world', reptiles: 'world', farm: 'world', insects: 'world', prehistoric: 'world',
 };
 
 const NA: Continent = 'north-america';
@@ -47,6 +47,12 @@ export const CONTINENT_OF: Record<string, Continent> = {
   // insects and farm
   'dung-beetle': AF, 'monarch-butterfly': NA, 'giant-millipede': AF, 'blue-morpho': SA, 'leafcutter-ant': SA, 'baboon-spider': AF, 'emperor-scorpion': AF, 'atlas-moth': AS,
   'nguni-cow': AF, 'boer-goat': AF, 'dorper-sheep': AF,
+  // the Fossil Park: where each animal lived
+  'tyrannosaurus-rex': NA, triceratops: NA, stegosaurus: NA, velociraptor: AS, brachiosaurus: NA, diplodocus: NA, ankylosaurus: NA, spinosaurus: AF, allosaurus: NA,
+  parasaurolophus: NA, pachycephalosaurus: NA, compsognathus: 'europe', iguanodon: 'europe', pteranodon: NA, quetzalcoatlus: NA, dimetrodon: NA,
+  plesiosaurus: 'ocean', elasmosaurus: 'ocean', ichthyosaurus: 'ocean', mosasaurus: 'ocean', archelon: 'ocean', megalodon: 'ocean',
+  'woolly-mammoth': 'arctic', mastodon: NA, smilodon: NA, 'woolly-rhino': 'europe', 'giant-ground-sloth': SA, glyptodon: SA, 'irish-elk': 'europe', 'dire-wolf': NA, 'cave-bear': 'europe',
+  'terror-bird': SA, gastornis: 'europe', moa: OC, dodo: AF, thylacine: OC, aurochs: 'europe', quagga: AF, diprotodon: OC,
 };
 
 export function build(group: Species['group'], rows: Row[], continent?: Continent): Species[] {
