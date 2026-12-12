@@ -97,6 +97,15 @@ for (const shape of [...new Set(SPECIES.map((s) => s.shape))].sort()) {
   for (let i = 0; i * PER_SHEET < list.length; i++) SPECIES_SHEETS[`fam-${shape}-${i + 1}`] = () => speciesSheet(list.slice(i * PER_SHEET, (i + 1) * PER_SHEET));
 }
 
+// The Fossil Park: every species in all four poses at a large scale, and at the game scale.
+const FOSSIL = SPECIES.filter((s) => s.group === 'prehistoric');
+const FOSSIL_PER = 8;
+for (let i = 0; i * FOSSIL_PER < FOSSIL.length; i++) {
+  const part = FOSSIL.slice(i * FOSSIL_PER, (i + 1) * FOSSIL_PER);
+  SPECIES_SHEETS[`fossil-poses-${i + 1}`] = () => animalSheet(part.map((s) => ({ id: s.id, shape: s.shape, size: s.size, colours: s.colours })), 1.5, 4, POSES);
+}
+for (let i = 0; i * PER_SHEET < FOSSIL.length; i++) SPECIES_SHEETS[`fossil-${i + 1}`] = () => speciesSheet(FOSSIL.slice(i * PER_SHEET, (i + 1) * PER_SHEET));
+
 // zoom: the species in window.zooIds (env ZOO_IDS), big, idle and eating, for close looks.
 function zoomSheet(): Sheet {
   const list = ids().map((id) => SPECIES.find((s) => s.id === id)).filter((s): s is (typeof SPECIES)[number] => !!s);

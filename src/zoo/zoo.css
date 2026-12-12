@@ -170,3 +170,4 @@
   .zoo-banner button { padding: 0.2rem 0.55rem; font-size: 0.8rem; }
   .zoo-photobar .photo-hint { display: none; }
 }
+.panel-note.zoo-fossil { background: #efe3c4; border: 2px dashed #b08a4a; border-radius: 0.8rem; padding: 0.4rem 0.7rem; font-weight: 700; color: #5a4222; }

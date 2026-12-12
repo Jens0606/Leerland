@@ -253,6 +253,8 @@ export const ZOO_SAY = {
   zooGrReptiles: P('Reptiele', 'Reptiles'),
   zooGrFarm: P('Plaas', 'Farm'),
   zooGrInsects: P('Insekte', 'Insects'),
+  zooGrPrehistoric: P('Fossielpark', 'Fossil Park'),
+  zooFossilBanner: P('Fossielpark: diere wat lank gelede uitgesterf het', 'Fossil Park: animals that died out long ago'),
   zooCoAfrica: P('Afrika', 'Africa'),
   zooCoAsia: P('Asië', 'Asia'),
   zooCoEurope: P('Europa', 'Europe'),
