@@ -916,7 +916,7 @@ export async function zooScreen(): Promise<Screen> {
   }
 
   function moodPanel(): void {
-    const ms = summarise(zoo, 4);
+    const ms = summarise(zoo, 3);
     const head = h('div', { class: 'zoo-mood-head' },
       h('span', { class: 'mood-face', 'data-face': ms.face }, faceCanvas(ms.face, 64)),
       h('div', {}, h('strong', { class: 'mood-avg' }, `${ms.avg}%`), h('div', { class: 'zoo-sub' }, ms.guests ? `${ms.guests} ${t('zooMoodGuests')} · ${ms.happy} ${t('zooMoodHappyCount')} · ${ms.unhappy} ${t('zooMoodUnhappyCount')}` : t('zooMoodNone'))));

@@ -107,8 +107,8 @@
   .mood-chip { padding: 0.15rem 0.3rem; }
   .clock-chip .pic { display: none; }
   .zoo .bar-side { gap: 0.2rem; }
-  .mood-row { grid-template-columns: 2.2rem 1fr; }
-  .mood-row .mood-fix { grid-column: 1 / -1; }
+  .mood-row { grid-template-columns: 2.2rem 1fr auto; gap: 0.4rem; }
+  .mood-row .mood-fix { padding: 0.2rem 0.6rem; font-size: 0.85rem; }
   .zoo .bar-mid > * { display: none; }
   .zoo .bar-side { gap: 0.3rem; }
   .zoo-chip { padding: 0.2rem 0.45rem 0.2rem 0.35rem; }

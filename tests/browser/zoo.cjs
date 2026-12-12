@@ -276,6 +276,7 @@ const section = (name) => {
     check('the top complaint is the toilet, with a count', (await page.locator('.zoo-mood .mood-row').first().getAttribute('data-need')) === 'toilet' && Number(await page.locator('.zoo-mood .mood-row').first().getAttribute('data-count')) >= 4);
     check('it points at the comfort menu', (await page.locator('.zoo-mood .mood-fix').first().getAttribute('data-fix')) === 'comfort');
     await layout('the mood meter');
+    await sleep(600);
     await app.shot('zoo-mood-panel');
     await page.locator('.zoo-mood .mood-fix').first().click();
     await page.waitForSelector('.zoo-menu');
@@ -302,10 +303,16 @@ const section = (name) => {
       check('the card has the mood face, six bars, the likes and a tip', (await page.locator('.zoo-visitor .guest-face canvas').count()) === 1 && (await page.locator('.zoo-visitor .zoo-meter').count()) === 6 && (await page.locator('.zoo-visitor .guest-line').textContent()).includes('$') && (await page.locator('.zoo-visitor .zoo-tip').count()) === 1);
       check('it shows the age and what the guest is doing', /./.test(await page.locator('.zoo-visitor .guest-age').textContent()) && /./.test(await page.locator('.zoo-visitor .guest-doing').textContent()));
       await layout('the guest card');
+      await sleep(600);
       await app.shot('zoo-guest-card');
       await page.locator('.zoo-visitor [data-action="close"]').click();
       await gone();
     }
+    await api('A.look(5, 8, 1.1)');
+    await api('A.camera(5.5, 8.5, 2.2)');
+    await sleep(500);
+    await page.evaluate(() => document.querySelectorAll('.zoo-toast, .zoo-banner').forEach((e) => e.remove()));
+    await app.shot('zoo-guests-close');
     await api('A.look(5, 8, 1.1)');
 
     section('staff and strikes');
