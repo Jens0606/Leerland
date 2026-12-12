@@ -108,6 +108,10 @@ export interface ZooAnimal {
   /** seconds to stand still */
   wait: number;
   dir: 1 | -1;
+  /** the name the child gave this animal (at most 16 letters) */
+  name?: string;
+  /** sick: gets better with a vet, never dies */
+  ill?: boolean;
 }
 
 export type Thought = 'hungry' | 'thirsty' | 'toilet' | 'tired' | 'love' | 'broke' | 'dirty' | 'scared' | 'pricey' | 'bored' | 'happy' | 'lost' | 'crowded' | 'wow' | 'queue' | 'litter' | 'sadanimals' | 'photo' | 'sad' | 'angry';
@@ -224,6 +228,23 @@ export interface ZooStats {
   litterPicked: number;
   animalsFed: number;
   healed: number;
+  /** the most guests in the zoo at one time */
+  peakGuests: number;
+  /** the most dollars taken in one day (gate and shops) */
+  bestIncome: number;
+  animalsBought: number;
+  animalsSent: number;
+  /** shows run in the arena, and guests who watched */
+  shows: number;
+  showGuests: number;
+  /** what the guide and the entertainer did */
+  guided: number;
+  cheered: number;
+  /** animals that were sick, and photos taken */
+  sickened: number;
+  photos: number;
+  /** shop visits that an attendant helped with */
+  served: number;
 }
 
 export interface ZooDay {
@@ -283,4 +304,14 @@ export interface Zoo {
   strike: boolean;
   /** the short news of the last days, newest first */
   news: string[];
+  /** the name the child gave the zoo */
+  name: string;
+  /** the guided missions that were finished */
+  missions: string[];
+  /** the tutorial was put away (the missions are not shown) */
+  noMissions: boolean;
+  /** the animal of the day that was shown on this day (0: none yet) */
+  aotdDay: number;
+  /** stickers already given by the zoo ("star-3", "goal-species-10"), so that none is given twice */
+  stickers: string[];
 }

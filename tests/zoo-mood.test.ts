@@ -163,7 +163,8 @@ describe('a zoo full of guests', () => {
     const a = run(busyZoo(true));
     const b = run(busyZoo(false));
     expect(a.n).toBeGreaterThan(20);
-    expect(b.n).toBeGreaterThan(20);
+    // (an unhappy zoo has fewer guests)
+    expect(b.n).toBeGreaterThan(12);
     expect(a.mood).toBeGreaterThan(b.mood + 3);
     expect(b.asked).toBeGreaterThan(0);
   });

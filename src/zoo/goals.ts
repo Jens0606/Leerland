@@ -1,7 +1,8 @@
 // Goals ("Reach 3 stars", "Own 10 species", "100 guests in one day") that pay dollars. Pure.
 import type { Lang } from '../i18n';
 import { ITEM } from './catalogue';
-import { SPECIES } from './data';
+import { SPECIES, speciesOf } from './data';
+import { layoutOf } from './layout';
 import type { Analysis } from './sim';
 import type { Zoo } from './types';
 
@@ -14,8 +15,10 @@ export interface Goal {
 }
 
 const GOALS_LIST: Goal[] = [];
+/** Goals pay about half of what the first draft paid: learning stays the main income, goals are the treat. */
+const GOAL_SCALE = 0.5;
 function G(id: string, af: string, en: string, dollars: number, progress: Goal['progress']): void {
-  GOALS_LIST.push({ id, name: { af, en }, dollars, progress });
+  GOALS_LIST.push({ id, name: { af, en }, dollars: Math.max(20, Math.round((dollars * GOAL_SCALE) / 10) * 10), progress });
 }
 const kinds = (zoo: Zoo, id: string): number => zoo.items.filter((i) => i.kind === id).length;
 const tagged = (zoo: Zoo, ...tags: string[]): number => zoo.items.filter((i) => tags.includes(ITEM.get(i.kind)?.tag ?? '')).length;
@@ -45,10 +48,33 @@ G('predator', 'Hou ’n roofdier veilig', 'Keep a predator safely', 200, (z, an)
 G('happy', 'Gemiddelde dierlike geluk bo 80', 'Animal happiness above 80', 400, (_z, an) => [an.facts.animals >= 4 ? Math.round(an.facts.happy) : 0, 80]);
 G('profit', 'Maak $1 000 wins in een dag', 'Make a $1,000 profit in one day', 1200, (z) => [Math.max(0, ...z.history.map((h) => h.income - h.costs)), 1000]);
 
+/** Kinds of animal of a group that live in the enclosures of one kind of house (an aquarium, an aviary, a reptile house). */
+function kindsIn(zoo: Zoo, an: Analysis, kind: 'aquarium' | 'aviary' | 'reptile'): number {
+  const L = layoutOf(zoo);
+  const sp = new Set<string>();
+  for (const ex of L.exhibits) if (ex.kind === kind) for (const a of an.byEx.get(ex.id) ?? []) if (an.needs.get(a.id) && !an.needs.get(a.id)!.noGlass && !an.needs.get(a.id)!.noMesh) sp.add(a.sp);
+  return sp.size;
+}
+G('aquarium', 'Maak ’n akwarium met 3 soorte seediere', 'Make an aquarium with 3 kinds of sea animals', 600, (z, an) => [kindsIn(z, an, 'aquarium'), 3]);
+G('aviary', 'Maak ’n voëlhuis met 3 soorte voëls', 'Make an aviary with 3 kinds of birds', 500, (z, an) => [kindsIn(z, an, 'aviary'), 3]);
+G('reptile-house', 'Maak ’n reptielhuis met 3 soorte reptiele', 'Make a reptile house with 3 kinds of reptiles', 500, (z, an) => [kindsIn(z, an, 'reptile'), 3]);
+[1, 10, 30].forEach((n, i) => G(`shows-${n}`, n === 1 ? 'Hou jou eerste diere-skou' : `Hou ${n} diere-skoue`, n === 1 ? 'Hold your first animal show' : `Hold ${n} animal shows`, [300, 1500, 5000][i], (z) => [z.stats.shows, n]));
+[1, 5, 20].forEach((n, i) => G(`healed-${n}`, n === 1 ? 'Genees jou eerste siek dier' : `Genees ${n} siek diere`, n === 1 ? 'Heal your first sick animal' : `Heal ${n} sick animals`, [100, 300, 1200][i], (z) => [z.stats.healed, n]));
+G('name-zoo', 'Gee jou dieretuin ’n naam', 'Name your zoo', 50, (z) => [z.name ? 1 : 0, 1]);
+G('name-animal', 'Gee ’n dier ’n naam', 'Name an animal', 50, (z) => [z.animals.some((a) => a.name) ? 1 : 0, 1]);
+G('photo', 'Neem ’n foto van jou dieretuin', 'Take a photo of your zoo', 100, (z) => [z.stats.photos, 1]);
+[30, 60, 100].forEach((n, i) => G(`peak-${n}`, `${n} gaste op een slag`, `${n} guests at once`, [300, 1200, 4000][i], (z) => [z.stats.peakGuests, n]));
+G('continents-5', 'Kry diere van 5 vasteland-dele', 'Own animals from 5 parts of the world', 800, (z) => [new Set(z.everKept.map((id) => speciesOf(id)?.continent).filter((c) => c && c !== 'world')).size, 5]);
+
 export const GOALS: readonly Goal[] = GOALS_LIST;
 export const GOAL = new Map(GOALS_LIST.map((g) => [g.id, g]));
 
 export interface GoalState { goal: Goal; have: number; need: number; done: boolean; paid: boolean }
+
+/** The next goals to work for: the ones nearest to done that are not paid. */
+export function nextGoals(zoo: Zoo, an: Analysis, n = 3): GoalState[] {
+  return goalStates(zoo, an).filter((g) => !g.paid).sort((a, b) => b.have / b.need - a.have / a.need || a.goal.dollars - b.goal.dollars).slice(0, n);
+}
 
 export function goalStates(zoo: Zoo, an: Analysis): GoalState[] {
   return GOALS_LIST.map((goal) => {

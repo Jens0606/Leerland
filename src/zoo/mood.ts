@@ -20,7 +20,7 @@ export const NEED_FIX: Record<Need, Fix> = {
 };
 
 /** The thresholds: a need is "pressing" past these (the same ones that send a guest to a toilet or a stall). */
-export const PRESS = { bladder: 72, thirst: 68, hunger: 68, energy: 28, crowd: 8, litter: 2, wait: 8, stuck: 2, fun: 25 } as const;
+export const PRESS = { bladder: 60, thirst: 55, hunger: 60, energy: 32, crowd: 8, litter: 2, wait: 8, stuck: 2, fun: 25 } as const;
 
 /** Whether a need is pressing for a guest now. */
 export function pressing(v: ZooVisitor, need: Need): boolean {
@@ -49,7 +49,7 @@ export function topNeed(v: ZooVisitor): Need | null {
 export function penalties(v: ZooVisitor): Record<Need, number> {
   const over = (x: number, from: number, k: number, max: number) => Math.min(max, Math.max(0, x - from) * k);
   return {
-    toilet: over(v.bladder, 45, 0.7, 38), thirst: over(v.thirst, 50, 0.5, 25), hunger: over(v.hunger, 50, 0.5, 25), tired: over(35 - v.energy, 0, 0.7, 24),
+    toilet: over(v.bladder, 35, 0.8, 40), thirst: over(v.thirst, 40, 0.6, 28), hunger: over(v.hunger, 45, 0.55, 26), tired: over(38 - v.energy, 0, 0.7, 24),
     queue: over(v.wait, 0, 0.8, 18), lost: Math.min(15, v.stuck * 3), crowded: over(v.crowd, 5, 2, 12), litter: Math.min(10, v.litterNear * 4),
     pricey: v.priceGap > 0 ? Math.min(10, 3 + v.priceGap * 0.2) * Math.max(0, 1 - v.stayed / 90) : 0, sadanimals: v.sadSeen > 0 ? 8 : 0, bored: over(30 - v.fun, 0, 0.5, 15),
   };

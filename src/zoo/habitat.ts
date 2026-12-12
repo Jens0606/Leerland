@@ -60,8 +60,10 @@ export interface Needs {
   mixed: boolean;
   weakFence: boolean;
   noMesh: boolean;
+  /** a sea animal or a reptile in a home that is not walled with glass all round (an aquarium, a reptile house) */
+  noGlass: boolean;
   /** (for the card) the most important thing that is wrong, or null */
-  worst: null | 'ground' | 'space' | 'water' | 'shelter' | 'social' | 'mixed' | 'fence' | 'mesh' | 'enrich';
+  worst: null | 'ground' | 'space' | 'water' | 'shelter' | 'social' | 'mixed' | 'fence' | 'mesh' | 'glass' | 'enrich';
 }
 
 /** Tiles of an enclosure that are not covered by a thing. */
@@ -98,18 +100,19 @@ export function needsOf(_zoo: Zoo, ex: Exhibit, sp: Species, all: ZooAnimal[]): 
   const mixed = predators && prey;
   const weakFence = (sp.predator || sp.size >= 3) && ex.weakest < 3;
   const noMesh = sp.habitat === 'aviary' && !aviaryOk(ex);
+  const noGlass = (sp.habitat === 'ocean' || sp.habitat === 'reptile') && !ex.glass;
   let fit = groundFit(sp, ex);
-  if (noMesh) fit *= 0.4;
+  if (noMesh || noGlass) fit *= 0.4;
   let worst: Needs['worst'] = null;
   if (mixed) worst = 'mixed';
-  else if (fit < 0.5) worst = noMesh ? 'mesh' : 'ground';
+  else if (fit < 0.5) worst = noMesh ? 'mesh' : noGlass ? 'glass' : 'ground';
   else if (!water) worst = 'water';
   else if (space < 0.7) worst = 'space';
   else if (!shelter) worst = 'shelter';
   else if (social < 0.7) worst = 'social';
   else if (weakFence) worst = 'fence';
   else if (enrich < 0.3) worst = 'enrich';
-  return { fit, space, water, shelter, social, enrich, mixed, weakFence, noMesh, worst };
+  return { fit, space, water, shelter, social, enrich, mixed, weakFence, noMesh, noGlass, worst };
 }
 
 /** How happy the animal should be, 0..100, given what it needs and how it is right now. */

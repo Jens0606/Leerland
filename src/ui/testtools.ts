@@ -11,7 +11,7 @@ import { loadZoo, saveZoo } from '../zoo/state';
 import type { Zoo } from '../zoo/types';
 import { lang, ui, type UiKey } from '../i18n';
 import {
-  addDollars, setDollars, addFarmXp, addPoints, addStars, addStock, addWater, farmLevelOf, giveALot, resetFarm, setFarmLevel, setPoints, setStars, setStock, setWater,
+  addDollars, unlockAllZoo, setDollars, addFarmXp, addPoints, addStars, addStock, addWater, farmLevelOf, giveALot, resetFarm, setFarmLevel, setPoints, setStars, setStock, setWater,
   stockItems, stockOf, isTest, type StockItem,
 } from '../testmode';
 import { POINT_KINDS, general, have, type PointKind } from '../wallet';
@@ -84,7 +84,8 @@ export async function openTestTools(onClosed?: () => void | Promise<void>, getFa
     h('div', { class: 'test-amount-row' }, h('label', {}, ui('testAmount')), amount),
     h('section', {}, h('h3', {}, ui('testGeneralStars')),
       line('stars', ui('testGeneralStars'), () => general(p), (k) => addStars(p, k), (k) => setStars(p, k))),
-    h('section', {}, line('dollars', ui('testZooDollars'), () => zoo.dollars, (k) => addDollars(p, zoo, k), (k) => setDollars(p, zoo, k))),
+    h('section', {}, line('dollars', ui('testZooDollars'), () => zoo.dollars, (k) => addDollars(p, zoo, k), (k) => setDollars(p, zoo, k)),
+      (() => { const b = button('pill test-unlock', async () => { if (unlockAllZoo(p, zoo)) await persist(); }, ui('testZooUnlock')); b.dataset.action = 'unlock-zoo'; return b; })()),
     h('section', {}, ...POINT_KINDS.map((kind) => line(`pts-${kind}`, ui(KIND_LABEL[kind]), () => have(p, kind), (k) => addPoints(p, kind, k), (k) => setPoints(p, kind, k)))),
     h('section', {},
       line('water', ui('testWater'), () => farm.water, (k) => addWater(farm, k), (k) => setWater(farm, k)),
@@ -107,6 +108,7 @@ export async function openTestTools(onClosed?: () => void | Promise<void>, getFa
   const lot = button('primary test-lot', async () => {
     giveALot(p, farm);
     addDollars(p, zoo, 10000);
+    unlockAllZoo(p, zoo);
     await persist();
   }, ui('testGiveLot'));
   lot.dataset.action = 'give-lot';
