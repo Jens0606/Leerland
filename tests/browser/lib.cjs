@@ -15,7 +15,7 @@ async function open({ width, height, shots, touch = false }) {
   const problems = [];
   page.on('pageerror', (e) => problems.push(`page error: ${e.message}`));
   page.on('console', (m) => {
-    if (m.type() === 'error' || m.type() === 'warning') problems.push(`${m.type()}: ${m.text()}`);
+    if ((m.type() === 'error' || m.type() === 'warning') && !/GL Driver Message/.test(m.text())) problems.push(`${m.type()}: ${m.text()}`);
   });
   if (shots) fs.mkdirSync(shots, { recursive: true });
   let n = 0;

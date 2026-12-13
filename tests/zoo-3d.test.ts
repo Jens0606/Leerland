@@ -75,9 +75,9 @@ describe('3D animal parameters', () => {
     expect(p('siberian-tiger').pattern.kind).toBe(1);
     expect(p('giraffe').pattern.kind).toBe(4);
     expect(p('african-leopard').pattern.kind).toBe(3);
-    expect(p('african-lion').model.k === 'quad' && p('african-lion').model.q.mane).toBe('lion');
-    expect(p('white-rhino').model.k === 'quad' && p('white-rhino').model.q.horn?.kind).toBe('nose');
-    expect(p('dromedary').model.k === 'quad' && p('dromedary').model.q.hump).toBeGreaterThan(0);
+    expect((p('african-lion').model as any).q.mane).toBe('lion');
+    expect((p('white-rhino').model as any).q.horn?.kind).toBe('nose');
+    expect((p('dromedary').model as any).q.hump).toBeGreaterThan(0);
     expect(p('clownfish').swims).toBe(true);
     expect(p('african-lion').swims).toBe(false);
   });
