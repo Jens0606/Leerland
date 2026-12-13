@@ -758,3 +758,66 @@ Object.assign(bigcats, {
   'european-wildcat': { len: 0.5, cr: 0.15, rr: 0.13, legR: 0.04, head: 0.125, tail: 0.4, tailR: 0.04, hip: 0.34, marks: true },
 } as Record<string, CatSpec>);
 for (const [id, o] of Object.entries(bigcats)) HERO[id] = catSpec(o);
+
+// ---- bears ----
+interface BearOpts { snout: number; ear: number; paleSnout?: boolean; rings?: boolean; chest?: boolean; hump?: boolean; shaggy?: boolean; tufts?: boolean }
+function bearHead(c: Ctx, o: BearOpts): void {
+  const { b, fr, hr } = c;
+  const hp = fr.hp;
+  const jo = c.jaw * hr * 0.5;
+  const snM = o.paleSnout ? Mat.Alt : Mat.Body;
+  b.ell(hp(-0.5 * hr, 0.05 * hr, 0), hp(0.4 * hr, 0.05 * hr, 0), 1.0 * hr, 0.95 * hr, Mat.Body, 5);
+  for (const z of [1, -1]) b.ball(hp(0.0, -0.3 * hr, z * 0.72 * hr), 0.5 * hr, Mat.Body, 3.5);   // cheeks
+  const sl = (0.9 + 0.8 * o.snout) * hr;
+  b.cap(hp(0.3 * hr, 0.0, 0), hp(0.3 * hr + sl, -0.3 * hr, 0), 0.6 * hr, 0.38 * hr, snM, 3);
+  b.ball(hp(0.3 * hr + sl * 1.05, -0.2 * hr, 0), 0.2 * hr, Mat.Dark, 0.5);   // the nose
+  b.cap(hp(0.3 * hr + sl * 1.05, -0.2 * hr, 0), hp(0.3 * hr + sl * 0.9, -0.55 * hr - jo * 0.3, 0), 0.04 * hr + 0.15, 0.04 * hr + 0.12, Mat.Dark, 0.1);
+  for (const z of [1, -1]) b.cap(hp(0.3 * hr + sl * 0.9, -0.55 * hr, 0), hp(0.4 * hr, -0.5 * hr, z * 0.45 * hr), 0.035 * hr + 0.12, 0.03 * hr + 0.1, Mat.Dark, 0.1);
+  b.cap(hp(0.0, -0.55 * hr - jo * 0.3, 0), hp(0.3 * hr + sl * 0.85, -0.6 * hr - jo, 0), 0.38 * hr, 0.2 * hr, snM, 2.5);
+  if (c.jaw > 0.15) b.ell(hp(0.5 * hr, -0.42 * hr - jo * 0.3, 0), hp(0.3 * hr + sl * 0.7, -0.45 * hr - jo * 0.5, 0), 0.2 * hr, 0.07 * hr + jo * 0.25, Mat.Flesh, 0.3);
+  for (const z of [1, -1]) {
+    b.ball(hp(-0.35 * hr, 0.95 * hr, z * 0.78 * hr), 0.42 * o.ear * hr + 0.3, Mat.Body, 1.0);
+    b.ball(hp(-0.22 * hr, 0.95 * hr, z * 0.76 * hr), 0.24 * o.ear * hr + 0.2, o.chest ? Mat.Alt : Mat.Dark, 0.5);
+    b.ball(hp(0.52 * hr, 0.3 * hr, z * 0.6 * hr), 0.12 * hr + 0.2, Mat.Body, 0.8);   // the brow
+    if (o.rings) b.ball(hp(0.55 * hr, 0.25 * hr, z * 0.62 * hr), 0.3 * hr, Mat.Alt, 0.8);
+    b.eye(hp(0.55 * hr, 0.25 * hr, z * 0.62 * hr), Math.max(0.1 * hr, 0.7), fr.dv(0.5, 0.1, z * 0.85), c.closed);
+    if (o.tufts) b.cap(hp(-0.4 * hr, 0.95 * hr, z * 0.75 * hr), hp(-0.45 * hr, 1.35 * hr, z * 0.8 * hr), 0.07 * hr + 0.2, 0.02 * hr + 0.1, Mat.Dark, 0.2);
+  }
+  if (o.shaggy) for (let i = 0; i < 9; i++) {
+    const a = (i / 9) * Math.PI * 2;
+    const s0 = hp(-0.2 * hr, Math.sin(a) * 0.9 * hr, Math.cos(a) * 0.9 * hr);
+    b.ell(s0, add(s0, [-hr * 0.9, -hr * 0.5, 0]), 0.25 * hr, 0.2 * hr, Mat.Accent, 1.5);
+  }
+}
+export interface BearSpec { len?: number; cr?: number; rr?: number; hip?: number; legR?: number; head?: number; neck?: number; snout: number; ear: number; hump?: boolean; chest?: boolean; paleSnout?: boolean; rings?: boolean; shaggy?: boolean; tufts?: boolean; tail?: number; tailR?: number }
+export const bearSpec = (o: BearSpec): HeroSpec => ({
+  len: o.len ?? 0.42, cr: o.cr ?? 0.15, rr: o.rr ?? 0.14, wid: 0.86, tuck: 0.0, hipY: o.hip ?? 0.3, hipYR: (o.hip ?? 0.3) * 0.97,
+  leg: 'cat', legR: o.legR ?? 0.06, stance: (o.legR ?? 0.06) * 1.6, pastern: 0.1, hind: 0.2,
+  neck: o.neck ?? 0.17, neckAng: 14, neckR0: (o.cr ?? 0.15) * 0.75, neckR1: (o.head ?? 0.12) * 0.7, neckRise: o.hump ? 0.02 : 0, head: o.head ?? 0.12, yaw0: 0.5,
+  tail: { len: o.tail ?? 0.05, r0: o.tailR ?? 0.03, r1: (o.tailR ?? 0.03) * 0.5, n: o.tail && o.tail > 0.2 ? 7 : 2, droop: o.tail && o.tail > 0.2 ? 0.5 : 0.4 },
+  lies: true,
+  headFn: (c) => bearHead(c, o),
+  bodyFn: (c) => {
+    const { b, C, cr, R, rr } = c;
+    if (o.hump) b.ell([C[0] - cr * 0.3, C[1] + cr * 0.6, 0], [C[0] + cr * 0.5, C[1] + cr * 0.45, 0], cr * 0.65, cr * 0.6, Mat.Body, 5);   // the shoulder hump
+    if (o.chest) b.ell([C[0] + cr * 0.55, C[1] - cr * 0.2, 0], [C[0] + cr * 0.7, C[1] - cr * 0.65, 0], cr * 0.6, cr * 0.45, Mat.Alt, 2);   // the pale chest patch
+    if (o.shaggy) for (let i = 0; i < 10; i++) {
+      const x = R[0] + (C[0] - R[0]) * (i / 9), y = lerp(R[1], C[1], i / 9) - cr * 0.6;
+      for (const z of [-1, 1]) b.ell([x, y + cr * 0.4, z * cr * 0.6], [x - cr * 0.1, y - cr * 0.3, z * cr * 0.65], cr * 0.14, cr * 0.12, Mat.Accent, 1.0);
+    }
+    void rr;
+  },
+});
+const bears: Record<string, BearSpec> = {
+  'american-black-bear': { len: 0.44, cr: 0.15, rr: 0.14, hip: 0.3, legR: 0.055, snout: 0.6, ear: 1.0, paleSnout: true, head: 0.13 },
+  'asiatic-black-bear': { len: 0.44, cr: 0.15, rr: 0.14, hip: 0.3, legR: 0.055, snout: 0.5, ear: 1.5, chest: true, head: 0.13 },
+  'sloth-bear': { len: 0.44, cr: 0.15, rr: 0.14, hip: 0.3, legR: 0.055, snout: 0.9, ear: 1.3, chest: true, shaggy: true, paleSnout: true, head: 0.13 },
+  'sun-bear': { len: 0.44, cr: 0.15, rr: 0.14, hip: 0.3, legR: 0.05, snout: 0.35, ear: 1.0, chest: true, paleSnout: true, head: 0.13 },
+  'spectacled-bear': { len: 0.44, cr: 0.15, rr: 0.14, hip: 0.3, legR: 0.055, snout: 0.5, ear: 1.1, rings: true, paleSnout: true, head: 0.13 },
+  'european-brown-bear': { len: 0.4, cr: 0.2, rr: 0.14, hip: 0.3, legR: 0.062, snout: 0.7, ear: 0.9, hump: true, head: 0.135 },
+  'grizzly-bear': { len: 0.4, cr: 0.2, rr: 0.14, hip: 0.3, legR: 0.064, snout: 0.7, ear: 0.9, hump: true, head: 0.135 },
+  'cave-bear': { len: 0.44, cr: 0.15, rr: 0.14, hip: 0.3, legR: 0.068, snout: 0.5, ear: 0.9, hump: true, head: 0.15 },
+  'polar-bear': { len: 0.44, cr: 0.15, rr: 0.14, hip: 0.3, legR: 0.058, snout: 1.1, ear: 0.6, head: 0.115, neck: 0.22 },
+  'binturong': { len: 0.4, cr: 0.15, rr: 0.14, hip: 0.18, legR: 0.045, snout: 0.3, ear: 0.7, tufts: true, shaggy: true, head: 0.12, tail: 0.5, tailR: 0.05 },
+};
+for (const [id, o] of Object.entries(bears)) HERO[id] = bearSpec(o);
