@@ -251,7 +251,7 @@ export function drawGate(ctx: Ctx, t: number, style: GateLook = {}): void {
   const br = P(2.05, 0.88, 36);
   const bw = br[0] - bl[0];
   poly(ctx, [[bl[0] - 1, bl[1] - 28], [br[0] + 1, br[1] - 28], [br[0] + 1, br[1] + 1], [bl[0] - 1, bl[1] + 1]], deco === 'none' ? edge : '#2a1c12');
-  poly(ctx, [[bl[0] + 2, bl[1] - 25], [br[0] - 2, br[1] - 25], [br[0] - 2, br[1] - 2], [bl[0] + 2, bl[1] - 2]], deco === 'none' ? board : shade(board, 0.8));
+  poly(ctx, [[bl[0] + 2, bl[1] - 25], [br[0] - 2, br[1] - 25], [br[0] - 2, br[1] - 2], [bl[0] + 2, bl[1] - 2]], board);
   stroke(ctx, [[bl[0] + 4, bl[1] - 23], [br[0] - 4, br[1] - 23]], 'rgba(255,255,255,0.12)', 1);
   // a pattern frieze under the letters
   for (let i = 0; i < 12; i++) { const px = bl[0] + 6 + i * ((bw - 12) / 11); poly(ctx, [[px - 2.5, bl[1] - 5], [px + 2.5, bl[1] - 5], [px, bl[1] - 9]], i % 2 ? '#e8b42a' : '#c8503a'); }

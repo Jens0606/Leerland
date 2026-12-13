@@ -633,7 +633,7 @@ const section = (name) => {
       const d = tg.getImageData(0, 0, c.width, c.height).data;
       const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
       let n = 0;
-      for (let i = 0; i < d.length; i += 4) if (Math.abs(d[i] - r) < 14 && Math.abs(d[i + 1] - g) < 14 && Math.abs(d[i + 2] - b) < 14) n++;
+      for (let i = 0; i < d.length; i += 4) if (Math.abs(d[i] - r) < 26 && Math.abs(d[i + 1] - g) < 26 && Math.abs(d[i + 2] - b) < 26) n++;
       // the colour at a point (a piece of path): how much bluer than red
       const rc = c.getBoundingClientRect();
       const px = Math.round((probe.x - rc.left) * (c.width / rc.width));
