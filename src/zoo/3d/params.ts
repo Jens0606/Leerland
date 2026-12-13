@@ -9,6 +9,7 @@ import { type MatDef, Pat, type PatternDef, type Scene, Surf } from './model';
 import { buildHero, HERO } from './hero';
 import { HERO_BIRDS } from './hero-bird';
 import './family-hoof';
+import './family-mam';
 import { buildQuad } from './quad';
 import { buildSwim } from './swim';
 import { type Model, modelFor } from './specs';
