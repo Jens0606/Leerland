@@ -30,8 +30,10 @@ export function frameOf(pose: 'idle' | 'walk' | 'eat' | 'sleep', t: number, id: 
   if (pose === 'walk') {
     const L = [19, 28, 39, 54][Math.max(0, Math.min(3, size - 1))];
     const per = (Math.PI * 2) / ((9 + (5.5 - 9) * Math.max(0, Math.min(1, L / 54))) * 0.9);
-    const f = Math.floor(mod1(t / per, 1) * 12) % 12;
-    return { fi: f, tq: (f * per) / 12 };
+    // small animals take fewer frames of the cycle (their steps are only a few pixels): fewer pictures to render and keep
+    const nf = size <= 2 ? 8 : 12;
+    const f = Math.floor(mod1(t / per, 1) * nf) % nf;
+    return { fi: f, tq: (f * per) / nf };
   }
   if (pose === 'eat') {
     const f = Math.floor(mod1(t / 1.8, 1) * 6) % 6;

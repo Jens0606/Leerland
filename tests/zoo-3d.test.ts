@@ -99,6 +99,9 @@ describe('3D animal parameters', () => {
       seen.add(f.fi);
     }
     expect(seen.size).toBe(12);
+    const small = new Set<number>();
+    for (let t = 0; t < 4; t += 0.01) small.add(frameOf('walk', t, 1, 1).fi);
+    expect(small.size).toBe(8);
     const idle = new Set<number>();
     for (let t = 0; t < 30; t += 0.05) idle.add(frameOf('idle', t, 2, 3).fi);
     expect([...idle].every((i) => i >= 0 && i <= 7)).toBe(true);

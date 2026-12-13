@@ -105,6 +105,8 @@ function pump(): void {
   if (queue.size) kick();
 }
 const BUDGET_MS = 7;
+const SLOW_MS = 120;
+let slow = 0;
 
 function renderJob(j: Job): void {
   const r = renderer;
@@ -130,6 +132,9 @@ function renderJob(j: Job): void {
     stats.failed++;
   }
   const dt = performance.now() - t0;
+  // quality tier: a device that needs long for a picture gets fewer pixels a picture (and a shorter wait for everything else)
+  slow = dt > SLOW_MS ? slow + 1 : Math.max(0, slow - 1);
+  if (slow >= 4 && resCap > 3) { resCap -= 0.5; slow = 0; }
   stats.renders++;
   stats.ms += dt;
   stats.maxMs = Math.max(stats.maxMs, dt);
