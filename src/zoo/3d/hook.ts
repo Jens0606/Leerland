@@ -49,13 +49,13 @@ export function frameOf(pose: 'idle' | 'walk' | 'eat' | 'sleep', t: number, id: 
 /** Shapes that are drawn in a tank's water by the 3D art (the others keep the 2D art there). */
 const UNDER3D = new Set(['fish', 'shark', 'dolphin', 'whale', 'ray', 'manatee', 'seal', 'jelly', 'octopus', 'seahorse', 'starfish', 'marine-reptile', 'turtle']);
 
-export function animal3d(sp: Look, pose: 'idle' | 'walk' | 'eat' | 'sleep', t: number, id: number, res: number, under: boolean, old: OldBox | null): Shown | null {
+export function animal3d(sp: Look, pose: 'idle' | 'walk' | 'eat' | 'sleep', t: number, id: number, res: number, under: boolean, old: OldBox | null, flip = false): Shown | null {
   if (forcedOff || state === 'off') return null;
   if (under && !UNDER3D.has(sp.shape)) return null;
   if (state === 'idle') { load(); return null; }
   if (state === 'loading' || !mod) return null;
   const { fi, tq } = frameOf(pose, t, id, sp.size);
-  const pic = mod.lookup(sp, pose, fi, tq, res, under, old);
+  const pic = mod.lookup(sp, pose, fi, tq, res, under, old, flip);
   if (!pic) return null;
   const a = Math.min(1, (performance.now() - pic.shownAt) / FADE_MS);
   return { pic, alpha: a };

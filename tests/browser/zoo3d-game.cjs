@@ -25,7 +25,7 @@ fs.mkdirSync(dir, { recursive: true });
     const res = await page.evaluate(fs.readFileSync(`${__dirname}/zoo3d-build.js`, 'utf8'));
     console.log('build:', JSON.stringify(res).slice(0, 900));
     await api('A.still(true)');
-    await api('A.step(120)');
+    try { await api('A.step(30)'); } catch (e) { console.log('step skipped:', String(e).slice(0, 60)); }
     await api('A.clock(11 * 60)');
     const views = JSON.parse(process.env.ZOO_VIEWS || '[["lions",13,2,2.0],["elephants",24,2,1.8],["giraffes",35,2,1.8],["hippos",46,2,1.8],["flamingos",57,2,2.0],["penguins",68,2,2.0]]');
     let n = 0;

@@ -23,9 +23,11 @@ export interface Scene {
   belly: number;
   gloss: number;
   gain: number;
+  /** the picture will be mirrored when drawn: light it from the other side so that it still comes from the left on the screen */
+  flip?: boolean;
 }
 
-export const MAX_PRIMS = 160;
+export const MAX_PRIMS = 400;
 
 // ---------- camera: the angled view of the zoo (a tile is a diamond twice as wide as high: 30 degrees above the ground) ----------
 export const ELEV = Math.PI / 6;
@@ -46,6 +48,10 @@ export function camera(azim = AZIM, elev = ELEV): Cam {
 export function bounds(prims: Prim[], pad = 2): { min: V3; max: V3 } {
   const min: V3 = [1e9, 1e9, 1e9];
   const max: V3 = [-1e9, -1e9, -1e9];
+  // smooth blends swell the union of many overlapping shapes beyond any one of them
+  let kmax = 0;
+  for (const p of prims) kmax = Math.max(kmax, p.k);
+  pad = Math.max(pad, 1 + kmax * 0.75);
   for (const p of prims) {
     const e = p.t === 2 || p.t === 4 ? p.ra : p.t === 1 ? Math.max(p.ra, p.rb) : Math.max(p.ra, p.rb);
     for (const q of p.t === 2 || p.t === 4 ? [p.a] : [p.a, p.b]) {

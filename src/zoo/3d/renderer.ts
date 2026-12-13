@@ -145,14 +145,27 @@ export class Renderer {
     gl.uniform3f(this.u('uPatCol'), ...hex(scene.pattern.col));
     gl.uniform3f(this.u('uEyeCol'), ...hex(scene.eyeCol));
     gl.uniform4f(this.u('uLook'), scene.belly, scene.gloss, scene.gain, 0);
+    const sx = scene.flip ? 0.32 : -0.32;
     const L: [number, number, number] = [
-      cam.r[0] * -0.5 + cam.u[0] * 0.7 + cam.c[0] * 0.5,
-      cam.r[1] * -0.5 + cam.u[1] * 0.7 + cam.c[1] * 0.5,
-      cam.r[2] * -0.5 + cam.u[2] * 0.7 + cam.c[2] * 0.5,
+      cam.r[0] * sx + cam.u[0] * 0.72 + cam.c[0] * 0.62,
+      cam.r[1] * sx + cam.u[1] * 0.72 + cam.c[1] * 0.62,
+      cam.r[2] * sx + cam.u[2] * 0.72 + cam.c[2] * 0.62,
     ];
     gl.uniform3f(this.u('uLightDir'), ...L);
     gl.uniform1f(this.u('uShadow'), 1);
-    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    // big pictures are drawn in strips, so that no single draw runs long enough for a mobile GPU's watchdog to reset it
+    const strips = Math.max(1, Math.min(16, Math.ceil((pw * ph) / 160000)));
+    if (strips === 1) gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    else {
+      gl.enable(gl.SCISSOR_TEST);
+      const sh = Math.ceil(ph / strips);
+      for (let i = 0; i < strips; i++) {
+        gl.scissor(0, i * sh, pw, sh);
+        gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+        gl.flush();
+      }
+      gl.disable(gl.SCISSOR_TEST);
+    }
     const out = into ?? document.createElement('canvas');
     out.width = pw;
     out.height = ph;

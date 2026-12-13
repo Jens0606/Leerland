@@ -282,7 +282,7 @@ const animalLook = (sp: Species): AnimalLook => sp;
 /** An animal in a pose at a moment: stamped from a small cache of frames (12 a cycle of a step, a few for the rest) with a soft outline and rim light, else drawn live. `under` is the picture inside the water of a tank: no ripples. */
 function drawAnimalCached(g: CanvasRenderingContext2D, sp: Species, pose: 'idle' | 'walk' | 'eat' | 'sleep', t: number, x: number, y: number, scale: number, flip: boolean, live: boolean, res: number, id: number, under = false): void {
   // the 3D animal (src/zoo/3d): stamped when its picture is ready and cross-faded in over the 2D art, which stands in until then
-  const sh = fancy() ? animal3d(sp, pose, t, id, live ? 4 : res * 1.5, under, boundsOf(`animal${under ? 'u' : ''}:${sp.id}`, (gg, tt) => { WET.under = under; try { drawAnimal(gg, animalLook(sp), { pose: 'idle', t: tt }, 0, 0, 1, false); } finally { WET.under = false; } })) : null;
+  const sh = fancy() ? animal3d(sp, pose, t, id, live ? 4 : res * 1.5, under, boundsOf(`animal${under ? 'u' : ''}:${sp.id}`, (gg, tt) => { WET.under = under; try { drawAnimal(gg, animalLook(sp), { pose: 'idle', t: tt }, 0, 0, 1, false); } finally { WET.under = false; } }), flip) : null;
   if (sh && sh.alpha >= 1) { stamp3d(g, sh, x, y, scale, flip, pose, t, id); return; }
   drawAnimal2d(g, sp, pose, t, x, y, scale, flip, live, res, id, under);
   if (sh) stamp3d(g, sh, x, y, scale, flip, pose, t, id);

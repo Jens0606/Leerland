@@ -106,4 +106,19 @@ describe('3D animal parameters', () => {
     expect(frameOf('sleep', 5, 1, 2).fi).toBe(0);
     for (let t = 0; t < 4; t += 0.1) expect(frameOf('eat', t, 1, 2).fi).toBeLessThan(6);
   });
+
+  it('the hero animals are detailed, fit in the shape budget in every pose, and are the same every time', () => {
+    const heroes = ['african-lion', 'siberian-tiger', 'african-elephant', 'hippo', 'white-rhino', 'giraffe', 'plains-zebra', 'emperor-penguin', 'greater-flamingo'];
+    for (const id of heroes) {
+      const sp = SPECIES.find((x) => x.id === id)!;
+      expect(sp, id).toBeTruthy();
+      for (const name of POSES) for (const t of name === 'walk' ? [0, 0.3, 0.7] : name === 'idle' ? [0, 1, -1] : [0, 0.5]) {
+        const sc = sceneFor(sp, pose(name, t));
+        expect(sc.prims.length, `${id} ${name}`).toBeLessThanOrEqual(MAX_PRIMS);
+        expect(sc.prims.length, `${id} ${name}`).toBeGreaterThan(id.endsWith('penguin') ? 14 : 30);
+        for (const p of sc.prims) expect(finite([...p.a, ...p.b, p.ra, p.rb, p.k]), id).toBe(true);
+      }
+      expect(JSON.stringify(sceneFor(sp, pose('walk', 0.4)))).toBe(JSON.stringify(sceneFor(sp, pose('walk', 0.4))));
+    }
+  });
 });

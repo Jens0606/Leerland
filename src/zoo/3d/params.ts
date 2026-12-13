@@ -6,6 +6,8 @@ import { buildBird } from './bird';
 import { buildCrawl } from './crawl';
 import { buildMisc } from './misc';
 import { type MatDef, Pat, type PatternDef, type Scene, Surf } from './model';
+import { buildHero, HERO } from './hero';
+import { HERO_BIRDS } from './hero-bird';
 import { buildQuad } from './quad';
 import { buildSwim } from './swim';
 import { type Model, modelFor } from './specs';
@@ -105,6 +107,7 @@ export function paramsFor(sp: Look): Params {
   if (id.includes('panda')) { mats[0] = { ...body, col: '#f2efe8' }; mats[2] = { ...mats[2], col: '#1d1b1b' }; }
   if (id.includes('polar')) { mats[0] = { ...body, col: '#f2efe6' }; }
   if (sh === 'elephant' || sh === 'rhino' || sh === 'hippo') mats[1] = { ...mats[1], col: mixc(c1, '#f0d8d0', 0.25) };
+  heroMats(id, mats, c1, c2);
   const iris = ['bigcat', 'cat', 'dog'].includes(sh) ? '#d2a62a' : sh === 'bird' && id.includes('owl') ? '#e0a020' : id.includes('chameleon') || scaly ? '#c8a030' : '#5a3a1a';
   const swims = SWIMMERS.has(sh);
   const belly = ['dolphin', 'shark', 'fish', 'whale', 'seal', 'ray'].includes(sh) ? 0.9 : sh === 'penguin' ? 0 : id.includes('orca') ? 1 : 0.5;
@@ -116,10 +119,43 @@ export function sceneFor(sp: Look, pose: Pose): Scene {
   const b = new B();
   const po: Pose = { ...pose, seed: p.seed };
   const m = p.model;
-  if (m.k === 'quad') buildQuad(b, m.q, po, p.L);
+  const hero = HERO[sp.id];
+  const heroBird = HERO_BIRDS[sp.id];
+  if (heroBird) heroBird(b, po, p.L);
+  else if (hero) buildHero(b, hero, po, p.L);
+  else if (m.k === 'quad') buildQuad(b, m.q, po, p.L);
   else if (m.k === 'bird') buildBird(b, m.q, po, p.L);
   else if (m.k === 'swim') buildSwim(b, m.q, po, p.L);
   else if (m.k === 'crawl') buildCrawl(b, m.q, po, p.L);
   else buildMisc(b, m.q, po, p.L);
   return { prims: b.prims, mats: p.mats, pattern: p.pattern, eyeCol: p.eyeCol, belly: p.belly, gloss: p.gloss, gain: p.gain };
+}
+
+/** The palettes of the hero animals: natural tones (the data's colours are a starting point), a pale belly and a darker accent. */
+function heroMats(id: string, mats: MatDef[], c1: string, c2: string): void {
+  const fur = (m: MatDef, col: string, o: Partial<MatDef> = {}): MatDef => ({ ...m, col, ...o });
+  if (id === 'african-lion') {
+    mats[0] = fur(mats[0], '#c8985a'); mats[1] = fur(mats[1], '#ecd8b2'); mats[2] = fur(mats[2], '#7a4e22', { bump: 0.3 }); mats[3] = fur(mats[3], '#2a1a10');
+  } else if (id === 'siberian-tiger') {
+    mats[0] = fur(mats[0], '#dc8a2a'); mats[1] = fur(mats[1], '#f6efe2'); mats[2] = fur(mats[2], '#24180f'); mats[3] = fur(mats[3], '#241a14');
+  }
+  else if (id === 'plains-zebra') {
+    mats[0] = fur(mats[0], '#f3efe6'); mats[1] = fur(mats[1], '#f1ece2'); mats[2] = fur(mats[2], '#2a2522', { bump: 0.2 }); mats[3] = fur(mats[3], '#1f1a18');
+  } else if (id === 'giraffe') {
+    mats[0] = fur(mats[0], '#dba855'); mats[1] = fur(mats[1], '#efd9a6'); mats[2] = fur(mats[2], '#5b3a1c', { bump: 0.25 }); mats[3] = fur(mats[3], '#2e1d10');
+  } else if (id === 'african-elephant') {
+    mats[0] = fur(mats[0], '#8d8279'); mats[1] = fur(mats[1], '#b89e90'); mats[3] = fur(mats[3], '#3d352f'); mats[2] = fur(mats[2], '#5e544c');
+  } else if (id === 'hippo') {
+    mats[0] = fur(mats[0], '#8f7d86'); mats[1] = fur(mats[1], '#c99a96'); mats[3] = fur(mats[3], '#3d2f35');
+  } else if (id === 'white-rhino') {
+    mats[0] = fur(mats[0], '#9a9188'); mats[1] = fur(mats[1], '#b9a99b'); mats[3] = fur(mats[3], '#3c3631'); mats[2] = fur(mats[2], '#6e655d');
+  }
+  else if (id === 'emperor-penguin') {
+    mats[0] = fur(mats[0], '#262b38', { surf: Surf.Feathers, bump: 0.12, gloss: 0.3, fuzz: 0.4 }); mats[1] = fur(mats[1], '#fffaf0', { surf: Surf.Feathers, bump: 0.1, gloss: 0.25, fuzz: 0.4 });
+    mats[2] = fur(mats[2], '#f0a93a', { surf: Surf.Smooth, bump: 0, gloss: 0.35, fuzz: 0 }); mats[3] = fur(mats[3], '#17181d', { gloss: 0.5 });
+  } else if (id === 'greater-flamingo') {
+    mats[0] = fur(mats[0], '#f2a2b2', { surf: Surf.Feathers, bump: 0.12, gloss: 0.3, fuzz: 0.4 }); mats[1] = fur(mats[1], '#f7b9c4', { surf: Surf.Feathers, bump: 0.12, gloss: 0.3, fuzz: 0.4 });
+    mats[2] = fur(mats[2], '#d8607a', { surf: Surf.Smooth, bump: 0, gloss: 0.4, fuzz: 0 }); mats[3] = fur(mats[3], '#1b1214', { gloss: 0.5 });
+  }
+  void c1; void c2;
 }

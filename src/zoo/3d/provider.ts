@@ -8,7 +8,7 @@ import { Renderer } from './renderer';
 export interface Pic3 { c: HTMLCanvasElement; ox: number; oy: number; w: number; h: number; shownAt: number }
 export interface OldBox { x0: number; y0: number; x1: number; y1: number }
 
-interface Job { key: string; sp: Look; pose: PoseName; tq: number; res: number; under: boolean; fit: Fit; wanted: number }
+interface Job { key: string; sp: Look; pose: PoseName; tq: number; res: number; under: boolean; fit: Fit; wanted: number; flip: boolean }
 interface Fit { k: number; dy: number }
 
 let renderer: Renderer | null | undefined;
@@ -59,10 +59,10 @@ import { camera } from './model';
 const camera0 = camera();
 
 /** The picture for this key if it is ready (and marks it as used), else queues it and says null. */
-export function lookup(sp: Look, pose: PoseName, fi: number, tq: number, res: number, under: boolean, old: OldBox | null): Pic3 | null {
+export function lookup(sp: Look, pose: PoseName, fi: number, tq: number, res: number, under: boolean, old: OldBox | null, flip = false): Pic3 | null {
   if (!available()) return null;
   const rs = Math.min(res, resCap);
-  const key = `${sp.id}${under ? 'u' : ''}:${pose}:${fi}:${rs}`;
+  const key = `${sp.id}${under ? 'u' : ''}${flip ? 'f' : ''}:${pose}:${fi}:${rs}`;
   const hit = cache.get(key);
   if (hit) {
     cache.delete(key);
@@ -72,7 +72,7 @@ export function lookup(sp: Look, pose: PoseName, fi: number, tq: number, res: nu
   }
   const q = queue.get(key);
   if (q) q.wanted = frameNo;
-  else queue.set(key, { key, sp, pose, tq, res: rs, under, fit: fitOf(sp, under, old), wanted: frameNo });
+  else queue.set(key, { key, sp, pose, tq, res: rs, under, fit: fitOf(sp, under, old), wanted: frameNo, flip });
   kick();
   return null;
 }
@@ -111,7 +111,7 @@ function renderJob(j: Job): void {
   if (!r || r.lost) return;
   const t0 = performance.now();
   try {
-    const scene = scaled(sceneFor(j.sp, { name: j.pose, t: j.tq, under: j.under, seed: 0.3 }), j.fit.k);
+    const scene = scaled({ ...sceneFor(j.sp, { name: j.pose, t: j.tq, under: j.under, seed: 0.3 }), flip: j.flip }, j.fit.k);
     const out = r.render(scene, j.res);
     if (!out) { stats.failed++; return; }
     const b = out.c.width * out.c.height * 4;

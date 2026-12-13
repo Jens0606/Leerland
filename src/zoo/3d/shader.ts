@@ -204,25 +204,33 @@ float pattern(vec3 q) {
   return smoothstep(0.1, 0.55, q.y * sc * 0.28 + (fbm(p * 0.5) - 0.5) * 0.5);
 }
 
+
+// height of thick skin: long creases that wander (and fine cells between them)
+float skinH(vec3 p) {
+  float w = fbm(p * 0.07 + 2.0);
+  float lines = abs(sin((p.y * 0.42 + p.x * 0.12 + w * 9.0) * 3.14159));
+  float crease = 1.0 - pow(lines, 0.28);           // 1 in the groove
+  float w2 = fbm(p * 0.13 + 9.0);
+  float lines2 = abs(sin((p.x * 0.35 - p.y * 0.2 + w2 * 7.0) * 3.14159));
+  float crease2 = 1.0 - pow(lines2, 0.3);
+  float cell = vnoise(p * 1.1) * 0.5 + vnoise(p * 2.3) * 0.25;
+  return -crease * 0.9 - crease2 * 0.45 + cell * 0.35;
+}
+
 // bump (a gradient-ish offset of the normal) for the surface kinds
 vec3 bumpOf(vec3 p, int kind, float amt) {
   vec3 g = vec3(0.0);
   if (kind == 1) {
-    // fur: fine grain, a little stretched along the body
-    vec3 q = p * vec3(1.1, 1.8, 1.8);
-    float e = 0.35;
-    float n0 = vnoise(q * 2.2);
-    g = vec3(vnoise((q + vec3(e, 0, 0)) * 2.2) - n0, vnoise((q + vec3(0, e, 0)) * 2.2) - n0, vnoise((q + vec3(0, 0, e)) * 2.2) - n0) / e;
-    g += 0.5 * vec3(vnoise(q * 5.0 + 1.0) - 0.5, vnoise(q * 5.0 + 4.0) - 0.5, vnoise(q * 5.0 + 9.0) - 0.5);
+    // fur: only a soft, long-wave ripple (the strands are in the albedo and the specular)
+    vec3 q = p * vec3(0.5, 0.9, 0.9);
+    float e = 0.4;
+    float n0 = vnoise(q);
+    g = vec3(vnoise(q + vec3(e, 0, 0)) - n0, vnoise(q + vec3(0, e, 0)) - n0, vnoise(q + vec3(0, 0, e)) - n0) / e * 0.6;
   } else if (kind == 2) {
-    // thick skin: wrinkles (ridged noise)
-    vec3 q = p * 0.22;
-    float e = 0.12;
-    float n0 = abs(vnoise(q * 1.7) * 2.0 - 1.0) + abs(vnoise(q * 4.1) * 2.0 - 1.0) * 0.35;
-    float nx = abs(vnoise((q + vec3(e, 0, 0)) * 1.7) * 2.0 - 1.0) + abs(vnoise((q + vec3(e, 0, 0)) * 4.1) * 2.0 - 1.0) * 0.35;
-    float ny = abs(vnoise((q + vec3(0, e, 0)) * 1.7) * 2.0 - 1.0) + abs(vnoise((q + vec3(0, e, 0)) * 4.1) * 2.0 - 1.0) * 0.35;
-    float nz = abs(vnoise((q + vec3(0, 0, e)) * 1.7) * 2.0 - 1.0) + abs(vnoise((q + vec3(0, 0, e)) * 4.1) * 2.0 - 1.0) * 0.35;
-    g = vec3(nx - n0, ny - n0, nz - n0) / e * 0.35;
+    // thick skin: creases and a fine pebbled grain, as a height field and its gradient
+    float e = 0.35;
+    float h0 = skinH(p);
+    g = vec3(skinH(p + vec3(e, 0, 0)) - h0, skinH(p + vec3(0, e, 0)) - h0, skinH(p + vec3(0, 0, e)) - h0) / e * 1.4;
   } else if (kind == 3) {
     // scales: a cell pattern
     vec3 q = p * 0.7;
@@ -233,18 +241,11 @@ vec3 bumpOf(vec3 p, int kind, float amt) {
     vec2 vz = voronoi(q + vec3(0, 0, e));
     g = -vec3(vx.x - v0.x, vy.x - v0.x, vz.x - v0.x) / e * 0.9;
   } else if (kind == 4) {
-    // feathers: overlapping scallops stepping back along the body
-    vec3 q = p * vec3(0.55, 0.8, 0.8);
-    vec2 c = vec2(q.x + q.y * 0.0, q.y + 0.5 * floor(q.x * 1.0));
-    float e = 0.15;
-    float f0 = fract(q.y * 1.3 + 0.5 * floor(q.x * 1.3)) ;
-    float ridge0 = smoothstep(0.0, 0.5, f0) * (1.0 - smoothstep(0.5, 1.0, f0));
-    vec3 q2 = q + vec3(e, 0, 0);
-    float fx = fract(q2.y * 1.3 + 0.5 * floor(q2.x * 1.3));
-    vec3 q3 = q + vec3(0, e, 0);
-    float fy = fract(q3.y * 1.3 + 0.5 * floor(q3.x * 1.3));
-    g = vec3(smoothstep(0.0, 0.5, fx) - smoothstep(0.0, 0.5, f0), smoothstep(0.0, 0.5, fy) - smoothstep(0.0, 0.5, f0), 0.0) / e * 0.35 + 0.5 * vec3(vnoise(p * 3.0) - 0.5, vnoise(p * 3.0 + 5.0) - 0.5, vnoise(p * 3.0 + 9.0) - 0.5);
-    g += vec3(0.0, 0.0, 0.0) * ridge0;
+    // feathers: soft overlapping barbs that run down the body (long and fine), no hard scallops
+    vec3 q = p * vec3(1.1, 0.55, 1.1);
+    float e = 0.3;
+    float n0 = vnoise(q);
+    g = vec3(vnoise(q + vec3(e, 0, 0)) - n0, vnoise(q + vec3(0, e, 0)) - n0, vnoise(q + vec3(0, 0, e)) - n0) / e * 0.8;
   } else if (kind == 5) {
     g = 0.3 * vec3(vnoise(p * 0.8) - 0.5, vnoise(p * 0.8 + 5.0) - 0.5, vnoise(p * 0.8 + 9.0) - 0.5);
   }
@@ -302,10 +303,10 @@ void main() {
     if (length(p - D.xyz) - D.w > b1 + 1.0) continue;
     float d = abs(primDist(i, p));
     int m = int(PC(i).y + 0.5);
+    if (m == 4) continue;
     if (d < b0) {
       if (m != m0) { b1 = b0; m1 = m0; }
       b0 = d; m0 = m;
-      if (m == 4) { gaze = PB(i).xyz; ecen = PA(i).xyz; ek = PA(i).w; }
     } else if (m != m0 && d < b1) { b1 = d; m1 = m; }
   }
   vec3 col0 = uMatCol[m0].rgb;
@@ -330,18 +331,46 @@ void main() {
   albedo = mix(albedo, vec3(0.22), 0.07);
   float tone = fbm(p * 0.35 + 2.0);
   albedo *= 0.9 + 0.2 * tone;
+  float kind0 = surf0.x;
+  if (kind0 > 0.5 && kind0 < 1.5) {
+    // fur strands: fine streaks that run along the hair, in clumps, and a darker/lighter tip tone
+    float s1 = vnoise(p * vec3(0.9, 3.4, 3.4));
+    float s2 = vnoise(p * vec3(0.35, 1.5, 1.5) + 4.0);
+    albedo *= 0.8 + 0.4 * s1 * (0.6 + 0.8 * s2);
+  } else if (kind0 > 3.5 && kind0 < 4.5) {
+    // feathers: fine barbs running down and back, and a slightly darker edge to each feather
+    float f1 = vnoise(p * vec3(1.6, 0.6, 1.6));
+    float f2 = vnoise(p * vec3(4.0, 1.4, 4.0) + 3.0);
+    albedo *= 0.88 + 0.16 * f1 + 0.1 * (f2 - 0.5);
+  } else if (kind0 > 1.5 && kind0 < 2.5) {
+    // thick skin: dirt and dust gather in the creases, a rosy tint where the skin is thin
+    float h = skinH(p);
+    albedo *= 1.0 + h * 0.12;
+    albedo = mix(albedo, albedo * vec3(1.12, 0.98, 0.9), smoothstep(14.0, 2.0, p.y) * 0.6);
+  }
   float kind = mix(surf0.x, surf1.x, wmix);
   int sk = int(surf0.x + 0.5);
   float bumpA = mix(surf0.y, surf1.y, wmix);
   float gloss = mix(surf0.z, surf1.z, wmix);
   float fuzz = mix(surf0.w, surf1.w, wmix);
 
-  // eyes
-  bool isEye = m0 == 4 && b0 < 1.0 && wmix < 0.5;
-  float eyeSpec = 0.0;
+  // eyes are painted on the surface where it passes in front of an eye sphere (the sphere itself may sit under the skin)
+  bool isEye = false;
+  float eRho = 2.0;
+  float eLid = 0.0;
+  vec3 eTan = vec3(0.0);
+  for (int i = 0; i < MAXP; i++) {
+    if (i >= uN) break;
+    if (int(PC(i).y + 0.5) != 4) continue;
+    vec4 A = PA(i);
+    vec3 g = normalize(PB(i).xyz);
+    vec3 dl = p - A.xyz;
+    float fw = dot(dl, g);
+    float rho = length(dl - g * fw) / A.w;
+    if (rho < 1.0 && fw > -A.w * 0.3 && rho < eRho) { isEye = true; eRho = rho; gaze = g; ecen = A.xyz; ek = A.w; eLid = dl.y / A.w; eTan = (dl - g * fw) / A.w; }
+  }
   if (isEye) {
-    vec3 ln = normalize(p - ecen);
-    float ang = acos(clamp(dot(ln, normalize(gaze)), -1.0, 1.0));
+    float ang = asin(clamp(eRho, 0.0, 1.0));
     vec3 iris = uEyeCol;
     float st = uMatSurf[4].w;   // 0: white and iris (cartoon), 0.5: animal (iris fills the eye), 1: dark bead
     float pupilR = 0.3 + 0.1 * (1.0 - st);
@@ -352,6 +381,12 @@ void main() {
     vec3 pup = vec3(0.03, 0.025, 0.03);
     c = mix(c, pup, 1.0 - smoothstep(pupilR, pupilR + 0.06, ang));
     albedo = irisR > 0.0 ? c : pup;
+    // the upper lid comes down over the eye (skin colour with a dark lash line), and the rim of the eye is outlined
+    float lidEdge = 0.35 + 0.15 * (1.0 - st);
+    float cover = smoothstep(lidEdge, lidEdge + 0.05, eLid);
+    albedo = mix(albedo, col1 * 0.75, cover);
+    albedo *= 1.0 - 0.85 * smoothstep(lidEdge - 0.14, lidEdge - 0.02, eLid) * (1.0 - smoothstep(lidEdge - 0.02, lidEdge + 0.05, eLid));
+    albedo *= 1.0 - 0.7 * smoothstep(0.78, 1.0, eRho);
     bumpA = 0.0;
     gloss = 1.0;
     fuzz = 0.0;
@@ -390,20 +425,21 @@ void main() {
   float sca = 1.0;
   for (int i = 0; i < 5; i++) {
     float h = 0.6 + 2.6 * float(i);
-    float d = map(p + n * h);
+    vec3 ph = p + n * h;
+    float d = min(map(ph), ph.y * 0.9 + 0.8);
     occ += (h - d) * sca;
     sca *= 0.72;
   }
   float ao = clamp(1.0 - 0.16 * occ, 0.0, 1.0);
   ao = ao * ao;
   // the ground nearby darkens the low parts a little
-  float gro = mix(0.72, 1.0, smoothstep(-1.0, 9.0, p.y));
+  float gro = mix(0.55, 1.0, smoothstep(-0.5, 7.0, p.y));
   float amb = (ao * 0.75 + 0.25) * mix(1.0, gro, 0.9);
 
-  vec3 sky = vec3(0.62, 0.72, 0.95);
-  vec3 grd = vec3(0.50, 0.42, 0.28);
+  vec3 sky = vec3(0.60, 0.70, 0.95);
+  vec3 grd = vec3(0.46, 0.40, 0.24);
   vec3 hemi = mix(grd, sky, nb.y * 0.5 + 0.5);
-  vec3 keyC = vec3(1.0, 0.93, 0.80) * 1.12;
+  vec3 keyC = vec3(1.0, 0.89, 0.72) * 1.18;
   vec3 fillD = normalize(uR * 0.7 + uC * 0.5 + uU * 0.1);
   vec3 fillC = vec3(0.55, 0.65, 0.95) * 0.30;
   vec3 rimD = normalize(-uC * 0.8 + uU * 0.5 - uR * 0.3);
@@ -412,6 +448,14 @@ void main() {
   vec3 col = alb * hemi * 0.78 * amb;
   col += alb * keyC * diff * sh * (0.85 + 0.15 * amb);
   col += alb * fillC * clamp(dot(nb, fillD) * 0.5 + 0.5, 0.0, 1.0) * amb;
+  // soft bounce from the sunlit grass below
+  float bounce = clamp(-nb.y * 0.7 + 0.3, 0.0, 1.0) * (1.0 - smoothstep(0.0, 26.0, p.y));
+  col += alb * vec3(0.55, 0.62, 0.28) * bounce * 0.35 * (0.5 + 0.5 * ao);
+  // thin parts (ears, ear tips, trunk tip, wings) let the light through and glow warm
+  float inside = -map(p - n * 1.6);
+  float thin = 1.0 - clamp(inside / 1.6, 0.0, 1.0);
+  float back = clamp(-dot(n, L) * 0.5 + 0.5, 0.0, 1.0);
+  col += alb * vec3(1.0, 0.5, 0.35) * thin * back * 0.55 * (0.5 + fuzz);
   // warm light bleeding round the terminator (a hint of scattering under the skin or fur)
   float term = smoothstep(-0.35, 0.05, ndl) * (1.0 - smoothstep(0.05, 0.55, ndl));
   col += alb * vec3(1.0, 0.45, 0.25) * term * 0.16 * (0.4 + fuzz) * amb;
@@ -419,17 +463,29 @@ void main() {
   float ndv = clamp(dot(nb, V), 0.0, 1.0);
   float fres = pow(1.0 - ndv, 2.6);
   float rimLight = clamp(dot(nb, rimD) * 0.5 + 0.5, 0.0, 1.0);
-  col += (alb * 0.6 + 0.35) * fres * rimLight * (0.35 + 0.9 * fuzz) * amb * vec3(0.95, 0.98, 1.0);
+  col += (alb * 0.6 + 0.12) * fres * rimLight * (0.35 + 0.9 * fuzz) * amb * vec3(0.95, 0.98, 1.0);
   // specular: broad on fur, tight on wet or hard skin
   vec3 H = normalize(L + V);
   float ndh = clamp(dot(nb, H), 0.0, 1.0);
   float spec = pow(ndh, mix(12.0, 90.0, gloss)) * mix(0.10, 0.65, gloss);
   col += keyC * spec * sh * smoothstep(-0.05, 0.25, ndl);
+  if ((sk == 1 || sk == 4) && !isEye) {
+    // hair: anisotropic highlight along the strands (Kajiya-Kay), a tight white one and a broad coloured one
+    vec3 T0 = sk == 4 ? normalize(vec3(-0.4, -1.0, 0.0)) : normalize(vec3(-1.0, -0.5, 0.0));
+    vec3 T = normalize(T0 - n * dot(T0, n));
+    float tl = dot(T, H);
+    float sinT = sqrt(max(1.0 - tl * tl, 0.0));
+    float sn = vnoise(p * vec3(0.6, 2.2, 2.2));
+    float kk = pow(sinT, 28.0) * 0.28 + pow(sinT, 6.0) * 0.12 * (0.6 + sn);
+    float al = dot(alb, vec3(0.3, 0.59, 0.11));
+    col += keyC * mix(vec3(1.0), alb * 1.6, 0.55) * kk * (0.15 + 2.2 * al) * sh * smoothstep(-0.1, 0.4, ndl) * fuzz;
+  }
   if (isEye) {
-    // wet highlight
-    vec3 H2 = normalize(L + V);
-    col += vec3(1.0) * pow(clamp(dot(n, H2), 0.0, 1.0), 220.0) * 2.4 * sh;
-    col += vec3(0.9, 0.95, 1.0) * pow(clamp(dot(n, normalize(fillD + V)), 0.0, 1.0), 120.0) * 0.5;
+    // the wet catch-light: a small bright spot on the side of the key light, and a faint one from the fill
+    vec3 Lt = L - gaze * dot(L, gaze);
+    vec3 Lq = length(Lt) > 0.01 ? normalize(Lt) : vec3(0.0, 1.0, 0.0);
+    col += vec3(1.0) * (1.0 - smoothstep(0.1, 0.2, length(eTan - Lq * 0.42))) * 1.6 * (1.0 - smoothstep(0.55, 0.9, eRho));
+    col += vec3(0.8, 0.9, 1.0) * (1.0 - smoothstep(0.05, 0.12, length(eTan + Lq * 0.4))) * 0.35;
   }
   col *= uLook.z;
   // tonemap (soft shoulder) and gamma
