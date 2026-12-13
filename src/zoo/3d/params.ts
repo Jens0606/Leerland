@@ -78,7 +78,7 @@ function patternFor(id: string, c1: string, c2: string): PatternDef {
   else if (h('striped-skunk', 'chipmunk', 'okapi-no')) { kind = Pat.Stripes; scale = 0.25; col = c2; }
   else if (h('mamba-no')) kind = Pat.None;
   else if (h('boomslang')) kind = Pat.None;
-  else if (h('orca')) kind = Pat.Saddle;
+  else if (h('orca')) { kind = Pat.Saddle; scale = 0.45; col = '#14171c'; }
   else if (id === 'malayan-tapir') { kind = Pat.Saddle; col = '#efebe3'; }
   else if (id === 'honey-badger') { kind = Pat.Saddle; scale = 0.35; col = '#dcd8cf'; }
   else if (h('armadillo', 'pangolin')) { kind = Pat.Rings; scale = 0.5; col = shade(c1, 0.55); }
