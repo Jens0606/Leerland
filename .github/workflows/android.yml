@@ -40,11 +40,23 @@ jobs:
         with:
           path: .signing
           key: android-signing-key-v1
+      # A copy of the key is also kept in the repository, encrypted with the
+      # passphrase in the repository secret KEY_BACKUP_PASSPHRASE (set once by
+      # the owner). Without that passphrase the copy is useless to anyone else.
+      - name: Restore the signing key from its encrypted copy (if the cache lost it)
+        env:
+          PASS: ${{ secrets.KEY_BACKUP_PASSPHRASE }}
+        run: |
+          if [ ! -f .signing/leerland.keystore ] && [ -n "$PASS" ] && [ -f android/signing-key.enc ]; then
+            mkdir -p .signing
+            openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -pass env:PASS -in android/signing-key.enc | tar -xz -C .
+            echo "Signing key restored from the encrypted copy in the repository."
+          fi
       - name: Create signing key (first build only)
         run: |
           if [ ! -f .signing/leerland.keystore ]; then
             if [ -s android/signing-fingerprint.txt ]; then
-              echo "::error::The signing key is missing from the Actions cache, but an app signed with it has already been released. A new key would make an app that cannot update the installed one. Nothing was built."
+              echo "::error::The signing key is missing from the Actions cache and from the encrypted copy, but an app signed with it has already been released. A new key would make an app that cannot update the installed one. Nothing was built."
               exit 1
             fi
             mkdir -p .signing
@@ -53,6 +65,7 @@ jobs:
               -keyalg RSA -keysize 2048 -validity 20000 \
               -storepass "$(cat .signing/password)" -keypass "$(cat .signing/password)" \
               -dname "CN=Leerland"
+            echo "NEW_KEY=1" >> "$GITHUB_ENV"
           fi
           echo "LEERLAND_KEYSTORE=$PWD/.signing/leerland.keystore" >> "$GITHUB_ENV"
           echo "::add-mask::$(cat .signing/password)"
@@ -106,3 +119,20 @@ jobs:
             Always-current link: https://github.com/${{ github.repository }}/releases/latest/download/Leerland.apk
 
             Signing certificate (SHA-256): `${{ env.FINGERPRINT }}`
+      - name: Remember the certificate and keep an encrypted copy of the key
+        env:
+          PASS: ${{ secrets.KEY_BACKUP_PASSPHRASE }}
+        run: |
+          CHANGED=0
+          if [ ! -s android/signing-fingerprint.txt ]; then
+            echo "$FINGERPRINT" > android/signing-fingerprint.txt; CHANGED=1
+          fi
+          if [ -n "$PASS" ] && { [ "$NEW_KEY" = "1" ] || [ ! -f android/signing-key.enc ]; }; then
+            tar -czf - .signing | openssl enc -aes-256-cbc -pbkdf2 -iter 200000 -salt -pass env:PASS -out android/signing-key.enc
+            CHANGED=1
+          fi
+          if [ "$CHANGED" = "1" ]; then
+            git config user.name "github-actions[bot]"; git config user.email "github-actions[bot]@users.noreply.github.com"
+            git add android/signing-fingerprint.txt android/signing-key.enc 2>/dev/null || git add android/signing-fingerprint.txt
+            git commit -m "Record the app signing certificate (and its encrypted key copy)" && git push origin HEAD:main || true
+          fi

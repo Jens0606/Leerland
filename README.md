@@ -194,9 +194,9 @@ The voice clips are made in the GitHub build (`.github/actions/voice`, `scripts/
 | `deploy.yml` | push to `main` | builds the website and publishes it on GitHub Pages |
 | `android.yml` | push to `main` | builds the signed APK and publishes it as the latest release (`app-v1.0.<run>`) |
 | `android-test.yml` | push to `claude/**` | unit tests, then the whole app on an Android tablet emulator, driven with real touches and a real pen |
-| `keep-signing-key.yml` | twice a week | keeps the signing key in the Actions cache alive |
+| `keep-signing-key.yml` | every day | keeps the signing key in the Actions cache alive |
 
-The signing key is created by the first build and lives only in this repository's Actions cache; it is never committed. Every release is checked against the recorded fingerprint of that key (`android/signing-fingerprint.txt`) before it is published, so an update can always be installed over the previous version.
+The signing key is created by the first build and lives in this repository's Actions cache; it is never committed in the clear. An encrypted copy (`android/signing-key.enc`, locked with the repository secret `KEY_BACKUP_PASSPHRASE`) is also kept, so a lost cache can be restored. Every release is checked against the recorded fingerprint (`android/signing-fingerprint.txt`) before it is published. The key of 2026-12-13 replaced an earlier one that was lost from the cache (`android/old-signing-fingerprints.txt`).
 
 ### Credits
 
