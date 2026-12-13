@@ -67,7 +67,7 @@ describe('what a tank is', () => {
 
 describe('a big animal needs a big tank', () => {
   it('whales need depth 5, dolphins 4, fish 2', () => {
-    expect(depthNeeded(speciesOf('humpback-whale')!)).toBe(5);
+    expect(depthNeeded(speciesOf('southern-right-whale')!)).toBe(5);
     expect(depthNeeded(speciesOf('bottlenose-dolphin')!)).toBe(4);
     expect(depthNeeded(speciesOf('clownfish')!)).toBe(2);
   });
@@ -75,20 +75,20 @@ describe('a big animal needs a big tank', () => {
     const small = wide();
     buildPlan(small, 'tank', { x: 12, y: 12 }, { x: 18, y: 18 });
     expect(tankShape(exOf(small))!.depth).toBeLessThan(5);
-    animals(small, 'humpback-whale', 1, 15, 15);
-    const n = needsOf(small, exOf(small), speciesOf('humpback-whale')!, small.animals);
+    animals(small, 'southern-right-whale', 1, 15, 15);
+    const n = needsOf(small, exOf(small), speciesOf('southern-right-whale')!, small.animals);
     expect(n.shallow).toBe(true);
     expect(n.worst).toBe('glass');
     expect(n.needDepth).toBe(5);
     const big = wide();
     buildPlan(big, 'tank', { x: 12, y: 12 }, { x: 23, y: 23 });
-    expect(tooShallow(exOf(big), speciesOf('humpback-whale')!)).toBe(false);
+    expect(tooShallow(exOf(big), speciesOf('southern-right-whale')!)).toBe(false);
     expect(tooShallow(exOf(big), speciesOf('clownfish')!)).toBe(false);
   });
   it('does not make an open pool or a land animal shallow', () => {
     const z = rich();
     enclosure(z, 1, 1, 9, 7, 'ocean', 'stone');
-    expect(tooShallow(exOf(z), speciesOf('humpback-whale')!)).toBe(false);
+    expect(tooShallow(exOf(z), speciesOf('southern-right-whale')!)).toBe(false);
     const t = tankZoo(10, 8);
     expect(tooShallow(exOf(t), speciesOf('african-lion')!)).toBe(false);
   });

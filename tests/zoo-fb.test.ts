@@ -90,11 +90,11 @@ describe('opening hours and the night', () => {
     expect(onShift(z, 'guide')).toBe(true);
   });
   it('night animals are awake in the dark and asleep in the day; the others the other way round', () => {
-    expect(isAsleep('barn-owl', 23 * 60)).toBe(false);
-    expect(isAsleep('barn-owl', 12 * 60)).toBe(true);
+    expect(isAsleep('verreauxs-eagle-owl', 23 * 60)).toBe(false);
+    expect(isAsleep('verreauxs-eagle-owl', 12 * 60)).toBe(true);
     expect(isAsleep('plains-zebra', 23 * 60)).toBe(true);
     expect(isAsleep('plains-zebra', 12 * 60)).toBe(false);
-    expect(isNocturnal('barn-owl')).toBe(true);
+    expect(isNocturnal('verreauxs-eagle-owl')).toBe(true);
   });
   it('every nocturnal id that exists names a real species, and there are many', () => {
     const real = [...NOCTURNAL].filter((id) => SPECIES.some((s) => s.id === id));

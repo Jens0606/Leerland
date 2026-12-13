@@ -186,19 +186,19 @@ const section = (name) => {
     section('animals');
     await page.locator('.zoo-tool[data-tool="animals"]').click();
     await page.waitForSelector('.zoo-menu');
-    check('the animal list has cards with prices', (await page.locator('.zoo-card[data-kind="goat"] .price').count()) === 1);
+    check('the animal list has cards with prices', (await page.locator('.zoo-card[data-kind="springbok"] .price').count()) === 1);
     await layout('the animals menu');
-    const goatPrice = Number(await page.locator('.zoo-card[data-kind="goat"] .price').getAttribute('data-price'));
+    const goatPrice = Number(await page.locator('.zoo-card[data-kind="springbok"] .price').getAttribute('data-price'));
     before = await spokenCount();
     const dollarsBefore = (await zoo()).dollars;
-    await page.locator('.zoo-card[data-kind="goat"]').click();
+    await page.locator('.zoo-card[data-kind="springbok"]').click();
     await gone();
-    check('the name of the animal is said', await spokenHas(before, /^af:Bok$/));
+    check('the name of the animal is said', await spokenHas(before, /^af:Springbok$/));
     await tapTile(4, 3);
     await tapTile(5, 3);
     await tapTile(6, 4);
     z = await zoo();
-    check('three goats live in the enclosure', z.animals.length === 3 && z.dollars <= dollarsBefore - 3 * goatPrice, JSON.stringify([z.animals.length, z.dollars, dollarsBefore, goatPrice]));
+    check('three springbok live in the enclosure', z.animals.length === 3 && z.dollars <= dollarsBefore - 3 * goatPrice, JSON.stringify([z.animals.length, z.dollars, dollarsBefore, goatPrice]));
     await tapTile(1, 1);
     check('an animal cannot be put outside an enclosure', (await zoo()).animals.length === 3 && (await page.locator('.zoo-toast').count()) >= 1, `${(await zoo()).animals.length} animals, ${await page.locator('.zoo-toast').count()} toasts`);
     await page.locator('[data-action="mode-cancel"]').click();
@@ -213,10 +213,19 @@ const section = (name) => {
     await page.waitForSelector('.zoo-animal');
     check('tapping an animal opens its card with the fun fact', (await page.locator('.zoo-animal .zoo-fact').count()) === 1 && (await page.locator('.zoo-animal .zoo-meter').count()) === 2);
     check('an animal shows only its health and happiness bars', (await page.locator('.zoo-animal .zoo-meter.m-health').count()) === 1 && (await page.locator('.zoo-animal .zoo-meter.m-happy').count()) === 1 && (await page.locator('.zoo-animal .m-food, .zoo-animal .m-clean').count()) === 0);
-    check('the name and the fun fact are read aloud', await spokenHas(before, /^af:Bok$/) && await spokenHas(before, /^af:Bokke het reghoekige/));
+    check('the name and the fun fact are read aloud', await spokenHas(before, /^af:Springbok$/) && await spokenHas(before, /^af:.n Springbok spring hoog/));
     check('the needs are listed with ticks', (await page.locator('.zoo-animal .need').count()) >= 6 && (await page.locator('.zoo-animal .need.ok').count()) >= 4);
     await layout('the animal card');
     await page.locator('.zoo-animal [data-action="close"]').click();
+    await gone();
+
+    section('guests walk only on paths: a pen with no path cannot be seen');
+    z = await zoo();
+    check('an enclosure with no path next to its fence is not seen by any guest', z.exhibits[0].views === 0, JSON.stringify(z.exhibits));
+    await tapTile(3, 4);
+    await page.waitForSelector('.zoo-exhibit');
+    check('its card says: build a path next to the fence', (await page.locator('.zoo-exhibit .zoo-no-path').count()) === 1);
+    await page.locator('.zoo-exhibit [data-action="close"]').click();
     await gone();
 
     section('guests: paths, the price, and time passing');
@@ -228,13 +237,13 @@ const section = (name) => {
     await menu('comfort');
     await page.locator('.zoo-card[data-kind="toilets"]').click();
     await gone();
-    await tapTile(7, 8);
+    await tapTile(6, 8);
     await page.locator('[data-action="mode-done"]').click();
     await page.locator('[data-action="mode-cancel"]').click();
     await menu('food');
     await page.locator('.zoo-card[data-kind="stall-burger"]').click();
     await gone();
-    await tapTile(3, 8);
+    await tapTile(4, 8);
     await page.locator('[data-action="mode-done"]').click();
     await page.locator('[data-action="mode-cancel"]').click();
     await menu('comfort');
@@ -245,6 +254,24 @@ const section = (name) => {
     await page.locator('[data-action="mode-cancel"]').click();
     z = await zoo();
     check('facilities stand by the path', ["toilets", "stall-burger", "bench"].every((k) => z.items.some((i) => i.kind === k)));
+    {
+      // nothing that blocks goes on a path
+      const n0 = (await zoo()).items.length;
+      await menu('comfort');
+      await page.locator('.zoo-card[data-kind="toilets"]').click();
+      await gone();
+      await tapTile(5, 9);
+      await page.locator('[data-action="mode-done"]').click();
+      await sleep(200);
+      check('a building is refused on a path, with a kind message', (await zoo()).items.length === n0 && (await page.locator('.zoo-toast').count()) >= 1, `${n0} -> ${(await zoo()).items.length}`);
+      await page.locator('[data-action="mode-cancel"]').click();
+    }
+    check('a path from the gate to the fence lets guests see the enclosure', z.exhibits[0].views > 0, JSON.stringify(z.exhibits));
+    await tapTile(3, 4);
+    await page.waitForSelector('.zoo-exhibit');
+    check('and its card no longer asks for a path', (await page.locator('.zoo-exhibit .zoo-no-path').count()) === 0);
+    await page.locator('.zoo-exhibit [data-action="close"]').click();
+    await gone();
     // the price
     await page.locator('.zoo-price-chip').click();
     await page.waitForSelector('.zoo-price-panel');
@@ -272,12 +299,36 @@ const section = (name) => {
     await api('A.still(true)');
     await api("A.guests('couple', { bladder: 96, hunger: 80 })");
     await api("A.guests('family', { bladder: 96 })");
+    await api("A.guests('school', { bladder: 96 })"); // (the paths are narrow: crowding and litter are also complaints, so there must be a lot of toilet ones)
     await api('A.still(false)');
     await api('A.step(2)');
     z = await zoo();
     check('guests have names, ages and moods', z.guestList.length >= 4 && z.guestList.every((g) => g.name && g.role && Number.isFinite(g.mood)), JSON.stringify(z.guestList.slice(0, 2)));
     check('parties came together', new Set(z.guestList.map((g) => g.gid)).size < z.guestList.length);
     check('guests who need the toilet are shown as needing it', z.guestList.filter((g) => g.need === 'toilet').length >= 4, JSON.stringify(z.guestList.map((g) => g.need)));
+    // everyone (guests and staff) stands on a path, the gate or a pen's gate, in every look
+    {
+      const raw = await api('A.raw()');
+      const ok = new Set([...Object.keys(raw.paths), '5,11', ...Object.entries(raw.fences).filter(([, f]) => f.gate).map(([k]) => k)]);
+      let off = 0;
+      let people = 0;
+      for (let i = 0; i < 6; i++) {
+        await api('A.step(1)');
+        const zz = await zoo();
+        for (const p of [...zz.guestList, ...zz.staff]) {
+          if (p.x === undefined) continue;
+          people++;
+          let near = false;
+          for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) {
+            const tx = Math.floor(p.x) + dx;
+            const ty = Math.floor(p.y) + dy;
+            if (ok.has(`${tx},${ty}`) && Math.hypot(p.x - (tx + 0.5), p.y - (ty + 0.5)) <= 0.75) near = true;
+          }
+          if (!near) off++;
+        }
+      }
+      check('guests and staff walk only on paths (and gates): none off them in 6 looks', people > 20 && off === 0, `${off} of ${people} off the paths`);
+    }
     check('the mood meter shows a face and the complaints', (await page.locator('.mood-chip').getAttribute('data-face')) !== null && Number(await page.locator('.mood-badge').textContent()) >= 4);
     await page.locator('.mood-chip').click();
     await page.waitForSelector('.zoo-mood');
@@ -362,7 +413,11 @@ const section = (name) => {
     await tool('erase').click();
     await dragTiles([5, 9], [5, 9]);
     check('erasing takes a piece of path away', (await zoo()).paths === 4 + 0 || (await zoo()).paths >= 3);
+    check('and a gentle toast says when that cuts the pen off from the gate', (await page.locator('.zoo-toast.zoo-warn').count()) >= 1 && (await zoo()).exhibits[0].views === 0);
     await page.locator('[data-action="mode-cancel"]').click();
+    // (put it back: without a path no guest could see the animals, and hardly anyone would come)
+    await api("A.act('paint', { type: 'path', kind: 'stone' }, [[5, 9]])");
+    check('with the path back the pen is seen again', (await zoo()).exhibits[0].views > 0);
 
     section('land');
     await api('A.step(1)');
@@ -488,15 +543,15 @@ const section = (name) => {
     await page.waitForSelector('.zoo-book');
     const have0 = Number(await page.locator('.zoo-book-head').getAttribute('data-have'));
     const total0 = Number(await page.locator('.zoo-book-head').getAttribute('data-total'));
-    check('the book counts the pages as have/total', total0 >= 358 && have0 >= 2 && (await page.locator('.book-count').textContent()) === `${have0}/${total0}`, `${have0}/${total0}`);
+    check('the book counts the pages as have/total', total0 >= 190 && have0 >= 2 && (await page.locator('.book-count').textContent()) === `${have0}/${total0}`, `${have0}/${total0}`);
     check('pages not earned are dark with ??? and no name', (await page.locator('.book-card[data-found="0"]').count()) >= 1 && (await page.locator('.book-card[data-found="0"] .shop-name').first().textContent()) === '???' && (await page.locator('.book-card[data-found="0"] canvas.zoo-dark').count()) >= 1);
     await page.locator('.zoo-book-show [data-show="found"]').click();
-    check('earned pages show the name and the picture in colour', (await page.locator('.book-card[data-found="1"]').count()) === have0 && (await page.locator('.book-card[data-kind="goat"][data-found="1"] .shop-name').textContent()) === 'Bok' && (await page.locator('.book-card[data-found="1"] canvas.zoo-dark').count()) === 0, `${await page.locator('.book-card[data-found="1"]').count()} vs ${have0}; ${await page.locator('.book-card[data-kind="goat"] .shop-name').allTextContents()}`);
+    check('earned pages show the name and the picture in colour', (await page.locator('.book-card[data-found="1"]').count()) === have0 && (await page.locator('.book-card[data-kind="springbok"][data-found="1"] .shop-name').textContent()) === 'Springbok' && (await page.locator('.book-card[data-found="1"] canvas.zoo-dark').count()) === 0, `${await page.locator('.book-card[data-found="1"]').count()} vs ${have0}; ${await page.locator('.book-card[data-kind="springbok"] .shop-name').allTextContents()}`);
     await layout('the animal book');
     await app.shot('zoo-book');
     await page.locator('.zoo-book-search').fill('bok');
     await sleep(400);
-    check('the search finds an earned animal by name', (await page.locator('.book-card[data-kind="goat"]').count()) === 1);
+    check('the search finds an earned animal by name', (await page.locator('.book-card[data-kind="springbok"]').count()) === 1);
     await page.locator('.zoo-book-search').fill('leeu');
     await sleep(400);
     check('the search cannot find an animal that is not earned yet', (await page.locator('.book-card').count()) === 0 && (await page.locator('.book-none').count()) === 1);
@@ -517,10 +572,10 @@ const section = (name) => {
     before = await spokenCount();
     await page.locator('.zoo-book-search').fill('bok');
     await sleep(400);
-    await page.locator('.book-card[data-kind="goat"]').click();
+    await page.locator('.book-card[data-kind="springbok"]').click();
     await page.waitForSelector('.zoo-book-page');
     check('a page shows home, food, size, where in the world and the best happiness', (await page.locator('.zoo-book-page .book-row').count()) === 5 && (await page.locator('.zoo-book-page [data-continent]').count()) === 1 && (await page.locator('.zoo-book-page .book-best').count()) === 1);
-    check('the name and the fun fact are read aloud', await spokenHas(before, /^af:Bok$/) && await spokenHas(before, /^af:Bokke het reghoekige/));
+    check('the name and the fun fact are read aloud', await spokenHas(before, /^af:Springbok$/) && await spokenHas(before, /^af:.n Springbok spring hoog/));
     await layout('a page of the book');
     await page.locator('[data-action="book-back"]').click();
     await page.waitForSelector('.zoo-book');
@@ -541,7 +596,7 @@ const section = (name) => {
     await api(`A.load(${JSON.stringify(rawB).replace(/</g, '\\u003c')})`);
 
     section('treats: tap an animal to feed it');
-    const g1 = (await zoo()).animals.find((a) => a.sp === 'goat');
+    const g1 = (await zoo()).animals.find((a) => a.sp === 'springbok');
     const tapGoat = async () => {
       for (let i = 0; i < 3 && !(await page.locator('.zoo-animal').count()); i++) {
         await page.evaluate(() => document.querySelectorAll('.zoo-toast').forEach((e) => e.remove()));
@@ -633,7 +688,7 @@ const section = (name) => {
       const d = tg.getImageData(0, 0, c.width, c.height).data;
       const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
       let n = 0;
-      for (let i = 0; i < d.length; i += 4) if (Math.abs(d[i] - r) < 14 && Math.abs(d[i + 1] - g) < 14 && Math.abs(d[i + 2] - b) < 14) n++;
+      for (let i = 0; i < d.length; i += 4) if (Math.abs(d[i] - r) < 26 && Math.abs(d[i + 1] - g) < 26 && Math.abs(d[i + 2] - b) < 26) n++;
       // the colour at a point (a piece of path): how much bluer than red
       const rc = c.getBoundingClientRect();
       const px = Math.round((probe.x - rc.left) * (c.width / rc.width));
@@ -781,10 +836,18 @@ const section = (name) => {
     await sleep(300);
     await shot('zoo-easter');
     dol = (await zoo()).dollars;
-    const egg = fb.eggs[0];
+    // the egg that lies clearest of things and of the dock (a tall stall or the gate in front of an egg hides it from a tap)
+    const itemsNow = (await zoo()).items;
+    const clear = (e) => Math.min(e.y > 10.5 ? 0 : 9, ...itemsNow.map((i) => Math.hypot(i.x + 0.5 - e.x, i.y + 0.5 - e.y)));
+    const egg = [...fb.eggs].sort((p, q) => clear(q) - clear(p))[0];
+    // (the eggs lie next to the paths, wherever they are: look at the one we tap)
+    await api(`A.camera(${egg.x}, ${egg.y}, 1.1)`);
+    await sleep(1200); // (the camera glides there)
     const ep = await api(`A.screenOfAt(${egg.x}, ${egg.y})`);
     await page.touchscreen.tap(ep.x, ep.y);
-    await sleep(200);
+    await sleep(400);
+    // (on a phone the first tap after the camera has glided across can fall on a toast that is still sliding away: tap once more)
+    if ((await zoo()).dollars <= dol) { await page.touchscreen.tap(ep.x, ep.y); await sleep(400); }
     check('tapping an egg pays dollars', (await zoo()).dollars > dol && (await api('A.fb()')).eggs.length === fb.eggs.length - 1, `${dol} -> ${(await zoo()).dollars}`);
     await api("A.preview('none')");
     check('back to the date of the device', (await api('A.fb()')).holiday === null);

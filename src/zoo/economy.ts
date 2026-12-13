@@ -178,7 +178,18 @@ export function guestsPerDay(zoo: Zoo, f: Facts = factsOf(zoo), worth: number = 
   // a small zoo draws what it always did; past 40 each extra point of pull counts less than half
   const pull = raw <= 40 ? raw : 40 + (raw - 40) * 0.45;
   const pop = 0.55 + 0.12 * zoo.stars;
-  return Math.round(Math.min(160, pull * pop) * priceFactor(zoo.price, worth) * (0.55 + 0.45 * Math.min(1, zoo.mood / 70)));
+  const full = Math.min(160, pull * pop) * priceFactor(zoo.price, worth) * (0.55 + 0.45 * Math.min(1, zoo.mood / 70));
+  // guests walk only on paths: when no animal can be seen from a path, hardly anyone comes (the ones who do are lost and leave)
+  return Math.round(full * (anySeen(zoo) ? 1 : UNSEEN_SHARE));
+}
+
+/** The share of the guests that still come when no animal can be seen from a path. */
+export const UNSEEN_SHARE = 0.12;
+
+/** Whether some enclosure that has animals in it can be seen from a path that the gate reaches. */
+export function anySeen(zoo: Zoo): boolean {
+  const L = layoutOf(zoo);
+  return L.exhibits.some((e) => (L.views.get(e.id)?.length ?? 0) > 0 && animalsIn(zoo, L, e).length > 0);
 }
 
 /** The upkeep of everything for a day: animals, things and wages. */

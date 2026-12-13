@@ -72,14 +72,11 @@ export function setNightPrice(zoo: Zoo, n: number): void {
 
 // ----- animals by day and by night -----
 
-/** Animals that are awake at night and sleep by day (ids; ids that are not in the game are simply not found). */
+/** Animals that are awake at night and sleep by day (ids). */
 export const NOCTURNAL: ReadonlySet<string> = new Set([
-  'tawny-owl', 'barn-owl', 'little-owl', 'great-horned-owl', 'verreauxs-eagle-owl', 'eurasian-eagle-owl', 'brown-kiwi', 'epauletted-fruit-bat', 'large-flying-fox',
-  'african-leopard', 'amur-leopard', 'clouded-leopard', 'spotted-hyena', 'brown-hyena', 'aardwolf', 'tarsier', 'slow-loris', 'aye-aye', 'bushbaby', 'cape-porcupine',
-  'north-american-porcupine', 'european-hedgehog', 'nine-banded-armadillo', 'aardvark', 'ground-pangolin', 'indian-pangolin', 'honey-badger', 'european-badger', 'fennec-fox',
-  'bat-eared-fox', 'cape-fox', 'caracal', 'ocelot', 'serval', 'fishing-cat', 'binturong', 'virginia-opossum', 'sugar-glider', 'tasmanian-devil', 'common-wombat', 'platypus',
-  'greater-bilby', 'raccoon', 'striped-skunk', 'pine-marten', 'chinchilla', 'european-hamster', 'emperor-scorpion', 'baboon-spider', 'firefly', 'atlas-moth', 'giant-millipede',
-  'leopard-gecko', 'fire-salamander', 'black-backed-jackal', 'european-wildcat', 'bobcat', 'quokka',
+  'verreauxs-eagle-owl', 'eurasian-eagle-owl', 'brown-kiwi', 'african-leopard', 'amur-leopard', 'clouded-leopard', 'spotted-hyena', 'brown-hyena',
+  'tarsier', 'european-hedgehog', 'nine-banded-armadillo', 'aardvark', 'ground-pangolin', 'honey-badger', 'ocelot', 'serval',
+  'binturong', 'tasmanian-devil', 'common-wombat', 'platypus', 'raccoon', 'emperor-scorpion', 'baboon-spider', 'quokka',
 ]);
 export const isNocturnal = (speciesId: string): boolean => NOCTURNAL.has(speciesId);
 
@@ -116,8 +113,7 @@ export function sendHome(zoo: Zoo, L: Layout): number {
     v.wait = 0;
     v.follow = 0;
     const r = route(L, Math.floor(v.x), Math.floor(v.y), [[ENTRANCE.x, ENTRANCE.y]], 1, 260);
-    v.route = r ?? [];
-    if (!r) v.stayed = 1e9;
+    v.route = r ?? []; // (no way home: the guest looks again, lost, and goes by the back lane only after a while: see updateVisitor)
     n++;
   }
   return n;

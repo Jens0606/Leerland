@@ -277,7 +277,7 @@ export interface Plan {
   sample: string;
 }
 export const PLANS: Plan[] = [
-  { id: 'paddock', name: N('Grasveld', 'Grass paddock'), about: N('Grasgrond met ’n houtheining vir plaas- en grasdiere.', 'Grass with a wooden fence, for farm and meadow animals.'), fence: 'wood', gate: 'wood', ground: 'grass', pool: true, items: ['log-hollow'], min: 5, stars: 0, sample: 'goat' },
+  { id: 'paddock', name: N('Grasveld', 'Grass paddock'), about: N('Grasgrond met ’n houtheining vir weidiere.', 'Grass with a wooden fence, for meadow animals.'), fence: 'wood', gate: 'wood', ground: 'grass', pool: true, items: ['log-hollow'], min: 5, stars: 0, sample: 'american-bison' },
   { id: 'savanna', name: N('Savanne', 'Savanna yard'), about: N('Savanne-grond en ’n klipmuur vir groot Afrika-diere.', 'Savanna ground and a stone wall, for big African animals.'), fence: 'stone', gate: 'stone', ground: 'savanna', pool: true, items: ['shelter-den'], min: 7, stars: 0, sample: 'plains-zebra' },
   { id: 'forest', name: N('Woud', 'Forest'), about: N('Woud-grond met ’n klipmuur.', 'Forest floor with a stone wall.'), fence: 'stone', gate: 'stone', ground: 'forest', pool: true, items: ['log-hollow'], min: 6, stars: 0, sample: 'red-fox' },
   { id: 'jungle', name: N('Oerwoud', 'Jungle'), about: N('Oerwoud-grond met ’n klipmuur.', 'Jungle floor with a stone wall.'), fence: 'stone', gate: 'stone', ground: 'jungle', pool: true, items: ['shelter-den'], min: 6, stars: 1, sample: 'jaguar' },
@@ -289,7 +289,7 @@ export const PLANS: Plan[] = [
   { id: 'aviary', name: N('Voëlhuis', 'Aviary'), about: N('Voëlnet om en bo: voëls kan nie wegvlieg nie.', 'Bird mesh all round: birds cannot fly away.'), fence: 'mesh', gate: 'mesh', ground: 'forest', pool: false, items: ['nest'], min: 5, stars: 1, sample: 'scarlet-macaw' },
   { id: 'aquarium', name: N('Akwarium', 'Aquarium'), about: N('Glaswande en diep seewater vir seediere.', 'Glass walls and deep sea water for sea animals.'), fence: 'glass', gate: 'glass', ground: 'ocean', pool: false, items: [], min: 6, stars: 1, sample: 'clownfish' },
   { id: 'tank', name: N('Tenk', 'Tank'), about: N('’n Hoë glastenk met diep water, ’n rotsrand en seeplante: die diere swem agter die glas.', 'A tall glass tank with deep water, a rocky ledge and sea plants: the animals swim behind the glass.'), fence: 'glass', gate: 'glass', ground: 'ocean', pool: false, ledge: 'rock', items: ['coral', 'kelp'], min: 6, stars: 1, sample: 'bottlenose-dolphin' },
-  { id: 'reptile', name: N('Reptielhuis', 'Reptile house'), about: N('Glaswande en warm sand vir slange en akkedisse.', 'Glass walls and warm sand for snakes and lizards.'), fence: 'glass', gate: 'glass', ground: 'sand', pool: true, items: ['log-hollow'], min: 5, stars: 1, sample: 'leopard-gecko' },
+  { id: 'reptile', name: N('Reptielhuis', 'Reptile house'), about: N('Glaswande en warm sand vir slange en akkedisse.', 'Glass walls and warm sand for snakes and lizards.'), fence: 'glass', gate: 'glass', ground: 'sand', pool: true, items: ['log-hollow'], min: 5, stars: 1, sample: 'bearded-dragon' },
 ];
 export const PLAN = new Map(PLANS.map((p) => [p.id, p]));
 /** The biggest plan rectangle (tiles across). */

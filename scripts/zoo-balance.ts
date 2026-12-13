@@ -1,7 +1,8 @@
-// A bot plays the zoo for 14 days the way a child might: learning pays ACT dollars at once (20 activities a day,
+// A bot plays the zoo for 14 days the way a child might (it lays a row of path along the pens, joined to the gate's path): learning pays ACT dollars at once (20 activities a day,
 // about 100 dollars each), and what has been earned is spent on exhibits, animals, facilities and staff.
 // Run: npx vite-node scripts/zoo-balance.ts [activities=20] [dollarsEach=100] [days=14]
 import { buildPlan, buyAnimal, buyLand, hire, landForSale, place, paint, setPrice } from '../src/zoo/actions';
+import { ENTRANCE } from '../src/zoo/layout';
 import { PLANS, PLAN, ITEM } from '../src/zoo/catalogue';
 import { SPECIES } from '../src/zoo/data';
 import { costsPerDay } from '../src/zoo/economy';
@@ -30,9 +31,15 @@ function pathRow(): void {
   paint(zoo, { type: 'path', kind: 'stone' }, tiles);
 }
 
+// (guests only walk on paths: things go in the row next to the path row, so each has a front on the path)
 function placeNear(kind: string): boolean {
   const xs = Math.max(...zoo.land.map((k) => Number(k.split(',')[0]))) * 12 + 11;
-  for (const y of [9, 10, 7]) for (let x = 0; x <= xs; x++) if (place(zoo, kind, x, y).ok) return true;
+  for (const y of [9]) for (let x = 0; x <= xs; x++) {
+    // (not on the starter path that comes up from the gate: a thing that blocks takes the path away under it, and the guests are cut off)
+    const w = ITEM.get(kind)?.w ?? 1;
+    if (x <= ENTRANCE.x && x + w > ENTRANCE.x) continue;
+    if (place(zoo, kind, x, y).ok) return true;
+  }
   return false;
 }
 const countTag = (tag: string) => zoo.items.filter((i) => ITEM.get(i.kind)?.tag === tag).length;

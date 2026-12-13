@@ -515,11 +515,101 @@ export function drawParticles(g: G, t: number): void {
 }
 export const particleCount = (): number => parts.length;
 
+// ----- fur and skin: shading and a fine texture laid over a finished animal picture (only where it is already drawn) -----
+
+let furPattern: HTMLCanvasElement | null = null;
+function furTile(scale: number): HTMLCanvasElement | null {
+  if (typeof document === 'undefined') return null;
+  if (furPattern) return furPattern;
+  const n = Math.round(56 * Math.max(1, scale));
+  const c = document.createElement('canvas');
+  c.width = n;
+  c.height = n;
+  const g = c.getContext('2d');
+  if (!g) return null;
+  // short slanted hairs in light and dark, many and faint
+  let seed = 12345;
+  const rnd = () => { seed = (Math.imul(seed, 1103515245) + 12345) & 0x7fffffff; return seed / 0x7fffffff; };
+  g.lineCap = 'round';
+  for (let i = 0; i < 260; i++) {
+    const x = rnd() * n;
+    const y = rnd() * n;
+    const l = (2 + rnd() * 3) * Math.max(1, scale);
+    g.strokeStyle = rnd() > 0.5 ? 'rgba(255,248,225,0.22)' : 'rgba(30,18,8,0.2)';
+    g.lineWidth = Math.max(0.8, 0.9 * scale);
+    for (const ox of [0, -n, n]) for (const oy of [0, -n, n]) { g.beginPath(); g.moveTo(x + ox, y + oy); g.lineTo(x + ox + l * 0.5, y + oy + l); g.stroke(); }
+  }
+  furPattern = c;
+  return c;
+}
+/** Gives a finished animal picture its own light: brighter on top, darker underneath and on the hind side, with a fine fur texture. */
+function furShade(c: HTMLCanvasElement, scale: number): void {
+  const g = c.getContext('2d');
+  if (!g) return;
+  const W = c.width;
+  const H = c.height;
+  g.save();
+  g.globalCompositeOperation = 'source-atop';
+  // find the body (solid pixels only) so that the light runs from its own top to its own bottom
+  let y0 = H;
+  let y1 = 0;
+  let x0 = W;
+  let x1 = 0;
+  try {
+    const d = g.getImageData(0, 0, W, H).data;
+    for (let y = 0; y < H; y += 2) for (let x = 0; x < W; x += 2) if (d[(y * W + x) * 4 + 3] > 200) { if (y < y0) y0 = y; if (y > y1) y1 = y; if (x < x0) x0 = x; if (x > x1) x1 = x; }
+  } catch { g.restore(); return; }
+  if (y1 <= y0 || x1 <= x0) { g.restore(); return; }
+  const lg = g.createLinearGradient(0, y0, 0, y1);
+  lg.addColorStop(0, 'rgba(255,248,215,0.26)');
+  lg.addColorStop(0.35, 'rgba(255,248,215,0.04)');
+  lg.addColorStop(0.6, 'rgba(40,24,30,0.08)');
+  lg.addColorStop(1, 'rgba(30,16,30,0.36)');
+  g.fillStyle = lg;
+  g.fillRect(0, 0, W, H);
+  // a soft sheen on the shoulder and a shadow on the haunch
+  const cx = (x0 + x1) / 2;
+  const cy = y0 + (y1 - y0) * 0.35;
+  const rg = g.createRadialGradient(cx - (x1 - x0) * 0.12, cy, 0, cx - (x1 - x0) * 0.12, cy, (x1 - x0) * 0.42);
+  rg.addColorStop(0, 'rgba(255,250,225,0.2)');
+  rg.addColorStop(1, 'rgba(255,250,225,0)');
+  g.fillStyle = rg;
+  g.fillRect(0, 0, W, H);
+  const tile = furTile(scale);
+  if (tile) {
+    const pat = g.createPattern(tile, 'repeat');
+    if (pat) { g.fillStyle = pat; g.globalAlpha = 0.9; g.fillRect(0, 0, W, H); }
+  }
+  g.restore();
+}
+
+/** The finish of a building picture: light from above, a darker foot, a fine plaster grain, a soft outline and a rim of sunlight. */
+export function buildingFinish(c: HTMLCanvasElement, scale: number): void {
+  if (!fancy()) return;
+  const g = c.getContext('2d');
+  if (!g) return;
+  const W = c.width;
+  const H = c.height;
+  g.save();
+  g.globalCompositeOperation = 'source-atop';
+  const lg = g.createLinearGradient(0, 0, 0, H);
+  lg.addColorStop(0, 'rgba(255,246,214,0.16)');
+  lg.addColorStop(0.5, 'rgba(255,246,214,0)');
+  lg.addColorStop(1, 'rgba(40,30,50,0.2)');
+  g.fillStyle = lg;
+  g.fillRect(0, 0, W, H);
+  const tile = furTile(scale);
+  const pat = tile ? g.createPattern(tile, 'repeat') : null;
+  if (pat) { g.fillStyle = pat; g.globalAlpha = 0.5; g.fillRect(0, 0, W, H); }
+  g.restore();
+  rimLight(c, scale, true, 'rgba(58,40,24,0.34)');
+}
+
 // ----- a small cache of sprites with a least-recently-used limit (guests: many looks, few frames each) -----
 
 export interface Pic { c: HTMLCanvasElement; ox: number; oy: number; w: number; h: number }
 const lru = new Map<string, Pic | null>();
-export function lruPic(key: string, w: number, h: number, ox: number, oy: number, scale: number, draw: (g: G) => void, limit = 1500): Pic | null {
+export function lruPic(key: string, w: number, h: number, ox: number, oy: number, scale: number, draw: (g: G) => void, limit = 1500, fur = false): Pic | null {
   const hit = lru.get(key);
   if (hit !== undefined) {
     lru.delete(key);
@@ -536,6 +626,7 @@ export function lruPic(key: string, w: number, h: number, ox: number, oy: number
   g.scale(scale, scale);
   g.translate(ox, oy);
   try { draw(g); } catch { /* left blank */ }
+  if (fur && fancy()) furShade(c, scale);
   rimLight(c, scale);
   const p = { c, ox, oy, w, h };
   lru.set(key, p);

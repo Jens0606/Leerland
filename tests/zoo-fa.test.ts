@@ -114,16 +114,16 @@ describe('the animal book', () => {
   it('counts the kinds the child has owned at least once', () => {
     const z = smallZoo();
     expect(ownedSet(z)).toEqual(new Set(['plains-zebra']));
-    z.everKept.push('goat', 'no-such-animal');
+    z.everKept.push('springbok', 'no-such-animal');
     expect(bookCount(z)).toEqual({ have: 2, total: SPECIES.length });
-    expect(SPECIES.length).toBeGreaterThanOrEqual(358);
+    expect(SPECIES.length).toBeGreaterThanOrEqual(190);
   });
   it('lists every page, grouped by group then continent, and the search cannot find dark pages', () => {
     const z = newZoo(1, 0);
-    z.everKept = ['goat', 'african-lion'];
+    z.everKept = ['springbok', 'african-lion'];
     const all = bookRows(z, 'en');
     expect(all.length).toBe(SPECIES.length);
-    expect(all.filter((r) => r.found).map((r) => r.sp.id).sort()).toEqual(['african-lion', 'goat']);
+    expect(all.filter((r) => r.found).map((r) => r.sp.id).sort()).toEqual(['african-lion', 'springbok']);
     const groups = all.map((r) => r.sp.group);
     expect(groups.join(',')).toBe([...groups].sort((a, b) => [...new Set(SPECIES.map((s) => s.group))].indexOf(a) - [...new Set(SPECIES.map((s) => s.group))].indexOf(b)).join(','));
     expect(bookRows(z, 'en', { q: 'lion' }).map((r) => r.sp.id)).toEqual(['african-lion']);
@@ -289,11 +289,11 @@ describe('unlocking and open animals still work with the book', () => {
   it('a new zoo has no page filled', () => {
     const z = newZoo(1, 0);
     expect(bookCount(z).have).toBe(0);
-    expect(isOpen(z, 'goat', 0)).toBe(true);
+    expect(isOpen(z, 'springbok', 0)).toBe(true);
     const r = rich();
     enclosure(r, 1, 1, 9, 7);
-    animals(r, 'goat', 1, 3, 3);
-    expect(buyAnimal(r, 'goat', 4, 4).ok).toBe(true);
+    animals(r, 'springbok', 1, 3, 3);
+    expect(buyAnimal(r, 'springbok', 4, 4).ok).toBe(true);
     expect(bookCount(r).have).toBe(1);
   });
 });

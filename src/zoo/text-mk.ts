@@ -11,6 +11,7 @@ export const MK_SAY = {
   // the hints (what the meerkat says)
   mkHello: P('Hallo! Ek is Meerkat, jou gids. Ek gee jou wenke.', 'Hi! I am Meerkat, your guide. I will give you tips.'),
   mkNoAnimals: P('Bou ’n heining en kry jou eerste dier!', 'Build a fence and get your first animal!'),
+  mkNoPath: P('Gaste stap net op paaie. Lê ’n pad langs die hok, anders sien hulle niks nie!', 'Guests only walk on paths. Lay a path next to the pen, or they cannot see anything!'),
   mkNoToilet: P('Gaste het ’n toilet nodig. Bou een!', 'Guests need a toilet. Build one!'),
   mkNoFood: P('Gaste raak honger. Bou ’n kos-kraampie!', 'Guests get hungry. Build a food stall!'),
   mkHungry: P('’n Dier is honger. Tik op sy hok om dit te voer, of huur ’n oppasser.', 'An animal is hungry. Tap its enclosure to feed it, or hire a keeper.'),

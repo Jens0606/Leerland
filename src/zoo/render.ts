@@ -23,10 +23,11 @@ import type { HolidayId } from './events';
 import { isAsleep } from './hours';
 import { drawSky, drawSpeech, extraDrawables } from './overlay';
 import {
-  ambientOcclusion, blobShadow, shadowFrame, shadowPic, stampShadow, confetti, darkness, drawParticles, drawVignette, dust, fancy, heartAt, lightAt, lruPic,
+  ambientOcclusion, blobShadow, buildingFinish, shadowFrame, shadowPic, stampShadow, confetti, darkness, drawParticles, drawVignette, dust, fancy, heartAt, lightAt, lruPic,
   silhouette, splash, steam, sunAt, type Sun,
 } from './gfx';
 import { drawGround, outsideKind, waterLive } from './gfx-ground';
+import { cliffPiece, sceneryPieces } from './scenery';
 import { WET } from './art/animal-kit';
 import { glowAtNight, glowTank, inTank, pushTanks, tanksOf, type TankEnv } from './tank';
 import type { PathKind, Species, StaffKind, Terrain, Thought, VisitorLook, Zoo } from './types';
@@ -136,7 +137,7 @@ function itemSprite(def: Item, zoo?: Zoo): Sprite | null {
     }
   };
   if (moves(k, draw)) return null;
-  return cropped(k, draw);
+  return cropped(k, draw, Boolean(def.building));
 }
 interface Box { x0: number; y0: number; x1: number; y1: number }
 const boundsCache = new Map<string, Box | null>();
@@ -176,10 +177,11 @@ function boundsOf(k: string, draw: (g: CanvasRenderingContext2D, t: number) => v
   return out;
 }
 const croppedCache = new Map<string, Sprite | null>();
-function cropped(k: string, draw: (g: CanvasRenderingContext2D, t: number) => void): Sprite | null {
+function cropped(k: string, draw: (g: CanvasRenderingContext2D, t: number) => void, finish = false): Sprite | null {
   if (croppedCache.has(k)) return croppedCache.get(k)!;
   const b = boundsOf(k, draw);
   const out = b ? sprite(`crop:${k}`, b.x1 - b.x0 + 4, b.y1 - b.y0 + 4, 2 - b.x0, 2 - b.y0, (gg) => draw(gg, 0)) : null;
+  if (out && finish) buildingFinish(out.c, SPRITE_SCALE);
   croppedCache.set(k, out);
   return out;
 }
@@ -275,8 +277,9 @@ const POSE_OF: Record<string, PersonPose> = {
   walk: 'walk', run: 'run', stand: 'stand', look: 'look', photo: 'photo', pose: 'pose', eat: 'eat', drink: 'drink', sit: 'sit', queue: 'queue', cheer: 'cheer', cry: 'cry', wave: 'wave', throw: 'throw', toilet: 'stand', leave: 'walk', search: 'search',
 };
 /** People are drawn a little bigger than life so that a face can be read. */
-export const PEOPLE_SCALE = 1.2;
+export const PEOPLE_SCALE = 1.08;
 
+const ANIMAL_K = 1.22;
 const animalLook = (sp: Species): AnimalLook => sp;
 
 /** An animal in a pose at a moment: stamped from a small cache of frames (12 a cycle of a step, a few for the rest) with a soft outline and rim light, else drawn live. `under` is the picture inside the water of a tank: no ripples. */
@@ -300,6 +303,8 @@ function stamp3d(g: CanvasRenderingContext2D, sh: { pic: { c: HTMLCanvasElement;
 
 function drawAnimal2d(g: CanvasRenderingContext2D, sp: Species, pose: 'idle' | 'walk' | 'eat' | 'sleep', t: number, x: number, y: number, scale: number, flip: boolean, live: boolean, res: number, id: number, under = false): void {
   const look = animalLook(sp);
+  // animals are drawn a fifth bigger than their art (the creatures are what a child comes to see)
+  scale *= ANIMAL_K;
   const art = (gg: CanvasRenderingContext2D, fr: { pose: 'idle' | 'walk' | 'eat' | 'sleep'; t: number }, ax: number, ay: number, sc: number, fl: boolean): void => {
     WET.under = under;
     try { drawAnimal(gg, look, fr, ax, ay, sc, fl); } finally { WET.under = false; }
@@ -331,7 +336,7 @@ function drawAnimal2d(g: CanvasRenderingContext2D, sp: Species, pose: 'idle' | '
   const my = (b.y1 - b.y0) * 0.35 + 8;
   const x0 = Math.floor(b.x0 - mx);
   const y0 = Math.floor(b.y0 - my);
-  const sp2 = lruPic(`animal${under ? 'u' : ''}:${sp.id}:${pose}:${f}:${res}`, Math.ceil(b.x1 + mx - x0), Math.ceil(b.y1 + my - y0), -x0, -y0, res, (gg) => art(gg, { pose, t: tq }, 0, 0, 1, false), 900);
+  const sp2 = lruPic(`animal${under ? 'u' : ''}:${sp.id}:${pose}:${f}:${res}`, Math.ceil(b.x1 + mx - x0), Math.ceil(b.y1 + my - y0), -x0, -y0, res * ANIMAL_K, (gg) => art(gg, { pose, t: tq }, 0, 0, 1, false), 900, true);
   if (!sp2) {
     art(g, { pose, t }, x, y, scale, flip);
     return;
@@ -361,7 +366,7 @@ function drawPersonCached(
     tq = f / 5;
   }
   const h = height + (carry === 'balloon' || who[0] === 's' ? 36 : 8);
-  const pic = lruPic(`${who}:${pose}:${face ?? ''}:${carry ?? ''}:${f}:${res}`, 44, h, 22, h - 4, res, (gg) => draw(gg, tq), 1400);
+  const pic = lruPic(`${who}:${pose}:${face ?? ''}:${carry ?? ''}:${f}:${res}`, 44, h, 22, h - 4, res * 1.3, (gg) => draw(gg, tq), 1400);
   g.save();
   g.translate(x, y);
   g.scale(flip ? -PEOPLE_SCALE : PEOPLE_SCALE, PEOPLE_SCALE);
@@ -513,8 +518,12 @@ function fenceShade(g: CanvasRenderingContext2D, c: { x: number; y: number }, ha
 
 /** The line of fence from the middle of tile (fx, fy) to the middle of its neighbour on the right and the one below. */
 function fenceLines(g: CanvasRenderingContext2D, kind: string, c: { x: number; y: number }, hasR: boolean, hasD: boolean, lone: boolean): void {
-  if (hasR || hasD) drawFenceBack(g, kind, c.x, c.y, 1, { n: hasR, w: hasD });
-  else if (lone) drawFenceBack(g, kind, c.x, c.y, 1, { n: true });
+  if (!hasR && !hasD && !lone) return;
+  const edges = hasR || hasD ? { n: hasR, w: hasD } : { n: true };
+  // a fence piece never changes: drawn once into a picture for each kind and shape
+  const sp = sprite(`fence:${kind}:${hasR ? 1 : 0}${hasD ? 1 : 0}${lone ? 1 : 0}`, 90, 80, 45, 52, (gg) => drawFenceBack(gg, kind, 0, 0, 1, edges));
+  if (sp) stamp(g, sp, c.x, c.y);
+  else drawFenceBack(g, kind, c.x, c.y, 1, edges);
 }
 
 let profT = 0;
@@ -582,12 +591,24 @@ export function renderZoo(g: CanvasRenderingContext2D, s: Scene, dpr: number): v
         for (const [ax, ay, bx, by, back] of edges) {
           const a = toIso(ax, ay);
           const b = toIso(bx, by);
+          if (!back && !far && !(Math.abs(ax - ENTRANCE.x) <= 3 && Math.abs(ay - (ENTRANCE.y + 1)) <= 1)) {
+            const sa = a;
+            const sb = b;
+            drawn.push({ d: ax + ay + bx + by + 0.15, f: () => cliffPiece(g, sa, sb, (ax * 7 + ay * 13) & 7) });
+          }
           drawn.push({ d: ax + ay + bx + by - (back ? 4 : 0) + 0.2, f: () => wallPiece(g, a, b, back, sun) });
         }
       }
     }
   }
   prof('walls');
+  // habitat dressing, woods, hills and rocks (a picture only)
+  {
+    const px = { x0: cam.x - size.w / (2 * cam.zoom), y0: cam.y - size.h / (2 * cam.zoom), x1: cam.x + size.w / (2 * cam.zoom), y1: cam.y + size.h / (2 * cam.zoom) };
+    const skip = new Set<number>(tks.byEx.keys());
+    for (const d of sceneryPieces(g, { zoo, L, px, v, sun, far, land: lb, isOwned, skip, zoom: cam.zoom })) drawn.push(d);
+  }
+  prof('scenery');
   // litter
   if (!far) for (const [k, n] of Object.entries(zoo.litter)) {
     const [lx, ly] = k.split(',').map(Number);
@@ -695,12 +716,12 @@ export function renderZoo(g: CanvasRenderingContext2D, s: Scene, dpr: number): v
       // a look round now and then while standing
       const turn = pose === 'idle' && Math.floor(s.t / 7 + a.id * 0.37) % 5 === 0 && (s.t / 7 + a.id * 0.37) % 1 > 0.35;
       const hop = habit.play && pose !== 'walk' ? Math.abs(Math.sin(s.t * 5 + a.id)) * 3 * sc : 0;
-      if (!far && blobs++ < 90) blobShadow(g, c.x, c.y, (6 + sp.size * 6) * sc, (10 + sp.size * 9) * sc, sun);
+      if (!far && blobs++ < 90) blobShadow(g, c.x, c.y, (6 + sp.size * 6) * sc * 1.2, (10 + sp.size * 9) * sc * 1.2, sun);
       drawAnimalCached(g, sp, pose, s.t + a.id * 0.37, c.x, c.y - hop, sc, a.dir < 0 !== turn, cam.zoom > 2, res, a.id);
       if (s.selected?.type === 'animal' && s.selected.id === a.id) ring(g, c.x, c.y, 16 + sp.size * 3, '#ffeb3b');
       if (a.name && !far && (cam.zoom >= 1.2 || (s.selected?.type === 'animal' && s.selected.id === a.id))) label(g, c.x, c.y + 14, a.name, '#6a4b1e');
       // an animal shows only two bars (health and happiness), no mood pictures: always when zoomed in, else when it needs care
-      if (!far && (cam.zoom >= 1.1 || a.health < 60 || a.happy < 40 || a.ill || (s.selected?.type === 'animal' && s.selected.id === a.id))) animalBars(g, a, c.x, c.y - 20 - sp.size * 9);
+      if (!far && (cam.zoom >= 1.1 || a.health < 60 || a.happy < 40 || a.ill || (s.selected?.type === 'animal' && s.selected.id === a.id))) animalBars(g, a, c.x, c.y - 22 - sp.size * 11);
       if (!far && fancy()) animalFx(a, sp.size, c, pose, habit, s.t, zoo);
     } });
   }
@@ -857,6 +878,26 @@ export function renderZoo(g: CanvasRenderingContext2D, s: Scene, dpr: number): v
   g.fillRect(0, 0, size.w, size.h);
   weatherFx(g, s);
   const na = darkness(zoo.minute);
+  if (fancy() && !far) {
+    // the colour of a sunny day: warm light from the upper left (soft light, so that the colours deepen rather than wash out),
+    // and a haze that thickens towards the top of the picture, where the land is farthest
+    const day = 1 - na;
+    if (day > 0.1) {
+      g.globalCompositeOperation = 'soft-light';
+      const sg = g.createRadialGradient(size.w * 0.12, -size.h * 0.1, 0, size.w * 0.12, -size.h * 0.1, Math.max(size.w, size.h) * 1.25);
+      sg.addColorStop(0, `rgba(255,214,130,${0.5 * day})`);
+      sg.addColorStop(0.6, `rgba(255,236,190,${0.18 * day})`);
+      sg.addColorStop(1, `rgba(90,110,170,${0.2 * day})`);
+      g.fillStyle = sg;
+      g.fillRect(0, 0, size.w, size.h);
+      g.globalCompositeOperation = 'source-over';
+    }
+    const hz = g.createLinearGradient(0, 0, 0, size.h * 0.5);
+    hz.addColorStop(0, `rgba(196,222,240,${0.3 * day + 0.06})`);
+    hz.addColorStop(1, 'rgba(196,222,240,0)');
+    g.fillStyle = hz;
+    g.fillRect(0, 0, size.w, size.h * 0.5);
+  }
   if (fancy()) drawVignette(g, size.w, size.h, 0.2 + na * 0.3);
   if (na > 0.05) {
     g.globalCompositeOperation = 'lighter';
@@ -1051,7 +1092,11 @@ function gateFrame(g: CanvasRenderingContext2D, a: { x: number; y: number }, b: 
 /** The gate of the zoo (a 3 by 1 building of the art part) across the entrance tile. */
 function drawEntrance(g: CanvasRenderingContext2D, t: number, def: Item | undefined, zoo: Zoo): void {
   const w = def?.w ?? 3;
-  drawBuilding(g, 'entrance-gate', toIso(ENTRANCE.x + 0.5 - w / 2, ENTRANCE.y).x, toIso(ENTRANCE.x + 0.5 - w / 2, ENTRANCE.y).y, 1, t, gateStyleOf(zoo, drawAnimalPicture));
+  const p = toIso(ENTRANCE.x + 0.5 - w / 2, ENTRANCE.y);
+  // the gate is big and never moves: drawn once into a picture for each theme and logo colour
+  const sp = sprite(`gate:${zoo.theme}:${zoo.logo.colour}:${zoo.logo.emblem}`, 340, 300, 130, 215, (gg) => drawBuilding(gg, 'entrance-gate', 0, 0, 1, 0, gateStyleOf(zoo, drawAnimalPicture)));
+  if (sp) stamp(g, sp, p.x, p.y);
+  else drawBuilding(g, 'entrance-gate', p.x, p.y, 1, t, gateStyleOf(zoo, drawAnimalPicture));
 }
 
 /** The gate of a zoo (with its theme and logo) as a picture of size by size (for the logo panel). */

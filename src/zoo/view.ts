@@ -14,7 +14,7 @@ import { button, h, icon, pic } from '../ui/dom';
 import { testToolsButton } from '../ui/testtools';
 import { say } from '../voice/player';
 import {
-  brushId, brushPrice, buildPlan, buyAnimal, buyLand, fire, hire, nameAnimal, nameZoo, planRect, quotePlan, isOpen, landForSale, lineTiles, paint, place, quote, removeItem, research, researchPrice, ringTiles, sellAnimal, sellValue, setPrice, starsFor, canPlace,
+  brushId, brushPrice, buildPlan, cutOff, reachNow, buyAnimal, buyLand, fire, hire, nameAnimal, nameZoo, planRect, quotePlan, isOpen, landForSale, lineTiles, paint, place, quote, removeItem, research, researchPrice, ringTiles, sellAnimal, sellValue, setPrice, starsFor, canPlace,
   type Brush, type Done, type Why,
 } from './actions';
 import {
@@ -44,7 +44,7 @@ import { HEAL_COST, talkCtx, rand, analyse, feedEnclosure, healEnclosure, newPar
 import { actOf, summarise, topNeed, type Fix } from './mood';
 import { drawBubble, drawEmoji } from './artapi';
 import { animalsIn, type Needs } from './habitat';
-import { ENTRANCE, idx, inside, layoutOf, type Layout } from './layout';
+import { ENTRANCE, idx, inside, layoutOf, unreachable, type Layout } from './layout';
 import { at as isoAt, gfxLevel, setGfxLevel, sparkles } from './gfx';
 import { groundChanged } from './gfx-ground';
 import { THOUGHT_ICON, drawAnimalPicture, drawFencePicture, drawGroundPicture, drawThingPicture, renderZoo, tankEnv, type Floater, type Scene, type Selection } from './render';
@@ -74,7 +74,7 @@ const money = (n: number) => `$${Math.round(n).toLocaleString('en-US')}`;
 
 const WHY: Record<Why, SayKey> = {
   money: 'zooNoMoney', locked: 'zooLockedWhy', blocked: 'zooBlocked', land: 'zooNotYours', entrance: 'zooBlocked', outside: 'zooNotYours', nothing: 'zooNothing', unknown: 'zooNothing',
-  noenclosure: 'zooNeedFence', needwater: 'zooNeedSeaWater', taken: 'zooBlocked', adjacent: 'zooNotYours', full: 'zooBlocked', straddle: 'zooBlocked', small: 'zooPlanSmall',
+  noenclosure: 'zooNeedFence', needwater: 'zooNeedSeaWater', taken: 'zooBlocked', adjacent: 'zooNotYours', full: 'zooBlocked', straddle: 'zooBlocked', small: 'zooPlanSmall', path: 'zooPathHere',
 };
 
 const PIC_FOR_STAFF: Record<string, string> = { keeper: 'paw-prints', cleaner: 'broom', vet: 'hospital', attendant: 'shopping-bags', guide: 'information', entertainer: 'sparkles', security: 'guard', photographer: 'camera', mascot: 'teddy-bear' };
@@ -703,7 +703,7 @@ export async function zooScreen(): Promise<Screen> {
   }
 
   const GROUP_KEY: Record<string, SayKey> = {
-    africa: 'zooGrAfrica', asia: 'zooGrAsia', europe: 'zooGrEurope', oceania: 'zooGrOceania', americas: 'zooGrAmericas', polar: 'zooGrPolar', ocean: 'zooGrOcean', birds: 'zooGrBirds', reptiles: 'zooGrReptiles', farm: 'zooGrFarm', insects: 'zooGrInsects', prehistoric: 'zooGrPrehistoric',
+    africa: 'zooGrAfrica', asia: 'zooGrAsia', europe: 'zooGrEurope', oceania: 'zooGrOceania', americas: 'zooGrAmericas', polar: 'zooGrPolar', ocean: 'zooGrOcean', birds: 'zooGrBirds', reptiles: 'zooGrReptiles', insects: 'zooGrInsects', prehistoric: 'zooGrPrehistoric',
   };
 
   const CONT_KEY: Record<string, SayKey> = {
@@ -824,7 +824,8 @@ export async function zooScreen(): Promise<Screen> {
     }
     const tiles = strokeTiles();
     const q = quote(zoo, mode.brush, tiles);
-    preview = { tiles: tiles.filter(([x, y]) => quote(zoo, mode.type === 'brush' ? mode.brush : { type: 'erase' }, [[x, y]]).n > 0 || false), ok: q.cost <= zoo.dollars };
+    const onPath = mode.brush.type === 'fence' && tiles.some(([x, y]) => zoo.paths[`${x},${y}`]);
+    preview = { tiles: tiles.filter(([x, y]) => quote(zoo, mode.type === 'brush' ? mode.brush : { type: 'erase' }, [[x, y]]).n > 0 || false), ok: q.cost <= zoo.dollars && !onPath };
     if (!preview.tiles.length) preview = { tiles, ok: false };
     hook().zooPreview = { n: q.n, cost: q.cost };
   }
@@ -904,8 +905,11 @@ export async function zooScreen(): Promise<Screen> {
         stroke = null;
         preview = null;
         const first = tiles[0] ?? [0, 0];
+        const reach = b.type === 'erase' ? reachNow(zoo) : null;
         const r = paint(zoo, b, tiles);
         done(r, brushId(b), { x: first[0] + 0.5, y: first[1] + 0.5 }, () => paint(zoo, b, tiles));
+        // erasing a path may leave a pen or a building with no way to it: say so, gently (nothing is taken from the child)
+        if (reach && r.ok && (cutOff(reach, zoo).pens || cutOff(reach, zoo).things)) toast('zoo-warn', pic('information', 'toast-pic'), t('zooCutOff'));
         return;
       }
       if (!was) tap(pt.x, pt.y);
@@ -1165,6 +1169,7 @@ export async function zooScreen(): Promise<Screen> {
       h('p', { class: 'zoo-sub zoo-ex-kind', 'data-kind': ex.kind }, t(EX_KEY[ex.kind])),
       h('p', { class: 'zoo-sub' }, `${ex.tiles.length} ${t('zooTiles')} · ${ex.open.length ? t('zooHasGate') : t('zooNoGate')} · ${ex.shelters ? t('zooHasShelter') : t('zooNoShelter')} · ${ex.water ? t('zooHasWater') : t('zooNoWater')}`),
       all.length ? h('div', {}, ...rows) : h('p', { class: 'panel-note' }, t('zooEmptyEnclosure')),
+      all.length && !(l.views.get(id)?.length) ? h('p', { class: 'panel-note zoo-no-path' }, t('zooNoPathHere')) : null,
       all.length ? h('div', { class: 'dialog-actions zoo-actions' }, feed) : null);
     open!.el.dataset.exhibit = String(id);
   }
@@ -1318,6 +1323,7 @@ export async function zooScreen(): Promise<Screen> {
       h('div', { class: 'zoo-card-head' }, itemThumb(def, 96), h('div', {}, about ? h('p', { class: 'zoo-fact' }, t(about)) : null,
         h('p', { class: 'zoo-sub' }, [def.fee ? `${t('zooFee')} ${money(def.fee)}` : null, def.upkeep ? `${money(def.upkeep)}/${t('zooDayShort')}` : null].filter(Boolean).join(' · ')))),
       arena,
+      unreachable(zoo, L()).items.some((u) => u.id === it.id) ? h('p', { class: 'panel-note zoo-no-path' }, t('zooNoPathThing')) : null,
       it.kind === 'conservation-centre' ? rescueHost : null,
       h('div', { class: 'dialog-actions zoo-actions' }, sellB));
     if (it.kind === 'conservation-centre') drawRescue();
@@ -1801,8 +1807,8 @@ export async function zooScreen(): Promise<Screen> {
       mood: summarise(zoo),
       bubbles: zoo.visitors.filter((v) => v.thoughtLeft > 0).length,
       guestList: zoo.visitors.slice(0, 60).map((v) => ({ id: v.id, name: v.name, kind: v.kind, role: v.role, gid: v.gid, face: v.face, mood: Math.round(v.mood), need: topNeed(v), thought: v.thought ?? null, act: actOf(zoo, v), x: v.x, y: v.y })),
-      staff: zoo.staff.map((s) => ({ id: s.id, kind: s.kind, wage: s.wage })),
-      exhibits: l.exhibits.map((e) => ({ id: e.id, tiles: e.tiles.length, gates: e.gates.length, open: e.open.length, shelters: e.shelters, water: e.water })),
+      staff: zoo.staff.map((s) => ({ id: s.id, kind: s.kind, wage: s.wage, x: s.x, y: s.y })),
+      exhibits: l.exhibits.map((e) => ({ id: e.id, tiles: e.tiles.length, gates: e.gates.length, open: e.open.length, views: l.views.get(e.id)?.length ?? 0, shelters: e.shelters, water: e.water })),
       goals: [...zoo.goals],
       hints: [...zoo.hints],
       strike: zoo.strike,

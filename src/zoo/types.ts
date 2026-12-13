@@ -11,7 +11,7 @@ export interface Species {
   id: string;               // stable kebab id e.g. 'african-lion'
   af: string; en: string;   // names
   habitat: Habitat;
-  group: 'africa'|'asia'|'europe'|'oceania'|'americas'|'polar'|'ocean'|'birds'|'reptiles'|'farm'|'insects'|'prehistoric';
+  group: 'africa'|'asia'|'europe'|'oceania'|'americas'|'polar'|'ocean'|'birds'|'reptiles'|'insects'|'prehistoric';
   continent: Continent;     // where it lives in the wild (the second build-menu filter)
   size: 1|2|3|4;            // 1 tiny .. 4 huge: drawn size and space per animal
   space: number;            // tiles needed per animal

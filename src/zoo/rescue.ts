@@ -36,7 +36,6 @@ export const RESCUE: Readonly<Record<string, RescueInfo>> = {
   'black-rhino': RHINO,
   'white-rhino': RHINO,
   'ground-pangolin': PANGOLIN,
-  'indian-pangolin': PANGOLIN,
   'african-penguin': {
     reward: 300,
     fact: { af: 'Afrikapikkewyne woon aan die kus van Suid-Afrika en Namibië. Vrywilligers maak olierige pikkewyne skoon en laat hulle weer vry.', en: 'African penguins live on the coast of South Africa and Namibia. Volunteers clean oiled penguins and set them free again.' },

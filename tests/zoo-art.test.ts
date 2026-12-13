@@ -58,7 +58,7 @@ describe('zoo art', () => {
   it('draws every animal of the Fossil Park in every pose, both ways, and has its families', () => {
     for (const f of ['theropod', 'sauropod', 'ceratopsian', 'armored', 'hadrosaur', 'pterosaur', 'marine-reptile']) expect(FAMILIES[f], f).toBeTypeOf('function');
     const park = SPECIES.filter((s) => s.group === 'prehistoric');
-    expect(park.length).toBeGreaterThanOrEqual(38);
+    expect(park.length).toBeGreaterThanOrEqual(18);
     for (const s of park) {
       for (const pose of ['idle', 'walk', 'eat', 'sleep'] as const) {
         for (const flip of [false, true]) run((c) => drawAnimal(c, s, { pose, t: 0.9 }, 10, 20, 1.2, flip));

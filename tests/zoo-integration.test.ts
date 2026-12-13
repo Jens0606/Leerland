@@ -21,8 +21,8 @@ describe('the zoo parts fit together', () => {
     const fences = new Set<string>(FENCES.map((f) => (f.id === 'mesh' ? 'aviary' : f.id)));
     for (const k of FENCE_KINDS) expect(fences.has(k), k).toBe(true);
   });
-  it('the 340+ species are all there, drawn by a known family, with a habitat that has a ground', () => {
-    expect(SPECIES.length).toBeGreaterThanOrEqual(340);
+  it('the 200 species are all there, drawn by a known family, with a habitat that has a ground', () => {
+    expect(SPECIES.length).toBeGreaterThanOrEqual(190);
     for (const s of SPECIES) {
       expect(FAMILIES[s.shape], s.id).toBeTypeOf('function');
       expect(Object.keys(SUITS[s.habitat]).length, s.id).toBeGreaterThan(0);

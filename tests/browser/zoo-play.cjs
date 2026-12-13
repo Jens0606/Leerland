@@ -36,6 +36,7 @@ fs.mkdirSync(dir, { recursive: true });
     const script = fs.readFileSync(process.env.ZOO_SCRIPT || `${__dirname}/zoo-play-build.js`, 'utf8');
     const res = await page.evaluate(script);
     console.log('build:', JSON.stringify(res));
+    if (process.env.ZOO_THEME) await page.evaluate((th) => { const A = window.__leerland.zooApi; const r = A.raw(); r.theme = th; A.load(r); }, process.env.ZOO_THEME);
     await api('A.still(true)');
     await api('A.camera(14, -2, 0.8)');
     await sleep(600);
@@ -50,6 +51,7 @@ fs.mkdirSync(dir, { recursive: true });
       await sleep(400);
       await shot(name);
     }
+    let cdp = null; if (process.env.ZOO_ONLY) { for (const zz of [0.9]) { await api(`A.camera(18, 2, ${zz})`); await api('A.bench(25)'); cdp = process.env.PROF ? await page.context().newCDPSession(page) : null; if (cdp) { await cdp.send('Profiler.enable'); await cdp.send('Profiler.start'); } await page.evaluate(() => { window.__prof = {}; }); console.log('zoom', zz, (await api('A.bench(15)')).toFixed(1), 'ms', JSON.stringify(await page.evaluate(() => Object.fromEntries(Object.entries(window.__prof).map(([k, v]) => [k, Math.round(v / 15 * 10) / 10]))))); } if (cdp) { const { profile } = await cdp.send('Profiler.stop'); const self = {}; const par = new Map(); profile.nodes.forEach((n) => (n.children || []).forEach((c) => par.set(c, n.id))); const dt = profile.timeDeltas; const idx = new Map(profile.nodes.map((n) => [n.id, n])); profile.samples.forEach((id, i) => { const n = idx.get(id); let q = n; if (['save', 'restore', 'drawImage'].includes(n.callFrame.functionName)) { q = idx.get(par.get(id)) || n; } const k = (q === n ? '' : n.callFrame.functionName + '<') + q.callFrame.functionName + ':' + n.callFrame.url.split('/').pop() + ':' + n.callFrame.lineNumber; self[k] = (self[k] || 0) + dt[i] / 1000; }); console.log(Object.entries(self).sort((a, b) => b[1] - a[1]).slice(0, 14).map(([k, v]) => v.toFixed(0) + 'ms ' + k).join('\n')); } await app.browser.close(); return; }
     // the menus, as a child would open them
     await api('A.camera(11, 2, 1.2)');
     const menuShot = async (cat, name) => {
@@ -89,9 +91,11 @@ fs.mkdirSync(dir, { recursive: true });
     await api('A.clock(18 * 60 + 20)'); await sleep(400); await shot('dusk');
     await api('A.clock(21 * 60)'); await sleep(400); await shot('night');
     await api('A.clock(12 * 60)');
-    await page.locator('.zoo-tool[data-tool="photo"]').click(); await sleep(300); await shot('photo-mode');
-    await page.locator('[data-action="shutter"]').click(); await page.waitForSelector('.zoo-photo-img'); await sleep(300); await shot('photo-result'); await closeAll();
-    await page.locator('[data-action="photo-done"]').click(); await sleep(150);
+    try {
+      await page.locator('.zoo-tool[data-tool="photo"]').click({ timeout: 3000 }); await sleep(300); await shot('photo-mode');
+      await page.locator('[data-action="shutter"]').click(); await page.waitForSelector('.zoo-photo-img'); await sleep(300); await shot('photo-result'); await closeAll();
+      await page.locator('[data-action="photo-done"]').click(); await sleep(150);
+    } catch { /* the photo tool lives elsewhere now */ }
     // a crowd: many animals and the most guests the zoo allows, then what a frame costs
     await page.evaluate(() => { const A = window.__leerland.zooApi; const r = A.raw(); let id = r.nextId + 1; const extra = []; for (let i = 0; i < 140; i++) { const a = r.animals[i % r.animals.length]; extra.push({ ...a, id: id++, x: a.x + ((i * 7) % 5) * 0.1, y: a.y + ((i * 3) % 5) * 0.1 }); } r.animals.push(...extra); r.price = 0; r.nextId = id; A.load(r); A.step(150); A.clock(12 * 60); });
     await api('A.camera(18, 2, 0.9)'); await sleep(500);

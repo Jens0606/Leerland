@@ -5,6 +5,7 @@ import type { Challenge } from '../levels';
 import { validLogo, THEME_IDS, DEFAULT_LOGO } from './brand';
 import { BLOCK, FENCE, ITEM, PATH } from './catalogue';
 import { speciesOf } from './data';
+import { RETIRED } from './species/retired';
 import { dollarsFor } from './economy';
 import { mendExtra, newExtra } from './extra';
 import { dayNumber, noteLearning } from './bonus';
@@ -13,7 +14,7 @@ import { ENTRANCE, key } from './layout';
 import type { Terrain, ThemeId, Zoo, ZooStats } from './types';
 
 /** 3: logo, theme, animal book (best happiness), treats; no `seen` and no photos. 2: names, missions, stickers, more records, sickness flag. (Older saves are read and made whole.) */
-export const ZOO_VERSION = 3;
+export const ZOO_VERSION = 4;
 /** What a new zoo starts with. */
 export const START_DOLLARS = 600;
 export const START_PRICE = 2;
@@ -27,7 +28,10 @@ export const newStats = (): ZooStats => ({ guestsToday: 0, guestsTotal: 0, incom
 /** A brand new zoo: one block of land, the entrance gate and a short path. */
 export function newZoo(seed = Math.floor(Math.random() * 2 ** 31), _now = 0): Zoo {
   const paths: Zoo['paths'] = {};
-  for (let y = ENTRANCE.y - 1; y >= ENTRANCE.y - 5; y--) paths[key(ENTRANCE.x, y)] = 'dirt';
+  // the gate plaza (three tiles wide: lost guests can stand there) and a short path going away from it. It stops well short of the middle
+  // of the land: the child lays the rest, next to the first enclosure (the first lesson: guests walk only on paths).
+  for (let x = ENTRANCE.x - 1; x <= ENTRANCE.x + 1; x++) paths[key(x, ENTRANCE.y)] = 'dirt';
+  for (let y = ENTRANCE.y - 1; y >= ENTRANCE.y - 3; y--) paths[key(ENTRANCE.x, y)] = 'dirt';
   return {
     v: ZOO_VERSION, seed, rnd: seed >>> 0 || 1, day: 1, minute: 8 * 60, dollars: START_DOLLARS, price: START_PRICE,
     land: ['0,0'], ground: {}, paths, fences: {}, items: [], animals: [], staff: [], visitors: [], litter: {}, nextId: 1, rev: 1,
@@ -47,6 +51,9 @@ const TERRAINS: ReadonlySet<string> = new Set<Terrain>(['grass', 'savanna', 'for
 const TILE = /^-?\d+,-?\d+$/;
 const MAX = { items: 4000, animals: 1500, staff: 60, litter: 200, news: 20, tiles: 60000 };
 const short = (v: unknown, n: number): string => (typeof v === 'string' ? v.replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, n) : '');
+
+/** The animal that stands in for a kind that left the game (the kind itself if it is still here, null if it never existed). */
+export const standIn = (id: string): string | null => (speciesOf(id) ? id : speciesOf(RETIRED[id] ?? '') ? RETIRED[id] : null);
 
 /** Reads a stored zoo (or nothing) and makes it whole: missing fields get their start values, nonsense is left out. Never throws. */
 export function mend(raw: unknown, now = Date.now()): Zoo {
@@ -89,10 +96,10 @@ function mendUnsafe(raw: unknown, now: number): Zoo {
     return top++;
   };
   z.items = arr<Zoo['items'][number]>(r.items).filter((i) => i && typeof i.kind === 'string' && ITEM.has(i.kind) && Number.isFinite(i.x) && Number.isFinite(i.y)).slice(0, MAX.items).map((i) => ({ id: fresh(i.id), kind: i.kind, x: Math.round(i.x), y: Math.round(i.y) }));
-  z.animals = arr<Zoo['animals'][number]>(r.animals).filter((a) => a && typeof a.sp === 'string' && speciesOf(a.sp) && Number.isFinite(a.x) && Number.isFinite(a.y)).slice(0, MAX.animals).map((a) => {
+  z.animals = arr<Zoo['animals'][number]>(r.animals).filter((a) => a && typeof a.sp === 'string' && standIn(a.sp) && Number.isFinite(a.x) && Number.isFinite(a.y)).slice(0, MAX.animals).map((a) => {
     const name = short(a.name, 16);
     return {
-      id: fresh(a.id), sp: a.sp, x: a.x, y: a.y, food: Math.max(0, Math.min(100, num(a.food, 70))), health: Math.max(10, Math.min(100, num(a.health, 100))), happy: Math.max(0, Math.min(100, num(a.happy, 50))),
+      id: fresh(a.id), sp: standIn(a.sp) as string, x: a.x, y: a.y, food: Math.max(0, Math.min(100, num(a.food, 70))), health: Math.max(10, Math.min(100, num(a.health, 100))), happy: Math.max(0, Math.min(100, num(a.happy, 50))),
       dirt: Math.max(0, Math.min(100, num(a.dirt, 0))), age: Math.max(0, num(a.age, 5)), baby: Boolean(a.baby), tx: num(a.tx, a.x), ty: num(a.ty, a.y), wait: 0, dir: a.dir === -1 ? -1 : 1,
       ...(name ? { name } : {}), ...(a.ill ? { ill: true } : {}),
     };
@@ -129,9 +136,13 @@ function mendUnsafe(raw: unknown, now: number): Zoo {
   z.aotdDay = Math.max(0, Math.floor(num(r.aotdDay, 0)));
   z.stickers = arr<string>(r.stickers).filter((s) => typeof s === 'string').slice(0, 200);
   z.extra = mendExtra(r.extra);
-  if (z.extra.patient && !speciesOf(z.extra.patient.sp)) z.extra.patient = null;
-  if (z.extra.offer && !speciesOf(z.extra.offer)) z.extra.offer = null;
-  z.extra.released = z.extra.released.filter((s) => speciesOf(s));
+  if (z.extra.patient) {
+    const sp = standIn(z.extra.patient.sp);
+    z.extra.patient = sp ? { ...z.extra.patient, sp } : null;
+  }
+  if (z.extra.offer) z.extra.offer = standIn(z.extra.offer);
+  // (a released animal of a retired kind is counted as its stand-in, once)
+  z.extra.released = [...new Set(z.extra.released.map(standIn).filter((s): s is string => s !== null))];
   z.logo = validLogo(r.logo);
   z.theme = (typeof r.theme === 'string' && THEME_IDS.has(r.theme) ? r.theme : 'classic') as ThemeId;
   // the animal book: the kinds that live here count as owned even in a zoo from before the book; the best happiness is kept for known kinds only
@@ -145,8 +156,24 @@ function mendUnsafe(raw: unknown, now: number): Zoo {
   }
   // a zoo from before the missions existed that is already going: the tutorial is not for it
   if (num(r.v, 1) < 2 && z.welcomed && (z.animals.length > 0 || z.items.length > 0)) z.noMissions = true;
+  joinGate(z);
   z.v = ZOO_VERSION;
   return z;
+}
+
+/**
+ * Guests only walk on paths, so the gate must touch one: the gate tile is a path, and a zoo with no path anywhere next to the gate
+ * (a save from the days when guests crossed the grass) gets the first piece of path north of it. Nothing else is touched.
+ */
+function joinGate(z: Zoo): void {
+  const free = (x: number, y: number): boolean => {
+    if (z.fences[key(x, y)]) return false;
+    return !z.items.some((i) => { const d = ITEM.get(i.kind); return d?.solid && x >= i.x && x < i.x + d.w && y >= i.y && y < i.y + d.h; });
+  };
+  if (!z.paths[key(ENTRANCE.x, ENTRANCE.y)]) z.paths[key(ENTRANCE.x, ENTRANCE.y)] = 'dirt';
+  let touching = false;
+  for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if ((dx || dy) && z.paths[key(ENTRANCE.x + dx, ENTRANCE.y + dy)]) touching = true;
+  if (!touching && free(ENTRANCE.x, ENTRANCE.y - 1)) z.paths[key(ENTRANCE.x, ENTRANCE.y - 1)] = 'dirt';
 }
 
 /** Whether a stored value looks like a zoo at all (so that a broken one can be given up for the backup). */
