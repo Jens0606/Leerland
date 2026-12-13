@@ -146,13 +146,13 @@ export function sentenceClips(s: Sentence, sp: string | undefined, lang: Lang): 
   const [pre, post] = s[lang];
   if (!s.named) return [pre.trim()];
   const n = nameOf(sp, lang);
-  return [pre.trim(), n, post.trim()].filter(Boolean);
+  return [pre.trim(), n, post.trim()].filter((x) => /[\p{L}\p{N}]/u.test(x));
 }
 
 /** Every clip that the sentences need (the names of animals are clips already). */
 export function allSentenceClips(lang: Lang): string[] {
   const out = new Set<string>();
-  for (const s of SENTENCES) for (const p of s[lang]) if (p.trim()) out.add(p.trim());
+  for (const s of SENTENCES) for (const p of s[lang]) if (/[\p{L}\p{N}]/u.test(p)) out.add(p.trim());
   return [...out];
 }
 
