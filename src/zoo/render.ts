@@ -2,6 +2,7 @@
 // angle (the same projection as the farm). All the pictures come from the art part (artapi.ts); the
 // adapters below translate between the zoo's data and what the art part wants (a tile's top corner,
 // the time in seconds, a fence along the line of tiles). Pictures that never change are cached (sprites.ts).
+import { animal3d } from './3d/hook';
 import { TH, TW, fromIso, toIso, visible, type Cam, type Size } from '../farm/iso';
 import { shade } from '../farm/paint';
 import {
@@ -280,6 +281,24 @@ const animalLook = (sp: Species): AnimalLook => sp;
 
 /** An animal in a pose at a moment: stamped from a small cache of frames (12 a cycle of a step, a few for the rest) with a soft outline and rim light, else drawn live. `under` is the picture inside the water of a tank: no ripples. */
 function drawAnimalCached(g: CanvasRenderingContext2D, sp: Species, pose: 'idle' | 'walk' | 'eat' | 'sleep', t: number, x: number, y: number, scale: number, flip: boolean, live: boolean, res: number, id: number, under = false): void {
+  // the 3D animal (src/zoo/3d): stamped when its picture is ready and cross-faded in over the 2D art, which stands in until then
+  const sh = fancy() ? animal3d(sp, pose, t, id, live ? 4 : res * 1.5, under, boundsOf(`animal${under ? 'u' : ''}:${sp.id}`, (gg, tt) => { WET.under = under; try { drawAnimal(gg, animalLook(sp), { pose: 'idle', t: tt }, 0, 0, 1, false); } finally { WET.under = false; } })) : null;
+  if (sh && sh.alpha >= 1) { stamp3d(g, sh, x, y, scale, flip, pose, t, id); return; }
+  drawAnimal2d(g, sp, pose, t, x, y, scale, flip, live, res, id, under);
+  if (sh) stamp3d(g, sh, x, y, scale, flip, pose, t, id);
+}
+
+function stamp3d(g: CanvasRenderingContext2D, sh: { pic: { c: HTMLCanvasElement; ox: number; oy: number; w: number; h: number }; alpha: number }, x: number, y: number, scale: number, flip: boolean, pose: string, t: number, id: number): void {
+  const breath = 1 + Math.sin(t * (pose === 'sleep' ? 1.6 : 2.3) + id) * (pose === 'sleep' ? 0.022 : 0.012);
+  g.save();
+  g.translate(x, y);
+  g.scale(flip ? -scale : scale, scale * breath);
+  if (sh.alpha < 1) g.globalAlpha = sh.alpha;
+  g.drawImage(sh.pic.c, -sh.pic.ox, -sh.pic.oy, sh.pic.w, sh.pic.h);
+  g.restore();
+}
+
+function drawAnimal2d(g: CanvasRenderingContext2D, sp: Species, pose: 'idle' | 'walk' | 'eat' | 'sleep', t: number, x: number, y: number, scale: number, flip: boolean, live: boolean, res: number, id: number, under = false): void {
   const look = animalLook(sp);
   const art = (gg: CanvasRenderingContext2D, fr: { pose: 'idle' | 'walk' | 'eat' | 'sleep'; t: number }, ax: number, ay: number, sc: number, fl: boolean): void => {
     WET.under = under;
