@@ -108,7 +108,7 @@ describe('3D animal parameters', () => {
   });
 
   it('the hero animals are detailed, fit in the shape budget in every pose, and are the same every time', () => {
-    const heroes = ['african-lion', 'siberian-tiger', 'african-elephant', 'hippo', 'white-rhino', 'giraffe', 'plains-zebra', 'emperor-penguin', 'greater-flamingo'];
+    const heroes = ['african-lion', 'siberian-tiger', 'african-elephant', 'hippo', 'white-rhino', 'giraffe', 'plains-zebra', 'emperor-penguin', 'greater-flamingo', 'springbok', 'giant-panda'];
     for (const id of heroes) {
       const sp = SPECIES.find((x) => x.id === id)!;
       expect(sp, id).toBeTruthy();

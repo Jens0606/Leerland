@@ -34,7 +34,14 @@ w.z3 = {
       g.beginPath();
       g.ellipse(cx, cy, opts.cell * 0.28, opts.cell * 0.09, 0, 0, 7);
       g.fill();
-      g.drawImage(out.c, cx - out.ox * opts.res, cy - out.oy * opts.res);
+      // shrink what would not fit the cell (big animals), keeping the foot point where it is
+      const half = opts.cell / 2 * 0.97;
+      const f = Math.min(1, half / (out.ox * opts.res), half / ((out.w - out.ox) * opts.res), (opts.cell * 0.72 - 6) / (out.oy * opts.res), (opts.cell * 0.27) / ((out.h - out.oy) * opts.res + 1));
+      g.save();
+      g.translate(cx, cy);
+      g.scale(f, f);
+      g.drawImage(out.c, -out.ox * opts.res, -out.oy * opts.res);
+      g.restore();
       g.fillStyle = '#000';
       g.font = '14px sans-serif';
       g.fillText(`${id} ${times[times.length - 1].toFixed(0)}ms`, cx - opts.cell / 2 + 6, Math.floor(i / cols) * opts.cell + 16);

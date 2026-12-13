@@ -106,14 +106,17 @@ export class Renderer {
     const h = Math.ceil(rc.y1) + 1 - y0;
     const pw = Math.max(2, Math.ceil(w * res));
     const ph = Math.max(2, Math.ceil(h * res));
-    this.canvas.width = pw;
-    this.canvas.height = ph;
-    gl.viewport(0, 0, pw, ph);
+    // small pictures are drawn at twice the size and shrunk, which gives clean edges
+    const ss = pw * ph * 4 <= 420000 ? 2 : 1;
+    const rw = pw * ss, rh = ph * ss;
+    this.canvas.width = rw;
+    this.canvas.height = rh;
+    gl.viewport(0, 0, rw, rh);
     gl.clearColor(0, 0, 0, 0);
     gl.clear(gl.COLOR_BUFFER_BIT);
     gl.useProgram(this.prog);
-    gl.uniform2f(this.u('uSize'), pw, ph);
-    gl.uniform4f(this.u('uView'), -x0 * res, -y0 * res, res, 0);
+    gl.uniform2f(this.u('uSize'), rw, rh);
+    gl.uniform4f(this.u('uView'), -x0 * res * ss, -y0 * res * ss, res * ss, 0);
     gl.uniform3f(this.u('uR'), ...cam.r);
     gl.uniform3f(this.u('uU'), ...cam.u);
     gl.uniform3f(this.u('uC'), ...cam.c);
@@ -145,22 +148,22 @@ export class Renderer {
     gl.uniform3f(this.u('uPatCol'), ...hex(scene.pattern.col));
     gl.uniform3f(this.u('uEyeCol'), ...hex(scene.eyeCol));
     gl.uniform4f(this.u('uLook'), scene.belly, scene.gloss, scene.gain, 0);
-    const sx = scene.flip ? 0.32 : -0.32;
+    const sx = scene.flip ? 0.5 : -0.5;
     const L: [number, number, number] = [
-      cam.r[0] * sx + cam.u[0] * 0.72 + cam.c[0] * 0.62,
-      cam.r[1] * sx + cam.u[1] * 0.72 + cam.c[1] * 0.62,
-      cam.r[2] * sx + cam.u[2] * 0.72 + cam.c[2] * 0.62,
+      cam.r[0] * sx + cam.u[0] * 0.55 + cam.c[0] * 0.55,
+      cam.r[1] * sx + cam.u[1] * 0.55 + cam.c[1] * 0.55,
+      cam.r[2] * sx + cam.u[2] * 0.55 + cam.c[2] * 0.55,
     ];
     gl.uniform3f(this.u('uLightDir'), ...L);
     gl.uniform1f(this.u('uShadow'), 1);
     // big pictures are drawn in strips, so that no single draw runs long enough for a mobile GPU's watchdog to reset it
-    const strips = Math.max(1, Math.min(16, Math.ceil((pw * ph) / 160000)));
+    const strips = Math.max(1, Math.min(16, Math.ceil((rw * rh) / 160000)));
     if (strips === 1) gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     else {
       gl.enable(gl.SCISSOR_TEST);
-      const sh = Math.ceil(ph / strips);
+      const sh = Math.ceil(rh / strips);
       for (let i = 0; i < strips; i++) {
-        gl.scissor(0, i * sh, pw, sh);
+        gl.scissor(0, i * sh, rw, sh);
         gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
         gl.flush();
       }
@@ -172,7 +175,9 @@ export class Renderer {
     const g = out.getContext('2d');
     if (!g) return null;
     g.clearRect(0, 0, pw, ph);
-    g.drawImage(this.canvas, 0, 0);
+    g.imageSmoothingEnabled = true;
+    g.imageSmoothingQuality = 'high';
+    g.drawImage(this.canvas, 0, 0, rw, rh, 0, 0, pw, ph);
     return { c: out, ox: -x0, oy: -y0, w, h };
   }
 

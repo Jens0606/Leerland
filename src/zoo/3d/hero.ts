@@ -17,6 +17,7 @@ export interface Frame {
   dv: (x: number, y: number, z: number) => V3;
 }
 
+export const rad_ = rad;
 export function frame(H: V3, yaw: number, pitch: number, roll = 0): Frame {
   const cp = Math.cos(pitch), sp = Math.sin(pitch), cy = Math.cos(yaw), sy = Math.sin(yaw);
   const F: V3 = [cp * cy, sp, cp * sy];
@@ -50,6 +51,8 @@ export interface HeroSpec {
   tail: { len: number; r0: number; r1: number; n: number; droop: number; tuft?: number; mat?: number };
   /** cats lie down to sleep */
   lies?: boolean;
+  /** material of the legs (the panda's are black) */
+  legMat?: number;
   /** the head's yaw at rest (towards the viewer) */
   yaw0?: number;
   /** build the head and everything on it */
@@ -200,7 +203,7 @@ export function buildHero(b: B, S: HeroSpec, p: Pose, Lpx: number): void {
       continue;
     }
     if (eat && front && S.leg === 'cat') { foot[0] += legLen * 0.15; }
-    leg(b, S, hip, foot, front, legR, Mat.Body, lying);
+    leg(b, S, hip, foot, front, legR, S.legMat ?? Mat.Body, lying);
   }
 
   // ---------- neck and head ----------
@@ -281,6 +284,9 @@ function catHead(c: Ctx, o: { mane: boolean; ruff: boolean; stripesBrow: boolean
   // the nose (a dark, wide pad) and nostrils
   b.ell(hp(1.38 * hr, 0.04 * hr, -0.2 * hr), hp(1.38 * hr, 0.04 * hr, 0.2 * hr), 0.09 * hr, 0.1 * hr, Mat.Dark, 0.6);
   b.ell(hp(1.34 * hr, -0.2 * hr, 0), hp(1.12 * hr, -0.34 * hr, 0), 0.04 * hr, 0.04 * hr, Mat.Dark, 0.2);
+  // the mouth: a line down from the nose and the lips running back along the muzzle
+  b.cap(hp(1.36 * hr, -0.06 * hr, 0), hp(1.3 * hr, -0.34 * hr, 0), 0.04 * hr + 0.12, 0.04 * hr + 0.1, Mat.Dark, 0.1);
+  for (const z of [1, -1]) b.cap(hp(1.3 * hr, -0.34 * hr, 0), hp(0.75 * hr, -0.42 * hr, z * 0.36 * hr), 0.035 * hr + 0.1, 0.03 * hr + 0.08, Mat.Dark, 0.1);
   // lower jaw, chin and the open mouth
   b.cap(hp(0.1 * hr, -0.46 * hr - jo * 0.3, 0), hp(1.0 * hr, -0.54 * hr - jo, 0), 0.34 * hr, 0.2 * hr, Mat.Alt, 3);
   b.ball(hp(1.06 * hr, -0.5 * hr - jo, 0), 0.17 * hr, Mat.Alt, 2);
@@ -313,30 +319,42 @@ function catHead(c: Ctx, o: { mane: boolean; ruff: boolean; stripesBrow: boolean
     }
   }
   if (o.mane) {
-    // the lion's mane: layered clumps of long hair round the head and the shoulders, each one lying back and outwards
-    const clumps = (layer: number, n: number, rho: number, back: number, size: number, off: number): void => {
-      for (let i = 0; i < n; i++) {
-        const a = (i / n) * Math.PI * 2 + off;
+    // the lion's mane: a thick cape of long clumps that starts round the face, sweeps back over the neck and shoulders and hangs
+    // down the chest; every clump lies back and down, dark at the root, rusty in the middle and black at the tips
+    const clump = (sx: number, sy: number, sz: number, dx: number, dy: number, dz: number, len: number, w: number, mat: number): void => {
+      const s0 = hp(sx * hr, sy * hr, sz * hr);
+      const d: V3 = [dx, dy, dz];   // the flow is along the body (backwards and down), whichever way the head is turned
+      const dl = Math.hypot(d[0], d[1], d[2]) || 1;
+      const e = add(s0, [d[0] / dl * len * hr, d[1] / dl * len * hr, d[2] / dl * len * hr]);
+      b.ell(s0, e, w * hr, w * 0.75 * hr, mat, 2.2);
+    };
+    const rings = [
+      { x: -0.1, rho: 1.15, n: 18, len: 1.3, w: 0.4, back: 1.0 },
+      { x: -0.5, rho: 1.45, n: 18, len: 1.7, w: 0.46, back: 1.0 },
+      { x: -1.0, rho: 1.7, n: 16, len: 2.0, w: 0.5, back: 1.0 },
+      { x: -1.7, rho: 1.8, n: 14, len: 2.3, w: 0.52, back: 1.0 },
+    ];
+    rings.forEach((r, j) => {
+      for (let i = 0; i < r.n; i++) {
+        const a = (i / r.n) * Math.PI * 2 + j * 0.4;
         const ca = Math.cos(a), sa = Math.sin(a);
-        // no hair on the front of the face below the brow: skip the clumps that would fall on the muzzle
-        const s = hp(-0.25 * hr - layer * 0.25 * hr, sa * rho * hr, ca * rho * hr);
-        const e = hp(-0.25 * hr - layer * 0.25 * hr - back * hr, sa * (rho + 0.55) * hr - 0.3 * hr * (sa < 0 ? 1 : 0.3), ca * (rho + 0.5) * hr);
-        b.ell(s, e, size * hr * (sa < -0.2 ? 1.1 : 1), size * 0.8 * hr, Mat.Accent, 2.2);
+        // the underside is longer (the beard hangs down) and the face stays open at the front of the first ring
+        const sag = sa < 0 ? 0.45 : 0.0;
+        clump(r.x, sa * r.rho, ca * r.rho, -1.0, -0.3 - sag + sa * 0.35, ca * 0.3, r.len * (sa < 0 ? 1.2 : 1.0), r.w, Mat.Accent);
       }
+    });
+    // the hang over the chest: long clumps under the chin, in rows
+    for (let k = 0; k < 3; k++) for (let i = 0; i < 7; i++) {
+      const z = (i - 3) * 0.33;
+      clump(-0.5 - k * 0.45, -0.9 - k * 0.1, z * 1.1, -0.55, -1.0, z * 0.2, 1.5 + k * 0.2, 0.36, Mat.Accent);
     }
-    clumps(0, 14, 0.95, 0.95, 0.34, 0.2);
-    clumps(1, 14, 1.15, 1.15, 0.36, 0.5);
-    clumps(2, 12, 1.3, 1.3, 0.38, 0.1);
-    // the fringe falling over the chest and shoulders
-    for (let i = 0; i < 7; i++) {
-      const z = (i - 3) * 0.3 * hr;
-      b.ell(hp(-1.0 * hr, -0.55 * hr, z), hp(-1.9 * hr, -1.35 * hr, z * 1.15), 0.32 * hr, 0.3 * hr, Mat.Accent, 2.5);
+    // darker tips and a dark layer on top of the neck
+    for (let i = 0; i < 22; i++) {
+      const a = (i / 22) * Math.PI * 2 + 0.2;
+      const sa = Math.sin(a), ca = Math.cos(a);
+      clump(-1.4, sa * 1.35, ca * 1.4, -1.0, -0.5 + sa * 0.1, ca * 0.3, 1.1, 0.3, Mat.Dark);
     }
-    // darker tips: a second, smaller darker clump set on the outside
-    for (let i = 0; i < 9; i++) {
-      const a = (i / 9) * Math.PI * 2 + 0.3;
-      b.ell(hp(-0.9 * hr, Math.sin(a) * 1.15 * hr, Math.cos(a) * 1.2 * hr), hp(-1.7 * hr, Math.sin(a) * 1.4 * hr - 0.3 * hr, Math.cos(a) * 1.4 * hr), 0.2 * hr, 0.18 * hr, Mat.Dark, 1.5);
-    }
+    for (let i = 0; i < 7; i++) clump(-1.0 - i * 0.2, 1.2, (i - 3) * 0.3, -1.0, -0.35, 0.0, 1.3, 0.32, Mat.Dark);
   }
 }
 
@@ -483,16 +501,61 @@ function rhinoHead(c: Ctx): void {
     b.eye(hp(0.5 * hr, 0.3 * hr, z * 0.76 * hr), Math.max(0.12 * hr, 1.0), fr.dv(0.3, 0.1, z * 0.9), c.closed);
     b.ell(hp(0.4 * hr, 0.45 * hr, z * 0.7 * hr), hp(0.75 * hr, 0.4 * hr, z * 0.8 * hr), 0.16 * hr, 0.14 * hr, Mat.Body, 1.5);
     // tubular ears with a dark inside
-    b.cap(hp(-0.4 * hr, 0.7 * hr, z * 0.55 * hr), hp(-0.7 * hr, 1.5 * hr, z * 0.75 * hr), 0.3 * hr, 0.14 * hr, Mat.Body, 1.2);
+    b.cap(hp(-0.4 * hr, 0.7 * hr, z * 0.55 * hr), hp(-0.7 * hr, 1.7 * hr, z * 0.8 * hr), 0.36 * hr, 0.16 * hr, Mat.Body, 1.2);
     b.cap(hp(-0.45 * hr, 0.9 * hr, z * 0.62 * hr), hp(-0.65 * hr, 1.45 * hr, z * 0.72 * hr), 0.17 * hr, 0.08 * hr, Mat.Alt, 0.5);
   }
   // horns: a long front horn curving back and a short second one
-  const h1 = [hp(1.65 * hr, 0.25 * hr, 0), hp(1.7 * hr, 0.85 * hr, 0), hp(1.55 * hr, 1.55 * hr, 0), hp(1.2 * hr, 2.2 * hr, 0)];
-  hornTube(b, h1, 0.42 * hr, 0.07 * hr, Mat.Bone);
+  const h1 = [hp(1.65 * hr, 0.25 * hr, 0), hp(1.75 * hr, 0.95 * hr, 0), hp(1.6 * hr, 1.8 * hr, 0), hp(1.2 * hr, 2.7 * hr, 0)];
+  hornTube(b, h1, 0.5 * hr, 0.07 * hr, Mat.Bone);
   hornTube(b, [hp(0.85 * hr, 0.6 * hr, 0), hp(0.8 * hr, 0.95 * hr, 0), hp(0.62 * hr, 1.25 * hr, 0)], 0.27 * hr, 0.06 * hr, Mat.Bone);
   // skin folds on the neck and the shoulders
   const { C, cr } = c;
   for (const z of [1, -1]) for (const dx of [-0.55, -0.9]) b.ell([C[0] + cr * dx, C[1] + cr * 0.6, z * cr * 0.8], [C[0] + cr * dx - 0.3, C[1] - cr * 0.6, z * cr * 0.93], cr * 0.1, cr * 0.15, Mat.Body, 1.2);
+}
+
+/** Springbok: slim gazelle head, white face with a dark stripe from the eye to the nose, long ears and ridged, lyre-shaped horns. */
+function springbokHead(c: Ctx): void {
+  const { b, fr, hr } = c;
+  const hp = fr.hp;
+  const jo = c.jaw * hr * 0.5;
+  b.ell(hp(-0.6 * hr, 0.1 * hr, 0), hp(0.6 * hr, 0.05 * hr, 0), 0.78 * hr, 0.8 * hr, Mat.Body, 3);
+  b.ell(hp(0.3 * hr, 0.0, 0), hp(2.0 * hr, -0.45 * hr, 0), 0.5 * hr, 0.5 * hr, Mat.Alt, 3);   // the white face
+  b.ell(hp(1.7 * hr, -0.3 * hr, 0), hp(2.35 * hr, -0.5 * hr, 0), 0.42 * hr, 0.36 * hr, Mat.Alt, 2);
+  b.ball(hp(2.3 * hr, -0.28 * hr, 0), 0.2 * hr, Mat.Dark, 0.5);
+  b.ell(hp(0.2 * hr, -0.45 * hr - jo * 0.3, 0), hp(1.95 * hr, -0.7 * hr - jo, 0), 0.34 * hr, 0.28 * hr, Mat.Alt, 2.5);
+  const er = Math.max(0.2 * hr, 0.95);
+  for (const z of [1, -1]) {
+    // the dark stripe running from the eye down the face to the corner of the mouth
+    b.ell(hp(0.55 * hr, 0.2 * hr, z * 0.55 * hr), hp(1.9 * hr, -0.55 * hr, z * 0.42 * hr), 0.07 * hr + 0.1, 0.1 * hr, Mat.Accent, 0.3);
+    b.eye(hp(0.5 * hr, 0.3 * hr, z * 0.68 * hr), er, fr.dv(0.4, 0.1, z * 0.9), c.closed);
+    // long, narrow ears with a pale inside
+    b.ell(hp(-0.4 * hr, 0.5 * hr, z * 0.6 * hr), hp(-0.9 * hr, 0.9 * hr, z * 2.3 * hr), 0.4 * hr, 0.1 * hr, Mat.Body, 1.2);
+    b.ell(hp(-0.5 * hr, 0.55 * hr, z * 0.8 * hr), hp(-0.9 * hr, 0.9 * hr, z * 2.1 * hr), 0.22 * hr, 0.05 * hr, Mat.Alt, 0.5);
+    // the horns: ridged, swept up and back, tips turned in and forward
+    const base = hp(0.0, 0.7 * hr, z * 0.35 * hr);
+    const pts = [base, hp(-0.15 * hr, 1.6 * hr, z * 0.5 * hr), hp(-0.2 * hr, 2.5 * hr, z * 0.55 * hr), hp(0.0, 3.2 * hr, z * 0.45 * hr), hp(0.3 * hr, 3.7 * hr, z * 0.3 * hr)];
+    taper(c.b, pts, 0.2 * hr, 0.05 * hr, Mat.Dark, 0.5, 0.8);
+    for (let i = 1; i < pts.length - 1; i++) c.b.ball(lerp3(pts[i], pts[i + 1], 0.3), 0.2 * hr - i * 0.025 * hr, Mat.Dark, 0.3);
+  }
+  void jo;
+}
+
+/** The panda's round white head with black ears and eye patches. */
+export function pandaFace(b: B, fr: Frame, hr: number, jaw: number, closed: boolean): void {
+  const hp = fr.hp;
+  const jo = jaw * hr * 0.4;
+  b.ell(hp(-0.4 * hr, 0.05 * hr, 0), hp(0.4 * hr, 0.0, 0), 1.08 * hr, 0.98 * hr, Mat.Body, 5);
+  for (const z of [1, -1]) b.ball(hp(0.15 * hr, -0.3 * hr, z * 0.7 * hr), 0.55 * hr, Mat.Body, 4);   // fat cheeks
+  b.ell(hp(0.5 * hr, -0.3 * hr, 0), hp(1.1 * hr, -0.42 * hr, 0), 0.46 * hr, 0.38 * hr, Mat.Alt, 3);
+  b.ball(hp(1.18 * hr, -0.22 * hr, 0), 0.17 * hr, Mat.Accent, 0.6);
+  b.ell(hp(0.45 * hr, -0.55 * hr - jo * 0.3, 0), hp(1.0 * hr, -0.65 * hr - jo, 0), 0.38 * hr, 0.22 * hr, Mat.Alt, 2);
+  if (jaw > 0.15) b.ell(hp(0.6 * hr, -0.45 * hr - jo * 0.3, 0), hp(1.0 * hr, -0.5 * hr - jo * 0.5, 0), 0.26 * hr, 0.07 * hr + jo * 0.25, Mat.Flesh, 0.3);
+  for (const z of [1, -1]) {
+    // black ears and the slanting black patches round the eyes
+    b.ball(hp(-0.3 * hr, 0.95 * hr, z * 0.78 * hr), 0.36 * hr, Mat.Accent, 1.2);
+    b.ell(hp(0.5 * hr, 0.4 * hr, z * 0.62 * hr), hp(0.6 * hr, -0.18 * hr, z * 0.95 * hr), 0.26 * hr, 0.4 * hr, Mat.Accent, 0.6);
+    b.eye(hp(0.62 * hr, 0.12 * hr, z * 0.66 * hr), Math.max(0.1 * hr, 0.8), fr.dv(0.5, 0.1, z * 0.85), closed);
+  }
 }
 
 // =====================================================================================================================
@@ -500,10 +563,10 @@ function rhinoHead(c: Ctx): void {
 // =====================================================================================================================
 
 const cat = (mane: boolean, tiger: boolean): HeroSpec => ({
-  len: mane ? 0.42 : 0.5, cr: mane ? 0.17 : 0.18, rr: mane ? 0.135 : 0.15, wid: 0.84, tuck: 0.22,
-  hipY: mane ? 0.38 : 0.4, hipYR: mane ? 0.37 : 0.39, leg: 'cat', legR: mane ? 0.05 : 0.056, stance: mane ? 0.068 : 0.075, pastern: 0.22, hind: 0.4,
+  len: mane ? 0.42 : 0.5, cr: mane ? 0.17 : 0.18, rr: mane ? 0.12 : 0.145, wid: 0.84, tuck: mane ? 0.34 : 0.26,
+  hipY: mane ? 0.4 : 0.4, hipYR: mane ? 0.36 : 0.38, leg: 'cat', legR: mane ? 0.042 : 0.05, stance: mane ? 0.068 : 0.075, pastern: 0.22, hind: 0.4,
   neck: mane ? 0.14 : 0.12, neckAng: 24, neckR0: 0.105, neckR1: 0.095, neckRise: 0,
-  head: mane ? 0.145 : 0.13,
+  head: mane ? 0.125 : 0.125,
   tail: tiger ? { len: 0.55, r0: 0.036, r1: 0.027, n: 8, droop: 0.9, tuft: 0, mat: Mat.Body } : { len: 0.52, r0: 0.03, r1: 0.022, n: 8, droop: 0.9, tuft: 0.14 },
   lies: true, yaw0: 0.85,
   headFn: (c) => catHead(c, { mane, ruff: tiger, stripesBrow: tiger }),
@@ -548,11 +611,41 @@ export const HERO: Record<string, HeroSpec> = {
     headFn: hippoHead,
   },
   'white-rhino': {
-    len: 0.55, cr: 0.19, rr: 0.19, wid: 0.9, tuck: 0.0, hipY: 0.3, hipYR: 0.29,
+    len: 0.5, cr: 0.18, rr: 0.18, wid: 0.9, tuck: 0.0, hipY: 0.3, hipYR: 0.28,
     leg: 'rhino', legR: 0.072, stance: 0.115, pastern: 0.03, hind: 0.0,
-    neck: 0.23, neckAng: -20, neckR0: 0.17, neckR1: 0.14, neckRise: -0.06, head: 0.125, yaw0: 0.3,
+    neck: 0.23, neckAng: -20, neckR0: 0.15, neckR1: 0.13, neckRise: -0.05, head: 0.15, yaw0: 0.3,
     tail: { len: 0.28, r0: 0.02, r1: 0.008, n: 5, droop: 1.0, tuft: 0.08 },
     headFn: rhinoHead,
+  },
+};
+
+HERO['springbok'] = {
+  len: 0.44, cr: 0.1, rr: 0.095, wid: 0.72, tuck: 0.14, hipY: 0.5, hipYR: 0.5,
+  leg: 'hoof', legR: 0.022, stance: 0.034, pastern: 0.22, hind: 0.55,
+  neck: 0.2, neckAng: 52, neckR0: 0.052, neckR1: 0.032, neckRise: 0.01, head: 0.045, yaw0: 0.6,
+  tail: { len: 0.11, r0: 0.014, r1: 0.007, n: 3, droop: 0.6, tuft: 0.03, mat: Mat.Accent },
+  headFn: springbokHead,
+  bodyFn: (c) => {
+    const { b, C, R, cr, rr } = c;
+    // the dark brown band along the flank, and the white patch on the rump
+    for (const z of [1, -1]) {
+      b.ell([C[0] - cr * 0.9, C[1] - cr * 0.15, z * cr * 0.78], [R[0] + rr * 0.6, R[1] - rr * 0.2, z * rr * 0.76], cr * 0.14 + 0.3, cr * 0.26, Mat.Accent, 0.8);
+      b.ball([R[0] - rr * 0.45, R[1] + rr * 0.35, z * rr * 0.3], rr * 0.55, Mat.Alt, 2);
+    }
+    b.ell([R[0] - rr * 0.6, R[1] + rr * 0.5, 0], [R[0] - rr * 0.2, R[1] + rr * 0.9, 0], rr * 0.35, rr * 0.2, Mat.Alt, 1.5);
+  },
+};
+
+export const PANDA_WALK: HeroSpec = {
+  len: 0.36, cr: 0.17, rr: 0.16, wid: 0.92, tuck: 0.0, hipY: 0.27, hipYR: 0.27,
+  leg: 'cat', legR: 0.06, stance: 0.09, pastern: 0.12, hind: 0.2, legMat: Mat.Accent,
+  neck: 0.1, neckAng: 22, neckR0: 0.15, neckR1: 0.14, neckRise: 0.0, head: 0.12, yaw0: 0.6,
+  tail: { len: 0.05, r0: 0.03, r1: 0.02, n: 2, droop: 0.4 },
+  headFn: (c) => pandaFace(c.b, c.fr, c.hr, c.jaw, c.closed),
+  bodyFn: (c) => {
+    // the black band over the shoulders
+    const { b, C, cr } = c;
+    b.ell([C[0] + cr * 0.2, C[1] + cr * 0.1, -cr * 0.9], [C[0] + cr * 0.2, C[1] + cr * 0.1, cr * 0.9], cr * 0.55, cr * 1.0, Mat.Accent, 1.5);
   },
 };
 

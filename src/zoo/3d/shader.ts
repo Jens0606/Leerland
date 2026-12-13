@@ -200,6 +200,8 @@ float pattern(vec3 q) {
     float f = abs(fract(p.x * 1.6 + fbm(p * 0.9) * 0.5) - 0.5) * 2.0;
     return (1.0 - smoothstep(0.35, 0.6, f)) * (0.6 + 0.4 * ctr);
   }
+  if (kind > 10.5 && kind < 11.5) return 1.0 - smoothstep(ctr * 0.8, ctr, abs(q.x - sc));
+  if (kind > 11.5) return 1.0 - smoothstep(ctr * 0.8, ctr, abs(q.y - sc));
   // 10: dorsal saddle (a dark cap along the back that fades down the flanks)
   return smoothstep(0.1, 0.55, q.y * sc * 0.28 + (fbm(p * 0.5) - 0.5) * 0.5);
 }
@@ -284,7 +286,23 @@ void main() {
   }
   float cover = 1.0;
   if (!hit) {
-    cover = 1.0 - smoothstep(eps, eps + pixW * 1.1, minD);
+    // fur and feathers fuzz out past the silhouette: strands stick out a little, more or less at random
+    float fz = 0.0;
+    if (minD < 1.2) {
+      vec3 pm = ro + rd * tAt;
+      float bn = 1e5;
+      for (int i = 0; i < MAXP; i++) {
+        if (i >= uN) break;
+        vec4 D = PD(i);
+        if (length(pm - D.xyz) - D.w > bn + 1.0) continue;
+        float d = primDist(i, pm);
+        if (d < bn) { bn = d; fz = uMatSurf[int(PC(i).y + 0.5)].w * (uMatSurf[int(PC(i).y + 0.5)].x > 0.5 && uMatSurf[int(PC(i).y + 0.5)].x < 1.5 ? 1.0 : 0.0); }
+      }
+      float nz = vnoise(pm * 7.0) * 0.6 + vnoise(pm * 17.0) * 0.4;
+      fz *= (0.15 + 0.55 * nz) * 0.9;
+    }
+    cover = 1.0 - smoothstep(eps + fz, eps + fz + pixW * 1.1, minD);
+    if (fz > 0.0) cover *= 0.55 + 0.45 * (1.0 - smoothstep(0.0, fz + 0.2, minD));
     if (cover <= 0.001) { outColor = vec4(0.0); return; }
     t = tAt;
   }
@@ -331,12 +349,20 @@ void main() {
   albedo = mix(albedo, vec3(0.22), 0.07);
   float tone = fbm(p * 0.35 + 2.0);
   albedo *= 0.9 + 0.2 * tone;
+  // dust on the feet and lower legs, and soft blotches of colour
+  albedo = mix(albedo, vec3(0.34, 0.25, 0.17), smoothstep(6.0, 0.0, p.y) * 0.3 * (0.5 + tone));
+  albedo *= 0.93 + 0.14 * fbm(p * 0.11 + 5.0);
   float kind0 = surf0.x;
   if (kind0 > 0.5 && kind0 < 1.5) {
     // fur strands: fine streaks that run along the hair, in clumps, and a darker/lighter tip tone
     float s1 = vnoise(p * vec3(0.9, 3.4, 3.4));
     float s2 = vnoise(p * vec3(0.35, 1.5, 1.5) + 4.0);
-    albedo *= 0.8 + 0.4 * s1 * (0.6 + 0.8 * s2);
+    albedo *= mix(0.9 + 0.2 * s1 * (0.6 + 0.8 * s2), 0.97 + 0.06 * s1, smoothstep(0.6, 0.9, dot(albedo, vec3(0.3, 0.59, 0.11))));
+    // the undercoat: darker and warmer where the hairs are dense and deep (shadowed roots between the strands)
+    float root = smoothstep(0.25, 0.8, vnoise(p * vec3(1.1, 5.0, 5.0) + 7.0));
+    float la = dot(albedo, vec3(0.3, 0.59, 0.11));
+    vec3 undc = mix(vec3(0.8, 0.72, 0.66), vec3(0.94, 0.92, 0.9), smoothstep(0.55, 0.9, la));
+    albedo = mix(albedo * undc, albedo * 1.04, root);
   } else if (kind0 > 3.5 && kind0 < 4.5) {
     // feathers: fine barbs running down and back, and a slightly darker edge to each feather
     float f1 = vnoise(p * vec3(1.6, 0.6, 1.6));
@@ -404,7 +430,7 @@ void main() {
   vec3 L = normalize(uLightDir);
   vec3 V = uC;
   float ndl = dot(nb, L);
-  float wrap = 0.35;
+  float wrap = 0.3 + 0.35 * fuzz;
   float diff = clamp((ndl + wrap) / (1.0 + wrap), 0.0, 1.0);
   diff *= diff * (3.0 - 2.0 * diff) * 0.5 + 0.5 * diff;
   float sh = 1.0;
@@ -436,13 +462,13 @@ void main() {
   float gro = mix(0.55, 1.0, smoothstep(-0.5, 7.0, p.y));
   float amb = (ao * 0.75 + 0.25) * mix(1.0, gro, 0.9);
 
-  vec3 sky = vec3(0.60, 0.70, 0.95);
+  vec3 sky = vec3(0.50, 0.62, 0.92);
   vec3 grd = vec3(0.46, 0.40, 0.24);
   vec3 hemi = mix(grd, sky, nb.y * 0.5 + 0.5);
-  vec3 keyC = vec3(1.0, 0.89, 0.72) * 1.18;
+  vec3 keyC = vec3(1.0, 0.8, 0.55) * 1.3;
   vec3 fillD = normalize(uR * 0.7 + uC * 0.5 + uU * 0.1);
   vec3 fillC = vec3(0.55, 0.65, 0.95) * 0.30;
-  vec3 rimD = normalize(-uC * 0.8 + uU * 0.5 - uR * 0.3);
+  vec3 rimD = normalize(L * 0.6 - uC * 0.9 + uU * 0.3);
 
   vec3 alb = toLinear(albedo);
   vec3 col = alb * hemi * 0.78 * amb;
@@ -463,7 +489,7 @@ void main() {
   float ndv = clamp(dot(nb, V), 0.0, 1.0);
   float fres = pow(1.0 - ndv, 2.6);
   float rimLight = clamp(dot(nb, rimD) * 0.5 + 0.5, 0.0, 1.0);
-  col += (alb * 0.6 + 0.12) * fres * rimLight * (0.35 + 0.9 * fuzz) * amb * vec3(0.95, 0.98, 1.0);
+  col += (alb * 0.8 + 0.1) * fres * pow(rimLight, 2.0) * (0.6 + 1.6 * fuzz) * (0.5 + 0.5 * amb) * vec3(1.0, 0.86, 0.62) * 1.5;
   // specular: broad on fur, tight on wet or hard skin
   vec3 H = normalize(L + V);
   float ndh = clamp(dot(nb, H), 0.0, 1.0);

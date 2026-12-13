@@ -3,7 +3,7 @@
 import { B, type Pose } from './build';
 import { Mat, type V3 } from './model';
 import { add, ik2, lerp, lerp3, omega, smooth } from './vec';
-import { frame } from './hero';
+import { buildHero, frame, PANDA_WALK, pandaFace } from './hero';
 
 /** points along a smooth curve through `pts` (Catmull-Rom), `n` between each pair */
 function spline(pts: V3[], n: number): V3[] {
@@ -67,6 +67,8 @@ export function buildPenguin(b: B, p: Pose, Lpx: number): void {
   b.ell(hp(-0.5 * hr, 0.05 * hr, 0), hp(0.6 * hr, 0.0, 0), 0.95 * hr, 0.9 * hr, Mat.Body, 3);
   // the golden patches behind the cheeks
   for (const z of [1, -1]) b.ell(hp(-0.4 * hr, -0.2 * hr, z * 0.8 * hr), hp(-0.7 * hr, -1.0 * hr, z * 0.85 * hr), 0.35 * hr, 0.2 * hr, Mat.Accent, 1.5);
+  // the yellow-orange bib on the upper chest, fading into the white
+  b.ell([0.095 * L, y(0.46), sway], [0.115 * L + lean, y(0.62), sway], 0.07 * L, 0.06 * L, Mat.Accent, 1.5);
   // the long bill: a dark ridge above, an orange stripe along the lower half
   const bl = 1.8 * hr;
   b.cap(hp(0.5 * hr, -0.05 * hr, 0), hp(0.5 * hr + bl, -0.4 * hr, 0), 0.38 * hr, 0.11 * hr, Mat.Dark, 0.6);
@@ -143,7 +145,43 @@ export function buildFlamingo(b: B, p: Pose, Lpx: number): void {
   void add;
 }
 
+/** The giant panda: walks on four legs, but sits upright on its haunches (idle, eating bamboo, sleeping) like in the zoo. */
+export function buildPanda(b: B, p: Pose, Lpx: number): void {
+  if (p.name === 'walk') { buildHero(b, PANDA_WALK, p, Lpx); return; }
+  const L = Lpx;
+  const eat = p.name === 'eat', sleep = p.name === 'sleep';
+  const breath = Math.sin(p.t * 2.0 + p.seed * 6) * 0.5 + 0.5;
+  const turn = p.name === 'idle' && p.t > 0 ? Math.sin((Math.PI * p.t) / 2) : 0;
+  const lean = sleep ? 0.05 * L : 0;
+  // the big round haunches on the ground and a body leaning back against them
+  b.ell([-0.1 * L, 0.13 * L, 0], [0.03 * L, 0.13 * L, 0], 0.17 * L, 0.13 * L, Mat.Body, 6);
+  b.ell([-0.06 * L, 0.18 * L, 0], [0.07 * L + lean, 0.4 * L, 0], 0.175 * L, 0.155 * L * (1 + breath * 0.01), Mat.Body, 6);
+  b.ell([-0.01 * L, 0.2 * L, 0], [0.09 * L + lean, 0.36 * L, 0], 0.15 * L, 0.15 * L, Mat.Body, 3);
+  // the hind legs stretched out in front, black, with the soles turned up
+  for (const z of [1, -1]) {
+    b.cap([-0.01 * L, 0.1 * L, z * 0.13 * L], [0.15 * L, 0.06 * L, z * 0.12 * L], 0.08 * L, 0.055 * L, Mat.Accent, 3);
+    b.ell([0.14 * L, 0.06 * L, z * 0.12 * L], [0.22 * L, 0.08 * L, z * 0.115 * L], 0.05 * L, 0.05 * L, Mat.Accent, 1.5);
+  }
+  // the arms: resting on the belly, or lifting a bamboo stem to the mouth when eating
+  const head: V3 = [0.11 * L + lean, 0.55 * L - (sleep ? 0.04 * L : 0), 0];
+  for (const z of [1, -1]) {
+    const sh: V3 = [0.06 * L + lean, 0.38 * L, z * 0.155 * L];
+    const paw: V3 = eat ? [0.17 * L, 0.45 * L + Math.sin(p.t * 6 + z) * 0.01 * L, z * 0.07 * L] : [0.14 * L, 0.24 * L, z * 0.09 * L];
+    const el: V3 = eat ? [0.1 * L, 0.3 * L, z * 0.19 * L] : [0.08 * L, 0.26 * L, z * 0.2 * L];
+    b.cap(sh, el, 0.075 * L, 0.06 * L, Mat.Accent, 3);
+    b.cap(el, paw, 0.06 * L, 0.05 * L, Mat.Accent, 2);
+    b.ball(paw, 0.05 * L, Mat.Accent, 1.5);
+    if (eat && z > 0) b.cap([paw[0] - 0.02 * L, paw[1] - 0.12 * L, paw[2]], [paw[0] + 0.12 * L, paw[1] + 0.07 * L, 0.0], 0.012 * L + 0.3, 0.012 * L + 0.3, Mat.Body2, 0.2);
+  }
+  // neck and head
+  b.ball([0.09 * L + lean, 0.46 * L, 0], 0.115 * L, Mat.Body, 5);
+  const fr = frame(head, 0.75 + turn * 0.3, eat ? -0.2 : sleep ? -0.45 : -0.08);
+  const jaw = eat ? (Math.sin(p.t * 7) * 0.5 + 0.5) * 0.8 : 0;
+  pandaFace(b, fr, 0.115 * L, jaw, sleep || (p.name === 'idle' && p.t < 0));
+}
+
 export const HERO_BIRDS: Record<string, (b: B, p: Pose, L: number) => void> = {
   'emperor-penguin': buildPenguin,
   'greater-flamingo': buildFlamingo,
+  'giant-panda': buildPanda,
 };

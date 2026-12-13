@@ -74,6 +74,7 @@ function patternFor(id: string, c1: string, c2: string): PatternDef {
   else if (h('mamba-no')) kind = Pat.None;
   else if (h('boomslang')) kind = Pat.None;
   else if (h('orca')) kind = Pat.Saddle;
+  else if (id === 'giant-panda') { kind = 11; scale = 7; col = '#1a1a1c'; return { kind, scale, contrast: 4.6, seed, col }; }
   return { kind, scale, contrast, seed, col };
 }
 
@@ -128,14 +129,15 @@ export function sceneFor(sp: Look, pose: Pose): Scene {
   else if (m.k === 'swim') buildSwim(b, m.q, po, p.L);
   else if (m.k === 'crawl') buildCrawl(b, m.q, po, p.L);
   else buildMisc(b, m.q, po, p.L);
-  return { prims: b.prims, mats: p.mats, pattern: p.pattern, eyeCol: p.eyeCol, belly: p.belly, gloss: p.gloss, gain: p.gain };
+  const pattern = sp.id === 'giant-panda' && pose.name !== 'walk' ? { ...p.pattern, kind: 12, scale: 0.35 * p.L, contrast: 0.09 * p.L } : p.pattern;
+  return { prims: b.prims, mats: p.mats, pattern, eyeCol: p.eyeCol, belly: p.belly, gloss: p.gloss, gain: p.gain };
 }
 
 /** The palettes of the hero animals: natural tones (the data's colours are a starting point), a pale belly and a darker accent. */
 function heroMats(id: string, mats: MatDef[], c1: string, c2: string): void {
   const fur = (m: MatDef, col: string, o: Partial<MatDef> = {}): MatDef => ({ ...m, col, ...o });
   if (id === 'african-lion') {
-    mats[0] = fur(mats[0], '#c8985a'); mats[1] = fur(mats[1], '#ecd8b2'); mats[2] = fur(mats[2], '#7a4e22', { bump: 0.3 }); mats[3] = fur(mats[3], '#2a1a10');
+    mats[0] = fur(mats[0], '#c8985a'); mats[1] = fur(mats[1], '#ecd8b2'); mats[2] = fur(mats[2], '#5a3518', { bump: 0.3 }); mats[3] = fur(mats[3], '#1c110a', { surf: Surf.Fur, bump: 0.3, gloss: 0.2, fuzz: 0.9 });
   } else if (id === 'siberian-tiger') {
     mats[0] = fur(mats[0], '#dc8a2a'); mats[1] = fur(mats[1], '#f6efe2'); mats[2] = fur(mats[2], '#24180f'); mats[3] = fur(mats[3], '#241a14');
   }
@@ -150,9 +152,14 @@ function heroMats(id: string, mats: MatDef[], c1: string, c2: string): void {
   } else if (id === 'white-rhino') {
     mats[0] = fur(mats[0], '#9a9188'); mats[1] = fur(mats[1], '#b9a99b'); mats[3] = fur(mats[3], '#3c3631'); mats[2] = fur(mats[2], '#6e655d');
   }
-  else if (id === 'emperor-penguin') {
+  else if (id === 'giant-panda') {
+    mats[0] = fur(mats[0], '#f6f5f0', { bump: 0.3 }); mats[1] = fur(mats[1], '#f1efe8'); mats[2] = fur(mats[2], '#1a1a1c', { bump: 0.3, fuzz: 0.9 }); mats[3] = fur(mats[3], '#111113');
+    mats[5] = fur(mats[5], '#efe6cf'); mats[7] = fur(mats[7], '#86ad4e', { surf: Surf.Smooth, bump: 0, gloss: 0.4, fuzz: 0 });
+  } else if (id === 'springbok') {
+    mats[0] = fur(mats[0], '#c98a48'); mats[1] = fur(mats[1], '#f5eddc'); mats[2] = fur(mats[2], '#4f2d16'); mats[3] = fur(mats[3], '#241812', { gloss: 0.5 });
+  } else if (id === 'emperor-penguin') {
     mats[0] = fur(mats[0], '#262b38', { surf: Surf.Feathers, bump: 0.12, gloss: 0.3, fuzz: 0.4 }); mats[1] = fur(mats[1], '#fffaf0', { surf: Surf.Feathers, bump: 0.1, gloss: 0.25, fuzz: 0.4 });
-    mats[2] = fur(mats[2], '#f0a93a', { surf: Surf.Smooth, bump: 0, gloss: 0.35, fuzz: 0 }); mats[3] = fur(mats[3], '#17181d', { gloss: 0.5 });
+    mats[2] = fur(mats[2], '#f2b43a', { surf: Surf.Smooth, bump: 0, gloss: 0.35, fuzz: 0 }); mats[3] = fur(mats[3], '#17181d', { gloss: 0.5 });
   } else if (id === 'greater-flamingo') {
     mats[0] = fur(mats[0], '#f2a2b2', { surf: Surf.Feathers, bump: 0.12, gloss: 0.3, fuzz: 0.4 }); mats[1] = fur(mats[1], '#f7b9c4', { surf: Surf.Feathers, bump: 0.12, gloss: 0.3, fuzz: 0.4 });
     mats[2] = fur(mats[2], '#d8607a', { surf: Surf.Smooth, bump: 0, gloss: 0.4, fuzz: 0 }); mats[3] = fur(mats[3], '#1b1214', { gloss: 0.5 });
