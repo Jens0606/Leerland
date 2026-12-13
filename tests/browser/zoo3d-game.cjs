@@ -32,7 +32,18 @@ fs.mkdirSync(dir, { recursive: true });
     for (const [name, x, y, z] of views) {
       await api(`A.camera(${x}, ${y}, ${z})`);
       const waitMs = Number(process.env.WAIT || 4000);
-      await sleep(waitMs);
+      // wait until every sprite in view is a finished 3D one: nothing queued and no new render for a few polls
+      const t0 = Date.now();
+      let calm = 0, lastR = -1;
+      await sleep(3000);
+      while (Date.now() - t0 < waitMs && calm < 3) {
+        await sleep(2500);
+        const z = await page.evaluate(() => window.__zoo3d && window.__zoo3d());
+        const r = z && z.perf ? z.perf.renders : 0;
+        calm = z && z.info.queued === 0 && r === lastR ? calm + 1 : 0;
+        lastR = r;
+      }
+      await sleep(1500);
       await page.evaluate(() => document.querySelectorAll('.zoo-toast, .zoo-banner').forEach((e) => e.remove()));
       n++;
       await page.screenshot({ path: `${dir}/${w}-${String(n).padStart(2, '0')}-${name}.png` });

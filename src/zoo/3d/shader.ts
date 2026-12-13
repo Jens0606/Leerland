@@ -519,7 +519,10 @@ void main() {
   col = pow(clamp(col, 0.0, 1.0), vec3(1.0 / 2.0));
   // a little extra saturation: the game is bright
   float lum = dot(col, vec3(0.3, 0.59, 0.11));
-  col = mix(vec3(lum), col, 1.12);
+  col = mix(vec3(lum), col, 1.22);
+  // a gentle S-curve for contrast and a warm cast in the lights, like a low late sun
+  col = mix(col, col * col * (3.0 - 2.0 * col), 0.35);
+  col *= mix(vec3(1.0), vec3(1.04, 1.0, 0.94), lum);
   outColor = vec4(col * cover, cover);
 }
 `.replace(/ctrl\(([^)]*)\)/g, 'clamp($1, 0.0, 1.0)');

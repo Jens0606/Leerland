@@ -14,7 +14,7 @@
   const pen = (x0, terr, gate) => { ground(terr, x0, 0, x0 + 7, 5); fence('wood', x0 - 1, -1, x0 + 8, 6, gate ?? [x0 + 3, -1]); };
   pen(8, 'savanna'); put('tree-acacia', 10, 1); buy('african-lion', 10, 2, 2); buy('siberian-tiger', 13, 3, 1);
   pen(19, 'savanna'); put('tree-baobab', 22, 1); buy('african-elephant', 21, 2, 2);
-  pen(30, 'savanna'); put('tree-acacia', 31, 1); buy('giraffe', 32, 2, 2); buy('plains-zebra', 33, 3, 4);
+  pen(30, 'savanna'); put('tree-acacia', 31, 1); buy('giraffe', 32, 2, 2); buy('plains-zebra', 33, 3, 3); buy('springbok', 34, 1, 3);
   pen(41, 'savanna'); ground('water', 44, 3, 47, 5); buy('hippo', 43, 2, 2); buy('white-rhino', 45, 1, 1);
   pen(52, 'wetland'); ground('water', 54, 2, 58, 4); buy('greater-flamingo', 55, 1, 5);
   pen(63, 'snow'); ground('ice', 64, 1, 68, 5); buy('emperor-penguin', 65, 2, 5);
