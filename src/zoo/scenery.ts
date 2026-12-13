@@ -47,10 +47,38 @@ const ARTS: Record<string, Art> = {
   dead: { w: 90, h: 90, ox: 45, oy: 62, draw: (g) => (DECOR['tree-dead'].draw(g, 0)), shadow: 0.6 },
 };
 
-const spr = (name: string, v: number): Sprite | null => {
+const trimmed = new Map<string, Sprite | null>();
+/** The cached picture of a prop, cut down to the pixels that are painted (stamping big empty margins costs as much as paint). */
+const spr = (name: string, v: number, wildSc = false): Sprite | null => {
   const a = ARTS[name];
   if (!a) return null;
-  return sprite(`prop:${name}:${v}`, a.w, a.h, a.ox, a.oy, (g) => a.draw(g, v, 0));
+  const k = `${name}:${v}:${wildSc ? 1 : 0}`;
+  const hit = trimmed.get(k);
+  if (hit !== undefined) return hit;
+  const sc = wildSc ? 1 : 1.5;
+  const full = sprite(`prop:${k}`, a.w, a.h, a.ox, a.oy, (g) => a.draw(g, v, 0), sc);
+  let out: Sprite | null = full;
+  if (full && typeof document !== 'undefined') {
+    try {
+      const g0 = full.c.getContext('2d', { willReadFrequently: true });
+      const W = full.c.width;
+      const H = full.c.height;
+      const d = g0 ? g0.getImageData(0, 0, W, H).data : null;
+      if (d) {
+        let x0 = W, y0 = H, x1 = -1, y1 = -1;
+        for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (d[(y * W + x) * 4 + 3] > 6) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+        if (x1 >= x0) {
+          const c = document.createElement('canvas');
+          c.width = x1 - x0 + 1;
+          c.height = y1 - y0 + 1;
+          c.getContext('2d')?.drawImage(full.c, -x0, -y0);
+          out = { c, ox: full.ox - x0 / sc, oy: full.oy - y0 / sc, w: c.width / sc, h: c.height / sc };
+        }
+      }
+    } catch { out = full; }
+  }
+  trimmed.set(k, out);
+  return out;
 };
 
 /** Which art goes with the ground of an enclosure: [art, weight] lists for big things and small things. */
@@ -270,15 +298,11 @@ function propShadow(g: G, p: Prop, name: string, v: number, sp: Sprite, c: { x: 
   }
 }
 
-function stampProp(g: G, p: Prop, c: { x: number; y: number }): void {
-  const sp = spr(p.art, p.v);
+function stampProp(g: G, p: Prop, c: { x: number; y: number }, wildSc = false): void {
+  const sp = spr(p.art, p.v, wildSc);
   if (!sp) return;
   const k = p.sc;
-  g.save();
-  g.translate(c.x, c.y);
-  g.scale(p.flip && ARTS[p.art]?.shadow !== 1 ? -k : k, k);
-  g.drawImage(sp.c, -sp.ox, -sp.oy, sp.w, sp.h);
-  g.restore();
+  g.drawImage(sp.c, c.x - sp.ox * k, c.y - sp.oy * k, sp.w * k, sp.h * k);
 }
 
 const onScreen = (c: { x: number; y: number }, px: View, pad = 90): boolean => c.x > px.x0 - pad && c.x < px.x1 + pad && c.y > px.y0 - pad * 0.7 && c.y < px.y1 + pad * 2;
@@ -333,7 +357,7 @@ export function sceneryPieces(g: G, o: { zoo: Zoo; L: Layout; px: View; v: View;
       for (const p of list) {
         const c = toIso(p.x, p.y);
         if (!onScreen(c, px)) continue;
-        out.push({ d: p.x + p.y, f: () => stampProp(g, p, c) });
+        out.push({ d: p.x + p.y, f: () => stampProp(g, p, c, true) });
       }
     }
   }

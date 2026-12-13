@@ -51,7 +51,7 @@ fs.mkdirSync(dir, { recursive: true });
       await sleep(400);
       await shot(name);
     }
-    if (process.env.ZOO_ONLY) { for (const zz of [0.9]) { await api(`A.camera(18, 2, ${zz})`); console.log('zoom', zz, (await api('A.bench(15)')).toFixed(1), 'ms'); } await app.browser.close(); return; }
+    if (process.env.ZOO_ONLY) { for (const zz of [0.9]) { await api(`A.camera(18, 2, ${zz})`); await api('A.bench(25)'); await page.evaluate(() => { window.__prof = {}; }); console.log('zoom', zz, (await api('A.bench(15)')).toFixed(1), 'ms', JSON.stringify(await page.evaluate(() => Object.fromEntries(Object.entries(window.__prof).map(([k, v]) => [k, Math.round(v / 15 * 10) / 10]))))); } await app.browser.close(); return; }
     // the menus, as a child would open them
     await api('A.camera(11, 2, 1.2)');
     const menuShot = async (cat, name) => {
