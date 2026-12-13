@@ -277,11 +277,14 @@ const POSE_OF: Record<string, PersonPose> = {
 /** People are drawn a little bigger than life so that a face can be read. */
 export const PEOPLE_SCALE = 1.2;
 
+const ANIMAL_K = 1.22;
 const animalLook = (sp: Species): AnimalLook => sp;
 
 /** An animal in a pose at a moment: stamped from a small cache of frames (12 a cycle of a step, a few for the rest) with a soft outline and rim light, else drawn live. `under` is the picture inside the water of a tank: no ripples. */
 function drawAnimalCached(g: CanvasRenderingContext2D, sp: Species, pose: 'idle' | 'walk' | 'eat' | 'sleep', t: number, x: number, y: number, scale: number, flip: boolean, live: boolean, res: number, id: number, under = false): void {
   const look = animalLook(sp);
+  // animals are drawn a fifth bigger than their art (the creatures are what a child comes to see)
+  scale *= ANIMAL_K;
   const art = (gg: CanvasRenderingContext2D, fr: { pose: 'idle' | 'walk' | 'eat' | 'sleep'; t: number }, ax: number, ay: number, sc: number, fl: boolean): void => {
     WET.under = under;
     try { drawAnimal(gg, look, fr, ax, ay, sc, fl); } finally { WET.under = false; }
@@ -313,7 +316,7 @@ function drawAnimalCached(g: CanvasRenderingContext2D, sp: Species, pose: 'idle'
   const my = (b.y1 - b.y0) * 0.35 + 8;
   const x0 = Math.floor(b.x0 - mx);
   const y0 = Math.floor(b.y0 - my);
-  const sp2 = lruPic(`animal${under ? 'u' : ''}:${sp.id}:${pose}:${f}:${res}`, Math.ceil(b.x1 + mx - x0), Math.ceil(b.y1 + my - y0), -x0, -y0, res, (gg) => art(gg, { pose, t: tq }, 0, 0, 1, false), 900);
+  const sp2 = lruPic(`animal${under ? 'u' : ''}:${sp.id}:${pose}:${f}:${res}`, Math.ceil(b.x1 + mx - x0), Math.ceil(b.y1 + my - y0), -x0, -y0, res * ANIMAL_K, (gg) => art(gg, { pose, t: tq }, 0, 0, 1, false), 900, true);
   if (!sp2) {
     art(g, { pose, t }, x, y, scale, flip);
     return;
@@ -689,12 +692,12 @@ export function renderZoo(g: CanvasRenderingContext2D, s: Scene, dpr: number): v
       // a look round now and then while standing
       const turn = pose === 'idle' && Math.floor(s.t / 7 + a.id * 0.37) % 5 === 0 && (s.t / 7 + a.id * 0.37) % 1 > 0.35;
       const hop = habit.play && pose !== 'walk' ? Math.abs(Math.sin(s.t * 5 + a.id)) * 3 * sc : 0;
-      if (!far && blobs++ < 90) blobShadow(g, c.x, c.y, (6 + sp.size * 6) * sc, (10 + sp.size * 9) * sc, sun);
+      if (!far && blobs++ < 90) blobShadow(g, c.x, c.y, (6 + sp.size * 6) * sc * 1.2, (10 + sp.size * 9) * sc * 1.2, sun);
       drawAnimalCached(g, sp, pose, s.t + a.id * 0.37, c.x, c.y - hop, sc, a.dir < 0 !== turn, cam.zoom > 2, res, a.id);
       if (s.selected?.type === 'animal' && s.selected.id === a.id) ring(g, c.x, c.y, 16 + sp.size * 3, '#ffeb3b');
       if (a.name && !far && (cam.zoom >= 1.2 || (s.selected?.type === 'animal' && s.selected.id === a.id))) label(g, c.x, c.y + 14, a.name, '#6a4b1e');
       // an animal shows only two bars (health and happiness), no mood pictures: always when zoomed in, else when it needs care
-      if (!far && (cam.zoom >= 1.1 || a.health < 60 || a.happy < 40 || a.ill || (s.selected?.type === 'animal' && s.selected.id === a.id))) animalBars(g, a, c.x, c.y - 20 - sp.size * 9);
+      if (!far && (cam.zoom >= 1.1 || a.health < 60 || a.happy < 40 || a.ill || (s.selected?.type === 'animal' && s.selected.id === a.id))) animalBars(g, a, c.x, c.y - 22 - sp.size * 11);
       if (!far && fancy()) animalFx(a, sp.size, c, pose, habit, s.t, zoo);
     } });
   }
