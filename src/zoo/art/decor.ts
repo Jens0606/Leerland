@@ -3,6 +3,7 @@
 // footprint on the ground (drawDecor moves it there), so a 1 by 1 tile thing
 // stands at (0, 0) and its footprint is the diamond around it.
 import { TANK_DECOR } from './tank-decor';
+import * as F from './flora';
 import { type Ctx, type Pt, P, ball, blob, box, colours, curve, cylinderAt, ground, oval, poly, shade, shadowAt, stroke, taper } from './kit';
 
 export interface DecorDef {
@@ -15,108 +16,6 @@ const BARK = '#7b4e2b';
 
 function trunkShadow(ctx: Ctx, r: number): void {
   shadowAt(ctx, 2, 1, r, r * 0.42, 0.22);
-}
-
-/** A crown of leaves in layers: a dark mass behind, the clusters in the middle, lighter clusters and leaf flecks where the sun hits. */
-function crown(ctx: Ctx, clusters: ReadonlyArray<readonly [number, number, number, number]>, green: string, big = 1): void {
-  // the dark underside and the clusters that sit behind
-  for (const [x, y, r] of clusters) ball(ctx, (x + 1.5) * big, (y + 3) * big, r * big * 0.98, shade(green, 0.62), 0);
-  for (const [x, y, r, s] of clusters) ball(ctx, x * big, y * big, r * big, shade(green, s), 0.1);
-  // lit tops
-  for (const [x, y, r, s] of clusters) {
-    ctx.save();
-    ctx.beginPath();
-    ctx.arc(x * big, y * big, r * big, 0, Math.PI * 2);
-    ctx.clip();
-    ball(ctx, (x - r * 0.28) * big, (y - r * 0.38) * big, r * big * 0.62, shade(green, Math.min(1.34, s + 0.3)), 0);
-    ctx.restore();
-  }
-  // leaf flecks
-  let k = 0;
-  for (const [x, y, r] of clusters) {
-    for (let i = 0; i < 3; i++) {
-      k++;
-      const a = (k * 2.4) % (Math.PI * 2);
-      const d = r * (0.25 + ((k * 37) % 50) / 100);
-      oval(ctx, (x + Math.cos(a) * d) * big, (y - Math.abs(Math.sin(a)) * d * 0.9) * big, 2.4 * big, 1.1 * big, shade(green, 1.45), a, false);
-    }
-  }
-}
-
-function oak(ctx: Ctx, green = '#3f9b3b', trunk = BARK, big = 1): void {
-  trunkShadow(ctx, 20 * big);
-  taper(ctx, [0, 0], [0, -20 * big], 8 * big, 5 * big, trunk);
-  taper(ctx, [2.5 * big, -1], [2.2 * big, -17 * big], 2.2 * big, 1.6 * big, shade(trunk, 0.72));
-  stroke(ctx, [[0, -14 * big], [-9 * big, -26 * big]], trunk, 3);
-  stroke(ctx, [[0, -16 * big], [8 * big, -25 * big]], trunk, 2.4);
-  crown(ctx, [[-12, -30, 12, 0.86], [12, -29, 12, 0.82], [0, -41, 15, 0.98], [-5, -26, 11, 0.9], [8, -24, 10, 0.78]], green, big);
-}
-
-function baobab(ctx: Ctx): void {
-  trunkShadow(ctx, 22);
-  blob(ctx, [[-7, -52], [-13, -30], [-17, -6], [-13, 1], [0, 3], [13, 1], [17, -6], [13, -30], [7, -52]], '#a88a68', 'rgba(60,40,20,0.35)');
-  for (const x of [-9, -3, 4, 10]) stroke(ctx, [[x, -4], [x * 0.7, -44]], 'rgba(80,55,30,0.35)', 1.2);
-  for (const [dx, dy] of [[-16, -64], [-6, -72], [6, -70], [16, -62]] as const) { stroke(ctx, [[dx * 0.2, -50], [dx, dy + 4]], '#a88a68', 4); ball(ctx, dx, dy, 9, '#6aa840', 0.1); }
-  ball(ctx, 0, -76, 8, '#78b84c', 0.1);
-}
-
-function acacia(ctx: Ctx): void {
-  trunkShadow(ctx, 26);
-  curve(ctx, [[0, 0], [2, -16], [-4, -30], [-2, -40]], '#6a4a2a', 5);
-  stroke(ctx, [[-3, -32], [-16, -40]], '#6a4a2a', 3);
-  stroke(ctx, [[-2, -34], [14, -42]], '#6a4a2a', 3);
-  for (const [x, y, rx, ry, s] of [[-14, -42, 15, 5, 0.85], [14, -45, 16, 5, 0.9], [0, -50, 22, 7, 1]] as const) { oval(ctx, x, y, rx, ry, shade('#6aae3e', s)); oval(ctx, x - 2, y - 2, rx * 0.75, ry * 0.6, shade('#7ec04c', s)); }
-}
-
-function palm(ctx: Ctx, t: number): void {
-  trunkShadow(ctx, 20);
-  const sway = Math.sin(t * 1.2) * 1.2;
-  const top: Pt = [8 + sway, -52];
-  curve(ctx, [[0, 0], [-2, -22], [3, -38], top], '#9a7448', 5);
-  for (let i = 0; i < 6; i++) stroke(ctx, [[-1 + i * 0.3, -8 - i * 7], [3 + i * 0.3, -9 - i * 7]], 'rgba(60,40,20,0.35)', 1);
-  const fronds = [[-26, 4], [-18, -10], [-6, -16], [8, -16], [20, -10], [28, 4], [-22, 14], [24, 14]];
-  for (const [dx, dy] of fronds) {
-    const e: Pt = [top[0] + dx + sway * 0.6, top[1] + dy];
-    curve(ctx, [top, [top[0] + dx * 0.5, top[1] + Math.min(dy, 0) - 8], e], '#3a9a4a', 3.2);
-    curve(ctx, [top, [top[0] + dx * 0.5, top[1] + Math.min(dy, 0) - 8], e], '#58b85a', 1.2);
-  }
-  ball(ctx, top[0] - 2, top[1] + 3, 2.4, '#6a4a22', 0.2);
-  ball(ctx, top[0] + 2, top[1] + 4, 2.4, '#6a4a22', 0.2);
-}
-
-function pine(ctx: Ctx, snow = false): void {
-  trunkShadow(ctx, 18);
-  poly(ctx, [[-2.5, 0], [2.5, 0], [2, -12], [-2, -12]], '#6b4524');
-  for (const [i, w] of [[0, 17], [1, 14], [2, 11], [3, 7]] as const) {
-    const bot = -8 - i * 12;
-    const top = bot - 20;
-    poly(ctx, [[-w, bot], [w, bot], [0, top]], i % 2 ? '#2f7d3c' : '#2a6f37');
-    poly(ctx, [[0, bot], [w, bot], [0, top]], 'rgba(0,0,0,0.14)');
-    if (snow) { poly(ctx, [[-w * 0.55, bot - 9], [0, top], [w * 0.55, bot - 9], [w * 0.3, bot - 6], [0, bot - 10], [-w * 0.3, bot - 6]], '#f4f8fc'); }
-  }
-}
-
-function birch(ctx: Ctx): void {
-  trunkShadow(ctx, 17);
-  curve(ctx, [[0, 0], [1, -18], [-1, -34]], '#f0ece4', 5);
-  for (const y of [-6, -13, -20, -27]) stroke(ctx, [[-2, y], [1.5, y - 1]], '#2a2a28', 1.4);
-  crown(ctx, [[-9, -40, 10, 0.9], [9, -41, 10, 0.85], [0, -50, 12, 1], [-3, -36, 9, 0.95]], '#8acc5a');
-}
-
-function willow(ctx: Ctx, t: number): void {
-  trunkShadow(ctx, 24);
-  curve(ctx, [[0, 0], [-2, -16], [2, -32]], '#6a5030', 6);
-  ball(ctx, 0, -38, 18, '#6ab048', 0.1);
-  for (let i = -5; i <= 5; i++) { const sw = Math.sin(t * 1.5 + i) * 1.2; curve(ctx, [[i * 3.4, -40 + Math.abs(i) * 1.5], [i * 4.2 + sw, -26], [i * 4.4 + sw * 1.5, -8 + Math.abs(i)]], i % 2 ? '#5aa040' : '#78bc54', 1.8); }
-}
-
-function jungleTree(ctx: Ctx): void {
-  trunkShadow(ctx, 26);
-  taper(ctx, [0, 0], [0, -38], 11, 7, '#5a3a22');
-  stroke(ctx, [[-4, -2], [-12, 2]], '#5a3a22', 4); stroke(ctx, [[4, -2], [12, 2]], '#5a3a22', 4);
-  for (const [x, y, r, s] of [[-16, -46, 14, 0.8], [16, -46, 14, 0.78], [0, -58, 18, 0.9], [-8, -40, 12, 0.85], [9, -38, 12, 0.7]] as const) ball(ctx, x, y, r, shade('#2f8a3a', s), 0.1);
-  for (const x of [-18, -8, 6, 17]) curve(ctx, [[x, -38], [x + 2, -26], [x - 1, -14]], '#4a9a38', 1.6);
-  for (const [x, y] of [[-8, -60], [8, -52], [-14, -44]] as const) ball(ctx, x, y, 2.4, '#e8442a', 0);
 }
 
 function bamboo(ctx: Ctx, t: number): void {
@@ -146,30 +45,9 @@ function deadTree(ctx: Ctx): void {
   for (const [x1, y1, x2, y2] of [[0, -20, -14, -34], [0, -26, 12, -40], [-8, -29, -18, -32], [6, -33, 16, -34], [1, -36, -3, -48]] as const) stroke(ctx, [[x1, y1], [x2, y2]], c, 2.6);
 }
 
-function bush(ctx: Ctx, flowers = false): void {
-  shadowAt(ctx, 0, 2, 17, 7, 0.2);
-  for (const [x, y, r, s] of [[-9, -6, 9, 0.85], [9, -6, 9, 0.8], [0, -10, 11, 1], [-3, -4, 9, 0.9], [6, -3, 8, 0.82]] as const) ball(ctx, x, y, r, shade('#4aa045', s), 0.1);
-  if (flowers) for (const [x, y, c] of [[-8, -10, '#e8442a'], [3, -17, '#f2c22a'], [10, -8, '#f08ab0'], [-2, -6, '#fff'], [-12, -3, '#9a4ac8']] as const) ball(ctx, x, y, 2.2, c, 0.2);
-}
-
 function hedge(ctx: Ctx): void {
   box(ctx, -0.45, -0.45, 0.9, 0.9, 14, colours('#3f9040'));
   for (const [x, y] of [[-6, -22], [4, -20], [12, -16], [-14, -17]] as const) ball(ctx, x, y + 6, 4, '#58b050', 0.1);
-}
-
-function rock(ctx: Ctx, s = 1, tone = '#9a958c'): void {
-  shadowAt(ctx, 1, 1, 14 * s, 6 * s, 0.22);
-  blob(ctx, [[-13 * s, -1], [-11 * s, -10 * s], [-3 * s, -16 * s], [7 * s, -14 * s], [14 * s, -6 * s], [13 * s, 0], [0, 3]], tone, 'rgba(40,40,40,0.3)');
-  poly(ctx, [[-3 * s, -16 * s], [7 * s, -14 * s], [14 * s, -6 * s], [4 * s, -6 * s]], shade(tone, 1.2));
-  poly(ctx, [[4 * s, -6 * s], [14 * s, -6 * s], [13 * s, 0], [0, 3], [2 * s, -4 * s]], shade(tone, 0.78));
-  stroke(ctx, [[-6 * s, -6 * s], [-1 * s, -3 * s]], 'rgba(0,0,0,0.2)', 1);
-}
-
-function boulders(ctx: Ctx): void {
-  ctx.save(); ctx.translate(-14, -6); rock(ctx, 1.5, '#8e8a82'); ctx.restore();
-  ctx.save(); ctx.translate(16, 4); rock(ctx, 1.2, '#a09a90'); ctx.restore();
-  ctx.save(); ctx.translate(-2, 12); rock(ctx, 0.9, '#9a958c'); ctx.restore();
-  ctx.save(); ctx.translate(8, -12); rock(ctx, 1.0, '#7e7a74'); ctx.restore();
 }
 
 function cliff(ctx: Ctx): void {
@@ -489,25 +367,25 @@ function termiteMound(ctx: Ctx): void {
 const mk = (w: number, d: number, draw: (ctx: Ctx, t: number) => void): DecorDef => ({ w, d, draw });
 
 export const DECOR: Record<string, DecorDef> = {
-  'tree-oak': mk(1, 1, (c) => oak(c)),
-  'tree-baobab': mk(1, 1, baobab),
-  'tree-acacia': mk(1, 1, acacia),
-  'tree-palm': mk(1, 1, palm),
-  'tree-pine': mk(1, 1, (c) => pine(c)),
-  'tree-birch': mk(1, 1, birch),
-  'tree-willow': mk(1, 1, willow),
-  'tree-jungle': mk(1, 1, jungleTree),
-  'tree-snowpine': mk(1, 1, (c) => pine(c, true)),
+  'tree-oak': mk(1, 1, (c) => F.oak(c)),
+  'tree-baobab': mk(1, 1, F.baobab),
+  'tree-acacia': mk(1, 1, (c) => F.acacia(c)),
+  'tree-palm': mk(1, 1, (c, t) => F.palm(c, t)),
+  'tree-pine': mk(1, 1, (c) => F.pine(c)),
+  'tree-birch': mk(1, 1, F.birch),
+  'tree-willow': mk(1, 1, (c, t) => F.willow(c, t)),
+  'tree-jungle': mk(1, 1, F.jungleTree),
+  'tree-snowpine': mk(1, 1, (c) => F.pine(c, true)),
   'tree-bamboo': mk(1, 1, bamboo),
   'tree-cactus': mk(1, 1, cactus),
   'tree-dead': mk(1, 1, deadTree),
-  'tree-autumn': mk(1, 1, (c) => oak(c, '#e8902a', BARK)),
-  bush: mk(1, 1, (c) => bush(c)),
-  'bush-flowers': mk(1, 1, (c) => bush(c, true)),
+  'tree-autumn': mk(1, 1, (c) => F.oak(c, '#e8902a', BARK, 1.25, 4)),
+  bush: mk(1, 1, (c) => F.bush(c)),
+  'bush-flowers': mk(1, 1, (c) => F.bush(c, true)),
   hedge: mk(1, 1, hedge),
-  'rock-small': mk(1, 1, (c) => rock(c)),
-  'rock-big': mk(1, 1, (c) => rock(c, 1.5, '#8e8a82')),
-  boulders: mk(2, 2, boulders),
+  'rock-small': mk(1, 1, (c) => F.boulder(c, 0.9, '#9a958c', 3)),
+  'rock-big': mk(1, 1, (c) => F.boulder(c, 1.35, '#8e8a82', 5)),
+  boulders: mk(2, 2, (c) => F.outcrop(c)),
   cliff: mk(2, 1, cliff),
   log: mk(1, 1, (c) => log(c)),
   'log-hollow': mk(1, 1, (c) => log(c, true)),

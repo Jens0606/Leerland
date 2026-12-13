@@ -10,7 +10,7 @@ const URL = process.env.LEERLAND_URL || 'http://localhost:4173/Leerland/';
 async function open({ width, height, shots, touch = false }) {
   const browser = await chromium.launch();
   // Movement that never ends (the islands bob on the sea) is switched off, so the test can tap things that would otherwise never stand still.
-  const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 1, hasTouch: touch, reducedMotion: 'reduce' });
+  const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: Number(process.env.DSF || 1), hasTouch: touch, reducedMotion: 'reduce' });
   const page = await context.newPage();
   const problems = [];
   page.on('pageerror', (e) => problems.push(`page error: ${e.message}`));
