@@ -776,7 +776,7 @@ public class AppFlowTest {
                 tap("[data-game=\"build\"]");
                 waitFor("letter tiles", "document.querySelector('.tray:not(.off) .ltile') && L.q", 20_000);
                 String word = need("the word to build", "document.querySelector('.slots').dataset.word");
-                assertEquals("the word is shown pale to copy", String.valueOf(word.length()), get("document.querySelectorAll('.slot .slot-model').length"));
+                assertEquals("the word is not shown pale at step 2 (only step 1, which no grade starts at, copies it)", "0", get("document.querySelectorAll('.slot .slot-model').length"));
                 placeNext(MotionEvent.TOOL_TYPE_FINGER, false);
                 assertEquals("a finger placed the first letter", 1, placed());
                 placeNext(MotionEvent.TOOL_TYPE_STYLUS, true);
