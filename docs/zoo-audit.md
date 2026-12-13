@@ -163,7 +163,31 @@ The missions chain (`missions.ts`) costs roughly $700 to follow (estimated by ha
 * Pictures: `tests/browser/zoo-play.cjs` at both sizes, looked at; fixed along the way: the name chip text was cut, the next-goals rows did not line up,
   the rain was too faint.
 
+### People only walk on paths
+
+Guests and staff used to cross open grass (a step on grass cost 2.6, a step on a path 1). Now only paths, the gate tile and (staff) enclosure gates
+are walkable; see `docs/zoo-design.md`, "Walking". What it did to the economy, same bot (it now lays a path row along the pens and keeps
+the things next to it, off the starter path), 20 activities a day, 14 days, seed 12345:
+
+| | Before | After |
+|---|---|---|
+| Learned | $28000 | $28000 |
+| Guest money (gate + stalls) | $5781 | $5349 |
+| Stars / kinds / animals | 4 / 43 / 49 | 4 / 43 / 48 |
+| Goals paid | $5450 | $5480 |
+| Mood (day 14) | 58 | 41 |
+
+Working: 28000 / 5349 = 5.2 : 1 (was 4.8 : 1), still above the 1.5 target. The mood is lower in the later days because the bot builds
+a lot of things in rows and some stand a few tiles from the path row; a child will do better or worse by hand. Money from guests is about
+8 % lower, the learning side is untouched.
+
+A lesson from the bot: a thing that blocks, placed on a path, takes the path away under it (existing rule). Placed on the starter path, it cut the
+whole zoo off from the gate and every guest was lost (mood 30, shops down by half). The bot now keeps off the starter path; for a child the hints
+(`unreachable`, the meerkat, the "lost" complaints) say so. It would be kinder to forbid placing a solid thing on a path: left as it is.
+
 ### Not verified
+
+* Paths-only walking: a real child laying paths by hand (diagonal-only paths are not joined on purpose; whether children find that fair is not known).
 
 * Real phone: touch feel, the camera share sheet (`navigator.share` with a file) and long-press save were only tested for the code path and the
   picture, not on a device; the share sheet is not available in headless Chromium.

@@ -4,14 +4,15 @@
 import { speciesOf } from './data';
 import { ITEM } from './catalogue';
 import { openAt, phaseOf, shutAt } from './hours';
+import { layoutOf } from './layout';
 import { GM_PER_SEC, type Analysis } from './sim';
 import { nextGoals } from './goals';
 import type { Zoo } from './types';
 import type { MK_SAY } from './text-mk';
 
-export type HintId = 'hello' | 'noAnimals' | 'noToilet' | 'noFood' | 'sick' | 'hungry' | 'sad' | 'litter' | 'pricey' | 'lowMoney' | 'closing' | 'goals' | 'stars' | 'nothing';
+export type HintId = 'hello' | 'noAnimals' | 'noPath' | 'noToilet' | 'noFood' | 'sick' | 'hungry' | 'sad' | 'litter' | 'pricey' | 'lowMoney' | 'closing' | 'goals' | 'stars' | 'nothing';
 export const HINT_TEXT: Record<HintId, keyof typeof MK_SAY> = {
-  hello: 'mkHello', noAnimals: 'mkNoAnimals', noToilet: 'mkNoToilet', noFood: 'mkNoFood', sick: 'mkSick', hungry: 'mkHungry', sad: 'mkSad', litter: 'mkLitter',
+  hello: 'mkHello', noAnimals: 'mkNoAnimals', noPath: 'mkNoPath', noToilet: 'mkNoToilet', noFood: 'mkNoFood', sick: 'mkSick', hungry: 'mkHungry', sad: 'mkSad', litter: 'mkLitter',
   pricey: 'mkPricey', lowMoney: 'mkLowMoney', closing: 'mkClosing', goals: 'mkGoals', stars: 'mkStars', nothing: 'mkNothing',
 };
 export const HINT_IDS = Object.keys(HINT_TEXT) as HintId[];
@@ -37,6 +38,9 @@ export function fitting(zoo: Zoo, an: Analysis, n = 0): HintId[] {
   const out: HintId[] = [];
   const open = phaseOf(zoo) !== 'closed';
   if (!zoo.animals.length) out.push('noAnimals');
+  // an enclosure with animals that no path touches: guests walk only on paths, so nobody can see them
+  const L = layoutOf(zoo);
+  if (L.exhibits.some((e) => an.byEx.get(e.id)?.length && !(L.views.get(e.id)?.length))) out.push('noPath');
   if (zoo.animals.length && !has(zoo, 'toilet')) out.push('noToilet');
   if (zoo.animals.length && !has(zoo, 'food', 'snack', 'drink', 'restaurant')) out.push('noFood');
   if (zoo.animals.some((a) => a.ill) && !zoo.staff.some((s) => s.kind === 'vet')) out.push('sick');

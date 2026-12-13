@@ -27,7 +27,10 @@ export const newStats = (): ZooStats => ({ guestsToday: 0, guestsTotal: 0, incom
 /** A brand new zoo: one block of land, the entrance gate and a short path. */
 export function newZoo(seed = Math.floor(Math.random() * 2 ** 31), _now = 0): Zoo {
   const paths: Zoo['paths'] = {};
-  for (let y = ENTRANCE.y - 1; y >= ENTRANCE.y - 5; y--) paths[key(ENTRANCE.x, y)] = 'dirt';
+  // the gate plaza (three tiles wide: lost guests can stand there) and a short path going away from it. It stops well short of the middle
+  // of the land: the child lays the rest, next to the first enclosure (the first lesson: guests walk only on paths).
+  for (let x = ENTRANCE.x - 1; x <= ENTRANCE.x + 1; x++) paths[key(x, ENTRANCE.y)] = 'dirt';
+  for (let y = ENTRANCE.y - 1; y >= ENTRANCE.y - 3; y--) paths[key(ENTRANCE.x, y)] = 'dirt';
   return {
     v: ZOO_VERSION, seed, rnd: seed >>> 0 || 1, day: 1, minute: 8 * 60, dollars: START_DOLLARS, price: START_PRICE,
     land: ['0,0'], ground: {}, paths, fences: {}, items: [], animals: [], staff: [], visitors: [], litter: {}, nextId: 1, rev: 1,
@@ -145,8 +148,24 @@ function mendUnsafe(raw: unknown, now: number): Zoo {
   }
   // a zoo from before the missions existed that is already going: the tutorial is not for it
   if (num(r.v, 1) < 2 && z.welcomed && (z.animals.length > 0 || z.items.length > 0)) z.noMissions = true;
+  joinGate(z);
   z.v = ZOO_VERSION;
   return z;
+}
+
+/**
+ * Guests only walk on paths, so the gate must touch one: the gate tile is a path, and a zoo with no path anywhere next to the gate
+ * (a save from the days when guests crossed the grass) gets the first piece of path north of it. Nothing else is touched.
+ */
+function joinGate(z: Zoo): void {
+  const free = (x: number, y: number): boolean => {
+    if (z.fences[key(x, y)]) return false;
+    return !z.items.some((i) => { const d = ITEM.get(i.kind); return d?.solid && x >= i.x && x < i.x + d.w && y >= i.y && y < i.y + d.h; });
+  };
+  if (!z.paths[key(ENTRANCE.x, ENTRANCE.y)]) z.paths[key(ENTRANCE.x, ENTRANCE.y)] = 'dirt';
+  let touching = false;
+  for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if ((dx || dy) && z.paths[key(ENTRANCE.x + dx, ENTRANCE.y + dy)]) touching = true;
+  if (!touching && free(ENTRANCE.x, ENTRANCE.y - 1)) z.paths[key(ENTRANCE.x, ENTRANCE.y - 1)] = 'dirt';
 }
 
 /** Whether a stored value looks like a zoo at all (so that a broken one can be given up for the backup). */

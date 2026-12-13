@@ -15,6 +15,9 @@
   path('wood', rect(24, -2, 35, -2));
   path('brick', rect(0, 7, 35, 7));
   path('plaza', rect(2, 10, 8, 10));
+  // people walk only on paths: the west street (the carousel and the playground front on it), and streets to the two tank plans
+  path('stone', rect(0, -9, 0, 7));
+  path('wood', rect(36, -2, 48, -2));
   // aquarium (north row): a tall glass tank of deep sea with decor and reef fish
   ground('ocean', 7, -10, 15, -4); fence('glass', 6, -11, 16, -3, [10, -3]);
   put('coral', 8, -9); put('kelp', 10, -9); put('shipwreck', 12, -8); put('anemone', 14, -5); put('seaweed', 8, -6); put('treasure-chest', 11, -5);

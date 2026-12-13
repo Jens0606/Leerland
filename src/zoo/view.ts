@@ -1165,6 +1165,7 @@ export async function zooScreen(): Promise<Screen> {
       h('p', { class: 'zoo-sub zoo-ex-kind', 'data-kind': ex.kind }, t(EX_KEY[ex.kind])),
       h('p', { class: 'zoo-sub' }, `${ex.tiles.length} ${t('zooTiles')} · ${ex.open.length ? t('zooHasGate') : t('zooNoGate')} · ${ex.shelters ? t('zooHasShelter') : t('zooNoShelter')} · ${ex.water ? t('zooHasWater') : t('zooNoWater')}`),
       all.length ? h('div', {}, ...rows) : h('p', { class: 'panel-note' }, t('zooEmptyEnclosure')),
+      all.length && !(l.views.get(id)?.length) ? h('p', { class: 'panel-note zoo-no-path' }, t('zooNoPathHere')) : null,
       all.length ? h('div', { class: 'dialog-actions zoo-actions' }, feed) : null);
     open!.el.dataset.exhibit = String(id);
   }
@@ -1801,8 +1802,8 @@ export async function zooScreen(): Promise<Screen> {
       mood: summarise(zoo),
       bubbles: zoo.visitors.filter((v) => v.thoughtLeft > 0).length,
       guestList: zoo.visitors.slice(0, 60).map((v) => ({ id: v.id, name: v.name, kind: v.kind, role: v.role, gid: v.gid, face: v.face, mood: Math.round(v.mood), need: topNeed(v), thought: v.thought ?? null, act: actOf(zoo, v), x: v.x, y: v.y })),
-      staff: zoo.staff.map((s) => ({ id: s.id, kind: s.kind, wage: s.wage })),
-      exhibits: l.exhibits.map((e) => ({ id: e.id, tiles: e.tiles.length, gates: e.gates.length, open: e.open.length, shelters: e.shelters, water: e.water })),
+      staff: zoo.staff.map((s) => ({ id: s.id, kind: s.kind, wage: s.wage, x: s.x, y: s.y })),
+      exhibits: l.exhibits.map((e) => ({ id: e.id, tiles: e.tiles.length, gates: e.gates.length, open: e.open.length, views: l.views.get(e.id)?.length ?? 0, shelters: e.shelters, water: e.water })),
       goals: [...zoo.goals],
       hints: [...zoo.hints],
       strike: zoo.strike,

@@ -40,6 +40,7 @@ G('ride', 'Bou ’n pretrit', 'Build a ride', 400, (z) => [tagged(z, 'ride'), 1]
 G('arena', 'Bou ’n skouarena', 'Build a show arena', 1500, (z) => [kinds(z, 'show-arena'), 1]);
 G('trees-10', 'Plant 10 bome', 'Plant 10 trees', 120, (z) => [z.items.filter((i) => ITEM.get(i.kind)?.tag === 'tree').length, 10]);
 G('decor-30', 'Versier jou dieretuin met 30 dinge', 'Decorate your zoo with 30 things', 600, (z) => [z.items.length, 30]);
+G('see-path', 'Bou ’n pad langs ’n hok waar gaste diere kan sien', 'Build a path next to a pen so guests can see the animals', 80, (z, an) => { const L = layoutOf(z); return [L.exhibits.filter((e) => (an.byEx.get(e.id)?.length ?? 0) > 0 && (L.views.get(e.id)?.length ?? 0) > 0).length, 1]; });
 G('path-40', 'Lê 40 stukke pad', 'Lay 40 pieces of path', 100, (z) => [Object.keys(z.paths).length, 40]);
 G('learned-1000', 'Verdien $1 000 met leer', 'Earn $1,000 by learning', 200, (z) => [z.stats.learned, 1000]);
 G('learned-10000', 'Verdien $10 000 met leer', 'Earn $10,000 by learning', 1500, (z) => [z.stats.learned, 10000]);
