@@ -1068,7 +1068,11 @@ function gateFrame(g: CanvasRenderingContext2D, a: { x: number; y: number }, b: 
 /** The gate of the zoo (a 3 by 1 building of the art part) across the entrance tile. */
 function drawEntrance(g: CanvasRenderingContext2D, t: number, def: Item | undefined, zoo: Zoo): void {
   const w = def?.w ?? 3;
-  drawBuilding(g, 'entrance-gate', toIso(ENTRANCE.x + 0.5 - w / 2, ENTRANCE.y).x, toIso(ENTRANCE.x + 0.5 - w / 2, ENTRANCE.y).y, 1, t, gateStyleOf(zoo, drawAnimalPicture));
+  const p = toIso(ENTRANCE.x + 0.5 - w / 2, ENTRANCE.y);
+  // the gate is big and never moves: drawn once into a picture for each theme and logo colour
+  const sp = sprite(`gate:${zoo.theme}:${zoo.logo.colour}:${zoo.logo.emblem}`, 340, 300, 130, 215, (gg) => drawBuilding(gg, 'entrance-gate', 0, 0, 1, 0, gateStyleOf(zoo, drawAnimalPicture)));
+  if (sp) stamp(g, sp, p.x, p.y);
+  else drawBuilding(g, 'entrance-gate', p.x, p.y, 1, t, gateStyleOf(zoo, drawAnimalPicture));
 }
 
 /** The gate of a zoo (with its theme and logo) as a picture of size by size (for the logo panel). */

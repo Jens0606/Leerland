@@ -36,6 +36,7 @@ fs.mkdirSync(dir, { recursive: true });
     const script = fs.readFileSync(process.env.ZOO_SCRIPT || `${__dirname}/zoo-play-build.js`, 'utf8');
     const res = await page.evaluate(script);
     console.log('build:', JSON.stringify(res));
+    if (process.env.ZOO_THEME) await page.evaluate((th) => { const A = window.__leerland.zooApi; const r = A.raw(); r.theme = th; A.load(r); }, process.env.ZOO_THEME);
     await api('A.still(true)');
     await api('A.camera(14, -2, 0.8)');
     await sleep(600);
