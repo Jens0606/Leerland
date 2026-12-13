@@ -7,7 +7,7 @@ import { hash } from './art/kit';
 import * as F from './art/flora';
 import { DECOR } from './art/decor';
 import { sprite, SPRITE_SCALE, type Sprite } from './sprites';
-import { fancy, silhouette, shadowPic, stampShadow, type Sun } from './gfx';
+import { fancy, silhouette, shadowPic, type Sun } from './gfx';
 import { vnoise } from './gfx';
 import { outsideKind, MEADOW } from './gfx-ground';
 import type { Layout } from './layout';
@@ -290,11 +290,11 @@ function propShadow(g: G, p: Prop, name: string, v: number, sp: Sprite, c: { x: 
   if (!sil) return;
   const pic = shadowPic(`prop:${name}:${v}`, sil, SPRITE_SCALE, sp.ox, sp.oy, sp.w, sp.h, 8, sun);
   if (pic) {
-    g.save();
-    g.translate(c.x, c.y);
-    g.scale(p.sc, p.sc);
-    stampShadow(g, pic, 0, 0, sun, 0.8 * a.shadow);
-    g.restore();
+    const al = sun.alpha * 0.8 * a.shadow * 1.5;
+    if (al < 0.02) return;
+    g.globalAlpha = Math.min(1, al);
+    g.drawImage(pic.c, c.x + pic.x * p.sc, c.y + pic.y * p.sc, pic.w * p.sc, pic.h * p.sc);
+    g.globalAlpha = 1;
   }
 }
 

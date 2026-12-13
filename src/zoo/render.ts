@@ -499,8 +499,12 @@ function fenceShade(g: CanvasRenderingContext2D, c: { x: number; y: number }, ha
 
 /** The line of fence from the middle of tile (fx, fy) to the middle of its neighbour on the right and the one below. */
 function fenceLines(g: CanvasRenderingContext2D, kind: string, c: { x: number; y: number }, hasR: boolean, hasD: boolean, lone: boolean): void {
-  if (hasR || hasD) drawFenceBack(g, kind, c.x, c.y, 1, { n: hasR, w: hasD });
-  else if (lone) drawFenceBack(g, kind, c.x, c.y, 1, { n: true });
+  if (!hasR && !hasD && !lone) return;
+  const edges = hasR || hasD ? { n: hasR, w: hasD } : { n: true };
+  // a fence piece never changes: drawn once into a picture for each kind and shape
+  const sp = sprite(`fence:${kind}:${hasR ? 1 : 0}${hasD ? 1 : 0}${lone ? 1 : 0}`, 90, 80, 45, 52, (gg) => drawFenceBack(gg, kind, 0, 0, 1, edges));
+  if (sp) stamp(g, sp, c.x, c.y);
+  else drawFenceBack(g, kind, c.x, c.y, 1, edges);
 }
 
 let profT = 0;
