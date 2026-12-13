@@ -4,7 +4,7 @@
 // spots on it as a solid texture in the animal's own 3D space (so nothing stretches or has a seam).
 
 
-import { MAX_PRIMS } from './model';
+import { MAX_PRIMS, PRIM_ROW } from './model';
 
 export const VERT = `#version 300 es
 in vec2 aPos;
@@ -69,10 +69,10 @@ float sdEllipsoid(vec3 p, vec3 a, vec3 b, float wr, float hr) {
   return k0 * (k0 - 1.0) / max(k1, 0.0001);
 }
 
-vec4 PA(int i) { return texelFetch(uPrim, ivec2(i * 4, 0), 0); }
-vec4 PB(int i) { return texelFetch(uPrim, ivec2(i * 4 + 1, 0), 0); }
-vec4 PC(int i) { return texelFetch(uPrim, ivec2(i * 4 + 2, 0), 0); }
-vec4 PD(int i) { return texelFetch(uPrim, ivec2(i * 4 + 3, 0), 0); }
+vec4 PA(int i) { return texelFetch(uPrim, ivec2((i & ${PRIM_ROW - 1}) * 4, i >> ${Math.log2(PRIM_ROW)}), 0); }
+vec4 PB(int i) { return texelFetch(uPrim, ivec2((i & ${PRIM_ROW - 1}) * 4 + 1, i >> ${Math.log2(PRIM_ROW)}), 0); }
+vec4 PC(int i) { return texelFetch(uPrim, ivec2((i & ${PRIM_ROW - 1}) * 4 + 2, i >> ${Math.log2(PRIM_ROW)}), 0); }
+vec4 PD(int i) { return texelFetch(uPrim, ivec2((i & ${PRIM_ROW - 1}) * 4 + 3, i >> ${Math.log2(PRIM_ROW)}), 0); }
 
 float primDist(int i, vec3 p) {
   vec4 A = PA(i);
@@ -459,7 +459,7 @@ void main() {
   float ao = clamp(1.0 - 0.16 * occ, 0.0, 1.0);
   ao = ao * ao;
   // the ground nearby darkens the low parts a little
-  float gro = mix(0.55, 1.0, smoothstep(-0.5, 7.0, p.y));
+  float gro = mix(0.72, 1.0, smoothstep(-0.5, 7.0, p.y));
   float amb = (ao * 0.75 + 0.25) * mix(1.0, gro, 0.9);
 
   vec3 sky = vec3(0.50, 0.62, 0.92);
@@ -471,7 +471,7 @@ void main() {
   vec3 rimD = normalize(L * 0.6 - uC * 0.9 + uU * 0.3);
 
   vec3 alb = toLinear(albedo);
-  vec3 col = alb * hemi * 0.78 * amb;
+  vec3 col = alb * hemi * 0.9 * amb;
   col += alb * keyC * diff * sh * (0.85 + 0.15 * amb);
   col += alb * fillC * clamp(dot(nb, fillD) * 0.5 + 0.5, 0.0, 1.0) * amb;
   // soft bounce from the sunlit grass below

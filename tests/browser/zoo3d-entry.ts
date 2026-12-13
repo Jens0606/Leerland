@@ -2,11 +2,25 @@
 import { SPECIES } from '../../src/zoo/species/index';
 import { Renderer } from '../../src/zoo/3d/renderer';
 import { sceneFor } from '../../src/zoo/3d/params';
+import { camera, MAX_PRIMS } from '../../src/zoo/3d/model';
 import type { PoseName } from '../../src/zoo/3d/build';
 
 const w = window as unknown as Record<string, unknown>;
 let r: Renderer | null = null;
 w.z3 = {
+  // one picture as a data URL (azim in degrees: 68 is the game's view, 90 the side, 0 the front)
+  pic(id: string, o: { pose: PoseName; t: number; res: number; azim?: number; elev?: number; flip?: boolean }) {
+    r ??= Renderer.create();
+    if (!r) return null;
+    const sp = SPECIES.find((s) => s.id === id)!;
+    const scene = sceneFor(sp, { name: o.pose, t: o.t, under: false, seed: 0.3 });
+    const cam = camera(((o.azim ?? 68) * Math.PI) / 180, ((o.elev ?? 30) * Math.PI) / 180);
+    const t0 = performance.now();
+    const out = r.render({ ...scene, flip: o.flip }, o.res, cam);
+    const ms = performance.now() - t0;
+    if (!out) return null;
+    return { url: out.c.toDataURL('image/png'), ox: out.ox, oy: out.oy, w: out.w, h: out.h, ms, prims: scene.prims.length };
+  },
   species: () => SPECIES.map((s) => s.id),
   shapeOf: (id: string) => SPECIES.find((s) => s.id === id)?.shape,
   sheet(canvas: HTMLCanvasElement, ids: string[], opts: { res: number; pose: PoseName; t: number; cols: number; cell: number; bg: string }) {
@@ -68,7 +82,7 @@ w.z3all = (res: number, ids?: string[]) => {
       const scene = sceneFor(sp, { name: pn, t: pn === 'walk' ? 0.4 : 0, under, seed: 0.3 });
       const np = scene.prims.length;
       if (np > maxPrims) { maxPrims = np; worst = `${sp.id}@${pose}`; }
-      if (np > 380) bad.push(`${sp.id}@${pose}: ${np} primitives (budget 380)`);
+      if (np > MAX_PRIMS) bad.push(`${sp.id}@${pose}: ${np} primitives (budget ${MAX_PRIMS})`);
       const t0 = performance.now();
       const out = r.render(scene, res, undefined, canvas);
       const dt = performance.now() - t0;

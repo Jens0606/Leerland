@@ -1,5 +1,5 @@
 // The WebGL2 side: one offscreen canvas that draws a Scene (see shader.ts) and hands the picture back as a 2D canvas.
-import { MAX_PRIMS, type Cam, type Scene, bounds, camera, screenRect } from './model';
+import { MAX_PRIMS, PRIM_ROW, type Cam, type Scene, bounds, camera, screenRect } from './model';
 import { FRAG, VERT } from './shader';
 
 export interface Rendered {
@@ -34,7 +34,7 @@ export class Renderer {
     this.prog = prog;
     this.tex = gl.createTexture();
     gl.bindTexture(gl.TEXTURE_2D, this.tex);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA32F, MAX_PRIMS * 4, 1, 0, gl.RGBA, gl.FLOAT, null);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA32F, PRIM_ROW * 4, MAX_PRIMS / PRIM_ROW, 0, gl.RGBA, gl.FLOAT, null);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
@@ -133,7 +133,7 @@ export class Renderer {
     });
     gl.activeTexture(gl.TEXTURE0);
     gl.bindTexture(gl.TEXTURE_2D, this.tex);
-    gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, MAX_PRIMS * 4, 1, gl.RGBA, gl.FLOAT, data);
+    gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, PRIM_ROW * 4, MAX_PRIMS / PRIM_ROW, gl.RGBA, gl.FLOAT, data);
     gl.uniform1i(this.u('uPrim'), 0);
     const mc = new Float32Array(8 * 4);
     const ms = new Float32Array(8 * 4);

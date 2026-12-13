@@ -27,7 +27,9 @@ export interface Scene {
   flip?: boolean;
 }
 
-export const MAX_PRIMS = 400;
+/** The shape texture is 1024 texels wide (256 shapes a row of 4 texels each), so any number of rows fits whatever the device's texture limit. */
+export const MAX_PRIMS = 768;
+export const PRIM_ROW = 256;
 
 // ---------- camera: the angled view of the zoo (a tile is a diamond twice as wide as high: 30 degrees above the ground) ----------
 export const ELEV = Math.PI / 6;

@@ -288,7 +288,7 @@ function whiskers(c: Ctx, x: number, y: number, side: number, n: number, len: nu
 }
 
 export interface CatOpts { mane: boolean; ruff: boolean; stripesBrow: boolean; maneScale?: number; sabre?: boolean; muz?: number; tuftEars?: boolean; round?: number; tear?: boolean }
-function catHead(c: Ctx, o: CatOpts): void {
+export function catHead(c: Ctx, o: CatOpts): void {
   const { b, fr, hr } = c;
   const hp = fr.hp;
   const jo = c.jaw * hr * 0.55;
@@ -453,7 +453,7 @@ function horseHead(c: Ctx): void {
 }
 
 /** Giraffe head: small, long, with a bumped forehead, big dark eyes, two ossicones and horizontal ears. */
-function giraffeHead(c: Ctx): void {
+export function giraffeHead(c: Ctx): void {
   const { b, fr, hr } = c;
   const hp = fr.hp;
   const jo = c.jaw * hr * 0.5;
@@ -486,7 +486,7 @@ function giraffeHead(c: Ctx): void {
 
 /** Elephant: a high domed forehead, cheeks, a long wrinkled trunk, big ears and tusks. */
 export interface ElOpts { ear?: number; tusk?: number; curl?: number; dome?: number; hair?: boolean }
-function elephantHead(c: Ctx, o: ElOpts = {}): void {
+export function elephantHead(c: Ctx, o: ElOpts = {}): void {
   const { b, fr, hr, p } = c;
   const hp = fr.hp;
   b.ell(hp(-0.8 * hr, 0.1 * hr, 0), hp(0.7 * hr, 0.0, 0), 1.0 * hr, 1.0 * hr, Mat.Body, 6);
