@@ -9,24 +9,97 @@ export const TERRAIN_KINDS = [
 export type TerrainKind = (typeof TERRAIN_KINDS)[number];
 
 const BASE: Record<TerrainKind, string[]> = {
-  grass: ['#8fcf5a', '#86c850', '#97d462', '#8ccb57'],
-  savanna: ['#c8b45a', '#c0ac52', '#d0bc62', '#c4b05a'],
-  forest: ['#5a9a48', '#528f42', '#62a24e', '#589544'],
-  jungle: ['#2f8a3c', '#2a8038', '#369444', '#2d843a'],
-  desert: ['#eed596', '#e8cd8c', '#f2dca2', '#ecd392'],
-  snow: ['#f2f8fc', '#e8f2f8', '#f6fafd', '#ecf4fa'],
+  grass: ['#7db84a', '#76b044', '#84bf50', '#7ab548'],
+  savanna: ['#c9aa58', '#c2a350', '#d1b262', '#c6a756'],
+  forest: ['#52954a', '#4b8b44', '#5a9e50', '#519048'],
+  jungle: ['#2a8238', '#257834', '#318c40', '#287e36'],
+  desert: ['#e9cb8c', '#e3c384', '#eed298', '#e7c88a'],
+  snow: ['#f0f6fb', '#e6f0f8', '#f5f9fd', '#eaf3fa'],
   rock: ['#9a968e', '#928e86', '#a29e96', '#96928a'],
   mud: ['#7a5a38', '#725232', '#82603c', '#765636'],
-  wetland: ['#6a9a58', '#628f50', '#72a25e', '#68964f'],
+  wetland: ['#66964f', '#5e8b48', '#6e9e56', '#649250'],
   ice: ['#cfeaf6', '#c4e4f2', '#d8f0fa', '#cae6f4'],
   'water-shallow': ['#7ad0ec', '#72c8e6', '#84d6f0', '#78ccea'],
   'water-deep': ['#2f86c8', '#2a7cc0', '#3490d0', '#2e82c4'],
   'path-dirt': ['#c8a774', '#c0a06c', '#d0af7c', '#c4a470'],
-  'path-stone': ['#b8b4ac', '#b0aca4', '#c0bcb4', '#b4b0a8'],
+  'path-stone': ['#c2b497', '#bcae92', '#c8ba9e', '#beb094'],
   'path-brick': ['#b86a4a', '#b0644a', '#c07250', '#b46a48'],
   'path-boardwalk': ['#a8743c', '#a06c38', '#b07c44', '#a47038'],
   plaza: ['#d8d2c4', '#d0cabc', '#e0dacc', '#d4cec0'],
 };
+
+/**
+ * Paving as irregular slabs: a jittered grid of (nu by nu) stones, joints between, a lit edge up left and a shaded one down right,
+ * a speckle of grit on each and moss in some joints. The points on the tile's own edge stay put, so the joints meet the next tile's.
+ */
+function pavers(ctx: Ctx, seed: number, cols: readonly string[], joint: string, nu: number, mossy: number, round = 0.12): void {
+  const r = (a: number, b: number, c = 0) => hash(seed, a * 17 + b, 31 + c);
+  const g: Pt[][] = [];
+  for (let i = 0; i <= nu; i++) {
+    g.push([]);
+    for (let j = 0; j <= nu; j++) {
+      let u = i / nu;
+      let v = j / nu;
+      if (i > 0 && i < nu) u += (r(i, j, 1) - 0.5) * 0.62 / nu;
+      if (j > 0 && j < nu) v += (r(i, j, 2) - 0.5) * 0.62 / nu;
+      g[i].push([u, v]);
+    }
+  }
+  diamond(ctx, joint);
+  for (let i = 0; i < nu; i++) {
+    for (let j = 0; j < nu; j++) {
+      const q = [g[i][j], g[i + 1][j], g[i + 1][j + 1], g[i][j + 1]];
+      const cu = (q[0][0] + q[2][0]) / 2;
+      const cv = (q[0][1] + q[2][1]) / 2;
+      // the stone is a little smaller than its cell (the joint), but runs to the edge of the tile on the tile's own border
+      const pts = q.map(([u, v]) => {
+        const eu = u < 0.001 ? -0.012 : u > 0.999 ? 0.012 : 0;
+        const ev = v < 0.001 ? -0.012 : v > 0.999 ? 0.012 : 0;
+        return at(eu ? u + eu : u + (cu - u) * 0.15, ev ? v + ev : v + (cv - v) * 0.15);
+      });
+      const base = cols[Math.floor(r(i, j, 3) * cols.length)];
+      const f = 0.93 + r(i, j, 4) * 0.14;
+      const fill = shade(base, f);
+      ctx.beginPath();
+      ctx.moveTo(pts[0][0], pts[0][1]);
+      for (let k = 1; k < 4; k++) ctx.lineTo(pts[k][0], pts[k][1]);
+      ctx.closePath();
+      ctx.fillStyle = fill;
+      ctx.fill();
+      // a soft light across the slab (lighter up left)
+      const hx = (pts[0][0] + pts[1][0]) / 2;
+      const hy = (pts[0][1] + pts[3][1]) / 2;
+      ctx.fillStyle = 'rgba(255,255,245,0.12)';
+      ctx.beginPath(); ctx.ellipse(hx - 1.5, hy + 1, Math.max(2, Math.abs(pts[1][0] - pts[3][0]) * 0.28), Math.max(1.2, Math.abs(pts[2][1] - pts[0][1]) * 0.2), 0, 0, 6.3); ctx.fill();
+      ctx.lineWidth = 0.8;
+      ctx.strokeStyle = 'rgba(255,255,250,0.3)';
+      ctx.beginPath(); ctx.moveTo(pts[3][0], pts[3][1]); ctx.lineTo(pts[0][0], pts[0][1]); ctx.lineTo(pts[1][0], pts[1][1]); ctx.stroke();
+      ctx.strokeStyle = 'rgba(40,30,20,0.26)';
+      ctx.beginPath(); ctx.moveTo(pts[1][0], pts[1][1]); ctx.lineTo(pts[2][0], pts[2][1]); ctx.lineTo(pts[3][0], pts[3][1]); ctx.stroke();
+      // grit
+      for (let k = 0; k < 3; k++) {
+        const gu = q[0][0] + (q[2][0] - q[0][0]) * (0.2 + r(i, j, 10 + k) * 0.6);
+        const gv = q[0][1] + (q[2][1] - q[0][1]) * (0.2 + r(i, j, 20 + k) * 0.6);
+        const [gx, gy] = at(gu, gv);
+        ctx.fillStyle = k % 2 ? 'rgba(255,255,255,0.22)' : 'rgba(60,50,40,0.2)';
+        ctx.fillRect(gx, gy, 1, 0.8);
+      }
+      void round;
+    }
+  }
+  // moss in the joints
+  if (mossy > 0) {
+    for (let i = 1; i < nu; i++) {
+      for (let j = 1; j < nu; j++) {
+        if (r(i, j, 40) > mossy) continue;
+        const [mx, my] = at(g[i][j][0], g[i][j][1]);
+        oval(ctx, mx, my, 2.6 + r(i, j, 41) * 2, 1.1 + r(i, j, 42) * 0.7, 'rgba(84,138,58,0.7)');
+        oval(ctx, mx + 1.2, my - 0.4, 1.4, 0.6, 'rgba(140,190,90,0.7)');
+      }
+    }
+  }
+}
+
 
 /** What a tile's colour is without any detail (for minimaps and the like). */
 export const terrainColour = (kind: string): string => (BASE as Record<string, string[]>)[kind]?.[0] ?? '#8fcf5a';
@@ -118,24 +191,33 @@ export function terrainTile(ctx: Ctx, kind: string, seed = 0, t = 0): void {
       break;
     }
     case 'path-dirt':
-      for (let i = 0; i < 8; i++) { const [x, y] = at(0.1 + r(i + 1) * 0.8, 0.1 + r(i + 20) * 0.8); ball(ctx, x, y, 1 + r(i + 40) * 0.8, i % 2 ? '#a88858' : '#dcc090', 0); }
-      stroke(ctx, [at(0.2, 0.55), at(0.5, 0.45), at(0.8, 0.6)], 'rgba(120,90,50,0.25)', 1.2);
+      for (let i = 0; i < 16; i++) { const [x, y] = at(0.06 + r(i + 1) * 0.88, 0.06 + r(i + 20) * 0.88); ball(ctx, x, y, 0.7 + r(i + 40) * 1.1, i % 3 === 0 ? '#e6cf9e' : i % 3 === 1 ? '#a98a5c' : '#8f7248', 0); }
+      for (let i = 0; i < 3; i++) { const [x, y] = at(0.2 + r(i + 50) * 0.6, 0.2 + r(i + 55) * 0.6); oval(ctx, x, y, 5 + r(i + 60) * 4, 1.6, 'rgba(120,88,50,0.2)'); }
+      stroke(ctx, [at(0.15, 0.4), at(0.5, 0.3), at(0.85, 0.45)], 'rgba(110,80,44,0.22)', 1.4);
+      stroke(ctx, [at(0.15, 0.62), at(0.5, 0.52), at(0.85, 0.66)], 'rgba(110,80,44,0.18)', 1.2);
       break;
-    case 'path-stone': {
-      const ln = 'rgba(70,66,60,0.5)';
-      stroke(ctx, [at(0.5, 0), at(0.5, 0.5), at(1, 0.5)], ln, 1);
-      stroke(ctx, [at(0, 0.5), at(0.5, 0.5)], ln, 1);
-      stroke(ctx, [at(0.25, 0.5), at(0.25, 1)], ln, 1);
-      stroke(ctx, [at(0.75, 0.5), at(0.75, 1)], ln, 1);
-      stroke(ctx, [at(0.5, 0), at(0.5, 0)], ln, 1);
-      for (const [u, v] of [[0.25, 0.25], [0.75, 0.25], [0.12, 0.75], [0.5, 0.75], [0.88, 0.75]] as const) { const [x, y] = at(u, v); oval(ctx, x, y - 0.6, 5, 1.6, 'rgba(255,255,255,0.18)'); }
+    case 'path-stone':
+      pavers(ctx, seed, ['#cbbd9f', '#c2b394', '#d2c4a6', '#bcae90', '#c8b79a'], '#756a58', 3, 0.35);
       break;
-    }
     case 'path-brick': {
-      const ln = 'rgba(70,30,20,0.55)';
-      for (let i = 1; i < 6; i++) stroke(ctx, [at(0, i / 6), at(1, i / 6)], ln, 0.9);
-      for (let i = 0; i < 6; i++) for (let j = 0; j < 2; j++) { const u = ((i % 2) * 0.25) + j * 0.5; stroke(ctx, [at(u, i / 6), at(u, (i + 1) / 6)], ln, 0.9); }
-      for (let i = 0; i < 6; i++) { const [x, y] = at(0.2 + r(i + 5) * 0.6, (i + 0.5) / 6); oval(ctx, x, y, 3, 1, 'rgba(255,255,255,0.12)'); }
+      // cobbles in running bond: each its own warm red, with a lit edge
+      const cols = ['#b8694a', '#a95c40', '#c4775a', '#b06448', '#9e5538'];
+      diamond(ctx, '#5a3224');
+      const rows = 6;
+      for (let i = 0; i < rows; i++) {
+        for (let j = 0; j < 3; j++) {
+          const u0 = (i % 2 ? -0.25 : 0) + j * 0.5;
+          const a0 = Math.max(0, u0) + (u0 < 0 ? 0 : 0.012);
+          const a1 = Math.min(1, u0 + 0.5) - (u0 + 0.5 > 1 ? 0 : 0.012);
+          if (a1 - a0 < 0.05) continue;
+          const v0 = i / rows + 0.012;
+          const v1 = (i + 1) / rows - 0.012;
+          const fill = shade(cols[Math.floor(r(i * 3 + j + 100) * cols.length)], 0.94 + r(i * 3 + j + 120) * 0.12);
+          poly(ctx, [at(a0, v0), at(a1, v0), at(a1, v1), at(a0, v1)], fill);
+          stroke(ctx, [at(a0, v1), at(a0, v0), at(a1, v0)], 'rgba(255,225,200,0.28)', 0.8);
+          stroke(ctx, [at(a1, v0), at(a1, v1), at(a0, v1)], 'rgba(40,10,0,0.3)', 0.8);
+        }
+      }
       break;
     }
     case 'path-boardwalk': {
@@ -144,7 +226,7 @@ export function terrainTile(ctx: Ctx, kind: string, seed = 0, t = 0): void {
       break;
     }
     case 'plaza':
-      for (let i = 0; i < 2; i++) for (let j = 0; j < 2; j++) poly(ctx, [at(i / 2 + 0.02, j / 2 + 0.02), at(i / 2 + 0.48, j / 2 + 0.02), at(i / 2 + 0.48, j / 2 + 0.48), at(i / 2 + 0.02, j / 2 + 0.48)], (i + j) % 2 ? '#e2dccf' : '#cfc9bb');
+      pavers(ctx, seed, ['#ded7c8', '#d6cfbf', '#e4ddce', '#d2cbbb'], '#8a8272', 2, 0.15);
       break;
   }
   ctx.restore();

@@ -158,7 +158,21 @@ const rgba = (hex: string): string => {
   return m.replace('rgb(', 'rgba(').replace(')', ',A)');
 };
 
-const TUFT_GRASS = ['#6fb23f', '#a6dd6e'];
+
+/** The colours of the patches painted on each kind of ground: [sunlit, shaded, another soil, a third], as r,g,b. */
+const PAL: Record<string, { light: string; dark: string; alt: string; alt2: string }> = {
+  grass: { light: '255,244,140', dark: '18,84,36', alt: '186,160,84', alt2: '150,112,66' },
+  savanna: { light: '252,228,140', dark: '140,92,36', alt: '208,122,62', alt2: '150,168,70' },
+  forest: { light: '170,214,110', dark: '14,56,28', alt: '124,88,44', alt2: '92,144,62' },
+  jungle: { light: '130,206,96', dark: '6,46,28', alt: '92,70,40', alt2: '60,156,72' },
+  desert: { light: '255,242,196', dark: '186,136,78', alt: '218,150,92', alt2: '244,218,164' },
+  snow: { light: '255,255,255', dark: '140,178,220', alt: '200,222,242', alt2: '176,206,236' },
+  rock: { light: '214,208,198', dark: '64,60,56', alt: '150,128,98', alt2: '110,122,110' },
+  mud: { light: '176,134,92', dark: '44,28,16', alt: '124,92,60', alt2: '90,112,60' },
+  wetland: { light: '172,212,150', dark: '28,76,58', alt: '124,132,70', alt2: '92,150,170' },
+  ice: { light: '255,255,255', dark: '120,170,212', alt: '190,226,246', alt2: '150,200,232' },
+};
+
 function tufts(g: G, kind: string, x: number, y: number): void {
   const p = toIso(x, y);
   const r = (n: number) => hash(x * 7 + 3, y * 13 + 5, n);
@@ -166,14 +180,28 @@ function tufts(g: G, kind: string, x: number, y: number): void {
   const leafy = kind === 'grass' || kind === 'meadow' || kind === 'wetland' || kind === 'forest';
   const dry = kind === 'savanna';
   if (leafy || dry) {
-    const nT = r(1) > 0.45 ? 2 : r(2) > 0.5 ? 1 : 0;
+    // a dark ground shadow under each clump, then blades in three tones of the ground's own colour, some taller
+    const nT = 3 + Math.floor(r(1) * 3);
+    const dark = dry ? '#9a8230' : kind === 'forest' ? '#2f6e30' : kind === 'wetland' ? '#3d7a3a' : '#4f9a36';
+    const mid = dry ? '#c9b05a' : kind === 'forest' ? '#4c8e40' : kind === 'wetland' ? '#5a9a48' : '#6fb23f';
+    const light = dry ? '#f0dc8c' : kind === 'forest' ? '#82bf62' : kind === 'wetland' ? '#94c46c' : '#b4e47a';
     for (let i = 0; i < nT; i++) {
-      const [cx, cy] = at(0.2 + r(10 + i) * 0.6, 0.2 + r(20 + i) * 0.6);
-      const dark = dry ? '#a08a34' : kind === 'forest' ? '#3f7d36' : TUFT_GRASS[0];
-      const light = dry ? '#e6d27e' : kind === 'forest' ? '#78b45c' : TUFT_GRASS[1];
-      for (let b = -2; b <= 2; b++) {
-        stroke(g, [[cx + b * 1.5, cy], [cx + b * 2.2 + (b % 2 ? 0.7 : -0.5), cy - 4.5 - (2 - Math.abs(b)) * 1.1]], b % 2 ? dark : light, 1.25);
+      const [cx, cy] = at(0.12 + r(10 + i) * 0.76, 0.12 + r(20 + i) * 0.76);
+      const tall = r(30 + i) > 0.7 ? 1.7 : 1;
+      g.fillStyle = 'rgba(20,40,10,0.14)';
+      g.beginPath(); g.ellipse(cx + 0.4, cy + 0.7, 3.4, 1.2, 0, 0, Math.PI * 2); g.fill();
+      for (let b = -3; b <= 3; b++) {
+        const h = (3.2 + (3 - Math.abs(b)) * 1.0 + r(40 + i * 7 + b) * 1.6) * tall;
+        const col = b === 0 ? light : b % 2 ? dark : mid;
+        stroke(g, [[cx + b * 1.1, cy], [cx + b * 1.5 + (b > 0 ? 0.9 : -0.9) * tall, cy - h]], col, 1.15);
       }
+      stroke(g, [[cx - 0.5, cy], [cx - 1.2, cy - 5.4 * tall]], light, 0.8);
+    }
+    if (dry && r(6) > 0.55) {
+      // a dry bush: tangled twigs
+      const [cx, cy] = at(0.25 + r(7) * 0.5, 0.3 + r(8) * 0.4);
+      for (let b = 0; b < 7; b++) stroke(g, [[cx, cy], [cx + (b - 3) * 1.6, cy - 5 - (b % 3) * 1.4]], b % 2 ? '#a9894a' : '#7e6430', 0.9);
+      ball(g, cx - 1, cy - 4, 1.2, '#8c9a3a', 0);
     }
   }
   if ((kind === 'grass' || kind === 'meadow') && r(3) > 0.82) {
@@ -238,34 +266,65 @@ function bakeChunk(src: GroundSrc, cx: number, cy: number, scale: number, lo: bo
     if (isPath(k) || isWater(k)) continue;
     tilePic(g, art(k), tileSeed(x, y), x, y);
   }
-  // 2. large soft patches of lighter and darker colour over the land (only where there is ground)
+  // 2. painted patches over the land: sunlit and shaded colour, bare earth, dry straw (each in the colours of the ground it lies on),
+  //    and soft mounds lit from the upper left (placed on a grid of the whole picture, so that a patch carries on across a chunk's edge)
   if (!lo) {
-  g.save();
-  g.globalCompositeOperation = 'source-atop';
-  // (placed on a grid of the whole picture, so that a patch carries on across the edge of a chunk)
-  const CELLW = 160;
-  const CELLH = 80;
-  for (let gy = Math.floor((minY - 190) / CELLH); gy <= Math.floor((minY + CHH + 190) / CELLH); gy++) {
-    for (let gx = Math.floor((minX - 190) / CELLW); gx <= Math.floor((minX + CW + 190) / CELLW); gx++) {
-      for (let i = 0; i < 3; i++) {
-        const big = i === 0;
-        const bx = (gx + hash(gx, gy, i * 5 + 1)) * CELLW;
-        const by = (gy + hash(gx, gy, i * 5 + 2)) * CELLH;
-        const rr = (big ? 1.4 + hash(gx, gy, i * 5 + 3) * 2.4 : 0.5 + hash(gx, gy, i * 5 + 3) * 0.9) * 45;
-        const light = big ? vnoise(bx / 90, by / 90, 2) > 0.5 : hash(gx, gy, i * 5 + 4) > 0.5;
-        g.save();
-        g.translate(bx, by);
-        g.scale(1, 0.5);
-        const grad = g.createRadialGradient(0, 0, 0, 0, 0, rr);
-        grad.addColorStop(0, light ? 'rgba(255,255,190,0.085)' : 'rgba(30,80,20,0.1)');
-        grad.addColorStop(1, light ? 'rgba(255,255,190,0)' : 'rgba(30,80,20,0)');
-        g.fillStyle = grad;
-        g.fillRect(-rr, -rr, rr * 2, rr * 2);
-        g.restore();
+    g.save();
+    g.globalCompositeOperation = 'source-atop';
+    const CELLW = 128;
+    const CELLH = 64;
+    const kindUnder = (bx: number, by: number): string => {
+      const q = fromIso(bx, by);
+      return src.kindAt(Math.floor(q.x), Math.floor(q.y));
+    };
+    const blot = (bx: number, by: number, rr: number, col: string, a0: number, sq = 0.5): void => {
+      g.save();
+      g.translate(bx, by);
+      g.scale(1, sq);
+      const grad = g.createRadialGradient(0, 0, 0, 0, 0, rr);
+      grad.addColorStop(0, `rgba(${col},${a0})`);
+      grad.addColorStop(0.55, `rgba(${col},${(a0 * 0.55).toFixed(3)})`);
+      grad.addColorStop(1, `rgba(${col},0)`);
+      g.fillStyle = grad;
+      g.fillRect(-rr, -rr, rr * 2, rr * 2);
+      g.restore();
+    };
+    for (let gy = Math.floor((minY - 170) / CELLH); gy <= Math.floor((minY + CHH + 170) / CELLH); gy++) {
+      for (let gx = Math.floor((minX - 170) / CELLW); gx <= Math.floor((minX + CW + 170) / CELLW); gx++) {
+        const px = (n: number) => (gx + hash(gx, gy, n)) * CELLW;
+        const py = (n: number) => (gy + hash(gx, gy, n + 1)) * CELLH;
+        const k0 = kindUnder(px(1), py(1));
+        if (!k0 || isPath(k0) || isWater(k0)) continue;
+        const pal = PAL[k0 === 'meadow' ? 'grass' : k0] ?? PAL.grass;
+        // a big wash, light or dark
+        const big = vnoise(px(1) / 110, py(1) / 110, 2) > 0.5;
+        blot(px(1), py(1), (1.2 + hash(gx, gy, 3) * 2) * 52, big ? pal.light : pal.dark, big ? 0.1 : 0.12);
+        // a medium patch of another colour
+        if (hash(gx, gy, 4) > 0.3) blot(px(5), py(5), (0.7 + hash(gx, gy, 7) * 1.1) * 40, hash(gx, gy, 8) > 0.45 ? pal.alt : pal.alt2, 0.13 + hash(gx, gy, 9) * 0.1);
+        // a small bare / worn spot with a darker rim
+        if (hash(gx, gy, 10) > 0.62) {
+          const bx = px(11);
+          const by = py(11);
+          const rr = (0.4 + hash(gx, gy, 12) * 0.6) * 34;
+          blot(bx, by, rr * 1.25, pal.dark, 0.08);
+          blot(bx - 1, by - 0.5, rr, pal.alt, 0.3);
+        }
       }
     }
-  }
-  g.restore();
+    // mounds: a shaded flank down right and a lit one up left, so that the ground seems to roll
+    for (let gy = Math.floor((minY - 200) / 112); gy <= Math.floor((minY + CHH + 200) / 112); gy++) {
+      for (let gx = Math.floor((minX - 220) / 224); gx <= Math.floor((minX + CW + 220) / 224); gx++) {
+        if (hash(gx, gy, 31) < 0.35) continue;
+        const bx = (gx + hash(gx, gy, 32)) * 224;
+        const by = (gy + hash(gx, gy, 33)) * 112;
+        const k0 = kindUnder(bx, by);
+        if (!k0 || isPath(k0) || isWater(k0)) continue;
+        const rr = 90 + hash(gx, gy, 34) * 90;
+        blot(bx + rr * 0.3, by + rr * 0.09, rr, '14,40,10', 0.11, 0.42);
+        blot(bx - rr * 0.3, by - rr * 0.09, rr * 0.9, '255,250,200', 0.12, 0.42);
+      }
+    }
+    g.restore();
   }
   // outside the fence the meadow is a little deeper and quieter
   for (const [x, y, k] of tiles) {
@@ -275,18 +334,35 @@ function bakeChunk(src: GroundSrc, cx: number, cy: number, scale: number, lo: bo
     g.fillRect(0, 0, 1, 1);
     g.restore();
   }
-  // 3. water: smooth colour (no tile outlines), a lighter shallows next to the shore, soft streaks of light
+  // 3. water: smooth colour (no tile outlines), deeper where it is far from the shore, a lighter shallows next to it, soft streaks of light
   for (const [x, y, k] of tiles) {
     if (!isWater(k)) continue;
     const deep = k === 'water-deep';
     const p = toIso(x, y);
     const n = vnoise(x * 0.5, y * 0.5, 4);
+    let wet = 0;
+    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, -1], [1, -1], [-1, 1]]) if (isWater(src.kindAt(x + dx, y + dy))) wet++;
+    const core = wet === 8 ? 0.35 : 0;
     g.beginPath();
     g.moveTo(p.x, p.y - 0.8); g.lineTo(p.x + 32.8, p.y + 16); g.lineTo(p.x, p.y + 32.8); g.lineTo(p.x - 32.8, p.y + 16);
     g.closePath();
-    g.fillStyle = deep ? mix('#2a7cc2', '#3a98d6', n * 0.8) : mix('#62c4e6', '#86dcf2', n * 0.9);
+    g.fillStyle = deep ? mix(mix('#2a78bc', '#3a98d6', n * 0.8), '#1d5fa0', core) : mix(mix('#5fc2e2', '#86dcf2', n * 0.9), '#3aa6d0', core * 0.7);
     g.fill();
     { const mx = (x - y) * 32; const my = (x + y) * 16 + 16; if (mx >= minX && mx < minX + CW && my >= minY && my < minY + CHH) water.push([x, y, k]); }
+  }
+  if (!lo) {
+    // sky reflected in the water: broad pale bands running across the ripples, and a few dark ones
+    g.save();
+    g.globalCompositeOperation = 'source-atop';
+    for (const [x, y, k] of tiles) {
+      if (!isWater(k)) continue;
+      for (let i = 0; i < 3; i++) {
+        const q = toIso(x + 0.1 + hash(x, y, 120 + i) * 0.8, y + 0.1 + hash(x, y, 130 + i) * 0.8);
+        const lw = 8 + hash(x, y, 140 + i) * 14;
+        stroke(g, [[q.x - lw, q.y], [q.x + lw, q.y - 0.5]], i === 2 ? 'rgba(10,50,110,0.16)' : 'rgba(230,248,255,0.22)', 1.4 + hash(x, y, 150 + i));
+      }
+    }
+    g.restore();
   }
   for (const [x, y, k] of tiles) {
     if (!isWater(k)) continue;

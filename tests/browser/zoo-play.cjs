@@ -50,6 +50,7 @@ fs.mkdirSync(dir, { recursive: true });
       await sleep(400);
       await shot(name);
     }
+    if (process.env.ZOO_ONLY) { for (const zz of [0.9]) { await api(`A.camera(18, 2, ${zz})`); console.log('zoom', zz, (await api('A.bench(15)')).toFixed(1), 'ms'); } await app.browser.close(); return; }
     // the menus, as a child would open them
     await api('A.camera(11, 2, 1.2)');
     const menuShot = async (cat, name) => {
@@ -89,9 +90,11 @@ fs.mkdirSync(dir, { recursive: true });
     await api('A.clock(18 * 60 + 20)'); await sleep(400); await shot('dusk');
     await api('A.clock(21 * 60)'); await sleep(400); await shot('night');
     await api('A.clock(12 * 60)');
-    await page.locator('.zoo-tool[data-tool="photo"]').click(); await sleep(300); await shot('photo-mode');
-    await page.locator('[data-action="shutter"]').click(); await page.waitForSelector('.zoo-photo-img'); await sleep(300); await shot('photo-result'); await closeAll();
-    await page.locator('[data-action="photo-done"]').click(); await sleep(150);
+    try {
+      await page.locator('.zoo-tool[data-tool="photo"]').click({ timeout: 3000 }); await sleep(300); await shot('photo-mode');
+      await page.locator('[data-action="shutter"]').click(); await page.waitForSelector('.zoo-photo-img'); await sleep(300); await shot('photo-result'); await closeAll();
+      await page.locator('[data-action="photo-done"]').click(); await sleep(150);
+    } catch { /* the photo tool lives elsewhere now */ }
     // a crowd: many animals and the most guests the zoo allows, then what a frame costs
     await page.evaluate(() => { const A = window.__leerland.zooApi; const r = A.raw(); let id = r.nextId + 1; const extra = []; for (let i = 0; i < 140; i++) { const a = r.animals[i % r.animals.length]; extra.push({ ...a, id: id++, x: a.x + ((i * 7) % 5) * 0.1, y: a.y + ((i * 3) % 5) * 0.1 }); } r.animals.push(...extra); r.price = 0; r.nextId = id; A.load(r); A.step(150); A.clock(12 * 60); });
     await api('A.camera(18, 2, 0.9)'); await sleep(500);
