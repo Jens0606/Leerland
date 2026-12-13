@@ -3,7 +3,7 @@
 // the animal's size, and in an animal space with x forward, y up and z towards the viewer.
 import { B, type Pose, tube } from './build';
 import { Mat, type V3 } from './model';
-import { add, clamp, ik2, lerp, mul, norm, smooth, sub } from './vec';
+import { add, clamp, ik2, lerp, mul, norm, omega, smooth, sub } from './vec';
 
 export type Ear = 'none' | 'round' | 'point' | 'long' | 'floppy' | 'big' | 'small' | 'leaf';
 export type FootKind = 'paw' | 'hoof' | 'pad' | 'cloven' | 'bear';
@@ -42,6 +42,10 @@ export interface QuadSpec {
   /** skin colour stops 'accent' for feet/ears/tail: which parts use the accent material */
   accentEars?: boolean; accentLegs?: boolean; accentTail?: boolean; accentMuzzle?: boolean; accentMane?: boolean;
   big?: number;
+  /** dinosaur and armour extras */
+  plates?: number; frill?: number; club?: boolean; spikes?: boolean; quills?: number; shell?: number; tailN?: number; beak?: boolean; crest?: number;
+  /** a primate: arms longer than legs, tail held up in an S */
+  arms?: number;
 }
 
 const rad = (d: number): number => (d * Math.PI) / 180;
@@ -53,8 +57,7 @@ export function buildQuad(b: B, s: QuadSpec, p: Pose, Lpx: number): void {
   const walk = p.name === 'walk';
   const eat = p.name === 'eat';
   const sleep = p.name === 'sleep';
-  const w = lerp(9, 5.5, clamp(Lpx / 54, 0, 1)) * 0.9;
-  const ph = p.t * w;
+  const ph = p.t * omega(Lpx);
   const len = s.len * L, chest = s.chest * L, rump = s.rump * L, legL = s.leg * L + s.chest * L * 0.75, legR = s.legR * L, stance = s.stance * L;
   const breath = Math.sin(p.t * 2.3 + p.seed * 6) * 0.5 + 0.5;
   const bodyMat = Mat.Body;
@@ -127,7 +130,7 @@ export function buildQuad(b: B, s: QuadSpec, p: Pose, Lpx: number): void {
       bend = [1, 0.2, 0];
     } else bend = front ? [1, 0, 0] : [1, 0, 0];
     const reachLen = Math.hypot(hip[0] - foot[0], hip[1] - foot[1]);
-    const total = Math.max(legL * 1.02, reachLen * 1.02);
+    const total = Math.max((hip[1] - footR * 1.5) * 1.025, reachLen * 1.01);
     const upper = total * (front ? 0.5 : 0.5);
     if (!front && s.hock > 0 && !lying) {
       // hind leg: thigh + shin down to the hock, then the long thin part to the foot
@@ -253,9 +256,9 @@ export function buildQuad(b: B, s: QuadSpec, p: Pose, Lpx: number): void {
     if (jaw > 0.2) b.cap(hp(sx * 0.35, -hr * 0.3 - jo * 0.5, 0), hp(sx * 0.85, -hr * 0.32 - jo * 0.6, 0), sr * 0.25, sr * 0.3, Mat.Flesh, 0);
   }
   // nose
-  if (!s.trunk) b.ball(hp(sx + sr * 0.55, -hr * s.snoutDrop + sr * 0.35, 0), Math.max(sr * 0.42, 1.0), Mat.Dark, 1.5);
+  if (!s.trunk) b.ball(hp(sx + sr * 0.45, -hr * s.snoutDrop + sr * 0.3, 0), Math.max(sr * 0.55, 1.3), Mat.Dark, 1.2);
   // eyes
-  const eyeR = Math.max(hr * 0.17, 1.1);
+  const eyeR = Math.max(hr * 0.13, 1.0);
   const closed = p.name === 'sleep' || (p.name === 'idle' && p.t < 0);
   for (const z of [1, -1]) b.eye(hp(hr * 0.48, hr * 0.28, z * hr * 0.72), eyeR, dirv(0.55, 0.15, z * 0.82), closed);
   // ears
@@ -271,6 +274,8 @@ export function buildQuad(b: B, s: QuadSpec, p: Pose, Lpx: number): void {
     else if (s.ear === 'small') b.ball(hp(-hr * 0.15, hr * 0.75, z * hr * 0.55), eSize * 0.55, earMat, 2);
     else if (s.ear === 'leaf') b.ell(base, hp(-hr * 0.5, hr * 0.7 + eSize * 0.4, z * (hr * 0.55 + eSize * 1.5)), eSize * 0.7, eSize * 0.2, earMat, 2);
   }
+  if (s.frill) b.ell(hp(-hr * 0.4, hr * 0.2, 0), hp(-hr * 0.9, hr * 0.9 + s.frill * L * 0.5, 0), s.frill * L * 0.65, s.frill * L * 0.06 + 0.8, Mat.Accent, 1.5);
+  if (s.crest) b.cap(hp(-hr * 0.1, hr * 0.8, 0), hp(-hr * 1.9, hr * (0.9 + s.crest), 0), hr * 0.18, hr * 0.12, Mat.Accent, 1);
   // horns
   if (s.horn) hornsOf(b, s.horn, hp, dirv, hr, L);
   if (s.trunk) trunkOf(b, hp, hr, L, p, eat, s);
@@ -285,6 +290,41 @@ export function buildQuad(b: B, s: QuadSpec, p: Pose, Lpx: number): void {
 
   // ---------- tail ----------
   tailOf(b, s, p, R, rr, L, ph, walk, lying);
+  // ---------- extras of the armoured, the spiny and the plated ----------
+  if (s.plates) {
+    const n = s.plates;
+    for (let i = 0; i < n; i++) {
+      const t = i / (n - 1);
+      const x = R[0] + (C[0] - R[0]) * (0.1 + t * 0.9) - rr * 0.4;
+      const y = lerp(R[1], C[1], t) + lerp(rr, cr, t) * 0.95;
+      const big = Math.sin(t * Math.PI) * 0.7 + 0.5;
+      b.ell([x, y - 1, 0], [x - 1.2, y + big * cr * 0.9, 0.3], cr * 0.1, cr * 0.6 * big, Mat.Accent, 1);
+    }
+  }
+  if (s.quills) {
+    for (let i = 0; i < s.quills; i++) {
+      const t = i / s.quills;
+      const x = lerp(R[0] - rr * 0.5, C[0] + cr * 0.5, t);
+      const y = lerp(R[1], C[1], t);
+      const r0 = lerp(rr, cr, t);
+      for (const z of [-0.55, 0, 0.55]) b.cap([x, y + r0 * (0.75 - Math.abs(z) * 0.35), z * r0], [x - r0 * 0.6, y + r0 * (1.25 - Math.abs(z) * 0.2), z * r0 * 1.5], r0 * 0.12, r0 * 0.02, Mat.Accent, 0.5);
+    }
+  }
+  if (s.shell) {
+    b.ell([R[0] - rr * 0.8, R[1] + rr * 0.3, 0], [C[0] + cr * 0.6, C[1] + cr * 0.3, 0], cr * s.shell * 0.85, cr * 0.95 * s.shell, Mat.Accent, 3);
+  }
+  if (s.club) {
+    const e = tailEnd(R, rr, s, L);
+    b.ball(e, rr * 0.5, Mat.Bone, 1);
+  }
+  if (s.spikes) {
+    const e = tailEnd(R, rr, s, L);
+    for (const z of [1, -1]) b.cap([e[0] + 1, e[1], z * 1], [e[0] - rr * 0.5, e[1] + rr * 0.5, z * rr * 0.6], rr * 0.12, rr * 0.02, Mat.Bone, 0.5);
+  }
+}
+
+function tailEnd(R: V3, rr: number, s: QuadSpec, L: number): V3 {
+  return [R[0] - rr * 0.8 - s.tailLen * L * 0.92, Math.max(R[1] + rr * 0.3 - s.tailLen * L * 0.2, 2), 0];
 }
 
 function tailOf(b: B, s: QuadSpec, p: Pose, R: V3, rr: number, L: number, ph: number, walk: boolean, lying: boolean): void {
@@ -294,7 +334,7 @@ function tailOf(b: B, s: QuadSpec, p: Pose, R: V3, rr: number, L: number, ph: nu
   const mat = s.accentTail ? Mat.Accent : Mat.Body;
   const base: V3 = [R[0] - rr * 0.8, R[1] + rr * 0.35, 0];
   const droop = s.tail === 'horse' || s.tail === 'whip' ? 0.9 : s.tail === 'bushy' ? 0.3 : 0.2;
-  const n = 4;
+  const n = s.tailN ?? 4;
   const pts: V3[] = [base];
   let a = rad(lying ? -20 : 25) - droop * 0.5;
   let yawA = sway * 0.4;

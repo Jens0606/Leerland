@@ -3,7 +3,7 @@
 // thin legs that walk, wade (one leg tucked) or fold under a sleeping bird.
 import { B, type Pose, tube } from './build';
 import { Mat, type V3 } from './model';
-import { add, clamp, ik2, lerp, smooth } from './vec';
+import { add, clamp, ik2, lerp, omega, smooth } from './vec';
 
 export type BeakKind = 'cone' | 'hook' | 'long' | 'spoon' | 'flat' | 'bent' | 'big' | 'pouch' | 'dagger' | 'curved' | 'shoebill';
 
@@ -29,7 +29,7 @@ export function buildBird(b: B, s: BirdSpec, p: Pose, Lpx: number): void {
   const L = Lpx;
   const walk = p.name === 'walk', eat = p.name === 'eat', sleep = p.name === 'sleep';
   const len = s.len * L, h = s.h * L, wid = s.wid * h;
-  const ph = p.t * 8 * (1.0 - clamp(L / 80, 0, 0.3));
+  const ph = p.t * omega(L);
   const breath = Math.sin(p.t * 2.6 + p.seed * 6) * 0.5 + 0.5;
   const legL = s.leg * L;
   const tilt = rad(s.tilt);

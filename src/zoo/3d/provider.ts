@@ -1,6 +1,6 @@
 // The 3D sprite factory (loaded on demand): renders an animal in a pose at a moment of its cycle once, keeps the picture in
 // a cache under a memory budget, and renders a few new ones a frame at most (the 2D art stands in until a picture is ready).
-import { type Look, sceneFor } from './params';
+import { type Look, paramsFor, sceneFor } from './params';
 import type { Pose, PoseName } from './build';
 import { bounds, screenRect, type Scene } from './model';
 import { Renderer } from './renderer';
@@ -8,12 +8,13 @@ import { Renderer } from './renderer';
 export interface Pic3 { c: HTMLCanvasElement; ox: number; oy: number; w: number; h: number; shownAt: number }
 export interface OldBox { x0: number; y0: number; x1: number; y1: number }
 
-interface Job { key: string; sp: Look; pose: PoseName; tq: number; res: number; under: boolean; fit: number; wanted: number }
+interface Job { key: string; sp: Look; pose: PoseName; tq: number; res: number; under: boolean; fit: Fit; wanted: number }
+interface Fit { k: number; dy: number }
 
 let renderer: Renderer | null | undefined;
 const cache = new Map<string, { pic: Pic3; bytes: number }>();
 const queue = new Map<string, Job>();
-const fits = new Map<string, number>();
+const fits = new Map<string, Fit>();
 let bytes = 0;
 let frameNo = 0;
 let scheduled = false;
@@ -36,18 +37,20 @@ const scaled = (sc: Scene, k: number): Scene => {
 };
 
 const stand: Pose = { name: 'idle', t: 0, under: false, seed: 0 };
-/** How much to scale the model so that it takes up about as much of the picture as the 2D art of the species does. */
-function fitOf(sp: Look, under: boolean, old: OldBox | null): number {
+/** How much to scale the model so that it takes up about as much of the picture as the 2D art of the species does, and (for swimmers) how far to move it so that the middles line up. */
+function fitOf(sp: Look, under: boolean, old: OldBox | null): Fit {
   const k = `${sp.id}${under ? 'u' : ''}`;
   const hit = fits.get(k);
-  if (hit !== undefined) return hit;
-  let f = 1;
+  if (hit) return hit;
+  let f: Fit = { k: 1, dy: 0 };
   if (old) {
     const bb = bounds(sceneFor(sp, { ...stand, under }).prims, 0);
     const r = screenRect(bb, camera0);
     const rw = Math.max(1, r.x1 - r.x0), rh = Math.max(1, r.y1 - r.y0);
     const ow = Math.max(1, old.x1 - old.x0), oh = Math.max(1, old.y1 - old.y0);
-    f = Math.max(0.75, Math.min(1.5, Math.sqrt((ow * oh) / (rw * rh))));
+    const kk = Math.max(0.75, Math.min(1.5, Math.sqrt((ow * oh) / (rw * rh))));
+    const dy = paramsFor(sp).swims ? (old.y0 + old.y1) / 2 - ((r.y0 + r.y1) / 2) * kk : 0;
+    f = { k: kk, dy };
   }
   fits.set(k, f);
   return f;
@@ -108,11 +111,11 @@ function renderJob(j: Job): void {
   if (!r || r.lost) return;
   const t0 = performance.now();
   try {
-    const scene = scaled(sceneFor(j.sp, { name: j.pose, t: j.tq, under: j.under, seed: 0.3 }), j.fit);
+    const scene = scaled(sceneFor(j.sp, { name: j.pose, t: j.tq, under: j.under, seed: 0.3 }), j.fit.k);
     const out = r.render(scene, j.res);
     if (!out) { stats.failed++; return; }
     const b = out.c.width * out.c.height * 4;
-    cache.set(j.key, { pic: { c: out.c, ox: out.ox, oy: out.oy, w: out.w, h: out.h, shownAt: 0 }, bytes: b });
+    cache.set(j.key, { pic: { c: out.c, ox: out.ox, oy: out.oy - j.fit.dy, w: out.w, h: out.h, shownAt: 0 }, bytes: b });
     bytes += b;
     while (bytes > BUDGET && cache.size > 1) {
       const k = cache.keys().next().value as string;
@@ -135,9 +138,10 @@ function renderJob(j: Job): void {
 /** Renders a picture right now (tests and the book): not cached. */
 export function renderNow(sp: Look, pose: PoseName, tq: number, res: number, under = false, old: OldBox | null = null): Pic3 | null {
   if (!available() || !renderer) return null;
-  const scene = scaled(sceneFor(sp, { name: pose, t: tq, under, seed: 0.3 }), fitOf(sp, under, old));
+  const fit = fitOf(sp, under, old);
+  const scene = scaled(sceneFor(sp, { name: pose, t: tq, under, seed: 0.3 }), fit.k);
   const out = renderer.render(scene, res);
-  return out ? { c: out.c, ox: out.ox, oy: out.oy, w: out.w, h: out.h, shownAt: 0 } : null;
+  return out ? { c: out.c, ox: out.ox, oy: out.oy - fit.dy, w: out.w, h: out.h, shownAt: 0 } : null;
 }
 
 export function clear(): void {

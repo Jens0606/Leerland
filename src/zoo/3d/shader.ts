@@ -327,6 +327,7 @@ void main() {
   a1 = mix(a1, uPatCol, pat1 * ctrl(uPat.z));
   vec3 albedo = mix(a0, a1, wmix);
   // a little tonal variation so that flat colours do not look like plastic
+  albedo = mix(albedo, vec3(0.22), 0.07);
   float tone = fbm(p * 0.35 + 2.0);
   albedo *= 0.9 + 0.2 * tone;
   float kind = mix(surf0.x, surf1.x, wmix);

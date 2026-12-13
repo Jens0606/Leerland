@@ -42,3 +42,34 @@ w.z3 = {
     return { times };
   },
 };
+
+// every species, every pose: is something drawn? (res 1 keeps this quick even on a software GL)
+w.z3all = (res: number, ids?: string[]) => {
+  r ??= Renderer.create();
+  if (!r) return { error: 'no webgl' };
+  const canvas = document.createElement('canvas');
+  const bad: string[] = [];
+  let n = 0;
+  let ms = 0;
+  for (const sp of SPECIES) {
+    if (ids && !ids.includes(sp.id)) continue;
+    for (const pose of ['idle', 'walk', 'eat', 'sleep'] as PoseName[]) {
+      const t0 = performance.now();
+      const out = r.render(sceneFor(sp, { name: pose, t: pose === 'walk' ? 0.4 : 0, under: false, seed: 0.3 }), res, undefined, canvas);
+      ms += performance.now() - t0;
+      n++;
+      if (!out) { bad.push(`${sp.id}@${pose}: no picture`); continue; }
+      const d = out.c.getContext('2d')!.getImageData(0, 0, out.c.width, out.c.height).data;
+      let solid = 0;
+      for (let i = 3; i < d.length; i += 4) if (d[i] > 128) solid++;
+      const frac = solid / (out.c.width * out.c.height);
+      if (solid < 20 || frac < 0.02) bad.push(`${sp.id}@${pose}: only ${solid} pixels (${frac.toFixed(3)})`);
+    }
+  }
+  return { n, bad, ms };
+};
+w.z3fallback = () => {
+  const orig = HTMLCanvasElement.prototype.getContext;
+  (HTMLCanvasElement.prototype as unknown as { getContext: () => null }).getContext = () => null;
+  try { return Renderer.create() === null; } finally { HTMLCanvasElement.prototype.getContext = orig; }
+};

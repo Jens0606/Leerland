@@ -1,11 +1,14 @@
-// From a species of the zoo to what the renderer draws: the family decides the builder and the base proportions,
-// the id of the species and its colours adjust them (stripes for the zebra, a mane for the lion, a hump for the camel ...).
-// Pure and deterministic: the same species is always the same animal.
+// From a species of the zoo to what the renderer draws: the family decides the builder and the base proportions (specs.ts),
+// the id of the species and its colours decide the materials (fur, skin, scales, feathers ...) and the pattern (stripes,
+// spots, patches ...). Pure and deterministic: the same species is always the same animal.
 import { B, type Pose } from './build';
+import { buildBird } from './bird';
+import { buildCrawl } from './crawl';
+import { buildMisc } from './misc';
 import { type MatDef, Pat, type PatternDef, type Scene, Surf } from './model';
-import { buildBird, type BirdSpec } from './bird';
-import { Mat } from './model';
-import { buildQuad, type QuadSpec } from './quad';
+import { buildQuad } from './quad';
+import { buildSwim } from './swim';
+import { type Model, modelFor } from './specs';
 import { seedOf } from './vec';
 
 /** The part of a Species that the 3D art needs. */
@@ -27,8 +30,7 @@ const dist = (a: string, b: string): number => { const x = parse(a), y = parse(b
 
 export interface Params {
   family: string;
-  quad?: QuadSpec;
-  bird?: BirdSpec;
+  model: Model;
   mats: MatDef[];
   pattern: PatternDef;
   eyeCol: string;
@@ -37,77 +39,87 @@ export interface Params {
   gain: number;
   L: number;
   seed: number;
+  /** floats in the water (fish ...): the picture is centred on the body rather than standing on the ground */
+  swims: boolean;
 }
 
-const QUAD: Record<string, QuadSpec> = {
-  bigcat: { len: 0.42, chest: 0.15, rump: 0.13, wid: 0.8, leg: 0.2, legR: 0.05, stance: 0.062, slope: 0.01, foot: 'paw', hock: 0.3, neck: 0.1, neckAng: 32, neckR0: 0.105, neckR1: 0.095, head: 0.115, snout: 0.45, snoutR: 0.55, snoutDrop: 0.3, cheek: 0.6, ear: 'round', earSize: 0.045, tail: 'tuft', tailLen: 0.55, mane: 'none', maneSize: 1 },
-  elephant: { len: 0.46, chest: 0.2, rump: 0.2, wid: 0.8, leg: 0.27, legR: 0.062, stance: 0.105, slope: 0, foot: 'pad', hock: 0, neck: 0.15, neckAng: 8, neckY: -0.2, neckR0: 0.15, neckR1: 0.14, head: 0.15, snout: 0.1, snoutR: 0.6, snoutDrop: 0.2, cheek: 0.6, ear: 'big', earSize: 0.14, tail: 'tuft', tailLen: 0.34, mane: 'none', maneSize: 1, trunk: true, tusks: 1, belly: 0.03 },
-  tall: { len: 0.4, chest: 0.12, rump: 0.11, wid: 0.7, leg: 0.5, legR: 0.038, stance: 0.055, slope: 0.1, foot: 'hoof', hock: 0.3, neck: 0.62, neckAng: 62, neckR0: 0.075, neckR1: 0.038, head: 0.055, snout: 1.1, snoutR: 0.6, snoutDrop: 0.35, cheek: 0.2, ear: 'leaf', earSize: 0.03, horn: { kind: 'ossicone', size: 0.08 }, tail: 'tuft', tailLen: 0.4, mane: 'short', maneSize: 0.5, sleepHead: 'back', lies: true },
-  hoofed: { len: 0.44, chest: 0.15, rump: 0.145, wid: 0.78, leg: 0.34, legR: 0.044, stance: 0.055, slope: 0.02, foot: 'hoof', hock: 0.32, neck: 0.22, neckAng: 50, neckR0: 0.095, neckR1: 0.055, head: 0.08, snout: 1.3, snoutR: 0.62, snoutDrop: 0.45, cheek: 0.3, ear: 'long', earSize: 0.07, tail: 'horse', tailLen: 0.32, mane: 'horse', maneSize: 1, sleepHead: 'back' },
-  hippo: { len: 0.46, chest: 0.24, rump: 0.24, wid: 0.95, leg: 0.07, legR: 0.085, stance: 0.13, slope: 0, foot: 'pad', hock: 0, neck: 0.05, neckAng: 5, neckR0: 0.2, neckR1: 0.19, head: 0.17, snout: 0.7, snoutR: 1.0, snoutDrop: 0.25, cheek: 0.5, ear: 'small', earSize: 0.035, tail: 'stub', tailLen: 0.1, mane: 'none', maneSize: 1, belly: 0.05 },
-  rhino: { len: 0.5, chest: 0.23, rump: 0.22, wid: 0.85, leg: 0.14, legR: 0.08, stance: 0.115, slope: 0, foot: 'pad', hock: 0, neck: 0.09, neckAng: 8, neckR0: 0.17, neckR1: 0.15, head: 0.13, snout: 1.1, snoutR: 0.7, snoutDrop: 0.45, cheek: 0.4, ear: 'leaf', earSize: 0.045, horn: { kind: 'twin-nose', size: 0.12 }, tail: 'tuft', tailLen: 0.28, mane: 'none', maneSize: 1, belly: 0.04 },
-};
+const SKIN = new Set(['elephant', 'rhino', 'hippo']);
+const SCALY = new Set(['reptile', 'snake', 'croc', 'turtle', 'sauropod', 'theropod', 'ceratopsian', 'armored', 'hadrosaur', 'pterosaur', 'marine-reptile', 'armadillo']);
+const SLICK = new Set(['fish', 'shark', 'dolphin', 'whale', 'ray', 'manatee', 'frog', 'jelly', 'octopus', 'seahorse', 'starfish', 'seal']);
+const FEATHER = new Set(['bird', 'bigbird', 'waterbird', 'penguin']);
+const SWIMMERS = new Set(['fish', 'shark', 'dolphin', 'whale', 'ray', 'manatee', 'jelly', 'octopus', 'seahorse', 'marine-reptile', 'seal']);
 
-const BIRD: Record<string, BirdSpec> = {
-  penguin: { len: 0.56, h: 0.16, wid: 0.8, tilt: 78, leg: 0.02, legR: 0.02, stance: 0.5, waddle: true, neck: 0.0, neckR: 0.1, neckA: 80, neckS: 0, head: 0.095, beak: 0.1, beakR: 0.03, beakKind: 'cone', tail: 0.1, tailW: 0.04, wing: 0.3, wingW: 0.03, flipper: true, front: 1, beakMat: Mat.Accent, legMat: Mat.Accent, wingMat: Mat.Body, headMat: Mat.Body },
-  waterbird: { len: 0.34, h: 0.1, wid: 0.62, tilt: 22, leg: 0.5, legR: 0.016, stance: 0.35, wade: true, neck: 0.46, neckR: 0.03, neckA: 78, neckS: 0.55, head: 0.055, beak: 0.12, beakR: 0.026, beakKind: 'bent', tail: 0.1, tailW: 0.05, wing: 0.3, wingW: 0.05, legMat: Mat.Accent, headMat: Mat.Body },
-};
-
-function quadFor(sh: string, id: string): QuadSpec {
-  const q = { ...(QUAD[sh] ?? QUAD.bigcat) };
-  const has = (...k: string[]): boolean => k.some((x) => id.includes(x));
-  if (sh === 'bigcat') {
-    if (has('lion') && !has('asiatic')) { q.mane = 'lion'; q.maneSize = 1.1; q.head = 0.15; }
-    if (has('tiger')) { q.len = 0.6; q.chest = 0.21; }
-  }
-  if (sh === 'hoofed' && has('zebra', 'quagga')) { q.ear = 'round'; q.earSize = 0.05; q.tail = 'tuft'; q.mane = 'horse'; q.accentMane = true; }
-  if (sh === 'rhino' && has('white', 'indian')) q.horn = { kind: 'nose', size: 0.14 };
-  return q;
-}
-
-function patternFor(id: string, _sh: string, c1: string, c2: string): PatternDef {
-  const has = (...k: string[]): boolean => k.some((x) => id.includes(x));
+function patternFor(id: string, c1: string, c2: string): PatternDef {
+  const h = (...k: string[]): boolean => k.some((x) => id.includes(x));
   const seed = seedOf(id) * 40;
   let kind: number = Pat.None;
   let scale = 0.12;
-  let col = dist(c1, c2) > 0.12 ? c2 : shade(c1, 0.35);
-  let contrast = 1;
-  if (has('tiger')) { kind = Pat.Stripes; scale = 0.19; col = '#241a14'; }
-  else if (has('zebra', 'quagga')) { kind = Pat.Stripes; scale = 0.22; col = '#1d1b1a'; }
-  else if (has('giraffe')) { kind = Pat.Giraffe; scale = 0.12; }
-  else if (has('leopard', 'jaguar', 'ocelot')) { kind = Pat.Rosettes; scale = 0.16; col = '#2b2018'; }
-  else if (has('cheetah', 'serval', 'hyena')) { kind = Pat.Spots; scale = 0.17; col = '#2b2018'; }
+  let col = dist(c1, c2) > 0.12 ? c2 : shade(c1, 0.4);
+  const contrast = 1;
+  if (h('tiger')) { kind = Pat.Stripes; scale = 0.19; col = '#241a14'; }
+  else if (h('zebra', 'quagga')) { kind = Pat.Stripes; scale = 0.22; col = '#1d1b1a'; }
+  else if (h('okapi')) { kind = Pat.Stripes; scale = 0.25; col = '#2a2420'; }
+  else if (h('tabby', 'wildcat', 'thylacine', 'tasmanian')) { kind = Pat.Stripes; scale = 0.2; col = shade(c1, 0.5); }
+  else if (h('giraffe')) { kind = Pat.Giraffe; scale = 0.12; }
+  else if (h('leopard', 'jaguar', 'ocelot', 'puma-never')) { kind = Pat.Rosettes; scale = 0.16; col = '#2b2018'; }
+  else if (h('cheetah', 'serval', 'hyena', 'fishing-cat', 'caracal-never', 'whale-shark', 'poison-dart', 'ladybird', 'leopard-gecko', 'leopard-tortoise', 'star-tortoise', 'leopard-seal')) { kind = Pat.Spots; scale = h('whale-shark') ? 0.1 : 0.17; col = h('whale-shark') ? '#e8eef5' : h('ladybird') ? '#161212' : '#2b2018'; }
+  else if (h('fallow', 'sika', 'axis', 'mandarin-no', 'trout')) { kind = Pat.Speckle; scale = 0.2; col = '#f4ecd8'; }
+  else if (h('nguni', 'longhorn', 'holstein', 'pinto', 'appaloosa')) { kind = Pat.Patches; scale = 0.1; col = shade(c2, 0.9); }
+  else if (h('python', 'anaconda', 'diamondback', 'adder', 'puff-adder', 'gila')) { kind = Pat.Diamonds; scale = 0.16; }
+  else if (h('clownfish')) { kind = Pat.Stripes; scale = 0.16; col = '#f6f2ea'; }
+  else if (h('barn-owl', 'tawny', 'hawk', 'kookaburra', 'cuckoo', 'capercaillie')) { kind = Pat.Bars; scale = 0.18; col = shade(c1, 0.55); }
+  else if (h('striped-skunk', 'chipmunk', 'okapi-no')) { kind = Pat.Stripes; scale = 0.25; col = c2; }
+  else if (h('mamba-no')) kind = Pat.None;
+  else if (h('boomslang')) kind = Pat.None;
+  else if (h('orca')) kind = Pat.Saddle;
   return { kind, scale, contrast, seed, col };
 }
 
 export function paramsFor(sp: Look): Params {
   const id = sp.id;
+  const sh = sp.shape;
   const [c1, c2] = sp.colours;
-  const pattern = patternFor(id, sp.shape, c1, c2);
-  const fur: MatDef = { col: c1, patterned: true, surf: Surf.Fur, bump: 0.35, gloss: 0.1, fuzz: 0.7 };
-  const skinned = ['elephant', 'rhino', 'hippo'].includes(sp.shape);
-  const body: MatDef = skinned ? { col: c1, patterned: false, surf: Surf.Skin, bump: 0.18, gloss: 0.15, fuzz: 0.1 } : fur;
+  const model = modelFor(id, sh);
+  const pattern = patternFor(id, c1, c2);
+  const light = mixc(c1, '#fff4dc', 0.5);
+  const skin = SKIN.has(sh), scaly = SCALY.has(sh), slick = SLICK.has(sh), feather = FEATHER.has(sh);
+  const surf = feather ? Surf.Feathers : skin ? Surf.Skin : scaly ? Surf.Scales : slick ? Surf.Smooth : Surf.Fur;
+  const body: MatDef = { col: c1, patterned: true, surf, bump: skin ? 0.18 : scaly ? 0.07 : slick ? 0.05 : feather ? 0.3 : 0.35, gloss: slick ? 0.55 : scaly ? 0.3 : skin ? 0.15 : 0.1, fuzz: skin || slick || scaly ? 0.1 : feather ? 0.35 : 0.7 };
+  const eyeStyle = feather || sh === 'fish' || sh === 'shark' || SCALY.has(sh) || sh === 'frog' || sh === 'insect' || sh === 'spider' ? 1 : 0.5;
+  const accentSurf = feather ? Surf.Feathers : scaly || skin ? surf : Surf.Fur;
+  const dark = shade(c1, 0.3);
   const mats: MatDef[] = [
     body,
-    { col: mixc(c1, '#fff4dc', 0.5), patterned: false, surf: Surf.Fur, bump: 0.3, gloss: 0.1, fuzz: 0.6 },
-    { col: c2, patterned: false, surf: Surf.Fur, bump: 0.5, gloss: 0.1, fuzz: 0.8 },
-    { col: shade(c1, 0.3), patterned: false, surf: Surf.Smooth, bump: 0, gloss: 0.7, fuzz: 0 },
-    { col: '#101010', patterned: false, surf: Surf.Smooth, bump: 0, gloss: 1, fuzz: sp.shape.includes('bird') || sp.shape === 'penguin' ? 1 : 0.5 },
+    { col: feather || sh === 'insect' ? c2 : light, patterned: false, surf: feather ? Surf.Smooth : surf, bump: feather ? 0 : body.bump * 0.8, gloss: feather ? 0.4 : body.gloss, fuzz: body.fuzz },
+    { col: c2, patterned: false, surf: accentSurf, bump: body.bump * 1.2, gloss: body.gloss, fuzz: feather ? 0.35 : 0.8 },
+    { col: dark, patterned: false, surf: Surf.Smooth, bump: 0, gloss: 0.7, fuzz: 0 },
+    { col: '#101010', patterned: false, surf: Surf.Smooth, bump: 0, gloss: 1, fuzz: eyeStyle },
     { col: '#efe6cf', patterned: false, surf: Surf.Smooth, bump: 0.1, gloss: 0.5, fuzz: 0 },
     { col: '#e58a8a', patterned: false, surf: Surf.Smooth, bump: 0, gloss: 0.6, fuzz: 0 },
     body,
   ];
-  if (sp.id.includes('zebra')) { mats[0] = { ...fur, col: '#f4efe6' }; mats[2] = { ...mats[2], col: '#f4efe6' }; }
-  return {
-    family: sp.shape, quad: QUAD[sp.shape] ? quadFor(sp.shape, id) : undefined, bird: BIRD[sp.shape], mats, pattern, eyeCol: sp.id.includes('lion') || sp.id.includes('tiger') ? '#d6a21e' : '#5a3a1a',
-    belly: 0.5, gloss: 0.1, gain: 1, L: SIZE_PX[Math.max(0, Math.min(3, sp.size - 1))], seed: seedOf(id),
-  };
+  // species that differ from the data's colours
+  if (id.includes('zebra') || id.includes('quagga')) { mats[0] = { ...body, col: '#f4efe6' }; mats[2] = { ...mats[2], col: '#f4efe6' }; mats[1] = { ...mats[1], col: '#f4efe6' }; }
+  if (sh === 'penguin') { mats[1] = { ...mats[1], col: '#f6f3ea', surf: Surf.Feathers, bump: 0.25 }; mats[2] = { ...mats[2], col: c2, surf: Surf.Smooth, bump: 0 }; }
+  if (id.includes('flamingo')) { mats[3] = { ...mats[3], col: '#1b1214' }; }
+  if (id.includes('panda')) { mats[0] = { ...body, col: '#f2efe8' }; mats[2] = { ...mats[2], col: '#1d1b1b' }; }
+  if (id.includes('polar')) { mats[0] = { ...body, col: '#f2efe6' }; }
+  if (sh === 'elephant' || sh === 'rhino' || sh === 'hippo') mats[1] = { ...mats[1], col: mixc(c1, '#f0d8d0', 0.25) };
+  const iris = ['bigcat', 'cat', 'dog'].includes(sh) ? '#d2a62a' : sh === 'bird' && id.includes('owl') ? '#e0a020' : id.includes('chameleon') || scaly ? '#c8a030' : '#5a3a1a';
+  const swims = SWIMMERS.has(sh);
+  const belly = ['dolphin', 'shark', 'fish', 'whale', 'seal', 'ray'].includes(sh) ? 0.9 : sh === 'penguin' ? 0 : id.includes('orca') ? 1 : 0.5;
+  return { family: sh, model, mats, pattern, eyeCol: iris, belly, gloss: slick ? 0.5 : 0.1, gain: 1, L: SIZE_PX[Math.max(0, Math.min(3, sp.size - 1))], seed: seedOf(id), swims };
 }
 
 export function sceneFor(sp: Look, pose: Pose): Scene {
   const p = paramsFor(sp);
   const b = new B();
-  if (p.quad) buildQuad(b, p.quad, pose, p.L);
-  if (p.bird) buildBird(b, p.bird, pose, p.L);
+  const po: Pose = { ...pose, seed: p.seed };
+  const m = p.model;
+  if (m.k === 'quad') buildQuad(b, m.q, po, p.L);
+  else if (m.k === 'bird') buildBird(b, m.q, po, p.L);
+  else if (m.k === 'swim') buildSwim(b, m.q, po, p.L);
+  else if (m.k === 'crawl') buildCrawl(b, m.q, po, p.L);
+  else buildMisc(b, m.q, po, p.L);
   return { prims: b.prims, mats: p.mats, pattern: p.pattern, eyeCol: p.eyeCol, belly: p.belly, gloss: p.gloss, gain: p.gain };
 }

@@ -10,6 +10,8 @@ export const lerp3 = (a: V3, b: V3, t: number): V3 => [a[0] + (b[0] - a[0]) * t,
 export const dot = (a: V3, b: V3): number => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 export const cross = (a: V3, b: V3): V3 => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
 export const lerp = (a: number, b: number, t: number): number => a + (b - a) * t;
+/** Radians a second of the walk cycle for an animal of nominal length L (the same for every family, so that 12 pictures loop). */
+export const omega = (L: number): number => lerp(9, 5.5, Math.max(0, Math.min(1, L / 54))) * 0.9;
 export const clamp = (v: number, lo: number, hi: number): number => Math.max(lo, Math.min(hi, v));
 export const smooth = (t: number): number => { const x = clamp(t, 0, 1); return x * x * (3 - 2 * x); };
 

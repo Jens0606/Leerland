@@ -46,8 +46,12 @@ export function frameOf(pose: 'idle' | 'walk' | 'eat' | 'sleep', t: number, id: 
 }
 
 /** The 3D picture of an animal to draw now (with how opaque it is, for the cross-fade from the 2D art), or null while it is not ready or not possible. */
+/** Shapes that are drawn in a tank's water by the 3D art (the others keep the 2D art there). */
+const UNDER3D = new Set(['fish', 'shark', 'dolphin', 'whale', 'ray', 'manatee', 'seal', 'jelly', 'octopus', 'seahorse', 'starfish', 'marine-reptile', 'turtle']);
+
 export function animal3d(sp: Look, pose: 'idle' | 'walk' | 'eat' | 'sleep', t: number, id: number, res: number, under: boolean, old: OldBox | null): Shown | null {
   if (forcedOff || state === 'off') return null;
+  if (under && !UNDER3D.has(sp.shape)) return null;
   if (state === 'idle') { load(); return null; }
   if (state === 'loading' || !mod) return null;
   const { fi, tq } = frameOf(pose, t, id, sp.size);
