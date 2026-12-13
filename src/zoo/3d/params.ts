@@ -12,6 +12,7 @@ import './family-hoof';
 import './family-mam';
 import './family-upright';
 import './family-bird';
+import './family-dino';
 import { buildQuad } from './quad';
 import { buildSwim } from './swim';
 import { type Model, modelFor } from './specs';
