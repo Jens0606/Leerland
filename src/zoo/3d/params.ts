@@ -78,7 +78,11 @@ function patternFor(id: string, c1: string, c2: string): PatternDef {
   else if (h('striped-skunk', 'chipmunk', 'okapi-no')) { kind = Pat.Stripes; scale = 0.25; col = c2; }
   else if (h('mamba-no')) kind = Pat.None;
   else if (h('boomslang')) kind = Pat.None;
-  else if (h('orca', 'malayan-tapir')) kind = Pat.Saddle;
+  else if (h('orca')) kind = Pat.Saddle;
+  else if (id === 'malayan-tapir') { kind = Pat.Saddle; col = '#efebe3'; }
+  else if (id === 'honey-badger') { kind = Pat.Saddle; scale = 0.35; col = '#dcd8cf'; }
+  else if (h('armadillo', 'pangolin')) { kind = Pat.Rings; scale = 0.5; col = shade(c1, 0.55); }
+  else if (h('hedgehog')) { kind = Pat.Speckle; scale = 0.4; col = '#2a1f17'; }
   else if (id === 'giant-panda') { kind = 11; scale = 7; col = '#1a1a1c'; return { kind, scale, contrast: 4.6, seed, col }; }
   return { kind, scale, contrast, seed, col };
 }
@@ -168,6 +172,16 @@ function heroMats(id: string, mats: MatDef[], c1: string, c2: string): void {
   } else if (id === 'greater-flamingo') {
     mats[0] = fur(mats[0], '#f2a2b2', { surf: Surf.Feathers, bump: 0.12, gloss: 0.3, fuzz: 0.4 }); mats[1] = fur(mats[1], '#f7b9c4', { surf: Surf.Feathers, bump: 0.12, gloss: 0.3, fuzz: 0.4 });
     mats[2] = fur(mats[2], '#d8607a', { surf: Surf.Smooth, bump: 0, gloss: 0.4, fuzz: 0 }); mats[3] = fur(mats[3], '#1b1214', { gloss: 0.5 });
+  }
+  else if (id === 'malayan-tapir' || id === 'honey-badger') {
+    mats[0] = fur(mats[0], '#24201e'); mats[1] = fur(mats[1], '#3a3532'); mats[3] = fur(mats[3], '#151211');
+  } else if (id === 'red-panda') {
+    mats[0] = fur(mats[0], '#b8532a'); mats[1] = fur(mats[1], '#efe3d2'); mats[2] = fur(mats[2], '#7a3418'); mats[3] = fur(mats[3], '#2a1810');
+  }
+  if (id.endsWith('-penguin')) {
+    const bill: Record<string, string> = { king: '#f2993a', gentoo: '#f2843a', emperor: '#f6d060', adelie: '#f0ece4', rockhopper: '#f4d640', african: '#efe6dc' };
+    const k = id.replace('-penguin', '');
+    if (bill[k]) mats[2] = fur(mats[2], bill[k]);
   }
   void c1; void c2;
 }
