@@ -20,7 +20,7 @@ try { ({ chromium } = require('playwright')); } catch { ({ chromium } = require(
   check('webgl available', !r.error, r.error);
   if (!r.error) {
     check(`every species draws at every pose (${r.n} pictures)`, r.bad.length === 0, r.bad.slice(0, 12).join('; '));
-    console.log(`${r.n} pictures at res ${res}: ${(r.ms / r.n).toFixed(1)} ms each`);
+    console.log(`${r.n} pictures at res ${res}: ${(r.ms / r.n).toFixed(1)} ms each; most primitives ${r.maxPrims} (${r.worst})`);
   }
   check('no WebGL: the renderer reports none', await page.evaluate(() => window.z3fallback()));
   check('no page errors', problems.length === 0, problems.slice(0, 3).join('; '));

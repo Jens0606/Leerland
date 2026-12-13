@@ -58,12 +58,22 @@ w.z3all = (res: number, ids?: string[]) => {
   const bad: string[] = [];
   let n = 0;
   let ms = 0;
+  let maxPrims = 0;
+  let worst = '';
   for (const sp of SPECIES) {
     if (ids && !ids.includes(sp.id)) continue;
-    for (const pose of ['idle', 'walk', 'eat', 'sleep'] as PoseName[]) {
+    for (const pose of ['idle', 'walk', 'eat', 'sleep', 'idle@under'] as string[]) {
+      const under = pose.endsWith('@under');
+      const pn = pose.replace('@under', '') as PoseName;
+      const scene = sceneFor(sp, { name: pn, t: pn === 'walk' ? 0.4 : 0, under, seed: 0.3 });
+      const np = scene.prims.length;
+      if (np > maxPrims) { maxPrims = np; worst = `${sp.id}@${pose}`; }
+      if (np > 380) bad.push(`${sp.id}@${pose}: ${np} primitives (budget 380)`);
       const t0 = performance.now();
-      const out = r.render(sceneFor(sp, { name: pose, t: pose === 'walk' ? 0.4 : 0, under: false, seed: 0.3 }), res, undefined, canvas);
-      ms += performance.now() - t0;
+      const out = r.render(scene, res, undefined, canvas);
+      const dt = performance.now() - t0;
+      ms += dt;
+      if (dt > 1500 && n > 0) bad.push(`${sp.id}@${pose}: ${dt.toFixed(0)} ms at res ${res} (budget 1500)`);
       n++;
       if (!out) { bad.push(`${sp.id}@${pose}: no picture`); continue; }
       const d = out.c.getContext('2d')!.getImageData(0, 0, out.c.width, out.c.height).data;
@@ -73,7 +83,7 @@ w.z3all = (res: number, ids?: string[]) => {
       if (solid < 20 || frac < 0.02) bad.push(`${sp.id}@${pose}: only ${solid} pixels (${frac.toFixed(3)})`);
     }
   }
-  return { n, bad, ms };
+  return { n, bad, ms, maxPrims, worst };
 };
 w.z3fallback = () => {
   const orig = HTMLCanvasElement.prototype.getContext;
