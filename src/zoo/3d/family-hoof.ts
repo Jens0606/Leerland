@@ -130,7 +130,7 @@ export const hoofSpec = (o: HoofSpec): HeroSpec => {
     headFn: (c) => hoofHead(c, o),
     bodyFn: (o.hump || o.shag || o.dewlap || o.bell) ? (c) => {
       const { b, C, cr: ccr, R, rr: rrr } = c;
-      if (o.hump && o.hump >= 1 && !o.shag) { for (const dx of o.mane ? [-0.5, 0.6] : [0.0]) b.ell([C[0] + ccr * dx - ccr * 0.3, C[1] + ccr * 0.95, 0], [C[0] + ccr * dx + ccr * 0.3, C[1] + ccr * 0.95, 0], ccr * 0.55, ccr * 0.75, Mat.Body, 2.5); }
+      if (o.hump && o.hump >= 1 && !o.shag) { for (const dx of o.mane ? [-0.5, 0.6] : [0.0]) b.ell([C[0] + ccr * dx - ccr * 0.3, C[1] + ccr * 1.25, 0], [C[0] + ccr * dx + ccr * 0.3, C[1] + ccr * 1.25, 0], ccr * 0.6, ccr * 0.85, Mat.Body, 2.0); }
       else if (o.hump) b.ell([C[0] - ccr * 0.4, C[1] + ccr * 0.55, 0], [C[0] + ccr * 0.4, C[1] + ccr * (0.35 + o.hump * 0.3), 0], ccr * 0.6, ccr * (0.35 + o.hump * 0.6), Mat.Body, 4);
       if (o.dewlap) b.ell([C[0] + ccr * 0.6, C[1] - ccr * 0.1, 0], [C[0] + ccr * 0.5, C[1] - ccr * (0.6 + o.dewlap), 0], ccr * 0.3, ccr * 0.4, Mat.Body, 2);
       if (o.shag) for (let i = 0; i < 16; i++) {
@@ -201,3 +201,5 @@ const H: Record<string, HoofSpec> = {
   'bactrian-camel': { len: 0.46, cr: 0.16, rr: 0.14, hip: 0.5, legR: 0.04, head: 0.078, neck: 0.4, ang: 50, horn: 'none', face: 2.0, muzzle: 0.55, ear: 0.4, earUp: 0.6, hump: 1.0, shag: 0, mane: 1.0, beard: 0.9, tail: 0.15, cloven: true, yaw: 0.7 },
 };
 for (const [id, o] of Object.entries(H)) HERO[id] = hoofSpec(o);
+
+HERO['okapi'] = { ...HERO['giraffe'], len: 0.4, cr: 0.13, rr: 0.12, hipY: 0.5, hipYR: 0.46, neck: 0.36, neckAng: 58, neckR0: 0.075, neckR1: 0.04, head: 0.062, legR: 0.034 };
