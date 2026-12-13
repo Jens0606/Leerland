@@ -485,11 +485,12 @@ function giraffeHead(c: Ctx): void {
 }
 
 /** Elephant: a high domed forehead, cheeks, a long wrinkled trunk, big ears and tusks. */
-function elephantHead(c: Ctx): void {
+export interface ElOpts { ear?: number; tusk?: number; curl?: number; dome?: number; hair?: boolean }
+function elephantHead(c: Ctx, o: ElOpts = {}): void {
   const { b, fr, hr, p } = c;
   const hp = fr.hp;
   b.ell(hp(-0.8 * hr, 0.1 * hr, 0), hp(0.7 * hr, 0.0, 0), 1.0 * hr, 1.0 * hr, Mat.Body, 6);
-  b.ball(hp(0.05 * hr, 0.78 * hr, 0), 0.72 * hr, Mat.Body, 6);
+  b.ball(hp(0.05 * hr, (0.78 + (o.dome ?? 0) * 0.3) * hr, 0), (0.72 + (o.dome ?? 0) * 0.15) * hr, Mat.Body, 6);
   for (const z of [1, -1]) {
     b.ball(hp(0.55 * hr, -0.25 * hr, z * 0.62 * hr), 0.5 * hr, Mat.Body, 4);
     b.ball(hp(0.4 * hr, 0.35 * hr, z * 0.5 * hr), 0.4 * hr, Mat.Body, 4);   // temple
@@ -500,11 +501,14 @@ function elephantHead(c: Ctx): void {
     b.eye(hp(0.62 * hr, 0.22 * hr, z * 0.88 * hr), er, fr.dv(0.2, 0.0, z * 1.0), c.closed);
     b.ell(hp(0.5 * hr, 0.32 * hr, z * 0.8 * hr), hp(0.85 * hr, 0.3 * hr, z * 0.86 * hr), 0.16 * hr, 0.12 * hr, Mat.Body, 1.5);
     // the big ear: a thin wide sheet hanging from the top of the head, thicker at the rim
-    b.ell(hp(-0.25 * hr, 0.7 * hr, z * 0.85 * hr), hp(-1.25 * hr, -1.2 * hr, z * 1.9 * hr), 0.95 * hr, 0.12 * hr, Mat.Alt, 1.8);
-    b.ell(hp(-0.4 * hr, 0.6 * hr, z * 1.0 * hr), hp(-1.1 * hr, -0.9 * hr, z * 1.75 * hr), 0.75 * hr, 0.07 * hr, Mat.Body, 1.2);
+    b.ell(hp(-0.25 * hr, 0.7 * hr, z * 0.85 * hr), hp(-1.25 * hr, -1.2 * (o.ear ?? 1) * hr, z * (0.85 + 1.05 * (o.ear ?? 1)) * hr), 0.95 * (o.ear ?? 1) * hr, 0.12 * hr, Mat.Alt, 1.8);
+    b.ell(hp(-0.4 * hr, 0.6 * hr, z * 1.0 * hr), hp(-1.1 * hr, -0.9 * (o.ear ?? 1) * hr, z * (1.0 + 0.75 * (o.ear ?? 1)) * hr), 0.75 * (o.ear ?? 1) * hr, 0.07 * hr, Mat.Body, 1.2);
     // the tusks
-    const a = hp(0.7 * hr, -0.55 * hr, z * 0.5 * hr), m = hp(1.5 * hr, -1.2 * hr, z * 0.8 * hr), e = hp(2.4 * hr, -0.8 * hr, z * 0.7 * hr);
-    taper(b, [a, lerp3(a, m, 0.5), m, lerp3(m, e, 0.5), e], 0.2 * hr, 0.04 * hr, Mat.Bone, 0.4);
+    const ts = o.tusk ?? 1;
+    if (ts > 0) {
+      const a = hp(0.7 * hr, -0.55 * hr, z * 0.5 * hr), m = hp((0.7 + 0.8 * ts) * hr, (-0.55 - 0.65 * ts) * hr, z * (0.5 + 0.3 * ts) * hr), e = hp((0.7 + 1.7 * ts) * hr, (-0.55 - 0.25 * ts + (o.curl ?? 0) * 1.4) * hr, z * (0.5 + 0.2 * ts - (o.curl ?? 0) * 0.3) * hr);
+      taper(b, [a, lerp3(a, m, 0.5), m, lerp3(m, e, 0.5), e], 0.2 * hr, 0.04 * hr, Mat.Bone, 0.4);
+    }
   }
   // the trunk: ringed, tapering, curling up at the tip (it swings a little when walking, curls to the mouth when eating)
   const n = 11;
@@ -555,7 +559,8 @@ function hippoHead(c: Ctx): void {
   }
 }
 
-function rhinoHead(c: Ctx): void {
+export interface RhOpts { h1?: number; h2?: number; ear?: number; hook?: boolean }
+function rhinoHead(c: Ctx, o: RhOpts = {}): void {
   const { b, fr, hr } = c;
   const hp = fr.hp;
   const jo = c.jaw * hr * 0.5;
@@ -574,9 +579,9 @@ function rhinoHead(c: Ctx): void {
     b.ball(hp(0.5 * hr, 0.22 * hr, z * 0.8 * hr), 0.1 * hr + 0.2, Mat.Dark, 0.3);   // the dark lid under the eye
   }
   // horns: a long front horn curving back and a short second one
-  const h1 = [hp(1.65 * hr, 0.25 * hr, 0), hp(1.75 * hr, 0.95 * hr, 0), hp(1.6 * hr, 1.8 * hr, 0), hp(1.2 * hr, 2.7 * hr, 0)];
-  hornTube(b, h1, 0.5 * hr, 0.07 * hr, Mat.Bone);
-  hornTube(b, [hp(0.85 * hr, 0.6 * hr, 0), hp(0.8 * hr, 0.95 * hr, 0), hp(0.62 * hr, 1.25 * hr, 0)], 0.27 * hr, 0.06 * hr, Mat.Bone);
+  const h1 = [hp(1.65 * hr, 0.25 * hr, 0), hp(1.75 * hr, 0.95 * hr, 0), hp(1.6 * hr, 1.8 * hr, 0), hp(1.2 * hr, (o.h1 ?? 1) * 2.7 * hr, 0)].slice(0, (o.h1 ?? 1) > 0 ? 4 : 0);
+  if (h1.length) hornTube(b, h1, 0.5 * hr, 0.07 * hr, Mat.Bone);
+  if ((o.h2 ?? 1) > 0) hornTube(b, [hp(0.85 * hr, 0.6 * hr, 0), hp(0.8 * hr, (0.6 + 0.35 * (o.h2 ?? 1)) * hr, 0), hp(0.62 * hr, (0.6 + 0.65 * (o.h2 ?? 1)) * hr, 0)], 0.27 * hr, 0.06 * hr, Mat.Bone);
   // skin folds on the neck and the shoulders
   const { C, cr } = c;
   for (const z of [1, -1]) for (const dx of [-0.55, -0.9]) b.ell([C[0] + cr * dx, C[1] + cr * 0.6, z * cr * 0.8], [C[0] + cr * dx - 0.3, C[1] - cr * 0.6, z * cr * 0.93], cr * 0.1, cr * 0.15, Mat.Body, 1.2);
@@ -821,3 +826,36 @@ const bears: Record<string, BearSpec> = {
   'binturong': { len: 0.4, cr: 0.15, rr: 0.14, hip: 0.18, legR: 0.045, snout: 0.3, ear: 0.7, tufts: true, shaggy: true, head: 0.12, tail: 0.5, tailR: 0.05 },
 };
 for (const [id, o] of Object.entries(bears)) HERO[id] = bearSpec(o);
+
+// ---- the big thick-skinned animals: rhinos and elephants ----
+const shagSkirt = (amt: number) => (c: Ctx): void => {
+  const { b, C, cr, R, rr } = c;
+  const hs = (i: number): number => { const t = Math.sin(i * 127.1 + 311.7) * 43758.5453; return t - Math.floor(t); };
+  for (let i = 0; i < 16; i++) {
+    const t = i / 15, x = lerp(C[0] + cr * 0.4, R[0] + rr * 0.3, t * 0.9) + (hs(i) - 0.5) * cr * 0.2, y = lerp(C[1], R[1], t) - cr * 0.5;
+    const len = amt * cr * (0.6 + hs(i * 3.1) * 0.7) * (1 - t * 0.4);
+    for (const z of [-1, 1]) {
+      const zz = z * cr * (0.78 - t * 0.1);
+      b.ell([x, y + cr * 0.3, zz], [x - cr * 0.1, y + cr * 0.3 - len, zz * 1.04], cr * 0.16 + 0.3, cr * 0.1 + 0.2, hs(i * 2 + z) > 0.7 ? Mat.Dark : Mat.Accent, 0.4);
+    }
+  }
+};
+const big = (base: string, over: Partial<HeroSpec>, head: (c: Ctx) => void, extra?: (c: Ctx) => void): HeroSpec => {
+  const b0 = HERO[base];
+  return { ...b0, ...over, tail: { ...b0.tail, ...(over.tail ?? {}) }, headFn: head, bodyFn: extra ?? over.bodyFn };
+};
+HERO['black-rhino'] = big('white-rhino', { len: 0.46, cr: 0.16, rr: 0.16, hipY: 0.3, head: 0.14, neck: 0.18, neckAng: -8 }, (c) => rhinoHead(c, { h1: 0.85, h2: 0.8 }));
+HERO['indian-rhino'] = big('white-rhino', { len: 0.5, cr: 0.19, rr: 0.19, hipY: 0.31, head: 0.14 }, (c) => rhinoHead(c, { h1: 0.5, h2: 0 }), (c) => {
+  // the armour plates: heavy folds over the shoulder, the flank and the rump
+  const { b, C, cr, R, rr } = c;
+  for (const z of [1, -1]) {
+    b.ell([C[0] + cr * 0.2, C[1] + cr * 0.7, z * cr * 0.55], [C[0] + cr * 0.2, C[1] - cr * 0.5, z * cr * 0.98], cr * 0.12, cr * 0.2, Mat.Body, 1.0);
+    b.ell([R[0] + rr * 0.4, R[1] + rr * 0.7, z * rr * 0.55], [R[0] + rr * 0.4, R[1] - rr * 0.5, z * rr * 0.98], rr * 0.12, rr * 0.2, Mat.Body, 1.0);
+    b.ell([R[0] - rr * 0.5, R[1] + rr * 0.4, z * rr * 0.5], [R[0] - rr * 0.5, R[1] - rr * 0.5, z * rr * 0.95], rr * 0.1, rr * 0.18, Mat.Body, 1.0);
+  }
+});
+HERO['sumatran-rhino'] = big('white-rhino', { len: 0.45, cr: 0.15, rr: 0.15, hipY: 0.28, head: 0.13, legR: 0.062 }, (c) => rhinoHead(c, { h1: 0.55, h2: 0.4 }), shagSkirt(0.8));
+HERO['woolly-rhino'] = big('white-rhino', { len: 0.52, cr: 0.19, rr: 0.18, hipY: 0.3, head: 0.15 }, (c) => rhinoHead(c, { h1: 1.3, h2: 0.7 }), shagSkirt(1.3));
+HERO['asian-elephant'] = big('african-elephant', { cr: 0.18, rr: 0.17, hipY: 0.42, head: 0.14, neck: 0.2, tail: { len: 0.3, r0: 0.018, r1: 0.007, n: 6, droop: 1.0, tuft: 0.07 } }, (c) => elephantHead(c, { ear: 0.55, tusk: 0.4, dome: 1 }));
+HERO['woolly-mammoth'] = big('african-elephant', { cr: 0.19, rr: 0.17, hipY: 0.4, hipYR: 0.36, head: 0.15 }, (c) => elephantHead(c, { ear: 0.35, tusk: 1.6, curl: 1, dome: 1.2 }), shagSkirt(1.8));
+HERO['mastodon'] = big('african-elephant', { cr: 0.19, rr: 0.18, hipY: 0.38, hipYR: 0.37, head: 0.15 }, (c) => elephantHead(c, { ear: 0.4, tusk: 1.5, curl: 0.5, dome: 0.6 }), shagSkirt(0.9));

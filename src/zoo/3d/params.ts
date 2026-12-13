@@ -8,6 +8,7 @@ import { buildMisc } from './misc';
 import { type MatDef, Pat, type PatternDef, type Scene, Surf } from './model';
 import { buildHero, HERO } from './hero';
 import { HERO_BIRDS } from './hero-bird';
+import './family-hoof';
 import { buildQuad } from './quad';
 import { buildSwim } from './swim';
 import { type Model, modelFor } from './specs';
@@ -85,7 +86,7 @@ export function paramsFor(sp: Look): Params {
   const model = modelFor(id, sh);
   const pattern = patternFor(id, c1, c2);
   const light = mixc(c1, '#fff4dc', 0.5);
-  const skin = SKIN.has(sh), scaly = SCALY.has(sh), slick = SLICK.has(sh), feather = FEATHER.has(sh);
+  const skin = SKIN.has(sh) && !/woolly|mammoth|mastodon|sumatran/.test(id), scaly = SCALY.has(sh), slick = SLICK.has(sh), feather = FEATHER.has(sh);
   const surf = feather ? Surf.Feathers : skin ? Surf.Skin : scaly ? Surf.Scales : slick ? Surf.Smooth : Surf.Fur;
   const body: MatDef = { col: c1, patterned: true, surf, bump: skin ? 0.18 : scaly ? 0.07 : slick ? 0.05 : feather ? 0.3 : 0.35, gloss: slick ? 0.55 : scaly ? 0.3 : skin ? 0.15 : 0.1, fuzz: skin || slick || scaly ? 0.1 : feather ? 0.35 : 0.7 };
   const eyeStyle = feather || sh === 'fish' || sh === 'shark' || SCALY.has(sh) || sh === 'frog' || sh === 'insect' || sh === 'spider' ? 1 : 0.5;
