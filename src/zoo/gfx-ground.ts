@@ -181,13 +181,13 @@ function tufts(g: G, kind: string, x: number, y: number): void {
   const dry = kind === 'savanna';
   if (leafy || dry) {
     // a dark ground shadow under each clump, then blades in three tones of the ground's own colour, some taller
-    const nT = 3 + Math.floor(r(1) * 3);
+    const nT = 2 + Math.floor(r(1) * 3);
     const dark = dry ? '#9a8230' : kind === 'forest' ? '#2f6e30' : kind === 'wetland' ? '#3d7a3a' : '#4f9a36';
     const mid = dry ? '#c9b05a' : kind === 'forest' ? '#4c8e40' : kind === 'wetland' ? '#5a9a48' : '#6fb23f';
     const light = dry ? '#f0dc8c' : kind === 'forest' ? '#82bf62' : kind === 'wetland' ? '#94c46c' : '#b4e47a';
     for (let i = 0; i < nT; i++) {
       const [cx, cy] = at(0.12 + r(10 + i) * 0.76, 0.12 + r(20 + i) * 0.76);
-      const tall = r(30 + i) > 0.7 ? 1.7 : 1;
+      const tall = r(30 + i) > 0.82 ? 1.6 : 0.85;
       g.fillStyle = 'rgba(20,40,10,0.14)';
       g.beginPath(); g.ellipse(cx + 0.4, cy + 0.7, 3.4, 1.2, 0, 0, Math.PI * 2); g.fill();
       for (let b = -3; b <= 3; b++) {

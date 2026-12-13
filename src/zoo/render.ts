@@ -26,6 +26,7 @@ import {
   silhouette, splash, steam, sunAt, type Sun,
 } from './gfx';
 import { drawGround, outsideKind, waterLive } from './gfx-ground';
+import { cliffPiece, sceneryPieces } from './scenery';
 import { WET } from './art/animal-kit';
 import { glowAtNight, glowTank, inTank, pushTanks, tanksOf, type TankEnv } from './tank';
 import type { PathKind, Species, StaffKind, Terrain, Thought, VisitorLook, Zoo } from './types';
@@ -563,12 +564,24 @@ export function renderZoo(g: CanvasRenderingContext2D, s: Scene, dpr: number): v
         for (const [ax, ay, bx, by, back] of edges) {
           const a = toIso(ax, ay);
           const b = toIso(bx, by);
+          if (!back && !far && !(Math.abs(ax - ENTRANCE.x) <= 3 && Math.abs(ay - (ENTRANCE.y + 1)) <= 1)) {
+            const sa = a;
+            const sb = b;
+            drawn.push({ d: ax + ay + bx + by + 0.15, f: () => cliffPiece(g, sa, sb, (ax * 7 + ay * 13) & 7) });
+          }
           drawn.push({ d: ax + ay + bx + by - (back ? 4 : 0) + 0.2, f: () => wallPiece(g, a, b, back, sun) });
         }
       }
     }
   }
   prof('walls');
+  // habitat dressing, woods, hills and rocks (a picture only)
+  {
+    const px = { x0: cam.x - size.w / (2 * cam.zoom), y0: cam.y - size.h / (2 * cam.zoom), x1: cam.x + size.w / (2 * cam.zoom), y1: cam.y + size.h / (2 * cam.zoom) };
+    const skip = new Set<number>(tks.byEx.keys());
+    for (const d of sceneryPieces(g, { zoo, L, px, v, sun, far, land: lb, isOwned, skip, zoom: cam.zoom })) drawn.push(d);
+  }
+  prof('scenery');
   // litter
   if (!far) for (const [k, n] of Object.entries(zoo.litter)) {
     const [lx, ly] = k.split(',').map(Number);
@@ -838,6 +851,26 @@ export function renderZoo(g: CanvasRenderingContext2D, s: Scene, dpr: number): v
   g.fillRect(0, 0, size.w, size.h);
   weatherFx(g, s);
   const na = darkness(zoo.minute);
+  if (fancy() && !far) {
+    // the colour of a sunny day: warm light from the upper left (soft light, so that the colours deepen rather than wash out),
+    // and a haze that thickens towards the top of the picture, where the land is farthest
+    const day = 1 - na;
+    if (day > 0.1) {
+      g.globalCompositeOperation = 'soft-light';
+      const sg = g.createRadialGradient(size.w * 0.12, -size.h * 0.1, 0, size.w * 0.12, -size.h * 0.1, Math.max(size.w, size.h) * 1.25);
+      sg.addColorStop(0, `rgba(255,214,130,${0.5 * day})`);
+      sg.addColorStop(0.6, `rgba(255,236,190,${0.18 * day})`);
+      sg.addColorStop(1, `rgba(90,110,170,${0.2 * day})`);
+      g.fillStyle = sg;
+      g.fillRect(0, 0, size.w, size.h);
+      g.globalCompositeOperation = 'source-over';
+    }
+    const hz = g.createLinearGradient(0, 0, 0, size.h * 0.5);
+    hz.addColorStop(0, `rgba(196,222,240,${0.3 * day + 0.06})`);
+    hz.addColorStop(1, 'rgba(196,222,240,0)');
+    g.fillStyle = hz;
+    g.fillRect(0, 0, size.w, size.h * 0.5);
+  }
   if (fancy()) drawVignette(g, size.w, size.h, 0.2 + na * 0.3);
   if (na > 0.05) {
     g.globalCompositeOperation = 'lighter';
