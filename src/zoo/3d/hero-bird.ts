@@ -33,7 +33,7 @@ export function buildPenguin(b: B, p: Pose, Lpx: number): void {
   // body: a fat, upright spindle; the pale front is a slightly smaller ellipsoid pushed forward so that it shows on the chest
   b.ell([-0.015 * L, y(0.16), sway * 0.3], [0.01 * L + lean, y(0.4), sway * 0.9], 0.155 * L * (1 + breath * 0.01), 0.15 * L, Mat.Body, 6);
   b.ell([0.0, y(0.3), sway * 0.8], [0.03 * L + lean, y(0.55), sway], 0.125 * L, 0.115 * L, Mat.Body, 5);
-  b.ell([0.05 * L, y(0.14), sway * 0.4], [0.075 * L + lean, y(0.5), sway * 0.9], 0.112 * L, 0.105 * L, Mat.Alt, 2.2);
+  b.ell([0.06 * L, y(0.14), sway * 0.4], [0.092 * L + lean, y(0.5), sway * 0.9], 0.118 * L, 0.112 * L, Mat.Alt, 2.0);
   // the tail: a short stiff wedge touching the ground
   b.cap([-0.04 * L, y(0.13), 0], [-0.12 * L, y(0.025), 0], 0.035 * L, 0.012 * L, Mat.Body, 3);
   // feet: orange webs, alternately lifted
@@ -50,7 +50,7 @@ export function buildPenguin(b: B, p: Pose, Lpx: number): void {
     const flap = walk ? Math.sin(ph) * 0.5 * side : eat ? 0.5 : sleep ? -0.1 : 0.12 + Math.sin(p.t * 1.7 + p.seed * 5) * 0.03;
     const sh: V3 = [0.025 * L, y(0.46), side * 0.125 * L];
     const tip: V3 = [-0.045 * L, y(0.2), side * (0.2 * L + flap * 0.05 * L)];
-    b.ell(sh, tip, 0.014 * L, 0.052 * L, Mat.Body, 1.6);
+    b.ell(sh, tip, 0.016 * L, 0.06 * L, Mat.Body, 1.4);
     b.ell(lerp3(sh, tip, 0.1), lerp3(sh, tip, 0.9), 0.007 * L, 0.04 * L, Mat.Alt, 0.5);
   }
   // neck and head
@@ -68,11 +68,12 @@ export function buildPenguin(b: B, p: Pose, Lpx: number): void {
   // the golden patches behind the cheeks
   for (const z of [1, -1]) b.ell(hp(-0.4 * hr, -0.2 * hr, z * 0.8 * hr), hp(-0.7 * hr, -1.0 * hr, z * 0.85 * hr), 0.35 * hr, 0.2 * hr, Mat.Accent, 1.5);
   // the yellow-orange bib on the upper chest, fading into the white
-  b.ell([0.095 * L, y(0.46), sway], [0.115 * L + lean, y(0.62), sway], 0.07 * L, 0.06 * L, Mat.Accent, 1.5);
+  b.ell([0.1 * L, y(0.5), sway], [0.125 * L + lean, y(0.64), sway], 0.07 * L, 0.055 * L, Mat.Accent, 1.2);
   // the long bill: a dark ridge above, an orange stripe along the lower half
   const bl = 1.8 * hr;
   b.cap(hp(0.5 * hr, -0.05 * hr, 0), hp(0.5 * hr + bl, -0.4 * hr, 0), 0.38 * hr, 0.11 * hr, Mat.Dark, 0.6);
   b.cap(hp(0.55 * hr, -0.38 * hr, 0), hp(0.5 * hr + bl * 0.95, -0.62 * hr, 0), 0.26 * hr, 0.07 * hr, Mat.Accent, 0.4);
+  b.ell(hp(-0.5 * hr, 0.4 * hr, 0), hp(0.4 * hr, 0.45 * hr, 0), 0.9 * hr, 0.6 * hr, Mat.Dark, 1.5);   // a black cap over the crown
   const closed = sleep || (p.name === 'idle' && p.t < 0);
   for (const z of [1, -1]) b.eye(hp(0.35 * hr, 0.22 * hr, z * 0.76 * hr), Math.max(0.15 * hr, 0.65), fr.dv(0.3, 0.1, z * 0.9), closed);
 }
@@ -90,6 +91,11 @@ export function buildFlamingo(b: B, p: Pose, Lpx: number): void {
   for (const z of [1, -1]) {
     b.ell([0.07 * L, by + 0.035 * L, z * 0.074 * L], [-0.17 * L, by - 0.02 * L, z * 0.082 * L], 0.02 * L, 0.062 * L, Mat.Alt, 2);
     b.ell([-0.08 * L, by - 0.005 * L, z * 0.085 * L], [-0.24 * L, by - 0.05 * L, z * 0.075 * L], 0.016 * L, 0.04 * L, Mat.Dark, 1);
+  }
+  // layered wing feathers: rows of overlapping, slightly darker and paler quills
+  for (const z of [1, -1]) for (let i = 0; i < 4; i++) {
+    const o = i / 3;
+    b.ell([0.05 * L - o * 0.05 * L, by + (0.03 - o * 0.03) * L, z * (0.08 + o * 0.004) * L], [-0.14 * L - o * 0.07 * L, by + (-0.02 - o * 0.035) * L, z * (0.088 + o * 0.004) * L], 0.012 * L + 0.2, 0.034 * L, i % 2 ? Mat.Body : Mat.Alt, 0.6);
   }
   // legs: long, thin and pink, bending backwards at the ankle; one is tucked up when standing still
   const lr = Math.max(0.011 * L, 0.7);
@@ -140,6 +146,7 @@ export function buildFlamingo(b: B, p: Pose, Lpx: number): void {
   b.cap(m1, m2, 0.6 * hr, 0.48 * hr, Mat.Dark, 0.6);
   b.cap(m2, tip, 0.48 * hr, 0.14 * hr, Mat.Dark, 0.4);
   b.cap(hp(0.5 * hr, -0.45 * hr, 0), hp(0.85 * hr + bl * 0.6, -0.65 * hr, 0), 0.34 * hr, 0.28 * hr, Mat.Body, 0.6);
+  for (const z of [1, -1]) b.ball(hp(0.3 * hr, 0.3 * hr, z * 0.62 * hr), 0.3 * hr, Mat.Bone, 0.5);   // the pale eye ring
   const closed = sleep || (p.name === 'idle' && p.t < 0);
   for (const z of [1, -1]) b.eye(hp(0.3 * hr, 0.3 * hr, z * 0.72 * hr), Math.max(0.17 * hr, 0.65), fr.dv(0.3, 0.1, z * 0.9), closed);
   void add;

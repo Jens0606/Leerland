@@ -158,8 +158,8 @@ function heroMats(id: string, mats: MatDef[], c1: string, c2: string): void {
   } else if (id === 'springbok') {
     mats[0] = fur(mats[0], '#c98a48'); mats[1] = fur(mats[1], '#f5eddc'); mats[2] = fur(mats[2], '#4f2d16'); mats[3] = fur(mats[3], '#241812', { gloss: 0.5 });
   } else if (id === 'emperor-penguin') {
-    mats[0] = fur(mats[0], '#262b38', { surf: Surf.Feathers, bump: 0.12, gloss: 0.3, fuzz: 0.4 }); mats[1] = fur(mats[1], '#fffaf0', { surf: Surf.Feathers, bump: 0.1, gloss: 0.25, fuzz: 0.4 });
-    mats[2] = fur(mats[2], '#f2b43a', { surf: Surf.Smooth, bump: 0, gloss: 0.35, fuzz: 0 }); mats[3] = fur(mats[3], '#17181d', { gloss: 0.5 });
+    mats[0] = fur(mats[0], '#262b38', { surf: Surf.Feathers, bump: 0.12, gloss: 0.3, fuzz: 0.4 }); mats[1] = fur(mats[1], '#ffffff', { surf: Surf.Feathers, bump: 0.08, gloss: 0.25, fuzz: 0.4 });
+    mats[2] = fur(mats[2], '#f8c540', { surf: Surf.Smooth, bump: 0, gloss: 0.35, fuzz: 0 }); mats[3] = fur(mats[3], '#17181d', { gloss: 0.5 });
   } else if (id === 'greater-flamingo') {
     mats[0] = fur(mats[0], '#f2a2b2', { surf: Surf.Feathers, bump: 0.12, gloss: 0.3, fuzz: 0.4 }); mats[1] = fur(mats[1], '#f7b9c4', { surf: Surf.Feathers, bump: 0.12, gloss: 0.3, fuzz: 0.4 });
     mats[2] = fur(mats[2], '#d8607a', { surf: Surf.Smooth, bump: 0, gloss: 0.4, fuzz: 0 }); mats[3] = fur(mats[3], '#1b1214', { gloss: 0.5 });
