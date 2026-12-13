@@ -256,7 +256,6 @@ export const ZOO_SAY = {
   zooGrOcean: P('See', 'Sea'),
   zooGrBirds: P('Voëls', 'Birds'),
   zooGrReptiles: P('Reptiele', 'Reptiles'),
-  zooGrFarm: P('Plaas', 'Farm'),
   zooGrInsects: P('Insekte', 'Insects'),
   zooGrPrehistoric: P('Fossielpark', 'Fossil Park'),
   zooFossilBanner: P('Fossielpark: diere wat lank gelede uitgesterf het', 'Fossil Park: animals that died out long ago'),

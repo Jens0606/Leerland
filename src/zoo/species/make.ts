@@ -14,7 +14,7 @@ export type Row = [
 /** The continent of a group when a species does not say otherwise (see CONTINENT_OF for the ones that differ). */
 const GROUP_CONTINENT: Record<Species['group'], Continent> = {
   africa: 'africa', asia: 'asia', europe: 'europe', oceania: 'oceania', americas: 'south-america', polar: 'arctic', ocean: 'ocean',
-  birds: 'world', reptiles: 'world', farm: 'world', insects: 'world', prehistoric: 'world',
+  birds: 'world', reptiles: 'world', insects: 'world', prehistoric: 'world',
 };
 
 const NA: Continent = 'north-america';
@@ -26,34 +26,34 @@ const AN: Continent = 'antarctica';
 /** Species whose continent is not the default of their group. */
 export const CONTINENT_OF: Record<string, Continent> = {
   // the Americas
-  'prairie-dog': NA, raccoon: NA, coyote: NA, 'american-beaver': NA, 'nine-banded-armadillo': NA, 'american-bison': NA, 'grey-wolf': NA,
+  'prairie-dog': NA, raccoon: NA, 'nine-banded-armadillo': NA, 'american-bison': NA, 'grey-wolf': NA,
   'american-black-bear': NA, puma: NA, 'grizzly-bear': NA,
   // polar
-  'rockhopper-penguin': AN, 'adelie-penguin': AN, 'gentoo-penguin': AN, 'king-penguin': AN, 'emperor-penguin': AN, 'weddell-seal': AN, 'leopard-seal': AN,
-  'southern-elephant-seal': AN, 'atlantic-puffin': 'europe',
+  'rockhopper-penguin': AN, 'adelie-penguin': AN, 'gentoo-penguin': AN, 'king-penguin': AN, 'emperor-penguin': AN, 'leopard-seal': AN,
+  'atlantic-puffin': 'europe',
   // birds
-  budgerigar: OC, cockatiel: OC, hadeda: AF, 'hadeda-ibis': AF, 'african-hoopoe': AF, 'african-sacred-ibis': AF, 'pied-kingfisher': AF, 'lilac-breasted-roller': AF,
-  'african-penguin': AF, 'cape-sugarbird': AF, hummingbird: SA, 'mute-swan': 'europe', 'great-white-pelican': AF, 'verreauxs-eagle-owl': AF, 'greater-flamingo': AF,
-  'african-grey-parrot': AF, 'blue-crane': AF, 'cape-parrot': AF, 'toco-toucan': SA, 'scarlet-macaw': SA, 'southern-ground-hornbill': AF, 'cape-vulture': AF,
+  'lilac-breasted-roller': AF,
+  'african-penguin': AF, hummingbird: SA, 'great-white-pelican': AF, 'verreauxs-eagle-owl': AF, 'greater-flamingo': AF,
+  'african-grey-parrot': AF, 'blue-crane': AF, 'toco-toucan': SA, 'scarlet-macaw': SA, 'southern-ground-hornbill': AF, 'cape-vulture': AF,
   'great-hornbill': AS, 'secretary-bird': AF, 'african-fish-eagle': AF, 'bald-eagle': NA, 'andean-condor': SA, 'hyacinth-macaw': SA, 'bird-of-paradise': OC,
   'harpy-eagle': SA, shoebill: AF,
   // reptiles and frogs
-  'common-platanna': AF, 'leopard-gecko': AS, 'bearded-dragon': OC, 'cape-dwarf-chameleon': AF, 'green-iguana': SA, 'red-eyed-tree-frog': SA, 'african-bullfrog': AF,
-  'blue-tongued-skink': OC, axolotl: NA, 'poison-dart-frog': SA, 'leopard-tortoise': AF, 'puff-adder': AF, 'frilled-lizard': OC, boomslang: AF, 'nile-monitor': AF,
-  'thorny-devil': OC, 'cape-cobra': AF, 'southern-african-python': AF, 'american-alligator': NA, 'black-mamba': AF, 'reticulated-python': AS, 'nile-crocodile': AF,
+  'bearded-dragon': OC, 'cape-dwarf-chameleon': AF, 'green-iguana': SA, 'red-eyed-tree-frog': SA,
+  axolotl: NA, 'poison-dart-frog': SA, 'leopard-tortoise': AF, 'puff-adder': AF,
+  'southern-african-python': AF, 'american-alligator': NA, 'black-mamba': AF, 'reticulated-python': AS, 'nile-crocodile': AF,
   'green-anaconda': SA, 'king-cobra': AS, 'galapagos-tortoise': SA, 'komodo-dragon': AS,
   // the sea
   manatee: NA, 'california-sea-lion': NA, 'sea-otter': NA, 'cape-fur-seal': AF,
-  // insects and farm
-  'dung-beetle': AF, 'monarch-butterfly': NA, 'giant-millipede': AF, 'blue-morpho': SA, 'leafcutter-ant': SA, 'baboon-spider': AF, 'emperor-scorpion': AF, 'atlas-moth': AS,
-  'nguni-cow': AF, 'boer-goat': AF, 'dorper-sheep': AF,
+  // insects
+  'dung-beetle': AF, 'monarch-butterfly': NA, 'blue-morpho': SA, 'baboon-spider': AF, 'emperor-scorpion': AF,
   // the Fossil Park: where each animal lived
-  'tyrannosaurus-rex': NA, triceratops: NA, stegosaurus: NA, velociraptor: AS, brachiosaurus: NA, diplodocus: NA, ankylosaurus: NA, spinosaurus: AF, allosaurus: NA,
-  parasaurolophus: NA, pachycephalosaurus: NA, compsognathus: 'europe', iguanodon: 'europe', pteranodon: NA, quetzalcoatlus: NA, dimetrodon: NA,
-  plesiosaurus: 'ocean', elasmosaurus: 'ocean', ichthyosaurus: 'ocean', mosasaurus: 'ocean', archelon: 'ocean', megalodon: 'ocean',
-  'woolly-mammoth': 'arctic', mastodon: NA, smilodon: NA, 'woolly-rhino': 'europe', 'giant-ground-sloth': SA, glyptodon: SA, 'irish-elk': 'europe', 'dire-wolf': NA, 'cave-bear': 'europe',
-  'terror-bird': SA, gastornis: 'europe', moa: OC, dodo: AF, thylacine: OC, aurochs: 'europe', quagga: AF, diprotodon: OC,
+  'tyrannosaurus-rex': NA, triceratops: NA, stegosaurus: NA, velociraptor: AS, brachiosaurus: NA, diplodocus: NA, ankylosaurus: NA, spinosaurus: AF,
+  parasaurolophus: NA, pachycephalosaurus: NA, compsognathus: 'europe', pteranodon: NA, quetzalcoatlus: NA,
+  plesiosaurus: 'ocean', ichthyosaurus: 'ocean', mosasaurus: 'ocean',
+  'woolly-mammoth': 'arctic', smilodon: NA, 'giant-ground-sloth': SA,
+  dodo: AF,
 };
+
 
 export function build(group: Species['group'], rows: Row[], continent?: Continent): Species[] {
   return rows.map(([id, af, en, habitat, shape, size, space, smin, sideal, diet, pred, price, stars, appeal, water, c1, c2, funAf, funEn]) => ({

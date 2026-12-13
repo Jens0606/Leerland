@@ -186,19 +186,19 @@ const section = (name) => {
     section('animals');
     await page.locator('.zoo-tool[data-tool="animals"]').click();
     await page.waitForSelector('.zoo-menu');
-    check('the animal list has cards with prices', (await page.locator('.zoo-card[data-kind="goat"] .price').count()) === 1);
+    check('the animal list has cards with prices', (await page.locator('.zoo-card[data-kind="springbok"] .price').count()) === 1);
     await layout('the animals menu');
-    const goatPrice = Number(await page.locator('.zoo-card[data-kind="goat"] .price').getAttribute('data-price'));
+    const goatPrice = Number(await page.locator('.zoo-card[data-kind="springbok"] .price').getAttribute('data-price'));
     before = await spokenCount();
     const dollarsBefore = (await zoo()).dollars;
-    await page.locator('.zoo-card[data-kind="goat"]').click();
+    await page.locator('.zoo-card[data-kind="springbok"]').click();
     await gone();
-    check('the name of the animal is said', await spokenHas(before, /^af:Bok$/));
+    check('the name of the animal is said', await spokenHas(before, /^af:Springbok$/));
     await tapTile(4, 3);
     await tapTile(5, 3);
     await tapTile(6, 4);
     z = await zoo();
-    check('three goats live in the enclosure', z.animals.length === 3 && z.dollars <= dollarsBefore - 3 * goatPrice, JSON.stringify([z.animals.length, z.dollars, dollarsBefore, goatPrice]));
+    check('three springbok live in the enclosure', z.animals.length === 3 && z.dollars <= dollarsBefore - 3 * goatPrice, JSON.stringify([z.animals.length, z.dollars, dollarsBefore, goatPrice]));
     await tapTile(1, 1);
     check('an animal cannot be put outside an enclosure', (await zoo()).animals.length === 3 && (await page.locator('.zoo-toast').count()) >= 1, `${(await zoo()).animals.length} animals, ${await page.locator('.zoo-toast').count()} toasts`);
     await page.locator('[data-action="mode-cancel"]').click();
@@ -213,7 +213,7 @@ const section = (name) => {
     await page.waitForSelector('.zoo-animal');
     check('tapping an animal opens its card with the fun fact', (await page.locator('.zoo-animal .zoo-fact').count()) === 1 && (await page.locator('.zoo-animal .zoo-meter').count()) === 2);
     check('an animal shows only its health and happiness bars', (await page.locator('.zoo-animal .zoo-meter.m-health').count()) === 1 && (await page.locator('.zoo-animal .zoo-meter.m-happy').count()) === 1 && (await page.locator('.zoo-animal .m-food, .zoo-animal .m-clean').count()) === 0);
-    check('the name and the fun fact are read aloud', await spokenHas(before, /^af:Bok$/) && await spokenHas(before, /^af:Bokke het reghoekige/));
+    check('the name and the fun fact are read aloud', await spokenHas(before, /^af:Springbok$/) && await spokenHas(before, /^af:.n Springbok spring hoog/));
     check('the needs are listed with ticks', (await page.locator('.zoo-animal .need').count()) >= 6 && (await page.locator('.zoo-animal .need.ok').count()) >= 4);
     await layout('the animal card');
     await page.locator('.zoo-animal [data-action="close"]').click();
@@ -543,15 +543,15 @@ const section = (name) => {
     await page.waitForSelector('.zoo-book');
     const have0 = Number(await page.locator('.zoo-book-head').getAttribute('data-have'));
     const total0 = Number(await page.locator('.zoo-book-head').getAttribute('data-total'));
-    check('the book counts the pages as have/total', total0 >= 358 && have0 >= 2 && (await page.locator('.book-count').textContent()) === `${have0}/${total0}`, `${have0}/${total0}`);
+    check('the book counts the pages as have/total', total0 >= 190 && have0 >= 2 && (await page.locator('.book-count').textContent()) === `${have0}/${total0}`, `${have0}/${total0}`);
     check('pages not earned are dark with ??? and no name', (await page.locator('.book-card[data-found="0"]').count()) >= 1 && (await page.locator('.book-card[data-found="0"] .shop-name').first().textContent()) === '???' && (await page.locator('.book-card[data-found="0"] canvas.zoo-dark').count()) >= 1);
     await page.locator('.zoo-book-show [data-show="found"]').click();
-    check('earned pages show the name and the picture in colour', (await page.locator('.book-card[data-found="1"]').count()) === have0 && (await page.locator('.book-card[data-kind="goat"][data-found="1"] .shop-name').textContent()) === 'Bok' && (await page.locator('.book-card[data-found="1"] canvas.zoo-dark').count()) === 0, `${await page.locator('.book-card[data-found="1"]').count()} vs ${have0}; ${await page.locator('.book-card[data-kind="goat"] .shop-name').allTextContents()}`);
+    check('earned pages show the name and the picture in colour', (await page.locator('.book-card[data-found="1"]').count()) === have0 && (await page.locator('.book-card[data-kind="springbok"][data-found="1"] .shop-name').textContent()) === 'Springbok' && (await page.locator('.book-card[data-found="1"] canvas.zoo-dark').count()) === 0, `${await page.locator('.book-card[data-found="1"]').count()} vs ${have0}; ${await page.locator('.book-card[data-kind="springbok"] .shop-name').allTextContents()}`);
     await layout('the animal book');
     await app.shot('zoo-book');
     await page.locator('.zoo-book-search').fill('bok');
     await sleep(400);
-    check('the search finds an earned animal by name', (await page.locator('.book-card[data-kind="goat"]').count()) === 1);
+    check('the search finds an earned animal by name', (await page.locator('.book-card[data-kind="springbok"]').count()) === 1);
     await page.locator('.zoo-book-search').fill('leeu');
     await sleep(400);
     check('the search cannot find an animal that is not earned yet', (await page.locator('.book-card').count()) === 0 && (await page.locator('.book-none').count()) === 1);
@@ -572,10 +572,10 @@ const section = (name) => {
     before = await spokenCount();
     await page.locator('.zoo-book-search').fill('bok');
     await sleep(400);
-    await page.locator('.book-card[data-kind="goat"]').click();
+    await page.locator('.book-card[data-kind="springbok"]').click();
     await page.waitForSelector('.zoo-book-page');
     check('a page shows home, food, size, where in the world and the best happiness', (await page.locator('.zoo-book-page .book-row').count()) === 5 && (await page.locator('.zoo-book-page [data-continent]').count()) === 1 && (await page.locator('.zoo-book-page .book-best').count()) === 1);
-    check('the name and the fun fact are read aloud', await spokenHas(before, /^af:Bok$/) && await spokenHas(before, /^af:Bokke het reghoekige/));
+    check('the name and the fun fact are read aloud', await spokenHas(before, /^af:Springbok$/) && await spokenHas(before, /^af:.n Springbok spring hoog/));
     await layout('a page of the book');
     await page.locator('[data-action="book-back"]').click();
     await page.waitForSelector('.zoo-book');
@@ -596,7 +596,7 @@ const section = (name) => {
     await api(`A.load(${JSON.stringify(rawB).replace(/</g, '\\u003c')})`);
 
     section('treats: tap an animal to feed it');
-    const g1 = (await zoo()).animals.find((a) => a.sp === 'goat');
+    const g1 = (await zoo()).animals.find((a) => a.sp === 'springbok');
     const tapGoat = async () => {
       for (let i = 0; i < 3 && !(await page.locator('.zoo-animal').count()); i++) {
         await page.evaluate(() => document.querySelectorAll('.zoo-toast').forEach((e) => e.remove()));

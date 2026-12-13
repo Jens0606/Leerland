@@ -22,7 +22,7 @@ export function ownedSet(zoo: Pick<Zoo, 'everKept' | 'animals'>): Set<string> {
   return out;
 }
 
-/** Pages filled and pages in the book (for "37/358"). */
+/** Pages filled and pages in the book (for "37/206"). */
 export function bookCount(zoo: Pick<Zoo, 'everKept' | 'animals'>): { have: number; total: number } {
   return { have: ownedSet(zoo).size, total: SPECIES.length };
 }

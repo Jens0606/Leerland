@@ -5,6 +5,7 @@ import type { Challenge } from '../levels';
 import { validLogo, THEME_IDS, DEFAULT_LOGO } from './brand';
 import { BLOCK, FENCE, ITEM, PATH } from './catalogue';
 import { speciesOf } from './data';
+import { RETIRED } from './species/retired';
 import { dollarsFor } from './economy';
 import { mendExtra, newExtra } from './extra';
 import { dayNumber, noteLearning } from './bonus';
@@ -13,7 +14,7 @@ import { ENTRANCE, key } from './layout';
 import type { Terrain, ThemeId, Zoo, ZooStats } from './types';
 
 /** 3: logo, theme, animal book (best happiness), treats; no `seen` and no photos. 2: names, missions, stickers, more records, sickness flag. (Older saves are read and made whole.) */
-export const ZOO_VERSION = 3;
+export const ZOO_VERSION = 4;
 /** What a new zoo starts with. */
 export const START_DOLLARS = 600;
 export const START_PRICE = 2;
@@ -50,6 +51,9 @@ const TERRAINS: ReadonlySet<string> = new Set<Terrain>(['grass', 'savanna', 'for
 const TILE = /^-?\d+,-?\d+$/;
 const MAX = { items: 4000, animals: 1500, staff: 60, litter: 200, news: 20, tiles: 60000 };
 const short = (v: unknown, n: number): string => (typeof v === 'string' ? v.replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, n) : '');
+
+/** The animal that stands in for a kind that left the game (the kind itself if it is still here, null if it never existed). */
+export const standIn = (id: string): string | null => (speciesOf(id) ? id : speciesOf(RETIRED[id] ?? '') ? RETIRED[id] : null);
 
 /** Reads a stored zoo (or nothing) and makes it whole: missing fields get their start values, nonsense is left out. Never throws. */
 export function mend(raw: unknown, now = Date.now()): Zoo {
@@ -92,10 +96,10 @@ function mendUnsafe(raw: unknown, now: number): Zoo {
     return top++;
   };
   z.items = arr<Zoo['items'][number]>(r.items).filter((i) => i && typeof i.kind === 'string' && ITEM.has(i.kind) && Number.isFinite(i.x) && Number.isFinite(i.y)).slice(0, MAX.items).map((i) => ({ id: fresh(i.id), kind: i.kind, x: Math.round(i.x), y: Math.round(i.y) }));
-  z.animals = arr<Zoo['animals'][number]>(r.animals).filter((a) => a && typeof a.sp === 'string' && speciesOf(a.sp) && Number.isFinite(a.x) && Number.isFinite(a.y)).slice(0, MAX.animals).map((a) => {
+  z.animals = arr<Zoo['animals'][number]>(r.animals).filter((a) => a && typeof a.sp === 'string' && standIn(a.sp) && Number.isFinite(a.x) && Number.isFinite(a.y)).slice(0, MAX.animals).map((a) => {
     const name = short(a.name, 16);
     return {
-      id: fresh(a.id), sp: a.sp, x: a.x, y: a.y, food: Math.max(0, Math.min(100, num(a.food, 70))), health: Math.max(10, Math.min(100, num(a.health, 100))), happy: Math.max(0, Math.min(100, num(a.happy, 50))),
+      id: fresh(a.id), sp: standIn(a.sp) as string, x: a.x, y: a.y, food: Math.max(0, Math.min(100, num(a.food, 70))), health: Math.max(10, Math.min(100, num(a.health, 100))), happy: Math.max(0, Math.min(100, num(a.happy, 50))),
       dirt: Math.max(0, Math.min(100, num(a.dirt, 0))), age: Math.max(0, num(a.age, 5)), baby: Boolean(a.baby), tx: num(a.tx, a.x), ty: num(a.ty, a.y), wait: 0, dir: a.dir === -1 ? -1 : 1,
       ...(name ? { name } : {}), ...(a.ill ? { ill: true } : {}),
     };
@@ -132,9 +136,13 @@ function mendUnsafe(raw: unknown, now: number): Zoo {
   z.aotdDay = Math.max(0, Math.floor(num(r.aotdDay, 0)));
   z.stickers = arr<string>(r.stickers).filter((s) => typeof s === 'string').slice(0, 200);
   z.extra = mendExtra(r.extra);
-  if (z.extra.patient && !speciesOf(z.extra.patient.sp)) z.extra.patient = null;
-  if (z.extra.offer && !speciesOf(z.extra.offer)) z.extra.offer = null;
-  z.extra.released = z.extra.released.filter((s) => speciesOf(s));
+  if (z.extra.patient) {
+    const sp = standIn(z.extra.patient.sp);
+    z.extra.patient = sp ? { ...z.extra.patient, sp } : null;
+  }
+  if (z.extra.offer) z.extra.offer = standIn(z.extra.offer);
+  // (a released animal of a retired kind is counted as its stand-in, once)
+  z.extra.released = [...new Set(z.extra.released.map(standIn).filter((s): s is string => s !== null))];
   z.logo = validLogo(r.logo);
   z.theme = (typeof r.theme === 'string' && THEME_IDS.has(r.theme) ? r.theme : 'classic') as ThemeId;
   // the animal book: the kinds that live here count as owned even in a zoo from before the book; the best happiness is kept for known kinds only

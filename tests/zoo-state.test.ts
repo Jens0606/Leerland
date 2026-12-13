@@ -10,6 +10,8 @@ import { GOALS } from '../src/zoo/goals';
 import { START_DOLLARS, loadZoo, mend, newZoo, saveZoo, zooKey, zooRound } from '../src/zoo/state';
 import { zooClips } from '../src/zoo/clips';
 import { layoutOf } from '../src/zoo/layout';
+import { RETIRED } from '../src/zoo/species/retired';
+import { speciesOf } from '../src/zoo/data';
 import { smallZoo } from './zoo-helpers';
 
 beforeEach(() => {
@@ -34,6 +36,27 @@ describe('saving and mending', () => {
     expect(back.dollars).toBe(z.dollars);
     expect(layoutOf(back).exhibits.length).toBe(1);
     expect(back.visitors.length).toBe(0);
+  });
+  it('replaces an animal that left the game with the closest one that stayed, in the zoo and in the book', () => {
+    const z = smallZoo();
+    const a = z.animals[0];
+    a.sp = 'goat';
+    z.animals.push({ ...a, id: 9999, sp: 'no-such-animal' });
+    z.everKept = ['goat', 'chicken', 'african-lion'];
+    z.best = { goat: 80, 'african-lion': 60 };
+    z.extra.offer = 'indian-pangolin';
+    z.extra.patient = { sp: 'moa', care: 10, day: 1, last: 0 };
+    z.extra.released = ['pony', 'horse', 'cheetah'];
+    const back = mend(JSON.parse(JSON.stringify(z)));
+    expect(back.animals.length).toBe(3);
+    expect(back.animals[0].sp).toBe(RETIRED.goat);
+    expect(speciesOf(back.animals[0].sp)).toBeTruthy();
+    expect([...back.everKept].sort()).toEqual(['african-lion', RETIRED.goat, 'plains-zebra'].sort());
+    expect(back.best).toEqual({ 'african-lion': 60 });
+    expect(back.extra.offer).toBe('ground-pangolin');
+    expect(back.extra.patient?.sp).toBe('dodo');
+    expect(back.extra.released).toEqual(['przewalskis-horse', 'cheetah']);
+    for (const [from, to] of Object.entries(RETIRED)) { expect(speciesOf(from), from).toBeUndefined(); expect(speciesOf(to), `${from} -> ${to}`).toBeTruthy(); }
   });
   it('mends nonsense and missing parts without throwing', () => {
     for (const raw of [undefined, null, 5, 'x', [], {}, { land: 'no', animals: 7, items: [{}], dollars: -5, price: 'a', paths: 3 }, { v: 99, stars: 17, mood: 'high' }]) {
