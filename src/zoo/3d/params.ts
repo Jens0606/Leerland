@@ -10,6 +10,7 @@ import { buildHero, HERO } from './hero';
 import { HERO_BIRDS } from './hero-bird';
 import './family-hoof';
 import './family-mam';
+import './family-upright';
 import { buildQuad } from './quad';
 import { buildSwim } from './swim';
 import { type Model, modelFor } from './specs';
@@ -75,7 +76,7 @@ function patternFor(id: string, c1: string, c2: string): PatternDef {
   else if (h('striped-skunk', 'chipmunk', 'okapi-no')) { kind = Pat.Stripes; scale = 0.25; col = c2; }
   else if (h('mamba-no')) kind = Pat.None;
   else if (h('boomslang')) kind = Pat.None;
-  else if (h('orca')) kind = Pat.Saddle;
+  else if (h('orca', 'malayan-tapir')) kind = Pat.Saddle;
   else if (id === 'giant-panda') { kind = 11; scale = 7; col = '#1a1a1c'; return { kind, scale, contrast: 4.6, seed, col }; }
   return { kind, scale, contrast, seed, col };
 }

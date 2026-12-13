@@ -21,7 +21,7 @@ export interface MamSpec {
 
 const hsh = (i: number): number => { const t = Math.sin(i * 127.1 + 311.7) * 43758.5453; return t - Math.floor(t); };
 
-function mamHead(c: Ctx, o: MamSpec): void {
+export function mamHead(c: Ctx, o: MamSpec): void {
   const { b, fr, hr } = c;
   const hp = fr.hp;
   const jo = c.jaw * hr * 0.5;
