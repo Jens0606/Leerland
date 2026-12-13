@@ -40,6 +40,10 @@ export function buildCrawl(b: B, s: CrawlSpec, p: Pose, Lpx: number): void {
     const sh = s.shell ?? 1;
     b.ell([R[0] - h * 0.2, hy - h * 0.1, 0], [F[0] + h * 0.1, hy - h * 0.1, 0], h * s.wid * 0.95, h * 0.5, Mat.Alt, 4);
     b.ell([R[0] - h * 0.5, hy + h * 0.15, 0], [F[0] - h * 0.1, hy + h * 0.2, 0], h * s.wid, h * sh * 1.05, Mat.Accent, 5);
+    // scutes: a ridge of plates down the back and a row of rim bumps on each side
+    const top = hy + h * (0.2 + sh * 1.0);
+    for (let i = 0; i < 5; i++) { const t = (i + 0.5) / 5; b.ball([lerp(R[0] - h * 0.2, F[0] - h * 0.3, t), top - 0.3 * h - Math.abs(t - 0.5) * h * 0.6, 0], h * 0.22 * Math.min(sh, 1) + 0.3, Mat.Body2, 0.5); }
+    for (const z of [1, -1]) for (let i = 0; i < 6; i++) { const t = (i + 0.5) / 6; b.ball([lerp(R[0] - h * 0.3, F[0] - h * 0.2, t), hy + h * 0.05, z * h * s.wid * 0.92], h * 0.14 + 0.3, Mat.Body2, 0.4); }
   } else {
     b.ell([R[0], hy, 0], [F[0] + h * 0.2, F[1], 0], h * s.wid, h, Mat.Body, 6);
     if (s.bulge) b.ball([0, hy + h * 0.1, 0], h * 1.0, Mat.Body, 5);
@@ -91,6 +95,9 @@ export function buildCrawl(b: B, s: CrawlSpec, p: Pose, Lpx: number): void {
     b.cap(hp(hr * 0.3, -hr * 0.1, 0), hp(hr * 0.5 + snl, -hr * 0.2 + open * hr, 0), hr * 0.8, hr * 0.5, hm, 2);
     b.cap(hp(hr * 0.2, -hr * 0.45, 0), hp(hr * 0.5 + snl * 0.95, -hr * 0.55 - open * hr, 0), hr * 0.55, hr * 0.4, Mat.Alt, 2);
     b.ball(hp(hr * 0.5 + snl, -hr * 0.05, 0), hr * 0.32, hm, 1);
+    for (let i = 0; i < 7; i++) for (const z of [1, -1]) { const x = hr * (0.4 + (i / 6) * 0.9) + snl * (i / 6) * 0.9; b.cap(hp(x, -hr * 0.4 - open * hr * 0.5, z * hr * 0.5), hp(x, -hr * 0.1, z * hr * 0.5), 0.3, 0.12, Mat.Bone, 0.1); }
+    for (const z of [1, -1]) b.ball(hp(hr * 0.45, hr * 0.7, z * hr * 0.55), hr * 0.28, hm, 0.6);
+    for (let i = 0; i < 9; i++) for (const z of [1, -1]) { const t = i / 8; b.ball([lerp(F[0] - h * 0.3, R[0] - len * 0.1, t), hy + h * 0.8, z * h * 0.3], h * 0.1 + 0.25, Mat.Body2, 0.4); }
   } else {
     b.cap(hp(hr * 0.2, -hr * 0.1, 0), hp(hr * 0.4 + snl, -hr * 0.3, 0), hr * 0.75, hr * 0.5, hm, 2);
   }
@@ -115,7 +122,8 @@ function snake(b: B, s: CrawlSpec, p: Pose, L: number, ph: number, closed: boole
     let z = Math.sin(ph * (walk ? 1 : 0) + t * 9 + p.seed * 6) * amp;
     let xx = x;
     if (coil) { const a = t * Math.PI * 5; xx = Math.cos(a) * h * (2.6 - t * 1.5); z = Math.sin(a) * h * (2.6 - t * 1.5); }
-    pts.push([xx, h * (coil ? 0.8 + t * 0.9 : 1.0), z]);
+    const rear = s.hood && !coil ? Math.max(0, 1 - t * 5) * h * 7 : 0;
+    pts.push([xx - rear * 0.15, h * (coil ? 0.8 + t * 0.9 : 1.0) + rear, z]);
   }
   const r = (t: number): number => h * (0.55 + 0.45 * Math.sin(Math.min(1, t * 1.6) * Math.PI / 2)) * (t > 0.7 ? 1 - (t - 0.7) * 2.4 : 1);
   for (let i = 0; i < n - 1; i++) b.cap(pts[i], pts[i + 1], Math.max(r(i / n), 0.4), Math.max(r((i + 1) / n), 0.3), Mat.Body, 1.2);
@@ -123,7 +131,7 @@ function snake(b: B, s: CrawlSpec, p: Pose, L: number, ph: number, closed: boole
   const up = coil ? 0 : 1;
   const hr = s.head * L;
   b.ell([H[0] - hr * 0.3, H[1] + hr * 0.1 * up, H[2]], [H[0] + hr * 1.2, H[1], H[2]], hr * 0.85 * s.wid, hr * 0.7, s.headMat ?? Mat.Body, 1.5);
-  if (s.hood) b.ell([H[0] - hr * 1.0, H[1] - 0.5, H[2]], [H[0] - hr * 2.5, H[1] + hr * s.hood, H[2]], hr * 1.2 * s.hood, hr * 0.15, Mat.Body, 1.2);
+  if (s.hood) b.ell([H[0] - hr * 0.9, H[1] - hr * 0.5, H[2]], [H[0] - hr * 1.2, H[1] - hr * 0.5, H[2]], hr * 1.1 * s.hood, hr * 1.5, Mat.Body, 1.2);
   for (const z of [1, -1]) b.eye([H[0] + hr * 0.35, H[1] + hr * 0.35, H[2] + z * hr * 0.62], Math.max(hr * 0.26, 0.8), [0.4, 0.2, z * 0.9], closed);
   if (!coil && turn > 0.2) b.cap([H[0] + hr * 0.3, H[1] - hr * 0.2, H[2]], [H[0] + hr * 1.4, H[1] - hr * 0.2, H[2]], 0.3, 0.2, Mat.Flesh, 0.2);
 }
