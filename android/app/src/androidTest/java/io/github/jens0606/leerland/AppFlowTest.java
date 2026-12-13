@@ -758,7 +758,7 @@ public class AppFlowTest {
                 waitScreen("map");
                 tap("[data-island=\"reading\"]");
                 waitScreen("island");
-                assertEquals("ten games on the Reading and Writing island for the youngest", "10", get("document.querySelectorAll('[data-game]').length"));
+                assertEquals("thirteen games on the Reading and Writing island for Grade 1 (the games of the two youngest age bands)", "13", get("document.querySelectorAll('[data-game]').length"));
                 int starsAtStart = Integer.parseInt(need("the stars", "L.earned()"));
 
                 // Last letter: a picture, and the letters to choose from; a round is played with taps.
