@@ -48,6 +48,8 @@ export function smallZoo(): Zoo {
   paint(z, { type: 'path', kind: 'stone' }, [[5, 8], [5, 9], [4, 8], [3, 8], [6, 8], [7, 8]]);
   furnish(z, 8, 9, ['toilets', 'bench', 'stall-burger']);
   furnish(z, 9, 10, ['stall-drinks', 'bin']);
+  // (guests only walk on paths: one reaches the front of every facility)
+  paint(z, { type: 'path', kind: 'stone' }, [[8, 8], [9, 8], [10, 8], [11, 8], [7, 9], [7, 10], [8, 10]]);
   return z;
 }
 

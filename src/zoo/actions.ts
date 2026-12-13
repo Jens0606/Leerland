@@ -408,7 +408,7 @@ export function hire(zoo: Zoo, kind: StaffKind): Done {
   if (!isOpen(zoo, `staff-${kind}`, def.stars)) return fail('locked');
   if (zoo.dollars < def.hire) return fail('money');
   zoo.dollars -= def.hire;
-  const s = { id: zoo.nextId++, kind, x: ENTRANCE.x, y: ENTRANCE.y - 1, route: [], job: null, busy: 0, face: zoo.staff.length % 6, dir: 1 as const, wage: def.wage, idle: 0 };
+  const s = { id: zoo.nextId++, kind, x: ENTRANCE.x + 0.5, y: ENTRANCE.y + 0.5, route: [], job: null, busy: 0, face: zoo.staff.length % 6, dir: 1 as const, wage: def.wage, idle: 0 };
   zoo.staff.push(s);
   zoo.strike = false;
   return {

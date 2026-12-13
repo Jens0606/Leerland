@@ -116,8 +116,7 @@ export function sendHome(zoo: Zoo, L: Layout): number {
     v.wait = 0;
     v.follow = 0;
     const r = route(L, Math.floor(v.x), Math.floor(v.y), [[ENTRANCE.x, ENTRANCE.y]], 1, 260);
-    v.route = r ?? [];
-    if (!r) v.stayed = 1e9;
+    v.route = r ?? []; // (no way home: the guest looks again, lost, and goes by the back lane only after a while: see updateVisitor)
     n++;
   }
   return n;

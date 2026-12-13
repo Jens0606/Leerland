@@ -54,8 +54,13 @@ export interface Layout {
   minY: number;
   w: number;
   h: number;
-  /** 1 = guests can walk, 2 = staff can walk (guests' tiles and gates) */
+  /**
+   * Who can stand on a tile: 1 = guests, 2 = staff. Only the path tiles (and the gate tile) carry 1 and 2 together (3); an enclosure
+   * gate carries 2 (staff only: keepers and vets go through it). Grass, water, fences and enclosures are never walked on.
+   */
   walk: Uint8Array;
+  /** 1 = a fence (not a gate), a thing that blocks, an enclosure or land that is not owned: nobody cuts a corner past it */
+  wall: Uint8Array;
   /** how much a step onto the tile costs */
   cost: Float32Array;
   /** enclosure number of a tile, -1 for none */
@@ -67,6 +72,8 @@ export interface Layout {
   cover: Int32Array;
   /** tiles reachable by guests from the entrance */
   reach: Uint8Array;
+  /** the tiles that guests can reach from the entrance, as a list (the path network the guests live on) */
+  nodes: Array<[number, number]>;
   /** the tiles beside each thing from where it can be used, by item id */
   access: Map<number, Array<[number, number]>>;
   /** tiles from where an enclosure can be looked at, by enclosure number */
@@ -80,8 +87,22 @@ export interface Layout {
 export const idx = (L: Layout, x: number, y: number): number => (y - L.minY) * L.w + (x - L.minX);
 export const inside = (L: Layout, x: number, y: number): boolean => x >= L.minX && y >= L.minY && x < L.minX + L.w && y < L.minY + L.h;
 
+/** How far from the ground of an enclosure a path tile can be and still see in (2 = the path touches the fence). */
+export const VIEW_REACH = 2;
+
 const N4: Array<[number, number]> = [[1, 0], [-1, 0], [0, 1], [0, -1]];
 const N8: Array<[number, number]> = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]];
+
+/**
+ * Whether a diagonal step from (cx, cy) by (dx, dy) cuts a corner cleanly: neither side tile is a wall (fence, thing, enclosure) and at least one
+ * is walkable (so a bend in a path can be cut, but two paths that only touch at a corner are not joined).
+ */
+export function cornerOk(L: Layout, mask: 1 | 2, cx: number, cy: number, dx: number, dy: number): boolean {
+  const a = (cy - L.minY) * L.w + (cx + dx - L.minX);
+  const b = (cy + dy - L.minY) * L.w + (cx - L.minX);
+  if (L.wall[a] || L.wall[b]) return false;
+  return !!(L.walk[a] & mask) || !!(L.walk[b] & mask);
+}
 
 let cache: { zoo: Zoo; rev: number; layout: Layout } | null = null;
 
@@ -106,8 +127,8 @@ export function buildLayout(zoo: Zoo): Layout {
   const n = w * h;
   const L: Layout = {
     rev: zoo.rev, minX, minY, w, h,
-    walk: new Uint8Array(n), cost: new Float32Array(n).fill(1), ex: new Int16Array(n).fill(-1), grounds: new Uint8Array(n),
-    exhibits: [], cover: new Int32Array(n).fill(-1), reach: new Uint8Array(n), access: new Map(), views: new Map(),
+    walk: new Uint8Array(n), wall: new Uint8Array(n), cost: new Float32Array(n).fill(1), ex: new Int16Array(n).fill(-1), grounds: new Uint8Array(n),
+    exhibits: [], cover: new Int32Array(n).fill(-1), reach: new Uint8Array(n), nodes: [], access: new Map(), views: new Map(),
     clinic: zoo.items.some((i) => ITEM.get(i.kind)?.tag === 'clinic'), staffRoom: zoo.items.some((i) => ITEM.get(i.kind)?.tag === 'staffroom'),
   };
   const ownedI = new Uint8Array(n);
@@ -235,19 +256,16 @@ export function buildLayout(zoo: Zoo): Layout {
     ex.kind = ex.meshAll ? 'aviary' : ex.glass ? (wet >= ex.tiles.length * 0.5 ? 'aquarium' : 'reptile') : 'open';
   }
 
-  // walking
+  // walking: only along paths (and the gate tile). A path tile over water is a bridge.
   for (let j = 0; j < n; j++) {
-    if (!ownedI[j] || fenceI[j] || solidI[j]) continue;
-    if (L.ex[j] >= 0) continue;
     const x = minX + (j % w);
     const y = minY + Math.floor(j / w);
-    const path = zoo.paths[key(x, y)];
-    const terr = zoo.ground[key(x, y)] ?? 'grass';
-    if (!path && (terr === 'water' || terr === 'ocean')) continue;
+    if (!ownedI[j] || fenceI[j] || solidI[j] || L.ex[j] >= 0) { L.wall[j] = 1; continue; }
+    if (!zoo.paths[key(x, y)]) continue;
     L.walk[j] = 3;
-    L.cost[j] = path ? 1 : 2.6;
+    L.cost[j] = 1;
   }
-  // gates: staff walk through them
+  // gates of enclosures: staff walk through them (a gate is a fence piece, so it is a wall for corner cutting only when closed to staff)
   for (const [k, f] of Object.entries(zoo.fences)) {
     if (!f.gate) continue;
     const [x, y] = unkey(k);
@@ -255,17 +273,20 @@ export function buildLayout(zoo: Zoo): Layout {
     const j = (y - minY) * w + (x - minX);
     L.walk[j] = 2;
     L.cost[j] = 1;
+    L.wall[j] = 0;
   }
   // the entrance is always open
   if (ent >= 0 && ent < n && ownedI[ent]) {
     L.walk[ent] = 3;
     L.cost[ent] = 1;
+    L.wall[ent] = 0;
   }
 
   // reach from the entrance
   if (ent >= 0 && ent < n && L.walk[ent] & 1) {
     const q = [ent];
     L.reach[ent] = 1;
+    L.nodes.push([ENTRANCE.x, ENTRANCE.y]);
     while (q.length) {
       const c = q.pop()!;
       const cx = c % w;
@@ -276,28 +297,31 @@ export function buildLayout(zoo: Zoo): Layout {
         if (nx < 0 || ny < 0 || nx >= w || ny >= h) continue;
         const j = ny * w + nx;
         if (L.reach[j] || !(L.walk[j] & 1)) continue;
-        if (dx && dy && !(L.walk[cy * w + nx] & 1 && L.walk[ny * w + cx] & 1)) continue;
+        if (dx && dy && !cornerOk(L, 1, minX + cx, minY + cy, dx, dy)) continue;
         L.reach[j] = 1;
+        L.nodes.push([minX + nx, minY + ny]);
         q.push(j);
       }
     }
   }
 
-  // where a thing can be used from (a walkable tile touching it), and where an enclosure can be seen from (within 3 tiles)
+  // where a thing can be used from: its "front", a path tile (that the entrance can reach) next to it; a thing that does not block
+  // (a bench) is used from its own tile too. Where an enclosure can be seen from: a path tile next to its fence (2 tiles from its ground).
   zoo.items.forEach((it, i) => {
     const def = ITEM.get(it.kind);
     if (!def) return;
     const spots: Array<[number, number]> = [];
     for (let y = it.y - 1; y <= it.y + def.h; y++) for (let x = it.x - 1; x <= it.x + def.w; x++) {
-      if (x >= it.x && x < it.x + def.w && y >= it.y && y < it.y + def.h) continue;
+      const ox = x < it.x || x >= it.x + def.w;
+      const oy = y < it.y || y >= it.y + def.h;
+      if (ox === oy) continue; // inside, or a corner: only the four sides count
       if (!inside(L, x, y)) continue;
       const j = idx(L, x, y);
       if (L.walk[j] & 1 && L.reach[j]) spots.push([x, y]);
     }
-    // a thing that does not block (a bench) is used from its own tile
-    if (!def.solid) {
+    if (!def.solid && inside(L, it.x, it.y)) {
       const j = idx(L, it.x, it.y);
-      if (L.walk[j] & 1) spots.unshift([it.x, it.y]);
+      if (L.walk[j] & 1 && L.reach[j]) spots.unshift([it.x, it.y]);
     }
     L.access.set(i, spots);
   });
@@ -305,20 +329,19 @@ export function buildLayout(zoo: Zoo): Layout {
     const seen = new Set<number>();
     const spots: Array<[number, number]> = [];
     for (const [tx, ty] of ex.tiles) {
-      for (let dy = -3; dy <= 3; dy++) for (let dx = -3; dx <= 3; dx++) {
+      for (let dy = -VIEW_REACH; dy <= VIEW_REACH; dy++) for (let dx = -VIEW_REACH; dx <= VIEW_REACH; dx++) {
         const x = tx + dx;
         const y = ty + dy;
         if (!inside(L, x, y)) continue;
         const j = idx(L, x, y);
         if (seen.has(j) || !(L.walk[j] & 1) || !L.reach[j]) continue;
-        // (not too close to a different enclosure's fence: it must see this one)
         seen.add(j);
         spots.push([x, y]);
       }
     }
     // guests look into a tank from the front, where the glass is (not from behind the tank)
     const front = ex.glass ? spots.filter(([x, y]) => inFront(ex, x, y)) : spots;
-    L.views.set(ex.id, front.length >= 3 ? front : spots);
+    L.views.set(ex.id, front.length ? front : spots);
   }
   return L;
 }
@@ -399,8 +422,8 @@ export function route(L: Layout, fx: number, fy: number, goals: ReadonlyArray<[n
       const j = ny * L.w + nx;
       if (!(L.walk[j] & mask) && !goal.has(j)) continue;
       if (!(L.walk[j] & mask) && !(L.walk[c] & mask)) continue;
-      if (dx && dy && !(L.walk[cy * L.w + nx] & mask && L.walk[ny * L.w + cx] & mask)) continue;
-      const nd = d + L.cost[j] * (dx && dy ? 1.41 : 1);
+      if (dx && dy && !cornerOk(L, mask, L.minX + cx, L.minY + cy, dx, dy)) continue;
+      const nd = Math.fround(d + L.cost[j] * (dx && dy ? 1.41 : 1)); // (as the Float32Array holds it, or a longer way looks like a stale entry)
       if (nd < dist[j]) {
         dist[j] = nd;
         from[j] = c;
@@ -411,13 +434,54 @@ export function route(L: Layout, fx: number, fy: number, goals: ReadonlyArray<[n
   return null;
 }
 
-/** A tile of the grounds that a guest could stand on near (x, y), or null. */
+/** A path tile near (x, y) that a guest could stand on (within 3 tiles), or null. */
 export function nearestWalk(L: Layout, x: number, y: number): [number, number] | null {
-  for (let r = 0; r < 4; r++) for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) {
-    if (!inside(L, x + dx, y + dy)) continue;
-    if (L.walk[idx(L, x + dx, y + dy)] & 1) return [x + dx, y + dy];
+  let best: [number, number] | null = null;
+  let bd = Infinity;
+  for (let dy = -3; dy <= 3; dy++) for (let dx = -3; dx <= 3; dx++) {
+    if (!inside(L, x + dx, y + dy) || !(L.walk[idx(L, x + dx, y + dy)] & 1)) continue;
+    const d = dx * dx + dy * dy;
+    if (d < bd) { bd = d; best = [x + dx, y + dy]; }
   }
-  return null;
+  return best;
+}
+
+/**
+ * A tile of the path network to stroll to, about (x + spread, y + spread) away: the nearest to the wanted point out of a few
+ * tiles picked at random (cheap, however big the network is). Null when the guests have no network at all.
+ */
+export function strollTile(L: Layout, x: number, y: number, rnd: () => number, spread = 7): [number, number] | null {
+  const n = L.nodes.length;
+  if (!n) return null;
+  const wx = x + (rnd() * 2 - 1) * spread;
+  const wy = y + (rnd() * 2 - 1) * spread;
+  let best = L.nodes[Math.floor(rnd() * n)];
+  let bd = Math.hypot(best[0] - wx, best[1] - wy);
+  for (let i = 0; i < 8; i++) {
+    const c = L.nodes[Math.floor(rnd() * n)];
+    const d = Math.hypot(c[0] - wx, c[1] - wy);
+    if (d < bd) { bd = d; best = c; }
+  }
+  return best;
+}
+
+/** A straight line of tiles from (fx, fy) to (tx, ty) (not the start): for a person who stands off the paths and has to step back on. */
+export function lineTo(fx: number, fy: number, tx: number, ty: number): Array<[number, number]> {
+  const out: Array<[number, number]> = [];
+  const n = Math.max(Math.abs(tx - fx), Math.abs(ty - fy));
+  for (let i = 1; i <= n; i++) out.push([Math.round(fx + ((tx - fx) * i) / n), Math.round(fy + ((ty - fy) * i) / n)]);
+  return out;
+}
+
+/** The path tile nearest to a spot (any distance, by walking along the straight line): where someone who stands off the paths steps back on. */
+export function backOnPath(L: Layout, x: number, y: number): [number, number] {
+  let best: [number, number] = [ENTRANCE.x, ENTRANCE.y];
+  let bd = Infinity;
+  for (const [nx, ny] of L.nodes) {
+    const d = Math.hypot(nx - x, ny - y);
+    if (d < bd) { bd = d; best = [nx, ny]; }
+  }
+  return best;
 }
 
 /** Things that need a way to them and have none (for the hints): kinds of guest facilities and enclosures the entrance cannot reach. */

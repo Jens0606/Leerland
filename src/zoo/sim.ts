@@ -9,7 +9,7 @@ import { costsPerDay, factsOf, guestsPerDay, ratingOf, starsOf, worthOf, type Fa
 import { checkGoals } from './goals';
 import { checkMissions } from './missions';
 import { animalsIn, canStandOn, needsOf, sightOf, targetHappy, type Needs } from './habitat';
-import { ENTRANCE, idx, key, layoutOf, nearestWalk, route, unkey, type Exhibit, type Layout } from './layout';
+import { ENTRANCE, backOnPath, idx, inside, key, layoutOf, lineTo, nearestWalk, route, strollTile, unkey, type Exhibit, type Layout } from './layout';
 import { guestOf, party, pickKind } from './guests';
 import { PRESS, crowdGrid, doing, envOf, feel, stepMood, topNeed } from './mood';
 import type { GuestKind, Need, Thought, Zoo, ZooAnimal, ZooStaff, ZooVisitor } from './types';
@@ -189,6 +189,19 @@ function findItem(zoo: Zoo, L: Layout, v: ZooVisitor, tags: readonly string[], u
   return null;
 }
 
+/** Whether a spot is on a tile that this kind of person (1 guest, 2 staff) may stand on. */
+function onPath(L: Layout, x: number, y: number, mask: 1 | 2): boolean {
+  const tx = Math.floor(x);
+  const ty = Math.floor(y);
+  return inside(L, tx, ty) && (L.walk[idx(L, tx, ty)] & mask) !== 0;
+}
+
+/** Someone stands off the paths (the child took the path away under them): the short walk back onto the nearest path tile. */
+function stepBack(L: Layout, x: number, y: number): Array<[number, number]> {
+  const [bx, by] = backOnPath(L, x, y);
+  return lineTo(Math.floor(x), Math.floor(y), bx, by);
+}
+
 function goTo(L: Layout, v: { x: number; y: number }, goals: Array<[number, number]>, mask: 1 | 2 = 1): Array<[number, number]> | null {
   return route(L, Math.floor(v.x), Math.floor(v.y), goals, mask, 260);
 }
@@ -207,7 +220,6 @@ function decide(zoo: Zoo, L: Layout, v: ZooVisitor, used: Map<number, number>): 
     else if (v.mood >= 70) { think(zoo, v, 'happy', undefined, 3); doing(v, 'wave', 2.5); }
     const r = goTo(L, v, [[ENTRANCE.x, ENTRANCE.y]]);
     v.route = r ?? [];
-    if (!r) v.stayed = 1e9; // cannot find the way: the guest simply goes
     return;
   }
   // needs first
@@ -310,8 +322,10 @@ function decide(zoo: Zoo, L: Layout, v: ZooVisitor, used: Map<number, number>): 
     v.stay = Math.min(v.stay, v.stayed);
     return;
   }
-  const near = nearestWalk(L, Math.floor(v.x + between(zoo, -6, 6)), Math.floor(v.y + between(zoo, -6, 6)));
-  if (near && L.reach[idx(L, near[0], near[1])]) {
+  // (a guest with nothing to go to because no path leads to the animals is lost, and says so)
+  if (!choices.length && L.exhibits.some((e) => kept(e).length > 0 && !(L.views.get(e.id)?.length))) { v.lack = 'view'; v.stuck = Math.min(6, v.stuck + 1); }
+  const near = strollTile(L, v.x, v.y, () => rand(zoo), 6);
+  if (near) {
     v.plan = { type: 'wander' };
     v.route = goTo(L, v, [near]) ?? [];
     v.busy = between(zoo, 1, 3);
@@ -484,6 +498,7 @@ function updateVisitor(zoo: Zoo, L: Layout, v: ZooVisitor, dt: number, gm: numbe
     }
     return false;
   }
+  if (!v.route.length && !onPath(L, v.x, v.y, 1)) v.route = stepBack(L, v.x, v.y);
   if (v.route.length) {
     const [tx, ty] = v.route[0];
     const dx = tx + 0.5 - v.x;
@@ -511,6 +526,15 @@ function updateVisitor(zoo: Zoo, L: Layout, v: ZooVisitor, dt: number, gm: numbe
   if (p.type === 'leave') {
     const out = Math.hypot(v.x - (ENTRANCE.x + 0.5), v.y - (ENTRANCE.y + 0.5)) < 1.6 || v.stayed > 1e8;
     if (out) ev.push({ type: 'leave', x: v.x, y: v.y, mood: Math.round(v.mood), face: v.face, need: topNeed(v), name: v.name });
+    else {
+      // not at the gate and no way left: look for the way again; a guest who is cut off from the gate waits, lost, and then goes by the back lane
+      const r = goTo(L, v, [[ENTRANCE.x, ENTRANCE.y]]);
+      if (r?.length) { v.route = r; v.stuck = 0; } else {
+        v.stuck = Math.min(6, v.stuck + 1);
+        v.busy = 2;
+        if (v.stuck >= 6) v.stayed = 1e9;
+      }
+    }
     return out;
   }
   if (p.type === 'item') {
@@ -624,12 +648,13 @@ function updateStaff(zoo: Zoo, L: Layout, s: ZooStaff, dt: number, an: Analysis,
     if (!s.off) { s.off = true; s.route = []; s.job = null; s.busy = 0; delete s.talk; }
     return;
   }
-  if (s.off) { s.off = false; s.x = ENTRANCE.x + 0.5; s.y = ENTRANCE.y - 0.5; s.idle = 0; }
+  if (s.off) { s.off = false; s.x = ENTRANCE.x + 0.5; s.y = ENTRANCE.y + 0.5; s.idle = 0; }
   if (s.busy > 0) {
     s.busy -= dt;
     if (s.busy <= 0 && s.job) finishJob(zoo, L, s, an, ev);
     return;
   }
+  if (!s.route.length && !onPath(L, s.x, s.y, 2)) s.route = stepBack(L, s.x, s.y);
   if (s.route.length) {
     const [tx, ty] = s.route[0];
     const dx = tx + 0.5 - s.x;
@@ -698,7 +723,7 @@ function updateStaff(zoo: Zoo, L: Layout, s: ZooStaff, dt: number, an: Analysis,
       const shops = zoo.items.filter((i) => { const t = ITEM.get(i.kind)?.tag; return t === 'food' || t === 'snack' || t === 'drink' || t === 'souvenir'; });
       if (shops.length) { const sh = pickOf(zoo, shops); goal = nearestWalk(L, sh.x, sh.y + 1); }
     }
-    goal ??= nearestWalk(L, Math.floor(s.x + between(zoo, -7, 7)), Math.floor(s.y + between(zoo, -7, 7)));
+    goal ??= strollTile(L, s.x, s.y, () => rand(zoo), 7);
     if (goal && set({ type: 'wander' }, [goal])) s.idle = -between(zoo, 0, 4);
   }
 }
