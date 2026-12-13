@@ -65,8 +65,8 @@ describe('3D animal parameters', () => {
       const r = screenRect(bounds(sceneFor(sp, pose('idle', 0)).prims, 0), camera());
       return (r.x1 - r.x0) * (r.y1 - r.y0);
     };
-    expect(area('african-elephant')).toBeGreaterThan(area('rabbit'));
-    expect(area('giraffe')).toBeGreaterThan(area('european-wildcat'));
+    expect(area('african-elephant')).toBeGreaterThan(area('meerkat'));
+    expect(area('giraffe')).toBeGreaterThan(area('red-fox'));
   });
 
   it('the stripes, manes and horns follow the species', () => {
