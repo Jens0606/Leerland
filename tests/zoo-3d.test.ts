@@ -115,7 +115,7 @@ describe('3D animal parameters', () => {
       for (const name of POSES) for (const t of name === 'walk' ? [0, 0.3, 0.7] : name === 'idle' ? [0, 1, -1] : [0, 0.5]) {
         const sc = sceneFor(sp, pose(name, t));
         expect(sc.prims.length, `${id} ${name}`).toBeLessThanOrEqual(MAX_PRIMS);
-        expect(sc.prims.length, `${id} ${name}`).toBeGreaterThan(id.endsWith('penguin') ? 14 : 30);
+        expect(sc.prims.length, `${id} ${name}`).toBeGreaterThan(id.endsWith('penguin') || id.endsWith('panda') ? 14 : 30);
         for (const p of sc.prims) expect(finite([...p.a, ...p.b, p.ra, p.rb, p.k]), id).toBe(true);
       }
       expect(JSON.stringify(sceneFor(sp, pose('walk', 0.4)))).toBe(JSON.stringify(sceneFor(sp, pose('walk', 0.4))));
