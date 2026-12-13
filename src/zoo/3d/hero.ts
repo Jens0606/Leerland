@@ -287,7 +287,8 @@ function whiskers(c: Ctx, x: number, y: number, side: number, n: number, len: nu
   }
 }
 
-function catHead(c: Ctx, o: { mane: boolean; ruff: boolean; stripesBrow: boolean }): void {
+export interface CatOpts { mane: boolean; ruff: boolean; stripesBrow: boolean; maneScale?: number; sabre?: boolean; muz?: number; tuftEars?: boolean; round?: number; tear?: boolean }
+function catHead(c: Ctx, o: CatOpts): void {
   const { b, fr, hr } = c;
   const hp = fr.hp;
   const jo = c.jaw * hr * 0.55;
@@ -327,7 +328,7 @@ function catHead(c: Ctx, o: { mane: boolean; ruff: boolean; stripesBrow: boolean
     b.ell(hp(-0.4 * hr, 0.62 * hr, z * 0.62 * hr), hp(-0.55 * hr, 1.0 * hr, z * 0.84 * hr), 0.34 * hr, 0.3 * hr, lionH ? Mat.Body : Mat.Dark, 2);
     b.ell(hp(-0.33 * hr, 0.67 * hr, z * 0.58 * hr), hp(-0.4 * hr, 0.9 * hr, z * 0.68 * hr), 0.2 * hr, 0.18 * hr, Mat.Alt, 0.5);
   }
-  if (!lionH) {
+  if (o.stripesBrow) {
     // white eyebrows and chin, the dark forehead stripes with the "king" mark, the facial stripes and white spots on the ear backs
     for (const z of [1, -1]) {
       b.ell(hp(0.35 * hr, 0.5 * hr, z * 0.55 * hr), hp(0.95 * hr, 0.46 * hr, z * 0.68 * hr), 0.1 * hr + 0.2, 0.1 * hr + 0.2, Mat.Alt, 0.6);
@@ -342,6 +343,9 @@ function catHead(c: Ctx, o: { mane: boolean; ruff: boolean; stripesBrow: boolean
     }
     b.cap(hp(0.5 * hr, 1.0 * hr, -0.1 * hr), hp(0.5 * hr, 1.0 * hr, 0.1 * hr), 0.05 * hr + 0.2, 0.05 * hr + 0.2, Mat.Dark, 0.15);
   }
+  if (o.sabre) for (const z of [1, -1]) b.cap(hp(1.1 * hr, -0.38 * hr, z * 0.34 * hr), hp(1.22 * hr, -1.5 * hr - jo, z * 0.36 * hr), 0.11 * hr + 0.2, 0.03 * hr + 0.1, Mat.Bone, 0.2);   // the long sabre canines
+  if (o.tear) for (const z of [1, -1]) b.cap(hp(0.62 * hr, 0.08 * hr, z * 0.64 * hr), hp(1.15 * hr, -0.45 * hr, z * 0.4 * hr), 0.05 * hr + 0.25, 0.05 * hr + 0.2, Mat.Dark, 0.15);   // the cheetah's tear marks
+  if (o.tuftEars) for (const z of [1, -1]) b.cap(hp(-0.55 * hr, 1.0 * hr, z * 0.84 * hr), hp(-0.62 * hr, 1.55 * hr, z * 0.88 * hr), 0.06 * hr + 0.2, 0.02 * hr + 0.1, Mat.Dark, 0.2);
   void o.stripesBrow;
   void whiskers;
 
@@ -367,7 +371,7 @@ function catHead(c: Ctx, o: { mane: boolean; ruff: boolean; stripesBrow: boolean
       // jitter the flow, the length and the width so that no two clumps match
       const d: V3 = [dx + (h1 - 0.5) * 0.5, dy + (h2 - 0.5) * 0.5, dz + (h3 - 0.5) * 0.5];
       const dl = Math.hypot(d[0], d[1], d[2]) || 1;
-      const ln = len * (0.7 + h2 * 0.6) * hr;
+      const ln = len * (0.7 + h2 * 0.6) * hr * (o.maneScale ?? 1);
       const e = add(s0, [d[0] / dl * ln, d[1] / dl * ln, d[2] / dl * ln]);
       const m = mat === Mat.Accent ? (h3 < 0.25 ? Mat.Dark : h3 > 0.93 ? Mat.Body : Mat.Accent) : mat;
       b.ell(s0, e, w * (0.75 + h1 * 0.5) * hr, w * 0.7 * hr, m, 2.2);
@@ -627,27 +631,32 @@ export function pandaFace(b: B, fr: Frame, hr: number, jaw: number, closed: bool
 // the species
 // =====================================================================================================================
 
-const cat = (mane: boolean, tiger: boolean): HeroSpec => ({
-  len: mane ? 0.42 : 0.5, cr: mane ? 0.17 : 0.18, rr: mane ? 0.12 : 0.145, wid: 0.84, tuck: mane ? 0.34 : 0.26,
-  hipY: mane ? 0.4 : 0.4, hipYR: mane ? 0.36 : 0.38, leg: 'cat', legR: mane ? 0.042 : 0.05, stance: mane ? 0.068 : 0.075, pastern: 0.22, hind: 0.4,
-  neck: mane ? 0.14 : 0.12, neckAng: 24, neckR0: 0.105, neckR1: 0.095, neckRise: 0,
-  head: mane ? 0.14 : 0.135,
-  tail: tiger ? { len: 0.55, r0: 0.036, r1: 0.027, n: 8, droop: 0.9, tuft: 0, mat: Mat.Body } : { len: 0.52, r0: 0.03, r1: 0.022, n: 8, droop: 0.9, tuft: 0.14 },
-  lies: true, yaw0: 0.85,
-  headFn: (c) => catHead(c, { mane, ruff: tiger, stripesBrow: tiger }),
-  bodyFn: mane ? (c) => {
-    // the mane flows over the shoulders and along the belly
-    const { b, C, cr, L } = c;
-    b.ell([C[0] - cr * 0.1, C[1] + cr * 0.55, 0], [C[0] + cr * 0.9, C[1] + cr * 0.35, 0], cr * 0.7, cr * 0.55, Mat.Accent, 4);
-    b.ell([C[0] - cr * 0.6, C[1] - cr * 0.55, 0], [C[0] + cr * 0.4, C[1] - cr * 0.75, 0], cr * 0.5, cr * 0.28, Mat.Accent, 3);
-    // the belly fringe: a row of hanging, dark-tipped locks along the underside
-    for (let i = 0; i < 7; i++) {
-      const x = C[0] - cr * (0.3 + i * 0.32), y = C[1] - cr * 0.62 + i * cr * 0.02;
-      for (const z of [-1, 1]) b.ell([x, y, z * cr * 0.45], [x - cr * 0.12, y - cr * (0.5 - i * 0.04), z * cr * 0.5], cr * 0.09 + 0.2, cr * 0.06 + 0.2, i % 2 ? Mat.Dark : Mat.Accent, 0.5);
-    }
-    void L;
-  } : undefined,
-});
+export interface CatSpec { mane?: boolean | 'small'; ruff?: boolean; marks?: boolean; len?: number; cr?: number; rr?: number; tuck?: number; hip?: number; legR?: number; head?: number; neck?: number; tail?: number; tailR?: number; tuft?: number; sabre?: boolean; tuftEars?: boolean; tear?: boolean; stance?: number; wid?: number }
+export const catSpec = (o: CatSpec): HeroSpec => {
+  const mane = o.mane === true, small = o.mane === 'small';
+  return {
+    len: o.len ?? (mane ? 0.42 : 0.5), cr: o.cr ?? (mane ? 0.17 : 0.18), rr: o.rr ?? (mane ? 0.12 : 0.145), wid: o.wid ?? 0.84, tuck: o.tuck ?? (mane ? 0.34 : 0.26),
+    hipY: o.hip ?? 0.4, hipYR: (o.hip ?? 0.4) * (mane ? 0.9 : 0.95), leg: 'cat', legR: o.legR ?? (mane ? 0.042 : 0.05), stance: (o.legR ?? (mane ? 0.042 : 0.05)) * 1.55, pastern: 0.22, hind: 0.4,
+    neck: o.neck ?? (mane ? 0.14 : 0.12), neckAng: 24, neckR0: 0.105, neckR1: 0.095, neckRise: 0,
+    head: o.head ?? (mane ? 0.14 : 0.135),
+    tail: { len: o.tail ?? 0.52, r0: o.tailR ?? 0.03, r1: (o.tailR ?? 0.03) * 0.72, n: 8, droop: 0.9, tuft: o.tuft ?? (mane ? 0.14 : 0), mat: mane ? undefined : Mat.Body },
+    lies: true, yaw0: 0.85,
+    headFn: (c) => catHead(c, { mane: mane || small, ruff: !!o.ruff, stripesBrow: !!o.marks, maneScale: small ? 0.55 : 1, sabre: o.sabre, tuftEars: o.tuftEars, tear: o.tear }),
+    bodyFn: mane ? (c) => {
+      // the mane flows over the shoulders and along the belly
+      const { b, C, cr, L } = c;
+      b.ell([C[0] - cr * 0.1, C[1] + cr * 0.55, 0], [C[0] + cr * 0.9, C[1] + cr * 0.35, 0], cr * 0.7, cr * 0.55, Mat.Accent, 4);
+      b.ell([C[0] - cr * 0.6, C[1] - cr * 0.55, 0], [C[0] + cr * 0.4, C[1] - cr * 0.75, 0], cr * 0.5, cr * 0.28, Mat.Accent, 3);
+      // the belly fringe: a row of hanging, dark-tipped locks along the underside
+      for (let i = 0; i < 7; i++) {
+        const x = C[0] - cr * (0.3 + i * 0.32), y = C[1] - cr * 0.62 + i * cr * 0.02;
+        for (const z of [-1, 1]) b.ell([x, y, z * cr * 0.45], [x - cr * 0.12, y - cr * (0.5 - i * 0.04), z * cr * 0.5], cr * 0.09 + 0.2, cr * 0.06 + 0.2, i % 2 ? Mat.Dark : Mat.Accent, 0.5);
+      }
+      void L;
+    } : undefined,
+  };
+};
+const cat = (mane: boolean, tiger: boolean): HeroSpec => catSpec({ mane, ruff: tiger, marks: tiger, tail: tiger ? 0.55 : 0.52, tailR: tiger ? 0.036 : 0.03, tuft: tiger ? 0 : 0.14 });
 
 export const HERO: Record<string, HeroSpec> = {
   'african-lion': cat(true, false),
@@ -722,3 +731,30 @@ export const PANDA_WALK: HeroSpec = {
 };
 
 export const hasHero = (id: string): boolean => id in HERO;
+
+// ---- big cats: one template, the species are numbers ----
+const bigcats: Record<string, CatSpec> = {
+  'bengal-tiger': { ruff: true, marks: true, tail: 0.55, tailR: 0.036 },
+  'amur-leopard': { len: 0.5, cr: 0.15, rr: 0.125, legR: 0.04, head: 0.12, tail: 0.62, tailR: 0.028, hip: 0.37, marks: false },
+  'african-leopard': { len: 0.5, cr: 0.15, rr: 0.125, legR: 0.042, head: 0.12, tail: 0.62, tailR: 0.028, hip: 0.35 },
+  'jaguar': { len: 0.48, cr: 0.17, rr: 0.145, legR: 0.05, head: 0.135, tail: 0.4, tailR: 0.035, hip: 0.34 },
+  'snow-leopard': { len: 0.5, cr: 0.16, rr: 0.13, legR: 0.048, head: 0.12, tail: 0.7, tailR: 0.05, hip: 0.35 },
+  'clouded-leopard': { len: 0.5, cr: 0.15, rr: 0.13, legR: 0.045, head: 0.115, tail: 0.68, tailR: 0.04, hip: 0.3 },
+  'puma': { len: 0.52, cr: 0.15, rr: 0.13, legR: 0.042, head: 0.105, tail: 0.6, tailR: 0.03, hip: 0.38, tuck: 0.3 },
+  'asiatic-lion': { mane: 'small', len: 0.44, tail: 0.5, tuft: 0.12 },
+  'smilodon': { len: 0.45, cr: 0.19, rr: 0.15, legR: 0.058, head: 0.14, tail: 0.18, tailR: 0.04, hip: 0.32, sabre: true, tuck: 0.2 },
+};
+Object.assign(bigcats, {
+  'cheetah': { len: 0.52, cr: 0.13, rr: 0.115, legR: 0.034, head: 0.095, tail: 0.6, tailR: 0.026, hip: 0.46, tuck: 0.42, tear: true },
+  'serval': { len: 0.46, cr: 0.12, rr: 0.11, legR: 0.03, head: 0.1, tail: 0.24, tailR: 0.028, hip: 0.5, tuck: 0.35 },
+  'caracal': { len: 0.45, cr: 0.14, rr: 0.12, legR: 0.034, head: 0.11, tail: 0.22, tailR: 0.028, hip: 0.4, tuftEars: true },
+  'canada-lynx': { len: 0.42, cr: 0.15, rr: 0.13, legR: 0.045, head: 0.125, tail: 0.1, tailR: 0.035, hip: 0.4, tuftEars: true, ruff: true },
+  'eurasian-lynx': { len: 0.44, cr: 0.15, rr: 0.13, legR: 0.045, head: 0.125, tail: 0.1, tailR: 0.035, hip: 0.4, tuftEars: true, ruff: true },
+  'iberian-lynx': { len: 0.44, cr: 0.15, rr: 0.13, legR: 0.04, head: 0.125, tail: 0.1, tailR: 0.035, hip: 0.38, tuftEars: true, ruff: true },
+  'bobcat': { len: 0.45, cr: 0.15, rr: 0.13, legR: 0.04, head: 0.125, tail: 0.1, tailR: 0.035, hip: 0.36, tuftEars: true },
+  'ocelot': { len: 0.5, cr: 0.14, rr: 0.125, legR: 0.038, head: 0.115, tail: 0.5, tailR: 0.03, hip: 0.33 },
+  'fishing-cat': { len: 0.5, cr: 0.16, rr: 0.14, legR: 0.045, head: 0.13, tail: 0.3, tailR: 0.04, hip: 0.28 },
+  'pallas-cat': { len: 0.44, cr: 0.18, rr: 0.17, legR: 0.045, head: 0.15, tail: 0.42, tailR: 0.06, hip: 0.22, tuck: 0.1 },
+  'european-wildcat': { len: 0.5, cr: 0.15, rr: 0.13, legR: 0.04, head: 0.125, tail: 0.4, tailR: 0.04, hip: 0.34, marks: true },
+} as Record<string, CatSpec>);
+for (const [id, o] of Object.entries(bigcats)) HERO[id] = catSpec(o);
