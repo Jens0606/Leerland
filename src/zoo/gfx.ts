@@ -583,6 +583,28 @@ function furShade(c: HTMLCanvasElement, scale: number): void {
   g.restore();
 }
 
+/** The finish of a building picture: light from above, a darker foot, a fine plaster grain, a soft outline and a rim of sunlight. */
+export function buildingFinish(c: HTMLCanvasElement, scale: number): void {
+  if (!fancy()) return;
+  const g = c.getContext('2d');
+  if (!g) return;
+  const W = c.width;
+  const H = c.height;
+  g.save();
+  g.globalCompositeOperation = 'source-atop';
+  const lg = g.createLinearGradient(0, 0, 0, H);
+  lg.addColorStop(0, 'rgba(255,246,214,0.16)');
+  lg.addColorStop(0.5, 'rgba(255,246,214,0)');
+  lg.addColorStop(1, 'rgba(40,30,50,0.2)');
+  g.fillStyle = lg;
+  g.fillRect(0, 0, W, H);
+  const tile = furTile(scale);
+  const pat = tile ? g.createPattern(tile, 'repeat') : null;
+  if (pat) { g.fillStyle = pat; g.globalAlpha = 0.5; g.fillRect(0, 0, W, H); }
+  g.restore();
+  rimLight(c, scale, true, 'rgba(58,40,24,0.34)');
+}
+
 // ----- a small cache of sprites with a least-recently-used limit (guests: many looks, few frames each) -----
 
 export interface Pic { c: HTMLCanvasElement; ox: number; oy: number; w: number; h: number }

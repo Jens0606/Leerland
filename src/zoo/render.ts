@@ -22,7 +22,7 @@ import type { HolidayId } from './events';
 import { isAsleep } from './hours';
 import { drawSky, drawSpeech, extraDrawables } from './overlay';
 import {
-  ambientOcclusion, blobShadow, shadowFrame, shadowPic, stampShadow, confetti, darkness, drawParticles, drawVignette, dust, fancy, heartAt, lightAt, lruPic,
+  ambientOcclusion, blobShadow, buildingFinish, shadowFrame, shadowPic, stampShadow, confetti, darkness, drawParticles, drawVignette, dust, fancy, heartAt, lightAt, lruPic,
   silhouette, splash, steam, sunAt, type Sun,
 } from './gfx';
 import { drawGround, outsideKind, waterLive } from './gfx-ground';
@@ -136,7 +136,7 @@ function itemSprite(def: Item, zoo?: Zoo): Sprite | null {
     }
   };
   if (moves(k, draw)) return null;
-  return cropped(k, draw);
+  return cropped(k, draw, Boolean(def.building));
 }
 interface Box { x0: number; y0: number; x1: number; y1: number }
 const boundsCache = new Map<string, Box | null>();
@@ -176,10 +176,11 @@ function boundsOf(k: string, draw: (g: CanvasRenderingContext2D, t: number) => v
   return out;
 }
 const croppedCache = new Map<string, Sprite | null>();
-function cropped(k: string, draw: (g: CanvasRenderingContext2D, t: number) => void): Sprite | null {
+function cropped(k: string, draw: (g: CanvasRenderingContext2D, t: number) => void, finish = false): Sprite | null {
   if (croppedCache.has(k)) return croppedCache.get(k)!;
   const b = boundsOf(k, draw);
   const out = b ? sprite(`crop:${k}`, b.x1 - b.x0 + 4, b.y1 - b.y0 + 4, 2 - b.x0, 2 - b.y0, (gg) => draw(gg, 0)) : null;
+  if (out && finish) buildingFinish(out.c, SPRITE_SCALE);
   croppedCache.set(k, out);
   return out;
 }
@@ -275,7 +276,7 @@ const POSE_OF: Record<string, PersonPose> = {
   walk: 'walk', run: 'run', stand: 'stand', look: 'look', photo: 'photo', pose: 'pose', eat: 'eat', drink: 'drink', sit: 'sit', queue: 'queue', cheer: 'cheer', cry: 'cry', wave: 'wave', throw: 'throw', toilet: 'stand', leave: 'walk', search: 'search',
 };
 /** People are drawn a little bigger than life so that a face can be read. */
-export const PEOPLE_SCALE = 1.2;
+export const PEOPLE_SCALE = 1.08;
 
 const ANIMAL_K = 1.22;
 const animalLook = (sp: Species): AnimalLook => sp;
@@ -346,7 +347,7 @@ function drawPersonCached(
     tq = f / 5;
   }
   const h = height + (carry === 'balloon' || who[0] === 's' ? 36 : 8);
-  const pic = lruPic(`${who}:${pose}:${face ?? ''}:${carry ?? ''}:${f}:${res}`, 44, h, 22, h - 4, res, (gg) => draw(gg, tq), 1400);
+  const pic = lruPic(`${who}:${pose}:${face ?? ''}:${carry ?? ''}:${f}:${res}`, 44, h, 22, h - 4, res * 1.3, (gg) => draw(gg, tq), 1400);
   g.save();
   g.translate(x, y);
   g.scale(flip ? -PEOPLE_SCALE : PEOPLE_SCALE, PEOPLE_SCALE);

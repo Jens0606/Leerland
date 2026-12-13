@@ -266,8 +266,17 @@ function post(ctx: Ctx, kind: FenceKind, p: Pt): void {
   const [x0, y0] = P(p[0], p[1], 0);
   const [x1, y1] = P(p[0], p[1], h);
   const col = kind === 'wood' ? '#8a5a30' : kind === 'glass' ? '#9aa8b4' : kind === 'aviary' ? '#6a7a8a' : '#7d8590';
-  stroke(ctx, [[x0, y0], [x1, y1]], col, kind === 'aviary' ? 2.6 : kind === 'wood' ? 3.4 : 2.2);
-  ball(ctx, x1, y1, kind === 'wood' ? 2.1 : 1.6, shade(col, 1.2), 0);
+  const w = kind === 'aviary' ? 2.8 : kind === 'wood' ? 4 : 2.6;
+  // a soft shadow at the foot, a shaded post, its lit left edge, grain, and a cap
+  ctx.fillStyle = 'rgba(20,30,10,0.22)';
+  ctx.beginPath(); ctx.ellipse(x0 + 1, y0 + 0.8, w * 1.1, w * 0.5, 0, 0, 6.3); ctx.fill();
+  stroke(ctx, [[x0, y0], [x1, y1]], shade(col, 0.72), w);
+  stroke(ctx, [[x0 - w * 0.15, y0], [x1 - w * 0.15, y1]], col, w * 0.66);
+  stroke(ctx, [[x0 - w * 0.3, y0 - 1], [x1 - w * 0.3, y1 + 1]], shade(col, 1.35), w * 0.2);
+  if (kind === 'wood') {
+    for (let z = 3; z < h - 2; z += 4) stroke(ctx, [[x0 - 1, y0 - z], [x0 + 1, y0 - z - 1]], 'rgba(40,20,8,0.3)', 0.6);
+    poly(ctx, [[x1 - 2.4, y1 + 0.5], [x1 + 2.4, y1 + 0.5], [x1 + 1.4, y1 - 2], [x1 - 1.4, y1 - 2]], shade(col, 1.25));
+  } else ball(ctx, x1, y1, w * 0.62, shade(col, 1.25), 0.2);
 }
 
 function segment(ctx: Ctx, kind: FenceKind, e: Edge): void {
@@ -286,9 +295,18 @@ function segment(ctx: Ctx, kind: FenceKind, e: Edge): void {
       break;
     }
     case 'wood': {
-      for (const z of [5, 11]) stroke(ctx, [pa(z), pb(z)], '#b98b55', 2.6);
-      for (const z of [5, 11]) stroke(ctx, [pa(z + 0.9), pb(z + 0.9)], 'rgba(255,255,255,0.18)', 0.8);
-      for (const u of [0.5]) { const p = P(a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u, 0); const q = P(a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u, 12); stroke(ctx, [p, q], '#a67a45', 2.2); }
+      for (const z of [4.5, 10.5]) {
+        stroke(ctx, [P(a[0], a[1], z - 1.1), P(b[0], b[1], z - 1.1)], '#6e4624', 3.4);
+        stroke(ctx, [pa(z), pb(z)], '#b98b55', 2.8);
+        stroke(ctx, [pa(z + 0.9), pb(z + 0.9)], 'rgba(255,240,210,0.3)', 0.9);
+        stroke(ctx, [pa(z - 0.8), pb(z - 0.8)], 'rgba(60,30,10,0.28)', 0.7);
+      }
+      // a slim mid post with its own cap
+      const mu = 0.5;
+      const m0 = P(a[0] + (b[0] - a[0]) * mu, a[1] + (b[1] - a[1]) * mu, 0);
+      const m1 = P(a[0] + (b[0] - a[0]) * mu, a[1] + (b[1] - a[1]) * mu, 12);
+      stroke(ctx, [m0, m1], '#7a4e28', 2.6);
+      stroke(ctx, [[m0[0] - 0.5, m0[1]], [m1[0] - 0.5, m1[1]]], '#a67a45', 1.4);
       break;
     }
     case 'glass': {
@@ -314,7 +332,8 @@ function segment(ctx: Ctx, kind: FenceKind, e: Edge): void {
       // a low wall: a slab along the edge on the inside of the tile
       const t = 0.12;
       const [x, y, w, d] = e === 'n' ? [0, 0, 1, t] : e === 's' ? [0, 1 - t, 1, t] : e === 'w' ? [0, 0, t, 1] : [1 - t, 0, t, 1];
-      box(ctx, x, y, w, d, h, { top: '#c8c4bc', left: '#a8a49c', right: '#8a867e' });
+      box(ctx, x, y, w, d, h, { top: '#d6d2ca', left: '#b4b0a6', right: '#8a867e' });
+      box(ctx, x - 0.015, y - 0.015, w + 0.03, d + 0.03, 2, { top: '#e4e0d6', left: '#c6c2b8', right: '#9a968c' }, h);
       const n = 4;
       for (let i = 1; i < n; i++) { const u = i / n; const [lx, ly] = e === 'n' || e === 's' ? [x + u, y + d] : [x + w, y + u]; stroke(ctx, [P(lx, ly, 1), P(lx, ly, h - 1)], 'rgba(60,56,50,0.35)', 0.8); }
       stroke(ctx, e === 'n' || e === 's' ? [P(x, y + d, h * 0.5), P(x + w, y + d, h * 0.5)] : [P(x + w, y, h * 0.5), P(x + w, y + d, h * 0.5)], 'rgba(60,56,50,0.3)', 0.8);
