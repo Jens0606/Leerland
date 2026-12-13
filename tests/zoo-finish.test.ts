@@ -91,9 +91,9 @@ describe('plans', () => {
     for (const p of PLANS) {
       const z = rich();
       const before = z.dollars;
-      const q = quotePlan(z, p.id, planRect({ x: 1, y: 1 }, { x: 9, y: 8 }));
+      const q = quotePlan(z, p.id, planRect({ x: 1, y: 1 }, { x: 9, y: 7 }));
       expect(q.why, p.id).toBeNull();
-      const r = buildPlan(z, p.id, { x: 1, y: 1 }, { x: 9, y: 8 });
+      const r = buildPlan(z, p.id, { x: 1, y: 1 }, { x: 9, y: 7 });
       expect(r.ok, p.id).toBe(true);
       if (!r.ok) continue;
       expect(layoutOf(z).exhibits.length, p.id).toBe(1);
@@ -115,9 +115,9 @@ describe('plans', () => {
   it('is locked without the stars, and refuses without dollars', () => {
     const z = newZoo(3, 0);
     z.noMissions = true;
-    expect(buildPlan(z, 'moat', { x: 1, y: 1 }, { x: 9, y: 8 })).toMatchObject({ ok: false, why: 'locked' });
+    expect(buildPlan(z, 'moat', { x: 1, y: 1 }, { x: 9, y: 7 })).toMatchObject({ ok: false, why: 'locked' });
     z.dollars = 5;
-    expect(buildPlan(z, 'paddock', { x: 1, y: 1 }, { x: 9, y: 8 })).toMatchObject({ ok: false, why: 'money' });
+    expect(buildPlan(z, 'paddock', { x: 1, y: 1 }, { x: 9, y: 7 })).toMatchObject({ ok: false, why: 'money' });
   });
 });
 

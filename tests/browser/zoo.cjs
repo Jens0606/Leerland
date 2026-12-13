@@ -254,6 +254,18 @@ const section = (name) => {
     await page.locator('[data-action="mode-cancel"]').click();
     z = await zoo();
     check('facilities stand by the path', ["toilets", "stall-burger", "bench"].every((k) => z.items.some((i) => i.kind === k)));
+    {
+      // nothing that blocks goes on a path
+      const n0 = (await zoo()).items.length;
+      await menu('comfort');
+      await page.locator('.zoo-card[data-kind="toilets"]').click();
+      await gone();
+      await tapTile(5, 9);
+      await page.locator('[data-action="mode-done"]').click();
+      await sleep(200);
+      check('a building is refused on a path, with a kind message', (await zoo()).items.length === n0 && (await page.locator('.zoo-toast').count()) >= 1, `${n0} -> ${(await zoo()).items.length}`);
+      await page.locator('[data-action="mode-cancel"]').click();
+    }
     check('a path from the gate to the fence lets guests see the enclosure', z.exhibits[0].views > 0, JSON.stringify(z.exhibits));
     await tapTile(3, 4);
     await page.waitForSelector('.zoo-exhibit');
@@ -287,6 +299,7 @@ const section = (name) => {
     await api('A.still(true)');
     await api("A.guests('couple', { bladder: 96, hunger: 80 })");
     await api("A.guests('family', { bladder: 96 })");
+    await api("A.guests('school', { bladder: 96 })"); // (the paths are narrow: crowding and litter are also complaints, so there must be a lot of toilet ones)
     await api('A.still(false)');
     await api('A.step(2)');
     z = await zoo();
@@ -400,7 +413,11 @@ const section = (name) => {
     await tool('erase').click();
     await dragTiles([5, 9], [5, 9]);
     check('erasing takes a piece of path away', (await zoo()).paths === 4 + 0 || (await zoo()).paths >= 3);
+    check('and a gentle toast says when that cuts the pen off from the gate', (await page.locator('.zoo-toast.zoo-warn').count()) >= 1 && (await zoo()).exhibits[0].views === 0);
     await page.locator('[data-action="mode-cancel"]').click();
+    // (put it back: without a path no guest could see the animals, and hardly anyone would come)
+    await api("A.act('paint', { type: 'path', kind: 'stone' }, [[5, 9]])");
+    check('with the path back the pen is seen again', (await zoo()).exhibits[0].views > 0);
 
     section('land');
     await api('A.step(1)');

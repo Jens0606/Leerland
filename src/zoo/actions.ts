@@ -6,7 +6,7 @@ import { canStandOn } from './habitat';
 import { ENTRANCE, idx, inside, isOwned, key, layoutOf, unkey } from './layout';
 import type { FenceKind, PathKind, Placed, StaffKind, Terrain, Zoo, ZooAnimal } from './types';
 
-export type Why = 'money' | 'locked' | 'blocked' | 'land' | 'entrance' | 'outside' | 'nothing' | 'unknown' | 'noenclosure' | 'taken' | 'adjacent' | 'full' | 'straddle' | 'needwater' | 'small';
+export type Why = 'money' | 'locked' | 'blocked' | 'land' | 'entrance' | 'outside' | 'nothing' | 'unknown' | 'noenclosure' | 'taken' | 'adjacent' | 'full' | 'straddle' | 'needwater' | 'small' | 'path';
 /** `undo` puts things back as far as they are still as the action left them, and says whether it did anything. */
 export type Done = { ok: true; cost: number; undo: () => boolean; warn?: 'mixed' | 'ground' | 'lonely' } | { ok: false; why: Why };
 
@@ -70,7 +70,8 @@ export function brushOk(zoo: Zoo, b: Brush, x: number, y: number): boolean {
   const k = key(x, y);
   const covered = coveredBy(zoo, x, y);
   if (b.type === 'path') return !zoo.fences[k] && !(covered && ITEM.get(covered.kind)?.solid);
-  if (b.type === 'fence') return !covered && !(x === ENTRANCE.x && y === ENTRANCE.y);
+  // (a fence or a pen does not go over a path: erase the path first, so that no one is cut off by accident)
+  if (b.type === 'fence') return !covered && !zoo.paths[k] && !(x === ENTRANCE.x && y === ENTRANCE.y);
   if (b.type === 'ground') return !(x === ENTRANCE.x && y === ENTRANCE.y && (b.terrain === 'water' || b.terrain === 'ocean'));
   return true;
 }
@@ -117,6 +118,7 @@ export function paint(zoo: Zoo, b: Brush, tiles: ReadonlyArray<[number, number]>
   const price = brushPrice(b);
   let cost = 0;
   let skipped = false;
+  let onPath = false;
   // plan first, so that nothing changes when the dollars do not reach
   const todo: Array<[number, number]> = [];
   const L = layoutOf(zoo);
@@ -127,6 +129,7 @@ export function paint(zoo: Zoo, b: Brush, tiles: ReadonlyArray<[number, number]>
     seen.add(k);
     if (!brushOk(zoo, b, x, y)) {
       skipped = true;
+      if (b.type === 'fence' && zoo.paths[k]) onPath = true;
       continue;
     }
     if (b.type === 'path') {
@@ -184,7 +187,7 @@ export function paint(zoo: Zoo, b: Brush, tiles: ReadonlyArray<[number, number]>
     ch.after = layerOf(zoo, k);
     changes.push(ch);
   }
-  if (!changes.length) return fail(skipped ? 'blocked' : 'nothing');
+  if (!changes.length) return fail(onPath ? 'path' : skipped ? 'blocked' : 'nothing');
   zoo.dollars += refund - cost;
   touch(zoo);
   return {
@@ -238,6 +241,7 @@ export function canPlace(zoo: Zoo, kind: string, x: number, y: number): Why | nu
     const k = key(tx, ty);
     if (zoo.fences[k]) return 'blocked';
     if (inside(L, tx, ty) && L.cover[idx(L, tx, ty)] >= 0) return 'taken';
+    if (def.solid && zoo.paths[k]) return 'path';
     const g = zoo.ground[k] ?? 'grass';
     if ((g === 'water' || g === 'ocean') && def.tag !== 'water' && !def.wet) return 'blocked';
     const r = inside(L, tx, ty) ? L.ex[idx(L, tx, ty)] : -1;
@@ -257,12 +261,6 @@ export function place(zoo: Zoo, kind: string, x: number, y: number): Done {
   const item = { id: zoo.nextId++, kind, x, y };
   zoo.items.push(item);
   zoo.dollars -= def.price;
-  // a path under a thing that blocks is taken away (the thing stands on bare ground)
-  const lost: Array<[string, PathKind]> = [];
-  if (def.solid) for (let dy = 0; dy < def.h; dy++) for (let dx = 0; dx < def.w; dx++) {
-    const k = key(x + dx, y + dy);
-    if (zoo.paths[k]) { lost.push([k, zoo.paths[k]]); delete zoo.paths[k]; }
-  }
   touch(zoo);
   return {
     ok: true, cost: def.price,
@@ -271,7 +269,6 @@ export function place(zoo: Zoo, kind: string, x: number, y: number): Done {
       if (!zoo.items.some((o) => o.id === item.id)) return false;
       zoo.items = zoo.items.filter((o) => o.id !== item.id);
       zoo.dollars += def.price;
-      for (const [k, p] of lost) if (!zoo.paths[k] && !zoo.fences[k]) zoo.paths[k] = p;
       touch(zoo);
       return true;
     },
@@ -535,6 +532,7 @@ export function quotePlan(zoo: Zoo, planId: string, r: PlanRect): { cost: number
     if (!isOwned(zoo, x, y)) return { cost: 0, why: 'outside', tiles: w * h };
     if (x === ENTRANCE.x && y === ENTRANCE.y) return { cost: 0, why: 'entrance', tiles: w * h };
     if (coveredBy(zoo, x, y)) return { cost: 0, why: 'taken', tiles: w * h };
+    if (zoo.paths[key(x, y)]) return { cost: 0, why: 'path', tiles: w * h };
   }
   if (inner.some(([x, y]) => zoo.fences[key(x, y)])) return { cost: 0, why: 'blocked', tiles: w * h };
   const fence = FENCE.get(plan.fence)!;
@@ -604,3 +602,23 @@ export function buildPlan(zoo: Zoo, planId: string, a: { x: number; y: number },
 }
 
 export const BLOCK_SIZE = BLOCK;
+
+/** What guests can reach now: the pens they can see (by the first tile of the pen) and the things they can use (by id). */
+export function reachNow(zoo: Zoo): { pens: Set<string>; things: Set<number> } {
+  const L = layoutOf(zoo);
+  const pens = new Set<string>();
+  for (const e of L.exhibits) if (L.views.get(e.id)?.length && e.tiles.length) pens.add(key(e.tiles[0][0], e.tiles[0][1]));
+  const things = new Set<number>();
+  zoo.items.forEach((it, i) => { if (L.access.get(i)?.length) things.add(it.id); });
+  return { pens, things };
+}
+
+/** How many pens and things guests could reach before and cannot now (a path was erased): for a gentle word to the child. */
+export function cutOff(before: { pens: Set<string>; things: Set<number> }, zoo: Zoo): { pens: number; things: number } {
+  const now = reachNow(zoo);
+  let pens = 0;
+  let things = 0;
+  for (const p of before.pens) if (!now.pens.has(p)) pens++;
+  for (const t of before.things) if (!now.things.has(t) && zoo.items.some((i) => i.id === t)) things++;
+  return { pens, things };
+}

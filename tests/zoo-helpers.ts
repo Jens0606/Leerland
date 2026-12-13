@@ -18,6 +18,9 @@ export function enclosure(z: Zoo, x0: number, y0: number, x1: number, y1: number
   const inner: Array<[number, number]> = [];
   for (let x = x0 + 1; x < x1; x++) for (let y = y0 + 1; y < y1; y++) inner.push([x, y]);
   if (ground !== 'grass') paint(z, { type: 'ground', terrain: ground } as Brush, inner);
+  // (a fence does not go over a path: the builder takes away any path in the way, like a child who erases it first)
+  for (const [x, y] of ringTiles({ x: x0, y: y0 }, { x: x1, y: y1 })) delete z.paths[`${x},${y}`];
+  z.rev++;
   paint(z, { type: 'fence', kind: fence }, ringTiles({ x: x0, y: y0 }, { x: x1, y: y1 }));
   const gx = Math.floor((x0 + x1) / 2);
   paint(z, { type: 'fence', kind: fence, gate: true }, [[gx, y1]]);

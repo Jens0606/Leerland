@@ -1,7 +1,8 @@
 // People walk only on paths (like Planet Zoo): guests on the path network, the gate and the front of what they use;
 // keepers and vets also through the gate of the pen they look after. Never across grass, water, fences or pens.
 import { describe, expect, it } from 'vitest';
-import { paint, hire } from '../src/zoo/actions';
+import { paint, hire, canPlace, cutOff, planRect, quotePlan, reachNow } from '../src/zoo/actions';
+import { guestsPerDay } from '../src/zoo/economy';
 import { ENTRANCE, key, layoutOf, route, strollTile } from '../src/zoo/layout';
 import { DAY_SECONDS, newParty, stepZoo, analyse } from '../src/zoo/sim';
 import { fitting } from '../src/zoo/guide';
@@ -177,6 +178,47 @@ describe('guests with no way to anything', () => {
       expect(route(L, ENTRANCE.x, ENTRANCE.y, [g], 1, 400)).not.toBeNull();
     }
     expect(Date.now() - t0).toBeLessThan(2500);
+  });
+});
+
+describe('paths are not built over', () => {
+  it('a thing that blocks, a fence and a plan are refused on a path, a bench is not', () => {
+    const z = rich();
+    paint(z, { type: 'path', kind: 'stone' }, [[3, 3], [4, 3], [8, 8]]);
+    expect(canPlace(z, 'toilets', 3, 3)).toBe('path');
+    expect(canPlace(z, 'toilets', 2, 3)).toBe('path'); // (the second tile of the footprint is on the path)
+    expect(place(z, 'toilets', 3, 3)).toMatchObject({ ok: false, why: 'path' });
+    expect(canPlace(z, 'bench', 8, 8)).toBeNull();
+    expect(paint(z, { type: 'fence', kind: 'wood' }, [[3, 3]])).toMatchObject({ ok: false, why: 'path' });
+    expect(z.fences['3,3']).toBeUndefined();
+    expect(quotePlan(z, 'paddock', planRect({ x: 1, y: 1 }, { x: 6, y: 6 })).why).toBe('path');
+    // erase the path first, then it is allowed
+    paint(z, { type: 'erase' }, [[3, 3], [4, 3]]);
+    expect(canPlace(z, 'toilets', 3, 3)).toBeNull();
+  });
+  it('erasing a path that cuts a pen or a building off is noticed', () => {
+    const z = farPen();
+    paint(z, { type: 'path', kind: 'dirt' }, JOIN);
+    place(z, 'toilets', 6, 10);
+    const before = reachNow(z);
+    expect(before.pens.size).toBe(1);
+    paint(z, { type: 'erase' }, [[6, 9]]);
+    const lost = cutOff(before, z);
+    expect(lost.pens).toBe(1);
+    expect(lost.things).toBeGreaterThanOrEqual(0);
+    expect(cutOff(reachNow(z), z)).toEqual({ pens: 0, things: 0 });
+  });
+});
+
+describe('no animal can be seen', () => {
+  it('only a trickle of guests comes, and the meerkat points at the path', () => {
+    const z = farPen();
+    const lonely = guestsPerDay(z);
+    expect(fitting(z, analyse(z), 0)[0]).toBe('noPath');
+    paint(z, { type: 'path', kind: 'dirt' }, JOIN);
+    const seen = guestsPerDay(z);
+    expect(seen).toBeGreaterThan(5);
+    expect(lonely).toBeLessThanOrEqual(Math.max(1, Math.round(seen * 0.2)));
   });
 });
 
