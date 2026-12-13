@@ -11,6 +11,7 @@ import { HERO_BIRDS } from './hero-bird';
 import './family-hoof';
 import './family-mam';
 import './family-upright';
+import './family-bird';
 import { buildQuad } from './quad';
 import { buildSwim } from './swim';
 import { type Model, modelFor } from './specs';
@@ -160,7 +161,7 @@ function heroMats(id: string, mats: MatDef[], c1: string, c2: string): void {
     mats[5] = fur(mats[5], '#efe6cf'); mats[7] = fur(mats[7], '#86ad4e', { surf: Surf.Smooth, bump: 0, gloss: 0.4, fuzz: 0 });
   } else if (id === 'springbok') {
     mats[0] = fur(mats[0], '#c98a48'); mats[1] = fur(mats[1], '#f5eddc'); mats[2] = fur(mats[2], '#4f2d16'); mats[3] = fur(mats[3], '#241812', { gloss: 0.5 });
-  } else if (id === 'emperor-penguin') {
+  } else if (id.endsWith('-penguin')) {
     mats[0] = fur(mats[0], '#262b38', { surf: Surf.Feathers, bump: 0.12, gloss: 0.3, fuzz: 0.4 }); mats[1] = fur(mats[1], '#ffffff', { surf: Surf.Feathers, bump: 0.08, gloss: 0.25, fuzz: 0.4 });
     mats[2] = fur(mats[2], '#f8c540', { surf: Surf.Smooth, bump: 0, gloss: 0.35, fuzz: 0 }); mats[3] = fur(mats[3], '#17181d', { gloss: 0.5 });
   } else if (id === 'greater-flamingo') {
