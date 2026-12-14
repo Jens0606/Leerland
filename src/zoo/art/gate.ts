@@ -1,6 +1,7 @@
 // The entrance gate of the zoo: a wide roofed arch between two big carved totems, with a hanging name board,
 // ticket booths, turnstiles, lanterns and planters. Each theme has its own totems and roof: safari (thatch and
 // giraffes), jungle (leaf roof and toucan totems), arctic (snow roof and penguin statues) and classic (tiles and lions).
+import { upright } from '../flip';
 import { type Ctx, type Pt, P, ball, blob, box, colours, curve, hash, oval, poly, shade, shadow, stroke, taper } from './kit';
 
 export interface GateLook {
@@ -259,11 +260,14 @@ export function drawGate(ctx: Ctx, t: number, style: GateLook = {}): void {
   ctx.textAlign = 'center';
   ctx.lineWidth = 3;
   ctx.strokeStyle = '#1a0e06';
+  ctx.save();
+  upright(ctx, (bl[0] + br[0]) / 2);
   ctx.strokeText('ZOO', (bl[0] + br[0]) / 2, bl[1] - 13);
   const gr = ctx.createLinearGradient(0, bl[1] - 26, 0, bl[1] - 12);
   gr.addColorStop(0, '#fff0a0'); gr.addColorStop(1, '#e8a81e');
   ctx.fillStyle = gr;
   ctx.fillText('ZOO', (bl[0] + br[0]) / 2, bl[1] - 13);
+  ctx.restore();
   ctx.textAlign = 'left';
   // chains
   for (const x of [1.02, 1.98]) stroke(ctx, [P(x, 0.88, 36 + 28), P(x, 0.88, 82)], '#3a2c20', 1.2);

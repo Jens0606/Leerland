@@ -1,6 +1,7 @@
 // The buildings and rides of the zoo, drawn on the angled ground. Every
 // building is drawn with the top corner of its footprint at the origin, and
 // covers `w` by `d` tiles (x grows to the lower right, y to the lower left).
+import { upright } from '../flip';
 import { EXTRA_BUILDINGS } from './extra';
 import { drawGate } from './gate';
 import { type Ctx, type Pt, P, ball, blob, box, colours, cylinderAt, gable, ground, oval, poly, pyramid, shade, shadow, stroke } from './kit';
@@ -75,7 +76,10 @@ function sign(ctx: Ctx, text: string, x: number, y: number, bg: string, fg = '#f
   ctx.strokeRect(x - w / 2, y - size * 0.9, w, size * 1.35);
   ctx.fillStyle = fg;
   ctx.textAlign = 'center';
+  ctx.save();
+  upright(ctx, x);
   ctx.fillText(text, x, y + size * 0.1);
+  ctx.restore();
   ctx.textAlign = 'left';
 }
 

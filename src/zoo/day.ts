@@ -32,7 +32,7 @@ export type Season = 0 | 1 | 2 | 3;
 export const seasonOf = (day: number): Season => (Math.floor((day - 1) / 10) % 4) as Season;
 export type Weather = 'sun' | 'cloud' | 'rain' | 'snow' | 'leaves' | 'petals';
 
-/** The weather of a day: only a picture (nothing in the game depends on it). Sunny most days. */
+/** The weather of a day: mostly a picture (only a few points of an animal's mood and where guests go depend on it, see climate.ts). Sunny most days. */
 export function weatherOf(zoo: Pick<Zoo, 'seed'>, day: number): Weather {
   const r = (mix(zoo.seed, day * 31 + 5) % 100) / 100;
   const s = seasonOf(day);

@@ -3,6 +3,7 @@
 // and the small things of events (a school bus, a Christmas tree, a flag, an Easter egg). Same angled view and the
 // same conventions as the rest of the art: buildings have the top corner of their footprint at the origin; people,
 // the bus and the tree stand with their feet at the origin.
+import { upright } from '../flip';
 import type { BuildingDef } from './buildings';
 import { type Ctx, type Pt, P, ball, blob, box, colours, gable, oval, placed, poly, shade, shadow, stroke } from './kit';
 import { drawVisitor, type PersonFrame, type VisitorLook } from './people';
@@ -22,7 +23,10 @@ function plank(ctx: Ctx, text: string, x: number, y: number, bg: string, fg = '#
   ctx.strokeRect(x - w / 2, y - size * 0.9, w, size * 1.35);
   ctx.fillStyle = fg;
   ctx.textAlign = 'center';
+  ctx.save();
+  upright(ctx, x);
   ctx.fillText(text, x, y + size * 0.1);
+  ctx.restore();
   ctx.textAlign = 'left';
 }
 
@@ -210,7 +214,10 @@ export function drawBus(ctx: Ctx, x: number, y: number, scale = 1, flip = false,
     ctx.font = 'bold 7px sans-serif';
     ctx.fillStyle = '#2a2a30';
     ctx.textAlign = 'center';
+    ctx.save();
+    upright(ctx, 0);
     ctx.fillText('SCHOOL', 0, -8);
+    ctx.restore();
     ctx.textAlign = 'left';
     ball(ctx, 33, -9, 1.6, Math.sin(t * 6) > 0 ? '#fff6c0' : '#e8c070', 0);
   });

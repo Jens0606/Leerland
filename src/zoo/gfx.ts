@@ -71,6 +71,13 @@ export function sunAt(minute: number): Sun {
   return sun;
 }
 
+const mirrored: Sun = { kx: 0, ky: 0, alpha: 0, len: 0 };
+/** The same sun for a flipped (mirrored) picture: the picture is mirrored after drawing, so the slant is drawn the other way round and shadows keep falling the same way on the screen. */
+export function sunMirrored(s: Sun): Sun {
+  mirrored.kx = -s.kx; mirrored.ky = s.ky; mirrored.alpha = s.alpha; mirrored.len = s.len;
+  return mirrored;
+}
+
 // ----- the colour of the light (multiplied over the picture) -----
 
 type Rgb = [number, number, number];
@@ -317,6 +324,11 @@ const shadowPics = new Map<string, ShadowPic | null>();
 const lastShadow = new Map<string, ShadowPic | null>();
 let shadowBucket = -1;
 let shadowBudget = 0;
+/** Forgets the cast shadows made so far (they are made again as the frames need them). */
+export function resetShadows(): void {
+  shadowPics.clear();
+  lastShadow.clear();
+}
 /** Call once a frame: the number of shadow pictures that may be made this frame, and which hour-bucket of the sun is meant. */
 export function shadowFrame(sn: Sun, minute: number): void {
   const b = Math.round(minute / 25);

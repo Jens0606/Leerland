@@ -3,6 +3,7 @@
 // This file has the rules (how deep a tank is, what a species needs), the picture of a tank for the zoo screen (cached glass and water
 // layers, live animals and bubbles) and the hooks that render.ts calls. The drawing of the glass itself is art/tank-art.ts, where the
 // animals swim is tank-swim.ts.
+import { mirrorX } from './flip';
 import { TH, TW, toIso } from '../farm/iso';
 import { ITEM, sizeOf, type Item } from './catalogue';
 import { speciesOf } from './data';
@@ -484,7 +485,7 @@ export function glowTank(g: CanvasRenderingContext2D, tk: Tank): void {
 /** At night the water of a tank shines (the light goes over the dark: this is called with the screen's own pixels, where the night is drawn). */
 export function glowAtNight(g: CanvasRenderingContext2D, tk: Tank, cam: { x: number; y: number; zoom: number }, size: { w: number; h: number }, night: number): void {
   const c = toIso(tk.nx + tk.w / 2, tk.ny + tk.h / 2);
-  const sx = (c.x - cam.x) * cam.zoom + size.w / 2;
+  const sx = mirrorX((c.x - cam.x) * cam.zoom + size.w / 2, size);
   const sy = (c.y - tk.surf * 0.6 - cam.y) * cam.zoom + size.h / 2;
   const rx = (tk.w + tk.h) * 17 * cam.zoom;
   if (sx < -rx || sx > size.w + rx || sy < -rx || sy > size.h + rx) return;

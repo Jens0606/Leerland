@@ -1,6 +1,7 @@
 // The saved extras of a zoo: opening hours and the night zoo, the days when events happened, the conservation
 // centre (an offer, a patient and what was released) and a few counters. One object (`zoo.extra`) so that the
 // rest of the save does not change. Read safely: anything odd falls back to the start values.
+import { GARMENT, mendDress } from './wardrobe';
 
 export interface ExtraStats {
   /** photos the photographer took, and guests calmed by the guard */
@@ -54,6 +55,11 @@ export interface ZooExtra {
   learnKey: number;
   learnN: number;
   bonusKey: number;
+  /** the view is flipped left to right (flip.ts) */
+  flip: boolean;
+  /** what the meerkat guide wears: the id of the garment in each slot (wardrobe.ts), and the garments bought with dollars */
+  dress: Record<string, string>;
+  bought: string[];
 }
 
 export const HOURS = { openMin: 6, openMax: 10, closeMin: 14, closeMax: 20, openDefault: 8, closeDefault: 18 } as const;
@@ -62,7 +68,7 @@ export const NIGHT_PRICE_DEFAULT = 8;
 export const newExtraStats = (): ExtraStats => ({ photographed: 0, calmed: 0, mascot: 0, tours: 0, trips: 0, tripTips: 0, eggs: 0, rescued: 0, released: 0, nights: 0, named: 0, bonusDays: 0 });
 
 export const newExtra = (): ZooExtra => ({
-  open: HOURS.openDefault, close: HOURS.closeDefault, night: false, nightPrice: NIGHT_PRICE_DEFAULT, ev: {}, offer: null, patient: null, released: [], stats: newExtraStats(), guide: true, learnKey: 0, learnN: 0, bonusKey: 0,
+  open: HOURS.openDefault, close: HOURS.closeDefault, night: false, nightPrice: NIGHT_PRICE_DEFAULT, ev: {}, offer: null, patient: null, released: [], stats: newExtraStats(), guide: true, learnKey: 0, learnN: 0, bonusKey: 0, flip: false, dress: { scarf: 'red' }, bought: [],
 });
 
 const num = (v: unknown, d: number): number => (typeof v === 'number' && Number.isFinite(v) ? v : d);
@@ -92,5 +98,8 @@ export function mendExtra(raw: unknown): ZooExtra {
     stats,
     guide: typeof r.guide === 'boolean' ? r.guide : true,
     learnKey: dayNum(r.learnKey), learnN: clampI(num(r.learnN, 0), 0, 999), bonusKey: dayNum(r.bonusKey),
+    flip: r.flip === true,
+    dress: mendDress(r.dress),
+    bought: Array.isArray(r.bought) ? r.bought.filter((s): s is string => typeof s === 'string' && GARMENT.has(s)).slice(0, 80) : [],
   };
 }

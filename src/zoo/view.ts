@@ -6,7 +6,8 @@ import './zoo-fa.css';
 import { go, refresh, state, type Screen } from '../app';
 import { hook } from '../hook';
 import { lang, t, ui, type SayKey } from '../i18n';
-import { clampZoom, fit, fromScreen, pan, tileAt, toIso, toScreen, zoomAt, type Cam } from '../farm/iso';
+import { clampZoom, fit, toIso, type Cam } from '../farm/iso';
+import { flipped, fromScreen, pan, setFlip, tileAt, toScreen, zoomAt } from './flip';
 import { sfx } from '../sfx';
 import { musicFor } from '../music';
 import { dialog, speaker, topBar, type Dialog } from '../ui/common';
@@ -42,6 +43,7 @@ import { TREATS_PER_DAY, treatAnimal, treatState } from './feed';
 import type { PanelCtx } from './panels';
 import { speakOnTap } from './tapsay';
 import { drawMeerkat, MEERKAT_H, MEERKAT_W } from './art/guide';
+import { meerkatPicture, wardrobePanel } from './view-b2';
 import { HINT_TEXT, hintDue, newGuide, nextHint, type HintId } from './guide';
 import { saveProfile } from '../db';
 import { stickerArt } from '../ui/sticker-art';
@@ -54,7 +56,7 @@ import { setUse3d, use3d } from './3d/hook';
 import { ENTRANCE, idx, inside, layoutOf, unreachable, type Layout } from './layout';
 import { at as isoAt, gfxLevel, setGfxLevel, sparkles } from './gfx';
 import { groundChanged } from './gfx-ground';
-import { THOUGHT_ICON, drawAnimalPicture, drawFencePicture, drawGroundPicture, drawThingPicture, renderZoo, tankEnv, type Floater, type Scene, type Selection } from './render';
+import { THOUGHT_ICON, weatherDrawn, drawAnimalPicture, drawFencePicture, drawGroundPicture, drawThingPicture, renderZoo, tankEnv, type Floater, type Scene, type Selection } from './render';
 import { tankSpotFor } from './tank';
 import * as ACTIONS from './actions';
 import { loadZoo, mend, saveZoo } from './state';
@@ -212,7 +214,17 @@ export async function zooScreen(): Promise<Screen> {
   guideBtn.dataset.action = 'guide';
   guideBtn.setAttribute('aria-label', t('mkGuideName'));
   const guideBox = h('div', { class: 'zoo-guide' }, guideBubble, guideBtn);
-  stage.append(h('div', { class: 'farm-zooms' }, zoomIn, zoomOut, fitBtn, h('div', { class: 'zoo-gfx-row' }, tick3d, gfxChip)), banner, guideBox, h('div', { class: 'zoo-corner' }, nameChip, priceChip, speedChip, hoursChip, weatherTag));
+  // flip view: the whole picture mirrored left to right (flip.ts); saved with the zoo
+  const flipChip = button('pill zoo-flip', () => setFlipView(!zoo.extra.flip), pic('left-right-arrow'), h('span', { class: 'zoo-flip-word' }, ui('zooFlip')));
+  flipChip.dataset.action = 'flip';
+  flipChip.title = ui('zooFlipHelp');
+  flipChip.setAttribute('aria-label', `${ui('zooFlip')}: ${ui('zooFlipHelp')}`);
+  const wardrobeBtn = button('round zoo-wardrobe-btn', () => openWardrobe(), pic('top-hat'));
+  wardrobeBtn.dataset.action = 'wardrobe';
+  wardrobeBtn.title = ui('wrOpen');
+  wardrobeBtn.setAttribute('aria-label', ui('wrOpen'));
+  guideBox.replaceChildren(guideBubble, h('div', { class: 'zoo-guide-btn-wrap' }, guideBtn, wardrobeBtn));
+  stage.append(h('div', { class: 'farm-zooms' }, zoomIn, zoomOut, fitBtn, h('div', { class: 'zoo-gfx-row' }, tick3d, gfxChip), flipChip), banner, guideBox, h('div', { class: 'zoo-corner' }, nameChip, priceChip, speedChip, hoursChip, weatherTag));
   const testBtn = testToolsButton(() => refresh(), undefined, () => zoo);
   if (testBtn) {
     testBtn.classList.add('test-float');
@@ -1525,7 +1537,10 @@ export async function zooScreen(): Promise<Screen> {
       guideSwitch.classList.toggle('on', zoo.extra.guide);
     };
     drawGuideSwitch();
-    guideRow.append(guideSwitch);
+    const dressBtn = button('pill act zoo-wardrobe-row', () => openWardrobe(), pic('top-hat'), ui('wrWardrobe'));
+    dressBtn.dataset.action = 'wardrobe-row';
+    guideRow.prepend(meerkatPicture(zoo.extra.dress, 0.55));
+    guideRow.append(guideSwitch, dressBtn);
     panel('zoo-price-panel', t('zooGateTitle'), [t('zooGateTitle'), t('zooGateHelp'), t('mkGuideHelp')],
       h('p', { class: 'panel-note' }, t('zooGateHelp')),
       h('div', { class: 'zoo-price-row' }, minus, big, plus), slider, steps, hint, info, guideRow, hoursHost);
@@ -1898,6 +1913,21 @@ export async function zooScreen(): Promise<Screen> {
     const id = guideNow ?? nextHint(zoo, analyse(zoo), gs, true);
     if (id) sayHint(id);
   }
+  function applyFlip(): void {
+    setFlip(zoo.extra.flip);
+    flipChip.setAttribute('aria-pressed', String(zoo.extra.flip));
+    flipChip.classList.toggle('on', zoo.extra.flip);
+    stage.dataset.flip = zoo.extra.flip ? '1' : '0';
+  }
+  function setFlipView(on: boolean): void {
+    zoo.extra.flip = on;
+    applyFlip();
+    touched();
+    toast('zoo-yes', pic('left-right-arrow', 'toast-pic'), ui(on ? 'zooFlipOn' : 'zooFlipOff'));
+  }
+  function openWardrobe(): void {
+    wardrobePanel(panelCtx, { changed: () => { guideAcc = 1; } });
+  }
   function applyGuide(): void {
     guideBox.hidden = !zoo.extra.guide;
     if (!zoo.extra.guide) { guideBubble.hidden = true; guideNow = null; }
@@ -1916,7 +1946,7 @@ export async function zooScreen(): Promise<Screen> {
       const talking = t0 < guideTalkUntil;
       if (g2 && (talking || Math.floor(t0 * 8) !== Math.floor((t0 - guideAcc) * 8))) {
         g2.clearRect(0, 0, guideCanvas.width, guideCanvas.height);
-        drawMeerkat(g2, guideCanvas.width / 2, (MEERKAT_H - 6) * GS, GS, { t: t0, talk: talking });
+        drawMeerkat(g2, guideCanvas.width / 2, (MEERKAT_H - 6) * GS, GS, { t: t0, talk: talking }, zoo.extra.dress);
       }
       guideAcc = 0;
     }
@@ -1929,6 +1959,7 @@ export async function zooScreen(): Promise<Screen> {
     }
   }
   applyGuide();
+  applyFlip();
 
   // ----- start -----
 
@@ -2107,6 +2138,12 @@ export async function zooScreen(): Promise<Screen> {
       /** forget the rate limit, so that the next hint is given at the next check */
       ready: () => { gs.at = -1e9; guideCheck = 9; },
     },
+    /** (tests) the flipped view: whether it is on, and turning it on or off */
+    flip: { on: () => zoo.extra.flip, set: (on: boolean) => setFlipView(on), shown: () => flipped() },
+    /** (tests) what the last frame drew for the weather */
+    weatherDrawn: () => ({ ...weatherDrawn }),
+    /** (tests) the meerkat's wardrobe: opening the panel */
+    wardrobe: () => openWardrobe(),
     /** (tests) taps the card of a guest */
     guestCard: (id: number) => visitorCard(id),
     tileAtScreen: (px: number, py: number) => {
@@ -2131,6 +2168,7 @@ export async function zooScreen(): Promise<Screen> {
       delete hook().zooPreview;
       setDateSource(null);
       setHolidayOverride(null);
+      setFlip(false);
     },
   };
 }

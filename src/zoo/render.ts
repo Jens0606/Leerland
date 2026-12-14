@@ -16,7 +16,7 @@ import { speciesOf } from './data';
 import { seasonOf, type Weather } from './day';
 import { ENTRANCE, key, type Layout } from './layout';
 import { actOf } from './mood';
-import { moves, sprite, stamp, SPRITE_SCALE, type Sprite } from './sprites';
+import { clearSprites, moves, sprite, stamp, SPRITE_SCALE, type Sprite } from './sprites';
 import { drawCrew, type CrewRole } from './art/extra';
 import { isCrew } from './crew';
 import type { HolidayId } from './events';
@@ -24,10 +24,13 @@ import { isAsleep } from './hours';
 import { drawSky, drawSpeech, extraDrawables } from './overlay';
 import {
   ambientOcclusion, blobShadow, buildingFinish, shadowFrame, shadowPic, stampShadow, confetti, darkness, drawParticles, drawVignette, dust, fancy, heartAt, lightAt, lruPic,
-  silhouette, splash, steam, sunAt, type Sun,
+  resetShadows, silhouette, splash, steam, sunAt, sunMirrored, type Sun,
 } from './gfx';
 import { drawGround, outsideKind, waterLive } from './gfx-ground';
 import { sceneryPieces } from './scenery';
+import { flipped, onFlip, upright } from './flip';
+import { groundWeather, penSnow, screenWeather, sunGlow, seasonTree, umbrella, windOf, clearSeasonTrees } from './weather';
+import { comfortOf } from './climate';
 import { WET } from './art/animal-kit';
 import { glowAtNight, glowTank, inTank, pushTanks, tanksOf, type TankEnv } from './tank';
 import type { PathKind, Species, StaffKind, Terrain, Thought, VisitorLook, Zoo } from './types';
@@ -177,6 +180,14 @@ function boundsOf(k: string, draw: (g: CanvasRenderingContext2D, t: number) => v
   return out;
 }
 const croppedCache = new Map<string, Sprite | null>();
+// the signs on the buildings are drawn mirrored in a flipped view (so that they read right after the picture is mirrored): the pictures are made again
+onFlip(() => { croppedCache.clear(); clearSprites(); resetShadows(); clearSeasonTrees(); });
+/** (tests) what the last frame drew for the weather: things on the ground, flakes in arctic pens, falling specks */
+export const weatherDrawn = { ground: 0, flakes: 0, specks: 0 };
+/** how hard the wind blows today (trees sway more on a windy day); set once a frame */
+let windNow = 1;
+const AUTUMN_TREE = /^(tree-oak|tree-birch|tree-willow|bush|hedge)$/;
+const WINTER_TREE = /^(tree-oak|tree-birch|tree-willow|tree-pine|tree-acacia|bush|hedge)$/;
 function cropped(k: string, draw: (g: CanvasRenderingContext2D, t: number) => void, finish = false): Sprite | null {
   if (croppedCache.has(k)) return croppedCache.get(k)!;
   const b = boundsOf(k, draw);
@@ -218,13 +229,16 @@ function drawThing(g: CanvasRenderingContext2D, def: Item, x: number, y: number,
     return;
   }
   const p = toIso(x, y);
-  const sp = itemSprite(def, zoo);
+  const sp0 = itemSprite(def, zoo);
+  // trees and bushes turn colour in autumn and carry snow in winter (a cached picture for each kind and season)
+  const se = zoo ? seasonOf(zoo.day) : 0;
+  const sp = sp0 && zoo && ((se === 2 && AUTUMN_TREE.test(def.id)) || (se === 3 && WINTER_TREE.test(def.id))) ? seasonTree(`${def.id}:${zoo.theme}`, sp0, se) : sp0;
   const sway = sp && fancy() && def.tag === 'tree';
   if (sway) {
     const baseY = p.y + (def.w + def.h) * 14;
     g.save();
     g.translate(p.x, baseY);
-    g.transform(1, 0, Math.sin(t * 1.25 + id * 1.7) * 0.022 + Math.sin(t * 0.43 + id) * 0.012, 1, 0, 0);
+    g.transform(1, 0, (Math.sin(t * 1.25 + id * 1.7) * 0.022 + Math.sin(t * 0.43 + id) * 0.012) * windNow, 1, 0, 0);
     g.translate(-p.x, -baseY);
     stamp(g, sp, p.x, p.y);
     g.restore();
@@ -438,7 +452,7 @@ interface Habit { drink: boolean; nap: boolean; play: boolean; at: number }
 const habits = new Map<number, Habit>();
 const WET_GROUND: Record<string, boolean> = { water: true, ocean: true };
 /** What an animal does when it stands still: drinks when it is at the water, naps in the shade at noon, plays near a toy (found again every second or so). */
-function habitOf(zoo: Zoo, a: { id: number; x: number; y: number }, t: number): Habit {
+function habitOf(zoo: Zoo, a: { id: number; x: number; y: number }, t: number, sp?: Species): Habit {
   let h = habits.get(a.id);
   if (!h) { trim(habits); h = { drink: false, nap: false, play: false, at: -9 }; habits.set(a.id, h); }
   if (t - h.at < 1.1 + (a.id % 5) * 0.1) return h;
@@ -447,18 +461,23 @@ function habitOf(zoo: Zoo, a: { id: number; x: number; y: number }, t: number): 
   for (let dy = -1; dy <= 1 && !wet; dy++) for (let dx = -1; dx <= 1; dx++) if (WET_GROUND[zoo.ground[key(Math.floor(a.x) + dx, Math.floor(a.y) + dy)] ?? '']) { wet = true; break; }
   let shade = false;
   let toy = false;
+  let roof = false;
   for (const it of zoo.items) {
     if (Math.abs(it.x - a.x) > 3 || Math.abs(it.y - a.y) > 3) continue;
     const tag = ITEM.get(it.kind)?.tag;
     if (tag === 'tree' || tag === 'shelter') shade = true;
     else if (tag === 'toy') toy = true;
+    if (tag === 'shelter') roof = true;
   }
+  // the weather of the day (climate.ts): an animal of a warm home curls up in its shelter on a cold or wet day, one of a cold home plays in the snow
+  const cm = sp ? comfortOf(zoo, sp, roof, shade) : null;
   const bucket = Math.floor(t / 24 + a.id * 0.19);
   const r = (n: number) => { let x = Math.imul(a.id * 31 + bucket * 17 + n, 2654435761); x ^= x >>> 15; return ((x >>> 0) % 1000) / 1000; };
   const noon = zoo.minute > 11 * 60 && zoo.minute < 16 * 60;
   h.drink = wet && r(1) < 0.5;
   h.nap = !h.drink && r(2) < (shade && noon ? 0.55 : noon ? 0.14 : 0.07);
-  h.play = toy && r(3) < 0.6;
+  h.play = (toy && r(3) < 0.6) || Boolean(cm?.snowPlay && r(4) < 0.7);
+  if (cm?.seeksShelter && roof && r(5) < 0.7) { h.nap = true; h.drink = false; }
   return h;
 }
 
@@ -559,7 +578,9 @@ export function renderZoo(g: CanvasRenderingContext2D, s: Scene, dpr: number): v
   g.setTransform(dpr, 0, 0, dpr, 0, 0);
   g.fillStyle = '#80b957';
   g.fillRect(0, 0, size.w, size.h);
-  g.setTransform(dpr * cam.zoom, 0, 0, dpr * cam.zoom, dpr * (size.w / 2 - cam.x * cam.zoom), dpr * (size.h / 2 - cam.y * cam.zoom));
+  // (a flipped view is the same picture mirrored about the middle of the screen: see flip.ts)
+  const mir = flipped();
+  g.setTransform(mir ? -dpr * cam.zoom : dpr * cam.zoom, 0, 0, dpr * cam.zoom, dpr * (mir ? size.w / 2 + cam.x * cam.zoom : size.w / 2 - cam.x * cam.zoom), dpr * (size.h / 2 - cam.y * cam.zoom));
   const v = visible(cam, size, 3);
   const owned = new Set(zoo.land);
   const isOwned = (x: number, y: number) => owned.has(`${Math.floor(x / 12)},${Math.floor(y / 12)}`);
@@ -595,7 +616,18 @@ export function renderZoo(g: CanvasRenderingContext2D, s: Scene, dpr: number): v
     },
   }, { px: { x0: cam.x - size.w / (2 * cam.zoom) - 8, y0: cam.y - size.h / (2 * cam.zoom) - 8, x1: cam.x + size.w / (2 * cam.zoom) + 8, y1: cam.y + size.h / (2 * cam.zoom) + 8 }, land: lb, t: s.t, far, zoom: cam.zoom, water: (x, y, art) => waterLive(g, x, y, art, s.t) });
   prof('ground');
-  const sun = sunAt(zoo.minute);
+  windNow = windOf(s.weather);
+  const wctx = { zoo, L, v, isOwned, skip: tks.floor, t: s.t, weather: s.weather ?? 'sun', season: seasonOf(zoo.day), far };
+  weatherDrawn.ground = groundWeather(g, wctx);
+  if ((s.weather ?? 'sun') === 'sun' && !far) {
+    // (the sunny glow lies on the ground only, so it is drawn here with the plain transform, before anything stands on it)
+    g.save();
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    sunGlow(g, size.w, size.h, s.t, 1 - darkness(zoo.minute));
+    g.restore();
+  }
+  prof('weather');
+  const sun = mir ? sunMirrored(sunAt(zoo.minute)) : sunAt(zoo.minute);
   shadowFrame(sun, zoo.minute);
   for (let y = Math.max(v.y0, L.minY - 1); y <= Math.min(v.y1, L.minY + L.h); y++) {
     for (let x = Math.max(v.x0, L.minX - 1); x <= Math.min(v.x1, L.minX + L.w); x++) {
@@ -738,7 +770,7 @@ export function renderZoo(g: CanvasRenderingContext2D, s: Scene, dpr: number): v
     drawn.push({ d: wx + wy, f: () => {
       const sc = a.baby ? 0.6 : 1;
       const isSel = s.selected?.type === 'animal' && s.selected.id === a.id;
-      const habit = habitOf(zoo, a, s.t);
+      const habit = habitOf(zoo, a, s.t, sp);
       let pose: 'idle' | 'walk' | 'eat' | 'sleep' = 'idle';
       if (moving) pose = 'walk';
       else if (isAsleep(sp.id, zoo.minute) && !isSel) pose = 'sleep';
@@ -774,6 +806,7 @@ export function renderZoo(g: CanvasRenderingContext2D, s: Scene, dpr: number): v
       const look = artLook(p.id, p.look);
       if (!far && blobs++ < 90) blobShadow(g, c.x, c.y, 7.5, personHeight(look) * PEOPLE_SCALE, sun);
       drawPersonCached(g, `v${p.id}`, pose, s.t + p.id * 0.31, p.face, p.carry, c.x, c.y, p.dir < 0, res, look.child ? 2 : look.elder ? 1 : 0, personHeight(look), (gg, tt) => drawVisitor(gg, look, { pose, t: tt, face: p.face, carry: p.carry }, 0, 0, 1, false));
+      if (!far && fancy() && s.weather === 'rain' && !p.using && p.id % 4 !== 0 && !(p.plan.type === 'item' && p.busy > 0)) umbrella(g, c.x, c.y, personHeight(look) * PEOPLE_SCALE, p.id);
       if (s.selected?.type === 'visitor' && s.selected.id === p.id) ring(g, c.x, c.y, 12, '#ffeb3b');
       if (!far && fancy() && pose === 'walk') walkDust(zoo, wx, wy, c, p.id, s.t, 'v');
     } });
@@ -800,6 +833,7 @@ export function renderZoo(g: CanvasRenderingContext2D, s: Scene, dpr: number): v
   drawn.sort((a, b) => a.d - b.d);
   for (const d of drawn) d.f();
   prof('objects');
+  weatherDrawn.flakes = penSnow(g, wctx);
   if (!far) drawParticles(g, s.t);
   prof('particles');
 
@@ -858,6 +892,8 @@ export function renderZoo(g: CanvasRenderingContext2D, s: Scene, dpr: number): v
     g.textAlign = 'center';
     for (const b of s.forSale) {
       const c = toIso(b.bx * 12 + 6, b.by * 12 + 6);
+      g.save();
+      upright(g, c.x);
       g.font = 'bold 30px sans-serif';
       g.fillStyle = '#1b5e20';
       g.fillText(`$${b.price}`, c.x, c.y);
@@ -865,6 +901,7 @@ export function renderZoo(g: CanvasRenderingContext2D, s: Scene, dpr: number): v
       g.strokeStyle = 'rgba(255,255,255,0.9)';
       g.strokeText(`$${b.price}`, c.x, c.y);
       g.fillText(`$${b.price}`, c.x, c.y);
+      g.restore();
     }
   }
   // the show: confetti over the arena
@@ -882,6 +919,8 @@ export function renderZoo(g: CanvasRenderingContext2D, s: Scene, dpr: number): v
   for (const f of s.floats) {
     const age = (s.t - f.born) / f.life;
     const c = toIso(f.x, f.y);
+    g.save();
+    upright(g, c.x);
     g.globalAlpha = Math.max(0, 1 - age);
     g.font = 'bold 16px sans-serif';
     g.textAlign = 'center';
@@ -890,7 +929,7 @@ export function renderZoo(g: CanvasRenderingContext2D, s: Scene, dpr: number): v
     g.strokeText(f.text, c.x, c.y - 30 - age * 30);
     g.fillStyle = f.colour;
     g.fillText(f.text, c.x, c.y - 30 - age * 30);
-    g.globalAlpha = 1;
+    g.restore();
   }
 
   prof('thoughts');
@@ -907,8 +946,8 @@ export function renderZoo(g: CanvasRenderingContext2D, s: Scene, dpr: number): v
   const tint = ['rgba(150,255,150,0.03)', 'rgba(255,225,110,0.05)', 'rgba(210,120,40,0.07)', 'rgba(170,205,255,0.1)'][season];
   g.fillStyle = tint;
   g.fillRect(0, 0, size.w, size.h);
-  weatherFx(g, s);
   const na = darkness(zoo.minute);
+  weatherDrawn.specks = screenWeather(g, s.weather, size.w, size.h, s.t);
   if (fancy() && !far) {
     // the colour of a sunny day: warm light from the upper left (soft light, so that the colours deepen rather than wash out),
     // and a haze that thickens towards the top of the picture, where the land is farthest
@@ -939,7 +978,7 @@ export function renderZoo(g: CanvasRenderingContext2D, s: Scene, dpr: number): v
       if (!lamp && !(fancy() && def.building && na > 0.2)) continue;
       const fp = sizeOf(def, it);
       const c = toIso(it.x + fp.w / 2, it.y + fp.h / 2);
-      const sx = (c.x - cam.x) * cam.zoom + size.w / 2;
+      const sx = mir ? size.w - ((c.x - cam.x) * cam.zoom + size.w / 2) : (c.x - cam.x) * cam.zoom + size.w / 2;
       const sy = (c.y - cam.y) * cam.zoom + size.h / 2;
       if (sx < -140 || sy < -140 || sx > size.w + 140 || sy > size.h + 140) continue;
       if (lamp) {
@@ -981,44 +1020,6 @@ export function renderZoo(g: CanvasRenderingContext2D, s: Scene, dpr: number): v
   }
   drawSky(g, s, na);
   prof('light');
-}
-
-/** Only a picture: a few drifting specks for the weather (around forty, so a phone does not mind). */
-function weatherFx(g: CanvasRenderingContext2D, s: Scene): void {
-  const w = s.weather;
-  if (!w || w === 'sun') return;
-  const { w: W, h: H } = s.size;
-  if (w === 'cloud') {
-    g.fillStyle = 'rgba(90,100,120,0.07)';
-    g.fillRect(0, 0, W, H);
-    return;
-  }
-  const n = w === 'rain' ? 60 : 40;
-  if (w === 'rain') {
-    g.fillStyle = 'rgba(60,80,120,0.1)';
-    g.fillRect(0, 0, W, H);
-    g.strokeStyle = 'rgba(210,228,255,0.9)';
-    g.lineWidth = 2;
-    g.beginPath();
-  }
-  for (let i = 0; i < n; i++) {
-    const sp = 0.4 + ((i * 37) % 10) / 14;
-    const x0 = ((i * 97.3) % 1) * 0 + ((i * 131) % 997) / 997 * W;
-    const y = ((s.t * (w === 'rain' ? 380 : 60) * sp + ((i * 53) % 541) / 541 * H) % (H + 20)) - 10;
-    if (w === 'rain') {
-      const x = (x0 - y * 0.15 + W) % W;
-      g.moveTo(x, y);
-      g.lineTo(x - 4, y + 14);
-      continue;
-    }
-    const x = (x0 + Math.sin(s.t * 1.3 + i) * 18 + W) % W;
-    g.fillStyle = w === 'snow' ? 'rgba(255,255,255,0.9)' : w === 'leaves' ? (i % 2 ? 'rgba(214,120,40,0.9)' : 'rgba(180,70,30,0.9)') : (i % 2 ? 'rgba(255,182,205,0.95)' : 'rgba(255,230,240,0.95)');
-    g.beginPath();
-    if (w === 'snow') g.arc(x, y, 3, 0, Math.PI * 2);
-    else g.ellipse(x, y, 4, 2.2, s.t + i, 0, Math.PI * 2);
-    g.fill();
-  }
-  if (w === 'rain') g.stroke();
 }
 
 /** The bounds (in tiles) of the land that belongs to the zoo (found again only when the number of blocks changes). */
@@ -1169,7 +1170,7 @@ function drawGate(g: CanvasRenderingContext2D, kind: string, tall: number, fx: n
     g.fillStyle = '#f4ead0'; g.fillRect(px - 5.5, py - 4, 11, 8);
     g.strokeStyle = '#6a4a22'; g.lineWidth = 0.9; g.strokeRect(px - 5.5, py - 4, 11, 8);
     g.fillStyle = '#4a2f12'; g.font = 'bold 7px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
-    g.fillText(String(num), px, py + 0.5);
+    g.save(); upright(g, px); g.fillText(String(num), px, py + 0.5); g.restore();
     g.textAlign = 'left'; g.textBaseline = 'alphabetic';
   }
   g.restore();
@@ -1211,6 +1212,8 @@ function animalBars(g: CanvasRenderingContext2D, a: { health: number; happy: num
 }
 
 function label(g: CanvasRenderingContext2D, x: number, y: number, text: string, colour: string): void {
+  g.save();
+  upright(g, x);
   g.font = 'bold 11px sans-serif';
   g.textAlign = 'center';
   const w = g.measureText(text).width + 8;
@@ -1223,6 +1226,7 @@ function label(g: CanvasRenderingContext2D, x: number, y: number, text: string, 
   g.stroke();
   g.fillStyle = colour;
   g.fillText(text, x, y + 1);
+  g.restore();
 }
 
 function ring(g: CanvasRenderingContext2D, x: number, y: number, r: number, colour: string): void {
