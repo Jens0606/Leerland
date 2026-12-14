@@ -216,8 +216,8 @@ const section = (name) => {
     before = await spokenCount();
     await page.touchscreen.tap(ap.x, ap.y);
     await page.waitForSelector('.zoo-animal');
-    check('tapping an animal opens its card with the fun fact', (await page.locator('.zoo-animal .zoo-fact').count()) === 1 && (await page.locator('.zoo-animal .zoo-meter').count()) === 2);
-    check('an animal shows only its health and happiness bars', (await page.locator('.zoo-animal .zoo-meter.m-health').count()) === 1 && (await page.locator('.zoo-animal .zoo-meter.m-happy').count()) === 1 && (await page.locator('.zoo-animal .m-food, .zoo-animal .m-clean').count()) === 0);
+    check('tapping an animal opens its card with the fun fact', (await page.locator('.zoo-animal .zoo-fact').count()) === 1 && (await page.locator('.zoo-animal .zoo-meter').count()) === 3);
+    check('an animal shows only its health, happiness and fed bars (hunger is an animal need since batch 3)', (await page.locator('.zoo-animal .zoo-meter.m-health').count()) === 1 && (await page.locator('.zoo-animal .zoo-meter.m-happy').count()) === 1 && (await page.locator('.zoo-animal .zoo-meter.m-food').count()) === 1 && (await page.locator('.zoo-animal .m-clean').count()) === 0);
     check('the name and the fun fact are read aloud', await spokenHas(before, /^af:Springbok$/) && await spokenHas(before, /^af:.n Springbok spring hoog/));
     check('the needs are listed with ticks', (await page.locator('.zoo-animal .need').count()) >= 6 && (await page.locator('.zoo-animal .need.ok').count()) >= 4);
     await layout('the animal card');

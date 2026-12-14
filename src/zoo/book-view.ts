@@ -1,9 +1,9 @@
 // The animal book: every kind of animal of the zoo on a page. A page that the child has not earned yet (by owning that
 // animal once) is a dark shape and "???"; an earned page shows the picture in colour, the name, the home, what it eats,
 // its size, the fun fact (read aloud), where in the world it lives and how happy it was in the child's best enclosure.
-import { lang, t, type SayKey } from '../i18n';
+import { lang, t, ui, type SayKey } from '../i18n';
 import { sfx } from '../sfx';
-import { button, h } from '../ui/dom';
+import { button, h, pic } from '../ui/dom';
 import { say } from '../voice/player';
 import { BOOK_STICKERS, bookCount, bookRows, type BookQuery } from './book';
 import { CONTINENTS, type Diet, type Species } from './types';
@@ -56,7 +56,7 @@ export function animalCanvas(sp: Species, size: number, dark = false): HTMLCanva
 }
 
 /** Opens the book (the list). */
-export function bookPanel(ctx: PanelCtx): void {
+export function bookPanel(ctx: PanelCtx, cards?: { open: () => void; unseen: number }): void {
   const zoo = ctx.zoo;
   const count = bookCount(zoo);
   const next = BOOK_STICKERS.find((s) => count.have < s.pages);
@@ -105,7 +105,9 @@ export function bookPanel(ctx: PanelCtx): void {
     clearTimeout(timer);
     timer = window.setTimeout(() => { state.q = search.value; state.shown = PAGE; drawGrid(); }, 150);
   });
-  ctx.panel('zoo-book zoo-tall', t('zooBook'), [t('zooBook')], head, search, h('div', { class: 'zoo-book-filters' }, chips, groups, conts), h('div', { class: 'zoo-scroll' }, grid));
+  const cardsBtn = cards ? button('pill act b3-cards-open', () => cards.open(), pic('card-index-dividers'), h('span', {}, ui('b3Cards')), cards.unseen ? h('span', { class: 'badge' }, String(cards.unseen)) : null) : null;
+  if (cardsBtn) cardsBtn.dataset.action = 'cards-open';
+  ctx.panel('zoo-book zoo-tall', t('zooBook'), [t('zooBook')], head, cardsBtn, search, h('div', { class: 'zoo-book-filters' }, chips, groups, conts), h('div', { class: 'zoo-scroll' }, grid));
   drawAll();
 
   /** One page of the book. */
@@ -115,7 +117,7 @@ export function bookPanel(ctx: PanelCtx): void {
     const best = zoo.best[sp.id] ?? 0;
     const clips = [spName(sp), spFact(sp)];
     const row = (label: string, value: string, extra: Record<string, string> = {}): HTMLElement => h('div', { class: 'zoo-fact-row book-row', ...extra }, h('span', {}, label), h('strong', {}, value));
-    const back = button('pill act', () => bookPanel(ctx), t('zooBookBack'));
+    const back = button('pill act', () => bookPanel(ctx, cards), t('zooBookBack'));
     back.dataset.action = 'book-back';
     const dd = ctx.panel('zoo-book-page zoo-animal', spName(sp), clips,
       h('div', { class: 'zoo-card-head' }, animalCanvas(sp, 120), h('div', {}, h('p', { class: 'zoo-fact book-fact' }, spFact(sp)))),

@@ -507,14 +507,7 @@ export async function zooScreen(): Promise<Screen> {
     tool('more', 'staff', 'construction-worker', 'zooToolStaff', () => staffPanel());
     tool('more', 'goals', 'trophy', 'zooToolGoals', () => stats('goals'), claimable + dailyReady(zoo));
     tool('more', 'land', 'world-map', 'zooToolLand', () => startLand());
-    tool('more', 'book', 'open-book', 'zooBook', () => bookPanel(panelCtx));
-    {
-      const unseen = unseenCards(zoo);
-      const cards = button('farm-tool zoo-tool t-more', () => openCards(), pic('card-index-dividers'), h('span', { class: 'tool-name' }, ui('b3Cards')), unseen ? h('span', { class: 'badge' }, String(unseen)) : null);
-      cards.dataset.tool = 'cards';
-      cards.dataset.badge = String(unseen);
-      groups.more.append(cards);
-    }
+    tool('more', 'book', 'open-book', 'zooBook', () => bookPanel(panelCtx, { open: () => openCards(), unseen: unseenCards(zoo) }), unseenCards(zoo));
     tool('learn', 'learn', 'open-book', 'zooToolLearn', () => void save().then(() => go('/map')));
     const mi = zoo.firstPen === 'on' ? undefined : currentMission(zoo);
     const pulse = mi ? MISSION_TOOL[mi.tool ?? ''] : undefined;
@@ -2171,6 +2164,7 @@ export async function zooScreen(): Promise<Screen> {
       card: (id: number) => animalCard(id),
       item: (id: number) => itemCard(id),
       state: () => JSON.parse(JSON.stringify(zoo.extra.b3)),
+      cheer: () => { for (const a of zoo.animals) { a.happy = 100; a.health = 100; a.food = 100; a.dirt = 0; } },
     },
     /** (tests) taps the card of a guest */
     guestCard: (id: number) => visitorCard(id),
