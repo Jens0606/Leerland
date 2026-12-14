@@ -48,6 +48,47 @@ function mendB3(raw: unknown): B3 {
   return b;
 }
 
+/** Batch 4: visitor requests, staff training, litter taps, the petting corner, rangers and the school-trip questions. Counters only (the requests themselves live a minute and are not saved). */
+export interface B4 {
+  /** requests fulfilled and requests that faded away, and the dollars they paid */
+  reqDone: number;
+  reqFaded: number;
+  reqDollars: number;
+  /** the kinds of request that were ever fulfilled */
+  reqKinds: string[];
+  /** guests who petted an animal in a petting corner, and the dollars that paid */
+  petted: number;
+  petDollars: number;
+  /** pieces of litter the child picked up by hand (and how many today, for the small reward) */
+  litterTapped: number;
+  tapDay: number;
+  tapToday: number;
+  /** staff trainings finished, pens a ranger walked past */
+  trained: number;
+  patrols: number;
+  /** litter that went into a bin */
+  binned: number;
+  /** class reports given at the end of a school trip, the questions answered right, the best number of kinds seen on one trip */
+  reports: number;
+  tripRight: number;
+  tripBest: number;
+  /** farm points given for the little zoo activities on this real day (a few a day, so that tapping is not a way to grind) */
+  creditDay: number;
+  creditN: number;
+}
+export const newB4 = (): B4 => ({ reqDone: 0, reqFaded: 0, reqDollars: 0, reqKinds: [], petted: 0, petDollars: 0, litterTapped: 0, tapDay: 0, tapToday: 0, trained: 0, patrols: 0, binned: 0, reports: 0, tripRight: 0, tripBest: 0, creditDay: 0, creditN: 0 });
+function mendB4(raw: unknown): B4 {
+  const b = newB4();
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return b;
+  const r = raw as Partial<B4>;
+  for (const k of Object.keys(b) as Array<keyof B4>) {
+    if (k === 'reqKinds') continue;
+    (b as unknown as Record<string, number>)[k] = Math.max(0, Math.min(99999999, Math.floor(num(r[k], 0))));
+  }
+  b.reqKinds = Array.isArray(r.reqKinds) ? r.reqKinds.filter((s): s is string => typeof s === 'string' && ['toilet', 'snack', 'shade', 'bench', 'species', 'photo'].includes(s)).slice(0, 12) : [];
+  return b;
+}
+
 export interface ExtraStats {
   /** photos the photographer took, and guests calmed by the guard */
   photographed: number;
@@ -107,6 +148,8 @@ export interface ZooExtra {
   bought: string[];
   /** breeding, feeding, toys' card album and the sound game (see B3) */
   b3: B3;
+  /** batch 4: requests, training, litter, the petting corner, rangers, school-trip questions (see B4) */
+  b4: B4;
 }
 
 export const HOURS = { openMin: 6, openMax: 10, closeMin: 14, closeMax: 20, openDefault: 8, closeDefault: 18 } as const;
@@ -115,7 +158,7 @@ export const NIGHT_PRICE_DEFAULT = 8;
 export const newExtraStats = (): ExtraStats => ({ photographed: 0, calmed: 0, mascot: 0, tours: 0, trips: 0, tripTips: 0, eggs: 0, rescued: 0, released: 0, nights: 0, named: 0, bonusDays: 0 });
 
 export const newExtra = (): ZooExtra => ({
-  open: HOURS.openDefault, close: HOURS.closeDefault, night: false, nightPrice: NIGHT_PRICE_DEFAULT, ev: {}, offer: null, patient: null, released: [], stats: newExtraStats(), guide: true, learnKey: 0, learnN: 0, bonusKey: 0, flip: false, dress: { scarf: 'red' }, bought: [], b3: newB3(),
+  open: HOURS.openDefault, close: HOURS.closeDefault, night: false, nightPrice: NIGHT_PRICE_DEFAULT, ev: {}, offer: null, patient: null, released: [], stats: newExtraStats(), guide: true, learnKey: 0, learnN: 0, bonusKey: 0, flip: false, dress: { scarf: 'red' }, bought: [], b3: newB3(), b4: newB4(),
 });
 
 const num = (v: unknown, d: number): number => (typeof v === 'number' && Number.isFinite(v) ? v : d);
@@ -149,5 +192,6 @@ export function mendExtra(raw: unknown): ZooExtra {
     dress: mendDress(r.dress),
     bought: Array.isArray(r.bought) ? r.bought.filter((s): s is string => typeof s === 'string' && GARMENT.has(s)).slice(0, 80) : [],
     b3: mendB3(r.b3),
+    b4: mendB4(r.b4),
   };
 }

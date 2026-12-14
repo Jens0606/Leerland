@@ -8,6 +8,7 @@ import { ENTRANCE, unkey, type Layout } from './layout';
 import { isNocturnal, phaseOf, sendHome, shutAt, openAt, ticketOf, type Phase } from './hours';
 import type { Analysis } from './sim';
 import { speciesOf } from './data';
+import { tripEnd, tripSee, tripStart } from './b4-trip';
 import type { Zoo, ZooVisitor } from './types';
 
 export type HolidayId = 'christmas' | 'easter' | 'heritage' | 'newyear';
@@ -268,6 +269,7 @@ export function startTrip(zoo: Zoo, an: Analysis, rnd: Rnd, ev: FbEv[], force = 
   zoo.stats.peakGuests = Math.max(zoo.stats.peakGuests, zoo.visitors.length);
   zoo.extra.ev.trip = zoo.day;
   r.trip = { ids, kids: ids.size - 1, moods: new Map(), facts: 0, seen: new Set(), bornAt: stamp(zoo) };
+  tripStart(zoo, an, ids.size - 1);
   r.bus = stamp(zoo) + 80;
   ev.push({ type: 'trip', phase: 'arrive', kids: ids.size - 1 });
   return ids.size;
@@ -279,6 +281,7 @@ export function tripLook(zoo: Zoo, v: ZooVisitor, exId: number, an: Analysis, rn
   if (!t || !t.ids.has(v.id)) return;
   v.happy = Math.min(100, v.happy + 3);
   v.fun = Math.min(100, v.fun + 8);
+  tripSee(zoo, an, exId);
   if (t.facts >= 3 || t.seen.has(exId)) return;
   const all = an.byEx.get(exId) ?? [];
   if (!all.length) return;
@@ -305,6 +308,7 @@ function endTrip(zoo: Zoo, r: Rt, ev: FbEv[]): void {
   zoo.extra.stats.trips++;
   zoo.extra.stats.tripTips += tip;
   ev.push({ type: 'trip', phase: 'end', happy, tip, kids: t.kids });
+  tripEnd(zoo, happy, tip, t.kids);
 }
 
 // ----- the Learning Bonus Day -----

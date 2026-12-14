@@ -102,11 +102,12 @@ export const EXTRA_BUILDINGS: Record<string, BuildingDef> = {
 
 // ----- people -----
 
-export type CrewRole = 'security' | 'photographer' | 'mascot';
-export const CREW_ROLES: readonly CrewRole[] = ['security', 'photographer', 'mascot'];
+export type CrewRole = 'security' | 'photographer' | 'mascot' | 'ranger';
+export const CREW_ROLES: readonly CrewRole[] = ['security', 'photographer', 'mascot', 'ranger'];
 
 const LOOKS: Record<Exclude<CrewRole, 'mascot'>, VisitorLook> = {
   security: { skin: '#a86a42', hair: '#1e1612', hairStyle: 'short', top: '#2a3f6a', bottom: '#1c2a46', shoes: '#1a1a1e', hat: 'cap', hatColour: '#1c2a46', stripe: '#f2d22a55' },
+  ranger: { skin: '#e0a878', hair: '#3a2416', hairStyle: 'short', top: '#8a9a4a', bottom: '#5a4a38', shoes: '#3a2a22', hat: 'sun', hatColour: '#c8b078', stripe: '#ffffff33' },
   photographer: { skin: '#f1c8a0', hair: '#5a3a1e', hairStyle: 'pony', top: '#f4f4f0', bottom: '#3a3a44', shoes: '#3a2a22', hat: 'cap', hatColour: '#d8a02a', jacket: '#6a7a4a', acc: 'camera' },
 };
 
@@ -176,6 +177,12 @@ export function drawCrew(ctx: Ctx, role: CrewRole, frame: PersonFrame, x: number
       ball(ctx, 1.6, -26.5, 1.7, '#f2d22a', 0.2);
       oval(ctx, -3.4, -33.4, 1.2, 2, '#1a1a1e');
       stroke(ctx, [[-3.4, -34.6], [-3.4, -37.4]], '#1a1a1e', 0.7);
+    } else if (role === 'ranger') {
+      // binoculars on a strap, and a badge
+      stroke(ctx, [[-3.4, -27.5], [1.6, -22.5], [4.6, -27.5]], '#4a3a2a', 0.9);
+      ball(ctx, 0.2, -21.5, 1.6, '#2a2a30', 0.2);
+      ball(ctx, 3, -21.2, 1.6, '#2a2a30', 0.2);
+      ball(ctx, 3.6, -25.6, 1.1, '#f2d22a', 0.2);
     } else stroke(ctx, [[-3.6, -33], [3.4, -22.5]], '#3a3a44', 1.1);
   });
 }

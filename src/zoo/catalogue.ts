@@ -68,7 +68,8 @@ export type Tag =
   | 'food' | 'drink' | 'snack' | 'restaurant' | 'souvenir'
   | 'toilet' | 'bench' | 'bin' | 'fountain' | 'firstaid' | 'info' | 'lamp' | 'atm' | 'parking' | 'sign'
   | 'ride' | 'playground' | 'show' | 'hall' | 'clinic' | 'staffroom' | 'night'
-  | 'shelter' | 'water' | 'toy' | 'perch' | 'feeder' | 'tree' | 'rock' | 'scenery';
+  | 'shelter' | 'water' | 'toy' | 'perch' | 'feeder' | 'tree' | 'rock' | 'scenery'
+  | 'shade' | 'photo' | 'petting';
 
 /** What one use does to a guest (negative hunger, thirst or bladder is relief). */
 export interface Fx { hunger?: number; thirst?: number; bladder?: number; energy?: number; happy?: number }
@@ -228,6 +229,11 @@ PLAY('food-trough', 15, 'feeder', 1);
 PLAY('puzzle-feeder', 20, 'toy', 3);
 PLAY('toy-mirror', 14, 'toy', 2);
 
+// batch 4: shade for guests, a photo spot and the petting corner (a thing that makes a pen with gentle animals a place to pet them)
+I('shade-sail', 'comfort', 60, 'shade', { af: 'Skadunet', en: 'Shade sail', solid: false, appeal: 1, upkeep: 0 });
+I('photo-spot', 'comfort', 45, 'photo', { af: 'Fotoplek', en: 'Photo spot', solid: false, appeal: 2, upkeep: 0 });
+I('pet-corner', 'fun', 350, 'petting', { af: 'Troeteldierhoekie', en: 'Petting corner', stars: 1, appeal: 3, upkeep: 2 });
+
 /** Art that the zoo draws by itself and that is not for sale (the gate at the entrance). */
 export const ART_NOT_FOR_SALE: readonly string[] = ['entrance-gate'];
 
@@ -255,6 +261,7 @@ export const STAFF_TYPES: StaffInfo[] = [
   { id: 'security', name: N('Veiligheidswag', 'Security guard'), about: N('Hou die skare kalm en gelukkig, so min mense kla oor gedrang en rommel.', 'Keeps the crowds calm and happy, so fewer guests mind crowds and litter.'), wage: 22, hire: 70, stars: 1 },
   { id: 'photographer', name: N('Fotograaf', 'Photographer'), about: N('Neem blye foto’s van gaste by die diere.', 'Takes happy photos of guests next to the animals.'), wage: 20, hire: 60, stars: 1 },
   { id: 'mascot', name: N('Maskot', 'Mascot'), about: N('’n Dier-kostuum wat gaste, veral kinders, opvrolik.', 'A costumed animal that cheers guests up, especially children.'), wage: 28, hire: 80, stars: 2 },
+  { id: 'ranger', name: N('Wildwagter', 'Ranger'), about: N('Stap om die hokke, hou almal veilig en gerus.', 'Walks round the pens and keeps everyone safe and calm.'), wage: 28, hire: 80, stars: 1 },
 ];
 export const STAFF = new Map(STAFF_TYPES.map((s) => [s.id, s]));
 

@@ -38,7 +38,7 @@ export interface Species {
 export type Terrain = 'grass' | 'savanna' | 'forest' | 'jungle' | 'sand' | 'snow' | 'rock' | 'mud' | 'wetland' | 'ice' | 'water' | 'ocean';
 export type PathKind = 'dirt' | 'stone' | 'brick' | 'wood' | 'plaza';
 export type FenceKind = 'wire' | 'wood' | 'stone' | 'glass' | 'moat' | 'mesh';
-export type StaffKind = 'keeper' | 'vet' | 'cleaner' | 'guide' | 'entertainer' | 'attendant' | 'security' | 'photographer' | 'mascot';
+export type StaffKind = 'keeper' | 'vet' | 'cleaner' | 'guide' | 'entertainer' | 'attendant' | 'security' | 'photographer' | 'mascot' | 'ranger';
 
 /** How a visitor looks: plain CSS colours, so that the sprite code needs no tables. */
 export interface VisitorLook {
@@ -222,6 +222,10 @@ export interface ZooStaff {
   off?: boolean;
   /** a guide telling the guests a fun fact (the species) for a few seconds */
   talk?: { sp: string; left: number };
+  /** batch 4: experience points and level (1 to 5), and the days left away at training (see b4-staff.ts) */
+  xp?: number;
+  lvl?: number;
+  train?: number;
 }
 
 export interface ZooStats {

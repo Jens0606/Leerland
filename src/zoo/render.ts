@@ -666,16 +666,23 @@ export function renderZoo(g: CanvasRenderingContext2D, s: Scene, dpr: number): v
   }
   prof('scenery');
   // litter
-  if (!far) for (const [k, n] of Object.entries(zoo.litter)) {
-    const [lx, ly] = k.split(',').map(Number);
-    if (lx < v.x0 || lx > v.x1 || ly < v.y0 || ly > v.y1) continue;
-    const c = toIso(lx + 0.5, ly + 0.5);
-    drawn.push({ d: lx + ly + 1, f: () => {
-      for (let i = 0; i < n; i++) {
-        g.fillStyle = i % 2 ? '#e8e8e8' : '#e07b39';
-        g.fillRect(c.x - 8 + i * 7, c.y - 3 + (i % 2) * 4, 5, 4);
-      }
-    } });
+  if (!far) {
+    let drawnLitter = 0;
+    for (const [k, n] of Object.entries(zoo.litter)) {
+      const [lx, ly] = k.split(',').map(Number);
+      if (lx < v.x0 || lx > v.x1 || ly < v.y0 || ly > v.y1 || ++drawnLitter > 60) continue;
+      const c = toIso(lx + 0.5, ly + 0.5);
+      drawn.push({ d: lx + ly + 1, f: () => {
+        // (a few bright pieces; the child can tap them to pick them up)
+        for (let i = 0; i < n; i++) {
+          g.fillStyle = i % 2 ? '#f4f4f4' : '#e8702a';
+          g.fillRect(c.x - 9 + i * 8, c.y - 3 + (i % 2) * 4, 6, 5);
+          g.strokeStyle = 'rgba(40,30,20,0.45)';
+          g.lineWidth = 0.8;
+          g.strokeRect(c.x - 9 + i * 8, c.y - 3 + (i % 2) * 4, 6, 5);
+        }
+      } });
+    }
   }
   // fences: a line through the middle of the fence tiles
   for (const [k, f] of Object.entries(zoo.fences)) {

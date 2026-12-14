@@ -23,6 +23,10 @@ import { breedDay } from './breeding';
 import { STAGE_SPEED, stageOf, type Stage } from './growth';
 import { dietBonus, refillTroughs, stepTroughs, troughLow } from './feeding';
 import { toyJoy } from './toys';
+import { binNear, dropLitter as dropLitterB4, isPetCorner, litterMood, stepPet, stepRequests, tryPet } from './b4-guests';
+import { likeBonus } from './b4-likes';
+import { rt as b4rt, type B4Ev } from './b4-rt';
+import { awayAtTraining, careBonus, giveXp, patrolGoal, rangerNear, safetyNow, speedMult, stepPatrol, sweepRadius, trainingDay, workMult } from './b4-staff';
 
 /** Seconds a game day lasts while the zoo is open on the screen. */
 export const DAY_SECONDS = 900;
@@ -52,7 +56,9 @@ export type Ev =
   /** a guest goes home: how they feel and what bothers them most */
   | { type: 'leave'; x: number; y: number; mood: number; face: ZooVisitor['face']; need: Need | null; name: string }
   /** hours, holidays, school trips, tours, rescues (events.ts) */
-  | FbEv;
+  | FbEv
+  /** requests, staff levels, petting, the school class (b4-rt.ts) */
+  | B4Ev;
 
 /** How fast a guest's needs grow, per game minute (a visit lasts 160 to 320 of them). */
 export const RATE = { hunger: 0.62, thirst: 0.78, bladder: 0.6, energy: 0.4, fun: 0.16, fade: 0.004 } as const;
@@ -311,7 +317,7 @@ function decide(zoo: Zoo, L: Layout, v: ZooVisitor, used: Map<number, number>): 
   const pool = fresh.length ? fresh : v.seen.length >= choices.length && rand(zoo) < 0.3 ? choices : [];
   if (pool.length) {
     const nightNow = phaseOf(zoo) === 'night';
-    const weights = pool.map((e) => 1 + kept(e).reduce((n, a) => n + (speciesOf(a.sp)?.appeal ?? 0) * (a.happy / 100), 0) + (e.kind !== 'open' ? 1.5 : 0) + (nightNow && hasNightAnimals(an, e.id) ? 6 : 0));
+    const weights = pool.map((e) => 1 + kept(e).reduce((n, a) => n + (speciesOf(a.sp)?.appeal ?? 0) * (a.happy / 100), 0) + (e.kind !== 'open' ? 1.5 : 0) + (isPetCorner(e) && v.look.kid ? 3 : 0) + (nightNow && hasNightAnimals(an, e.id) ? 6 : 0));
     let r = rand(zoo) * weights.reduce((a, b) => a + b, 0);
     let ex = pool[0];
     for (let i = 0; i < pool.length; i++) {
@@ -356,7 +362,8 @@ function useItem(zoo: Zoo, v: ZooVisitor, itemId: number, ev: Ev[]): void {
   const item = zoo.items.find((i) => i.id === itemId);
   const def = item && ITEM.get(item.kind);
   if (!item || !def) return;
-  const attended = !zoo.strike && zoo.staff.some((s) => s.kind === 'attendant' && Math.hypot(s.x - item.x, s.y - item.y) < 4);
+  const helper = zoo.strike ? undefined : zoo.staff.find((s) => s.kind === 'attendant' && !s.off && Math.hypot(s.x - item.x, s.y - item.y) < 4);
+  const attended = Boolean(helper);
   const fee = def.fee ? Math.round(def.fee * (attended ? 1.2 : 1) * feeBonus(def.tag)) : 0;
   if (fee > v.money) {
     think(zoo, v, 'broke');
@@ -380,7 +387,9 @@ function useItem(zoo: Zoo, v: ZooVisitor, itemId: number, ev: Ev[]): void {
     v.seen.push('atm');
   }
   v.spent += fee;
-  if (attended && fee) zoo.stats.served++;
+  if (attended && fee) { zoo.stats.served++; if (helper) giveXp(zoo, helper, 1); }
+  const liked = likeBonus(v, def.tag);
+  if (liked) v.happy = clamp(v.happy + liked);
   if (def.tag === 'show') zoo.stats.showGuests++;
   // a treat in the hand for a while, and the fun of rides and shows
   if (fee && (def.tag === 'food' || def.tag === 'restaurant')) { v.carry = 'burger'; v.carryLeft = 14; }
@@ -400,10 +409,9 @@ function useItem(zoo: Zoo, v: ZooVisitor, itemId: number, ev: Ev[]): void {
   }
 }
 
+/** A piece of litter lands on the ground (a bin close by catches most of it, and there is room for only so many tiles of it: see b4-guests.ts). */
 function dropLitter(zoo: Zoo, v: { x: number; y: number }): void {
-  const k = key(Math.floor(v.x), Math.floor(v.y));
-  if (Object.keys(zoo.litter).length > 90) return;
-  zoo.litter[k] = Math.min(3, (zoo.litter[k] ?? 0) + 1);
+  dropLitterB4(zoo, v);
 }
 
 /** What a guest feels about an enclosure after looking at it. */
@@ -438,7 +446,10 @@ function lookAt(zoo: Zoo, L: Layout, v: ZooVisitor, exId: number): void {
   // by night the animals that live by night are the stars of the show
   if (phaseOf(zoo) === 'night' && hasNightAnimals(analyse(zoo), exId)) { gain += 2.5; v.fun = clamp(v.fun + 10); }
   v.fun = clamp(v.fun + Math.max(0, gain) * 3);
-  if (scary) { gain -= 4; feel(v, 'scared', 5); think(zoo, v, 'scared'); }
+  // (a ranger close by, or a zoo that is safe, calms the fear a little)
+  const safe = scary && (rangerNear(zoo, v.x, v.y) || safetyNow(zoo, L) >= 75);
+  if (scary && safe) { gain -= 1.5; }
+  else if (scary) { gain -= 4; feel(v, 'scared', 5); think(zoo, v, 'scared'); }
   else if (avgHappy < 40) { gain -= 3; v.fun = clamp(v.fun - 8); v.sadSeen = 40; think(zoo, v, 'sadanimals', best.sp); }
   else if (baby) {
     // a baby animal: cheers all round
@@ -526,7 +537,7 @@ function updateVisitor(zoo: Zoo, L: Layout, v: ZooVisitor, dt: number, gm: numbe
       v.y = ty + 0.5;
       v.route.shift();
       // unhappy guests drop their litter more readily
-      if (rand(zoo) < (v.mood < 40 ? 0.04 : 0.012) * (guardNear(zoo, v.x, v.y) ? 0.4 : 1)) {
+      if (rand(zoo) < (v.mood < 40 ? 0.04 : 0.012) * (guardNear(zoo, v.x, v.y) ? 0.4 : 1) * (binNear(zoo, v.x, v.y) ? 0.35 : 1)) {
         dropLitter(zoo, v);
         if (v.mood < 40) doing(v, 'throw', 0.9);
       }
@@ -586,6 +597,7 @@ function updateVisitor(zoo: Zoo, L: Layout, v: ZooVisitor, dt: number, gm: numbe
   if (p.type === 'view') {
     v.busy = between(zoo, 5, 12);
     lookAt(zoo, L, v, p.ex);
+    v.busy += tryPet(zoo, L, v, p.ex);
     tripLook(zoo, v, p.ex, analyse(zoo), () => rand(zoo), ev as FbEv[]);
     return false;
   }
@@ -671,6 +683,11 @@ function gateFor(L: Layout, ex: Exhibit, s: ZooStaff): Array<[number, number]> {
 
 function updateStaff(zoo: Zoo, L: Layout, s: ZooStaff, dt: number, an: Analysis, claimed: Set<string>, ev: Ev[]): void {
   if (zoo.strike) return;
+  // at training: away for a couple of days, and back a level up (b4-staff.ts)
+  if (awayAtTraining(s)) {
+    if (!s.off) { s.off = true; s.route = []; s.job = null; s.busy = 0; delete s.talk; }
+    return;
+  }
   // shifts: the staff who look after the guests go home when the zoo is shut (keepers and vets always work, the animals are always looked after)
   if (!onShift(zoo, s.kind)) {
     if (!s.off) { s.off = true; s.route = []; s.job = null; s.busy = 0; delete s.talk; }
@@ -688,7 +705,7 @@ function updateStaff(zoo: Zoo, L: Layout, s: ZooStaff, dt: number, an: Analysis,
     const dx = tx + 0.5 - s.x;
     const dy = ty + 0.5 - s.y;
     const d = Math.hypot(dx, dy);
-    const step = 1.5 * dt;
+    const step = 1.5 * dt * speedMult(s);
     if (dx !== 0) s.dir = dx + dy > 0 ? 1 : -1;
     if (d <= step) {
       s.x = tx + 0.5;
@@ -702,7 +719,7 @@ function updateStaff(zoo: Zoo, L: Layout, s: ZooStaff, dt: number, an: Analysis,
   }
   if (s.job && s.job.type !== 'wander' && s.job.type !== 'mind') {
     // arrived: start the work
-    s.busy = s.job.type === 'litter' ? 1.6 : s.job.type === 'heal' ? 6 : 5;
+    s.busy = (s.job.type === 'litter' ? 1.6 : s.job.type === 'heal' ? 6 : 5) * workMult(s);
     return;
   }
   s.job = null;
@@ -747,12 +764,13 @@ function updateStaff(zoo: Zoo, L: Layout, s: ZooStaff, dt: number, an: Analysis,
     if (s.kind === 'entertainer' && zoo.visitors.length) {
       const v = pickOf(zoo, zoo.visitors);
       goal = nearestWalk(L, Math.floor(v.x), Math.floor(v.y));
-    } else if ((s.kind === 'guide' || isCrew(s.kind)) && zoo.visitors.length) goal = crewGoal(zoo, L, s, () => rand(zoo)); else if (s.kind === 'attendant') {
+    } else if (s.kind === 'ranger') goal = patrolGoal(zoo, L, s);
+    else if ((s.kind === 'guide' || isCrew(s.kind)) && zoo.visitors.length) goal = crewGoal(zoo, L, s, () => rand(zoo)); else if (s.kind === 'attendant') {
       const shops = zoo.items.filter((i) => { const t = ITEM.get(i.kind)?.tag; return t === 'food' || t === 'snack' || t === 'drink' || t === 'souvenir'; });
       if (shops.length) { const sh = pickOf(zoo, shops); goal = nearestWalk(L, sh.x, sh.y + 1); }
     }
     goal ??= strollTile(L, s.x, s.y, () => rand(zoo), 7);
-    if (goal && set({ type: 'wander' }, [goal])) s.idle = -between(zoo, 0, 4);
+    if (goal && set({ type: 'wander' }, [goal])) s.idle = s.kind === 'ranger' ? -1 : -between(zoo, 0, 4);
   }
 }
 
@@ -762,19 +780,32 @@ function finishJob(zoo: Zoo, L: Layout, s: ZooStaff, an: Analysis, ev: Ev[]): vo
   if (job.type === 'feed' && job.ex !== undefined) {
     const ex = L.exhibits[job.ex];
     if (!ex) return;
-    for (const a of animalsIn(zoo, L, ex)) {
+    const fed = animalsIn(zoo, L, ex);
+    for (const a of fed) {
       if (a.food < 99) zoo.stats.animalsFed++;
       a.food = 100;
       a.dirt = 0;
+      if (careBonus(s)) a.happy = clamp(a.happy + careBonus(s));
     }
     refillTroughs(zoo, L, ex);
+    giveXp(zoo, s, 1 + Math.min(3, fed.length * 0.5));
   } else if (job.type === 'heal' && job.ex !== undefined) {
     const ex = L.exhibits[job.ex];
     if (!ex) return;
-    for (const a of animalsIn(zoo, L, ex)) if (a.health < 70) { a.health = 100; delete a.ill; a.happy = clamp(a.happy + 10); zoo.stats.healed++; ev.push({ type: 'heal', sp: a.sp }); }
+    for (const a of animalsIn(zoo, L, ex)) if (a.health < 70) { a.health = 100; delete a.ill; a.happy = clamp(a.happy + 10 + careBonus(s)); zoo.stats.healed++; ev.push({ type: 'heal', sp: a.sp }); giveXp(zoo, s, 3); }
   } else if (job.type === 'litter' && job.key) {
     delete zoo.litter[job.key];
     zoo.stats.litterPicked++;
+    giveXp(zoo, s, 1);
+    // a cleaner of level 3 and up sweeps the tiles around as well
+    const rad = sweepRadius(s);
+    if (rad) {
+      const [jx, jy] = unkey(job.key);
+      for (const k of Object.keys(zoo.litter)) {
+        const [lx, ly] = unkey(k);
+        if (Math.abs(lx - jx) <= rad && Math.abs(ly - jy) <= rad) { delete zoo.litter[k]; zoo.stats.litterPicked++; giveXp(zoo, s, 0.5); }
+      }
+    }
   }
   void an;
 }
@@ -840,6 +871,8 @@ function endOfDay(zoo: Zoo, L: Layout, an: Analysis, ev: Ev[]): void {
   zoo.stats.guestsToday = 0;
   zoo.stats.incomeToday = 0;
   zoo.stats.costToday = 0;
+  // whoever is at training is a day closer to being back
+  trainingDay(zoo);
   // the animals grow older, and ready pairs have a baby (breeding.ts)
   for (const a of zoo.animals) {
     const was = stageOf(a);
@@ -1010,6 +1043,12 @@ function tick(zoo: Zoo, dt: number, ev: Ev[]): void {
   // the gate, holidays, school trips, the conservation centre
   stepEvents(zoo, L, an, dt, () => rand(zoo), ev as FbEv[]);
   stepRescue(zoo, gm, ev as FbEv[]);
+  // batch 4: what the guests ask for, animals resting after a pet, rangers on patrol, litter that all the guests mind
+  stepRequests(zoo, L, dt, gm);
+  stepPet(zoo, dt);
+  stepPatrol(zoo, L, dt);
+  litterMood(zoo, gm);
+  if (phase !== 'closed') { const sf = safetyNow(zoo, L); if (sf !== 50) for (const v of zoo.visitors) v.happy = clamp(v.happy + (sf - 60) * 0.0012 * gm); }
   // the guests
   const used = usage(zoo);
   const grid = crowdGrid(zoo);
@@ -1045,6 +1084,7 @@ function tick(zoo: Zoo, dt: number, ev: Ev[]): void {
       if (now - (cheeredAt.get(v) ?? -1e9) > 45) {
         cheeredAt.set(v, now);
         zoo.stats.cheered++;
+        giveXp(zoo, s, 0.3);
         if (v.role === 'child' || rand(zoo) < 0.4) { doing(v, 'cheer', 2.5); if (v.mood > 40) feel(v, 'happy', 3); }
       }
     }
@@ -1057,6 +1097,9 @@ function tick(zoo: Zoo, dt: number, ev: Ev[]): void {
     for (const m of checkMissions(zoo, an)) ev.push({ type: 'mission', id: m.id, dollars: m.dollars });
     for (const g of checkGoals(zoo, an)) ev.push({ type: 'goal', id: g.id, dollars: g.dollars });
   }
+  // what batch 4 has to tell the screen
+  const out = b4rt(zoo).out;
+  if (out.length) ev.push(...out.splice(0, out.length));
 }
 
 const arrive = new WeakMap<Zoo, number>();

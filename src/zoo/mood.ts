@@ -4,6 +4,7 @@
 // The mood shows as a face, and the most pressing need as a bubble. Pure and deterministic: the same guest
 // in the same surroundings always feels the same. The sim calls `stepMood`; the screen reads the result.
 import { ITEM, type Cat } from './catalogue';
+import { DISLIKE_WEIGHT, dislikeOf } from './b4-likes';
 import type { Act, Face, Need, Zoo, ZooVisitor } from './types';
 
 /** What is around a guest (looked at every half second). */
@@ -48,9 +49,11 @@ export function topNeed(v: ZooVisitor): Need | null {
 /** What each need costs the mood (0 when it is not a worry). */
 export function penalties(v: ZooVisitor): Record<Need, number> {
   const over = (x: number, from: number, k: number, max: number) => Math.min(max, Math.max(0, x - from) * k);
+  const dis = dislikeOf(v);
   return {
     toilet: over(v.bladder, 35, 0.8, 40), thirst: over(v.thirst, 40, 0.6, 28), hunger: over(v.hunger, 45, 0.55, 26), tired: over(38 - v.energy, 0, 0.7, 24),
-    queue: over(v.wait, 0, 0.8, 18), lost: Math.min(15, v.stuck * 3), crowded: over(v.crowd, 5, 2, 12), litter: Math.min(10, v.litterNear * 4),
+    queue: over(v.wait, 0, 0.8, 18) * (dis === 'queues' ? DISLIKE_WEIGHT : 1), lost: Math.min(15, v.stuck * 3), crowded: over(v.crowd, 5, 2, 12) * (dis === 'crowds' ? DISLIKE_WEIGHT : 1),
+    litter: Math.min(10, v.litterNear * 4) * (dis === 'litter' ? DISLIKE_WEIGHT : 1),
     pricey: v.priceGap > 0 ? Math.min(10, 3 + v.priceGap * 0.2) * Math.max(0, 1 - v.stayed / 90) : 0, sadanimals: v.sadSeen > 0 ? 8 : 0, bored: over(30 - v.fun, 0, 0.5, 15),
   };
 }

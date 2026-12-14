@@ -6,10 +6,11 @@ import { doing, feel } from './mood';
 import { nearestWalk, type Layout } from './layout';
 import type { Analysis } from './sim';
 import type { FbEv } from './events';
+import { awayAtTraining, giveXp, levelOf } from './b4-staff';
 import type { StaffKind, Thought, Zoo, ZooStaff, ZooVisitor } from './types';
 
 /** The staff kinds of this part. */
-export const CREW_KINDS: readonly StaffKind[] = ['security', 'photographer', 'mascot'];
+export const CREW_KINDS: readonly StaffKind[] = ['security', 'photographer', 'mascot', 'ranger'];
 export const isCrew = (k: StaffKind): boolean => CREW_KINDS.includes(k);
 
 export interface CrewDeps {
@@ -21,7 +22,7 @@ export interface CrewDeps {
 export const REACH = { guard: 6, guide: 4.5, photo: 3.5, mascot: 5 } as const;
 
 const clamp = (v: number, a = 0, b = 100): number => Math.max(a, Math.min(b, v));
-const working = (zoo: Zoo, s: ZooStaff): boolean => !zoo.strike && !s.off;
+const working = (zoo: Zoo, s: ZooStaff): boolean => !zoo.strike && !s.off && !awayAtTraining(s);
 const near = (a: { x: number; y: number }, b: { x: number; y: number }, r: number): boolean => Math.hypot(a.x - b.x, a.y - b.y) < r;
 const stamp = (zoo: Zoo): number => zoo.day * 1440 + zoo.minute;
 
@@ -30,20 +31,26 @@ export const onDuty = (zoo: Zoo, kind: StaffKind): ZooStaff[] => zoo.staff.filte
 
 /** Whether a guard is close enough to a place to keep it calm. */
 export function guardNear(zoo: Zoo, x: number, y: number): boolean {
-  for (const s of zoo.staff) if (s.kind === 'security' && working(zoo, s) && near(s, { x, y }, REACH.guard)) return true;
-  return false;
+  return guardStaff(zoo, x, y) !== undefined;
+}
+/** The guard or ranger who is keeping an eye on a place (a higher level reaches a little further), or undefined. */
+export function guardStaff(zoo: Zoo, x: number, y: number): ZooStaff | undefined {
+  for (const s of zoo.staff) if ((s.kind === 'security' || s.kind === 'ranger') && working(zoo, s) && near(s, { x, y }, REACH.guard + 0.4 * (levelOf(s) - 1))) return s;
+  return undefined;
 }
 
 const calmed = new WeakMap<ZooVisitor, number>();
 /** A guard close by calms a guest: a crowd bothers less, litter bothers less, the queue feels shorter. Called each time the guest looks around. */
 export function calmGuest(zoo: Zoo, v: ZooVisitor): void {
-  if (!guardNear(zoo, v.x, v.y)) return;
+  const guard = guardStaff(zoo, v.x, v.y);
+  if (!guard) return;
   v.crowd = Math.max(0, v.crowd - 5);
   v.litterNear = Math.max(0, v.litterNear - 2);
   const now = stamp(zoo);
   if (now - (calmed.get(v) ?? -1e9) > 120 && (v.crowd > 0 || v.wait > 0 || v.litterNear > 0 || v.mood < 70)) {
     calmed.set(v, now);
     zoo.extra.stats.calmed++;
+    giveXp(zoo, guard, 0.5);
   }
 }
 
@@ -69,7 +76,7 @@ export function crewGoal(zoo: Zoo, L: Layout, s: ZooStaff, rnd: () => number): [
     case 'guide': {
       // a group looking at an animal: the most guests together
       const viewing = vs.filter((v) => v.plan.type === 'view');
-      target = pickBy(viewing.length ? viewing : vs, (v) => v.crowd + (v.gid && vs.filter((o) => o.gid === v.gid).length > 1 ? 3 : 0));
+      target = pickBy(viewing.length ? viewing : vs, (v) => v.crowd + (v.gid && vs.filter((o) => o.gid === v.gid).length > 1 ? 3 : 0) + (v.kind === 'school' ? 5 : 0));
       break;
     }
     case 'mascot': target = pickBy(vs, (v) => (v.look.kid ? 4 : 0) + (60 - v.mood) * 0.05); break;
@@ -102,11 +109,12 @@ export function stepCrew(zoo: Zoo, an: Analysis, dt: number, gm: number, ev: FbE
         const sp = all[Math.floor(d.rnd() * all.length)].sp;
         s.talk = { sp, left: 7 };
         for (const v of audience) {
-          v.happy = clamp(v.happy + 5);
+          v.happy = clamp(v.happy + 5 + 1.5 * (levelOf(s) - 1));
           v.fun = clamp(v.fun + 10);
           d.think(v, 'wow', sp, 4, true);
         }
         zoo.stats.guided += audience.length;
+        giveXp(zoo, s, 2);
         zoo.extra.stats.tours++;
         ev.push({ type: 'tour', sp, x: s.x, y: s.y });
         cool.set(s, 16);
@@ -122,6 +130,7 @@ export function stepCrew(zoo: Zoo, an: Analysis, dt: number, gm: number, ev: FbE
         v.happy = clamp(v.happy + 6);
         v.fun = clamp(v.fun + 8);
         zoo.extra.stats.photographed++;
+        giveXp(zoo, s, 1);
         // some guests buy the print
         if (v.money >= 2 && d.rnd() < 0.5) {
           v.money -= 2;
@@ -141,8 +150,18 @@ export function stepCrew(zoo: Zoo, an: Analysis, dt: number, gm: number, ev: FbE
           if (now - (cheerAt.get(v) ?? -1e9) > 40) {
             cheerAt.set(v, now);
             zoo.extra.stats.mascot++;
+            giveXp(zoo, s, 0.3);
             if (v.look.kid || d.rnd() < 0.4) { doing(v, 'cheer', 2.5); if (v.mood > 35) feel(v, 'excited', 3); }
           }
+        }
+        break;
+      }
+      case 'ranger': {
+        // a ranger on the paths: guests close by feel looked after
+        for (const v of zoo.visitors) {
+          if (!near(v, s, REACH.guard + 0.4 * (levelOf(s) - 1))) continue;
+          v.happy = clamp(v.happy + 0.07 * gm);
+          if (v.wait > 0) v.wait = Math.max(0, v.wait - dt * 0.3);
         }
         break;
       }

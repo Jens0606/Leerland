@@ -4,7 +4,9 @@
 // render.ts calls the three functions at its three places; nothing here changes the zoo.
 import { upright } from './flip';
 import { toIso } from '../farm/iso';
-import { personHeight, fromGuest } from './artapi';
+import { personHeight, fromGuest, drawBubble, type BubbleIcon } from './artapi';
+import { openRequests } from './b4-guests';
+import type { ReqKind } from './b4-rt';
 import { drawBus, drawEgg, drawFlag, drawLights, drawXmasTree } from './art/extra';
 import { ITEM } from './catalogue';
 import { speciesOf } from './data';
@@ -168,6 +170,74 @@ function speech(g: CanvasRenderingContext2D, x: number, y: number, lines: string
   g.restore();
 }
 
+/** The picture in the bubble of each kind of request. */
+const REQ_ICON: Record<ReqKind, BubbleIcon | 'sun'> = { toilet: 'toilet', snack: 'hungry', shade: 'sun', bench: 'tired', species: 'love', photo: 'camera' };
+
+/** What the guests ask for: a bubble with a picture, a gold ring that glows and a little "!" (the child answers by building the thing, or by a tap). */
+function drawRequests(g: CanvasRenderingContext2D, s: Scene, v: View): void {
+  if (s.far) return;
+  const k = Math.max(1, Math.min(2.4, 1.7 / s.cam.zoom));
+  let n = 0;
+  for (const { id, req } of openRequests(s.zoo)) {
+    const p = s.zoo.visitors.find((o) => o.id === id);
+    if (!p || p.x < v.x0 || p.x > v.x1 || p.y < v.y0 || p.y > v.y1 || n++ >= 6) continue;
+    const c = toIso(p.x, p.y);
+    const top = c.y - personHeight(fromGuest(p.look)) * PEOPLE - 6 - (p.thoughtLeft > 0 ? 30 * k : 0);
+    const al = Math.min(1, req.left / 4, (req.life - req.left + 0.3) / 0.3);
+    const pop = 0.8 + 0.2 * Math.min(1, (req.life - req.left) / 0.4);
+    const sc = k * pop;
+    const icon = REQ_ICON[req.kind];
+    g.save();
+    g.globalAlpha = Math.max(0, al);
+    drawBubble(g, icon === 'sun' ? 'happy' : icon, c.x, top, sc, s.t, 1);
+    const bob = Math.sin(s.t * 3) * 1.1 * sc;
+    const cx = c.x;
+    const cy = top - 12.2 * sc + bob;
+    if (icon === 'sun') {
+      g.fillStyle = '#ffffff';
+      g.beginPath();
+      g.arc(cx, cy, 9 * sc, 0, Math.PI * 2);
+      g.fill();
+      g.fillStyle = '#ffc928';
+      g.beginPath();
+      g.arc(cx, cy, 4 * sc, 0, Math.PI * 2);
+      g.fill();
+      g.strokeStyle = '#ffa000';
+      g.lineWidth = 1.2 * sc;
+      for (let i = 0; i < 8; i++) {
+        const a = (i / 8) * Math.PI * 2;
+        g.beginPath();
+        g.moveTo(cx + Math.cos(a) * 5.6 * sc, cy + Math.sin(a) * 5.6 * sc);
+        g.lineTo(cx + Math.cos(a) * 8 * sc, cy + Math.sin(a) * 8 * sc);
+        g.stroke();
+      }
+    }
+    // the gold ring (it glows) and a "!"
+    g.strokeStyle = `rgba(255,179,0,${0.7 + 0.3 * Math.sin(s.t * 5)})`;
+    g.lineWidth = 2.6 * sc;
+    g.beginPath();
+    g.arc(cx, cy, 12 * sc, 0, Math.PI * 2);
+    g.stroke();
+    const bx = cx + 9.5 * sc;
+    const by = cy - 9.5 * sc;
+    g.fillStyle = '#ff6f00';
+    g.beginPath();
+    g.arc(bx, by, 4.6 * sc, 0, Math.PI * 2);
+    g.fill();
+    g.strokeStyle = '#ffffff';
+    g.lineWidth = 1.5 * sc;
+    g.beginPath();
+    g.moveTo(bx, by - 2.6 * sc);
+    g.lineTo(bx, by + 0.6 * sc);
+    g.stroke();
+    g.fillStyle = '#ffffff';
+    g.beginPath();
+    g.arc(bx, by + 2.4 * sc, 0.9 * sc, 0, Math.PI * 2);
+    g.fill();
+    g.restore();
+  }
+}
+
 const DID_YOU_KNOW = { af: 'Het jy geweet?', en: 'Did you know?' };
 
 /** The speech bubbles: what guests say, and the "did you know?" of a guide telling a fun fact. Drawn over everything, in the zoo's own coordinates. */
@@ -191,6 +261,7 @@ export function drawSpeech(g: CanvasRenderingContext2D, s: Scene, v: View): void
     if (sp) lines.push(nameInSentence(sp[s.lang], s.lang).replace(/^./, (ch) => ch.toUpperCase()) + '!');
     speech(g, c.x, c.y - 44 * PEOPLE - 10 - (k - 1) * 6, lines, k, Math.min(1, m.talk.left / 0.5), '#d8a02a');
   }
+  drawRequests(g, s, v);
 }
 
 /** The sky at night on New Year: fireworks (the screen's own coordinates, after the night has been drawn). */
