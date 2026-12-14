@@ -263,7 +263,7 @@ const dolphinRz: Array<[number, number]> = [[0, 0.03], [0.04, 0.35], [0.12, 0.7]
 
 Object.assign(SHOW, {
   'great-white-shark': shark({ len: 1.0, ry: scale(sharkBody, 0.105), rz: scale(sharkBodyW, 0.092), dorsal: 0.13, pect: 0.21, dorsal2: 0.04, white: true, tailUp: 0.33 }),
-  'hammerhead-shark': shark({ len: 1.0, ry: scale(sharkBody, 0.088), rz: scale(sharkBodyW, 0.075), dorsal: 0.16, pect: 0.2, hammer: 0.1, dorsal2: 0.04, dorsalAt: 0.36, tailUp: 0.33 }),
+  'hammerhead-shark': shark({ len: 1.0, ry: scale(sharkBody, 0.088), rz: scale(sharkBodyW, 0.075), dorsal: 0.16, pect: 0.2, hammer: 0.15, dorsal2: 0.04, dorsalAt: 0.36, tailUp: 0.33 }),
   'whale-shark': shark({ len: 1.1, ry: scale(sharkBody, 0.1), rz: scale(sharkBodyW, 0.12), dorsal: 0.1, pect: 0.19, dorsal2: 0.035, whale: true, wide: true, dorsalAt: 0.4, tailUp: 0.28 }),
   'ragged-tooth-shark': shark({ len: 0.92, ry: scale(sharkBody, 0.1), rz: scale(sharkBodyW, 0.088), dorsal: 0.1, pect: 0.17, dorsal2: 0.095, sand: true, dorsalAt: 0.4, tailUp: 0.3 }),
   'bottlenose-dolphin': cetacean({ len: 0.9, ry: scale(dolphinRy, 0.12), rz: scale(dolphinRz, 0.1), beak: 0.07, melon: 1, dorsal: 0.12, flipper: 0.17, fluke: 0.16 }),
