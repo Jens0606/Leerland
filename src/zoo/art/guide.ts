@@ -1,5 +1,6 @@
 // The meerkat guide, drawn in code (no pictures): a cute meerkat standing up on its back feet, in a red scarf, that waves and
 // opens its mouth while it talks. Only canvas calls, so it runs under test with a fake context.
+import { drawCharm, drawGlasses, drawHat, drawScarf } from './guide-wear';
 import type { Ctx } from './kit';
 
 export interface MeerkatFrame {
@@ -17,7 +18,6 @@ const FUR = '#d6ac74';
 const FUR_LIGHT = '#f2e0bb';
 const FUR_DARK = '#6b4a2c';
 const PATCH = '#4f3522';
-const SCARF = '#e0443a';
 
 function ell(g: Ctx, x: number, y: number, rx: number, ry: number, fill: string, rot = 0): void {
   g.beginPath();
@@ -27,7 +27,8 @@ function ell(g: Ctx, x: number, y: number, rx: number, ry: number, fill: string,
 }
 
 /** Draws the meerkat with its feet at (x, y) and the given scale (1 = MEERKAT_W x MEERKAT_H pixels). */
-export function drawMeerkat(g: Ctx, x: number, y: number, scale: number, f: MeerkatFrame): void {
+/** `dress` is what it wears: a garment id for each slot (hat, glasses, scarf, charm; see wardrobe.ts). Without it: just the red scarf. */
+export function drawMeerkat(g: Ctx, x: number, y: number, scale: number, f: MeerkatFrame, dress: Record<string, string> = { scarf: 'red' }): void {
   const bob = Math.sin(f.t * 2.2) * 1.2;
   const blink = (f.t % 4.3) < 0.14;
   g.save();
@@ -71,19 +72,9 @@ export function drawMeerkat(g: Ctx, x: number, y: number, scale: number, f: Meer
     ell(g, 64, 97, 4.2, 3.4, FUR_DARK);
   }
   g.restore();
-  // the scarf
-  g.beginPath();
-  g.ellipse(50, 66, 17, 6.5, 0, 0, Math.PI * 2);
-  g.fillStyle = SCARF;
-  g.fill();
-  g.beginPath();
-  g.moveTo(56, 68);
-  g.lineTo(66, 80);
-  g.lineTo(59, 82);
-  g.lineTo(52, 71);
-  g.closePath();
-  g.fillStyle = '#c0332b';
-  g.fill();
+  // the scarf and the charm on the chest
+  if (dress.scarf) drawScarf(g, dress.scarf);
+  if (dress.charm) drawCharm(g, dress.charm);
   // the head (tilts a little)
   g.save();
   g.translate(50, 44);
@@ -124,6 +115,9 @@ export function drawMeerkat(g: Ctx, x: number, y: number, scale: number, f: Meer
     g.strokeStyle = '#2b1b12';
     g.stroke();
   }
+  // glasses, then the hat
+  if (dress.glasses) drawGlasses(g, dress.glasses);
+  if (dress.hat) drawHat(g, dress.hat);
   g.restore();
   g.restore();
 }

@@ -18,6 +18,7 @@ import { babyBonus, currentHoliday, feeBonus, hasNightAnimals, holidayMult, isTr
 import { NIGHT_SHARE, isAsleep, nightWindow, onShift, phaseOf, ticketOf } from './hours';
 import { maybeOffer, stepRescue } from './rescue';
 import { stepTalk, type TalkCtx } from './talk';
+import { RAIN_SHELTER_SHARE, RAIN_STAY, ROOFED, comfortOf, isRainy } from './climate';
 
 /** Seconds a game day lasts while the zoo is open on the screen. */
 export const DAY_SECONDS = 900;
@@ -256,6 +257,14 @@ function decide(zoo: Zoo, L: Layout, v: ZooVisitor, used: Map<number, number>): 
       v.busy = 1 + rand(zoo);
       return;
     }
+  }
+  // rain: a guest who is not in a hurry looks for a roof (a cafe, a shop, a hall) and waits there for it to ease (once a day); with none, the guest is a bit sadder
+  if (isRainy(zoo) && v.dry !== zoo.day && !closing && rand(zoo) < RAIN_SHELTER_SHARE) {
+    v.dry = zoo.day;
+    const f = findItem(zoo, L, v, ROOFED, used);
+    const r = f ? goTo(L, v, f.spots) : null;
+    if (f && r) { v.plan = { type: 'item', id: f.item.id, spot: 0 }; v.route = r; v.stuck = 0; return; }
+    v.happy = clamp(v.happy - 3);
   }
   // a show in the arena: whoever is free goes to watch
   if (showOn(zoo) && !v.seen.includes(`show${showOn(zoo)!.n}`) && (shows.get(zoo)?.run?.bus.has(v.id) || rand(zoo) < 0.7)) {
@@ -565,6 +574,7 @@ function updateVisitor(zoo: Zoo, L: Layout, v: ZooVisitor, dt: number, gm: numbe
     v.using = true;
     const shw = def.tag === 'show' ? showOn(zoo) : null;
     v.busy = shw ? Math.max(5, shw.left * 0.625) + between(zoo, 0, 3) : def.time * between(zoo, 0.8, 1.2) * (!zoo.strike && zoo.staff.some((s) => s.kind === 'attendant' && Math.hypot(s.x - item!.x, s.y - item!.y) < 4) ? 0.7 : 1);
+    if (!shw && ROOFED.includes(def.tag) && isRainy(zoo)) v.busy *= RAIN_STAY; // waiting for the rain to ease
     return false;
   }
   if (p.type === 'view') {
@@ -579,12 +589,21 @@ function updateVisitor(zoo: Zoo, L: Layout, v: ZooVisitor, dt: number, gm: numbe
 
 // ----- animals -----
 
+/** A tile next to (or under) one of the things, picked at random. */
+function nearItem(zoo: Zoo, list: Array<{ kind: string; x: number; y: number }>): [number, number] {
+  const it = list[Math.floor(rand(zoo) * list.length) % list.length];
+  const def = ITEM.get(it.kind);
+  return [Math.floor(it.x + (def?.w ?? 1) * rand(zoo)), Math.floor(it.y + (def?.h ?? 1) * rand(zoo) + (rand(zoo) < 0.5 ? 1 : 0))];
+}
+
 function updateAnimal(zoo: Zoo, L: Layout, a: ZooAnimal, ex: Exhibit | undefined, dt: number, gm: number, needs: Needs | undefined, ev: Ev[]): void {
   const sp = speciesOf(a.sp);
   if (!sp) return;
   a.food = clamp(a.food - 0.046 * gm * (0.7 + sp.size * 0.15) * (a.baby ? 0.7 : 1));
   a.dirt = clamp(a.dirt + 0.05 * gm * (0.5 + sp.size * 0.2));
-  const target = needs ? targetHappy(a, needs) : 35;
+  // the weather of the day: a few points either way (a warm-home animal dislikes cold and wet, a cold-home animal loves snow)
+  const comfort = needs ? comfortOf(zoo, sp, needs.shelter, needs.shade) : null;
+  const target = needs ? Math.max(0, Math.min(100, targetHappy(a, needs) + (comfort?.shift ?? 0))) : 35;
   a.happy += (target - a.happy) * Math.min(1, 0.008 * gm);
   // health: slowly worse when starving or miserable, slowly better otherwise (animals never die)
   const bad = a.food < 12 || a.happy < 18 || a.dirt > 92;
@@ -617,8 +636,10 @@ function updateAnimal(zoo: Zoo, L: Layout, a: ZooAnimal, ex: Exhibit | undefined
     a.y = a.ty;
     a.wait = between(zoo, 1.5, 7);
     if (ex && ex.tiles.length) {
+      // on a day that it does not like, an animal with a shelter spends its time near it
+      const roof = comfort?.seeksShelter ? ex.items.filter((i) => ITEM.get(i.kind)?.tag === 'shelter') : [];
       for (let tries = 0; tries < 10; tries++) {
-        const [tx, ty] = pickOf(zoo, ex.tiles);
+        const [tx, ty] = roof.length && tries < 6 ? nearItem(zoo, roof) : pickOf(zoo, ex.tiles);
         if (L.cover[idx(L, tx, ty)] < 0 && canStandOn(sp, zoo.ground[key(tx, ty)] ?? 'grass')) {
           a.tx = tx + 0.2 + rand(zoo) * 0.6;
           a.ty = ty + 0.2 + rand(zoo) * 0.6;

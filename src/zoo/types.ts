@@ -149,6 +149,8 @@ export interface ZooVisitor {
   stayed: number;
   stay: number;
   seen: string[];
+  /** the zoo day on which this guest already looked for a roof in the rain */
+  dry?: number;
   thought?: Thought;
   thoughtLeft: number;
   /** what species the thought is about ("love the lions") */

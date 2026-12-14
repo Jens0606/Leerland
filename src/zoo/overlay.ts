@@ -2,6 +2,7 @@
 // tree at Christmas, flags and braai smoke on Heritage Day, balloons and fireworks at New Year), Easter eggs, the school
 // bus, the patient of the conservation centre, the speech bubbles of guests and the guide, and the fireworks sky.
 // render.ts calls the three functions at its three places; nothing here changes the zoo.
+import { upright } from './flip';
 import { toIso } from '../farm/iso';
 import { personHeight, fromGuest } from './artapi';
 import { drawBus, drawEgg, drawFlag, drawLights, drawXmasTree } from './art/extra';
@@ -142,6 +143,7 @@ function wrap(text: string, max: number): string[] {
 
 function speech(g: CanvasRenderingContext2D, x: number, y: number, lines: string[], k: number, alpha: number, colour: string): void {
   g.save();
+  upright(g, x);
   g.globalAlpha = Math.max(0, Math.min(1, alpha));
   g.font = `bold ${Math.round(11 * k)}px sans-serif`;
   g.textAlign = 'center';
