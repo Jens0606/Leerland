@@ -201,11 +201,29 @@ float pattern(vec3 q) {
     return (1.0 - smoothstep(0.35, 0.6, f)) * (0.6 + 0.4 * ctr);
   }
   if (kind > 10.5 && kind < 11.5) return 1.0 - smoothstep(ctr * 0.8, ctr, abs(q.x - sc));
-  if (kind > 11.5) return 1.0 - smoothstep(ctr * 0.8, ctr, abs(q.y - sc));
+  if (kind > 11.5 && kind < 12.5) return 1.0 - smoothstep(ctr * 0.8, ctr, abs(q.y - sc));
+  if (kind > 12.5) {
+    // 13: three pale bands round a small fish (the clownfish); sc is the body length, the bands sit at fixed shares of it
+    float x = q.x / sc;
+    float b1 = 1.0 - smoothstep(0.052, 0.062, abs(x - 0.26));
+    float b2 = 1.0 - smoothstep(0.062, 0.072, abs(x + 0.035));
+    float b3 = 1.0 - smoothstep(0.04, 0.05, abs(x + 0.335));
+    return max(b1, max(b2, b3));
+  }
   // 10: dorsal saddle (a dark cap along the back that fades down the flanks)
   return smoothstep(0.1, 0.55, q.y * sc * 0.28 + (fbm(p * 0.5) - 0.5) * 0.5);
 }
 
+
+// the thin dark line along the edge of a pale band (kind 13)
+float patEdge(vec3 q) {
+  if (uPat.x < 12.5) return 0.0;
+  float x = q.x / uPat.y;
+  float e1 = 1.0 - smoothstep(0.0, 0.014, abs(abs(x - 0.26) - 0.058));
+  float e2 = 1.0 - smoothstep(0.0, 0.014, abs(abs(x + 0.035) - 0.068));
+  float e3 = 1.0 - smoothstep(0.0, 0.012, abs(abs(x + 0.335) - 0.046));
+  return max(e1, max(e2, e3));
+}
 
 // height of thick skin: long creases that wander (and fine cells between them)
 float skinH(vec3 p) {
@@ -341,6 +359,7 @@ void main() {
   vec3 belly = mix(col0, vec3(0.97, 0.94, 0.86), 0.65);
   vec3 a0 = mix(col0, belly, uMatCol[m0].a > 0.5 ? under * smoothstep(0.0, 1.0, 1.0 - pat0 * 0.7) : 0.0);
   a0 = mix(a0, uPatCol, pat0 * ctrl(uPat.z));
+  if (uMatCol[m0].a > 0.5) a0 *= 1.0 - 0.9 * patEdge(p);
   vec3 belly1 = mix(col1, vec3(0.97, 0.94, 0.86), 0.65);
   vec3 a1 = mix(col1, belly1, uMatCol[m1].a > 0.5 ? under : 0.0);
   a1 = mix(a1, uPatCol, pat1 * ctrl(uPat.z));

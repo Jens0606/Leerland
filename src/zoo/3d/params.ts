@@ -14,10 +14,17 @@ import './family-mam';
 import './family-upright';
 import './family-bird';
 import './family-dino';
+import './sea';
+import './sea2';
+import './sea3';
+import './herp';
+import './herp2';
+import './ptero';
 import { buildQuad } from './quad';
 import { buildSwim } from './swim';
 import { type Model, modelFor } from './specs';
 import { seedOf } from './vec';
+import { applyPalette } from './palettes';
 
 /** The part of a Species that the 3D art needs. */
 export interface Look { id: string; shape: string; size: 1 | 2 | 3 | 4; colours: [string, string] }
@@ -68,18 +75,21 @@ function patternFor(id: string, c1: string, c2: string): PatternDef {
   else if (h('zebra', 'quagga')) { kind = Pat.Stripes; scale = 0.22; col = '#1d1b1a'; }
   else if (h('okapi')) { kind = Pat.Stripes; scale = 0.25; col = '#2a2420'; }
   else if (h('tabby', 'wildcat', 'thylacine', 'tasmanian')) { kind = Pat.Stripes; scale = 0.2; col = shade(c1, 0.5); }
+  else if (h('leopard-seal')) { kind = Pat.Speckle; scale = 0.22; col = '#3c3e42'; }
   else if (h('giraffe')) { kind = Pat.Giraffe; scale = 0.15; col = '#8b4a1b'; }
   else if (h('leopard', 'jaguar', 'ocelot', 'puma-never')) { kind = Pat.Rosettes; scale = 0.16; col = '#2b2018'; }
   else if (h('cheetah', 'serval', 'hyena', 'fishing-cat', 'caracal-never', 'whale-shark', 'poison-dart', 'leopard-gecko', 'leopard-tortoise', 'star-tortoise', 'leopard-seal')) { kind = Pat.Spots; scale = h('whale-shark') ? 0.1 : 0.17; col = h('whale-shark') ? '#e8eef5' : h('ladybird') ? '#161212' : '#2b2018'; }
   else if (h('fallow', 'sika', 'axis', 'mandarin-no', 'trout')) { kind = Pat.Speckle; scale = 0.2; col = '#f4ecd8'; }
   else if (h('nguni', 'longhorn', 'holstein', 'pinto', 'appaloosa')) { kind = Pat.Patches; scale = 0.1; col = shade(c2, 0.9); }
-  else if (h('python', 'anaconda', 'diamondback', 'adder', 'puff-adder', 'gila')) { kind = Pat.Diamonds; scale = 0.16; }
-  else if (h('clownfish')) { kind = Pat.Stripes; scale = 0.16; col = '#f6f2ea'; }
+  else if (h('anaconda')) { kind = Pat.Spots; scale = 0.1; col = '#1f2a14'; }
+  else if (h('python', 'diamondback', 'adder', 'puff-adder', 'gila')) { kind = Pat.Diamonds; scale = 0.3; }
+  else if (h('clownfish', 'blue-tang', 'manta', 'beluga', 'right-whale', 'moon-jelly', 'octopus', 'seahorse', 'sea-star')) kind = Pat.None;
+  else if (h('harbour-seal')) { kind = Pat.Speckle; scale = 0.3; col = '#4a4640'; }
   else if (h('barn-owl', 'tawny', 'hawk', 'kookaburra', 'cuckoo', 'capercaillie')) { kind = Pat.Bars; scale = 0.18; col = shade(c1, 0.55); }
   else if (h('striped-skunk', 'chipmunk', 'okapi-no')) { kind = Pat.Stripes; scale = 0.25; col = c2; }
   else if (h('mamba-no')) kind = Pat.None;
   else if (h('boomslang')) kind = Pat.None;
-  else if (h('orca')) { kind = Pat.Saddle; scale = 0.45; col = '#14171c'; }
+  else if (h('orca')) kind = Pat.None;
   else if (id === 'malayan-tapir') { kind = Pat.Saddle; col = '#efebe3'; }
   else if (id === 'honey-badger') { kind = Pat.Saddle; scale = 0.35; col = '#dcd8cf'; }
   else if (h('armadillo', 'pangolin')) { kind = Pat.Rings; scale = 0.5; col = shade(c1, 0.55); }
@@ -94,6 +104,7 @@ export function paramsFor(sp: Look): Params {
   const [c1, c2] = sp.colours;
   const model = modelFor(id, sh);
   const pattern = patternFor(id, c1, c2);
+  if (id === 'clownfish') { pattern.kind = 13; pattern.col = '#fbf7ee'; pattern.scale = 0.62 * SIZE_PX[Math.max(0, Math.min(3, sp.size - 1))]; }
   const light = mixc(c1, '#fff4dc', 0.5);
   const skin = SKIN.has(sh) && !/woolly|mammoth|mastodon|sumatran/.test(id), scaly = SCALY.has(sh), slick = SLICK.has(sh), feather = FEATHER.has(sh);
   const surf = feather ? Surf.Feathers : skin ? Surf.Skin : scaly ? Surf.Scales : slick ? Surf.Smooth : Surf.Fur;
@@ -186,5 +197,6 @@ function heroMats(id: string, mats: MatDef[], c1: string, c2: string): void {
     const k = id.replace('-penguin', '');
     if (bill[k]) mats[2] = fur(mats[2], bill[k]);
   }
+  applyPalette(id, mats);
   void c1; void c2;
 }
