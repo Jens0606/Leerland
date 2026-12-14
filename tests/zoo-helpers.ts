@@ -46,7 +46,7 @@ export function animals(z: Zoo, sp: string, n: number, x: number, y: number): vo
 export function smallZoo(): Zoo {
   const z = rich();
   enclosure(z, 1, 1, 9, 7, 'savanna');
-  furnish(z, 2, 2, ['log-hollow', 'pond']);
+  furnish(z, 2, 2, ['log-hollow', 'pond', 'tree-acacia', 'log', 'ball']);
   animals(z, 'plains-zebra', 3, 3, 5);
   paint(z, { type: 'path', kind: 'stone' }, [[5, 8], [5, 9], [4, 8], [3, 8], [6, 8], [7, 8]]);
   furnish(z, 8, 9, ['toilets', 'bench', 'stall-burger']);

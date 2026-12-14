@@ -2,6 +2,7 @@
 // The screen shows the hint in a speech bubble and reads it aloud. Rules: at most one hint every two minutes of play (counted in the zoo's
 // own time, so a paused zoo or a child who is away gets none), and the same hint is never given twice in a row.
 import { speciesOf } from './data';
+import { PLAY_OK } from './habitat';
 import { ITEM } from './catalogue';
 import { openAt, phaseOf, shutAt } from './hours';
 import { layoutOf } from './layout';
@@ -10,9 +11,9 @@ import { nextGoals } from './goals';
 import type { Zoo } from './types';
 import type { MK_SAY } from './text-mk';
 
-export type HintId = 'hello' | 'noAnimals' | 'noPath' | 'noToilet' | 'noFood' | 'sick' | 'hungry' | 'sad' | 'litter' | 'pricey' | 'lowMoney' | 'closing' | 'goals' | 'stars' | 'nothing';
+export type HintId = 'hello' | 'noAnimals' | 'noPath' | 'needHome' | 'noToilet' | 'noFood' | 'sick' | 'hungry' | 'sad' | 'litter' | 'pricey' | 'lowMoney' | 'closing' | 'goals' | 'stars' | 'nothing';
 export const HINT_TEXT: Record<HintId, keyof typeof MK_SAY> = {
-  hello: 'mkHello', noAnimals: 'mkNoAnimals', noPath: 'mkNoPath', noToilet: 'mkNoToilet', noFood: 'mkNoFood', sick: 'mkSick', hungry: 'mkHungry', sad: 'mkSad', litter: 'mkLitter',
+  hello: 'mkHello', noAnimals: 'mkNoAnimals', noPath: 'mkNoPath', needHome: 'mkNeedHome', noToilet: 'mkNoToilet', noFood: 'mkNoFood', sick: 'mkSick', hungry: 'mkHungry', sad: 'mkSad', litter: 'mkLitter',
   pricey: 'mkPricey', lowMoney: 'mkLowMoney', closing: 'mkClosing', goals: 'mkGoals', stars: 'mkStars', nothing: 'mkNothing',
 };
 export const HINT_IDS = Object.keys(HINT_TEXT) as HintId[];
@@ -41,6 +42,8 @@ export function fitting(zoo: Zoo, an: Analysis, n = 0): HintId[] {
   // an enclosure with animals that no path touches: guests walk only on paths, so nobody can see them
   const L = layoutOf(zoo);
   if (L.exhibits.some((e) => an.byEx.get(e.id)?.length && !(L.views.get(e.id)?.length))) out.push('noPath');
+  // an animal whose pen still lacks water, a shelter, shade or something to play with (the pen card ticks them off)
+  if (zoo.animals.some((a) => { const n = an.needs.get(a.id); return n && (!n.water || !n.shelter || !n.shade || n.enrich < PLAY_OK); })) out.push('needHome');
   if (zoo.animals.length && !has(zoo, 'toilet')) out.push('noToilet');
   if (zoo.animals.length && !has(zoo, 'food', 'snack', 'drink', 'restaurant')) out.push('noFood');
   if (zoo.animals.some((a) => a.ill) && !zoo.staff.some((s) => s.kind === 'vet')) out.push('sick');

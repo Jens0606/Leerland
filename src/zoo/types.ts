@@ -87,6 +87,8 @@ export interface Placed {
   /** the top (north) corner tile of its footprint */
   x: number;
   y: number;
+  /** turned the other way (the picture mirrored, so a w by h thing takes h by w tiles and its door faces the other side) */
+  f?: boolean;
 }
 
 export interface ZooAnimal {

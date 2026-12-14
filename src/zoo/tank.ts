@@ -4,7 +4,7 @@
 // layers, live animals and bubbles) and the hooks that render.ts calls. The drawing of the glass itself is art/tank-art.ts, where the
 // animals swim is tank-swim.ts.
 import { TH, TW, toIso } from '../farm/iso';
-import { ITEM, type Item } from './catalogue';
+import { ITEM, sizeOf, type Item } from './catalogue';
 import { speciesOf } from './data';
 import { idx, inside, key, type Exhibit, type Layout } from './layout';
 import { sprite, stamp } from './sprites';
@@ -350,14 +350,15 @@ function pushTank(drawn: Piece[], g: CanvasRenderingContext2D, env: TankEnv, s: 
     const def = ITEM.get(it.kind);
     if (!def) continue;
     const onLedge = tk.ledgeKeys.has(key(it.x, it.y));
-    drawn.push({ d: it.x + def.w + it.y + def.h - 1.1 + (onLedge ? 0.1 : 0), f: () => {
+    const fp = sizeOf(def, it);
+    drawn.push({ d: it.x + fp.w + it.y + fp.h - 1.1 + (onLedge ? 0.1 : 0), f: () => {
       const lift = onLedge ? tk.ledgeZ : tk.base;
       g.save();
       g.translate(0, -lift);
       env.thing(g, def, it.x, it.y, t);
       g.restore();
       if (s.selected?.type === 'item' && s.selected.id === it.id) {
-        const c = toIso(it.x + def.w / 2, it.y + def.h / 2);
+        const c = toIso(it.x + fp.w / 2, it.y + fp.h / 2);
         env.ring(g, c.x, c.y - lift, 14 + def.w * 10, '#ffeb3b');
       }
     } });

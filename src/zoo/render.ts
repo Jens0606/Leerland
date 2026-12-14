@@ -11,7 +11,7 @@ import {
 } from './artapi';
 import { drawBadge, gateStyleOf, pathArtOf, tintDecor, tintPath } from './brand-draw';
 import { logoHex, themeOf } from './brand';
-import { FENCE, ITEM, type Item } from './catalogue';
+import { FENCE, ITEM, sizeOf, type Item } from './catalogue';
 import { speciesOf } from './data';
 import { seasonOf, type Weather } from './day';
 import { ENTRANCE, key, type Layout } from './layout';
@@ -27,7 +27,7 @@ import {
   silhouette, splash, steam, sunAt, type Sun,
 } from './gfx';
 import { drawGround, outsideKind, waterLive } from './gfx-ground';
-import { cliffPiece, sceneryPieces } from './scenery';
+import { sceneryPieces } from './scenery';
 import { WET } from './art/animal-kit';
 import { glowAtNight, glowTank, inTank, pushTanks, tanksOf, type TankEnv } from './tank';
 import type { PathKind, Species, StaffKind, Terrain, Thought, VisitorLook, Zoo } from './types';
@@ -50,7 +50,7 @@ export interface Scene {
   t: number;
   selected: Selection | null;
   /** a thing or animal being placed */
-  ghost: { x: number; y: number; w: number; h: number; ok: boolean; kind?: string } | null;
+  ghost: { x: number; y: number; w: number; h: number; ok: boolean; kind?: string; turned?: boolean } | null;
   /** tiles that a brush is about to change */
   preview: { tiles: Array<[number, number]>; ok: boolean } | null;
   /** blocks of land that can be bought, while choosing land */
@@ -201,7 +201,22 @@ function fitted(g: CanvasRenderingContext2D, k: string, size: number, max: numbe
 }
 
 /** A thing standing with the top corner of its footprint at tile (x, y). Trees and bushes sway a little in the wind. */
-function drawThing(g: CanvasRenderingContext2D, def: Item, x: number, y: number, t: number, id = 0, zoo?: Zoo): void {
+function drawThing(g: CanvasRenderingContext2D, def: Item, x: number, y: number, t: number, id = 0, zoo?: Zoo, turned = false): void {
+  if (turned) {
+    // turned the other way: the picture mirrored about the middle of the (swapped) footprint
+    const fp = sizeOf(def, { f: true });
+    const cx = x + fp.w / 2;
+    const cy = y + fp.h / 2;
+    const c = toIso(cx, cy);
+    g.save();
+    g.translate(c.x, 0);
+    g.scale(-1, 1);
+    g.translate(-c.x, 0);
+    drawThing(g, def, cx - def.w / 2, cy - def.h / 2, t, id, zoo && def.tag === 'sign' ? undefined : zoo);
+    g.restore();
+    if (zoo && def.tag === 'sign') { const p = toIso(x, y); drawBadge(g, zoo, p.x, p.y + TH / 2 - 36, 6, drawAnimalPicture); }
+    return;
+  }
   const p = toIso(x, y);
   const sp = itemSprite(def, zoo);
   const sway = sp && fancy() && def.tag === 'tree';
@@ -221,11 +236,13 @@ function drawThing(g: CanvasRenderingContext2D, def: Item, x: number, y: number,
 }
 
 /** The soft occlusion under a thing and the shadow it casts (long in the morning and evening, short at noon). */
-function thingShadow(g: CanvasRenderingContext2D, def: Item, x: number, y: number, sun: Sun): void {
-  const p = toIso(x, y);
+function thingShadow(g: CanvasRenderingContext2D, def: Item, x: number, y: number, sun: Sun, turned = false): void {
+  const fp = sizeOf(def, { f: turned });
   const flat = def.tag === 'sign' || def.tag === 'bin' || def.tag === 'bench';
-  ambientOcclusion(g, p.x, p.y, def.w, def.h, def.building ? 1 : flat ? 0.5 : 0.8);
+  ambientOcclusion(g, toIso(x, y).x, toIso(x, y).y, fp.w, fp.h, def.building ? 1 : flat ? 0.5 : 0.8);
   if (!fancy() || flat) return;
+  // (a turned thing casts the shadow of its first picture from the middle of its tiles: close enough for a soft shadow)
+  const p = turned ? toIso(x + fp.w / 2 - def.w / 2, y + fp.h / 2 - def.h / 2) : toIso(x, y);
   const k = `item:${def.id}`;
   const draw = (gg: CanvasRenderingContext2D, t: number) => (def.building ? drawBuilding(gg, def.id, 0, 0, 1, t) : drawDecor(gg, def.id, 0, 0, 1, t));
   const sp = cropped(k, draw);
@@ -240,19 +257,20 @@ const nextPuff = new Map<number, number>();
 /** The little maps of timers are emptied when they grow (guests come and go all day). */
 const trim = (m: Map<number, unknown>): void => { if (m.size > 800) m.clear(); };
 /** Small life of a thing: steam over a food stall, a splash at a fountain. */
-function thingLife(def: Item, it: { id: number; x: number; y: number }, t: number): void {
+function thingLife(def: Item, it: { id: number; x: number; y: number; f?: boolean }, t: number): void {
+  const fp = sizeOf(def, it);
   if (!fancy()) return;
   if (def.tag === 'food' || def.tag === 'restaurant' || def.tag === 'snack') {
     const due = nextPuff.get(it.id) ?? 0;
     if (t < due) return;
     nextPuff.set(it.id, t + 0.45 + Math.random() * 0.35);
-    const c = toIso(it.x + def.w / 2, it.y + def.h / 2);
+    const c = toIso(it.x + fp.w / 2, it.y + fp.h / 2);
     steam(c.x + 2, c.y - (def.building ? 24 : 18), 6);
   } else if (def.tag === 'fountain') {
     const due = nextPuff.get(it.id) ?? 0;
     if (t < due) return;
     nextPuff.set(it.id, t + 0.7 + Math.random() * 0.6);
-    const c = toIso(it.x + def.w / 2, it.y + def.h / 2);
+    const c = toIso(it.x + fp.w / 2, it.y + fp.h / 2);
     splash(c.x + (Math.random() - 0.5) * 10, c.y + 2);
   }
 }
@@ -546,6 +564,8 @@ export function renderZoo(g: CanvasRenderingContext2D, s: Scene, dpr: number): v
   const owned = new Set(zoo.land);
   const isOwned = (x: number, y: number) => owned.has(`${Math.floor(x / 12)},${Math.floor(y / 12)}`);
   const far = s.far;
+  const gateDt = Math.max(0, Math.min(0.1, s.t - gateClock));
+  gateClock = s.t;
   const tks = tanksOf(zoo, L);
 
   // land for sale: a lighter patch with a price
@@ -589,14 +609,13 @@ export function renderZoo(g: CanvasRenderingContext2D, s: Scene, dpr: number): v
         if (!isOwned(x + 1, y)) edges.push([x + 1, y, x + 1, y + 1, false]);
         if (!isOwned(x, y + 1)) edges.push([x, y + 1, x + 1, y + 1, false]);
         for (const [ax, ay, bx, by, back] of edges) {
+          // the way in: no wall across the gate (the totems of the gate stand at the ends of the wall, which runs on from there)
+          if (ay === ENTRANCE.y + 1 && by === ay && ax >= ENTRANCE.x - 1 && ax <= ENTRANCE.x + 1) continue;
           const a = toIso(ax, ay);
           const b = toIso(bx, by);
-          if (!back && !far && !(Math.abs(ax - ENTRANCE.x) <= 3 && Math.abs(ay - (ENTRANCE.y + 1)) <= 1)) {
-            const sa = a;
-            const sb = b;
-            drawn.push({ d: ax + ay + bx + by + 0.15, f: () => cliffPiece(g, sa, sb, (ax * 7 + ay * 13) & 7) });
-          }
-          drawn.push({ d: ax + ay + bx + by - (back ? 4 : 0) + 0.2, f: () => wallPiece(g, a, b, back, sun) });
+          // (the two pieces beside the gate are drawn before it, so that the totem stands in front of the wall's end)
+          const atGate = ay === ENTRANCE.y + 1 && by === ay && (ax === ENTRANCE.x - 2 || ax === ENTRANCE.x + 2);
+          drawn.push({ d: atGate ? ENTRANCE.x + ENTRANCE.y + 1.5 : ax + ay + bx + by - (back ? 4 : 0) + 0.2, f: () => wallPiece(g, a, b, back, sun) });
         }
       }
     }
@@ -655,12 +674,23 @@ export function renderZoo(g: CanvasRenderingContext2D, s: Scene, dpr: number): v
         return;
       }
       if (f.gate) {
-        // a gate: two posts and a bar over the opening, and the fence goes on at both sides
-        const along: Array<[number, number]> = hasL || hasR ? [[0.5, 0], [-0.5, 0]] : [[0, 0.5], [0, -0.5]];
-        const pts = along.map(([dx, dy]) => toIso(fx + 0.5 + dx, fy + 0.5 + dy));
+        // a gate: two posts and a leaf that swings open for the staff, and the fence goes on at both sides
+        const alongX = hasL || hasR;
+        const nb = alongX ? [[fx, fy - 1], [fx, fy + 1]] : [[fx - 1, fy], [fx + 1, fy]];
+        const onGrounds = (q: number[]) => { const j = (q[1] - L.minY) * L.w + (q[0] - L.minX); return q[0] >= L.minX && q[1] >= L.minY && q[0] < L.minX + L.w && q[1] < L.minY + L.h && L.grounds[j] === 1; };
+        const side: 1 | -1 = onGrounds(nb[1]) ? 1 : onGrounds(nb[0]) ? -1 : 1;
+        const inner = onGrounds(nb[0]) ? nb[1] : nb[0];
+        const ex = inner[0] >= L.minX && inner[1] >= L.minY && inner[0] < L.minX + L.w && inner[1] < L.minY + L.h ? L.ex[(inner[1] - L.minY) * L.w + (inner[0] - L.minX)] : -1;
+        // someone from the staff close by opens it
+        let want = 0;
+        for (const m of zoo.staff) if (!m.off && Math.abs(m.x - (fx + 0.5)) < 1.7 && Math.abs(m.y - (fy + 0.5)) < 1.7) { want = 1; break; }
+        const gk = key(fx, fy);
+        const cur = gateAmt.get(gk) ?? 0;
+        const amt = cur + (want - cur) * Math.min(1, gateDt * 5);
+        gateAmt.set(gk, Math.abs(amt - want) < 0.02 ? want : amt);
         fenceShade(g, c, hasR, hasD, info.tall, sun);
-        gateFrame(g, pts[0], pts[1], info.tall);
         if (hasR || hasD) fenceLines(g, art, c, hasR && !zoo.fences[key(fx + 1, fy)]?.gate, hasD && !zoo.fences[key(fx, fy + 1)]?.gate, false);
+        drawGate(g, f.k === 'mesh' ? 'mesh' : f.k, info.tall, fx, fy, alongX, side, gateAmt.get(gk) ?? 0, cam.zoom >= 0.8 && ex >= 0 ? ex + 1 : 0);
         return;
       }
       fenceShade(g, c, hasR, hasD, info.tall, sun);
@@ -671,13 +701,14 @@ export function renderZoo(g: CanvasRenderingContext2D, s: Scene, dpr: number): v
   for (const it of zoo.items) {
     const def = ITEM.get(it.kind);
     if (!def) continue;
-    if (it.x > v.x1 || it.y > v.y1 || it.x + def.w < v.x0 - 2 || it.y + def.h < v.y0 - 4) continue;
+    const fp = sizeOf(def, it);
+    if (it.x > v.x1 || it.y > v.y1 || it.x + fp.w < v.x0 - 2 || it.y + fp.h < v.y0 - 4) continue;
     if (tks.items.has(it.id)) continue; // coral and the like inside a tank are drawn in the water
-    drawn.push({ d: it.x + def.w + it.y + def.h - 1.1, f: () => {
-      if (!far) thingShadow(g, def, it.x, it.y, sun);
-      drawThing(g, def, it.x, it.y, s.t, it.id, zoo);
+    drawn.push({ d: it.x + fp.w + it.y + fp.h - 1.1, f: () => {
+      if (!far) thingShadow(g, def, it.x, it.y, sun, Boolean(it.f));
+      drawThing(g, def, it.x, it.y, s.t, it.id, zoo, Boolean(it.f));
       if (!far) thingLife(def, it, s.t);
-      if (s.selected?.type === 'item' && s.selected.id === it.id) outline(g, it.x, it.y, def.w, def.h, '#ffeb3b');
+      if (s.selected?.type === 'item' && s.selected.id === it.id) outline(g, it.x, it.y, fp.w, fp.h, '#ffeb3b');
     } });
   }
   // the gate of the zoo
@@ -817,7 +848,7 @@ export function renderZoo(g: CanvasRenderingContext2D, s: Scene, dpr: number): v
     const def = s.ghost.kind ? ITEM.get(s.ghost.kind) : undefined;
     if (def && !far) {
       g.globalAlpha = 0.7;
-      drawThing(g, def, s.ghost.x, s.ghost.y, s.t, 0, zoo);
+      drawThing(g, def, s.ghost.x, s.ghost.y, s.t, 0, zoo, Boolean(s.ghost.turned));
       g.globalAlpha = 1;
     }
     outline(g, s.ghost.x, s.ghost.y, s.ghost.w, s.ghost.h, s.ghost.ok ? '#43a047' : '#e53935', true);
@@ -906,7 +937,8 @@ export function renderZoo(g: CanvasRenderingContext2D, s: Scene, dpr: number): v
       if (!def) continue;
       const lamp = def.tag === 'lamp';
       if (!lamp && !(fancy() && def.building && na > 0.2)) continue;
-      const c = toIso(it.x + def.w / 2, it.y + def.h / 2);
+      const fp = sizeOf(def, it);
+      const c = toIso(it.x + fp.w / 2, it.y + fp.h / 2);
       const sx = (c.x - cam.x) * cam.zoom + size.w / 2;
       const sy = (c.y - cam.y) * cam.zoom + size.h / 2;
       if (sx < -140 || sy < -140 || sx > size.w + 140 || sy > size.h + 140) continue;
@@ -1041,50 +1073,104 @@ function wallPiece(g: CanvasRenderingContext2D, a: { x: number; y: number }, b: 
   g.stroke();
 }
 
-/** A gate in a fence: two thick posts with round caps, a top rail and a door leaf standing a little open, between two points on the ground. */
-function gateFrame(g: CanvasRenderingContext2D, a: { x: number; y: number }, b: { x: number; y: number }, tall: number): void {
-  const posts = Math.max(20, Math.min(32, tall + 4));
+/** How far each pen gate is open, 0 (shut) to 1 (wide), eased from frame to frame. */
+const gateAmt = new Map<string, number>();
+let gateClock = 0;
+
+/**
+ * A gate in a pen fence: two posts in the style of the fence (stone pillars, wooden posts, steel posts), a leaf hinged on one post
+ * that is shut unless someone from the staff (a keeper, a vet) is at it, then swings open towards the zoo grounds, a latch and lock on
+ * the free side and the number of the pen on a little plate. `along` is true when the fence runs along x (the opening is crossed along y).
+ */
+function drawGate(g: CanvasRenderingContext2D, kind: string, tall: number, fx: number, fy: number, along: boolean, swing: 1 | -1, open: number, num: number): void {
+  const A: [number, number] = along ? [fx, fy + 0.5] : [fx + 0.5, fy];
+  const dir: [number, number] = along ? [1, 0] : [0, 1];
+  const perp: [number, number] = along ? [0, swing] : [swing, 0];
+  const post = Math.max(22, Math.min(34, tall + 8));
+  const hi = post - 5;
+  const pt = (u: number, v: number, z: number): { x: number; y: number } => {
+    const q = toIso(A[0] + dir[0] * u + perp[0] * v, A[1] + dir[1] * u + perp[1] * v);
+    return { x: q.x, y: q.y - z };
+  };
+  const th = open * 1.25;
+  const len = 0.84;
+  const e0 = pt(Math.cos(th) * len, Math.sin(th) * len, 0);
+  const e1 = pt(Math.cos(th) * len, Math.sin(th) * len, hi);
+  const h0 = pt(0, 0, 0);
+  const h1 = pt(0, 0, hi);
+  const b0 = pt(1, 0, 0);
   g.save();
   g.lineCap = 'round';
-  // the door leaf: rails and a brace, hinged on the first post and swung out a little
-  const dx = b.x - a.x;
-  const dy = b.y - a.y;
-  const open = 0.2;
-  const lx = a.x + dx * 0.9;
-  const ly = a.y + dy * 0.9 + 6 * open * 10;
-  g.strokeStyle = 'rgba(30,36,20,0.18)';
-  g.lineWidth = 5;
-  g.beginPath(); g.moveTo(a.x, a.y + 1); g.lineTo(b.x, b.y + 1); g.stroke();
-  g.strokeStyle = '#c98f2e';
-  g.lineWidth = 2.2;
-  for (const f of [0.22, 0.52, 0.82]) {
-    g.beginPath();
-    g.moveTo(a.x, a.y - posts * f);
-    g.lineTo(a.x + (lx - a.x) * 0.95, a.y - posts * f + (ly - a.y) * 0.95 - 0 * f);
-    g.stroke();
+  g.lineJoin = 'round';
+  // the shade on the ground under the leaf and the posts
+  g.strokeStyle = 'rgba(30,36,20,0.2)';
+  g.lineWidth = 4;
+  g.beginPath(); g.moveTo(h0.x, h0.y + 1); g.lineTo(e0.x, e0.y + 1); g.stroke();
+  const pillar = (p: { x: number; y: number }): void => {
+    if (kind === 'stone') {
+      g.fillStyle = '#a9a396'; g.fillRect(p.x - 4, p.y - post, 8, post);
+      g.fillStyle = '#cfc9bb'; g.fillRect(p.x - 4, p.y - post, 3, post);
+      g.fillStyle = '#6f6a5f'; g.fillRect(p.x + 2, p.y - post, 2, post);
+      g.fillStyle = '#ddd7c8'; g.fillRect(p.x - 5.5, p.y - post - 3, 11, 3.5);
+      g.strokeStyle = '#7b756a'; g.lineWidth = 0.7; g.strokeRect(p.x - 4, p.y - post, 8, post);
+    } else if (kind === 'wood') {
+      g.strokeStyle = '#8a5a22'; g.lineWidth = 5.5; g.beginPath(); g.moveTo(p.x, p.y); g.lineTo(p.x, p.y - post); g.stroke();
+      g.strokeStyle = '#c98f40'; g.lineWidth = 2; g.beginPath(); g.moveTo(p.x - 1.2, p.y - 1); g.lineTo(p.x - 1.2, p.y - post + 1); g.stroke();
+      g.fillStyle = '#d9a550'; g.beginPath(); g.arc(p.x, p.y - post - 1, 3.4, 0, Math.PI * 2); g.fill();
+    } else {
+      g.strokeStyle = '#5c6772'; g.lineWidth = 4.6; g.beginPath(); g.moveTo(p.x, p.y); g.lineTo(p.x, p.y - post); g.stroke();
+      g.strokeStyle = '#a9b6c2'; g.lineWidth = 1.6; g.beginPath(); g.moveTo(p.x - 1, p.y - 1); g.lineTo(p.x - 1, p.y - post + 1); g.stroke();
+      g.fillStyle = '#3c454e'; g.beginPath(); g.arc(p.x, p.y - post - 1, 3, 0, Math.PI * 2); g.fill();
+    }
+  };
+  // the far post first, then the leaf, then the near post, so that a leaf swung towards the viewer does not hide its own hinge
+  const farFirst = b0.y <= h0.y;
+  if (farFirst) pillar(b0); else pillar(h0);
+  // the leaf: a panel between the hinge and the free end
+  const quad = (): void => { g.beginPath(); g.moveTo(h0.x, h0.y - 2); g.lineTo(e0.x, e0.y - 2); g.lineTo(e1.x, e1.y); g.lineTo(h1.x, h1.y); g.closePath(); };
+  const mid = (t: number, z0: number, z1: number): [{ x: number; y: number }, { x: number; y: number }] => [
+    { x: h0.x + (e0.x - h0.x) * t, y: h0.y - z0 + (e0.y - h0.y) * t }, { x: h0.x + (e0.x - h0.x) * t, y: h0.y - z1 + (e0.y - h0.y) * t }];
+  const rail = (z: number, col: string, w: number): void => {
+    g.strokeStyle = col; g.lineWidth = w; g.beginPath(); g.moveTo(h0.x, h0.y - z); g.lineTo(e0.x, e0.y - z); g.stroke();
+  };
+  if (kind === 'wood') {
+    quad(); g.fillStyle = '#b98a50'; g.fill();
+    g.strokeStyle = '#8a5f2c'; g.lineWidth = 0.9;
+    for (let i = 1; i < 6; i++) { const [p, q] = mid(i / 6, 2, hi); g.beginPath(); g.moveTo(p.x, p.y); g.lineTo(q.x, q.y); g.stroke(); }
+    rail(5, '#e0a851', 2.2); rail(hi - 3, '#e0a851', 2.2);
+    g.strokeStyle = '#8a5f2c'; g.lineWidth = 1.7; g.beginPath(); g.moveTo(h0.x, h0.y - 4); g.lineTo(e0.x, e0.y - hi + 3); g.stroke();
+    quad(); g.strokeStyle = '#6a4519'; g.lineWidth = 1; g.stroke();
+  } else if (kind === 'stone') {
+    quad(); g.fillStyle = 'rgba(40,46,52,0.18)'; g.fill();
+    g.strokeStyle = '#2f353b'; g.lineWidth = 1.2;
+    for (let i = 0; i <= 6; i++) { const [p, q] = mid(i / 6, 1, hi); g.beginPath(); g.moveTo(p.x, p.y); g.lineTo(q.x, q.y); g.stroke(); }
+    rail(4, '#2f353b', 2.4); rail(hi - 2, '#2f353b', 2.4);
+  } else if (kind === 'glass') {
+    quad(); g.fillStyle = 'rgba(191,230,245,0.42)'; g.fill();
+    quad(); g.strokeStyle = '#7e96a6'; g.lineWidth = 1.6; g.stroke();
+    rail(hi / 2, 'rgba(255,255,255,0.7)', 1);
+  } else {
+    // wire and mesh: a steel frame with a net across it
+    quad(); g.fillStyle = 'rgba(170,182,194,0.2)'; g.fill();
+    g.strokeStyle = 'rgba(110,124,138,0.75)'; g.lineWidth = 0.7;
+    for (let i = 1; i < 6; i++) { const [p, q] = mid(i / 6, 2, hi); g.beginPath(); g.moveTo(p.x, p.y); g.lineTo(q.x, q.y); g.stroke(); }
+    for (let k = 1; k < 4; k++) rail((hi * k) / 4, 'rgba(110,124,138,0.75)', 0.7);
+    quad(); g.strokeStyle = '#6d7985'; g.lineWidth = 1.6; g.stroke();
   }
-  g.strokeStyle = '#a56f22';
-  g.lineWidth = 1.5;
-  g.beginPath(); g.moveTo(a.x, a.y - 2); g.lineTo(a.x + (lx - a.x) * 0.95, a.y - posts * 0.82 + (ly - a.y) * 0.95); g.stroke();
-  // top rail over the opening
-  g.strokeStyle = '#e0a83e';
-  g.lineWidth = 3.2;
-  g.beginPath(); g.moveTo(a.x, a.y - posts - 1); g.lineTo(b.x, b.y - posts - 1); g.stroke();
-  g.strokeStyle = '#f6d27a';
-  g.lineWidth = 1;
-  g.beginPath(); g.moveTo(a.x, a.y - posts - 2); g.lineTo(b.x, b.y - posts - 2); g.stroke();
-  // the two posts, lit on the left, with a round cap
-  for (const p of [a, b]) {
-    g.strokeStyle = '#a8731f';
-    g.lineWidth = 5;
-    g.beginPath(); g.moveTo(p.x, p.y); g.lineTo(p.x, p.y - posts); g.stroke();
-    g.strokeStyle = '#e2ac48';
-    g.lineWidth = 2;
-    g.beginPath(); g.moveTo(p.x - 1, p.y - 1); g.lineTo(p.x - 1, p.y - posts + 1); g.stroke();
-    g.fillStyle = '#f0c25e';
-    g.beginPath(); g.arc(p.x, p.y - posts - 1.5, 3.2, 0, Math.PI * 2); g.fill();
-    g.fillStyle = 'rgba(255,255,255,0.55)';
-    g.beginPath(); g.arc(p.x - 1, p.y - posts - 2.6, 1.1, 0, Math.PI * 2); g.fill();
+  // the latch (a bolt across to the post) and a small gold lock on the free end
+  const lk = mid(1, hi * 0.5, hi * 0.5)[0];
+  g.fillStyle = '#2d2a27'; g.fillRect(lk.x - 2.5, lk.y - 2, 5, 3.6);
+  g.fillStyle = '#f2c14e'; g.beginPath(); g.arc(lk.x, lk.y - 0.2, 1.3, 0, Math.PI * 2); g.fill();
+  if (open < 0.3) { g.strokeStyle = '#2d2a27'; g.lineWidth = 1.4; g.beginPath(); g.moveTo(lk.x, lk.y); g.lineTo(b0.x, lk.y); g.stroke(); }
+  if (farFirst) pillar(h0); else pillar(b0);
+  // the number of the pen on a little plate on the free post
+  if (num > 0) {
+    const px = b0.x; const py = b0.y - post - 9;
+    g.fillStyle = '#f4ead0'; g.fillRect(px - 5.5, py - 4, 11, 8);
+    g.strokeStyle = '#6a4a22'; g.lineWidth = 0.9; g.strokeRect(px - 5.5, py - 4, 11, 8);
+    g.fillStyle = '#4a2f12'; g.font = 'bold 7px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillText(String(num), px, py + 0.5);
+    g.textAlign = 'left'; g.textBaseline = 'alphabetic';
   }
   g.restore();
 }
@@ -1196,7 +1282,13 @@ export function drawFencePicture(g: CanvasRenderingContext2D, kind: string, size
     }
     drawFenceBack(gg, art, 0, 0, 1, { n: true });
     drawFenceBack(gg, art, 64, 32, 1, { n: true });
-    if (gate) gateFrame(gg, { x: 32, y: 16 }, { x: 64, y: 32 }, tall);
+    if (gate) {
+      const o = toIso(0, 0.5);
+      gg.save();
+      gg.translate(32 - o.x, 16 - o.y);
+      drawGate(gg, art === 'aviary' ? 'mesh' : kind, tall, 0, 0, true, 1, 0.5, 0);
+      gg.restore();
+    }
     else drawFenceBack(gg, art, 32, 16, 1, { n: true });
   });
 }

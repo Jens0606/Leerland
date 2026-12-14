@@ -1,6 +1,6 @@
 // What the child can do to the zoo: build, buy, hire, sell, erase. Each action checks the rules and
 // the dollars, changes the zoo and hands back a way to undo it. Pure (no screen).
-import { BLOCK, FENCE, GATE_FACTOR, GROUND, ITEM, PATH, PLAN, PLAN_MAX, RESEARCH_FACTOR, SELL_BACK, BABY_SELL, STAFF, landPrice } from './catalogue';
+import { BLOCK, FENCE, GATE_FACTOR, GROUND, ITEM, PATH, PLAN, PLAN_MAX, RESEARCH_FACTOR, SELL_BACK, BABY_SELL, STAFF, landPrice, sizeOf } from './catalogue';
 import { speciesOf } from './data';
 import { canStandOn } from './habitat';
 import { ENTRANCE, idx, inside, isOwned, key, layoutOf, unkey } from './layout';
@@ -207,7 +207,8 @@ export function paint(zoo: Zoo, b: Brush, tiles: ReadonlyArray<[number, number]>
           const it = c.item;
           const def = ITEM.get(it.kind);
           let free = Boolean(def);
-          for (let dy = 0; def && dy < def.h; dy++) for (let dx = 0; dx < def.w; dx++) if (coveredBy(zoo, it.x + dx, it.y + dy) || zoo.fences[key(it.x + dx, it.y + dy)]) free = false;
+          const fp = def ? sizeOf(def, it) : { w: 0, h: 0 };
+          for (let dy = 0; def && dy < fp.h; dy++) for (let dx = 0; dx < fp.w; dx++) if (coveredBy(zoo, it.x + dx, it.y + dy) || zoo.fences[key(it.x + dx, it.y + dy)]) free = false;
           if (!free) continue;
           zoo.items.push(it);
         } else if (b.type === 'erase') setLayer(zoo, c.k, c.before);
@@ -228,19 +229,20 @@ export function paint(zoo: Zoo, b: Brush, tiles: ReadonlyArray<[number, number]>
 }
 
 /** Whether a thing of this kind fits with its top corner on (x, y). */
-export function canPlace(zoo: Zoo, kind: string, x: number, y: number): Why | null {
+export function canPlace(zoo: Zoo, kind: string, x: number, y: number, f = false, ignore = 0): Why | null {
   const def = ITEM.get(kind);
   if (!def) return 'unknown';
   const L = layoutOf(zoo);
   let region = -9;
-  for (let dy = 0; dy < def.h; dy++) for (let dx = 0; dx < def.w; dx++) {
+  const fp = sizeOf(def, { f });
+  for (let dy = 0; dy < fp.h; dy++) for (let dx = 0; dx < fp.w; dx++) {
     const tx = x + dx;
     const ty = y + dy;
     if (!isOwned(zoo, tx, ty)) return 'outside';
     if (tx === ENTRANCE.x && ty === ENTRANCE.y) return 'entrance';
     const k = key(tx, ty);
     if (zoo.fences[k]) return 'blocked';
-    if (inside(L, tx, ty) && L.cover[idx(L, tx, ty)] >= 0) return 'taken';
+    if (inside(L, tx, ty) && L.cover[idx(L, tx, ty)] >= 0 && zoo.items[L.cover[idx(L, tx, ty)]]?.id !== ignore) return 'taken';
     if (def.solid && zoo.paths[k]) return 'path';
     const g = zoo.ground[k] ?? 'grass';
     if ((g === 'water' || g === 'ocean') && def.tag !== 'water' && !def.wet) return 'blocked';
@@ -251,14 +253,14 @@ export function canPlace(zoo: Zoo, kind: string, x: number, y: number): Why | nu
   return null;
 }
 
-export function place(zoo: Zoo, kind: string, x: number, y: number): Done {
+export function place(zoo: Zoo, kind: string, x: number, y: number, f = false): Done {
   const def = ITEM.get(kind);
   if (!def) return fail('unknown');
   if (!isOpen(zoo, kind, def.stars)) return fail('locked');
-  const why = canPlace(zoo, kind, x, y);
+  const why = canPlace(zoo, kind, x, y, f);
   if (why) return fail(why);
   if (zoo.dollars < def.price) return fail('money');
-  const item = { id: zoo.nextId++, kind, x, y };
+  const item: Placed = { id: zoo.nextId++, kind, x, y, ...(f ? { f: true } : {}) };
   zoo.items.push(item);
   zoo.dollars -= def.price;
   touch(zoo);
@@ -287,9 +289,46 @@ export function removeItem(zoo: Zoo, id: number): Done {
     ok: true, cost: -back,
     undo: () => {
       if (zoo.items.some((o) => o.id === id) || zoo.dollars < back || !def) return false;
-      for (let dy = 0; dy < def.h; dy++) for (let dx = 0; dx < def.w; dx++) if (coveredBy(zoo, it.x + dx, it.y + dy)) return false;
+      const fp = sizeOf(def, it);
+      for (let dy = 0; dy < fp.h; dy++) for (let dx = 0; dx < fp.w; dx++) if (coveredBy(zoo, it.x + dx, it.y + dy)) return false;
       zoo.items.push(it);
       zoo.dollars -= back;
+      touch(zoo);
+      return true;
+    },
+  };
+}
+
+/**
+ * Turns a thing that stands in the zoo the other way (free, no refund): its picture is mirrored, so a thing that is w by h tiles becomes h by w
+ * (turned about its middle, as near as the tiles allow) and its door faces the other side. It is refused (and nothing changes) when it would
+ * then lie on a path, a fence, another thing or land that is not owned; the guests and staff then still use it from the door side.
+ */
+export function rotateItem(zoo: Zoo, id: number): Done {
+  const it = zoo.items.find((o) => o.id === id);
+  if (!it) return fail('nothing');
+  const def = ITEM.get(it.kind);
+  if (!def) return fail('unknown');
+  const was = { x: it.x, y: it.y, f: Boolean(it.f) };
+  const fp = sizeOf(def, it);
+  const to = sizeOf(def, { f: !it.f });
+  // the same middle, as near as the tiles allow
+  const nx = it.x + Math.floor((fp.w - to.w) / 2);
+  const ny = it.y + Math.floor((fp.h - to.h) / 2);
+  const why = canPlace(zoo, it.kind, nx, ny, !it.f, id);
+  if (why) return fail(why);
+  it.x = nx;
+  it.y = ny;
+  if (it.f) delete it.f; else it.f = true;
+  touch(zoo);
+  return {
+    ok: true, cost: 0,
+    undo: () => {
+      const now = zoo.items.find((o) => o.id === id);
+      if (!now || canPlace(zoo, it.kind, was.x, was.y, was.f, id)) return false;
+      now.x = was.x;
+      now.y = was.y;
+      if (was.f) now.f = true; else delete now.f;
       touch(zoo);
       return true;
     },

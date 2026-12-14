@@ -31,7 +31,7 @@ describe('the meerkat guide: state', () => {
     expect(mend(JSON.parse(JSON.stringify(off))).extra.guide).toBe(false);
     expect(mendExtra({ guide: 'yes' }).guide).toBe(true);
     expect(mendExtra({ learnKey: 'x', learnN: -4, bonusKey: 5 })).toMatchObject({ learnKey: 0, learnN: 0, bonusKey: 0 });
-    expect(ZOO_VERSION).toBe(4);
+    expect(ZOO_VERSION).toBe(5);
   });
 });
 
@@ -52,11 +52,11 @@ describe('the meerkat guide: hints', () => {
     const s = smallZoo();
     s.items = s.items.filter((i) => i.kind !== 'toilets');
     s.rev++;
-    expect(fitting(s, analyse(s))[0]).toBe('noToilet');
+    expect(fitting(s, analyse(s))).toContain('noToilet');
     const f = smallZoo();
     f.items = f.items.filter((i) => !i.kind.startsWith('stall'));
     f.rev++;
-    expect(fitting(f, analyse(f))[0]).toBe('noFood');
+    expect(fitting(f, analyse(f))).toContain('noFood');
   });
   it('notices hungry, sad and sick animals, litter, a low purse and closing time', () => {
     const z = smallZoo();

@@ -54,11 +54,11 @@ describe('what a tank is', () => {
     expect(depth(12)).toBeLessThanOrEqual(6);
     expect(depth(12)).toBeGreaterThan(depth(6));
   });
-  it('has a ledge of rock and coral in the tank plan, and every plan fits an ordinary block', () => {
+  it('has a ledge of rock in the tank plan (the sea plants are for the child to place), and every plan fits an ordinary block', () => {
     expect(PLAN.get('tank')).toBeDefined();
     const z = tankZoo(10, 8);
     expect(exOf(z).terrain.rock).toBeGreaterThan(0);
-    expect(exOf(z).items.some((i) => i.kind === 'coral')).toBe(true);
+    expect(exOf(z).items.length).toBe(0);
     const t = tanksOf(z, layoutOf(z)).list[0];
     expect(t.ledge.length).toBeGreaterThan(0);
     expect(t.top).toBeGreaterThan(t.surf);

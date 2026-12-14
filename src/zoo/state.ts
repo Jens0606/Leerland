@@ -3,7 +3,7 @@
 import { getValue, setValue } from '../db';
 import type { Challenge } from '../levels';
 import { validLogo, THEME_IDS, DEFAULT_LOGO } from './brand';
-import { BLOCK, FENCE, ITEM, PATH } from './catalogue';
+import { BLOCK, FENCE, ITEM, PATH, sizeOf } from './catalogue';
 import { speciesOf } from './data';
 import { RETIRED } from './species/retired';
 import { dollarsFor } from './economy';
@@ -13,8 +13,8 @@ import { DAILY_GAME } from '../daily/streak';
 import { ENTRANCE, key } from './layout';
 import type { Terrain, ThemeId, Zoo, ZooStats } from './types';
 
-/** 3: logo, theme, animal book (best happiness), treats; no `seen` and no photos. 2: names, missions, stickers, more records, sickness flag. (Older saves are read and made whole.) */
-export const ZOO_VERSION = 4;
+/** 5: pens are no longer furnished when built (no change to the data: a pen that was furnished keeps its things). 3: logo, theme, animal book (best happiness), treats; no `seen` and no photos. 2: names, missions, stickers, more records, sickness flag. (Older saves are read and made whole.) */
+export const ZOO_VERSION = 5;
 /** What a new zoo starts with. */
 export const START_DOLLARS = 600;
 export const START_PRICE = 2;
@@ -95,7 +95,7 @@ function mendUnsafe(raw: unknown, now: number): Zoo {
     ids.add(top);
     return top++;
   };
-  z.items = arr<Zoo['items'][number]>(r.items).filter((i) => i && typeof i.kind === 'string' && ITEM.has(i.kind) && Number.isFinite(i.x) && Number.isFinite(i.y)).slice(0, MAX.items).map((i) => ({ id: fresh(i.id), kind: i.kind, x: Math.round(i.x), y: Math.round(i.y) }));
+  z.items = arr<Zoo['items'][number]>(r.items).filter((i) => i && typeof i.kind === 'string' && ITEM.has(i.kind) && Number.isFinite(i.x) && Number.isFinite(i.y)).slice(0, MAX.items).map((i) => ({ id: fresh(i.id), kind: i.kind, x: Math.round(i.x), y: Math.round(i.y), ...(i.f ? { f: true } : {}) }));
   z.animals = arr<Zoo['animals'][number]>(r.animals).filter((a) => a && typeof a.sp === 'string' && standIn(a.sp) && Number.isFinite(a.x) && Number.isFinite(a.y)).slice(0, MAX.animals).map((a) => {
     const name = short(a.name, 16);
     return {
@@ -168,7 +168,7 @@ function mendUnsafe(raw: unknown, now: number): Zoo {
 function joinGate(z: Zoo): void {
   const free = (x: number, y: number): boolean => {
     if (z.fences[key(x, y)]) return false;
-    return !z.items.some((i) => { const d = ITEM.get(i.kind); return d?.solid && x >= i.x && x < i.x + d.w && y >= i.y && y < i.y + d.h; });
+    return !z.items.some((i) => { const d = ITEM.get(i.kind); if (!d?.solid) return false; const z2 = sizeOf(d, i); return x >= i.x && x < i.x + z2.w && y >= i.y && y < i.y + z2.h; });
   };
   if (!z.paths[key(ENTRANCE.x, ENTRANCE.y)]) z.paths[key(ENTRANCE.x, ENTRANCE.y)] = 'dirt';
   let touching = false;

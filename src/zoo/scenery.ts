@@ -103,6 +103,9 @@ function pick(list: Array<[string, number]>, r: number): string {
   return list[0][0];
 }
 
+/** Whether enclosures are dressed with trees, rocks and stumps that are only a picture (they were, before pens were built bare). */
+const DRESS_PENS: boolean = false;
+
 interface Prop { x: number; y: number; art: string; v: number; sc: number; flip: boolean }
 let dressed: { rev: number; zoo: Zoo; props: Prop[] } | null = null;
 
@@ -361,8 +364,8 @@ export function sceneryPieces(g: G, o: { zoo: Zoo; L: Layout; px: View; v: View;
       }
     }
   }
-  // the dressing of the enclosures
-  for (const p of dressing(o.zoo, o.L, o.skip)) {
+  // the dressing of the enclosures: off since pens are built bare (the child places the trees, rocks and logs, which then are real things)
+  for (const p of DRESS_PENS ? dressing(o.zoo, o.L, o.skip) : []) {
     if (p.x < o.v.x0 - 2 || p.x > o.v.x1 + 2 || p.y < o.v.y0 - 4 || p.y > o.v.y1 + 2) continue;
     const c = toIso(p.x, p.y);
     if (!onScreen(c, px)) continue;

@@ -3,7 +3,7 @@
 // bills are paid. Pure: `stepZoo(zoo, seconds)` changes the zoo and says what happened.
 // Nothing is ever lost: animals do not die, dollars never go below zero, and the staff just stop
 // working (a gentle strike) when the zoo cannot pay them.
-import { ITEM, SHOW_LENGTH, SHOW_TIMES, canPerform, type Item } from './catalogue';
+import { ITEM, SHOW_LENGTH, SHOW_TIMES, canPerform, sizeOf, type Item } from './catalogue';
 import { speciesOf } from './data';
 import { costsPerDay, factsOf, guestsPerDay, ratingOf, starsOf, worthOf, type Facts } from './economy';
 import { checkGoals } from './goals';
@@ -352,7 +352,7 @@ function useItem(zoo: Zoo, v: ZooVisitor, itemId: number, ev: Ev[]): void {
     zoo.dollars += fee;
     zoo.stats.incomeToday += fee;
     zoo.stats.guestMoney += fee;
-    ev.push({ type: 'money', x: item.x + def.w / 2, y: item.y + def.h / 2, n: fee });
+    ev.push({ type: 'money', x: item.x + sizeOf(def, item).w / 2, y: item.y + sizeOf(def, item).h / 2, n: fee });
   }
   const fx = def.fx;
   if (fx.hunger) v.hunger = clamp(v.hunger + fx.hunger);

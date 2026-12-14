@@ -1,7 +1,7 @@
 // The map of the zoo as the simulation needs it: which tiles can be walked on, which tiles belong
 // to which enclosure, and how to find a way from one tile to another. It is worked out from the
 // saved zoo (paths, fences, things) and kept until the zoo changes (`zoo.rev`). Nothing here is saved.
-import { BLOCK, FENCE, ITEM } from './catalogue';
+import { BLOCK, FENCE, ITEM, sizeOf } from './catalogue';
 import { inFront } from './tank';
 import type { FenceKind, Placed, Terrain, Zoo } from './types';
 
@@ -33,6 +33,8 @@ export interface Exhibit {
   /** water in the enclosure: water tiles, a trough, a pool */
   water: boolean;
   shelters: number;
+  /** trees and bushes inside (shade) */
+  plants: number;
   /** things to enjoy inside: the sum of their appeal */
   enrich: number;
   items: Placed[];
@@ -142,7 +144,8 @@ export function buildLayout(zoo: Zoo): Layout {
   zoo.items.forEach((it, i) => {
     const def = ITEM.get(it.kind);
     if (!def) return;
-    for (let dy = 0; dy < def.h; dy++) for (let dx = 0; dx < def.w; dx++) {
+    const fp = sizeOf(def, it);
+    for (let dy = 0; dy < fp.h; dy++) for (let dx = 0; dx < fp.w; dx++) {
       const x = it.x + dx;
       const y = it.y + dy;
       if (x < minX || y < minY || x >= minX + w || y >= minY + h) continue;
@@ -188,7 +191,7 @@ export function buildLayout(zoo: Zoo): Layout {
       return;
     }
     if (tiles.length < 2) return;
-    const ex: Exhibit = { id: L.exhibits.length, tiles: [], gates: [], open: [], terrain: {}, water: false, shelters: 0, enrich: 0, items: [], fence: {}, weakest: 3, mesh: false, glass: false, meshAll: false, kind: 'open' };
+    const ex: Exhibit = { id: L.exhibits.length, tiles: [], gates: [], open: [], terrain: {}, water: false, shelters: 0, plants: 0, enrich: 0, items: [], fence: {}, weakest: 3, mesh: false, glass: false, meshAll: false, kind: 'open' };
     exOf.set(id, ex.id);
     for (const t of tiles) {
       const x = t % w;
@@ -214,6 +217,7 @@ export function buildLayout(zoo: Zoo): Layout {
     if (!def) return;
     ex.items.push(it);
     if (def.tag === 'shelter') ex.shelters++;
+    else if (def.tag === 'tree' || it.kind.startsWith('bush')) { ex.plants++; ex.enrich += def.appeal; }
     else if (def.tag === 'water') ex.water = true;
     else ex.enrich += def.appeal;
     if (def.tag === 'water') ex.enrich += def.appeal;
@@ -311,14 +315,21 @@ export function buildLayout(zoo: Zoo): Layout {
     const def = ITEM.get(it.kind);
     if (!def) return;
     const spots: Array<[number, number]> = [];
-    for (let y = it.y - 1; y <= it.y + def.h; y++) for (let x = it.x - 1; x <= it.x + def.w; x++) {
-      const ox = x < it.x || x >= it.x + def.w;
-      const oy = y < it.y || y >= it.y + def.h;
+    const fp = sizeOf(def, it);
+    const door: Array<[number, number]> = [];
+    for (let y = it.y - 1; y <= it.y + fp.h; y++) for (let x = it.x - 1; x <= it.x + fp.w; x++) {
+      const ox = x < it.x || x >= it.x + fp.w;
+      const oy = y < it.y || y >= it.y + fp.h;
       if (ox === oy) continue; // inside, or a corner: only the four sides count
       if (!inside(L, x, y)) continue;
       const j = idx(L, x, y);
-      if (L.walk[j] & 1 && L.reach[j]) spots.push([x, y]);
+      if (!(L.walk[j] & 1 && L.reach[j])) continue;
+      spots.push([x, y]);
+      // the door of a building is on its lower left face (the row below it), or on its lower right face (the column beside it) when it is turned
+      if (def.building && def.solid && (it.f ? x >= it.x + fp.w : y >= it.y + fp.h)) door.push([x, y]);
     }
+    // a building is entered by its door: when a path reaches the door side, only that side counts (else any side does, as before)
+    if (door.length) spots.splice(0, spots.length, ...door);
     if (!def.solid && inside(L, it.x, it.y)) {
       const j = idx(L, it.x, it.y);
       if (L.walk[j] & 1 && L.reach[j]) spots.unshift([it.x, it.y]);

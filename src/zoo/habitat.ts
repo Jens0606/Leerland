@@ -51,10 +51,17 @@ export function aviaryOk(ex: Exhibit): boolean {
 export interface Needs {
   /** 0..1 how well the ground suits */
   fit: number;
+  /** tiles of the enclosure that are free, and the tiles all its animals need (for the card) */
+  free: number;
+  want: number;
   /** free tiles per tile needed, capped at 1 */
   space: number;
   water: boolean;
   shelter: boolean;
+  /** a tree or a bush gives shade (true as well when this kind does not need it) */
+  shade: boolean;
+  /** this kind of animal wants shade (the list shows it only then) */
+  needShade: boolean;
   /** 0..1 */
   social: number;
   enrich: number;
@@ -70,15 +77,21 @@ export interface Needs {
   depth: number;
   needDepth: number;
   /** (for the card) the most important thing that is wrong, or null */
-  worst: null | 'ground' | 'space' | 'water' | 'shelter' | 'social' | 'mixed' | 'fence' | 'mesh' | 'glass' | 'enrich';
+  worst: null | 'ground' | 'space' | 'water' | 'shelter' | 'shade' | 'social' | 'mixed' | 'fence' | 'mesh' | 'glass' | 'enrich';
 }
+
+/** The homes whose animals want a tree or a bush to stand in the shade of (polar, sea, rock and reptile homes do not). */
+const SHADY: ReadonlySet<Habitat> = new Set<Habitat>(['savanna', 'forest', 'jungle', 'grass', 'farm', 'wetland', 'desert', 'aviary']);
+export const wantsShade = (sp: Species): boolean => SHADY.has(sp.habitat);
+/** Enrichment (0..1) from which an animal counts as having something to do. */
+export const PLAY_OK = 0.4;
 
 /** Tiles of an enclosure that are not covered by a thing. */
 export function freeTiles(ex: Exhibit): number {
   let covered = 0;
   for (const it of ex.items) {
     const d = ITEM.get(it.kind);
-    if (d) covered += d.w * d.h;
+    if (d) covered += d.w * d.h; // (turned or not, it takes as many)
   }
   return Math.max(0, ex.tiles.length - covered);
 }
@@ -99,6 +112,8 @@ export function needsOf(_zoo: Zoo, ex: Exhibit, sp: Species, all: ZooAnimal[]): 
   const space = needRoom <= 0 ? 1 : Math.min(1, freeTiles(ex) / needRoom);
   const water = !sp.needsWater || ex.water || sp.habitat === 'ocean';
   const shelter = sp.habitat === 'ocean' || ex.shelters > 0;
+  const needShade = wantsShade(sp);
+  const shade = !needShade || ex.plants > 0;
   const adults = mine.filter((a) => !a.baby).length || mine.length;
   const social = adults >= sp.social[0] ? (adults >= sp.social[1] ? 1 : 0.9) : Math.max(0.2, (0.6 * adults) / Math.max(1, sp.social[0]));
   const enrich = Math.min(1, ex.enrich / (3 + all.length));
@@ -119,15 +134,16 @@ export function needsOf(_zoo: Zoo, ex: Exhibit, sp: Species, all: ZooAnimal[]): 
   else if (!water) worst = 'water';
   else if (space < 0.7) worst = 'space';
   else if (!shelter) worst = 'shelter';
+  else if (!shade) worst = 'shade';
   else if (social < 0.7) worst = 'social';
   else if (weakFence) worst = 'fence';
-  else if (enrich < 0.3) worst = 'enrich';
-  return { fit, space, water, shelter, social, enrich, mixed, weakFence, noMesh, noGlass, shallow, depth: tankShape(ex)?.depth ?? 0, needDepth: tankShape(ex) ? depthNeeded(sp) : 0, worst };
+  else if (enrich < PLAY_OK) worst = 'enrich';
+  return { fit, free: freeTiles(ex), want: Math.round(needRoom * 10) / 10, space, water, shelter, shade, needShade, social, enrich, mixed, weakFence, noMesh, noGlass, shallow, depth: tankShape(ex)?.depth ?? 0, needDepth: tankShape(ex) ? depthNeeded(sp) : 0, worst };
 }
 
 /** How happy the animal should be, 0..100, given what it needs and how it is right now. */
 export function targetHappy(a: ZooAnimal, n: Needs): number {
-  let v = 0.22 * (a.food / 100) + 0.22 * n.fit + 0.14 * n.space + 0.1 * n.social + 0.07 * (n.shelter ? 1 : 0) + 0.07 * (n.water ? 1 : 0) + 0.08 * n.enrich + 0.1 * (1 - a.dirt / 100);
+  let v = 0.21 * (a.food / 100) + 0.22 * n.fit + 0.14 * n.space + 0.1 * n.social + 0.07 * (n.shelter ? 1 : 0) + 0.07 * (n.water ? 1 : 0) + 0.06 * n.enrich + 0.03 * (n.shade ? 1 : 0) + 0.1 * (1 - a.dirt / 100);
   v *= 0.6 + 0.4 * (a.health / 100);
   if (n.mixed) v -= 0.35;
   if (n.weakFence) v -= 0.05;

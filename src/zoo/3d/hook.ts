@@ -11,6 +11,26 @@ let forcedOff = false;
 /** Turn the 3D animals off (tests and the light graphics level use this). */
 export const set3dOff = (off: boolean): void => { forcedOff = off; };
 
+const STORE = 'leerland-zoo-3d';
+let wanted = true;
+try { if (typeof localStorage !== 'undefined' && localStorage.getItem(STORE) === 'off') wanted = false; } catch { /* no storage */ }
+/** The child's choice (the tick box in the zoo): animals in 3D (the default) or as flat pictures. Kept on the device. */
+export const use3d = (): boolean => wanted;
+export function setUse3d(on: boolean): void {
+  wanted = on;
+  try { localStorage.setItem(STORE, on ? 'on' : 'off'); } catch { /* no storage */ }
+  // (every animal starts again from the 2D art if the 3D pictures are switched on later)
+  est.clear();
+  seen.clear();
+}
+
+/** Animals (by kind) whose whole first set is ready: from then on they never go back to the 2D art, whatever the cache does. */
+const est = new Set<string>();
+/** Animals (by id) that have been drawn in 3D at least once, and what it looked like when one was not (for the browser test). */
+const seen = new Set<number>();
+let epochSeen = 0;
+export const flips: { n: number; shown3d: number; first: Array<{ id: number; sp: string; pose: string }> } = { n: 0, shown3d: 0, first: [] };
+
 function load(): void {
   state = 'loading';
   import('./provider').then((m) => {
@@ -21,6 +41,8 @@ function load(): void {
 }
 
 export interface Shown { pic: Pic3; alpha: number }
+/** How many pictures of the walk a kind of animal has (see frameOf). */
+const walkFrames = (size: number): number => (size <= 2 ? 8 : 12);
 export const FADE_MS = 280;
 
 const mod1 = (x: number, m: number): number => ((x % m) + m) % m;
@@ -52,15 +74,38 @@ export function frameOf(pose: 'idle' | 'walk' | 'eat' | 'sleep', t: number, id: 
 const UNDER3D = new Set(['fish', 'shark', 'dolphin', 'whale', 'ray', 'manatee', 'seal', 'jelly', 'octopus', 'seahorse', 'starfish', 'marine-reptile', 'turtle']);
 
 export function animal3d(sp: Look, pose: 'idle' | 'walk' | 'eat' | 'sleep', t: number, id: number, res: number, under: boolean, old: OldBox | null, flip = false): Shown | null {
-  if (forcedOff || state === 'off') return null;
+  if (forcedOff || !wanted || state === 'off') return null;
   if (under && !UNDER3D.has(sp.shape)) return null;
   if (state === 'idle') { load(); return null; }
   if (state === 'loading' || !mod) return null;
+  if (mod.epoch !== epochSeen) { epochSeen = mod.epoch; est.clear(); }
   const { fi, tq } = frameOf(pose, t, id, sp.size);
-  const pic = mod.lookup(sp, pose, fi, tq, res, under, old, flip);
-  if (!pic) return null;
-  const a = Math.min(1, (performance.now() - pic.shownAt) / FADE_MS);
-  return { pic, alpha: a };
+  const k = `${sp.id}${under ? 'u' : ''}`;
+  let fade = 1;
+  if (!est.has(k)) {
+    // the first time: nothing is shown in 3D until the standing picture and a whole cycle of the walk (in the direction it faces) are rendered,
+    // so that the animal does not flicker back to the flat art when the next step is not ready
+    const nf = walkFrames(sp.size);
+    const per = (Math.PI * 2) / ((9 + (5.5 - 9) * Math.max(0, Math.min(1, [19, 28, 39, 54][Math.max(0, Math.min(3, sp.size - 1))] / 54))) * 0.9);
+    if (!mod.ensureSet(sp, under, flip, res, old, nf, (f) => (f * per) / nf)) { if (seen.has(id)) noteFlip(id, sp.id, pose); return null; }
+    est.add(k);
+    firstAt.set(k, performance.now());
+  }
+  let pic = mod.lookup(sp, pose, fi, tq, res, under, old, flip);
+  if (!pic) pic = mod.nearest(sp, pose, fi, pose === 'walk' ? walkFrames(sp.size) : 0, res, under, flip);
+  if (!pic) { if (seen.has(id)) noteFlip(id, sp.id, pose); est.delete(k); return null; }
+  // a short cross-fade from the flat art only for an animal that was not in 3D before (and only just after its kind became ready)
+  if (!seen.has(id)) {
+    const since = performance.now() - (firstAt.get(k) ?? 0);
+    fade = since < FADE_MS ? Math.min(1, (performance.now() - pic.shownAt) / FADE_MS) : 1;
+    if (fade >= 1) { seen.add(id); flips.shown3d++; }
+  }
+  return { pic, alpha: fade };
+}
+const firstAt = new Map<string, number>();
+function noteFlip(id: number, sp: string, pose: string): void {
+  flips.n++;
+  if (flips.first.length < 20) flips.first.push({ id, sp, pose });
 }
 
 /** Whether the 3D animals are in use (for tests and the settings text). */
@@ -69,4 +114,4 @@ export const info = (): { pics: number; mb: number; queued: number } | null => (
 export const perf = (): { renders: number; ms: number; maxMs: number; evicted: number; failed: number } | null => (mod ? { ...mod.stats } : null);
 
 // a peek for the browser tests and for looking at the cost
-if (typeof window !== 'undefined') (window as unknown as { __zoo3d: () => unknown }).__zoo3d = () => ({ status: status(), info: info(), perf: perf() });
+if (typeof window !== 'undefined') (window as unknown as { __zoo3d: () => unknown }).__zoo3d = () => ({ status: status(), info: info(), perf: perf(), flips: { ...flips, first: [...flips.first] }, use3d: wanted });

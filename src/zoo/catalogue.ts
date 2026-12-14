@@ -12,7 +12,7 @@ export type Cat = 'animals' | 'plans' | 'paths' | 'fences' | 'ground' | 'food' |
 export const CATS: Cat[] = ['animals', 'plans', 'paths', 'fences', 'ground', 'habitat', 'food', 'shops', 'comfort', 'fun', 'scenery', 'staff', 'land'];
 export const CAT_NAME: Record<Cat, Name> = {
   animals: N('Diere', 'Animals'), plans: N('Hokke', 'Exhibits'), paths: N('Paaie', 'Paths'), fences: N('Heinings', 'Fences'), ground: N('Grond', 'Ground'),
-  habitat: N('Hok-goed', 'Enclosure things'), food: N('Kos en drinkgoed', 'Food and drinks'), shops: N('Winkels', 'Shops'),
+  habitat: N('Woonplek', 'Habitat'), food: N('Kos en drinkgoed', 'Food and drinks'), shops: N('Winkels', 'Shops'),
   comfort: N('Gaste-gemak', 'Guest comfort'), fun: N('Pret', 'Fun'), scenery: N('Tuin en prag', 'Scenery'), staff: N('Personeel', 'Staff'), land: N('Grond koop', 'Buy land'),
 };
 export const CAT_ICON: Record<Cat, string> = {
@@ -163,23 +163,23 @@ I('night-zoo', 'fun', 3200, 'night', { af: 'Nag-dieretuin', en: 'Night Zoo', fee
 I('conservation-centre', 'comfort', 5200, 'clinic', { af: 'Dierehospitaal en bewaringsentrum', en: 'Animal hospital & conservation centre', stars: 3, upkeep: 25, appeal: 2 });
 
 // scenery (trees and so on; inside an enclosure they are shade and something to enjoy)
-const T = (id: string, price: number, appeal: number, stars = 0, tag: Tag = 'tree'): void => I(id, 'scenery', price, tag, { appeal, stars, upkeep: 0 });
-T('tree-acacia', 40, 2);
-T('tree-baobab', 260, 4, 1);
-T('tree-oak', 50, 2);
-T('tree-pine', 45, 2);
-T('tree-palm', 55, 2);
-T('tree-birch', 45, 2);
-T('tree-willow', 70, 3);
-T('tree-jungle', 80, 3);
-T('tree-snowpine', 55, 2);
-T('tree-bamboo', 35, 2);
-T('tree-cactus', 30, 1);
-T('tree-dead', 20, 1);
-T('tree-autumn', 60, 3, 1);
-T('bush', 15, 1, 0, 'scenery');
-T('bush-flowers', 25, 2, 0, 'scenery');
-T('hedge', 12, 1, 0, 'scenery');
+const T = (id: string, price: number, appeal: number, stars = 0, tag: Tag = 'tree', cat: Cat = 'scenery'): void => I(id, cat, price, tag, { appeal, stars, upkeep: 0 });
+T('tree-acacia', 8, 2);
+T('tree-baobab', 90, 4, 1);
+T('tree-oak', 10, 2);
+T('tree-pine', 9, 2);
+T('tree-palm', 10, 2);
+T('tree-birch', 9, 2);
+T('tree-willow', 14, 3);
+T('tree-jungle', 15, 3);
+T('tree-snowpine', 10, 2);
+T('tree-bamboo', 7, 2);
+T('tree-cactus', 6, 1);
+T('tree-dead', 4, 1);
+T('tree-autumn', 12, 3, 1);
+T('bush', 4, 1, 0, 'scenery');
+T('bush-flowers', 6, 2, 0, 'scenery');
+T('hedge', 4, 1, 0, 'scenery');
 T('flower-bed', 30, 2, 0, 'scenery');
 T('flower-bed-round', 25, 2, 0, 'scenery');
 T('statue-lion', 350, 3, 1, 'scenery');
@@ -189,44 +189,50 @@ T('sand', 25, 0, 0, 'scenery');
 
 // things for an enclosure: shelter, water, rocks, toys and food stations
 const H = (id: string, price: number, tag: Tag, appeal: number, stars = 0, wet = false): void => I(id, 'habitat', price, tag, { appeal, stars, upkeep: 0, wet });
-H('shelter-den', 160, 'shelter', 1);
-H('log-hollow', 40, 'shelter', 1);
-H('nest', 40, 'shelter', 1);
-H('cliff', 260, 'shelter', 2, 1);
-H('pond', 400, 'water', 2);
-H('waterfall', 650, 'water', 4, 2);
-H('rock-small', 20, 'rock', 1, 0, true);
-H('rock-big', 45, 'rock', 1, 0, true);
-H('boulders', 90, 'rock', 2, 0, true);
-H('log', 20, 'toy', 1);
-H('stump', 15, 'toy', 1);
-H('feeding-station', 70, 'feeder', 1);
-H('ball', 25, 'toy', 2);
-H('rope-swing', 60, 'toy', 2);
-H('tyre-swing', 55, 'toy', 2);
-H('tyres', 30, 'toy', 1);
-H('climbing-frame', 240, 'toy', 3, 1);
-H('scratch-post', 45, 'toy', 2);
-H('perch', 35, 'perch', 2);
-H('termite-mound', 70, 'toy', 2);
-H('mud-pit', 60, 'toy', 2);
-H('ice-block', 40, 'toy', 1, 1, true);
-H('ice-pile', 55, 'toy', 2, 1, true);
-H('coral', 45, 'toy', 2, 1, true);
-H('seaweed', 25, 'toy', 1, 1, true);
-H('shipwreck', 320, 'toy', 4, 1, true);
+H('shelter-den', 25, 'shelter', 1);
+H('log-hollow', 6, 'shelter', 1);
+H('nest', 6, 'shelter', 1);
+H('cliff', 60, 'shelter', 2, 1);
+H('pond-small', 20, 'water', 1);
+H('pond', 60, 'water', 2);
+H('waterfall', 250, 'water', 4, 2);
+H('rock-small', 3, 'rock', 1, 0, true);
+H('rock-big', 6, 'rock', 1, 0, true);
+H('boulders', 15, 'rock', 2, 0, true);
+H('log', 3, 'toy', 1);
+H('stump', 3, 'toy', 1);
+H('feeding-station', 12, 'feeder', 1);
+H('ball', 5, 'toy', 2);
+H('rope-swing', 15, 'toy', 2);
+H('tyre-swing', 15, 'toy', 2);
+H('tyres', 8, 'toy', 1);
+H('climbing-frame', 90, 'toy', 3, 1);
+H('scratch-post', 10, 'toy', 2);
+H('perch', 6, 'perch', 2);
+H('termite-mound', 20, 'toy', 2);
+H('mud-pit', 12, 'toy', 2);
+H('ice-block', 8, 'toy', 1, 1, true);
+H('ice-pile', 12, 'toy', 2, 1, true);
+H('coral', 10, 'toy', 2, 1, true);
+H('seaweed', 5, 'toy', 1, 1, true);
+H('shipwreck', 120, 'toy', 4, 1, true);
 // for the bottom of a water tank
-H('kelp', 40, 'toy', 2, 1, true);
-H('anemone', 55, 'toy', 2, 1, true);
-H('treasure-chest', 140, 'toy', 3, 1, true);
-H('rock-arch', 260, 'toy', 4, 2, true);
+H('kelp', 8, 'toy', 2, 1, true);
+H('anemone', 10, 'toy', 2, 1, true);
+H('treasure-chest', 40, 'toy', 3, 1, true);
+H('rock-arch', 100, 'toy', 4, 2, true);
 
 /** Art that the zoo draws by itself and that is not for sale (the gate at the entrance). */
 export const ART_NOT_FOR_SALE: readonly string[] = ['entrance-gate'];
 
+/** The tiles a thing takes, across and down: a thing that is turned (`f`) takes them the other way round. */
+export const sizeOf = (def: { w: number; h: number }, it: { f?: boolean }): { w: number; h: number } => (it.f ? { w: def.h, h: def.w } : { w: def.w, h: def.h });
+
 export const ITEMS: readonly Item[] = ITEMS_LIST;
 export const ITEM = new Map(ITEMS_LIST.map((i) => [i.id, i]));
-export const itemsOf = (cat: Cat): Item[] => ITEMS_LIST.filter((i) => i.cat === cat);
+/** Plants that the Habitat tab offers beside the things made for pens (they stay in the Scenery tab too, and count as scenery for guests). */
+const HABITAT_PLANTS: ReadonlySet<string> = new Set(['tree-acacia', 'tree-oak', 'tree-pine', 'tree-palm', 'tree-birch', 'tree-willow', 'tree-jungle', 'tree-snowpine', 'tree-bamboo', 'tree-cactus', 'tree-dead', 'tree-autumn', 'tree-baobab', 'bush', 'bush-flowers', 'hedge']);
+export const itemsOf = (cat: Cat): Item[] => ITEMS_LIST.filter((i) => i.cat === cat || (cat === 'habitat' && HABITAT_PLANTS.has(i.id)));
 
 // ----- staff -----
 
@@ -277,19 +283,19 @@ export interface Plan {
   sample: string;
 }
 export const PLANS: Plan[] = [
-  { id: 'paddock', name: N('Grasveld', 'Grass paddock'), about: N('Grasgrond met ’n houtheining vir weidiere.', 'Grass with a wooden fence, for meadow animals.'), fence: 'wood', gate: 'wood', ground: 'grass', pool: true, items: ['log-hollow'], min: 5, stars: 0, sample: 'american-bison' },
-  { id: 'savanna', name: N('Savanne', 'Savanna yard'), about: N('Savanne-grond en ’n klipmuur vir groot Afrika-diere.', 'Savanna ground and a stone wall, for big African animals.'), fence: 'stone', gate: 'stone', ground: 'savanna', pool: true, items: ['shelter-den'], min: 7, stars: 0, sample: 'plains-zebra' },
-  { id: 'forest', name: N('Woud', 'Forest'), about: N('Woud-grond met ’n klipmuur.', 'Forest floor with a stone wall.'), fence: 'stone', gate: 'stone', ground: 'forest', pool: true, items: ['log-hollow'], min: 6, stars: 0, sample: 'red-fox' },
-  { id: 'jungle', name: N('Oerwoud', 'Jungle'), about: N('Oerwoud-grond met ’n klipmuur.', 'Jungle floor with a stone wall.'), fence: 'stone', gate: 'stone', ground: 'jungle', pool: true, items: ['shelter-den'], min: 6, stars: 1, sample: 'jaguar' },
-  { id: 'desert', name: N('Woestyn', 'Desert'), about: N('Woestyn-sand met ’n klipmuur.', 'Desert sand with a stone wall.'), fence: 'stone', gate: 'stone', ground: 'sand', pool: true, items: ['shelter-den'], min: 6, stars: 0, sample: 'bactrian-camel' },
-  { id: 'polar', name: N('Pool', 'Polar'), about: N('Sneeu en ’n swembad vir pikkewyne en ysbere.', 'Snow and a pool for penguins and polar bears.'), fence: 'stone', gate: 'stone', ground: 'snow', pool: true, items: ['shelter-den'], min: 6, stars: 1, sample: 'emperor-penguin' },
-  { id: 'wetland', name: N('Vleiland', 'Wetland'), about: N('Vleiland met water vir kleiner diere en voëls.', 'Wetland with water for waders and swimmers.'), fence: 'stone', gate: 'stone', ground: 'wetland', pool: true, items: ['log-hollow'], min: 6, stars: 0, sample: 'capybara' },
-  { id: 'rocks', name: N('Rotse', 'Rocky hills'), about: N('Rotsgrond met ’n klipmuur vir bergdiere.', 'Rocky ground with a stone wall, for mountain animals.'), fence: 'stone', gate: 'stone', ground: 'rock', pool: false, items: ['cliff'], min: 6, stars: 1, sample: 'alpine-ibex' },
-  { id: 'moat', name: N('Grag-hok', 'Moat yard'), about: N('’n Grag in plaas van ’n muur: gaste sien alles, die diere bly binne.', 'A moat instead of a wall: guests see everything and the animals stay in.'), fence: 'moat', gate: 'stone', ground: 'savanna', pool: false, items: ['shelter-den'], min: 7, stars: 2, sample: 'african-lion' },
-  { id: 'aviary', name: N('Voëlhuis', 'Aviary'), about: N('Voëlnet om en bo: voëls kan nie wegvlieg nie.', 'Bird mesh all round: birds cannot fly away.'), fence: 'mesh', gate: 'mesh', ground: 'forest', pool: false, items: ['nest'], min: 5, stars: 1, sample: 'scarlet-macaw' },
-  { id: 'aquarium', name: N('Akwarium', 'Aquarium'), about: N('Glaswande en diep seewater vir seediere.', 'Glass walls and deep sea water for sea animals.'), fence: 'glass', gate: 'glass', ground: 'ocean', pool: false, items: [], min: 6, stars: 1, sample: 'clownfish' },
-  { id: 'tank', name: N('Tenk', 'Tank'), about: N('’n Hoë glastenk met diep water, ’n rotsrand en seeplante: die diere swem agter die glas.', 'A tall glass tank with deep water, a rocky ledge and sea plants: the animals swim behind the glass.'), fence: 'glass', gate: 'glass', ground: 'ocean', pool: false, ledge: 'rock', items: ['coral', 'kelp'], min: 6, stars: 1, sample: 'bottlenose-dolphin' },
-  { id: 'reptile', name: N('Reptielhuis', 'Reptile house'), about: N('Glaswande en warm sand vir slange en akkedisse.', 'Glass walls and warm sand for snakes and lizards.'), fence: 'glass', gate: 'glass', ground: 'sand', pool: true, items: ['log-hollow'], min: 5, stars: 1, sample: 'bearded-dragon' },
+  { id: 'paddock', name: N('Grasveld', 'Grass paddock'), about: N('Grasgrond met ’n houtheining vir weidiere.', 'Grass with a wooden fence, for meadow animals.'), fence: 'wood', gate: 'wood', ground: 'grass', pool: false, items: [], min: 4, stars: 0, sample: 'american-bison' },
+  { id: 'savanna', name: N('Savanne', 'Savanna yard'), about: N('Savanne-grond en ’n klipmuur vir groot Afrika-diere.', 'Savanna ground and a stone wall, for big African animals.'), fence: 'stone', gate: 'stone', ground: 'savanna', pool: false, items: [], min: 4, stars: 0, sample: 'plains-zebra' },
+  { id: 'forest', name: N('Woud', 'Forest'), about: N('Woud-grond met ’n klipmuur.', 'Forest floor with a stone wall.'), fence: 'stone', gate: 'stone', ground: 'forest', pool: false, items: [], min: 4, stars: 0, sample: 'red-fox' },
+  { id: 'jungle', name: N('Oerwoud', 'Jungle'), about: N('Oerwoud-grond met ’n klipmuur.', 'Jungle floor with a stone wall.'), fence: 'stone', gate: 'stone', ground: 'jungle', pool: false, items: [], min: 4, stars: 1, sample: 'jaguar' },
+  { id: 'desert', name: N('Woestyn', 'Desert'), about: N('Woestyn-sand met ’n klipmuur.', 'Desert sand with a stone wall.'), fence: 'stone', gate: 'stone', ground: 'sand', pool: false, items: [], min: 4, stars: 0, sample: 'bactrian-camel' },
+  { id: 'polar', name: N('Pool', 'Polar'), about: N('Sneeu en ’n klipmuur vir pikkewyne en ysbere.', 'Snow and a stone wall, for penguins and polar bears.'), fence: 'stone', gate: 'stone', ground: 'snow', pool: false, items: [], min: 4, stars: 1, sample: 'emperor-penguin' },
+  { id: 'wetland', name: N('Vleiland', 'Wetland'), about: N('Vleiland-grond met ’n klipmuur vir kleiner diere en voëls.', 'Wetland ground with a stone wall, for waders and swimmers.'), fence: 'stone', gate: 'stone', ground: 'wetland', pool: false, items: [], min: 4, stars: 0, sample: 'capybara' },
+  { id: 'rocks', name: N('Rotse', 'Rocky hills'), about: N('Rotsgrond met ’n klipmuur vir bergdiere.', 'Rocky ground with a stone wall, for mountain animals.'), fence: 'stone', gate: 'stone', ground: 'rock', pool: false, items: [], min: 4, stars: 1, sample: 'alpine-ibex' },
+  { id: 'moat', name: N('Grag-hok', 'Moat yard'), about: N('’n Grag in plaas van ’n muur: gaste sien alles, die diere bly binne.', 'A moat instead of a wall: guests see everything and the animals stay in.'), fence: 'moat', gate: 'stone', ground: 'savanna', pool: false, items: [], min: 5, stars: 2, sample: 'african-lion' },
+  { id: 'aviary', name: N('Voëlhuis', 'Aviary'), about: N('Voëlnet om en bo: voëls kan nie wegvlieg nie.', 'Bird mesh all round: birds cannot fly away.'), fence: 'mesh', gate: 'mesh', ground: 'forest', pool: false, items: [], min: 4, stars: 1, sample: 'scarlet-macaw' },
+  { id: 'aquarium', name: N('Akwarium', 'Aquarium'), about: N('Glaswande en diep seewater vir seediere.', 'Glass walls and deep sea water for sea animals.'), fence: 'glass', gate: 'glass', ground: 'ocean', pool: false, items: [], min: 5, stars: 1, sample: 'clownfish' },
+  { id: 'tank', name: N('Tenk', 'Tank'), about: N('’n Hoë glastenk met diep water en ’n rotsrand: die diere swem agter die glas.', 'A tall glass tank with deep water and a rocky ledge: the animals swim behind the glass.'), fence: 'glass', gate: 'glass', ground: 'ocean', pool: false, ledge: 'rock', items: [], min: 6, stars: 1, sample: 'bottlenose-dolphin' },
+  { id: 'reptile', name: N('Reptielhuis', 'Reptile house'), about: N('Glaswande en warm sand vir slange en akkedisse.', 'Glass walls and warm sand for snakes and lizards.'), fence: 'glass', gate: 'glass', ground: 'sand', pool: false, items: [], min: 4, stars: 1, sample: 'bearded-dragon' },
 ];
 export const PLAN = new Map(PLANS.map((p) => [p.id, p]));
 /** The biggest plan rectangle (tiles across). */

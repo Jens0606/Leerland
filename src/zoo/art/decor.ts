@@ -392,6 +392,7 @@ export const DECOR: Record<string, DecorDef> = {
   stump: mk(1, 1, stump),
   waterfall: mk(2, 2, waterfall),
   pond: mk(3, 3, pond),
+  'pond-small': mk(2, 2, (c, t) => { c.save(); c.scale(0.68, 0.68); pond(c, t); c.restore(); }),
   fountain: mk(2, 2, fountain),
   'flower-bed': mk(2, 1, (c) => flowerBed(c, 2, false)),
   'flower-bed-round': mk(1, 1, (c) => flowerBed(c, 1, true)),

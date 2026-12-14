@@ -12,7 +12,15 @@ interface Job { key: string; sp: Look; pose: PoseName; tq: number; res: number; 
 interface Fit { k: number; dy: number }
 
 let renderer: Renderer | null | undefined;
-const cache = new Map<string, { pic: Pic3; bytes: number }>();
+interface Entry { pic: Pic3; bytes: number; /** when it was last asked for (ms): what is on the screen is not given up */ used: number; /** never given up (the standing picture of an animal: the last thing to fall back on) */ keep: boolean }
+const cache = new Map<string, Entry>();
+/** The keys in the cache of each animal (and water or land), for finding the nearest picture when the right one is not there yet. */
+const index = new Map<string, Set<string>>();
+const kept = new Set<string>();
+/** Pictures asked for in the last few seconds are not evicted (unless there is nothing else to evict). */
+const PROTECT_MS = 5000;
+/** Goes up when the cache is emptied (what the hook knows about it is then out of date). */
+export let epoch = 0;
 const queue = new Map<string, Job>();
 const fits = new Map<string, Fit>();
 let bytes = 0;
@@ -59,15 +67,19 @@ import { camera } from './model';
 const camera0 = camera();
 
 /** The picture for this key if it is ready (and marks it as used), else queues it and says null. */
+const keyOf = (sp: Look, pose: PoseName, fi: number, rs: number, under: boolean, flip: boolean): string => `${sp.id}${under ? 'u' : ''}${flip ? 'f' : ''}:${pose}:${fi}:${rs}`;
+const spKey = (sp: Look, under: boolean): string => `${sp.id}${under ? 'u' : ''}`;
+
 export function lookup(sp: Look, pose: PoseName, fi: number, tq: number, res: number, under: boolean, old: OldBox | null, flip = false): Pic3 | null {
   if (!available()) return null;
   const rs = Math.min(res, resCap);
-  const key = `${sp.id}${under ? 'u' : ''}${flip ? 'f' : ''}:${pose}:${fi}:${rs}`;
+  const key = keyOf(sp, pose, fi, rs, under, flip);
   const hit = cache.get(key);
   if (hit) {
     cache.delete(key);
     cache.set(key, hit);
-    if (!hit.pic.shownAt) hit.pic.shownAt = performance.now();
+    hit.used = performance.now();
+    if (!hit.pic.shownAt) hit.pic.shownAt = hit.used;
     return hit.pic;
   }
   const q = queue.get(key);
@@ -75,6 +87,61 @@ export function lookup(sp: Look, pose: PoseName, fi: number, tq: number, res: nu
   else queue.set(key, { key, sp, pose, tq, res: rs, under, fit: fitOf(sp, under, old), wanted: frameNo, flip });
   kick();
   return null;
+}
+
+/**
+ * The picture of the same animal that is nearest to the one wanted, for the moments when the right one is not rendered yet (a new
+ * frame of the walk, another size after a zoom, the other direction): the same frame at another size, then the nearest frame of the
+ * same pose, then the standing picture, then anything of it, and last the other direction. Null only when it has no picture at all.
+ */
+export function nearest(sp: Look, pose: PoseName, fi: number, nf: number, res: number, under: boolean, flip: boolean): Pic3 | null {
+  const keys = index.get(spKey(sp, under));
+  if (!keys || !keys.size) return null;
+  let best: Entry | null = null;
+  let bestScore = Infinity;
+  for (const k of keys) {
+    const e = cache.get(k);
+    if (!e) continue;
+    const [name, kf, kp, kfi, kres] = (() => { const c = k.indexOf(':'); const head = k.slice(0, c); const rest = k.slice(c + 1).split(':'); return [head, head.endsWith('f'), rest[0], Number(rest[1]), Number(rest[2])] as const; })();
+    void name;
+    let score = 0;
+    if (kf !== flip) score += 1000;
+    if (kp !== pose) score += 100 + (kp === 'idle' && kfi === 0 ? 0 : 50);
+    else {
+      const d = Math.abs(kfi - fi);
+      score += (nf > 0 ? Math.min(d, nf - d) : d) * 3;
+    }
+    score += Math.abs(kres - res) * 0.5;
+    if (score < bestScore) { bestScore = score; best = e; }
+  }
+  if (!best) return null;
+  best.used = performance.now();
+  if (!best.pic.shownAt) best.pic.shownAt = best.used;
+  return best.pic;
+}
+
+/**
+ * Whether the whole set that an animal needs before it can be shown in 3D is rendered: the standing picture and one full cycle of the
+ * walk, facing the way it faces now. The missing ones are asked for (this is called each frame until it is true). After that the
+ * animal never goes back to the 2D art (see hook.ts), whatever else is missing, because `nearest` stands in.
+ */
+export function ensureSet(sp: Look, under: boolean, flip: boolean, res: number, old: OldBox | null, nf: number, tqOf: (fi: number) => number): boolean {
+  if (!available()) return false;
+  const rs = Math.min(res, resCap);
+  let all = true;
+  const need = (pose: PoseName, fi: number, tq: number): void => {
+    const key = keyOf(sp, pose, fi, rs, under, flip);
+    const hit = cache.get(key);
+    if (hit) { hit.used = performance.now(); return; }
+    all = false;
+    const q = queue.get(key);
+    if (q) q.wanted = frameNo;
+    else queue.set(key, { key, sp, pose, tq, res: rs, under, fit: fitOf(sp, under, old), wanted: frameNo, flip });
+  };
+  need('idle', 0, 0);
+  for (let f = 0; f < nf; f++) need('walk', f, tqOf(f));
+  if (!all) kick();
+  return all;
 }
 
 function kick(): void {
@@ -117,12 +184,26 @@ function renderJob(j: Job): void {
     const out = r.render(scene, j.res);
     if (!out) { stats.failed++; return; }
     const b = out.c.width * out.c.height * 4;
-    cache.set(j.key, { pic: { c: out.c, ox: out.ox, oy: out.oy - j.fit.dy, w: out.w, h: out.h, shownAt: 0 }, bytes: b });
+    const now = performance.now();
+    // the first standing picture of each animal and direction is kept for good (the last one to fall back on)
+    const kk = `${spKey(j.sp, j.under)}${j.flip ? 'f' : ''}`;
+    const keep = j.key.includes(':idle:0:') && !kept.has(kk);
+    if (keep) kept.add(kk);
+    cache.set(j.key, { pic: { c: out.c, ox: out.ox, oy: out.oy - j.fit.dy, w: out.w, h: out.h, shownAt: 0 }, bytes: b, used: now, keep });
+    const sk = spKey(j.sp, j.under);
+    let set = index.get(sk);
+    if (!set) index.set(sk, (set = new Set()));
+    set.add(j.key);
     bytes += b;
     while (bytes > BUDGET && cache.size > 1) {
-      const k = cache.keys().next().value as string;
+      // the oldest picture that is not on the screen (or standing for its animal); only when everything is in use, the oldest of those
+      let k: string | undefined;
+      for (const [ck, ce] of cache) { if (!ce.keep && now - ce.used > PROTECT_MS) { k = ck; break; } }
+      if (k === undefined) for (const [ck, ce] of cache) { if (!ce.keep && ck !== j.key) { k = ck; break; } }
+      if (k === undefined) break;
       const e = cache.get(k);
       cache.delete(k);
+      index.get(k.slice(0, k.indexOf(':')).replace(/f$/, ''))?.delete(k);
       if (e) { bytes -= e.bytes; e.pic.c.width = 1; e.pic.c.height = 1; }
       stats.evicted++;
       // thrashing: fewer pixels a picture from now on
@@ -152,8 +233,11 @@ export function renderNow(sp: Look, pose: PoseName, tq: number, res: number, und
 export function clear(): void {
   for (const e of cache.values()) { e.pic.c.width = 1; e.pic.c.height = 1; }
   cache.clear();
+  index.clear();
+  kept.clear();
   queue.clear();
   bytes = 0;
+  epoch++;
 }
 
 export const info = (): { pics: number; mb: number; queued: number } => ({ pics: cache.size, mb: Math.round(bytes / 1048576), queued: queue.size });

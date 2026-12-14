@@ -29,7 +29,7 @@ const NAMES: Record<string, [string, string]> = {
   'tree-snowpine': ['Sneeudenneboom', 'Snowy pine'], 'tree-bamboo': ['Bamboes', 'Bamboo'], 'tree-cactus': ['Kaktus', 'Cactus'], 'tree-dead': ['Dooie boom', 'Dead tree'], 'tree-autumn': ['Herfsboom', 'Autumn tree'],
   bush: ['Bossie', 'Bush'], 'bush-flowers': ['Blomstruik', 'Flowering bush'], hedge: ['Heg', 'Hedge'], 'rock-small': ['Klein klip', 'Small rock'], 'rock-big': ['Groot klip', 'Big rock'],
   boulders: ['Rotse', 'Boulders'], cliff: ['Krans', 'Cliff'], log: ['Boomstam', 'Log'], 'log-hollow': ['Holle stam', 'Hollow log'], stump: ['Boomstomp', 'Tree stump'],
-  waterfall: ['Waterval', 'Waterfall'], pond: ['Dam', 'Pond'], fountain: ['Fontein', 'Fountain'], 'flower-bed': ['Blombedding', 'Flower bed'], 'flower-bed-round': ['Ronde blombedding', 'Round flower bed'],
+  waterfall: ['Waterval', 'Waterfall'], pond: ['Dam', 'Pond'], 'pond-small': ['Klein dammetjie', 'Small pond'], fountain: ['Fontein', 'Fountain'], 'flower-bed': ['Blombedding', 'Flower bed'], 'flower-bed-round': ['Ronde blombedding', 'Round flower bed'],
   'statue-lion': ['Leeubeeld', 'Lion statue'], 'statue-elephant': ['Olifantbeeld', 'Elephant statue'], bench: ['Bank', 'Bench'], 'picnic-table': ['Piekniektafel', 'Picnic table'],
   bin: ['Asblik', 'Bin'], 'lamp-post': ['Lamppaal', 'Lamp post'], signpost: ['Padwyser', 'Signpost'], 'drinking-fountain': ['Drinkfontein', 'Drinking fountain'],
   'climbing-frame': ['Klimraam', 'Climbing frame'], 'rope-swing': ['Toueskommel', 'Rope swing'], ball: ['Bal', 'Ball'], 'tyre-swing': ['Bandskommel', 'Tyre swing'], tyres: ['Bande', 'Tyres'],
