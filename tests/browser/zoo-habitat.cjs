@@ -65,6 +65,7 @@ function check(what, ok, detail = '') {
     await page.waitForFunction(() => window.__leerland.zoo && window.__leerland.zooApi);
     await api('A.still(true)');
     await sleep(300);
+    await page.locator('[data-action="fp-skip"]').click({ timeout: 1500 }).catch(() => {});
     for (let i = 0; i < 8 && (await page.locator('.zoo-banner:not([hidden]) [data-action="hint-ok"]').count()); i++) { await page.locator('[data-action="hint-ok"]').click(); await sleep(100); }
     await page.locator('[data-action="mission-skip"]').click().catch(() => {});
     await api('A.give(4000)');

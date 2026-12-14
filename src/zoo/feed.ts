@@ -39,5 +39,6 @@ export function treatAnimal(zoo: Zoo, id: number): TreatResult {
   a.food = Math.min(100, a.food + TREAT_FOOD);
   a.happy = Math.min(100, a.happy + TREAT_HAPPY);
   zoo.stats.animalsFed++;
+  zoo.stats.treated++;
   return { ok: true, happy: Math.round(a.happy - before), left: s.left - 1 };
 }

@@ -1,20 +1,20 @@
 // A child's zoo: a new one, reading an old save safely, keeping it on the device (IndexedDB, with
 // everything else, one entry per profile) and adding the dollars that a finished activity pays.
 import { getValue, setValue } from '../db';
-import type { Challenge } from '../levels';
+import { normGrade, type Challenge } from '../levels';
 import { validLogo, THEME_IDS, DEFAULT_LOGO } from './brand';
 import { BLOCK, FENCE, ITEM, PATH, sizeOf } from './catalogue';
 import { speciesOf } from './data';
-import { RETIRED } from './species/retired';
+import { RETIRED, RETIRED_PRICE } from './species/retired';
 import { dollarsFor } from './economy';
 import { mendExtra, newExtra } from './extra';
 import { dayNumber, noteLearning } from './bonus';
 import { DAILY_GAME } from '../daily/streak';
 import { ENTRANCE, key } from './layout';
-import type { Terrain, ThemeId, Zoo, ZooStats } from './types';
+import type { DailyZoo, FirstPen, Terrain, ThemeId, Zoo, ZooStats } from './types';
 
-/** 5: pens are no longer furnished when built (no change to the data: a pen that was furnished keeps its things). 3: logo, theme, animal book (best happiness), treats; no `seen` and no photos. 2: names, missions, stickers, more records, sickness flag. (Older saves are read and made whole.) */
-export const ZOO_VERSION = 5;
+/** 6: no insects, spiders or scorpions (their owners are paid back the difference), goals, daily tasks and trophies. 5: pens are no longer furnished when built (no change to the data: a pen that was furnished keeps its things). 3: logo, theme, animal book (best happiness), treats; no `seen` and no photos. 2: names, missions, stickers, more records, sickness flag. (Older saves are read and made whole.) */
+export const ZOO_VERSION = 6;
 /** What a new zoo starts with. */
 export const START_DOLLARS = 600;
 export const START_PRICE = 2;
@@ -23,7 +23,27 @@ export const zooKey = (profileId: string): string => `zoo1:${profileId}`;
 /** One older copy, kept for the day the main one cannot be read. */
 export const zooBackupKey = (profileId: string): string => `zoo1:${profileId}:bak`;
 
-export const newStats = (): ZooStats => ({ guestsToday: 0, guestsTotal: 0, incomeToday: 0, costToday: 0, bestDay: 0, babies: 0, learned: 0, guestMoney: 0, rounds: 0, litterPicked: 0, animalsFed: 0, healed: 0, peakGuests: 0, bestIncome: 0, animalsBought: 0, animalsSent: 0, shows: 0, showGuests: 0, guided: 0, cheered: 0, sickened: 0, served: 0 });
+export const newDaily = (): DailyZoo => ({ day: 0, ids: [], base: {}, paid: [], bonus: false, quizDay: 0, allDone: 0, quizzes: 0 });
+
+/** Reads the daily part of a save (anything odd falls back to the start values). */
+export function mendDaily(raw: unknown): DailyZoo {
+  const d = newDaily();
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return d;
+  const r = raw as Partial<DailyZoo>;
+  const day = (v: unknown): number => (typeof v === 'number' && Number.isInteger(v) && v >= 20000101 && v <= 29991231 ? v : 0);
+  const strs = (v: unknown): string[] => (Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string' && x.length < 40).slice(0, 3) : []);
+  d.day = day(r.day);
+  d.ids = strs(r.ids);
+  d.paid = strs(r.paid).filter((x) => d.ids.includes(x));
+  d.bonus = Boolean(r.bonus);
+  d.quizDay = day(r.quizDay);
+  d.allDone = Math.max(0, Math.min(9999, Math.floor(num(r.allDone, 0))));
+  d.quizzes = Math.max(0, Math.min(9999, Math.floor(num(r.quizzes, 0))));
+  if (r.base && typeof r.base === 'object' && !Array.isArray(r.base)) for (const [k, v] of Object.entries(r.base)) if (k.length < 24 && Object.keys(d.base).length < 12 && typeof v === 'number' && Number.isFinite(v)) d.base[k] = v;
+  return d;
+}
+
+export const newStats = (): ZooStats => ({ guestsToday: 0, guestsTotal: 0, incomeToday: 0, costToday: 0, bestDay: 0, babies: 0, learned: 0, guestMoney: 0, rounds: 0, litterPicked: 0, animalsFed: 0, healed: 0, peakGuests: 0, bestIncome: 0, animalsBought: 0, animalsSent: 0, shows: 0, showGuests: 0, guided: 0, cheered: 0, sickened: 0, served: 0, treated: 0 });
 
 /** A brand new zoo: one block of land, the entrance gate and a short path. */
 export function newZoo(seed = Math.floor(Math.random() * 2 ** 31), _now = 0): Zoo {
@@ -39,6 +59,7 @@ export function newZoo(seed = Math.floor(Math.random() * 2 ** 31), _now = 0): Zo
     stats: newStats(), history: [], strike: false, news: [],
     name: '', missions: [], noMissions: false, aotdDay: 0, stickers: [], extra: newExtra(),
     logo: { ...DEFAULT_LOGO }, theme: 'classic', best: {}, treats: {},
+    firstPen: 'on', band: '2-3', daily: newDaily(),
   };
 }
 
@@ -104,6 +125,16 @@ function mendUnsafe(raw: unknown, now: number): Zoo {
       ...(name ? { name } : {}), ...(a.ill ? { ill: true } : {}),
     };
   });
+  // (an animal that left the game in version 6 is paid back what the stand-in is worth less, once)
+  if (num(r.v, 1) < 6) {
+    let back = 0;
+    for (const a of arr<Zoo['animals'][number]>(r.animals)) {
+      const was = a && typeof a.sp === 'string' ? RETIRED_PRICE[a.sp] : undefined;
+      const now = was !== undefined ? speciesOf(standIn(a.sp) ?? '')?.price : undefined;
+      if (was !== undefined && now !== undefined) back += Math.max(0, was - now);
+    }
+    z.dollars = Math.min(1e9, z.dollars + back);
+  }
   z.staff = arr<Zoo['staff'][number]>(r.staff).filter((s) => s && typeof s.kind === 'string' && ['keeper', 'vet', 'cleaner', 'guide', 'entertainer', 'attendant', 'security', 'photographer', 'mascot'].includes(s.kind)).slice(0, MAX.staff).map((s) => ({
     id: fresh(s.id), kind: s.kind, x: num(s.x, ENTRANCE.x), y: num(s.y, ENTRANCE.y), route: [], job: null, busy: 0, face: Math.max(0, Math.round(num(s.face, 0))) % 6, dir: 1 as const, wage: Math.max(0, Math.min(500, num(s.wage, 20))), idle: 0,
   }));
@@ -156,6 +187,10 @@ function mendUnsafe(raw: unknown, now: number): Zoo {
   }
   // a zoo from before the missions existed that is already going: the tutorial is not for it
   if (num(r.v, 1) < 2 && z.welcomed && (z.animals.length > 0 || z.items.length > 0)) z.noMissions = true;
+  // the guided first pen is for a brand new zoo only: a save from before it counts as done, so it never comes back
+  z.firstPen = (['on', 'done', 'skipped'] as FirstPen[]).includes(r.firstPen as FirstPen) && num(r.v, 1) >= 6 ? (r.firstPen as FirstPen) : 'done';
+  z.band = normGrade(r.band);
+  z.daily = mendDaily(r.daily);
   joinGate(z);
   z.v = ZOO_VERSION;
   return z;

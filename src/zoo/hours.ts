@@ -76,7 +76,7 @@ export function setNightPrice(zoo: Zoo, n: number): void {
 export const NOCTURNAL: ReadonlySet<string> = new Set([
   'verreauxs-eagle-owl', 'eurasian-eagle-owl', 'brown-kiwi', 'african-leopard', 'amur-leopard', 'clouded-leopard', 'spotted-hyena', 'brown-hyena',
   'tarsier', 'european-hedgehog', 'nine-banded-armadillo', 'aardvark', 'ground-pangolin', 'honey-badger', 'ocelot', 'serval',
-  'binturong', 'tasmanian-devil', 'common-wombat', 'platypus', 'raccoon', 'emperor-scorpion', 'baboon-spider', 'quokka',
+  'binturong', 'tasmanian-devil', 'common-wombat', 'platypus', 'raccoon', 'quokka',
 ]);
 export const isNocturnal = (speciesId: string): boolean => NOCTURNAL.has(speciesId);
 

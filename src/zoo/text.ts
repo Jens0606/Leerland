@@ -3,6 +3,7 @@
 import { FB_SAY, FB_UI } from './text-fb';
 import { ZOO_SAY_MORE } from './text-fa';
 import { MK_SAY, MK_UI } from './text-mk';
+import { B1_SAY, B1_UI } from './text-b1';
 
 type Pair = { af: string; en: string };
 const P = (af: string, en: string): Pair => ({ af, en });
@@ -257,7 +258,6 @@ export const ZOO_SAY = {
   zooGrOcean: P('See', 'Sea'),
   zooGrBirds: P('Voëls', 'Birds'),
   zooGrReptiles: P('Reptiele', 'Reptiles'),
-  zooGrInsects: P('Insekte', 'Insects'),
   zooGrPrehistoric: P('Fossielpark', 'Fossil Park'),
   zooFossilBanner: P('Fossielpark: diere wat lank gelede uitgesterf het', 'Fossil Park: animals that died out long ago'),
   zooCoAfrica: P('Afrika', 'Africa'),
@@ -460,6 +460,7 @@ export const ZOO_SAY = {
   zooWeatherPetals: P('Blomblare waai', 'Blossoms'),
   ...FB_SAY,
   ...MK_SAY,
+  ...B1_SAY,
 } satisfies Record<string, Pair>;
 
 export type ZooSayKey = keyof typeof ZOO_SAY;
@@ -487,4 +488,5 @@ export const ZOO_UI = {
   testZooUnlock: P('Maak alles oop (5 sterre)', 'Unlock all (5 stars)'),
   ...FB_UI,
   ...MK_UI,
+  ...B1_UI,
 } satisfies Record<string, Pair>;

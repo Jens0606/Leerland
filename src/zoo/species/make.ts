@@ -14,7 +14,7 @@ export type Row = [
 /** The continent of a group when a species does not say otherwise (see CONTINENT_OF for the ones that differ). */
 const GROUP_CONTINENT: Record<Species['group'], Continent> = {
   africa: 'africa', asia: 'asia', europe: 'europe', oceania: 'oceania', americas: 'south-america', polar: 'arctic', ocean: 'ocean',
-  birds: 'world', reptiles: 'world', insects: 'world', prehistoric: 'world',
+  birds: 'world', reptiles: 'world', prehistoric: 'world',
 };
 
 const NA: Continent = 'north-america';
@@ -44,8 +44,6 @@ export const CONTINENT_OF: Record<string, Continent> = {
   'green-anaconda': SA, 'king-cobra': AS, 'galapagos-tortoise': SA, 'komodo-dragon': AS,
   // the sea
   manatee: NA, 'california-sea-lion': NA, 'sea-otter': NA, 'cape-fur-seal': AF,
-  // insects
-  'dung-beetle': AF, 'monarch-butterfly': NA, 'blue-morpho': SA, 'baboon-spider': AF, 'emperor-scorpion': AF,
   // the Fossil Park: where each animal lived
   'tyrannosaurus-rex': NA, triceratops: NA, stegosaurus: NA, velociraptor: AS, brachiosaurus: NA, diplodocus: NA, ankylosaurus: NA, spinosaurus: AF,
   parasaurolophus: NA, pachycephalosaurus: NA, compsognathus: 'europe', pteranodon: NA, quetzalcoatlus: NA,

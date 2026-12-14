@@ -2,8 +2,8 @@
 import { type A } from './animal-kit';
 import { quad, seaOtter } from './animals-quad';
 import { critter } from './animals-critter';
-import { armadillo, spider, spiny } from './animals-small';
-import { bat, bigbird, insect } from './animals-air';
+import { armadillo, spiny } from './animals-small';
+import { bat, bigbird } from './animals-air';
 import { bird } from './animals-birds';
 import { croc, frog, reptile, snake } from './animals-crawl';
 import { ape, marsupial, primate, sloth } from './animals-primate';
@@ -47,12 +47,10 @@ export const drawStarfish: Family = starfish;
 export const drawSeahorse: Family = seahorse;
 export const drawRay: Family = ray;
 export const drawManatee: Family = manatee;
-export const drawSpider: Family = spider;
 export const drawArmadillo: Family = (a) => (a.has('glyptodon') ? glyptodon(a) : armadillo(a));
 export const drawSpiny: Family = spiny;
 export const drawBat: Family = bat;
 export const drawFrog: Family = frog;
-export const drawInsect: Family = insect;
 export const drawPrimate: Family = primate;
 export const drawApe: Family = ape;
 export const drawSloth: Family = (a) => (a.has('ground-sloth') ? groundSloth(a) : sloth(a));
@@ -70,8 +68,8 @@ export const FAMILIES: Record<string, Family> = {
   cat: drawCat, bigcat: drawBigcat, bear: drawBear, hoofed: drawHoofed, tall: drawTall, elephant: drawElephant, rhino: drawRhino,
   hippo: drawHippo, pig: drawPig, dog: drawDog, camel: drawCamel, otter: drawOtter, rodent: drawRodent,
   bird: drawBird, bigbird: drawBigbird, waterbird: drawWaterbird, penguin: drawPenguin, reptile: drawReptile, snake: drawSnake, croc: drawCroc,
-  turtle: drawTurtle, fish: drawFish, shark: drawShark, dolphin: drawDolphin, seal: drawSeal, bat: drawBat, frog: drawFrog, insect: drawInsect,
-  whale: drawWhale, jelly: drawJelly, octopus: drawOctopus, starfish: drawStarfish, seahorse: drawSeahorse, ray: drawRay, spider: drawSpider, armadillo: drawArmadillo, spiny: drawSpiny, manatee: drawManatee,
+  turtle: drawTurtle, fish: drawFish, shark: drawShark, dolphin: drawDolphin, seal: drawSeal, bat: drawBat, frog: drawFrog,
+  whale: drawWhale, jelly: drawJelly, octopus: drawOctopus, starfish: drawStarfish, seahorse: drawSeahorse, ray: drawRay, armadillo: drawArmadillo, spiny: drawSpiny, manatee: drawManatee,
   theropod: drawTheropod, sauropod: drawSauropod, ceratopsian: drawCeratopsian, armored: drawArmored, hadrosaur: drawHadrosaur, pterosaur: drawPterosaur, 'marine-reptile': drawMarineReptile,
   primate: drawPrimate, ape: drawApe, sloth: drawSloth, marsupial: drawMarsupial,
 };

@@ -69,7 +69,7 @@ function patternFor(id: string, c1: string, c2: string): PatternDef {
   else if (h('tabby', 'wildcat', 'thylacine', 'tasmanian')) { kind = Pat.Stripes; scale = 0.2; col = shade(c1, 0.5); }
   else if (h('giraffe')) { kind = Pat.Giraffe; scale = 0.12; }
   else if (h('leopard', 'jaguar', 'ocelot', 'puma-never')) { kind = Pat.Rosettes; scale = 0.16; col = '#2b2018'; }
-  else if (h('cheetah', 'serval', 'hyena', 'fishing-cat', 'caracal-never', 'whale-shark', 'poison-dart', 'ladybird', 'leopard-gecko', 'leopard-tortoise', 'star-tortoise', 'leopard-seal')) { kind = Pat.Spots; scale = h('whale-shark') ? 0.1 : 0.17; col = h('whale-shark') ? '#e8eef5' : h('ladybird') ? '#161212' : '#2b2018'; }
+  else if (h('cheetah', 'serval', 'hyena', 'fishing-cat', 'caracal-never', 'whale-shark', 'poison-dart', 'leopard-gecko', 'leopard-tortoise', 'star-tortoise', 'leopard-seal')) { kind = Pat.Spots; scale = h('whale-shark') ? 0.1 : 0.17; col = h('whale-shark') ? '#e8eef5' : h('ladybird') ? '#161212' : '#2b2018'; }
   else if (h('fallow', 'sika', 'axis', 'mandarin-no', 'trout')) { kind = Pat.Speckle; scale = 0.2; col = '#f4ecd8'; }
   else if (h('nguni', 'longhorn', 'holstein', 'pinto', 'appaloosa')) { kind = Pat.Patches; scale = 0.1; col = shade(c2, 0.9); }
   else if (h('python', 'anaconda', 'diamondback', 'adder', 'puff-adder', 'gila')) { kind = Pat.Diamonds; scale = 0.16; }
@@ -97,12 +97,12 @@ export function paramsFor(sp: Look): Params {
   const skin = SKIN.has(sh) && !/woolly|mammoth|mastodon|sumatran/.test(id), scaly = SCALY.has(sh), slick = SLICK.has(sh), feather = FEATHER.has(sh);
   const surf = feather ? Surf.Feathers : skin ? Surf.Skin : scaly ? Surf.Scales : slick ? Surf.Smooth : Surf.Fur;
   const body: MatDef = { col: c1, patterned: true, surf, bump: skin ? 0.18 : scaly ? 0.07 : slick ? 0.05 : feather ? 0.3 : 0.35, gloss: slick ? 0.55 : scaly ? 0.3 : skin ? 0.15 : 0.1, fuzz: skin || slick || scaly ? 0.1 : feather ? 0.35 : 0.7 };
-  const eyeStyle = feather || sh === 'fish' || sh === 'shark' || SCALY.has(sh) || sh === 'frog' || sh === 'insect' || sh === 'spider' ? 1 : 0.5;
+  const eyeStyle = feather || sh === 'fish' || sh === 'shark' || SCALY.has(sh) || sh === 'frog' ? 1 : 0.5;
   const accentSurf = feather ? Surf.Feathers : scaly || skin ? surf : Surf.Fur;
   const dark = shade(c1, 0.3);
   const mats: MatDef[] = [
     body,
-    { col: feather || sh === 'insect' ? c2 : light, patterned: false, surf: feather ? Surf.Smooth : surf, bump: feather ? 0 : body.bump * 0.8, gloss: feather ? 0.4 : body.gloss, fuzz: body.fuzz },
+    { col: feather ? c2 : light, patterned: false, surf: feather ? Surf.Smooth : surf, bump: feather ? 0 : body.bump * 0.8, gloss: feather ? 0.4 : body.gloss, fuzz: body.fuzz },
     { col: c2, patterned: false, surf: accentSurf, bump: body.bump * 1.2, gloss: body.gloss, fuzz: feather ? 0.35 : 0.8 },
     { col: dark, patterned: false, surf: Surf.Smooth, bump: 0, gloss: 0.7, fuzz: 0 },
     { col: '#101010', patterned: false, surf: Surf.Smooth, bump: 0, gloss: 1, fuzz: eyeStyle },

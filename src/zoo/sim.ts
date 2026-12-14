@@ -762,6 +762,7 @@ export function feedEnclosure(zoo: Zoo, exId: number): number {
     n++;
   }
   zoo.stats.animalsFed += n;
+  zoo.stats.treated += n;
   return n;
 }
 

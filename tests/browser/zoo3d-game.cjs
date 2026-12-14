@@ -19,6 +19,7 @@ fs.mkdirSync(dir, { recursive: true });
     await app.waitScreen('zoo');
     await page.waitForFunction(() => window.__leerland.zoo && window.__leerland.zooApi);
     await sleep(400);
+    await page.locator('[data-action="fp-skip"]').click({ timeout: 1500 }).catch(() => {});
     for (let i = 0; i < 8 && (await page.locator('.zoo-banner:not([hidden]) [data-action="hint-ok"]').count()); i++) { await page.locator('[data-action="hint-ok"]').click(); await sleep(100); }
     await page.evaluate(() => { const A = window.__leerland.zooApi; const r = A.raw(); r.dollars = 9000000; r.bestStars = 5; r.stars = 5; A.load(r); });
     for (let bx = -1; bx <= 9; bx++) for (const by of [-1, 0]) await api(`A.act('buyLand', ${bx}, ${by})`);

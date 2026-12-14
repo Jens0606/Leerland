@@ -1,66 +1,6 @@
-// Small animals with their own look: spiders and scorpions, armadillos and pangolins, spiny hedgehogs, porcupines, echidnas.
+// Small animals with their own look: armadillos and pangolins, spiny hedgehogs, porcupines, echidnas.
 import { type A, eye, groundShadow, zzz } from './animal-kit';
 import { ball, blob, curve, mix, oval, poly, shade, stroke, taper } from './kit';
-
-/** Tarantulas and other spiders, scorpions. */
-export function spider(a: A): void {
-  const { ctx, L } = a;
-  const scorp = a.has('scorpion');
-  const r = L * (scorp ? 0.5 : 0.52);
-  const t = a.t;
-  const crawl = a.walk;
-  groundShadow(a, r * 1.6, 0, 0.18);
-  const dark = shade(a.c1, 0.7);
-  const lw = Math.max(1.2, L * 0.07);
-  if (scorp) {
-    const base = -r * 0.4;
-    // eight legs
-    for (let i = 0; i < 4; i++) for (const far of [true, false]) {
-      const x = -r * 0.5 + i * r * 0.42 + (far ? r * 0.1 : 0);
-      const sw = crawl ? Math.sin(t * 12 + i * 1.6 + (far ? 1 : 0)) * 1.8 : 0;
-      stroke(ctx, [[x, base], [x + r * 0.18 + sw * 0.5, base + r * 0.15 - r * 0.45], [x + r * 0.1 + sw, 0]], far ? dark : shade(a.c1, 0.82), lw);
-    }
-    // the tail curls up over the back
-    const seg: Array<[number, number]> = [[-r * 0.9, base - r * 0.1], [-r * 1.4, base - r * 0.5], [-r * 1.5, base - r * 1.1], [-r * 1.1, base - r * 1.6], [-r * 0.55, base - r * 1.75], [-r * 0.2, base - r * 1.45]];
-    for (let i = 0; i < seg.length - 1; i++) ball(ctx, seg[i][0], seg[i][1], r * (0.26 - i * 0.015), i % 2 ? a.c1 : shade(a.c1, 0.9), 0.1);
-    poly(ctx, [[seg[5][0] - r * 0.12, seg[5][1] - r * 0.1], [seg[5][0] + r * 0.12, seg[5][1] + r * 0.2], [seg[5][0] + r * 0.45, seg[5][1] + r * 0.3]], '#7a2a20');
-    ball(ctx, seg[5][0], seg[5][1], r * 0.28, a.c1, 0.12);
-    // body
-    blob(ctx, [[-r * 1.0, base], [-r * 0.5, base - r * 0.45], [r * 0.3, base - r * 0.45], [r * 0.75, base - r * 0.15], [r * 0.6, base + r * 0.3], [-r * 0.4, base + r * 0.38]], a.c1, 'rgba(0,0,0,0.3)');
-    for (let i = 0; i < 4; i++) stroke(ctx, [[-r * (0.8 - i * 0.28), base - r * 0.4], [-r * (0.78 - i * 0.28), base + r * 0.3]], 'rgba(255,255,255,0.12)', 0.9);
-    // big pincers
-    for (const [dy, far] of [[-0.22, true], [0.18, false]] as const) {
-      const px = r * 1.2;
-      const py = base + dy * r - (a.eat ? Math.sin(t * 3) * 2 : 0);
-      stroke(ctx, [[r * 0.6, base + dy * r * 0.5], [px, py - r * 0.1]], far ? dark : a.c1, r * 0.2);
-      blob(ctx, [[px - r * 0.1, py - r * 0.25], [px + r * 0.6, py - r * 0.35], [px + r * 0.8, py - r * 0.05], [px + r * 0.4, py + r * 0.05], [px + r * 0.7, py + r * 0.3], [px, py + r * 0.3]], far ? dark : mix(a.c1, a.c2, 0.4), 'rgba(0,0,0,0.3)');
-    }
-    eye(a, r * 0.5, base - r * 0.32, 0.9);
-    if (a.sleep) zzz(a, r, base - r * 2, 2);
-    return;
-  }
-  // spider
-  const base = -r * 0.95;
-  for (let i = 0; i < 4; i++) for (const far of [true, false]) {
-    const sw = crawl ? Math.sin(t * 12 + i * 1.5 + (far ? 2 : 0)) * 1.6 : 0;
-    const x0 = r * (0.15 - i * 0.12) + (far ? -r * 0.1 : 0);
-    const dir = 1.4 + i * 0.35;
-    const sgn = i < 2 ? 1 : -1;
-    const kx = x0 + sgn * r * dir * 0.55;
-    const fx = x0 + sgn * r * (dir * 0.9 + 0.2) + sw;
-    stroke(ctx, [[x0, base], [kx, base - r * 0.7 + (far ? 3 : 0)], [fx, 0]], far ? shade(a.c1, 0.6) : shade(a.c1, 0.78), lw);
-  }
-  // fuzzy abdomen and body
-  oval(ctx, -r * 0.6, base - r * 0.1, r * 0.85, r * 0.7, a.c1, 0, 'rgba(0,0,0,0.3)');
-  for (let i = 0; i < 14; i++) { const an = (i / 14) * 6.28; stroke(ctx, [[-r * 0.6 + Math.cos(an) * r * 0.8, base - r * 0.1 + Math.sin(an) * r * 0.62], [-r * 0.6 + Math.cos(an) * r * 0.98, base - r * 0.1 + Math.sin(an) * r * 0.78]], shade(a.c1, 0.85), 0.8); }
-  oval(ctx, -r * 0.55, base - r * 0.3, r * 0.4, r * 0.18, a.c2, 0.1);
-  ball(ctx, r * 0.45, base - r * 0.05, r * 0.5, shade(a.c1, 0.88), 0.1);
-  // fangs, palps and eyes
-  stroke(ctx, [[r * 0.8, base + r * 0.15], [r * 0.95, base + r * 0.5]], '#2a1c14', r * 0.14);
-  stroke(ctx, [[r * 0.75, base - r * 0.1], [r * 1.1, base + r * 0.15]], dark, r * 0.12);
-  for (const [x, y] of [[0.68, -0.28], [0.8, -0.2], [0.6, -0.34]] as const) ball(ctx, r * x, base + r * y, Math.max(0.7, r * 0.07), a.blink ? shade(a.c1, 0.6) : '#fff', 0);
-  if (a.sleep) zzz(a, r, base - r * 1.2, 2);
-}
 
 /** Armadillos and pangolins. */
 export function armadillo(a: A): void {

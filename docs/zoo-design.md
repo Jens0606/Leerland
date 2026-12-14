@@ -19,7 +19,7 @@ A child is a zoo manager. They build the biggest, best zoo they can. Currency = 
 - Zoo rating (stars 1–5, like Zoo Tycoon's rating): from animal count/variety, animal happiness, guest happiness, cleanliness, facilities coverage, scenery. Milestones/goals ("Reach 3 stars", "Own 10 species", "100 guests in one day") that pay dollars, plus stickers (reuse the existing sticker mechanism if easy).
 - Day/night and seasons light; game time passes (real-time while open, offline catch-up like farm crops but capped/gentle — animals never die; if neglected they just become sad/sick and recover when cared for).
 - Research/unlock: species/facilities unlocked by zoo rating stars or by purchase; many unlocks so there is always something to aim for.
-- Animals (about 200 zoo species, no farm animals, grouped by continent/habitat): African savanna (lion, elephant, giraffe, zebra, rhino, hippo, cheetah, hyena, warthog, wildebeest, meerkat, ostrich, ...), Asian (tiger, panda, red panda, orangutan, Asian elephant, snow leopard, komodo, peacock, ...), Australia (kangaroo, koala, emu, wombat, platypus, Tasmanian devil ...), Americas (jaguar, llama, bison, bald eagle, capybara, sloth, toucan, macaw, anteater...), Arctic/Antarctic (polar bear, penguins of several kinds, seal, walrus, arctic fox, reindeer...), Oceans/aquarium (dolphin, shark, turtle, clownfish, jellyfish, octopus, seahorse, manta ray, ...), reptiles/amphibians/insects (crocodile, snakes, chameleon, tortoise, frogs, butterflies...), farm/petting zoo (goat, sheep, rabbit, alpaca...), birds (flamingo, parrots, owls, penguins, eagles...), plus South African highlights (Big Five, springbok, meerkat, African penguin, aardvark, pangolin, wild dog, honey badger, kudu, nyala, ...). No extinct/fantasy animals needed (maybe a late "dinosaur/fossil" bonus not required).
+- Animals (about 200 zoo species, no farm animals, grouped by continent/habitat): African savanna (lion, elephant, giraffe, zebra, rhino, hippo, cheetah, hyena, warthog, wildebeest, meerkat, ostrich, ...), Asian (tiger, panda, red panda, orangutan, Asian elephant, snow leopard, komodo, peacock, ...), Australia (kangaroo, koala, emu, wombat, platypus, Tasmanian devil ...), Americas (jaguar, llama, bison, bald eagle, capybara, sloth, toucan, macaw, anteater...), Arctic/Antarctic (polar bear, penguins of several kinds, seal, walrus, arctic fox, reindeer...), Oceans/aquarium (dolphin, shark, turtle, clownfish, jellyfish, octopus, seahorse, manta ray, ...), reptiles/amphibians (crocodile, snakes, chameleon, tortoise, frogs...), farm/petting zoo (goat, sheep, rabbit, alpaca...), birds (flamingo, parrots, owls, penguins, eagles...), plus South African highlights (Big Five, springbok, meerkat, African penguin, aardvark, pangolin, wild dog, honey badger, kudu, nyala, ...). No extinct/fantasy animals needed (maybe a late "dinosaur/fossil" bonus not required).
 - Prices: animals $ purchase (cheap small → expensive rare), upkeep per day small; facilities and decor cost; wages. Balance so a child earning ~50–300$ per activity can buy the starter set in a couple of sessions and a big zoo in weeks. Visitor income should feel rewarding but dollars from learning remain the main driver (no passive explosion).
 - UX for a 6–13 year old on a tablet: big touch targets, build menu with categories + pictures, tap an animal/visitor/building for a card (name, needs, fun fact, bars), drag to pan, pinch/buttons to zoom, tap-and-drag to lay path/fence, undo, clear help hints, gentle tutorial for first visit, read-aloud via the existing voice system for names/fun facts (clip text collected by the voice pipeline: see src/voice/*, scripts; keep new phrases listable by `npm run voice:list`).
 - Home screen: new tile/route "Zoo Manager" next to "My Farm" (read how My Farm is reached, both from the map/island screen and the start screen). Shows dollars in the top bar of the zoo (and in the profile bar).
@@ -33,7 +33,7 @@ export interface Species {
   id: string;               // stable kebab id e.g. 'african-lion'
   af: string; en: string;   // names
   habitat: Habitat;
-  group: 'africa'|'asia'|'oceania'|'americas'|'polar'|'ocean'|'birds'|'reptiles'|'farm'|'insects';
+  group: 'africa'|'asia'|'oceania'|'americas'|'polar'|'ocean'|'birds'|'reptiles'|'farm';
   size: 1|2|3|4;            // 1 tiny .. 4 huge: drawn size and space per animal
   space: number;            // tiles needed per animal
   social: [number, number]; // min and ideal group size
@@ -45,7 +45,7 @@ export interface Species {
   stars: 0|1|2|3|4|5;       // zoo rating needed to unlock
   needsWater: boolean;
   colours: [string,string]; // body colour, accent (for the code-drawn sprite)
-  shape: string;            // sprite family: 'cat','bigcat','bear','hoofed','tall','elephant','rhino','hippo','primate','bird','bigbird','waterbird','penguin','reptile','snake','croc','turtle','fish','shark','dolphin','seal','rodent','marsupial','bat','frog','insect','sloth','camel','pig','dog','otter','ape' ...
+  shape: string;            // sprite family: 'cat','bigcat','bear','hoofed','tall','elephant','rhino','hippo','primate','bird','bigbird','waterbird','penguin','reptile','snake','croc','turtle','fish','shark','dolphin','seal','rodent','marsupial','bat','frog','sloth','camel','pig','dog','otter','ape' ...
   funAf: string; funEn: string; // one fun fact, 1–2 short sentences, true
   caps?: string;            // optional link to the CAPS animals/habitats topic
 }
@@ -94,3 +94,13 @@ Worked out in `src/zoo/layout.ts` (`buildLayout`, `route`) and `src/zoo/sim.ts`.
 
 ### Pens are not dressed any more
 `scenery.ts` has `DRESS_PENS = false`: the picture-only trees, rocks and stumps that used to be drawn inside every pen are off, so a new pen really is bare fenced ground and everything in it was built (and paid for) by the child. Set it to `true` to bring the old look back. The 3D flicker is measured by `tests/browser/zoo3d-flicker.cjs` (`window.__zoo3d().flips.n` must stay 0).
+
+
+## Batch 1 additions
+
+- **Guided first pen** (`firstpen.ts`, `view-b1.ts`): for a child's first zoo the meerkat shows six steps (pen of at least 3x3, water, a tree, a shelter, the first animal, a path to the gate). The steps tick themselves off from the zoo, in any order; the matching button pulses; Skip (`data-action="fp-skip"`) and finishing both end it for good (`Zoo.firstPen` is `on`, `done` or `skipped`; old saves are `done`). Missions and plain hints wait while it is on.
+- **Needs on the shop card** (`needspreview.ts`): chips for water, shade, room, friends, climbing, food and climate, and whether one of the child's pens could house the animal now (it asks the real habitat rules with a pretend newcomer).
+- **Goals of the grade** (`goals.ts`, `Goal.bands`): four bands with five goals each, paid once, only for the child's own grade (`Zoo.band`), each with a trophy.
+- **Zoo questions** (`zooquestions.ts`, `quiz.ts`, game `zooquiz` on the biology island): continent, diet, size, habitat, baby name and group name of animals the child owns, per grade band, paying zoo dollars through `storeRound`.
+- **Daily tasks and the question of the day** (`dailyzoo.ts`): three tasks and one question per real day (local date), each paid once; a bonus for all three tasks.
+- **Trophies** (`trophies.ts`): 16 milestones and the goals of the grade, on their own sticker-book page `zootrophy`.

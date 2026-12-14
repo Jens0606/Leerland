@@ -2,14 +2,14 @@ import { describe, it, expect } from 'vitest';
 import { SPECIES, speciesById } from '../src/zoo/species';
 import { CONTINENTS, type Species } from '../src/zoo/types';
 
-const GROUPS: Species['group'][] = ['africa', 'asia', 'europe', 'oceania', 'americas', 'polar', 'ocean', 'birds', 'reptiles', 'insects', 'prehistoric'];
+const GROUPS: Species['group'][] = ['africa', 'asia', 'europe', 'oceania', 'americas', 'polar', 'ocean', 'birds', 'reptiles', 'prehistoric'];
 const HABITATS = ['savanna', 'forest', 'jungle', 'desert', 'arctic', 'ocean', 'wetland', 'grass', 'rock', 'aviary', 'reptile', 'farm'];
 const DIETS = ['meat', 'plants', 'fish', 'both', 'insects', 'nectar'];
 const SHAPES = ['cat', 'bigcat', 'bear', 'hoofed', 'tall', 'elephant', 'rhino', 'hippo', 'primate', 'ape', 'bird', 'bigbird', 'waterbird', 'penguin',
-  'reptile', 'snake', 'croc', 'turtle', 'fish', 'shark', 'dolphin', 'seal', 'rodent', 'marsupial', 'frog', 'insect', 'sloth', 'camel', 'pig', 'dog', 'otter',
-  'whale', 'jelly', 'octopus', 'starfish', 'seahorse', 'ray', 'manatee', 'spider', 'armadillo', 'spiny',
+  'reptile', 'snake', 'croc', 'turtle', 'fish', 'shark', 'dolphin', 'seal', 'rodent', 'marsupial', 'frog', 'sloth', 'camel', 'pig', 'dog', 'otter',
+  'whale', 'jelly', 'octopus', 'starfish', 'seahorse', 'ray', 'manatee', 'armadillo', 'spiny',
   'theropod', 'sauropod', 'ceratopsian', 'armored', 'hadrosaur', 'pterosaur', 'marine-reptile'];
-const MIN_PER_GROUP: Record<string, number> = { africa: 28, asia: 24, europe: 12, oceania: 10, americas: 20, polar: 12, ocean: 18, birds: 18, reptiles: 14, insects: 5, prehistoric: 18 };
+const MIN_PER_GROUP: Record<string, number> = { africa: 28, asia: 24, europe: 12, oceania: 10, americas: 20, polar: 12, ocean: 18, birds: 18, reptiles: 14, prehistoric: 18 };
 // Names that are genuinely the same in Afrikaans and English.
 const SAME_NAME_OK = new Set(['koala', 'jaguar', 'dingo', 'ocelot', 'walrus', 'axolotl', 'binturong', 'okapi', 'gemsbok', 'impala', 'springbok', 'markhor', 'serval', 'quokka',
   // Latin names of the Fossil Park

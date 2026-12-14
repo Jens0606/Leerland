@@ -74,7 +74,7 @@ const CRAWL: Record<string, CrawlSpec> = {
 
 const MISC: Record<string, MiscSpec> = {
   jelly: { kind: 'jelly', size: 1.1 }, octopus: { kind: 'octopus', size: 1.1 }, starfish: { kind: 'starfish', size: 1 }, seahorse: { kind: 'seahorse', size: 1 },
-  insect: { kind: 'insect', size: 1 }, spider: { kind: 'spider', size: 1 }, bat: { kind: 'bat', size: 1 }, pterosaur: { kind: 'pterosaur', size: 1 },
+  bat: { kind: 'bat', size: 1 }, pterosaur: { kind: 'pterosaur', size: 1 },
 };
 
 const has = (id: string, ...k: string[]): boolean => k.some((x) => id.includes(x));
@@ -393,12 +393,6 @@ function crawlFor(id: string, shape: string): CrawlSpec {
 function miscFor(id: string, shape: string): MiscSpec {
   const o = { ...MISC[shape] };
   const h = (...k: string[]): boolean => has(id, ...k);
-  if (shape === 'insect') {
-    o.variant = h('ladybird') ? 'ladybird' : h('butterfly', 'morpho') ? 'butterfly' : h('moth') ? 'moth' : h('dragonfly') ? 'dragonfly' : h('bee', 'cicada', 'firefly') ? 'beetle' : h('mantis') ? 'mantis' : h('stick') ? 'stick' : h('millipede') ? 'millipede' : h('ant') ? 'ant' : 'beetle';
-    o.wings = ['butterfly', 'moth'].includes(o.variant) ? 0.4 : o.variant === 'dragonfly' ? 0.45 : h('bee', 'cicada') ? 0.3 : 0;
-    o.size = 1.0;
-  }
-  if (shape === 'spider') o.variant = h('scorpion') ? 'scorpion' : 'spider';
   if (shape === 'bat') o.size = h('flying-fox') ? 1.3 : 1;
   if (shape === 'pterosaur') { o.size = h('quetzalcoatlus') ? 1.2 : 1; o.crest = h('pteranodon') ? 0.15 : 0.0; }
   return o;

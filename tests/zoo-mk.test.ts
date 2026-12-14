@@ -31,7 +31,7 @@ describe('the meerkat guide: state', () => {
     expect(mend(JSON.parse(JSON.stringify(off))).extra.guide).toBe(false);
     expect(mendExtra({ guide: 'yes' }).guide).toBe(true);
     expect(mendExtra({ learnKey: 'x', learnN: -4, bonusKey: 5 })).toMatchObject({ learnKey: 0, learnN: 0, bonusKey: 0 });
-    expect(ZOO_VERSION).toBe(5);
+    expect(ZOO_VERSION).toBe(6);
   });
 });
 

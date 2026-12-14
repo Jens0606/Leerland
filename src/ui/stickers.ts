@@ -37,6 +37,9 @@ export async function stickerScreen(): Promise<Screen> {
   // and the zoo has a page too (a star, a big goal)
   if ((col.zoo?.length ?? 0) > 0) games.push({ id: 'zoo', title: 'zooTitle', pic: 'lion' });
 
+  // and so do the zoo's trophies (milestones and the goals of the grade)
+  if ((col.zootrophy?.length ?? 0) > 0) games.push({ id: 'zootrophy', title: 'tpPage', pic: 'trophy' });
+
   const toggle = h('div', { class: 'sticker-toggle' });
   for (const m of ['guided', 'free'] as const) {
     const b = button(`seg${mode === m ? ' on' : ''}`, () => {

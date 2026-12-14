@@ -1,4 +1,5 @@
 // Zoo Manager: shared types (agreed between the parts; the core part may add to this file, never rename)
+import type { GradeBand } from '../levels';
 import type { ZooExtra } from './extra';
 export type Habitat = 'savanna'|'forest'|'jungle'|'desert'|'arctic'|'ocean'|'wetland'|'grass'|'rock'|'aviary'|'reptile'|'farm';
 /** The part of the world an animal comes from (the build menu can be browsed by it); `world` = found everywhere. */
@@ -11,7 +12,7 @@ export interface Species {
   id: string;               // stable kebab id e.g. 'african-lion'
   af: string; en: string;   // names
   habitat: Habitat;
-  group: 'africa'|'asia'|'europe'|'oceania'|'americas'|'polar'|'ocean'|'birds'|'reptiles'|'insects'|'prehistoric';
+  group: 'africa'|'asia'|'europe'|'oceania'|'americas'|'polar'|'ocean'|'birds'|'reptiles'|'prehistoric';
   continent: Continent;     // where it lives in the wild (the second build-menu filter)
   size: 1|2|3|4;            // 1 tiny .. 4 huge: drawn size and space per animal
   space: number;            // tiles needed per animal
@@ -24,7 +25,7 @@ export interface Species {
   stars: 0|1|2|3|4|5;       // zoo rating needed to unlock
   needsWater: boolean;
   colours: [string,string]; // body colour, accent (for the code-drawn sprite)
-  shape: string;            // sprite family: 'cat','bigcat','bear','hoofed','tall','elephant','rhino','hippo','primate','bird','bigbird','waterbird','penguin','reptile','snake','croc','turtle','fish','shark','dolphin','whale','seal','manatee','jelly','octopus','starfish','seahorse','ray','spider','armadillo','spiny','rodent','marsupial','bat','frog','insect','sloth','camel','pig','dog','otter','ape' ...
+  shape: string;            // sprite family: 'cat','bigcat','bear','hoofed','tall','elephant','rhino','hippo','primate','bird','bigbird','waterbird','penguin','reptile','snake','croc','turtle','fish','shark','dolphin','whale','seal','manatee','jelly','octopus','starfish','seahorse','ray','armadillo','spiny','rodent','marsupial','bat','frog','sloth','camel','pig','dog','otter','ape' ...
   funAf: string; funEn: string; // one fun fact, 1–2 short sentences, true
   caps?: string;            // optional link to the CAPS animals/habitats topic
 }
@@ -253,6 +254,8 @@ export interface ZooStats {
   sickened: number;
   /** shop visits that an attendant helped with */
   served: number;
+  /** animals the child fed or gave a treat by hand (the keepers' feeding is not counted) */
+  treated: number;
 }
 
 export interface ZooDay {
@@ -330,4 +333,30 @@ export interface Zoo {
   best: Record<string, number>;
   /** treats given by tapping an animal's card: animal id to the day, the treats today and the game time of the last one */
   treats: Record<string, { day: number; n: number; at: number }>;
+  /** the guided first pen: `on` while the meerkat walks a new child through it (once, never again), then `done` or `skipped` */
+  firstPen: FirstPen;
+  /** the child's grade band, for the goals of that grade (set when the zoo screen opens) */
+  band: GradeBand;
+  /** the daily tasks and the quiz of the day (see dailyzoo.ts) */
+  daily: DailyZoo;
+}
+
+export type FirstPen = 'on' | 'done' | 'skipped';
+
+/** The three tasks of one real day (local time), what they were measured from, and which were paid; the quiz of the day is once a real day too. */
+export interface DailyZoo {
+  /** the real day (year*10000+month*100+day) of these tasks, 0 for none yet */
+  day: number;
+  /** the ids of the three tasks (dailyzoo.ts) */
+  ids: string[];
+  /** the counters at the start of the day (what each task is measured against) */
+  base: Record<string, number>;
+  /** the tasks that were paid today, and whether the bonus for all three was paid */
+  paid: string[];
+  bonus: boolean;
+  /** the real day the quiz of the day was answered */
+  quizDay: number;
+  /** days (in all) on which all three tasks were done, and quizzes answered */
+  allDone: number;
+  quizzes: number;
 }

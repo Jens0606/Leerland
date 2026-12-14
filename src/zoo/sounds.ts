@@ -57,8 +57,8 @@ const BY_ID: Array<[RegExp, CallKind]> = [
 const BY_SHAPE: Record<string, CallKind> = {
   bigcat: 'roar', cat: 'meow', bear: 'growl', dog: 'bark', elephant: 'trumpet', rhino: 'grunt', hippo: 'grunt', hoofed: 'moo', tall: 'grunt', camel: 'grunt', pig: 'oink',
   rodent: 'squeak', marsupial: 'squeak', bat: 'squeak', primate: 'chatter', ape: 'chatter', bird: 'chirp', bigbird: 'squawk', waterbird: 'quack', penguin: 'bray',
-  reptile: 'hiss', snake: 'hiss', croc: 'hiss', turtle: 'hiss', spider: 'hiss', frog: 'ribbit', fish: 'splash', shark: 'splash', ray: 'splash', jelly: 'splash', seahorse: 'splash',
-  starfish: 'splash', octopus: 'splash', manatee: 'splash', otter: 'splash', seal: 'bark', dolphin: 'whistle', whale: 'whalesong', insect: 'buzz', spiny: 'snuffle', armadillo: 'snuffle', sloth: 'snuffle',
+  reptile: 'hiss', snake: 'hiss', croc: 'hiss', turtle: 'hiss', frog: 'ribbit', fish: 'splash', shark: 'splash', ray: 'splash', jelly: 'splash', seahorse: 'splash',
+  starfish: 'splash', octopus: 'splash', manatee: 'splash', otter: 'splash', seal: 'bark', dolphin: 'whistle', whale: 'whalesong', spiny: 'snuffle', armadillo: 'snuffle', sloth: 'snuffle',
 };
 
 /** The call of a kind of animal (by its name, then by its sort). */

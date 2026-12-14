@@ -57,6 +57,7 @@ import { mapsOn, setPlayContext } from './levelplay';
 import { GAMES, type IslandId } from './registry';
 import { normChallenge } from '../levels';
 import { openBible } from '../bible/view';
+import { ZOO_QUIZ_BANDS, ZOO_QUIZ_GAME, zooQuizOpen } from '../zoo/quiz';
 import { openDuel } from './duel/view';
 import { DUEL_GAMES, type DuelGame } from './duel/logic';
 import { COURSE_META, courseIdsWithFiles, gameOfCourse, loadDeep } from '../content/deep';
@@ -163,6 +164,8 @@ export function registerGames(): void {
     const islands = SHARED_ISLANDS[id];
     registerGame({ id, island: KNOW_ISLAND[id] ?? 'science', ...(islands ? { islands } : {}), title, pic: picName, ages: [...ages], bands: spec.bands, open: () => quizScreen(spec) });
   }
+  // the zoo quiz: questions about the animals of the child's own zoo (on the biology island, so it is part of "Learn and earn")
+  registerGame({ id: ZOO_QUIZ_GAME, island: 'biology', title: 'gameZooQuiz', pic: 'lion', ages: ['3-5', '6-8', '9-11'], bands: ZOO_QUIZ_BANDS, open: () => zooQuizOpen() });
   // A deep course for each subject (the headline option of the subject's island) that has units (lessons and hard questions, for the older children).
   // (which courses have files is known without loading them; the lessons are loaded when a course map opens)
   for (const id of courseIdsWithFiles()) {

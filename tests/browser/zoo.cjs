@@ -60,6 +60,7 @@ const section = (name) => {
     await sleep(100);
   }
   const dismissHint = async () => {
+    await page.locator('[data-action="fp-skip"]').click({ timeout: 1500 }).catch(() => {});
     for (let i = 0; i < 6 && (await page.locator('.zoo-banner:not([hidden]) [data-action="hint-ok"]').count()); i++) {
       await page.locator('[data-action="hint-ok"]').click();
       await sleep(150);
@@ -115,7 +116,10 @@ const section = (name) => {
     await sleep(300);
     let z = await zoo();
     check('a new zoo has the gift, one block of land and a path', z.dollars === 600 && z.land.length === 1 && z.paths >= 3 && z.stars === 1 && z.price === 2, JSON.stringify([z.dollars, z.land, z.paths, z.stars, z.price]));
-    check('the first visit explains what to do', (await page.locator('.zoo-banner[data-hint="welcome"]').count()) === 1 && (await spokenHas(before, /^af:Welkom by jou dieretuin/)));
+    check('the first visit starts the guided first pen (and a skip button)', (await page.locator('.zoo-banner[data-hint="first-pen"][data-step="pen"]').count()) === 1 && (await page.locator('[data-action="fp-skip"]').count()) === 1);
+    await page.locator('[data-action="fp-skip"]').click({ timeout: 1500 }).catch(() => {});
+    await sleep(300);
+    check('after skipping, the first visit explains what to do', (await page.locator('.zoo-banner[data-hint="welcome"]').count()) === 1 && (await spokenHas(before, /^af:Welkom by jou dieretuin/)));
     check('the dollars are in the top bar', (await page.locator('.dollar-chip').getAttribute('data-dollars')) === '600');
     await layout('the zoo');
     await app.shot('zoo-new');
@@ -198,7 +202,7 @@ const section = (name) => {
     await tapTile(5, 3);
     await tapTile(6, 4);
     z = await zoo();
-    check('three springbok live in the enclosure', z.animals.length === 3 && z.dollars <= dollarsBefore - 3 * goatPrice, JSON.stringify([z.animals.length, z.dollars, dollarsBefore, goatPrice]));
+    check('three springbok live in the enclosure', z.animals.length === 3 && z.dollars <= dollarsBefore - 3 * goatPrice + 85 /* (a daily task may pay a little: at most three tasks and the bonus) */, JSON.stringify([z.animals.length, z.dollars, dollarsBefore, goatPrice]));
     await tapTile(1, 1);
     check('an animal cannot be put outside an enclosure', (await zoo()).animals.length === 3 && (await page.locator('.zoo-toast').count()) >= 1, `${(await zoo()).animals.length} animals, ${await page.locator('.zoo-toast').count()} toasts`);
     await page.locator('[data-action="mode-cancel"]').click();
@@ -207,6 +211,7 @@ const section = (name) => {
 
     section('the card of an animal');
     const a0 = (await zoo()).animals[0];
+    await page.evaluate(() => document.querySelectorAll('.zoo-toast').forEach((e) => e.remove()));
     const ap = await api(`A.screenOfAt(${a0.x}, ${a0.y})`);
     before = await spokenCount();
     await page.touchscreen.tap(ap.x, ap.y);
@@ -1019,6 +1024,7 @@ const section = (name) => {
     await page.evaluate(() => { window.__leerland.sfx.length = 0; });
     await api(`A.camera(${a1.x}, ${a1.y}, 1.1)`);
     await sleep(300);
+    await page.evaluate(() => document.querySelectorAll('.zoo-toast').forEach((e) => e.remove()));
     const ap1 = await api(`A.screenOfAt(${a1.x}, ${a1.y})`);
     await page.touchscreen.tap(ap1.x, ap1.y);
     await page.waitForSelector('.zoo-animal');

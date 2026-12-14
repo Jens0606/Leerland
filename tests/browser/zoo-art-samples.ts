@@ -44,7 +44,6 @@ const OTHER: Row[] = [
   ['bottlenose-dolphin', 'dolphin', 3, '#7a8ea0', '#e8eef4'], ['orca', 'dolphin', 4, '#1e2228', '#f4f4f4'], ['blue-whale', 'dolphin', 4, '#5a7a98', '#aac0d0'], ['narwhal', 'dolphin', 3, '#aab4bc', '#f4eedc'], ['beluga', 'dolphin', 3, '#f6f6f2', '#e8eef4'],
   ['harbour-seal', 'seal', 2, '#8a8a90', '#2a2a30'], ['california-sea-lion', 'seal', 3, '#6a4a30', '#8a6a4a'], ['walrus', 'seal', 4, '#8a6a52', '#f6f0dc'],
   ['fruit-bat', 'bat', 1, '#5a4030', '#f0c870'], ['red-eyed-tree-frog', 'frog', 1, '#4ab04a', '#f08a30'], ['poison-dart-frog', 'frog', 1, '#2a68d8', '#1a1a1a'], ['toad', 'frog', 1, '#8a7a4a', '#5a4a2a'], ['axolotl', 'frog', 1, '#f2b8c0', '#e8607a'],
-  ['monarch-butterfly', 'insect', 1, '#f08a20', '#1a1410'], ['honey-bee', 'insect', 1, '#f2c22a', '#2a2214'], ['ladybird', 'insect', 1, '#d83a30', '#1a1410'], ['rhino-beetle', 'insect', 1, '#4a3828', '#2a2018'], ['leafcutter-ant', 'insect', 1, '#c8503a', '#2a2018'], ['dragonfly', 'insect', 1, '#3a98d8', '#2a68a8'], ['praying-mantis', 'insect', 1, '#7ab83a', '#5a982a'], ['scorpion', 'insect', 1, '#b89a5a', '#8a6a3a'], ['tarantula', 'insect', 1, '#5a3a2a', '#e86a3a'], ['stick-insect', 'insect', 1, '#7a6a3a', '#5a4a2a'],
 ];
 export const SAMPLE_OTHER: AnimalLook[] = OTHER.map(([id, shape, size, a, b]) => ({ id, shape, size, colours: [a, b] }));
 export const SAMPLE_QUAD: AnimalLook[] = ROWS.map(([id, shape, size, a, b]) => ({ id, shape, size, colours: [a, b] }));

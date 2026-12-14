@@ -390,3 +390,56 @@
 .zoo-bare { font-weight: 700; }
 @media (max-width: 40rem) { .zoo-tick-3d { width: 2.7rem; height: 2.7rem; font-size: 0.7rem; } }
 .zoo-gfx-row { display: flex; gap: 0.5rem; justify-content: flex-end; align-items: center; }
+
+/* ---- batch 1: the first pen guide, needs on the shop card, goals of the grade, trophies, today ---- */
+.zoo-banner.fp-banner { flex-wrap: wrap; justify-content: flex-start; }
+.zoo-banner.fp-banner .fp-text { flex: 1 1 12rem; }
+.zoo-banner .fp-small { color: #c62828; font-weight: 700; font-size: 0.85rem; }
+.zoo-banner .fp-say { width: 2.2rem; height: 2.2rem; padding: 0; display: inline-flex; align-items: center; justify-content: center; }
+.zoo-banner .fp-say .pic { width: 1.4rem; height: 1.4rem; }
+.fp-steps { list-style: none; display: flex; flex-wrap: wrap; gap: 0.3rem; margin: 0; padding: 0; flex: 1 1 100%; }
+.fp-step { display: inline-flex; align-items: center; gap: 0.25rem; padding: 0.1rem 0.5rem 0.1rem 0.2rem; border-radius: 999px; background: #f0e8cc; font-size: 0.8rem; color: #6b5a30; }
+.fp-step .fp-mark { display: inline-flex; align-items: center; justify-content: center; width: 1.3rem; height: 1.3rem; border-radius: 50%; background: #fff; font-weight: 700; font-size: 0.8rem; }
+.fp-step.now { background: #ffe38a; color: #3b2a1a; font-weight: 700; }
+.fp-step.done { background: #c8e6c9; color: #1b5e20; }
+.fp-step.done .fp-mark { background: #43a047; color: #fff; }
+.zoo-banner.fp-banner button.fp-skip { margin-left: auto; }
+@media (max-width: 40rem) {
+  .fp-step { padding-right: 0.3rem; }
+  .fp-step .fp-name { display: none; }
+  .fp-step.now .fp-name { display: inline; }
+  .zoo-banner .fp-say { width: 1.8rem; height: 1.8rem; }
+}
+/* the needs on the shop card */
+.np { display: flex; flex-direction: column; gap: 0.2rem; align-items: center; width: 100%; }
+.np-chips { display: flex; flex-wrap: wrap; gap: 0.15rem; justify-content: center; }
+.np-chip { display: inline-flex; align-items: center; gap: 0.15rem; padding: 0 0.35rem 0 0.15rem; border-radius: 999px; background: #f0eadb; font-size: 0.68rem; line-height: 1.5; color: #4b3a22; }
+.np-chip .np-ic { width: 0.95rem; height: 0.95rem; }
+.np-fit { font-size: 0.72rem; font-weight: 700; line-height: 1.2; }
+.np-fit small { font-weight: 400; }
+.np-fit.yes { color: #2e7d32; }
+.np-fit.no { color: #b23a1d; }
+.np-fit.none { color: #7a6650; font-weight: 400; }
+.zoo-grid .zoo-card:has(.np) { min-height: 12.5rem; }
+/* goals of the grade, trophies, today */
+.zoo-grade-goals { margin-bottom: 0.8rem; display: grid; gap: 0.35rem; }
+.zoo-grade-goals .price { font-size: 0.8rem; }
+.trophy-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(7rem, 1fr)); gap: 0.5rem; margin: 0.5rem 0; }
+.trophy { display: flex; flex-direction: column; align-items: center; gap: 0.2rem; padding: 0.4rem; border-radius: 1rem; background: #f3ecd9; text-align: center; font-size: 0.8rem; opacity: 0.55; }
+.trophy.got { opacity: 1; background: #fff3c4; }
+.trophy .trophy-art, .trophy .trophy-pic { width: 3.4rem; height: 3.4rem; }
+.trophy:not(.got) .trophy-art, .trophy:not(.got) .trophy-pic { filter: grayscale(1); }
+.zoo-daily { display: grid; gap: 0.5rem; }
+.daily-task { grid-template-columns: 1.8rem 1fr 5rem auto; }
+.daily-task .daily-pic { width: 1.6rem; height: 1.6rem; }
+.zoo-quiz-day { display: grid; gap: 0.5rem; }
+.zoo-quiz-day .q-answers { display: grid; grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr)); gap: 0.4rem; }
+.zoo-quiz-day .q-answers .option { padding: 0.5rem 0.6rem; border-radius: 1rem; border: 3px solid #e0d2a8; background: #fff; font-size: 1rem; }
+.zoo-quiz-day .option.right { background: #c8e6c9; border-color: #43a047; }
+.zoo-quiz-day .option.wrong { background: #ffcdd2; border-color: #e57373; }
+.quiz-msg.good { color: #2e7d32; font-weight: 700; }
+@media (max-width: 40rem) {
+  .daily-task { grid-template-columns: 1.6rem 1fr auto; }
+  .daily-task .goal-bar { display: none; }
+  .trophy-grid { grid-template-columns: repeat(auto-fill, minmax(5.5rem, 1fr)); }
+}
