@@ -8,6 +8,7 @@ import { buildMisc } from './misc';
 import { type MatDef, Pat, type PatternDef, type Scene, Surf } from './model';
 import { buildHero, HERO } from './hero';
 import { HERO_BIRDS } from './hero-bird';
+import { SHOW } from './showcase';
 import './family-hoof';
 import './family-mam';
 import './family-upright';
@@ -67,7 +68,7 @@ function patternFor(id: string, c1: string, c2: string): PatternDef {
   else if (h('zebra', 'quagga')) { kind = Pat.Stripes; scale = 0.22; col = '#1d1b1a'; }
   else if (h('okapi')) { kind = Pat.Stripes; scale = 0.25; col = '#2a2420'; }
   else if (h('tabby', 'wildcat', 'thylacine', 'tasmanian')) { kind = Pat.Stripes; scale = 0.2; col = shade(c1, 0.5); }
-  else if (h('giraffe')) { kind = Pat.Giraffe; scale = 0.12; }
+  else if (h('giraffe')) { kind = Pat.Giraffe; scale = 0.15; col = '#8b4a1b'; }
   else if (h('leopard', 'jaguar', 'ocelot', 'puma-never')) { kind = Pat.Rosettes; scale = 0.16; col = '#2b2018'; }
   else if (h('cheetah', 'serval', 'hyena', 'fishing-cat', 'caracal-never', 'whale-shark', 'poison-dart', 'leopard-gecko', 'leopard-tortoise', 'star-tortoise', 'leopard-seal')) { kind = Pat.Spots; scale = h('whale-shark') ? 0.1 : 0.17; col = h('whale-shark') ? '#e8eef5' : h('ladybird') ? '#161212' : '#2b2018'; }
   else if (h('fallow', 'sika', 'axis', 'mandarin-no', 'trout')) { kind = Pat.Speckle; scale = 0.2; col = '#f4ecd8'; }
@@ -121,7 +122,7 @@ export function paramsFor(sp: Look): Params {
   const iris = ['bigcat', 'cat', 'dog'].includes(sh) ? '#d2a62a' : sh === 'bird' && id.includes('owl') ? '#e0a020' : id.includes('chameleon') || scaly ? '#c8a030' : '#5a3a1a';
   const swims = SWIMMERS.has(sh);
   const belly = ['dolphin', 'shark', 'fish', 'whale', 'seal', 'ray'].includes(sh) ? 0.9 : sh === 'penguin' ? 0 : id.includes('orca') ? 1 : 0.5;
-  return { family: sh, model, mats, pattern, eyeCol: iris, belly, gloss: slick ? 0.5 : 0.1, gain: 1, L: SIZE_PX[Math.max(0, Math.min(3, sp.size - 1))], seed: seedOf(id), swims };
+  return { family: sh, model, mats, pattern, eyeCol: iris, belly, gloss: slick ? 0.5 : 0.1, gain: id === 'giant-panda' ? 1.16 : 1, L: SIZE_PX[Math.max(0, Math.min(3, sp.size - 1))], seed: seedOf(id), swims };
 }
 
 export function sceneFor(sp: Look, pose: Pose): Scene {
@@ -131,7 +132,9 @@ export function sceneFor(sp: Look, pose: Pose): Scene {
   const m = p.model;
   const hero = HERO[sp.id];
   const heroBird = HERO_BIRDS[sp.id];
-  if (heroBird) heroBird(b, po, p.L);
+  const show = SHOW[sp.id];
+  if (show) show(b, po, p.L);
+  else if (heroBird) heroBird(b, po, p.L);
   else if (hero) buildHero(b, hero, po, p.L);
   else if (m.k === 'quad') buildQuad(b, m.q, po, p.L);
   else if (m.k === 'bird') buildBird(b, m.q, po, p.L);
@@ -146,24 +149,24 @@ export function sceneFor(sp: Look, pose: Pose): Scene {
 function heroMats(id: string, mats: MatDef[], c1: string, c2: string): void {
   const fur = (m: MatDef, col: string, o: Partial<MatDef> = {}): MatDef => ({ ...m, col, ...o });
   if (id === 'african-lion') {
-    mats[0] = fur(mats[0], '#c8985a'); mats[1] = fur(mats[1], '#ecd8b2'); mats[2] = fur(mats[2], '#5a3518', { bump: 0.3 }); mats[3] = fur(mats[3], '#1c110a', { surf: Surf.Fur, bump: 0.3, gloss: 0.2, fuzz: 0.9 });
+    mats[0] = fur(mats[0], '#b6824a'); mats[1] = fur(mats[1], '#e4cfa4'); mats[2] = fur(mats[2], '#6a3a17', { bump: 0.3 }); mats[3] = fur(mats[3], '#1c110a', { surf: Surf.Fur, bump: 0.3, gloss: 0.2, fuzz: 0.9 });
   } else if (id === 'siberian-tiger') {
     mats[0] = fur(mats[0], '#dc8a2a'); mats[1] = fur(mats[1], '#f6efe2'); mats[2] = fur(mats[2], '#24180f'); mats[3] = fur(mats[3], '#241a14');
   }
   else if (id === 'plains-zebra') {
     mats[0] = fur(mats[0], '#f3efe6'); mats[1] = fur(mats[1], '#f1ece2'); mats[2] = fur(mats[2], '#2a2522', { bump: 0.2 }); mats[3] = fur(mats[3], '#1f1a18');
   } else if (id === 'giraffe') {
-    mats[0] = fur(mats[0], '#dba855'); mats[1] = fur(mats[1], '#efd9a6'); mats[2] = fur(mats[2], '#5b3a1c', { bump: 0.25 }); mats[3] = fur(mats[3], '#2e1d10');
+    mats[0] = fur(mats[0], '#ecd08f'); mats[1] = fur(mats[1], '#f1e0b4'); mats[2] = fur(mats[2], '#6a4220', { bump: 0.25 }); mats[3] = fur(mats[3], '#2e1d10');
   } else if (id === 'african-elephant') {
-    mats[0] = fur(mats[0], '#8d8279'); mats[1] = fur(mats[1], '#b89e90'); mats[3] = fur(mats[3], '#3d352f'); mats[2] = fur(mats[2], '#5e544c');
+    mats[0] = fur(mats[0], '#948a82', { bump: 0.11 }); mats[1] = fur(mats[1], '#b89e90', { bump: 0.1 }); mats[3] = fur(mats[3], '#3d352f'); mats[2] = fur(mats[2], '#6a6058', { bump: 0.1 });
   } else if (id === 'hippo') {
     mats[0] = fur(mats[0], '#8f7d86'); mats[1] = fur(mats[1], '#c99a96'); mats[3] = fur(mats[3], '#3d2f35');
   } else if (id === 'white-rhino') {
     mats[0] = fur(mats[0], '#9a9188'); mats[1] = fur(mats[1], '#b9a99b'); mats[3] = fur(mats[3], '#3c3631'); mats[2] = fur(mats[2], '#6e655d');
   }
   else if (id === 'giant-panda') {
-    mats[0] = fur(mats[0], '#f6f5f0', { bump: 0.3 }); mats[1] = fur(mats[1], '#f1efe8'); mats[2] = fur(mats[2], '#1a1a1c', { bump: 0.3, fuzz: 0.9 }); mats[3] = fur(mats[3], '#111113');
-    mats[5] = fur(mats[5], '#efe6cf'); mats[7] = fur(mats[7], '#86ad4e', { surf: Surf.Smooth, bump: 0, gloss: 0.4, fuzz: 0 });
+    mats[0] = fur(mats[0], '#fffdf6', { bump: 0.3 }); mats[1] = fur(mats[1], '#fbf8f0'); mats[2] = fur(mats[2], '#1a1a1c', { bump: 0.3, fuzz: 0.9 }); mats[3] = fur(mats[3], '#111113');
+    mats[4] = { ...mats[4], fuzz: 1 }; mats[5] = fur(mats[5], '#efe6cf'); mats[7] = fur(mats[7], '#86ad4e', { surf: Surf.Smooth, bump: 0, gloss: 0.4, fuzz: 0 });
   } else if (id === 'springbok') {
     mats[0] = fur(mats[0], '#c98a48'); mats[1] = fur(mats[1], '#f5eddc'); mats[2] = fur(mats[2], '#4f2d16'); mats[3] = fur(mats[3], '#241812', { gloss: 0.5 });
   } else if (id.endsWith('-penguin')) {
