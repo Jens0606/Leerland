@@ -478,3 +478,67 @@
 @media (min-width: 40.01rem) { .zoo .farm-zooms .btn.zoo-flip { position: absolute; right: calc(100% + 0.5rem); top: 0; } }
 @media (max-width: 40rem) { .zoo-guide-row { flex-wrap: wrap; } .zoo-guide-row .panel-note { flex: 1 1 8rem; } }
 .zoo .farm-zooms, .zoo .zoo-gfx-row { pointer-events: none; } .zoo .farm-zooms .btn, .zoo .farm-zooms .zoo-tick { pointer-events: auto; } /* (the empty corners between the buttons let a tap through to the zoo) */
+
+/* ----- batch 3: growing up, babies, food and troughs, toys, the card album and the sound game ----- */
+.b3-sec { display: flex; flex-direction: column; gap: 0.35rem; margin: 0.5rem 0; padding: 0.4rem 0.5rem; border-radius: 0.9rem; background: rgba(255, 248, 225, 0.7); border: 2px solid #ecdcae; }
+.b3-stages { display: flex; justify-content: space-around; align-items: flex-end; gap: 0.2rem; }
+.b3-stage { display: flex; flex-direction: column; align-items: center; opacity: 0.6; border-radius: 0.8rem; padding: 0.1rem 0.15rem; }
+.b3-stage.now { opacity: 1; background: #fff3c4; box-shadow: 0 0 0 3px #ffd54f; }
+.b3-stage small { font-weight: 800; font-size: 0.72rem; color: #5a4524; }
+.b3-stage-pic { width: 4.5rem; height: 4.5rem; }
+.b3-grows, .b3-eats, .b3-likes, .b3-watch, .b3-tasty, .b3-joy { margin: 0; font-size: 0.9rem; line-height: 1.25; }
+.b3-watch { padding: 0.25rem 0.4rem; border-radius: 0.6rem; background: #eef2f6; }
+.b3-watch.ready { background: #e3f6dc; }
+.b3-ic { width: 1.2rem; height: 1.2rem; vertical-align: -0.2rem; margin-right: 0.2rem; }
+.b3-eat { display: inline-flex; align-items: center; margin-right: 0.6rem; font-weight: 700; }
+.b3-like.yes { color: #2f7a35; font-weight: 800; }
+.b3-toyhint { display: block; font-size: 0.72rem; font-weight: 700; color: #a23a63; line-height: 1.1; margin-top: 0.15rem; }
+.b3-name-head { display: flex; align-items: center; gap: 0.7rem; margin-bottom: 0.5rem; }
+.b3-name-head .b3-stage-pic { width: 6rem; height: 6rem; }
+.b3-feed-head { display: flex; align-items: center; gap: 0.6rem; }
+.b3-foods { display: grid; grid-template-columns: repeat(auto-fit, minmax(6.3rem, 1fr)); gap: 0.5rem; margin: 0.6rem 0; }
+.b3-food { display: flex; flex-direction: column; align-items: center; gap: 0.2rem; padding: 0.5rem 0.3rem; border-radius: 1rem; border: 3px solid #e2d3a8; background: linear-gradient(#fffefa, #f6ecd0); font: inherit; font-weight: 800; color: #4a3820; cursor: pointer; min-height: 5.2rem; }
+.b3-food-pic { width: 2.6rem; height: 2.6rem; }
+.b3-food.wrong { border-color: #e57373; background: #fdeaea; }
+.b3-food.right { border-color: #5aa85a; background: #dff3d8; }
+.b3-food-msg.no { color: #b23a3a; font-weight: 700; }
+.b3-food-msg.yes { color: #2f7a35; font-weight: 800; }
+.b3-who { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.b3-who-one { display: flex; flex-direction: column; align-items: center; font-size: 0.7rem; font-weight: 700; }
+.b3-trough { display: flex; flex-direction: column; gap: 0.4rem; margin: 0.5rem 0; }
+.b3-move-list { display: flex; flex-direction: column; gap: 0.4rem; }
+.b3-move-to { display: flex; justify-content: space-between; text-align: left; gap: 0.6rem; }
+.b3-cards-body { display: flex; flex-direction: column; gap: 0.5rem; max-height: min(62vh, 34rem); overflow-y: auto; padding: 0.2rem; }
+.b3-progress { max-width: 24rem; }
+.b3-group .zoo-sub { margin: 0.3rem 0; }
+.b3-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(5.2rem, 1fr)); gap: 0.4rem; }
+.b3-tile { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.1rem; min-height: 5.6rem; padding: 0.2rem; border-radius: 0.9rem; font: inherit; cursor: pointer; border: 2px solid #e2d3a8; background: linear-gradient(#fffefa, #f3ead3); color: #4a3820; }
+.b3-tile.locked { background: linear-gradient(#ece9e2, #d9d5ca); border-style: dashed; }
+.b3-tile small { font-weight: 800; font-size: 0.7rem; text-align: center; line-height: 1.05; overflow-wrap: anywhere; }
+.b3-q { font-size: 2rem; font-weight: 900; color: #a8a190; }
+.b3-new { position: absolute; top: 0.1rem; right: 0.1rem; background: #e8442a; color: #fff; font-size: 0.6rem; font-weight: 900; padding: 0.05rem 0.3rem; border-radius: 0.6rem; }
+.b3-tile.shake { animation: b3shake 0.4s; }
+@keyframes b3shake { 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
+.b3-card { padding: 0.6rem; border-radius: 1.2rem; border: 4px solid #e0b13a; background: linear-gradient(#fffdf2, #fbefc4); }
+.b3-card-head { display: flex; align-items: center; gap: 0.8rem; }
+.b3-card-head h3 { margin: 0; font-size: 1.4rem; }
+.b3-card-head .b3-stage-pic { width: 7.5rem; height: 7.5rem; }
+.b3-facts { margin: 0.5rem 0 0; padding-left: 1.3rem; display: flex; flex-direction: column; gap: 0.4rem; font-size: 1.05rem; line-height: 1.3; }
+.b3-sound { display: flex; flex-direction: column; align-items: center; gap: 0.5rem; }
+.b3-sound-word { font-size: clamp(2rem, 9vw, 3.4rem); font-weight: 900; color: #c2185b; text-align: center; line-height: 1.1; }
+.b3-sound-options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.5rem; width: 100%; }
+.b3-sound-opt { display: flex; flex-direction: column; align-items: center; gap: 0.2rem; padding: 0.4rem 0.2rem; border-radius: 1rem; border: 3px solid #e2d3a8; background: linear-gradient(#fffefa, #f6ecd0); font: inherit; font-weight: 800; font-size: 0.85rem; color: #4a3820; cursor: pointer; }
+.b3-sound-opt.right { border-color: #5aa85a; background: #dff3d8; }
+.b3-sound-opt.wrong { border-color: #e57373; background: #fdeaea; opacity: 0.7; }
+.b3-sound-msg.yes { color: #2f7a35; font-weight: 800; }
+.b3-sound-msg.no { color: #b23a3a; font-weight: 700; }
+.b3-sound-stars { font-size: 2.6rem; color: #f5b301; text-align: center; }
+.b3-sound-stars .dim { color: #d6cfbb; }
+@media (max-width: 40rem) {
+  .b3-stage-pic { width: 3.6rem; height: 3.6rem; }
+  .b3-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .b3-foods { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .b3-card-head .b3-stage-pic { width: 5.5rem; height: 5.5rem; }
+  .b3-sound-opt { font-size: 0.75rem; }
+  .b3-sound-opt .b3-stage-pic { width: 4.4rem; height: 4.4rem; }
+}

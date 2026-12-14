@@ -3,6 +3,51 @@
 // rest of the save does not change. Read safely: anything odd falls back to the start values.
 import { GARMENT, mendDress } from './wardrobe';
 
+/** Batch 3: breeding bonds, troughs, the card album and the sound game. All of it lives in `extra`, so the save keeps its version. */
+export interface B3 {
+  /** animal id to the days that a pair has been ready for a baby */
+  bond: Record<string, number>;
+  /** animal id to the zoo day of its last baby (a parent rests for a few days) */
+  last: Record<string, number>;
+  /** item id of a food trough to what is in it (a food kind, and 0 .. 100 full) */
+  troughs: Record<string, { food: string; fill: number }>;
+  /** the cards that were opened in the album (so that a new one shows a badge) */
+  seen: string[];
+  /** the sound game: rounds played and the best stars */
+  sounds: { plays: number; best: number };
+  /** the right foods that were picked by hand, and the wrong ones (only for the hint; there is no penalty) */
+  fedRight: number;
+  fedWrong: number;
+  /** the animals (ids) whose retirement was announced */
+  retired: string[];
+}
+export const newB3 = (): B3 => ({ bond: {}, last: {}, troughs: {}, seen: [], sounds: { plays: 0, best: 0 }, fedRight: 0, fedWrong: 0, retired: [] });
+const idKey = (k: string): boolean => /^\d{1,9}$/.test(k);
+function mendB3(raw: unknown): B3 {
+  const b = newB3();
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return b;
+  const r = raw as Partial<B3>;
+  const nums = (v: unknown, hi: number): Record<string, number> => {
+    const o: Record<string, number> = {};
+    if (v && typeof v === 'object' && !Array.isArray(v)) for (const [k, x] of Object.entries(v)) if (idKey(k) && typeof x === 'number' && Number.isFinite(x) && Object.keys(o).length < 1600) o[k] = Math.max(0, Math.min(hi, Math.floor(x)));
+    return o;
+  };
+  b.bond = nums(r.bond, 99);
+  b.last = nums(r.last, 1e7);
+  if (r.troughs && typeof r.troughs === 'object' && !Array.isArray(r.troughs)) {
+    for (const [k, v] of Object.entries(r.troughs)) {
+      if (idKey(k) && v && typeof v.food === 'string' && v.food.length < 12 && typeof v.fill === 'number' && Number.isFinite(v.fill) && Object.keys(b.troughs).length < 400) b.troughs[k] = { food: v.food, fill: Math.max(0, Math.min(100, Math.round(v.fill))) };
+    }
+  }
+  b.seen = Array.isArray(r.seen) ? r.seen.filter((s): s is string => typeof s === 'string' && s.length < 60).slice(0, 400) : [];
+  const so = r.sounds;
+  if (so && typeof so === 'object') b.sounds = { plays: Math.max(0, Math.min(99999, Math.floor(num(so.plays, 0)))), best: Math.max(0, Math.min(3, Math.floor(num(so.best, 0)))) };
+  b.fedRight = Math.max(0, Math.min(999999, Math.floor(num(r.fedRight, 0))));
+  b.fedWrong = Math.max(0, Math.min(999999, Math.floor(num(r.fedWrong, 0))));
+  b.retired = Array.isArray(r.retired) ? r.retired.filter((s): s is string => typeof s === 'string' && idKey(s)).slice(0, 1600) : [];
+  return b;
+}
+
 export interface ExtraStats {
   /** photos the photographer took, and guests calmed by the guard */
   photographed: number;
@@ -60,6 +105,8 @@ export interface ZooExtra {
   /** what the meerkat guide wears: the id of the garment in each slot (wardrobe.ts), and the garments bought with dollars */
   dress: Record<string, string>;
   bought: string[];
+  /** breeding, feeding, toys' card album and the sound game (see B3) */
+  b3: B3;
 }
 
 export const HOURS = { openMin: 6, openMax: 10, closeMin: 14, closeMax: 20, openDefault: 8, closeDefault: 18 } as const;
@@ -68,7 +115,7 @@ export const NIGHT_PRICE_DEFAULT = 8;
 export const newExtraStats = (): ExtraStats => ({ photographed: 0, calmed: 0, mascot: 0, tours: 0, trips: 0, tripTips: 0, eggs: 0, rescued: 0, released: 0, nights: 0, named: 0, bonusDays: 0 });
 
 export const newExtra = (): ZooExtra => ({
-  open: HOURS.openDefault, close: HOURS.closeDefault, night: false, nightPrice: NIGHT_PRICE_DEFAULT, ev: {}, offer: null, patient: null, released: [], stats: newExtraStats(), guide: true, learnKey: 0, learnN: 0, bonusKey: 0, flip: false, dress: { scarf: 'red' }, bought: [],
+  open: HOURS.openDefault, close: HOURS.closeDefault, night: false, nightPrice: NIGHT_PRICE_DEFAULT, ev: {}, offer: null, patient: null, released: [], stats: newExtraStats(), guide: true, learnKey: 0, learnN: 0, bonusKey: 0, flip: false, dress: { scarf: 'red' }, bought: [], b3: newB3(),
 });
 
 const num = (v: unknown, d: number): number => (typeof v === 'number' && Number.isFinite(v) ? v : d);
@@ -101,5 +148,6 @@ export function mendExtra(raw: unknown): ZooExtra {
     flip: r.flip === true,
     dress: mendDress(r.dress),
     bought: Array.isArray(r.bought) ? r.bought.filter((s): s is string => typeof s === 'string' && GARMENT.has(s)).slice(0, 80) : [],
+    b3: mendB3(r.b3),
   };
 }

@@ -14,11 +14,15 @@ import { guestOf, party, pickKind } from './guests';
 import { PRESS, crowdGrid, doing, envOf, feel, stepMood, topNeed } from './mood';
 import type { GuestKind, Need, Thought, Zoo, ZooAnimal, ZooStaff, ZooVisitor } from './types';
 import { calmGuest, crewGoal, guardNear, isCrew, stepCrew } from './crew';
-import { babyBonus, currentHoliday, feeBonus, hasNightAnimals, holidayMult, isTripGuest, stepEvents, tripLook, type FbEv } from './events';
+import { currentHoliday, feeBonus, hasNightAnimals, holidayMult, isTripGuest, stepEvents, tripLook, type FbEv } from './events';
 import { NIGHT_SHARE, isAsleep, nightWindow, onShift, phaseOf, ticketOf } from './hours';
 import { maybeOffer, stepRescue } from './rescue';
 import { stepTalk, type TalkCtx } from './talk';
 import { RAIN_SHELTER_SHARE, RAIN_STAY, ROOFED, comfortOf, isRainy } from './climate';
+import { breedDay } from './breeding';
+import { STAGE_SPEED, stageOf, type Stage } from './growth';
+import { dietBonus, refillTroughs, stepTroughs, troughLow } from './feeding';
+import { toyJoy } from './toys';
 
 /** Seconds a game day lasts while the zoo is open on the screen. */
 export const DAY_SECONDS = 900;
@@ -34,6 +38,8 @@ const DAY_HOURS = SHUT_AT - OPEN_AT;
 export type Ev =
   | { type: 'money'; x: number; y: number; n: number }
   | { type: 'baby'; sp: string; x: number; y: number; id?: number; bonus?: number }
+  /** an animal grew into a new stage (a retired one is announced, the others only when named) */
+  | { type: 'stage'; id: number; sp: string; stage: Stage }
   | { type: 'sick'; sp: string; id: number }
   | { type: 'heal'; sp: string }
   | { type: 'show'; phase: 'start' | 'end'; x: number; y: number; cast: number; guests: number; dollars: number }
@@ -603,7 +609,7 @@ function updateAnimal(zoo: Zoo, L: Layout, a: ZooAnimal, ex: Exhibit | undefined
   a.dirt = clamp(a.dirt + 0.05 * gm * (0.5 + sp.size * 0.2));
   // the weather of the day: a few points either way (a warm-home animal dislikes cold and wet, a cold-home animal loves snow)
   const comfort = needs ? comfortOf(zoo, sp, needs.shelter, needs.shade) : null;
-  const target = needs ? Math.max(0, Math.min(100, targetHappy(a, needs) + (comfort?.shift ?? 0))) : 35;
+  const target = needs ? Math.max(0, Math.min(100, targetHappy(a, needs) + (comfort?.shift ?? 0) + toyJoy(sp, ex) + dietBonus(zoo, a.id))) : 35;
   a.happy += (target - a.happy) * Math.min(1, 0.008 * gm);
   // health: slowly worse when starving or miserable, slowly better otherwise (animals never die)
   const bad = a.food < 12 || a.happy < 18 || a.dirt > 92;
@@ -630,11 +636,12 @@ function updateAnimal(zoo: Zoo, L: Layout, a: ZooAnimal, ex: Exhibit | undefined
   const dx = a.tx - a.x;
   const dy = a.ty - a.y;
   const d = Math.hypot(dx, dy);
-  const speed = (0.45 + 0.1 * (5 - sp.size)) * dt;
+  const stage = stageOf(a);
+  const speed = (0.45 + 0.1 * (5 - sp.size)) * dt * STAGE_SPEED[stage];
   if (d < speed + 0.02) {
     a.x = a.tx;
     a.y = a.ty;
-    a.wait = between(zoo, 1.5, 7);
+    a.wait = between(zoo, 1.5, 7) * (stage === 'elderly' ? 1.8 : 1);
     if (ex && ex.tiles.length) {
       // on a day that it does not like, an animal with a shelter spends its time near it
       const roof = comfort?.seeksShelter ? ex.items.filter((i) => ITEM.get(i.kind)?.tag === 'shelter') : [];
@@ -715,7 +722,7 @@ function updateStaff(zoo: Zoo, L: Layout, s: ZooStaff, dt: number, an: Analysis,
       if (!ex.open.length || claimed.has(`f${ex.id}`)) continue;
       const all = animalsIn(zoo, L, ex);
       if (!all.length) continue;
-      const need = all.reduce((n, a) => n + (a.food < 62 ? (100 - a.food) / 100 : 0) + (a.dirt > 30 ? a.dirt / 100 : 0), 0);
+      const need = all.reduce((n, a) => n + (a.food < 62 ? (100 - a.food) / 100 : 0) + (a.dirt > 30 ? a.dirt / 100 : 0), 0) + (troughLow(zoo, ex) ? 0.5 : 0);
       if (need > 0.35 && (!best || need > best.need)) best = { ex, need };
     }
     if (best && set({ type: 'feed', ex: best.ex.id }, gateFor(L, best.ex, s))) claimed.add(`f${best.ex.id}`);
@@ -760,6 +767,7 @@ function finishJob(zoo: Zoo, L: Layout, s: ZooStaff, an: Analysis, ev: Ev[]): vo
       a.food = 100;
       a.dirt = 0;
     }
+    refillTroughs(zoo, L, ex);
   } else if (job.type === 'heal' && job.ex !== undefined) {
     const ex = L.exhibits[job.ex];
     if (!ex) return;
@@ -832,34 +840,15 @@ function endOfDay(zoo: Zoo, L: Layout, an: Analysis, ev: Ev[]): void {
   zoo.stats.guestsToday = 0;
   zoo.stats.incomeToday = 0;
   zoo.stats.costToday = 0;
-  // the animals grow older, and happy pairs may have a baby
+  // the animals grow older, and ready pairs have a baby (breeding.ts)
   for (const a of zoo.animals) {
+    const was = stageOf(a);
     a.age++;
     if (a.baby && a.age >= 3) a.baby = false;
+    const now = stageOf(a);
+    if (now !== was && (now === 'elderly' || a.name)) ev.push({ type: 'stage', id: a.id, sp: a.sp, stage: now });
   }
-  const born: ZooAnimal[] = [];
-  for (const ex of L.exhibits) {
-    const all = animalsIn(zoo, L, ex);
-    const needRoom = (extra: number) => all.reduce((n, a) => n + (speciesOf(a.sp)?.space ?? 1) * (a.baby ? 0.5 : 1), 0) + extra;
-    const kinds = new Set(all.map((a) => a.sp));
-    for (const id of kinds) {
-      const sp = speciesOf(id);
-      if (!sp) continue;
-      const adults = all.filter((a) => a.sp === id && !a.baby && a.happy > 65 && a.health > 60 && a.food > 40);
-      if (adults.length < 2) continue;
-      const free = ex.tiles.length;
-      if (free < needRoom(sp.space * 0.5) * 1.1) continue;
-      if (born.filter((b) => b.sp === id).length >= 1) continue;
-      if (rand(zoo) < 0.22 && an.needs.get(adults[0].id)?.mixed !== true) {
-        const baby = { id: zoo.nextId++, sp: id, x: adults[0].x, y: adults[0].y, food: 90, health: 100, happy: 70, dirt: 0, age: 0, baby: true, tx: adults[0].x, ty: adults[0].y, wait: 1, dir: 1 as const };
-        born.push(baby);
-        // a baby is a celebration: a few dollars (the child may name it)
-        const bonus = babyBonus(id);
-        zoo.dollars += bonus;
-        ev.push({ type: 'baby', sp: id, x: baby.x, y: baby.y, id: baby.id, bonus });
-      }
-    }
-  }
+  const born = breedDay(zoo, L, an, ev);
   if (born.length) {
     zoo.animals.push(...born);
     zoo.stats.babies += born.length;
@@ -1017,6 +1006,7 @@ function tick(zoo: Zoo, dt: number, ev: Ev[]): void {
     }
   }
   stepShow(zoo, L, an, gm, ev);
+  stepTroughs(zoo, L, dt);
   // the gate, holidays, school trips, the conservation centre
   stepEvents(zoo, L, an, dt, () => rand(zoo), ev as FbEv[]);
   stepRescue(zoo, gm, ev as FbEv[]);

@@ -2,6 +2,8 @@
 // angle (the same projection as the farm). All the pictures come from the art part (artapi.ts); the
 // adapters below translate between the zoo's data and what the art part wants (a tile's top corner,
 // the time in seconds, a fence along the line of tiles). Pictures that never change are cached (sprites.ts).
+import { ui } from '../i18n';
+import { STAGE_CHUB, STAGE_SCALE, stageOf } from './growth';
 import { animal3d } from './3d/hook';
 import { TH, TW, fromIso, toIso, visible, type Cam, type Size } from '../farm/iso';
 import { shade } from '../farm/paint';
@@ -312,6 +314,9 @@ const POSE_OF: Record<string, PersonPose> = {
 export const PEOPLE_SCALE = 1.08;
 
 const ANIMAL_K = 1.22;
+/** How round the animal being drawn is (growth.ts: the young are a little wider and lower); set just before it is drawn. */
+let CHUB = 1;
+const chubY = (c: number): number => (c > 1 ? 1 - (c - 1) * 0.6 : 1);
 const animalLook = (sp: Species): AnimalLook => sp;
 
 /** An animal in a pose at a moment: stamped from a small cache of frames (12 a cycle of a step, a few for the rest) with a soft outline and rim light, else drawn live. `under` is the picture inside the water of a tank: no ripples. */
@@ -327,7 +332,7 @@ function stamp3d(g: CanvasRenderingContext2D, sh: { pic: { c: HTMLCanvasElement;
   const breath = 1 + Math.sin(t * (pose === 'sleep' ? 1.6 : 2.3) + id) * (pose === 'sleep' ? 0.022 : 0.012);
   g.save();
   g.translate(x, y);
-  g.scale(flip ? -scale : scale, scale * breath);
+  g.scale((flip ? -scale : scale) * CHUB, scale * breath * chubY(CHUB));
   if (sh.alpha < 1) g.globalAlpha = sh.alpha;
   g.drawImage(sh.pic.c, -sh.pic.ox, -sh.pic.oy, sh.pic.w, sh.pic.h);
   g.restore();
@@ -347,7 +352,7 @@ function drawAnimal2d(g: CanvasRenderingContext2D, sp: Species, pose: 'idle' | '
   if (!b) {
     g.save();
     g.translate(x, y);
-    g.scale(1, breath);
+    g.scale(CHUB, breath * chubY(CHUB));
     art(g, { pose, t }, 0, 0, scale, flip);
     g.restore();
     return;
@@ -375,7 +380,7 @@ function drawAnimal2d(g: CanvasRenderingContext2D, sp: Species, pose: 'idle' | '
   }
   g.save();
   g.translate(x, y);
-  g.scale(flip ? -scale : scale, scale * breath);
+  g.scale((flip ? -scale : scale) * CHUB, scale * breath * chubY(CHUB));
   g.drawImage(sp2.c, -sp2.ox, -sp2.oy, sp2.w, sp2.h);
   g.restore();
 }
@@ -752,7 +757,7 @@ export function renderZoo(g: CanvasRenderingContext2D, s: Scene, dpr: number): v
   let blobs = 0;
   const res = !fancy() || cam.zoom < 0.6 ? 1 : cam.zoom * dpr > 1.25 ? 2 : 1.5;
   const crowd: Spread[] = [];
-  for (const a of zoo.animals) if (a.x >= v.x0 && a.x <= v.x1 && a.y >= v.y0 && a.y <= v.y1 && !(tks.list.length && inTank(zoo, L, a))) crowd.push({ id: a.id, x: a.x, y: a.y, r: 0.16 + (speciesOf(a.sp)?.size ?? 2) * 0.1 * (a.baby ? 0.6 : 1), ox: 0, oy: 0 });
+  for (const a of zoo.animals) if (a.x >= v.x0 && a.x <= v.x1 && a.y >= v.y0 && a.y <= v.y1 && !(tks.list.length && inTank(zoo, L, a))) crowd.push({ id: a.id, x: a.x, y: a.y, r: 0.16 + (speciesOf(a.sp)?.size ?? 2) * 0.1 * STAGE_SCALE[stageOf(a)], ox: 0, oy: 0 });
   for (const p of zoo.visitors) if (p.x >= v.x0 && p.x <= v.x1 && p.y >= v.y0 && p.y <= v.y1) crowd.push({ id: -p.id, x: p.x, y: p.y, r: 0.2, ox: 0, oy: 0 });
   spread(crowd);
   const off = new Map<number, Spread>();
@@ -768,7 +773,8 @@ export function renderZoo(g: CanvasRenderingContext2D, s: Scene, dpr: number): v
     const c = toIso(wx, wy);
     const moving = a.wait <= 0;
     drawn.push({ d: wx + wy, f: () => {
-      const sc = a.baby ? 0.6 : 1;
+      const stage = stageOf(a);
+      const sc = STAGE_SCALE[stage];
       const isSel = s.selected?.type === 'animal' && s.selected.id === a.id;
       const habit = habitOf(zoo, a, s.t, sp);
       let pose: 'idle' | 'walk' | 'eat' | 'sleep' = 'idle';
@@ -780,9 +786,12 @@ export function renderZoo(g: CanvasRenderingContext2D, s: Scene, dpr: number): v
       const turn = pose === 'idle' && Math.floor(s.t / 7 + a.id * 0.37) % 5 === 0 && (s.t / 7 + a.id * 0.37) % 1 > 0.35;
       const hop = habit.play && pose !== 'walk' ? Math.abs(Math.sin(s.t * 5 + a.id)) * 3 * sc : 0;
       if (!far && blobs++ < 90) blobShadow(g, c.x, c.y, (6 + sp.size * 6) * sc * 1.2, (10 + sp.size * 9) * sc * 1.2, sun);
+      CHUB = STAGE_CHUB[stage];
       drawAnimalCached(g, sp, pose, s.t + a.id * 0.37, c.x, c.y - hop, sc, a.dir < 0 !== turn, cam.zoom > 2, res, a.id);
+      CHUB = 1;
       if (s.selected?.type === 'animal' && s.selected.id === a.id) ring(g, c.x, c.y, 16 + sp.size * 3, '#ffeb3b');
       if (a.name && !far && (cam.zoom >= 1.2 || (s.selected?.type === 'animal' && s.selected.id === a.id))) label(g, c.x, c.y + 14, a.name, '#6a4b1e');
+      else if (a.baby && !a.name && !far && cam.zoom >= 0.9) label(g, c.x, c.y + 14, ui('b3NameMe'), '#c2185b');
       // an animal shows only two bars (health and happiness), no mood pictures: always when zoomed in, else when it needs care
       if (!far && (cam.zoom >= 1.1 || a.health < 60 || a.happy < 40 || a.ill || (s.selected?.type === 'animal' && s.selected.id === a.id))) animalBars(g, a, c.x, c.y - 22 - sp.size * 11);
       if (!far && fancy()) animalFx(a, sp.size, c, pose, habit, s.t, zoo);

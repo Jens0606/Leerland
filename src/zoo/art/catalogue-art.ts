@@ -35,6 +35,7 @@ const NAMES: Record<string, [string, string]> = {
   'climbing-frame': ['Klimraam', 'Climbing frame'], 'rope-swing': ['Toueskommel', 'Rope swing'], ball: ['Bal', 'Ball'], 'tyre-swing': ['Bandskommel', 'Tyre swing'], tyres: ['Bande', 'Tyres'],
   nest: ['Nes', 'Nest'], perch: ['Sitstok', 'Perch'], 'scratch-post': ['Krappaal', 'Scratching post'], 'feeding-station': ['Voerstasie', 'Feeding station'], coral: ['Koraal', 'Coral'],
   seaweed: ['Seegras', 'Seaweed'], shipwreck: ['Skeepswrak', 'Shipwreck'], 'ice-block': ['Ysblok', 'Ice block'], 'ice-pile': ['Yshoop', 'Pile of ice'], 'mud-pit': ['Modderpoel', 'Mud pit'],
+  'food-trough': ['Voerbak', 'Food trough'], 'puzzle-feeder': ['Raaisel-voerder', 'Puzzle feeder'], 'toy-mirror': ['Speelspieël', 'Play mirror'],
   sand: ['Sand', 'Sand'], 'termite-mound': ['Termietheuwel', 'Termite mound'],
   kelp: ['Kelpwoud', 'Kelp forest'], anemone: ['See-anemoon', 'Sea anemone'], 'treasure-chest': ['Skatkis', 'Treasure chest'], 'rock-arch': ['Rotsboog', 'Rock arch'],
 };

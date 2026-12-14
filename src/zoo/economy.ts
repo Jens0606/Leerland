@@ -3,6 +3,7 @@
 import { PATH, ITEM, BLOCK, canPerform } from './catalogue';
 import { speciesOf } from './data';
 import { animalsIn } from './habitat';
+import { STAGE_SIGHT, stageOf } from './growth';
 import { key, layoutOf, type Layout } from './layout';
 import type { Zoo } from './types';
 import { LEVEL_BONUS, type Challenge } from '../levels';
@@ -75,7 +76,7 @@ export function factsOf(zoo: Zoo, L: Layout = layoutOf(zoo)): Facts {
     if (a.food < 35) hungry++;
     const e = bySpecies.get(a.sp) ?? { n: 0, sight: 0 };
     e.n++;
-    e.sight += sp.appeal * (a.happy / 100) * (a.baby ? 1.3 : 1);
+    e.sight += sp.appeal * (a.happy / 100) * STAGE_SIGHT[stageOf(a)];
     bySpecies.set(a.sp, e);
   }
   const animals = kept.size;

@@ -3,6 +3,7 @@
 // This file has the rules (how deep a tank is, what a species needs), the picture of a tank for the zoo screen (cached glass and water
 // layers, live animals and bubbles) and the hooks that render.ts calls. The drawing of the glass itself is art/tank-art.ts, where the
 // animals swim is tank-swim.ts.
+import { STAGE_SCALE, stageOf } from './growth';
 import { mirrorX } from './flip';
 import { TH, TW, toIso } from '../farm/iso';
 import { ITEM, sizeOf, type Item } from './catalogue';
@@ -228,7 +229,7 @@ interface Piece { d: number; f: () => void }
 
 /** One animal's spot in a tank at time `t` (for the picture and for taps). */
 export function spotOfAnimal(env: Pick<TankEnv, 'body'>, tk: Tank, groups: Map<string, ZooAnimal[]>, a: ZooAnimal, sp: Species, t: number): { spot: Spot; body: Body } {
-  const sc = (a.baby ? 0.6 : 1) * TANK_SCALE;
+  const sc = STAGE_SCALE[stageOf(a)] * TANK_SCALE;
   const raw = env.body(sp, true);
   const body = { up: raw.up * sc, down: raw.down * sc };
   return { spot: spotAt(roomOf(tk, groups), a, sp, body, t), body };
@@ -368,7 +369,7 @@ function pushTank(drawn: Piece[], g: CanvasRenderingContext2D, env: TankEnv, s: 
   for (const a of list) {
     const sp = speciesOf(a.sp);
     if (!sp) continue;
-    const sc2 = (a.baby ? 0.6 : 1) * TANK_SCALE;
+    const sc2 = STAGE_SCALE[stageOf(a)] * TANK_SCALE;
     const { spot, body } = spotOfAnimal(env, tk, groups, a, sp, t);
     const stand = spot.stand;
     const kk = stand ? Math.floor(spot.x) + Math.floor(spot.y) + 1.2 : spot.x + spot.y + (a.id % 7) * 0.0001;

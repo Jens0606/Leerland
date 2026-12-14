@@ -291,6 +291,35 @@ function feeder(ctx: Ctx): void {
   for (const [dx, c] of [[-6, '#e8442a'], [2, '#f2a22a'], [8, '#7ab83a']] as const) ball(ctx, hx + dx, hy - 5, 2.6, c, 0.25);
 }
 
+function foodTrough(ctx: Ctx): void {
+  shadowAt(ctx, 0, 3, 20, 7, 0.2);
+  const wood = '#9a6a3a';
+  box(ctx, -0.6, -0.25, 1.2, 0.5, 9, colours(wood), 2);
+  for (const [x, y] of [[-0.5, -0.2], [0.5, -0.2], [-0.5, 0.2], [0.5, 0.2]] as const) stroke(ctx, [P(x, y, 0), P(x, y, 3)], '#6a4a2a', 2);
+  const [hx, hy] = P(0, 0, 11);
+  blob(ctx, [[hx - 15, hy + 2], [hx - 8, hy - 4], [hx + 2, hy - 6], [hx + 12, hy - 3], [hx + 15, hy + 3]], '#9ac05a', 'rgba(60,90,20,0.4)');
+  for (const [dx, c] of [[-8, '#d8e86a'], [0, '#e8a43a'], [8, '#c25a3a']] as const) ball(ctx, hx + dx, hy - 4, 2.4, c, 0.25);
+}
+
+function puzzleFeeder(ctx: Ctx, t: number): void {
+  shadowAt(ctx, 0, 3, 14, 5, 0.2);
+  box(ctx, -0.3, -0.3, 0.6, 0.6, 3, colours('#7a5a3a'));
+  const sw = Math.sin(t * 1.8) * 1.2;
+  ball(ctx, sw, -15, 11, '#3a9ad8', 0.22);
+  for (const [x, y] of [[-4, -18], [3, -21], [5, -12], [-5, -10], [0, -15]] as const) oval(ctx, x + sw, y, 2.2, 1.7, '#1a4a78');
+  ball(ctx, 4 + sw, -22, 2, '#f2c24a', 0.2);
+}
+
+function toyMirror(ctx: Ctx): void {
+  shadowAt(ctx, 0, 2, 14, 5, 0.2);
+  stroke(ctx, [[-9, 1], [-9, -30]], '#7a4a22', 3.4);
+  stroke(ctx, [[9, 1], [9, -30]], '#7a4a22', 3.4);
+  poly(ctx, [[-11, -8], [11, -8], [11, -32], [-11, -32]], '#8a5a2a');
+  poly(ctx, [[-8.5, -10], [8.5, -10], [8.5, -29.5], [-8.5, -29.5]], '#cfe9f6');
+  poly(ctx, [[-8.5, -10], [-1, -10], [3, -29.5], [-8.5, -29.5]], 'rgba(255,255,255,0.55)');
+  stroke(ctx, [[2, -13], [6, -17]], 'rgba(255,255,255,0.8)', 1);
+}
+
 function coral(ctx: Ctx, t: number): void {
   shadowAt(ctx, 0, 1, 16, 6, 0.18);
   const cols = ['#f0602a', '#e8549a', '#f2a62a', '#a84ad8'];
@@ -413,6 +442,9 @@ export const DECOR: Record<string, DecorDef> = {
   perch: mk(1, 1, perch),
   'scratch-post': mk(1, 1, scratchPost),
   'feeding-station': mk(1, 1, feeder),
+  'food-trough': mk(2, 1, foodTrough),
+  'puzzle-feeder': mk(1, 1, puzzleFeeder),
+  'toy-mirror': mk(1, 1, toyMirror),
   coral: mk(1, 1, coral),
   seaweed: mk(1, 1, seaweed),
   shipwreck: mk(2, 2, shipwreck),

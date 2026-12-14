@@ -3,6 +3,7 @@
 import { BLOCK, FENCE, GATE_FACTOR, GROUND, ITEM, PATH, PLAN, PLAN_MAX, RESEARCH_FACTOR, SELL_BACK, BABY_SELL, STAFF, landPrice, sizeOf } from './catalogue';
 import { speciesOf } from './data';
 import { canStandOn } from './habitat';
+import { AGE_BOUGHT } from './growth';
 import { ENTRANCE, idx, inside, isOwned, key, layoutOf, unkey } from './layout';
 import type { FenceKind, PathKind, Placed, StaffKind, Terrain, Zoo, ZooAnimal } from './types';
 
@@ -344,7 +345,7 @@ export function enclosureAt(zoo: Zoo, x: number, y: number): number {
 }
 
 export function newAnimal(zoo: Zoo, sp: string, x: number, y: number, baby = false): ZooAnimal {
-  return { id: zoo.nextId++, sp, x, y, food: 85, health: 100, happy: 55, dirt: 0, age: baby ? 0 : 5, baby, tx: x, ty: y, wait: 1, dir: 1 };
+  return { id: zoo.nextId++, sp, x, y, food: 85, health: 100, happy: 55, dirt: 0, age: baby ? 0 : AGE_BOUGHT, baby, tx: x, ty: y, wait: 1, dir: 1 };
 }
 
 export function buyAnimal(zoo: Zoo, sp: string, x: number, y: number): Done {
@@ -417,6 +418,34 @@ export function sellAnimal(zoo: Zoo, id: number): Done {
       return true;
     },
   };
+}
+
+export type MoveResult = { ok: true } | { ok: false; why: 'nothing' | 'same' | 'full' | 'ground' | 'mixed' };
+
+/** Moves an animal (a baby that has grown, or one that is not happy where it is) to another enclosure: it is put on a free tile that it can stand on. */
+export function relocateAnimal(zoo: Zoo, id: number, exId: number): MoveResult {
+  const a = zoo.animals.find((o) => o.id === id);
+  const sp = a && speciesOf(a.sp);
+  if (!a || !sp) return { ok: false, why: 'nothing' };
+  const L = layoutOf(zoo);
+  const ex = L.exhibits[exId];
+  if (!ex) return { ok: false, why: 'nothing' };
+  const here = inside(L, Math.floor(a.x), Math.floor(a.y)) ? L.ex[idx(L, Math.floor(a.x), Math.floor(a.y))] : -1;
+  if (here === exId) return { ok: false, why: 'same' };
+  const others = zoo.animals.filter((o) => o.id !== id && inside(L, Math.floor(o.x), Math.floor(o.y)) && L.ex[idx(L, Math.floor(o.x), Math.floor(o.y))] === exId);
+  if ([...others, a].some((o) => speciesOf(o.sp)?.predator) && [...others, a].some((o) => !speciesOf(o.sp)?.predator)) return { ok: false, why: 'mixed' };
+  const free = ex.tiles.filter(([x, y]) => L.cover[idx(L, x, y)] < 0);
+  if (!free.length) return { ok: false, why: 'full' };
+  const fit = free.filter(([x, y]) => canStandOn(sp, zoo.ground[key(x, y)] ?? 'grass'));
+  if (!fit.length) return { ok: false, why: 'ground' };
+  const [x, y] = fit[(id * 7 + zoo.day) % fit.length];
+  a.x = x + 0.5;
+  a.y = y + 0.5;
+  a.tx = a.x;
+  a.ty = a.y;
+  a.wait = 1;
+  touch(zoo);
+  return { ok: true };
 }
 
 /** Names an animal (at most 16 letters; an empty name takes the name away). */

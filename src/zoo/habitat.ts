@@ -3,6 +3,8 @@ import { ITEM } from './catalogue';
 import { speciesOf } from './data';
 import type { Exhibit, Layout } from './layout';
 import { depthNeeded, isSwimmer, tankShape, tooShallow } from './tank';
+import { STAGE_SIGHT, stageOf } from './growth';
+import { likedHere } from './toys';
 import type { Habitat, Species, Terrain, Zoo, ZooAnimal } from './types';
 
 /** Which ground suits a habitat, and how well (1 is perfect). */
@@ -116,7 +118,8 @@ export function needsOf(_zoo: Zoo, ex: Exhibit, sp: Species, all: ZooAnimal[]): 
   const shade = !needShade || ex.plants > 0;
   const adults = mine.filter((a) => !a.baby).length || mine.length;
   const social = adults >= sp.social[0] ? (adults >= sp.social[1] ? 1 : 0.9) : Math.max(0.2, (0.6 * adults) / Math.max(1, sp.social[0]));
-  const enrich = Math.min(1, ex.enrich / (3 + all.length));
+  // (the toys that suit this kind count for more: toys.ts)
+  const enrich = Math.min(1, (ex.enrich + likedHere(sp, ex.items).length * 1.5) / (3 + all.length));
   const predators = all.some((a) => speciesOf(a.sp)?.predator);
   const prey = all.some((a) => !speciesOf(a.sp)?.predator);
   const mixed = predators && prey;
@@ -151,4 +154,4 @@ export function targetHappy(a: ZooAnimal, n: Needs): number {
 }
 
 /** What a visitor sees in an animal: its appeal, more when it is happy (and cute babies). */
-export const sightOf = (a: ZooAnimal, sp: Species): number => sp.appeal * (a.happy / 100) * (a.baby ? 1.3 : 1);
+export const sightOf = (a: ZooAnimal, sp: Species): number => sp.appeal * (a.happy / 100) * STAGE_SIGHT[stageOf(a)];

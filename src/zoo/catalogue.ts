@@ -8,15 +8,15 @@ import type { FenceKind, PathKind, StaffKind, Terrain } from './types';
 type Name = Record<Lang, string>;
 const N = (af: string, en: string): Name => ({ af, en });
 
-export type Cat = 'animals' | 'plans' | 'paths' | 'fences' | 'ground' | 'food' | 'shops' | 'comfort' | 'fun' | 'scenery' | 'habitat' | 'staff' | 'land';
-export const CATS: Cat[] = ['animals', 'plans', 'paths', 'fences', 'ground', 'habitat', 'food', 'shops', 'comfort', 'fun', 'scenery', 'staff', 'land'];
+export type Cat = 'animals' | 'plans' | 'paths' | 'fences' | 'ground' | 'food' | 'shops' | 'comfort' | 'fun' | 'scenery' | 'habitat' | 'toys' | 'staff' | 'land';
+export const CATS: Cat[] = ['animals', 'plans', 'paths', 'fences', 'ground', 'habitat', 'toys', 'food', 'shops', 'comfort', 'fun', 'scenery', 'staff', 'land'];
 export const CAT_NAME: Record<Cat, Name> = {
   animals: N('Diere', 'Animals'), plans: N('Hokke', 'Exhibits'), paths: N('Paaie', 'Paths'), fences: N('Heinings', 'Fences'), ground: N('Grond', 'Ground'),
-  habitat: N('Woonplek', 'Habitat'), food: N('Kos en drinkgoed', 'Food and drinks'), shops: N('Winkels', 'Shops'),
+  habitat: N('Woonplek', 'Habitat'), toys: N('Speel en kos', 'Play and food'), food: N('Kos en drinkgoed', 'Food and drinks'), shops: N('Winkels', 'Shops'),
   comfort: N('Gaste-gemak', 'Guest comfort'), fun: N('Pret', 'Fun'), scenery: N('Tuin en prag', 'Scenery'), staff: N('Personeel', 'Staff'), land: N('Grond koop', 'Buy land'),
 };
 export const CAT_ICON: Record<Cat, string> = {
-  animals: 'lion', plans: 'building-construction', paths: 'person-walking', fences: 'wood', ground: 'herb', habitat: 'rock', food: 'hamburger', shops: 'shopping-bags',
+  animals: 'lion', plans: 'building-construction', paths: 'person-walking', fences: 'wood', ground: 'herb', habitat: 'rock', toys: 'teddy-bear', food: 'hamburger', shops: 'shopping-bags',
   comfort: 'toilet', fun: 'carousel-horse', scenery: 'deciduous-tree', staff: 'construction-worker', land: 'world-map',
 };
 
@@ -222,6 +222,12 @@ H('anemone', 10, 'toy', 2, 1, true);
 H('treasure-chest', 40, 'toy', 3, 1, true);
 H('rock-arch', 100, 'toy', 4, 2, true);
 
+// batch 3: a food trough that keepers fill, and toys for enrichment (the Play and food tab also lists the older toys that animals love)
+const PLAY = (id: string, price: number, tag: Tag, appeal: number): void => I(id, 'toys', price, tag, { appeal, upkeep: 0 });
+PLAY('food-trough', 15, 'feeder', 1);
+PLAY('puzzle-feeder', 20, 'toy', 3);
+PLAY('toy-mirror', 14, 'toy', 2);
+
 /** Art that the zoo draws by itself and that is not for sale (the gate at the entrance). */
 export const ART_NOT_FOR_SALE: readonly string[] = ['entrance-gate'];
 
@@ -232,7 +238,9 @@ export const ITEMS: readonly Item[] = ITEMS_LIST;
 export const ITEM = new Map(ITEMS_LIST.map((i) => [i.id, i]));
 /** Plants that the Habitat tab offers beside the things made for pens (they stay in the Scenery tab too, and count as scenery for guests). */
 const HABITAT_PLANTS: ReadonlySet<string> = new Set(['tree-acacia', 'tree-oak', 'tree-pine', 'tree-palm', 'tree-birch', 'tree-willow', 'tree-jungle', 'tree-snowpine', 'tree-bamboo', 'tree-cactus', 'tree-dead', 'tree-autumn', 'tree-baobab', 'bush', 'bush-flowers', 'hedge']);
-export const itemsOf = (cat: Cat): Item[] => ITEMS_LIST.filter((i) => i.cat === cat || (cat === 'habitat' && HABITAT_PLANTS.has(i.id)));
+/** The older toys that the Play and food tab shows as well (they stay in Habitat too). */
+const PLAY_OLD: ReadonlySet<string> = new Set(['ball', 'rope-swing', 'tyre-swing', 'tyres', 'climbing-frame', 'scratch-post', 'termite-mound', 'mud-pit', 'perch', 'log', 'stump', 'feeding-station', 'ice-block']);
+export const itemsOf = (cat: Cat): Item[] => ITEMS_LIST.filter((i) => i.cat === cat || (cat === 'habitat' && HABITAT_PLANTS.has(i.id)) || (cat === 'toys' && PLAY_OLD.has(i.id)));
 
 // ----- staff -----
 
