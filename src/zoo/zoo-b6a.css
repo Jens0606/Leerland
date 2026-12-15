@@ -1,0 +1,43 @@
+/* Batch 6, part a: the wall block on a pen's card (level chip, upgrade, colours) and the "move pen" bar. Loaded after zoo.css. */
+.b6a-wall { display: flex; flex-direction: column; gap: 0.3rem; margin: 0.5rem 0; padding: 0.5rem 0.6rem; border-radius: 0.9rem; background: rgba(255, 248, 225, 0.7); border: 2px solid #ecdcae; }
+.b6a-wall[data-special="1"] { background: #e8f4fb; border-color: #a9d3ea; }
+.b6a-wall-head { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
+.b6a-wall-head strong { flex: 1 1 auto; min-width: 0; }
+.b6a-chip { flex: none; }
+.b6a-wall .dim { color: #8d7b52; }
+.b6a-need { font-weight: 700; line-height: 1.25; }
+.b6a-need.ok { color: #2f7a35; }
+.b6a-need.bad { color: #b23a3a; }
+.b6a-up-row { display: flex; flex-direction: column; gap: 0.2rem; align-items: flex-start; }
+.b6a-up { min-height: 2.75rem; max-width: 100%; white-space: normal; text-align: left; }
+.b6a-up.dim { opacity: 0.7; }
+.b6a-max { margin: 0; color: #2f7a35; font-weight: 800; }
+.b6a-colour-title { margin-top: 0.2rem; }
+.b6a-swatches { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.b6a-swatch { width: 2.75rem; height: 2.75rem; min-width: 2.75rem; min-height: 2.75rem; border-radius: 50%; border: 3px solid #fff; box-shadow: 0 0 0 2px #b79a5f, 0 2px 4px rgba(0, 0, 0, 0.25); padding: 0; cursor: pointer; }
+.b6a-swatch.on { box-shadow: 0 0 0 4px #2f7a35, 0 2px 4px rgba(0, 0, 0, 0.25); transform: scale(1.08); }
+.b6a-move { min-height: 2.75rem; }
+.b6a-move-what { display: flex; align-items: center; gap: 0.4rem; min-width: 0; }
+.b6a-move-what .mode-hint { font-size: 0.8rem; opacity: 0.85; }
+@media (max-width: 40rem) {
+  .b6a-move-what .mode-hint { display: none; }
+}
+
+/* the move-pen bar wears the same round green / orange / red buttons as the place bar (restyle A) */
+.screen.zoo .zoo-modebar.farm-modebar[data-mode='movepen'] { gap: 0.6rem 1.1rem; max-width: 22rem; }
+.screen.zoo .zoo-modebar.farm-modebar[data-mode='movepen'] .mode-what, .screen.zoo .zoo-modebar[data-mode='animal'] .mode-what { order: 0; flex: 1 1 100%; max-width: 20rem; margin-inline: auto; justify-content: center; background: rgba(91, 52, 22, 0.9); color: #fff3d2; border: 0.15rem solid #3a200b; border-radius: 999px; padding: 0.25rem 0.9rem 0.25rem 0.3rem; box-shadow: 0 0.16rem 0 #3a200b; }
+.screen.zoo .zoo-modebar.farm-modebar[data-mode='movepen'] .mode-what > span:not(.price) { color: #fff3d2; }
+.screen.zoo .zoo-modebar .mode-what canvas { background: radial-gradient(#fffdf0, #ffe9b0); border-radius: 50%; padding: 0.1rem; }
+.screen.zoo .zoo-modebar.farm-modebar[data-mode='movepen'] .mode-note { order: 0; flex: 1 1 100%; text-align: center; background: rgba(91, 52, 22, 0.9); border-radius: 999px; padding: 0.15rem 0.8rem; max-width: none; font-size: 0.9rem; }
+.screen.zoo .zoo-modebar.farm-modebar[data-mode='movepen'] .btn { width: 4.4rem; height: 4.4rem; min-height: 4.4rem; padding: 0; border-radius: 50%; display: grid; place-items: center; position: relative; font-size: 0; gap: 0; }
+.screen.zoo .zoo-modebar.farm-modebar[data-mode='movepen'] .btn .icon { width: 2.3rem; height: 2.3rem; stroke-width: 3; color: #fff; }
+.screen.zoo .zoo-modebar.farm-modebar[data-mode='movepen'] .btn span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.screen.zoo .zoo-modebar.farm-modebar[data-mode='movepen'] .mode-done { order: 1; background: radial-gradient(circle at 40% 30%, #8ae07b, var(--leaf) 55%, var(--leaf-d)); border: 0.2rem solid #1d4d20; box-shadow: 0 0.25rem 0 #1d4d20, 0 0.6rem 1rem rgba(0, 0, 0, 0.3); }
+.screen.zoo .zoo-modebar.farm-modebar[data-mode='movepen'] .mode-done.dim { filter: grayscale(0.7) brightness(0.9); }
+.screen.zoo .zoo-modebar.farm-modebar[data-mode='movepen'] .mode-rotate { order: 2; background: radial-gradient(circle at 40% 30%, #ffd27a, var(--org) 55%, var(--org-d)); border: 0.2rem solid var(--org-dd); box-shadow: 0 0.25rem 0 var(--org-dd), 0 0.6rem 1rem rgba(0, 0, 0, 0.3); }
+.screen.zoo .zoo-modebar.farm-modebar[data-mode='movepen'] .mode-cancel { order: 3; background: radial-gradient(circle at 40% 30%, #ff9a88, var(--berry) 55%, var(--berry-d)); border: 0.2rem solid #6e150c; box-shadow: 0 0.25rem 0 #6e150c, 0 0.6rem 1rem rgba(0, 0, 0, 0.3); }
+@media (max-width: 40rem) {
+  .screen.zoo .zoo-modebar.farm-modebar[data-mode='movepen'] .btn { width: 4rem; height: 4rem; min-height: 4rem; }
+}
+.screen.zoo .zoo-modebar.farm-modebar[data-mode='movepen'] .mode-done.dim { opacity: 0.75; }
+.screen.zoo .zoo-modebar.farm-modebar[data-mode='movepen'] { background: none; border: 0; box-shadow: none; padding: 0; }

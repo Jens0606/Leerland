@@ -6,6 +6,8 @@ import { TRAIN_ID, trainFull } from './b5';
 import { canStandOn } from './habitat';
 import { AGE_BOUGHT } from './growth';
 import { ENTRANCE, idx, inside, isOwned, key, layoutOf, unkey } from './layout';
+import { forgetWall, marks } from './b6a-tiles';
+import type { WallMark } from './b6a-state';
 import type { FenceKind, PathKind, Placed, StaffKind, Terrain, Zoo, ZooAnimal } from './types';
 
 export type Why = 'money' | 'locked' | 'blocked' | 'land' | 'entrance' | 'outside' | 'nothing' | 'unknown' | 'noenclosure' | 'taken' | 'adjacent' | 'full' | 'straddle' | 'needwater' | 'small' | 'path' | 'cap';
@@ -101,7 +103,7 @@ export function quote(zoo: Zoo, b: Brush, tiles: ReadonlyArray<[number, number]>
 }
 
 interface Layer { path?: PathKind; fence?: { k: FenceKind; gate?: boolean }; ground?: Terrain }
-interface TileChange { k: string; before: Layer; after: Layer; item?: Placed; paid: number; refund: number }
+interface TileChange { k: string; before: Layer; after: Layer; item?: Placed; paid: number; refund: number; wall?: WallMark }
 
 const layerOf = (zoo: Zoo, k: string): Layer => ({ path: zoo.paths[k], fence: zoo.fences[k], ground: zoo.ground[k] });
 const sameFence = (a?: { k: FenceKind; gate?: boolean }, b?: { k: FenceKind; gate?: boolean }): boolean => (!a && !b) || Boolean(a && b && a.k === b.k && Boolean(a.gate) === Boolean(b.gate));
@@ -157,12 +159,13 @@ export function paint(zoo: Zoo, b: Brush, tiles: ReadonlyArray<[number, number]>
   for (const [x, y] of todo) {
     const k = key(x, y);
     const before = layerOf(zoo, k);
-    const ch: TileChange = { k, before, after: {}, paid: 0, refund: 0 };
+    const ch: TileChange = { k, before, after: {}, paid: 0, refund: 0, ...(marks(zoo)[k] ? { wall: { ...marks(zoo)[k] } } : {}) };
     if (b.type === 'path') {
       zoo.paths[k] = b.kind;
       ch.paid = price;
     } else if (b.type === 'fence') {
       zoo.fences[k] = { k: b.kind, ...(b.gate ? { gate: true } : {}) };
+      forgetWall(zoo, k);
       delete zoo.paths[k];
       ch.paid = price;
     } else if (b.type === 'ground') {
@@ -178,6 +181,7 @@ export function paint(zoo: Zoo, b: Brush, tiles: ReadonlyArray<[number, number]>
         ch.refund = Math.floor((ITEM.get(it.kind)?.price ?? 0) * SELL_BACK);
       } else if (before.fence) {
         delete zoo.fences[k];
+        forgetWall(zoo, k);
         ch.refund = Math.floor((FENCE.get(before.fence.k)?.price ?? 0) * (before.fence.gate ? GATE_FACTOR : 1) * SELL_BACK);
       } else if (before.path) {
         delete zoo.paths[k];
@@ -213,10 +217,11 @@ export function paint(zoo: Zoo, b: Brush, tiles: ReadonlyArray<[number, number]>
           for (let dy = 0; def && dy < fp.h; dy++) for (let dx = 0; dx < fp.w; dx++) if (coveredBy(zoo, it.x + dx, it.y + dy) || zoo.fences[key(it.x + dx, it.y + dy)]) free = false;
           if (!free) continue;
           zoo.items.push(it);
-        } else if (b.type === 'erase') setLayer(zoo, c.k, c.before);
+        } else if (b.type === 'erase') { setLayer(zoo, c.k, c.before); if (c.wall) marks(zoo)[c.k] = { ...c.wall }; }
         else if (b.type === 'path') { if (c.before.path) zoo.paths[c.k] = c.before.path; else delete zoo.paths[c.k]; }
         else if (b.type === 'fence') {
           if (c.before.fence) zoo.fences[c.k] = c.before.fence; else delete zoo.fences[c.k];
+          if (c.wall && c.before.fence) marks(zoo)[c.k] = { ...c.wall }; else forgetWall(zoo, c.k);
           if (c.before.path) zoo.paths[c.k] = c.before.path;
         } else if (c.before.ground) zoo.ground[c.k] = c.before.ground; else delete zoo.ground[c.k];
         net += c.paid - c.refund;

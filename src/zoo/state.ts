@@ -8,6 +8,7 @@ import { speciesOf } from './data';
 import { RETIRED, RETIRED_PRICE } from './species/retired';
 import { dollarsFor } from './economy';
 import { mendExtra, newExtra } from './extra';
+import { pruneWalls } from './b6a-tiles';
 import { dayNumber, noteLearning } from './bonus';
 import { DAILY_GAME } from '../daily/streak';
 import { ENTRANCE, key } from './layout';
@@ -168,6 +169,7 @@ function mendUnsafe(raw: unknown, now: number): Zoo {
   z.aotdDay = Math.max(0, Math.floor(num(r.aotdDay, 0)));
   z.stickers = arr<string>(r.stickers).filter((s) => typeof s === 'string').slice(0, 200);
   z.extra = mendExtra(r.extra);
+  pruneWalls(z);
   if (z.extra.patient) {
     const sp = standIn(z.extra.patient.sp);
     z.extra.patient = sp ? { ...z.extra.patient, sp } : null;

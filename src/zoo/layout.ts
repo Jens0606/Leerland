@@ -1,7 +1,8 @@
 // The map of the zoo as the simulation needs it: which tiles can be walked on, which tiles belong
 // to which enclosure, and how to find a way from one tile to another. It is worked out from the
 // saved zoo (paths, fences, things) and kept until the zoo changes (`zoo.rev`). Nothing here is saved.
-import { BLOCK, FENCE, ITEM, sizeOf } from './catalogue';
+import { BLOCK, ITEM, sizeOf } from './catalogue';
+import { tileLevel } from './b6a-tiles';
 import { inFront } from './tank';
 import type { FenceKind, Placed, Terrain, Zoo } from './types';
 
@@ -42,6 +43,8 @@ export interface Exhibit {
   fence: Partial<Record<FenceKind, number>>;
   /** the weakest fence piece (1 wire/wood, 2 mesh, 3 stone/glass/moat); 3 if no fence (it is bounded by land) */
   weakest: number;
+  /** the level of the weakest piece of wall (1 basic wood .. 5 glass and steel; 5 if no fence): see b6a-wall.ts */
+  wallLevel: number;
   mesh: boolean;
   /** every piece of the fence is glass (a gate in a glass wall is glass too) */
   glass: boolean;
@@ -191,7 +194,7 @@ export function buildLayout(zoo: Zoo): Layout {
       return;
     }
     if (tiles.length < 2) return;
-    const ex: Exhibit = { id: L.exhibits.length, tiles: [], gates: [], open: [], terrain: {}, water: false, shelters: 0, plants: 0, enrich: 0, items: [], fence: {}, weakest: 3, mesh: false, glass: false, meshAll: false, kind: 'open' };
+    const ex: Exhibit = { id: L.exhibits.length, tiles: [], gates: [], open: [], terrain: {}, water: false, shelters: 0, plants: 0, enrich: 0, items: [], fence: {}, weakest: 3, wallLevel: 5, mesh: false, glass: false, meshAll: false, kind: 'open' };
     exOf.set(id, ex.id);
     for (const t of tiles) {
       const x = t % w;
@@ -234,7 +237,9 @@ export function buildLayout(zoo: Zoo): Layout {
       seen.add(e);
       const ex = L.exhibits[e];
       ex.fence[f.k] = (ex.fence[f.k] ?? 0) + 1;
-      ex.weakest = Math.min(ex.weakest, FENCE.get(f.k)?.strength ?? 1);
+      const lv = tileLevel(zoo, k, f);
+      ex.weakest = Math.min(ex.weakest, lv);
+      ex.wallLevel = Math.min(ex.wallLevel, lv);
       if (f.k === 'mesh') ex.mesh = true;
       if (f.gate) {
         ex.gates.push([fx, fy]);

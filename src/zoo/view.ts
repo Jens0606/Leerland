@@ -4,9 +4,10 @@
 import './zoo.css';
 import './zoo-fa.css';
 import './zoo-restyle-a.css';
+import './zoo-b6a.css';
 import { go, refresh, state, type Screen } from '../app';
 import { hook } from '../hook';
-import { lang, t, ui, type SayKey } from '../i18n';
+import { lang, t, ui, type SayKey, type UiKey } from '../i18n';
 import { clampZoom, fit, toIso, type Cam } from '../farm/iso';
 import { flipped, fromScreen, pan, setFlip, tileAt, toScreen, zoomAt } from './flip';
 import { sfx } from '../sfx';
@@ -73,6 +74,10 @@ import { addRequest, litterAt, litterTiles, openRequests, petInfo, pickLitter, r
 import { happinessParts } from './b4-happy';
 import { extrasPanel, itemAboutB5, itemExtraButton, habitatPanel, hospitalPanel, reactB5, shopPanel, trainPanel, zoneLabel, ZONE_COLOUR, zonesPanel, toursPanel, themesPanel, musicPanel, safariPanel, type B5Hooks } from './view-b5';
 import { hasHeli } from './b5-hosp';
+import { colourWalls, upgradeWalls, wallLevelName, WALL_PALETTE } from './b6a-wall';
+import { moveEnclosure, type MoveWhy } from './b6a-move';
+import { createMove } from './view-b6a-move';
+import { wallBlock } from './view-b6a';
 import { setAmbience, stopAmbience, ambienceState } from './ambience';
 import type { B5Scene } from './b5-draw';
 import { resetB4, type ReqKind } from './b4-rt';
@@ -90,7 +95,8 @@ type Mode =
   | { type: 'place'; kind: string; x: number; y: number; f: boolean }
   | { type: 'animal'; sp: string }
   | { type: 'land' }
-  | { type: 'plan'; id: string };
+  | { type: 'plan'; id: string }
+  | { type: 'movepen' };
 
 const name = (x: { name: Record<'af' | 'en', string> }) => x.name[lang()];
 const spName = (s: Species) => (lang() === 'af' ? s.af : s.en);
@@ -103,6 +109,8 @@ const WHY: Record<Why, SayKey> = {
 };
 /** The words for why something cannot be placed (the cap on zoo trains has its own, shown but not spoken). */
 const whyText = (why: Why): string => (why === 'cap' ? ui('b5TrainCap') : t(WHY[why]));
+/** why a pen cannot be put down where it hangs (batch 6a; shown, not spoken) */
+const MOVE_WHY: Record<Exclude<MoveWhy, 'same'>, UiKey> = { nothing: 'b6aWhyNothing', open: 'b6aWhyOpen', land: 'b6aWhyLand', path: 'b6aWhyPath', taken: 'b6aWhyTaken', entrance: 'b6aWhyEntrance' };
 
 const PIC_FOR_STAFF: Record<string, string> = { keeper: 'paw-prints', cleaner: 'broom', vet: 'hospital', attendant: 'shopping-bags', guide: 'information', entertainer: 'sparkles', security: 'guard', ranger: 'guard', photographer: 'camera', mascot: 'teddy-bear' };
 
@@ -129,6 +137,9 @@ export async function zooScreen(): Promise<Screen> {
   zoo.band = p.age;
   ensureDaily(zoo, dayNumber(new Date()));
   let mode: Mode = { type: 'play' };
+  /** batch 6a: the pen that is lifted while the child moves it */
+  const mv = createMove(() => zoo);
+  let mvDrag: { tile: { x: number; y: number }; spot: { ox: number; oy: number; rot: number } } | null = null;
   let open: Dialog | null = null;
   let disposed = false;
   let dirty = true;
@@ -509,6 +520,14 @@ export async function zooScreen(): Promise<Screen> {
       const zb = button('pill act', () => { leaveMode(); zonesPanel(panelCtx, b5Hooks); }, pic('world-map'), h('span', {}, ui('b5ZonesBtn')));
       zb.dataset.action = 'land-zones';
       modeBar.append(h('span', { class: 'mode-what' }, pic('world-map'), h('span', {}, t('zooTapLand'))), zb, doneButton());
+    } else if (mode.type === 'movepen') {
+      const why = mv.why();
+      const yes = button(`round primary mode-done ${why ? 'dim' : ''}`.trim(), () => commitMove(), icon('check'));
+      yes.dataset.action = 'mode-done';
+      yes.dataset.ok = String(!why);
+      yes.setAttribute('aria-label', 'OK');
+      const note = why && why !== 'same' ? h('span', { class: 'mode-note' }, ui(MOVE_WHY[why])) : null;
+      modeBar.append(h('span', { class: 'mode-what b6a-move-what' }, pic('hammer-and-wrench'), h('span', {}, ui('b6aMoving', { n: mv.exId() + 1 })), h('span', { class: 'mode-hint' }, ui('b6aMoveHint'))), ...(note ? [note] : []), yes, rotateButton(), doneButton());
     } else if (mode.type === 'plan') {
       const plan = PLAN.get(mode.id)!;
       const q = hook().zooPreview as { cost: number; why: Why | null } | undefined;
@@ -641,6 +660,12 @@ export async function zooScreen(): Promise<Screen> {
     return b;
   }
   function rotateNow(): void {
+    if (mode.type === 'movepen') {
+      mv.turn();
+      sfx('tap');
+      bars();
+      return;
+    }
     if (mode.type === 'place') {
       const f = !mode.f;
       // (a turned thing keeps its middle where it was)
@@ -671,6 +696,8 @@ export async function zooScreen(): Promise<Screen> {
   }
   function leaveMode(): void {
     mode = { type: 'play' };
+    mv.cancel();
+    mvDrag = null;
     ghost = null;
     preview = null;
     stroke = null;
@@ -1181,6 +1208,11 @@ export async function zooScreen(): Promise<Screen> {
         stroke = { a: tl, b: tl, tiles: new Map([[`${tl.x},${tl.y}`, [tl.x, tl.y]]]) };
         updatePreview();
       }
+      // a lifted pen follows the finger when it is touched on the pen itself (a touch beside it pans the view, a tap puts the middle of the pen there)
+      if (mode.type === 'movepen' && !panOnly) {
+        const tl = tileAt(cam, size, pt.x, pt.y);
+        mvDrag = mv.covers(tl.x, tl.y) ? { tile: tl, spot: mv.spot() } : null;
+      }
     } else if (pointers.size === 2) {
       stroke = null;
       preview = null;
@@ -1200,6 +1232,15 @@ export async function zooScreen(): Promise<Screen> {
       cam = zoomAt(cam, size, (a.x + b.x) / 2, (a.y + b.y) / 2, dist / Math.max(1, pinch.dist));
       pinch.dist = dist;
       cam = pan(cam, (pt.x - prev.x) / 2, (pt.y - prev.y) / 2);
+      return;
+    }
+    if (mvDrag && mode.type === 'movepen') {
+      const tl = tileAt(cam, size, pt.x, pt.y);
+      if (moved || Math.hypot(pt.x - (start?.x ?? pt.x), pt.y - (start?.y ?? pt.y)) >= 9) {
+        moved = true;
+        mv.dragFrom(mvDrag.spot, tl.x - mvDrag.tile.x, tl.y - mvDrag.tile.y);
+        bars();
+      }
       return;
     }
     if (stroke && (mode.type === 'brush' || mode.type === 'plan')) {
@@ -1222,6 +1263,7 @@ export async function zooScreen(): Promise<Screen> {
     if (pointers.size < 2) pinch = null;
     if (pointers.size === 0 && start) {
       const was = moved;
+      mvDrag = null;
       start = null;
       if (stroke && mode.type === 'plan') {
         const id = mode.id;
@@ -1329,6 +1371,12 @@ export async function zooScreen(): Promise<Screen> {
       bars();
       return;
     }
+    if (mode.type === 'movepen') {
+      mv.centreOn(tl.x, tl.y);
+      sfx('tap');
+      bars();
+      return;
+    }
     if (mode.type === 'animal') {
       const spId = mode.sp;
       const r = buyAnimal(zoo, spId, tl.x, tl.y);
@@ -1419,6 +1467,7 @@ export async function zooScreen(): Promise<Screen> {
       needLine(n.social >= 0.7, t('zooNeedFriends'), t('zooTipFriends')),
       needLine(!n.mixed, t('zooNeedNeighbours'), t('zooTipNeighbours')),
       needLine(!n.weakFence, t('zooNeedStrongFence'), t('zooTipFence')),
+      n.wallNeed >= 4 ? needLine(!n.wallShort && !n.weakFence, ui('b6aNeedStrong', { n: n.wallNeed }), ui('b6aTipStrong')) : null,
       sp.habitat === 'aviary' ? needLine(!n.noMesh, t('zooNeedMesh'), t('zooTipMesh')) : null,
       sp.habitat === 'ocean' || sp.habitat === 'reptile' || n.shallow ? needLine(!n.noGlass && !n.shallow, n.shallow ? t('zooNeedTank') : t('zooNeedGlass'), t(n.shallow ? 'zooTipTank' : sp.habitat === 'ocean' ? 'zooTipGlassSea' : 'zooTipGlassReptile')) : null,
     );
@@ -1523,6 +1572,53 @@ export async function zooScreen(): Promise<Screen> {
   }
 
   const EX_KEY: Record<string, SayKey> = { open: 'zooExOpen', aquarium: 'zooExAquarium', aviary: 'zooExAviary', reptile: 'zooExReptile' };
+  /** the wall level of a pen (batch 6a) */
+  const penLevel = (id: number): number => L().exhibits[id]?.wallLevel ?? 1;
+  const WALL_NAME = (n: number): string => wallLevelName(n, lang());
+
+  // ----- (batch 6a) moving a whole pen: lift it, drag it, turn it, put it down (green) or let it go back (red) -----
+
+  function startMove(id: number): void {
+    const why = mv.start(id);
+    if (why) {
+      sfx('tap');
+      toast('zoo-no', pic('prohibited', 'toast-pic'), ui(MOVE_WHY[why === 'same' ? 'nothing' : why]));
+      return;
+    }
+    close();
+    mode = { type: 'movepen' };
+    selected = null;
+    ghost = null;
+    preview = null;
+    sfx('tap');
+    // (the view moves to the pen, so that the child sees it lift)
+    const p = mv.plan();
+    if (p) { const c = toIso(p.x0 + p.w / 2, p.y0 + p.h / 2); cam = { ...cam, x: cam.x + (c.x - cam.x) * 0.6, y: cam.y + (c.y - cam.y) * 0.6 }; }
+    bars();
+  }
+  function commitMove(): void {
+    if (mode.type !== 'movepen') return;
+    const id = mv.exId();
+    const spot = mv.spot();
+    const why = mv.why();
+    if (why === 'same') {
+      toast('zoo-warn', pic('information', 'toast-pic'), ui('b6aMoveSame'));
+      return;
+    }
+    if (why) {
+      sfx('tap');
+      toast('zoo-no', pic('prohibited', 'toast-pic'), ui(MOVE_WHY[why]));
+      return;
+    }
+    const r = moveEnclosure(zoo, id, spot);
+    // (a move is free, and one undo lifts the pen back)
+    if (done(r, 'move', { x: spot.ox + 1, y: spot.oy + 1 }, () => moveEnclosure(zoo, id, spot))) {
+      sfx('win');
+      toast('zoo-yes', pic('building-construction', 'toast-pic'), ui('b6aMoveDone'));
+      leaveMode();
+    }
+  }
+
   function exhibitCard(id: number): void {
     const l = L();
     const ex = l.exhibits[id];
@@ -1543,6 +1639,23 @@ export async function zooScreen(): Promise<Screen> {
       toast('zoo-yes', pic('hay', 'toast-pic'), t('zooFed'));
     }, pic('ear-of-corn'), h('span', {}, t('zooFeedAll')));
     feed.dataset.action = 'feed-all';
+    const moveBtn = button('pill act b6a-move', () => startMove(id), icon('hand'), h('span', {}, ui('b6aMove')));
+    moveBtn.dataset.action = 'move-pen';
+    const wall = wallBlock(zoo, l, id, {
+      upgrade: () => {
+        const r = upgradeWalls(zoo, L(), id);
+        if (done(r, 'wall', undefined, () => upgradeWalls(zoo, L(), id))) {
+          sfx('win');
+          toast('zoo-yes', pic('building-construction', 'toast-pic'), ui('b6aWallDone', { name: WALL_NAME(penLevel(id)) }));
+        }
+        exhibitCard(id);
+      },
+      paint: (c) => {
+        const r = colourWalls(zoo, L(), id, c);
+        if (done(r, 'wall-colour', undefined, () => colourWalls(zoo, L(), id, c))) toast('zoo-yes', pic('artist-palette', 'toast-pic'), ui('b6aColourSet', { name: WALL_PALETTE[c][lang()] }));
+        exhibitCard(id);
+      },
+    });
     panel('zoo-exhibit', t('zooEnclosure'), t('zooEnclosure'),
       h('div', { class: 'zoo-scroll' },
         h('p', { class: 'zoo-sub zoo-ex-kind', 'data-kind': ex.kind }, t(EX_KEY[ex.kind])),
@@ -1550,8 +1663,9 @@ export async function zooScreen(): Promise<Screen> {
         all.length ? h('div', {}, ...rows) : h('p', { class: 'panel-note' }, t('zooEmptyEnclosure')),
         ex.items.length === 0 ? h('p', { class: 'panel-note zoo-bare' }, ui('zooBarePen')) : null,
         petBlock(zoo, l, id),
+        wall,
         all.length && !(l.views.get(id)?.length) ? h('p', { class: 'panel-note zoo-no-path' }, t('zooNoPathHere')) : null),
-      all.length ? h('div', { class: 'dialog-actions zoo-actions' }, feed) : null);
+      h('div', { class: 'dialog-actions zoo-actions' }, ...(all.length ? [feed] : []), moveBtn));
     open!.el.dataset.exhibit = String(id);
   }
 
@@ -2127,11 +2241,13 @@ export async function zooScreen(): Promise<Screen> {
     return { skin: b.skin, safari: b.safari, zones, heli };
   }
   function paintFrame(): void {
+    const lifted = mode.type === 'movepen' ? mv.scene() : null;
     const scene: Scene = {
-      zoo, L: L(), cam, size, t: t0, selected, ghost, preview, floats, words: words(), lang: lang(), far: cam.zoom < 0.55,
+      zoo: lifted ? lifted.zoo : zoo, L: lifted ? lifted.L : L(), cam, size, t: t0, selected, ghost, preview, floats, words: words(), lang: lang(), far: cam.zoom < 0.55,
       forSale: mode.type === 'land' ? landForSale(zoo) : null,
       weather: weatherOf(zoo, zoo.day), season: seasonOf(zoo.day), confetti, showing: Boolean(showOn(zoo)), holiday: currentHoliday(),
       b5: b5Scene(),
+      ...(lifted ? { lift: lifted.lift } : {}),
     };
     renderZoo(g, scene, dpr);
     placePins();
@@ -2298,6 +2414,15 @@ export async function zooScreen(): Promise<Screen> {
   };
   hook().zoo = snapshot;
   hook().zooApi = {
+    /** (tests) batch 6a: opening a pen card, moving a pen with the finger or by number, and the wall */
+    b6a: {
+      move: (exId: number) => { startMove(exId); return mode.type === 'movepen'; },
+      spot: () => (mv.active() ? { ...mv.spot(), why: mv.why(), lifted: mv.scene()?.lift.tiles.length ?? 0 } : null),
+      setSpot: (ox: number, oy: number, rot = 0) => { mv.setSpot({ ox, oy, rot }); bars(); return mv.why(); },
+      commit: () => { commitMove(); return mode.type; },
+      mode: () => mode.type,
+      sceneFences: () => { const sc = mv.scene(); return sc ? Object.keys(sc.zoo.fences).length : -1; },
+    },
     screenOf: (tx: number, ty: number) => {
       const r = canvas.getBoundingClientRect();
       const s = toScreen(cam, size, tx + 0.5, ty + 0.5);
