@@ -9,9 +9,9 @@ export const TERRAIN_KINDS = [
 export type TerrainKind = (typeof TERRAIN_KINDS)[number];
 
 const BASE: Record<TerrainKind, string[]> = {
-  grass: ['#7db84a', '#76b044', '#84bf50', '#7ab548'],
-  savanna: ['#c9aa58', '#c2a350', '#d1b262', '#c6a756'],
-  forest: ['#52954a', '#4b8b44', '#5a9e50', '#519048'],
+  grass: ['#6cbc3a', '#66b436', '#74c443', '#69b83a'],
+  savanna: ['#d2b25a', '#cba952', '#dabb66', '#cfb057'],
+  forest: ['#4c9c40', '#46933b', '#55a748', '#4a9a3e'],
   jungle: ['#2a8238', '#257834', '#318c40', '#287e36'],
   desert: ['#e9cb8c', '#e3c384', '#eed298', '#e7c88a'],
   snow: ['#f0f6fb', '#e6f0f8', '#f5f9fd', '#eaf3fa'],
@@ -21,7 +21,7 @@ const BASE: Record<TerrainKind, string[]> = {
   ice: ['#cfeaf6', '#c4e4f2', '#d8f0fa', '#cae6f4'],
   'water-shallow': ['#7ad0ec', '#72c8e6', '#84d6f0', '#78ccea'],
   'water-deep': ['#2f86c8', '#2a7cc0', '#3490d0', '#2e82c4'],
-  'path-dirt': ['#c8a774', '#c0a06c', '#d0af7c', '#c4a470'],
+  'path-dirt': ['#e9ae4a', '#e3a843', '#efb956', '#e7ab47'],
   'path-stone': ['#c2b497', '#bcae92', '#c8ba9e', '#beb094'],
   'path-brick': ['#b86a4a', '#b0644a', '#c07250', '#b46a48'],
   'path-boardwalk': ['#a8743c', '#a06c38', '#b07c44', '#a47038'],
@@ -190,12 +190,20 @@ export function terrainTile(ctx: Ctx, kind: string, seed = 0, t = 0): void {
       if (s > 0.5) { const [x, y] = at(0.3 + r(51) * 0.4, 0.3 + r(52) * 0.4); stroke(ctx, [[x - 2, y], [x + 2, y]], '#fff', 0.9); stroke(ctx, [[x, y - 2], [x, y + 2]], '#fff', 0.9); }
       break;
     }
-    case 'path-dirt':
-      for (let i = 0; i < 16; i++) { const [x, y] = at(0.06 + r(i + 1) * 0.88, 0.06 + r(i + 20) * 0.88); ball(ctx, x, y, 0.7 + r(i + 40) * 1.1, i % 3 === 0 ? '#e6cf9e' : i % 3 === 1 ? '#a98a5c' : '#8f7248', 0); }
-      for (let i = 0; i < 3; i++) { const [x, y] = at(0.2 + r(i + 50) * 0.6, 0.2 + r(i + 55) * 0.6); oval(ctx, x, y, 5 + r(i + 60) * 4, 1.6, 'rgba(120,88,50,0.2)'); }
-      stroke(ctx, [at(0.15, 0.4), at(0.5, 0.3), at(0.85, 0.45)], 'rgba(110,80,44,0.22)', 1.4);
-      stroke(ctx, [at(0.15, 0.62), at(0.5, 0.52), at(0.85, 0.66)], 'rgba(110,80,44,0.18)', 1.2);
+    case 'path-dirt': {
+      // warm sand: soft lighter and darker drifts, scattered pebbles with a lit side, a few tiny prints
+      for (let i = 0; i < 4; i++) { const [x, y] = at(0.15 + r(i + 50) * 0.7, 0.15 + r(i + 55) * 0.7); oval(ctx, x, y, 9 + r(i + 60) * 7, 3.4, i % 2 ? 'rgba(255,226,140,0.24)' : 'rgba(190,110,30,0.18)'); }
+      for (let i = 0; i < 14; i++) {
+        const [x, y] = at(0.06 + r(i + 1) * 0.88, 0.06 + r(i + 20) * 0.88);
+        const s0 = 0.7 + r(i + 40) * 1.1;
+        if (i % 4 === 0) ball(ctx, x, y, s0 + 0.2, '#ffe9a6', 0);
+        else if (i % 4 === 1) ball(ctx, x, y, s0, '#c98c3c', 0);
+        else { oval(ctx, x + 0.5, y + 0.6, s0 * 1.5, s0 * 0.8, 'rgba(120,76,20,0.35)'); oval(ctx, x, y, s0 * 1.4, s0 * 0.8, i % 4 === 2 ? '#d9b27a' : '#bfa07a'); oval(ctx, x - 0.4, y - 0.3, s0 * 0.6, s0 * 0.3, 'rgba(255,255,240,0.55)'); }
+      }
+      stroke(ctx, [at(0.12, 0.42), at(0.5, 0.32), at(0.88, 0.46)], 'rgba(176,112,40,0.2)', 1.3);
+      stroke(ctx, [at(0.12, 0.66), at(0.5, 0.56), at(0.88, 0.7)], 'rgba(176,112,40,0.16)', 1.1);
       break;
+    }
     case 'path-stone':
       pavers(ctx, seed, ['#cbbd9f', '#c2b394', '#d2c4a6', '#bcae90', '#c8b79a'], '#756a58', 3, 0.35);
       break;
@@ -259,24 +267,89 @@ const ENDS: Record<Edge, [Pt, Pt]> = {
   e: [[1, 0], [1, 1]],
   s: [[0, 1], [1, 1]],
 };
-const HEIGHT: Record<FenceKind, number> = { wire: 16, wood: 15, stone: 12, glass: 17, moat: 0, aviary: 40 };
+const HEIGHT: Record<FenceKind, number> = { wire: 16, wood: 18, stone: 12, glass: 17, moat: 0, aviary: 40 };
+
+/** A chunky wooden post: a fat round-topped log, lit on the left, dark on the right, with a ring of grain on its cap. */
+function chunkyPost(ctx: Ctx, p: Pt): void {
+  const h = HEIGHT.wood + 4;
+  const [x0, y0] = P(p[0], p[1], 0);
+  const w = 6;
+  ctx.fillStyle = 'rgba(20,30,10,0.26)';
+  ctx.beginPath(); ctx.ellipse(x0 + 1.5, y0 + 1, w * 0.95, w * 0.42, 0, 0, 6.3); ctx.fill();
+  const body = (xo: number, wi: number, col: string): void => {
+    ctx.fillStyle = col;
+    ctx.beginPath();
+    ctx.moveTo(x0 + xo - wi / 2, y0);
+    ctx.lineTo(x0 + xo - wi / 2, y0 - h + 2.5);
+    ctx.quadraticCurveTo(x0 + xo, y0 - h - 2.2, x0 + xo + wi / 2, y0 - h + 2.5);
+    ctx.lineTo(x0 + xo + wi / 2, y0);
+    ctx.closePath();
+    ctx.fill();
+  };
+  body(0, w + 1.4, '#5a3014');
+  body(-0.2, w, '#b4702c');
+  body(-1.2, w * 0.45, '#e0a456');
+  ctx.fillStyle = 'rgba(70,36,12,0.32)';
+  ctx.fillRect(x0 + w * 0.12, y0 - h + 3, w * 0.4, h - 3);
+  ctx.strokeStyle = 'rgba(60,30,10,0.4)';
+  ctx.lineWidth = 0.7;
+  for (const z of [4, 9, 14]) { ctx.beginPath(); ctx.moveTo(x0 - 2, y0 - z); ctx.quadraticCurveTo(x0, y0 - z + 1.4, x0 + 2.4, y0 - z - 0.4); ctx.stroke(); }
+  ctx.fillStyle = 'rgba(255,236,190,0.5)';
+  ctx.beginPath(); ctx.ellipse(x0 - 1, y0 - h + 1.2, 1.8, 0.8, -0.3, 0, 6.3); ctx.fill();
+}
+
+/** A run of tall planks side by side along one edge: rounded tops of uneven height, a dark gap between, grain, the odd knot. */
+function planks(ctx: Ctx, a: Pt, b: Pt, h: number, seed: number): void {
+  const n = 3;
+  const at = (u: number, z: number): Pt => P(a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u, z);
+  // a dark backing so that the gaps read as shade
+  poly(ctx, [at(0, 0), at(1, 0), at(1, h - 3), at(0, h - 3)], '#4e2a12');
+  for (let i = 0; i < n; i++) {
+    const r = (k: number) => hash(seed, i * 11 + k, 5);
+    const u0 = i / n + 0.014;
+    const u1 = (i + 1) / n - 0.014;
+    const hh = h * (0.92 + r(1) * 0.18) + 1.5;
+    const bl = at(u0, 0);
+    const br = at(u1, 0);
+    const tl = at(u0, hh - 2.6);
+    const tr = at(u1, hh - 2.6);
+    const tc = at((u0 + u1) / 2, hh + 1.6);
+    const col = ['#bd7a34', '#b3702e', '#c4823c', '#b87530', '#ba7832'][Math.floor(r(2) * 5)];
+    ctx.beginPath();
+    ctx.moveTo(bl[0], bl[1]); ctx.lineTo(tl[0], tl[1]); ctx.quadraticCurveTo(tc[0], tc[1], tr[0], tr[1]); ctx.lineTo(br[0], br[1]); ctx.closePath();
+    ctx.fillStyle = col; ctx.fill();
+    // a darker foot, a lit left edge, a shaded right edge
+    poly(ctx, [bl, br, at(u1, 3.4), at(u0, 3.4)], 'rgba(60,30,8,0.2)');
+    stroke(ctx, [at(u0 + 0.012, 1), at(u0 + 0.012, hh - 3)], 'rgba(255,224,160,0.62)', 1.1);
+    stroke(ctx, [at(u1 - 0.008, 1), at(u1 - 0.008, hh - 3)], 'rgba(70,34,8,0.42)', 1);
+    stroke(ctx, [at(u0 + 0.03, hh - 1.4), at((u0 + u1) / 2, hh + 0.4)], 'rgba(255,230,170,0.55)', 0.9);
+    // grain
+    ctx.strokeStyle = 'rgba(80,42,14,0.3)';
+    ctx.lineWidth = 0.6;
+    for (let k = 0; k < 2; k++) { const z = 3 + r(10 + k) * (hh - 8); const m = at(u0 + (u1 - u0) * (0.3 + 0.3 * r(14 + k)), z); ctx.beginPath(); ctx.moveTo(m[0] - 1.4, m[1] + 0.5); ctx.quadraticCurveTo(m[0], m[1] - 1.2, m[0] + 1.6, m[1] + 0.3); ctx.stroke(); }
+    if (r(20) > 0.8) { const m = at((u0 + u1) / 2, hh * 0.55); ctx.strokeStyle = 'rgba(70,36,10,0.5)'; ctx.lineWidth = 0.7; ctx.beginPath(); ctx.ellipse(m[0], m[1], 1.5, 1.1, 0, 0, 6.3); ctx.stroke(); ctx.beginPath(); ctx.ellipse(m[0], m[1], 0.6, 0.4, 0, 0, 6.3); ctx.stroke(); }
+    ctx.strokeStyle = 'rgba(58,28,8,0.55)';
+    ctx.lineWidth = 0.7;
+    ctx.beginPath();
+    ctx.moveTo(bl[0], bl[1]); ctx.lineTo(tl[0], tl[1]); ctx.quadraticCurveTo(tc[0], tc[1], tr[0], tr[1]); ctx.lineTo(br[0], br[1]);
+    ctx.stroke();
+  }
+}
 
 function post(ctx: Ctx, kind: FenceKind, p: Pt): void {
   const h = HEIGHT[kind];
   const [x0, y0] = P(p[0], p[1], 0);
   const [x1, y1] = P(p[0], p[1], h);
-  const col = kind === 'wood' ? '#8a5a30' : kind === 'glass' ? '#9aa8b4' : kind === 'aviary' ? '#6a7a8a' : '#7d8590';
-  const w = kind === 'aviary' ? 2.8 : kind === 'wood' ? 4 : 2.6;
+  if (kind === 'wood') { chunkyPost(ctx, p); return; }
+  const col = kind === 'glass' ? '#9aa8b4' : kind === 'aviary' ? '#6a7a8a' : '#7d8590';
+  const w = kind === 'aviary' ? 2.8 : 2.6;
   // a soft shadow at the foot, a shaded post, its lit left edge, grain, and a cap
   ctx.fillStyle = 'rgba(20,30,10,0.22)';
   ctx.beginPath(); ctx.ellipse(x0 + 1, y0 + 0.8, w * 1.1, w * 0.5, 0, 0, 6.3); ctx.fill();
   stroke(ctx, [[x0, y0], [x1, y1]], shade(col, 0.72), w);
   stroke(ctx, [[x0 - w * 0.15, y0], [x1 - w * 0.15, y1]], col, w * 0.66);
   stroke(ctx, [[x0 - w * 0.3, y0 - 1], [x1 - w * 0.3, y1 + 1]], shade(col, 1.35), w * 0.2);
-  if (kind === 'wood') {
-    for (let z = 3; z < h - 2; z += 4) stroke(ctx, [[x0 - 1, y0 - z], [x0 + 1, y0 - z - 1]], 'rgba(40,20,8,0.3)', 0.6);
-    poly(ctx, [[x1 - 2.4, y1 + 0.5], [x1 + 2.4, y1 + 0.5], [x1 + 1.4, y1 - 2], [x1 - 1.4, y1 - 2]], shade(col, 1.25));
-  } else ball(ctx, x1, y1, w * 0.62, shade(col, 1.25), 0.2);
+  ball(ctx, x1, y1, w * 0.62, shade(col, 1.25), 0.2);
 }
 
 function segment(ctx: Ctx, kind: FenceKind, e: Edge): void {
@@ -295,18 +368,7 @@ function segment(ctx: Ctx, kind: FenceKind, e: Edge): void {
       break;
     }
     case 'wood': {
-      for (const z of [4.5, 10.5]) {
-        stroke(ctx, [P(a[0], a[1], z - 1.1), P(b[0], b[1], z - 1.1)], '#6e4624', 3.4);
-        stroke(ctx, [pa(z), pb(z)], '#b98b55', 2.8);
-        stroke(ctx, [pa(z + 0.9), pb(z + 0.9)], 'rgba(255,240,210,0.3)', 0.9);
-        stroke(ctx, [pa(z - 0.8), pb(z - 0.8)], 'rgba(60,30,10,0.28)', 0.7);
-      }
-      // a slim mid post with its own cap
-      const mu = 0.5;
-      const m0 = P(a[0] + (b[0] - a[0]) * mu, a[1] + (b[1] - a[1]) * mu, 0);
-      const m1 = P(a[0] + (b[0] - a[0]) * mu, a[1] + (b[1] - a[1]) * mu, 12);
-      stroke(ctx, [m0, m1], '#7a4e28', 2.6);
-      stroke(ctx, [[m0[0] - 0.5, m0[1]], [m1[0] - 0.5, m1[1]]], '#a67a45', 1.4);
+      planks(ctx, a, b, h, Math.floor(a[0] * 7 + a[1] * 13 + b[0] * 3 + 5) + (e === 'n' ? 1 : e === 'w' ? 2 : e === 'e' ? 3 : 4));
       break;
     }
     case 'glass': {

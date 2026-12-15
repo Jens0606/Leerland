@@ -44,6 +44,19 @@ export function leafMass(ctx: Ctx, x: number, y: number, r: number, green: strin
     const litSide = px + py * 0.8 < -r * 0.05;
     oval(ctx, px, py, 1.7 + R(i + 160) * 1.7, 0.9 + R(i + 200) * 0.8, litSide ? (R(i + 240) > 0.5 ? hi : lit) : dark, R(i + 280) * 3);
   }
+  // glossy and round: a soft dark crescent under the crown, a shiny lit patch up left and a small white glint
+  ctx.strokeStyle = 'rgba(6,40,16,0.34)';
+  ctx.lineWidth = Math.max(2, r * 0.16);
+  ctx.beginPath();
+  ctx.arc(0, 0, r * 0.8, Math.PI * 0.1, Math.PI * 0.8);
+  ctx.stroke();
+  const gl = ctx.createRadialGradient(-r * 0.3, -r * 0.34, 0, -r * 0.3, -r * 0.34, r * 0.5);
+  gl.addColorStop(0, 'rgba(255,255,210,0.34)');
+  gl.addColorStop(1, 'rgba(255,255,210,0)');
+  ctx.fillStyle = gl;
+  ctx.beginPath(); ctx.arc(-r * 0.3, -r * 0.34, r * 0.5, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = 'rgba(255,255,255,0.4)';
+  ctx.beginPath(); ctx.ellipse(-r * 0.38, -r * 0.46, r * 0.13, r * 0.07, -0.5, 0, Math.PI * 2); ctx.fill();
   // a thin rim of light on the upper left edge
   ctx.strokeStyle = 'rgba(255,255,200,0.22)';
   ctx.lineWidth = 1.2;

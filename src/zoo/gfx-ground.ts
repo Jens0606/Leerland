@@ -8,6 +8,7 @@ import { sprite, stamp } from './sprites';
 import { drawTerrain, terrainColour, uniformGround } from './art/terrain';
 import { ball, hash, mix, shade, stroke } from './art/kit';
 import { fancy, vnoise } from './gfx';
+import { TEXTURED, cobbles, pebbleGroup, roundCorners, roundedTile, texture, tilePath } from './gfx-paint';
 
 type G = CanvasRenderingContext2D;
 
@@ -21,6 +22,8 @@ export const MEADOW = 14;
 export interface GroundSrc {
   /** the art kind of a tile ('grass', 'path-brick', 'water-deep' ...), or '' when it is outside the zoo */
   kindAt(x: number, y: number): string;
+  /** whether the tile is the ground of a pen (it gets a slightly different grass tone) */
+  penAt?(x: number, y: number): boolean;
 }
 
 const isWater = (k: string): boolean => k.startsWith('water');
@@ -90,7 +93,7 @@ function tilesOf(cx: number, cy: number): Array<[number, number]> {
 }
 function signature(src: GroundSrc, tiles: Array<[number, number]>): number {
   let h = 7;
-  for (const [x, y] of tiles) h = (Math.imul(h, 31) + idOf(src.kindAt(x, y))) | 0;
+  for (const [x, y] of tiles) h = (Math.imul(h, 31) + idOf(src.kindAt(x, y)) + (src.penAt?.(x, y) ? 977 : 0)) | 0;
   return h;
 }
 
@@ -219,6 +222,7 @@ function tufts(g: G, kind: string, x: number, y: number): void {
       ball(g, fx, fy - 3.6, 0.8, cols[1], 0);
     }
   }
+  if ((kind === 'grass' || kind === 'meadow' || kind === 'forest') && r(15) > 0.93) pebbleGroup(g, x, y, 5);
   if (kind === 'forest' && r(8) > 0.9) {
     const [cx, cy] = at(0.35 + r(11) * 0.3, 0.35 + r(12) * 0.3);
     stroke(g, [[cx, cy], [cx, cy - 2.2]], '#f1e6cf', 1.2);
@@ -263,8 +267,43 @@ function bakeChunk(src: GroundSrc, cx: number, cy: number, scale: number, lo: bo
 
   // 1. land
   for (const [x, y, k] of tiles) {
-    if (isPath(k) || isWater(k)) continue;
+    if (isWater(k)) continue;
+    // (the ground under a path is grass: the rounded corners of the path let it show)
+    if (isPath(k)) { if (k !== 'path-boardwalk') tilePic(g, 'grass', tileSeed(x, y), x, y); continue; }
     tilePic(g, art(k), tileSeed(x, y), x, y);
+  }
+  // 1b. the painted texture of grass-like ground (short brush strokes in three tones), and a warmer tone for the grass of the pens
+  {
+    g.save();
+    g.globalCompositeOperation = 'source-atop';
+    const groups = new Map<string, Array<[number, number]>>();
+    for (const [x, y, k] of tiles) {
+      const kk = isPath(k) && k !== 'path-boardwalk' ? 'grass' : k;
+      if (!TEXTURED.has(kk)) continue;
+      const l = groups.get(kk);
+      if (l) l.push([x, y]); else groups.set(kk, [[x, y]]);
+    }
+    for (const [kk, list] of groups) {
+      const pat = texture(g, kk);
+      if (!pat) continue;
+      g.save();
+      g.beginPath();
+      for (const [x, y] of list) tilePath(g, x, y, 0.4);
+      g.clip();
+      g.fillStyle = pat;
+      g.fillRect(minX - 2, minY - 2, CW + 4, CHH + 4);
+      g.restore();
+    }
+    if (src.penAt) {
+      const pens = tiles.filter(([x, y, k]) => (k === 'grass' || k === 'meadow') && src.penAt!(x, y));
+      if (pens.length) {
+        g.beginPath();
+        for (const [x, y] of pens) tilePath(g, x, y, 0.4);
+        g.fillStyle = 'rgba(226,232,84,0.17)';
+        g.fill();
+      }
+    }
+    g.restore();
   }
   // 2. painted patches over the land: sunlit and shaded colour, bare earth, dry straw (each in the colours of the ground it lies on),
   //    and soft mounds lit from the upper left (placed on a grid of the whole picture, so that a patch carries on across a chunk's edge)
@@ -394,7 +433,7 @@ function bakeChunk(src: GroundSrc, cx: number, cy: number, scale: number, lo: bo
         g.restore();
       } else if (isPath(nk)) {
         inTile(g, x, y);
-        band(g, e, 'rgba(30,40,14,A)', 0.26, 0.2, 0, false);
+        band(g, e, 'rgba(24,44,10,A)', 0.36, 0.3, 0, false);
         g.restore();
       } else if ((RANK[nk] ?? 0) > rk) {
         inTile(g, x, y);
@@ -408,19 +447,37 @@ function bakeChunk(src: GroundSrc, cx: number, cy: number, scale: number, lo: bo
   // 6. paths with a kerb
   for (const [x, y, k] of tiles) {
     if (!isPath(k)) continue;
-    tilePic(g, k, tileSeed(x, y), x, y);
-  }
-  for (const [x, y, k] of tiles) {
-    if (!isPath(k)) continue;
+    const nb = (dx: number, dy: number): string => src.kindAt(x + dx, y + dy);
+    const wet = [nb(1, 0), nb(-1, 0), nb(0, 1), nb(0, -1)].some((q) => q && isWater(q));
     const col = terrainColour(k);
+    if (k === 'path-boardwalk' || wet) {
+      tilePic(g, k, tileSeed(x, y), x, y);
+      for (const e of EDGES) {
+        const nk = nb(e[0], e[1]);
+        if (nk && isPath(nk)) continue;
+        inTile(g, x, y);
+        band(g, e, rgba(shade(col, 0.68)), 0.95, 0.075, 0, false);
+        band(g, e, 'rgba(255,255,240,A)', 0.32, 0.03, 0, false);
+        g.restore();
+      }
+      continue;
+    }
+    // a sandy (or paved) path tile with its open corners rounded, a soft shade inside along the open sides, and a border of cobbles
+    const isOpen = (dx: number, dy: number): boolean => { const q = nb(dx, dy); return !q || !isPath(q); };
+    const open = { u0: isOpen(-1, 0), u1: isOpen(1, 0), v0: isOpen(0, -1), v1: isOpen(0, 1) };
+    const rc = roundCorners(open);
+    g.save();
+    roundedTile(g, x, y, rc);
+    g.clip();
+    tilePic(g, k, tileSeed(x, y), x, y);
     for (const e of EDGES) {
-      const nk = src.kindAt(x + e[0], y + e[1]);
-      if (nk && isPath(nk)) continue;
+      if (!isOpen(e[0], e[1])) continue;
       inTile(g, x, y);
-      band(g, e, rgba(shade(col, 0.68)), 0.95, 0.075, 0, false);
-      band(g, e, 'rgba(255,255,240,A)', 0.0 + 0.32, 0.03, 0, false);
+      band(g, e, 'rgba(128,74,20,A)', 0.2, 0.2, 0, false);
       g.restore();
     }
+    g.restore();
+    if (open.u0 || open.u1 || open.v0 || open.v1) cobbles(g, x, y, open, rc);
   }
   // 7. foam where the water meets the land
   for (const [x, y, k] of tiles) {
