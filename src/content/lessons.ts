@@ -21,6 +21,10 @@ const APPLES = (n: number) => `pic:red-apple*${n}`;
 
 export const LESSONS: Record<string, Step[]> = {
   ...WRITING_LESSONS,
+  zooquiz: [
+    s('Dit is die dieretuin-vrae. Ek vra \'n vraag oor diere.', 'This is the zoo questions game. I ask a question about animals.', 'pic:glowing-star'),
+    s('Luister mooi en tik op die regte antwoord. Elke regte antwoord gee geld vir jou dieretuin!', 'Listen carefully and tap the right answer. Every right answer earns money for your zoo!', 'pic:glowing-star'),
+  ],
   letters: [
     s('Kyk hoe die letter geskryf word. Begin by die nommer een.', 'Look at how the letter is written. Start at the number one.', 'big:A'),
     s('Sleep jou vinger of pen stadig langs die lyn, in die rigting van die pyltjie.', 'Slowly drag your finger or pen along the line, the way the arrow points.', 'big:A|arrow'),
