@@ -2,6 +2,8 @@
 // angle (the same projection as the farm). All the pictures come from the art part (artapi.ts); the
 // adapters below translate between the zoo's data and what the art part wants (a tile's top corner,
 // the time in seconds, a fence along the line of tiles). Pictures that never change are cached (sprites.ts).
+import { facingOf } from './facing';
+import { levelOf } from './b6b';
 import { ui } from '../i18n';
 import { STAGE_CHUB, STAGE_SCALE, stageOf } from './growth';
 import { animal3d } from './3d/hook';
@@ -57,7 +59,7 @@ export interface Scene {
   t: number;
   selected: Selection | null;
   /** a thing or animal being placed */
-  ghost: { x: number; y: number; w: number; h: number; ok: boolean; kind?: string; turned?: boolean } | null;
+  ghost: { x: number; y: number; w: number; h: number; ok: boolean; kind?: string; turned?: boolean; r?: number } | null;
   /** tiles that a brush is about to change */
   preview: { tiles: Array<[number, number]>; ok: boolean } | null;
   /** blocks of land that can be bought, while choosing land */
@@ -136,12 +138,12 @@ function groundTile(g: CanvasRenderingContext2D, art: string, x: number, y: numb
 let scratch: HTMLCanvasElement | null = null;
 const SC = { w: 760, h: 640, ox: 380, oy: 500 };
 /** A thing of the zoo (a building or scenery), drawn once into a cropped sprite when it never moves. */
-function itemSprite(def: Item, zoo?: Zoo): Sprite | null {
+function itemSprite(def: Item, zoo?: Zoo, r = 0, lv = 1): Sprite | null {
   // scenery gets the soft tint of the zoo's theme (a cached picture for each theme)
   const tint = zoo && !def.building && themeOf(zoo).decor.alpha > 0 ? zoo : null;
-  const k = tint ? `item:${def.id}:${tint.theme}` : `item:${def.id}`;
+  const k = tint ? `item:${def.id}:${tint.theme}` : def.building && (r || lv > 1) ? `item:${def.id}:r${r}:l${lv}` : `item:${def.id}`;
   const draw = (g: CanvasRenderingContext2D, t: number) => {
-    if (def.building) drawBuilding(g, def.id, 0, 0, 1, t);
+    if (def.building) drawBuilding(g, def.id, 0, 0, 1, t, undefined, r, lv);
     else {
       drawDecor(g, def.id, 0, 0, 1, t);
       if (tint) tintDecor(g, tint);
@@ -220,8 +222,8 @@ function fitted(g: CanvasRenderingContext2D, k: string, size: number, max: numbe
 }
 
 /** A thing standing with the top corner of its footprint at tile (x, y). Trees and bushes sway a little in the wind. */
-function drawThing(g: CanvasRenderingContext2D, def: Item, x: number, y: number, t: number, id = 0, zoo?: Zoo, turned = false): void {
-  if (turned) {
+function drawThing(g: CanvasRenderingContext2D, def: Item, x: number, y: number, t: number, id = 0, zoo?: Zoo, turned = false, r = 0, lv = 1): void {
+  if (turned && !def.building) {
     // turned the other way: the picture mirrored about the middle of the (swapped) footprint
     const fp = sizeOf(def, { f: true });
     const cx = x + fp.w / 2;
@@ -237,7 +239,7 @@ function drawThing(g: CanvasRenderingContext2D, def: Item, x: number, y: number,
     return;
   }
   const p = toIso(x, y);
-  const sp0 = itemSprite(def, zoo);
+  const sp0 = itemSprite(def, zoo, def.building ? r : 0, def.building ? lv : 1);
   // trees and bushes turn colour in autumn and carry snow in winter (a cached picture for each kind and season)
   const se = zoo ? seasonOf(zoo.day) : 0;
   const sp = sp0 && zoo && ((se === 2 && AUTUMN_TREE.test(def.id)) || (se === 3 && WINTER_TREE.test(def.id))) ? seasonTree(`${def.id}:${zoo.theme}`, sp0, se) : sp0;
@@ -251,27 +253,27 @@ function drawThing(g: CanvasRenderingContext2D, def: Item, x: number, y: number,
     stamp(g, sp, p.x, p.y);
     g.restore();
   } else if (sp) stamp(g, sp, p.x, p.y);
-  else if (def.building) drawBuilding(g, def.id, p.x, p.y, 1, t);
+  else if (def.building) drawBuilding(g, def.id, p.x, p.y, 1, t, undefined, r, lv);
   else drawDecor(g, def.id, p.x, p.y, 1, t);
   // the signs of the zoo carry its logo
   if (zoo && def.tag === 'sign') drawBadge(g, zoo, p.x, p.y + TH / 2 - 36, 6, drawAnimalPicture);
 }
 
 /** The soft occlusion under a thing and the shadow it casts (long in the morning and evening, short at noon). */
-function thingShadow(g: CanvasRenderingContext2D, def: Item, x: number, y: number, sun: Sun, turned = false): void {
+function thingShadow(g: CanvasRenderingContext2D, def: Item, x: number, y: number, sun: Sun, turned = false, r = 0, lv = 1): void {
   const fp = sizeOf(def, { f: turned });
   const flat = def.tag === 'sign' || def.tag === 'bin' || def.tag === 'bench';
   ambientOcclusion(g, toIso(x, y).x, toIso(x, y).y, fp.w, fp.h, def.building ? 1 : flat ? 0.5 : 0.8);
   if (!fancy() || flat) return;
   // (a turned thing casts the shadow of its first picture from the middle of its tiles: close enough for a soft shadow)
-  const p = turned ? toIso(x + fp.w / 2 - def.w / 2, y + fp.h / 2 - def.h / 2) : toIso(x, y);
-  const k = `item:${def.id}`;
-  const draw = (gg: CanvasRenderingContext2D, t: number) => (def.building ? drawBuilding(gg, def.id, 0, 0, 1, t) : drawDecor(gg, def.id, 0, 0, 1, t));
+  const p = turned && !def.building ? toIso(x + fp.w / 2 - def.w / 2, y + fp.h / 2 - def.h / 2) : toIso(x, y);
+  const k = def.building && (r || lv > 1) ? `item:${def.id}:r${r}:l${lv}` : `item:${def.id}`;
+  const draw = (gg: CanvasRenderingContext2D, t: number) => (def.building ? drawBuilding(gg, def.id, 0, 0, 1, t, undefined, r, lv) : drawDecor(gg, def.id, 0, 0, 1, t));
   const sp = cropped(k, draw);
   if (!sp) return;
   const sil = silhouette(sp, sp.c, SPRITE_SCALE);
   if (!sil) return;
-  const pic = shadowPic(def.id, sil, SPRITE_SCALE, sp.ox, sp.oy, sp.w, sp.h, (def.w + def.h) * 12, sun);
+  const pic = shadowPic(k, sil, SPRITE_SCALE, sp.ox, sp.oy, sp.w, sp.h, (def.w + def.h) * 12, sun);
   if (pic) stampShadow(g, pic, p.x, p.y, sun, def.building ? 1 : 0.85);
 }
 
@@ -783,8 +785,8 @@ export function renderZoo(g: CanvasRenderingContext2D, s: Scene, dpr: number): v
     if (it.x > v.x1 || it.y > v.y1 || it.x + fp.w < v.x0 - 2 || it.y + fp.h < v.y0 - 4) continue;
     if (tks.items.has(it.id)) continue; // coral and the like inside a tank are drawn in the water
     drawn.push({ d: it.x + fp.w + it.y + fp.h - 1.1, f: () => {
-      if (!far) thingShadow(g, def, it.x, it.y, sun, Boolean(it.f));
-      drawThing(g, def, it.x, it.y, s.t, it.id, zoo, Boolean(it.f));
+      if (!far) thingShadow(g, def, it.x, it.y, sun, Boolean(it.f), facingOf(it), levelOf(it));
+      drawThing(g, def, it.x, it.y, s.t, it.id, zoo, Boolean(it.f), facingOf(it), levelOf(it));
       if (!far) thingLife(def, it, s.t);
       if (s.selected?.type === 'item' && s.selected.id === it.id) outline(g, it.x, it.y, fp.w, fp.h, '#ffeb3b');
     } });
@@ -955,7 +957,7 @@ export function renderZoo(g: CanvasRenderingContext2D, s: Scene, dpr: number): v
     const def = s.ghost.kind ? ITEM.get(s.ghost.kind) : undefined;
     if (def && !far) {
       g.globalAlpha = 0.7;
-      drawThing(g, def, s.ghost.x, s.ghost.y, s.t, 0, zoo, Boolean(s.ghost.turned));
+      drawThing(g, def, s.ghost.x, s.ghost.y, s.t, 0, zoo, Boolean(s.ghost.turned), s.ghost.r ?? (s.ghost.turned ? 3 : 0));
       g.globalAlpha = 1;
     }
     outline(g, s.ghost.x, s.ghost.y, s.ghost.w, s.ghost.h, s.ghost.ok ? '#43a047' : '#e53935', true);
@@ -1274,14 +1276,15 @@ function drawEntrance(g: CanvasRenderingContext2D, t: number, def: Item | undefi
   const w = def?.w ?? 3;
   const p = toIso(ENTRANCE.x + 0.5 - w / 2, ENTRANCE.y);
   // the gate is big and never moves: drawn once into a picture for each theme and logo colour
-  const sp = sprite(`gate:${zoo.theme}:${zoo.logo.colour}:${zoo.logo.emblem}`, 340, 300, 130, 215, (gg) => drawBuilding(gg, 'entrance-gate', 0, 0, 1, 0, gateStyleOf(zoo, drawAnimalPicture)));
+  const gk = zoo.extra.b6b.gate;
+  const sp = sprite(`gate:${zoo.theme}:${zoo.logo.colour}:${zoo.logo.emblem}:${gk.lv}:${gk.pal}:${gk.sign ? zoo.name : ''}`, 340, 300, 130, 215, (gg) => drawBuilding(gg, 'entrance-gate', 0, 0, 1, 0, gateStyleOf(zoo, drawAnimalPicture)));
   if (sp) stamp(g, sp, p.x, p.y);
   else drawBuilding(g, 'entrance-gate', p.x, p.y, 1, t, gateStyleOf(zoo, drawAnimalPicture));
 }
 
 /** The gate of a zoo (with its theme and logo) as a picture of size by size (for the logo panel). */
-export function drawGatePicture(g: CanvasRenderingContext2D, zoo: Pick<Zoo, 'logo' | 'theme'>, size: number): void {
-  fitted(g, 'gate', size, 2.2, (gg, t) => drawBuilding(gg, 'entrance-gate', 0, 0, 1, t, gateStyleOf(zoo, drawAnimalPicture)));
+export function drawGatePicture(g: CanvasRenderingContext2D, zoo: Pick<Zoo, 'logo' | 'theme'> & { name?: string; extra?: Pick<Zoo['extra'], 'b6b'> }, size: number): void {
+  fitted(g, `gate:${zoo.extra?.b6b.gate.lv ?? 4}`, size, 2.2, (gg, t) => drawBuilding(gg, 'entrance-gate', 0, 0, 1, t, gateStyleOf(zoo, drawAnimalPicture)));
 }
 
 /** The logo of a zoo as a round badge that fills a size by size square. */

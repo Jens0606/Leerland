@@ -3,13 +3,17 @@
 // covers `w` by `d` tiles (x grows to the lower right, y to the lower left).
 import { upright } from '../flip';
 import { EXTRA_BUILDINGS } from './extra';
-import { drawGate } from './gate';
-import { type Ctx, type Pt, P, ball, blob, box, colours, cylinderAt, gable, ground, oval, poly, pyramid, shade, shadow, stroke } from './kit';
+import { drawGateAt } from './gate6';
+import { drawLevelDeco } from './levels-art';
+import { SHOP_BUILDINGS } from './shops6';
+import { type Ctx, type Pt, P, ball, blob, box, colours, cylinderAt, faceShown, gable, ground, isHidden, onFace, oval, poly, pyramid, shade, shadow, stroke, withTurn } from './kit';
 
 export interface BuildingDef {
   w: number;
   d: number;
-  draw: (ctx: Ctx, t: number, style?: GateStyle) => void;
+  draw: (ctx: Ctx, t: number, style?: GateStyle, lv?: number) => void;
+  /** the height (pixels) of the eaves, where the level decorations hang (30 when missing) */
+  top?: number;
 }
 
 /** How the zoo dresses its entrance gate (its theme and logo): all optional, the plain gate is the default. */
@@ -25,19 +29,23 @@ export interface GateStyle {
   deco?: 'none' | 'thatch' | 'vines' | 'snow';
   /** draws the logo's badge, with its middle at (x, y) of the picture */
   logo?: (ctx: Ctx, x: number, y: number) => void;
+  /** the name on the sign, the level of the gate (1 to 5; the top two are the grand gate, 5 in gold with fountains) */
+  title?: string;
+  level?: number;
 }
 
 // ----- faces and parts -----
 
 /** A rectangle on the lower-left face (the wall at y + d) of a box at (x, y). u0..u1 = 0..1 along x. */
-export const faceL = (x: number, y: number, w: number, d: number, u0: number, u1: number, z0: number, z1: number): Pt[] => [P(x + u0 * w, y + d, z0), P(x + u1 * w, y + d, z0), P(x + u1 * w, y + d, z1), P(x + u0 * w, y + d, z1)];
+export const faceL = (x: number, y: number, w: number, d: number, u0: number, u1: number, z0: number, z1: number): Pt[] => onFace('SW', [P(x + u0 * w, y + d, z0), P(x + u1 * w, y + d, z0), P(x + u1 * w, y + d, z1), P(x + u0 * w, y + d, z1)]);
 /** A rectangle on the lower-right face (the wall at x + w). u0..u1 = 0..1 along y. */
-export const faceR = (x: number, y: number, w: number, d: number, u0: number, u1: number, z0: number, z1: number): Pt[] => [P(x + w, y + u0 * d, z0), P(x + w, y + u1 * d, z0), P(x + w, y + u1 * d, z1), P(x + w, y + u0 * d, z1)];
+export const faceR = (x: number, y: number, w: number, d: number, u0: number, u1: number, z0: number, z1: number): Pt[] => onFace('SE', [P(x + w, y + u0 * d, z0), P(x + w, y + u1 * d, z0), P(x + w, y + u1 * d, z1), P(x + w, y + u0 * d, z1)]);
 
 const GLASS = '#9fd4ee';
 const WOOD = '#9a6a3a';
 
 function window2(ctx: Ctx, q: Pt[], light = false): void {
+  if (isHidden(q)) return;
   poly(ctx, q, light ? '#fff2b0' : GLASS, 'rgba(60,40,20,0.55)');
   const mid = (a: Pt, b: Pt): Pt => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
   stroke(ctx, [mid(q[0], q[3]), mid(q[1], q[2])], 'rgba(60,40,20,0.45)', 0.8);
@@ -45,6 +53,7 @@ function window2(ctx: Ctx, q: Pt[], light = false): void {
   stroke(ctx, [q[3], mid(q[3], q[2])], 'rgba(255,255,255,0.4)', 1.2);
 }
 function door(ctx: Ctx, q: Pt[], col = WOOD): void {
+  if (isHidden(q)) return;
   poly(ctx, q, col, 'rgba(40,24,10,0.6)');
   const m: Pt = [(q[1][0] + q[2][0]) / 2 - (q[1][0] - q[0][0]) * 0.18, (q[1][1] + q[2][1]) / 2 + 2];
   ball(ctx, m[0], m[1], 0.9, '#f2d24a', 0);
@@ -52,6 +61,7 @@ function door(ctx: Ctx, q: Pt[], col = WOOD): void {
 
 /** A striped awning over a part of the lower-left wall. */
 function awningL(ctx: Ctx, x: number, y: number, w: number, d: number, u0: number, u1: number, z: number, drop: number, out: number, c1: string, c2 = '#ffffff', n = 6): void {
+  if (!faceShown('SW')) return;
   for (let i = 0; i < n; i++) {
     const a = u0 + ((u1 - u0) * i) / n;
     const b = u0 + ((u1 - u0) * (i + 1)) / n;
@@ -59,6 +69,7 @@ function awningL(ctx: Ctx, x: number, y: number, w: number, d: number, u0: numbe
   }
 }
 function awningR(ctx: Ctx, x: number, y: number, w: number, d: number, u0: number, u1: number, z: number, drop: number, out: number, c1: string, c2 = '#ffffff', n = 6): void {
+  if (!faceShown('SE')) return;
   for (let i = 0; i < n; i++) {
     const a = u0 + ((u1 - u0) * i) / n;
     const b = u0 + ((u1 - u0) * (i + 1)) / n;
@@ -66,7 +77,8 @@ function awningR(ctx: Ctx, x: number, y: number, w: number, d: number, u0: numbe
   }
 }
 
-function sign(ctx: Ctx, text: string, x: number, y: number, bg: string, fg = '#ffffff', size = 9): void {
+function sign(ctx: Ctx, text: string, x: number, y: number, bg: string, fg = '#ffffff', size = 9, always = false): void {
+  if (!always && !faceShown('SW')) return;
   ctx.font = `bold ${size}px sans-serif`;
   const w = ctx.measureText ? Math.max(size * 1.2, ctx.measureText(text).width + 6) : size * text.length + 6;
   ctx.fillStyle = bg;
@@ -122,8 +134,10 @@ function stall(ctx: Ctx, kind: string, wall: string, c1: string, c2 = '#ffffff')
   oval(ctx, ix, iy + 3, 10, 9, 'rgba(255,255,255,0.9)', 0, 'rgba(0,0,0,0.25)');
   foodIcon(ctx, kind, ix, iy + 1, 6);
   // goods on the counter
-  const [gx, gy] = P(0.5, 0.95, 11);
-  for (const dx of [-8, 0, 8]) ball(ctx, gx + dx, gy - 1, 2.6, c1, 0.2);
+  if (faceShown('SW')) {
+    const [gx, gy] = P(0.5, 0.95, 11);
+    for (const dx of [-8, 0, 8]) ball(ctx, gx + dx, gy - 1, 2.6, c1, 0.2);
+  }
 }
 
 const stalls: Record<string, [string, string, string]> = {
@@ -148,7 +162,7 @@ function shopBuilding(ctx: Ctx, w: number, d: number, wall: string, roof: string
   window2(ctx, faceR(0, 0, w, d, 0.6, 0.85, 8, 22));
   const [sx, sy] = P(w * 0.5, d, 34);
   sign(ctx, label, sx, sy - 4, awn);
-  foodIcon(ctx, icon, P(w * 0.18, d, 16)[0], P(w * 0.18, d, 16)[1], 3);
+  if (faceShown('SW')) foodIcon(ctx, icon, P(w * 0.18, d, 16)[0], P(w * 0.18, d, 16)[1], 3);
 }
 
 function toilets(ctx: Ctx): void {
@@ -161,6 +175,7 @@ function toilets(ctx: Ctx): void {
   sign(ctx, 'WC', sx, sy, '#3a78d8', '#fff', 9);
   window2(ctx, faceR(0.05, 0.1, 1.9, 0.8, 0.3, 0.7, 12, 20));
   // pictograms on the doors
+  if (!faceShown('SW')) return;
   const a = P(0.05 + 1.9 * 0.21, 0.9, 24);
   ball(ctx, a[0], a[1], 1.6, '#fff', 0);
   const b = P(0.05 + 1.9 * 0.79, 0.9, 24);
@@ -174,7 +189,7 @@ function firstAid(ctx: Ctx): void {
   window2(ctx, faceL(0.1, 0.1, 1.8, 1.8, 0.1, 0.3, 8, 20));
   window2(ctx, faceL(0.1, 0.1, 1.8, 1.8, 0.7, 0.9, 8, 20));
   const [cx, cy] = P(1.9, 1.0, 20);
-  foodIcon(ctx, 'cross', cx - 4, cy, 6);
+  if (faceShown('SE')) foodIcon(ctx, 'cross', cx - 4, cy, 6);
   const [rx, ry] = P(1.0, 1.0, 46);
   foodIcon(ctx, 'cross', rx, ry, 5);
 }
@@ -187,7 +202,7 @@ function infoKiosk(ctx: Ctx): void {
   cylinderAt(ctx, bx, by + 6, 15, 7, '#3a78d8');
   ctx.beginPath(); ctx.ellipse(bx, by - 14, 18, 9, 0, 0, Math.PI * 2); ctx.fillStyle = '#3a78d8'; ctx.fill();
   poly(ctx, [[bx - 18, by - 14], [bx + 18, by - 14], [bx, by - 28]], shade('#3a78d8', 1.1));
-  sign(ctx, 'i', bx, by - 4, '#f6f6f0', '#3a78d8', 11);
+  sign(ctx, 'i', bx, by - 4, '#f6f6f0', '#3a78d8', 11, true);
   void c;
 }
 
@@ -355,6 +370,7 @@ function aquariumBuilding(ctx: Ctx, t: number): void {
   // big glass windows on both visible walls
   for (const [u0, u1] of [[0.08, 0.46], [0.54, 0.92]] as const) {
     const q = faceL(0.2, 0.2, 3.6, 3.6, u0, u1, 8, 28);
+    if (isHidden(q)) continue;
     poly(ctx, q, '#2a98d8', 'rgba(255,255,255,0.8)');
     ctx.save();
     ctx.beginPath(); ctx.moveTo(q[0][0], q[0][1]); for (const p of q.slice(1)) ctx.lineTo(p[0], p[1]); ctx.closePath(); ctx.clip();
@@ -403,13 +419,13 @@ function aviaryDome(ctx: Ctx): void {
   stroke(ctx, [[cx, cy + 4], [cx - 2, cy - 36]], '#6a4a2a', 5);
   ball(ctx, cx - 14, cy - 40, 12, '#3a9a46', 0.1); ball(ctx, cx + 12, cy - 42, 11, '#4aa856', 0.1); ball(ctx, cx - 2, cy - 52, 11, '#58b862', 0.1);
   poly(ctx, [[cx + 30, cy - 30], [cx + 36, cy - 34], [cx + 34, cy - 28]], '#e8442a'); poly(ctx, [[cx - 40, cy - 20], [cx - 34, cy - 24], [cx - 36, cy - 17]], '#f2c22a');
-  door(ctx, [P(1.85, 4.0, 0), P(2.15, 4.0, 0), P(2.15, 4.0, 16), P(1.85, 4.0, 16)], '#cfd8e0');
+  door(ctx, onFace('SW', [P(1.85, 4.0, 0), P(2.15, 4.0, 0), P(2.15, 4.0, 16), P(1.85, 4.0, 16)]), '#cfd8e0');
 }
 
 function reptileHouse(ctx: Ctx): void {
   shadow(ctx, 2, 1.5, 90, 42);
   roofBox(ctx, 0.1, 0.1, 3.8, 2.8, 30, '#c8b890', '#6a8a3a', 16, true);
-  for (const [u0, u1] of [[0.1, 0.3], [0.7, 0.9]] as const) { const q = faceL(0.1, 0.1, 3.8, 2.8, u0, u1, 8, 24); poly(ctx, q, '#4a8a3a', 'rgba(255,255,255,0.7)'); stroke(ctx, [P(0.1 + u0 * 3.8 + 0.3, 2.9, 12), P(0.1 + u0 * 3.8 + 0.7, 2.9, 14), P(0.1 + u0 * 3.8 + 0.9, 2.9, 10)], '#e8c22a', 2); }
+  for (const [u0, u1] of [[0.1, 0.3], [0.7, 0.9]] as const) { const q = faceL(0.1, 0.1, 3.8, 2.8, u0, u1, 8, 24); poly(ctx, q, '#4a8a3a', 'rgba(255,255,255,0.7)'); if (faceShown('SW')) stroke(ctx, [P(0.1 + u0 * 3.8 + 0.3, 2.9, 12), P(0.1 + u0 * 3.8 + 0.7, 2.9, 14), P(0.1 + u0 * 3.8 + 0.9, 2.9, 10)], '#e8c22a', 2); }
   door(ctx, faceL(0.1, 0.1, 3.8, 2.8, 0.42, 0.58, 0, 20), '#3a5a2a');
   window2(ctx, faceR(0.1, 0.1, 3.8, 2.8, 0.2, 0.5, 8, 22));
   window2(ctx, faceR(0.1, 0.1, 3.8, 2.8, 0.6, 0.9, 8, 22));
@@ -430,7 +446,7 @@ function vetClinic(ctx: Ctx): void {
   window2(ctx, faceR(0.1, 0.1, 2.8, 2.8, 0.2, 0.45, 8, 22));
   window2(ctx, faceR(0.1, 0.1, 2.8, 2.8, 0.55, 0.8, 8, 22));
   const [cx, cy] = P(2.9, 1.0, 20);
-  foodIcon(ctx, 'cross', cx - 6, cy - 4, 6);
+  if (faceShown('SE')) foodIcon(ctx, 'cross', cx - 6, cy - 4, 6);
   const [sx, sy] = P(1.5, 2.9, 36);
   sign(ctx, 'VET', sx, sy, '#4ab8b8', '#fff', 10);
   // a paw on the roof
@@ -464,7 +480,7 @@ function carPark(ctx: Ctx): void {
   });
   const [sx, sy] = P(3.6, 0.2, 22);
   stroke(ctx, [[sx, sy + 22], [sx, sy]], '#777', 1.4);
-  sign(ctx, 'P', sx, sy - 2, '#3a78d8', '#fff', 10);
+  sign(ctx, 'P', sx, sy - 2, '#3a78d8', '#fff', 10, true);
 }
 
 function cafe(ctx: Ctx, w: number, d: number, big: boolean): void {
@@ -480,7 +496,7 @@ function cafe(ctx: Ctx, w: number, d: number, big: boolean): void {
   awningL(ctx, 0.1, 0.1, w - 0.2, d - 0.2, 0.04, 0.96, big ? 30 : 24, 5, 0.3, big ? '#8a3a2a' : '#e8442a', '#f6f0e0', n * 2);
   for (let i = 0; i < 3; i++) window2(ctx, faceR(0.1, 0.1, w - 0.2, d - 0.2, 0.1 + i * 0.3, 0.3 + i * 0.3, 8, big ? 26 : 20), true);
   // tables with umbrellas out front
-  const tables = Math.min(3, n);
+  const tables = faceShown('SW') ? Math.min(3, n) : 0;
   for (let i = 0; i < tables; i++) {
     const [tx, ty] = P(0.5 + i * (w / tables), d + 0.35);
     oval(ctx, tx, ty, 6, 3, '#f6f0e0', 0, 'rgba(0,0,0,0.25)');
@@ -501,7 +517,7 @@ function giftShop(ctx: Ctx): void {
 const mk = (w: number, d: number, draw: (ctx: Ctx, t: number) => void): BuildingDef => ({ w, d, draw });
 
 export const BUILDINGS: Record<string, BuildingDef> = {
-  'entrance-gate': { w: 3, d: 1, draw: (c, t, st) => drawGate(c, t, st) },
+  'entrance-gate': { w: 3, d: 1, draw: (c, t, st) => drawGateAt(c, t, st) },
   toilets: mk(2, 1, toilets),
   'stall-burger': mk(1, 1, (c) => stall(c, ...stalls['stall-burger'])),
   'stall-icecream': mk(1, 1, (c) => stall(c, ...stalls['stall-icecream'])),
@@ -529,18 +545,22 @@ export const BUILDINGS: Record<string, BuildingDef> = {
   'car-park': mk(4, 3, carPark),
   'gift-shop': mk(3, 2, giftShop),
   ...EXTRA_BUILDINGS,
+  ...SHOP_BUILDINGS,
 };
 
 export const BUILDING_IDS: string[] = Object.keys(BUILDINGS);
 
-/** Draws a building with the top corner of its footprint at (x, y). */
-export function drawBuilding(ctx: Ctx, id: string, x: number, y: number, scale = 1, t = 0, style?: GateStyle): void {
+/**
+ * Draws a building with the top corner of its footprint at (x, y). `turn` is how many quarter turns it was turned (0 to 3; the footprint is then
+ * d by w when the turn is odd, and (x, y) is the top corner of that), `lv` its level (1 to 5: from level 2 it gets more decoration).
+ */
+export function drawBuilding(ctx: Ctx, id: string, x: number, y: number, scale = 1, t = 0, style?: GateStyle, turn = 0, lv = 1): void {
   const b = BUILDINGS[id];
   if (!b) return;
   ctx.save();
   ctx.translate(x, y);
   ctx.scale(scale, scale);
-  b.draw(ctx, t, style);
+  withTurn(turn ? { r: turn, w: b.w, d: b.d } : null, () => b.draw(ctx, t, style, lv));
+  if (lv > 1) drawLevelDeco(ctx, id, lv, turn % 2 ? b.d : b.w, turn % 2 ? b.w : b.d, b.top ?? 30);
   ctx.restore();
 }
-

@@ -1,5 +1,6 @@
 // Drawing the zoo's look (see brand.ts): the logo badge, the gate in the theme's and the logo's colours, and the
 // soft tints of the theme. Plain canvas calls; the animal pictures are handed in so that this file does not need render.ts.
+import { PALETTE } from './b6b';
 import { toIso } from '../farm/iso';
 import type { GateStyle } from './artapi';
 import { colourOf, emblemOf, themeOf } from './brand';
@@ -75,15 +76,22 @@ export function drawBadge(g: G, zoo: Pick<Zoo, 'logo'>, x: number, y: number, r:
   g.restore();
 }
 
-/** The look of the gate for this zoo: the theme's pillars and roofs, the logo's colour on the sign, and the badge. */
-export function gateStyleOf(zoo: Pick<Zoo, 'logo' | 'theme'>, animalPic: AnimalPic): GateStyle {
+/** The look of the gate for this zoo: the theme's pillars and roofs (or the palette the child picked), the logo's colour on the sign, the badge, the level and the name. */
+export function gateStyleOf(zoo: Pick<Zoo, 'logo' | 'theme'> & { name?: string; extra?: Pick<Zoo['extra'], 'b6b'> }, animalPic: AnimalPic): GateStyle {
   const th = themeOf(zoo);
   const col = colourOf(zoo.logo.colour).hex;
-  return {
+  const g = zoo.extra?.b6b.gate;
+  const pal = g && g.pal !== 'theme' ? PALETTE.get(g.pal) : undefined;
+  const base: GateStyle = {
     board: col, boardEdge: th.gate.trim, pillar: th.gate.pillar, pillarTrim: th.gate.trim, roof: th.gate.roof, wall: th.gate.wall,
     flags: [col, th.gate.trim], deco: th.gate.deco,
     logo: (ctx, x, y) => drawBadge(ctx as G, zoo, x, y, 13, animalPic),
+    level: g ? g.lv : 4,
+    title: g && !g.sign ? 'ZOO' : (zoo.name ?? '').trim().toUpperCase() || 'ZOO',
   };
+  // a palette replaces the colours of the theme's gate (the totems and the thatch of a theme stay at the grand levels)
+  if (pal) Object.assign(base, { board: pal.board, boardEdge: pal.edge, pillar: pal.wood, pillarTrim: pal.metal, roof: pal.roof, wall: pal.wall, flags: pal.flags });
+  return base;
 }
 
 /** The tint over a path tile in the zoo's theme (nothing for the classic theme). */

@@ -90,6 +90,10 @@ export interface Placed {
   y: number;
   /** turned the other way (the picture mirrored, so a w by h thing takes h by w tiles and its door faces the other side) */
   f?: boolean;
+  /** the way it faces, 0 to 3 quarter turns (see facing.ts; missing = 0, or 3 when `f` is set in an old save) */
+  r?: number;
+  /** its level, 2 to 5 (missing = 1; see b6b.ts) */
+  lv?: number;
 }
 
 export interface ZooAnimal {
