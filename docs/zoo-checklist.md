@@ -1,0 +1,107 @@
+# Zoo checklist (mechanics reference vs. what Leerland has)
+
+Source: the parent's reference spec of a popular zoo-tycoon game (mechanics only; all art, names and text are our own).
+Status is taken from the code on release-7 (before batch 6). Have = built, Partial = simpler version, Missing = nothing yet.
+Balancing numbers go in ONE config file (`src/zoo/zoo-config.ts`) so they can be tuned without touching logic.
+
+## Build order
+- 7a: config file, player levels + unlocks + species limits, animal XP/level, sex switch, equipment charges, tills with collect, hands-on care (clean, play, pet)
+- 7b: breeding upgrade (centre, bad-luck bonus, fertility feed, level inheritance, rare colours), collector's album, family tree, pen expand/shrink
+- 7c: rescue centre with care actions, themed houses (terrarium, aviary, aquarium), mixed pens, visitor centre
+- 7d: quest chains with givers, achievements, login calendar, wheel, chests + keys, puzzle pieces, offline progress, zoo map
+- 7e: staff hire periods + gardener, bulldozer, store in inventory, terrain painter, plant watering, neighbour zoos, mentor tasks, season pass
+
+## 1 Animals
+- Species, rarity, popularity: Have
+- Baby/juvenile/adult/elderly (nobody dies): Have
+- Naming animals: Have
+- Animal level (XP) driving visitor draw: Missing (7a)
+- Rare colour variants: Missing (7b)
+- Sex switch button: Missing (7a)
+- Babies draw double visitors: Partial (7a)
+
+## 2 Needs and care
+- Fed meter, troughs, toys: Have
+- Water/clean/play as separate needs with timers: Partial (7a)
+- Equipment charges (run out, refill/repair): Missing (7a)
+- Equipment upgrade levels: Missing (7a, shared level helper from batch 6)
+- Floating pins for needs: Partial (7a)
+- Hands-on cleaning and play: Partial (7a)
+- Petting: Partial (7a)
+
+## 3 Pens
+- Biomes, habitat matching, capacity: Have
+- Expand one square at a time / shrink with refund: Missing (7b)
+- Decoration space limit, popularity per item: Missing (7b)
+- Path-connection warning: Partial (7b)
+- Move/rotate whole pen, wall levels and colours: batch 6
+- Mixed-species pens: Partial (7c)
+
+## 4 Breeding
+- Pair, shelter, bond days, rest, caps: Have
+- Level inheritance: Missing (7b)
+- Bad-luck bonus, fertility feed: Missing (7b)
+- Breeding centre building: Missing (7b)
+- Shelter level per species: Missing (7b)
+- Rare colour chance: Missing (7b)
+- Family tree: Missing (7b)
+
+## 5 Collections
+- Collector's album, 1/2/3-star pages: Missing (7b). Sticker book is separate and exists.
+
+## 6 Visitors and money
+- Gate fee, shops, happiness, thirst, litter, bins: Have
+- Till per building, tap to collect, upgradeable storage: Missing (7a)
+- Shop count limits: Missing (7a)
+- Visitor cap from popularity: Partial (7a)
+
+## 7 Buildings
+- Many shops, building levels, rotation, entrance levels: batch 6
+- Visitor centre (stats, animal overview, album): Missing (7c)
+- Admin building (hire staff): Missing (7e)
+- Clubhouse, transport station: Missing (7d/7e)
+
+## 8 Staff
+- Staff levels/training, keepers, rangers, guides, guards, photographer, mascot, vet: Have
+- Hire for 7/30/90 days, single or team of 3: Missing (7e)
+- Gardener: Missing (7e)
+
+## 9 Layout tools
+- Paths, move, rotate, sell: Have
+- Store in inventory: Missing (7e)
+- Bulldozer (move many): Missing (7e)
+- Terrain painter: Missing (7e)
+- Land plots: Partial (7e)
+- Full-zoo overview map: Missing (7d)
+
+## 10 Decorations
+- Statues, lamps, beds, signs: Have
+- Plants needing water: Missing (7e)
+- Popularity per decoration: Missing (7b)
+
+## 11 Progression
+- Star rating, grade goals, trophies: Have
+- Player XP/levels with unlock gates: Missing (7a)
+- Per-species purchase limits rising with level: Missing (7a)
+- Achievements: Partial (7d)
+- Quest log and chains with givers: Partial, guided missions only (7d)
+
+## 12 Rewards and daily play
+- Daily tasks and quiz, bonus day: Have
+- Login calendar, wheel of fortune: Missing (7d)
+- Chests (pick 4 of 8), keys: Missing (7d)
+- Puzzle pieces and tickets: Missing (7d)
+- Energy: Missing (7e)
+- Seasonal events with event currency/shop: Partial (7d)
+
+## 13 Special areas
+- Rescue centre: Partial, one patient and no care actions (7c)
+- Terrarium house: Missing (7c); Aquarium house: Partial (7c); Aviary: Partial (7c)
+- Night safari: Have
+- Heritage farm, polar park: Missing (7c)
+
+## 14 Social and premium (no server)
+- Friends/clubs: pretend neighbour zoos and computer-player contests (7e)
+- Mentor/mastery tasks, season pass: Missing (7e)
+- Offline progress: Missing (7d)
+- Real-money diamonds, ads: skipped on purpose
