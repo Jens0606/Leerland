@@ -14,12 +14,19 @@ export interface GateLook {
   flags?: [string, string];
   deco?: 'none' | 'thatch' | 'vines' | 'snow';
   logo?: (ctx: Ctx, x: number, y: number) => void;
+  /** the name on the board (ZOO when missing) */
+  title?: string;
+  /** the colours and fittings of the top gate level (b6b.ts): golden trim and a fountain either side */
+  gold?: boolean;
+  fountains?: boolean;
+  /** the level of the gate, 1 to 5 (the plain art is level 4) */
+  level?: number;
 }
 
-const lerpP = (a: Pt, b: Pt, t: number): Pt => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+export const lerpP = (a: Pt, b: Pt, t: number): Pt => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
 
 /** A pole (round, lit on the left) between two ground-relative points. */
-function pole(ctx: Ctx, tx: number, ty: number, z0: number, z1: number, w: number, col: string): void {
+export function pole(ctx: Ctx, tx: number, ty: number, z0: number, z1: number, w: number, col: string): void {
   const a = P(tx, ty, z0);
   const b = P(tx, ty, z1);
   stroke(ctx, [a, b], shade(col, 0.7), w);
@@ -212,6 +219,44 @@ function canopy(ctx: Ctx, deco: string, roof: string): void {
   }
 }
 
+/** The name on a board: gold letters with a dark edge, as large as fits across `maxW` (never above `size`). */
+export function boardTitle(ctx: Ctx, text: string, cx: number, y: number, maxW: number, size: number, bottom: number): void {
+  let px = size;
+  ctx.font = `bold ${px}px sans-serif`;
+  if (ctx.measureText) while (px > 7 && ctx.measureText(text).width > maxW) { px -= 1; ctx.font = `bold ${px}px sans-serif`; }
+  ctx.textAlign = 'center';
+  ctx.lineWidth = Math.max(2, px / 6);
+  ctx.strokeStyle = '#1a0e06';
+  ctx.save();
+  upright(ctx, cx);
+  ctx.strokeText(text, cx, y);
+  const gr = ctx.createLinearGradient(0, bottom - 26, 0, bottom - 12);
+  gr.addColorStop(0, '#fff0a0'); gr.addColorStop(1, '#e8a81e');
+  ctx.fillStyle = gr;
+  ctx.fillText(text, cx, y);
+  ctx.restore();
+  ctx.textAlign = 'left';
+}
+
+/** A round fountain with a tiered bowl and arcs of water (the top level of the gate). */
+function fountain(ctx: Ctx, tx: number, ty: number): void {
+  const [x, y] = P(tx, ty, 0);
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(1.45, 1.45);
+  ctx.translate(-x, -y);
+  oval(ctx, x, y + 2, 15, 7.5, 'rgba(20,30,10,0.22)');
+  oval(ctx, x, y - 2, 14, 7, '#e8d8a8', 0, 'rgba(60,40,10,0.6)');
+  oval(ctx, x, y - 4, 11.5, 5.4, '#5ac0e8');
+  oval(ctx, x - 2, y - 5, 5, 2, 'rgba(255,255,255,0.45)');
+  stroke(ctx, [[x, y - 4], [x, y - 22]], '#d8b44a', 3.4);
+  oval(ctx, x, y - 14, 7, 3, '#e8d8a8', 0, 'rgba(60,40,10,0.6)');
+  oval(ctx, x, y - 22, 4, 1.8, '#e8d8a8', 0, 'rgba(60,40,10,0.6)');
+  for (const k of [-1, 1]) { curve(ctx, [[x, y - 24], [x + k * 8, y - 30], [x + k * 13, y - 12]], 'rgba(170,230,250,0.9)', 1.6); curve(ctx, [[x, y - 24], [x + k * 4, y - 32], [x + k * 7, y - 16]], 'rgba(220,245,255,0.9)', 1.4); }
+  ball(ctx, x, y - 27, 2.2, '#f4fcff', 0);
+  ctx.restore();
+}
+
 /** The gate. (0, 0) is the top corner of its 3 by 1 footprint. */
 export function drawGate(ctx: Ctx, t: number, style: GateLook = {}): void {
   void t;
@@ -224,7 +269,7 @@ export function drawGate(ctx: Ctx, t: number, style: GateLook = {}): void {
     poly(ctx, [P(x0 + 0.02, y0 + 0.02), P(x0 + 0.48, y0 + 0.02), P(x0 + 0.48, y0 + 0.43), P(x0 + 0.02, y0 + 0.43)], (i + j) % 2 ? '#d6c9a8' : '#cdbf9c');
   }
   // the back poles of the arch and the carved totems in front of the outer poles
-  const wood = deco === 'snow' ? '#c9d8e6' : deco === 'none' ? (style.pillar ?? '#c8a878') : '#7a5a34';
+  const wood = style.gold ? '#d8a82a' : deco === 'snow' ? '#c9d8e6' : deco === 'none' ? (style.pillar ?? '#c8a878') : '#7a5a34';
   // ticket booths at both ends (roofed, with an awning and a window)
   for (const x0 of [0.1, 2.25]) {
     box(ctx, x0, 0.12, 0.65, 0.76, 26, colours(style.wall ?? '#f4e2b8'));
@@ -245,6 +290,10 @@ export function drawGate(ctx: Ctx, t: number, style: GateLook = {}): void {
   for (const x of [0.88, 2.12]) for (const z of [20, 44, 68]) { const [a, b] = [P(x, 0.9, z), P(x, 0.9, z + 3)]; stroke(ctx, [a, b], shade(wood, 0.55), 7); }
   // sloping braces
   for (const [x0, x1] of [[0.88, 0.2], [2.12, 2.8]] as const) stroke(ctx, [P(x0, 0.9, 78), P(x1, 0.9, 92)], shade(wood, 0.85), 3.4);
+  if (style.gold) {
+    stroke(ctx, [P(0.82, 0.9, 98), P(2.18, 0.9, 98)], '#f6d04a', 3);
+    for (const x of [0.88, 2.12]) { ball(ctx, P(x, 0.9, 104)[0], P(x, 0.9, 104)[1], 4.2, '#f6c52a', 0.3); }
+  }
   // the board with the name, hung from the beam
   const board = style.board ?? '#3aa850';
   const edge = style.boardEdge ?? '#2a7a3a';
@@ -256,19 +305,7 @@ export function drawGate(ctx: Ctx, t: number, style: GateLook = {}): void {
   stroke(ctx, [[bl[0] + 4, bl[1] - 23], [br[0] - 4, br[1] - 23]], 'rgba(255,255,255,0.12)', 1);
   // a pattern frieze under the letters
   for (let i = 0; i < 12; i++) { const px = bl[0] + 6 + i * ((bw - 12) / 11); poly(ctx, [[px - 2.5, bl[1] - 5], [px + 2.5, bl[1] - 5], [px, bl[1] - 9]], i % 2 ? '#e8b42a' : '#c8503a'); }
-  ctx.font = 'bold 17px sans-serif';
-  ctx.textAlign = 'center';
-  ctx.lineWidth = 3;
-  ctx.strokeStyle = '#1a0e06';
-  ctx.save();
-  upright(ctx, (bl[0] + br[0]) / 2);
-  ctx.strokeText('ZOO', (bl[0] + br[0]) / 2, bl[1] - 13);
-  const gr = ctx.createLinearGradient(0, bl[1] - 26, 0, bl[1] - 12);
-  gr.addColorStop(0, '#fff0a0'); gr.addColorStop(1, '#e8a81e');
-  ctx.fillStyle = gr;
-  ctx.fillText('ZOO', (bl[0] + br[0]) / 2, bl[1] - 13);
-  ctx.restore();
-  ctx.textAlign = 'left';
+  boardTitle(ctx, style.title ?? 'ZOO', (bl[0] + br[0]) / 2, bl[1] - 13, bw - 10, 17, bl[1]);
   // chains
   for (const x of [1.02, 1.98]) stroke(ctx, [P(x, 0.88, 36 + 28), P(x, 0.88, 82)], '#3a2c20', 1.2);
   // lanterns
@@ -293,8 +330,9 @@ export function drawGate(ctx: Ctx, t: number, style: GateLook = {}): void {
     stroke(ctx, [[px, py], [px, py - 18]], '#6a4a2a', 1.4);
     poly(ctx, [[px, py - 18], [px + 12, py - 14], [px, py - 8]], c);
   }
-  // planters with flowers and bushes at the foot of the totems
-  for (const x of [0.1, 2.9]) {
+  // planters with flowers and bushes at the foot of the totems (the top level has a fountain instead)
+  if (style.fountains) { fountain(ctx, 0.0, 1.3); fountain(ctx, 3.0, 1.3); }
+  else for (const x of [0.1, 2.9]) {
     const [px, py] = P(x, 1.12, 0);
     oval(ctx, px, py, 12, 5, '#8a6a4a');
     for (let i = 0; i < 8; i++) ball(ctx, px - 9 + i * 2.6, py - 4 - (i % 3) * 2, 3, i % 2 ? '#3f9b3b' : '#56ae48', 0.1);

@@ -18,6 +18,7 @@ export { drawBuilding, BUILDING_IDS, BUILDINGS } from './buildings';
 export type { GateStyle } from './buildings';
 
 export { drawDecor, DECOR_IDS, DECOR } from './decor';
+export { wallKind, parseWall, wallPostAt, PAINT as WALL_PAINT, HEIGHT_OF as WALL_HEIGHT, mainOf as wallMain, glowOf as wallGlow } from './walls';
 export { drawTerrain, drawFence, drawFenceBack, drawFenceFront, TERRAIN_KINDS, FENCE_KINDS, terrainColour } from './terrain';
 export type { TerrainKind, FenceKind, FenceEdges } from './terrain';
 export { ART_ITEMS, TERRAIN_ITEMS, FENCE_ITEMS } from './catalogue-art';

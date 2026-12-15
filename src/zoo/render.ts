@@ -2,15 +2,18 @@
 // angle (the same projection as the farm). All the pictures come from the art part (artapi.ts); the
 // adapters below translate between the zoo's data and what the art part wants (a tile's top corner,
 // the time in seconds, a fence along the line of tiles). Pictures that never change are cached (sprites.ts).
+import { facingOf } from './facing';
+import { levelOf } from './b6b';
 import { ui } from '../i18n';
 import { STAGE_CHUB, STAGE_SCALE, stageOf } from './growth';
 import { animal3d } from './3d/hook';
 import { TH, TW, fromIso, toIso, visible, type Cam, type Size } from '../farm/iso';
 import { shade } from '../farm/paint';
 import {
-  drawAnimal, drawBubble, drawBuilding, drawDecor, drawFenceBack, drawStaff, drawTerrain, drawVisitor, fromGuest, personHeight,
+  drawAnimal, drawBubble, drawBuilding, drawDecor, drawFenceBack, drawStaff, drawTerrain, drawVisitor, fromGuest, personHeight, wallGlow, wallKind, wallMain, wallPostAt, WALL_HEIGHT,
   type AnimalLook, type BubbleIcon, type PersonPose, type StaffRole, type VisitorLook as ArtLook,
 } from './artapi';
+import { wallLook } from './b6a-tiles';
 import { drawBadge, gateStyleOf, pathArtOf, tintDecor, tintPath } from './brand-draw';
 import { logoHex, themeOf } from './brand';
 import { FENCE, ITEM, sizeOf, type Item } from './catalogue';
@@ -56,7 +59,7 @@ export interface Scene {
   t: number;
   selected: Selection | null;
   /** a thing or animal being placed */
-  ghost: { x: number; y: number; w: number; h: number; ok: boolean; kind?: string; turned?: boolean } | null;
+  ghost: { x: number; y: number; w: number; h: number; ok: boolean; kind?: string; turned?: boolean; r?: number } | null;
   /** tiles that a brush is about to change */
   preview: { tiles: Array<[number, number]>; ok: boolean } | null;
   /** blocks of land that can be bought, while choosing land */
@@ -76,6 +79,8 @@ export interface Scene {
   holiday?: HolidayId | null;
   /** batch 5: the themed zones, the skin, the safari level and the helicopter (b5-draw.ts) */
   b5?: B5Scene;
+  /** batch 6a: a whole pen is lifted and hangs over these tiles (green when it can be put down there, red when not); where it was lifted from is shaded */
+  lift?: { tiles: Array<[number, number]>; from: Array<[number, number]>; ok: boolean };
 }
 
 /** The zoo's ground names and the art part's. */
@@ -133,12 +138,12 @@ function groundTile(g: CanvasRenderingContext2D, art: string, x: number, y: numb
 let scratch: HTMLCanvasElement | null = null;
 const SC = { w: 760, h: 640, ox: 380, oy: 500 };
 /** A thing of the zoo (a building or scenery), drawn once into a cropped sprite when it never moves. */
-function itemSprite(def: Item, zoo?: Zoo): Sprite | null {
+function itemSprite(def: Item, zoo?: Zoo, r = 0, lv = 1): Sprite | null {
   // scenery gets the soft tint of the zoo's theme (a cached picture for each theme)
   const tint = zoo && !def.building && themeOf(zoo).decor.alpha > 0 ? zoo : null;
-  const k = tint ? `item:${def.id}:${tint.theme}` : `item:${def.id}`;
+  const k = tint ? `item:${def.id}:${tint.theme}` : def.building && (r || lv > 1) ? `item:${def.id}:r${r}:l${lv}` : `item:${def.id}`;
   const draw = (g: CanvasRenderingContext2D, t: number) => {
-    if (def.building) drawBuilding(g, def.id, 0, 0, 1, t);
+    if (def.building) drawBuilding(g, def.id, 0, 0, 1, t, undefined, r, lv);
     else {
       drawDecor(g, def.id, 0, 0, 1, t);
       if (tint) tintDecor(g, tint);
@@ -217,8 +222,8 @@ function fitted(g: CanvasRenderingContext2D, k: string, size: number, max: numbe
 }
 
 /** A thing standing with the top corner of its footprint at tile (x, y). Trees and bushes sway a little in the wind. */
-function drawThing(g: CanvasRenderingContext2D, def: Item, x: number, y: number, t: number, id = 0, zoo?: Zoo, turned = false): void {
-  if (turned) {
+function drawThing(g: CanvasRenderingContext2D, def: Item, x: number, y: number, t: number, id = 0, zoo?: Zoo, turned = false, r = 0, lv = 1): void {
+  if (turned && !def.building) {
     // turned the other way: the picture mirrored about the middle of the (swapped) footprint
     const fp = sizeOf(def, { f: true });
     const cx = x + fp.w / 2;
@@ -234,7 +239,7 @@ function drawThing(g: CanvasRenderingContext2D, def: Item, x: number, y: number,
     return;
   }
   const p = toIso(x, y);
-  const sp0 = itemSprite(def, zoo);
+  const sp0 = itemSprite(def, zoo, def.building ? r : 0, def.building ? lv : 1);
   // trees and bushes turn colour in autumn and carry snow in winter (a cached picture for each kind and season)
   const se = zoo ? seasonOf(zoo.day) : 0;
   const sp = sp0 && zoo && ((se === 2 && AUTUMN_TREE.test(def.id)) || (se === 3 && WINTER_TREE.test(def.id))) ? seasonTree(`${def.id}:${zoo.theme}`, sp0, se) : sp0;
@@ -248,27 +253,27 @@ function drawThing(g: CanvasRenderingContext2D, def: Item, x: number, y: number,
     stamp(g, sp, p.x, p.y);
     g.restore();
   } else if (sp) stamp(g, sp, p.x, p.y);
-  else if (def.building) drawBuilding(g, def.id, p.x, p.y, 1, t);
+  else if (def.building) drawBuilding(g, def.id, p.x, p.y, 1, t, undefined, r, lv);
   else drawDecor(g, def.id, p.x, p.y, 1, t);
   // the signs of the zoo carry its logo
   if (zoo && def.tag === 'sign') drawBadge(g, zoo, p.x, p.y + TH / 2 - 36, 6, drawAnimalPicture);
 }
 
 /** The soft occlusion under a thing and the shadow it casts (long in the morning and evening, short at noon). */
-function thingShadow(g: CanvasRenderingContext2D, def: Item, x: number, y: number, sun: Sun, turned = false): void {
+function thingShadow(g: CanvasRenderingContext2D, def: Item, x: number, y: number, sun: Sun, turned = false, r = 0, lv = 1): void {
   const fp = sizeOf(def, { f: turned });
   const flat = def.tag === 'sign' || def.tag === 'bin' || def.tag === 'bench';
   ambientOcclusion(g, toIso(x, y).x, toIso(x, y).y, fp.w, fp.h, def.building ? 1 : flat ? 0.5 : 0.8);
   if (!fancy() || flat) return;
   // (a turned thing casts the shadow of its first picture from the middle of its tiles: close enough for a soft shadow)
-  const p = turned ? toIso(x + fp.w / 2 - def.w / 2, y + fp.h / 2 - def.h / 2) : toIso(x, y);
-  const k = `item:${def.id}`;
-  const draw = (gg: CanvasRenderingContext2D, t: number) => (def.building ? drawBuilding(gg, def.id, 0, 0, 1, t) : drawDecor(gg, def.id, 0, 0, 1, t));
+  const p = turned && !def.building ? toIso(x + fp.w / 2 - def.w / 2, y + fp.h / 2 - def.h / 2) : toIso(x, y);
+  const k = def.building && (r || lv > 1) ? `item:${def.id}:r${r}:l${lv}` : `item:${def.id}`;
+  const draw = (gg: CanvasRenderingContext2D, t: number) => (def.building ? drawBuilding(gg, def.id, 0, 0, 1, t, undefined, r, lv) : drawDecor(gg, def.id, 0, 0, 1, t));
   const sp = cropped(k, draw);
   if (!sp) return;
   const sil = silhouette(sp, sp.c, SPRITE_SCALE);
   if (!sil) return;
-  const pic = shadowPic(def.id, sil, SPRITE_SCALE, sp.ox, sp.oy, sp.w, sp.h, (def.w + def.h) * 12, sun);
+  const pic = shadowPic(k, sil, SPRITE_SCALE, sp.ox, sp.oy, sp.w, sp.h, (def.w + def.h) * 12, sun);
   if (pic) stampShadow(g, pic, p.x, p.y, sun, def.building ? 1 : 0.85);
 }
 
@@ -543,17 +548,33 @@ const tankEnv: TankEnv = {
 export { tankEnv };
 
 type Draw = { d: number; f: () => void };
+/** The part of the way from the middle of a fence tile to the middle of its neighbour that is fenced (a gate takes half of each tile it touches). */
+type Span = [number, number];
+const FULL: Span = [0, 1];
+/**
+ * How much of the fence from the middle of tile (fx, fy) to the middle of the tile on its right (`r`) and the one below it (`d`) is drawn, or null when
+ * there is no fence on that side. A gate is a whole tile with its own posts: the fence stops at its edge (half way between the two middles) and
+ * starts again on the other side, so the opening is never filled with wall.
+ */
+export function fenceSpans(fences: Zoo['fences'], fx: number, fy: number): { r: Span | null; d: Span | null } {
+  const self = Boolean(fences[key(fx, fy)]?.gate);
+  const one = (nx: number, ny: number): Span | null => {
+    const o = fences[key(nx, ny)];
+    return o ? [self ? 0.5 : 0, o.gate ? 0.5 : 1] : null;
+  };
+  return { r: one(fx + 1, fy), d: one(fx, fy + 1) };
+}
 
 /** The soft shade a fence leaves on the ground: a dark line under it and a thinner one thrown to the side the sun does not shine from. */
-function fenceShade(g: CanvasRenderingContext2D, c: { x: number; y: number }, hasR: boolean, hasD: boolean, tall: number, sun: Sun): void {
+function fenceShade(g: CanvasRenderingContext2D, c: { x: number; y: number }, hasR: boolean, hasD: boolean, tall: number, sun: Sun, rr: Span = FULL, rd: Span = FULL, dot = true): void {
   g.lineCap = 'round';
   const stroke = (w: number, a: number, ox: number, oy: number) => {
     g.strokeStyle = `rgba(28,34,20,${a})`;
     g.lineWidth = w;
     g.beginPath();
-    if (hasR) { g.moveTo(c.x + ox, c.y + oy); g.lineTo(c.x + 32 + ox, c.y + 16 + oy); }
-    if (hasD) { g.moveTo(c.x + ox, c.y + oy); g.lineTo(c.x - 32 + ox, c.y + 16 + oy); }
-    if (!hasR && !hasD) { g.moveTo(c.x - 3 + ox, c.y + oy); g.lineTo(c.x + 3 + ox, c.y + oy); }
+    if (hasR && rr[1] > rr[0]) { g.moveTo(c.x + 32 * rr[0] + ox, c.y + 16 * rr[0] + oy); g.lineTo(c.x + 32 * rr[1] + ox, c.y + 16 * rr[1] + oy); }
+    if (hasD && rd[1] > rd[0]) { g.moveTo(c.x - 32 * rd[0] + ox, c.y + 16 * rd[0] + oy); g.lineTo(c.x - 32 * rd[1] + ox, c.y + 16 * rd[1] + oy); }
+    if (!hasR && !hasD && dot) { g.moveTo(c.x - 3 + ox, c.y + oy); g.lineTo(c.x + 3 + ox, c.y + oy); }
     g.stroke();
   };
   stroke(5, 0.1, 0, 1.5);
@@ -562,11 +583,12 @@ function fenceShade(g: CanvasRenderingContext2D, c: { x: number; y: number }, ha
 }
 
 /** The line of fence from the middle of tile (fx, fy) to the middle of its neighbour on the right and the one below. */
-function fenceLines(g: CanvasRenderingContext2D, kind: string, c: { x: number; y: number }, hasR: boolean, hasD: boolean, lone: boolean): void {
+function fenceLines(g: CanvasRenderingContext2D, kind: string, c: { x: number; y: number }, hasR: boolean, hasD: boolean, lone: boolean, rr: Span = FULL, rd: Span = FULL): void {
   if (!hasR && !hasD && !lone) return;
-  const edges = hasR || hasD ? { n: hasR, w: hasD } : { n: true };
-  // a fence piece never changes: drawn once into a picture for each kind and shape
-  const sp = sprite(`fence:${kind}:${hasR ? 1 : 0}${hasD ? 1 : 0}${lone ? 1 : 0}`, 90, 80, 45, 52, (gg) => drawFenceBack(gg, kind, 0, 0, 1, edges));
+  const edges = hasR || hasD ? { n: hasR, w: hasD, rn: rr, rw: rd } : { n: true };
+  // a fence piece never changes: drawn once into a picture for each kind and shape (a piece that meets a gate stops at the gate's post)
+  const cut = `${rr[0]}${rr[1]}${rd[0]}${rd[1]}`;
+  const sp = sprite(`fence:${kind}:${hasR ? 1 : 0}${hasD ? 1 : 0}${lone ? 1 : 0}:${cut}`, 90, 80, 45, 52, (gg) => drawFenceBack(gg, kind, 0, 0, 1, edges));
   if (sp) stamp(g, sp, c.x, c.y);
   else drawFenceBack(g, kind, c.x, c.y, 1, edges);
 }
@@ -620,6 +642,8 @@ export function renderZoo(g: CanvasRenderingContext2D, s: Scene, dpr: number): v
       const k = key(x, y);
       if (tks.floor.has(k)) return 'grass'; // the floor of a tank is drawn with the tank (tank.ts)
       const path = zoo.paths[k];
+      // the way through a pen's gate is a worn path (so the opening reads as a way in and not as a gap in the wall)
+      if (!path && zoo.fences[k]?.gate && zoo.fences[k].k !== 'moat') return 'path-dirt';
       return path ? pathArtOf(zoo, path, PATH_ART[path]) : GROUND_ART[zoo.ground[k] ?? 'grass'];
     },
     penAt: (x, y) => x >= L.minX && y >= L.minY && x < L.minX + L.w && y < L.minY + L.h && L.grounds[(y - L.minY) * L.w + (x - L.minX)] === 1,
@@ -700,7 +724,14 @@ export function renderZoo(g: CanvasRenderingContext2D, s: Scene, dpr: number): v
     const hasD = Boolean(zoo.fences[key(fx, fy + 1)]);
     const hasL = Boolean(zoo.fences[key(fx - 1, fy)]);
     const hasU = Boolean(zoo.fences[key(fx, fy - 1)]);
-    const art = f.k === 'mesh' ? 'aviary' : f.k;
+    // (a wall that was upgraded or painted has a look of its own: art/walls.ts)
+    const look = wallLook(zoo, k, f);
+    const art = look ? wallKind(look.l, look.c) : f.k === 'mesh' ? 'aviary' : f.k;
+    const tallHere = look ? WALL_HEIGHT[look.l] : info.tall;
+    // where the fence stops for a gate: the gate is a whole tile with its own posts, so the fence ends at its edge and starts again beyond it
+    const spans = fenceSpans(zoo.fences, fx, fy);
+    const spanR: Span = spans.r ?? FULL;
+    const spanD: Span = spans.d ?? FULL;
     if (f.k === 'moat') {
       drawn.push({ d: fx + fy + 0.5, f: () => {
         // a ditch: a whole tile of deep water, with the banks of the art part on the sides that face the ground
@@ -717,8 +748,8 @@ export function renderZoo(g: CanvasRenderingContext2D, s: Scene, dpr: number): v
         g.strokeStyle = shade(info.colour, 0.7);
         g.lineWidth = 3;
         g.beginPath();
-        if (hasR) { const b = toIso(fx + 1.5, fy + 0.5); g.moveTo(c.x, c.y - 6); g.lineTo(b.x, b.y - 6); }
-        if (hasD) { const b = toIso(fx + 0.5, fy + 1.5); g.moveTo(c.x, c.y - 6); g.lineTo(b.x, b.y - 6); }
+        if (hasR && spanR[1] > spanR[0]) { const b = toIso(fx + 1.5, fy + 0.5); g.moveTo(c.x + (b.x - c.x) * spanR[0], c.y - 6 + (b.y - c.y) * spanR[0]); g.lineTo(c.x + (b.x - c.x) * spanR[1], c.y - 6 + (b.y - c.y) * spanR[1]); }
+        if (hasD && spanD[1] > spanD[0]) { const b = toIso(fx + 0.5, fy + 1.5); g.moveTo(c.x + (b.x - c.x) * spanD[0], c.y - 6 + (b.y - c.y) * spanD[0]); g.lineTo(c.x + (b.x - c.x) * spanD[1], c.y - 6 + (b.y - c.y) * spanD[1]); }
         g.stroke();
         return;
       }
@@ -737,13 +768,13 @@ export function renderZoo(g: CanvasRenderingContext2D, s: Scene, dpr: number): v
         const cur = gateAmt.get(gk) ?? 0;
         const amt = cur + (want - cur) * Math.min(1, gateDt * 5);
         gateAmt.set(gk, Math.abs(amt - want) < 0.02 ? want : amt);
-        fenceShade(g, c, hasR, hasD, info.tall, sun);
-        if (hasR || hasD) fenceLines(g, art, c, hasR && !zoo.fences[key(fx + 1, fy)]?.gate, hasD && !zoo.fences[key(fx, fy + 1)]?.gate, false);
-        drawGate(g, f.k === 'mesh' ? 'mesh' : f.k, info.tall, fx, fy, alongX, side, gateAmt.get(gk) ?? 0, cam.zoom >= 0.8 && ex >= 0 ? ex + 1 : 0);
+        fenceShade(g, c, hasR, hasD, tallHere, sun, spanR, spanD, false);
+        if (hasR || hasD) fenceLines(g, art, c, hasR, hasD, false, spanR, spanD);
+        drawGate(g, f.k === 'mesh' ? 'mesh' : f.k, tallHere, fx, fy, alongX, side, gateAmt.get(gk) ?? 0, cam.zoom >= 0.8 && ex >= 0 ? ex + 1 : 0, look);
         return;
       }
-      fenceShade(g, c, hasR, hasD, info.tall, sun);
-      fenceLines(g, art, c, hasR, hasD, !hasL && !hasU);
+      fenceShade(g, c, hasR, hasD, tallHere, sun, spanR, spanD);
+      fenceLines(g, art, c, hasR, hasD, !hasL && !hasU, spanR, spanD);
     } });
   }
   // things (each with its soft occlusion and its cast shadow; trees sway, food stalls steam)
@@ -754,8 +785,8 @@ export function renderZoo(g: CanvasRenderingContext2D, s: Scene, dpr: number): v
     if (it.x > v.x1 || it.y > v.y1 || it.x + fp.w < v.x0 - 2 || it.y + fp.h < v.y0 - 4) continue;
     if (tks.items.has(it.id)) continue; // coral and the like inside a tank are drawn in the water
     drawn.push({ d: it.x + fp.w + it.y + fp.h - 1.1, f: () => {
-      if (!far) thingShadow(g, def, it.x, it.y, sun, Boolean(it.f));
-      drawThing(g, def, it.x, it.y, s.t, it.id, zoo, Boolean(it.f));
+      if (!far) thingShadow(g, def, it.x, it.y, sun, Boolean(it.f), facingOf(it), levelOf(it));
+      drawThing(g, def, it.x, it.y, s.t, it.id, zoo, Boolean(it.f), facingOf(it), levelOf(it));
       if (!far) thingLife(def, it, s.t);
       if (s.selected?.type === 'item' && s.selected.id === it.id) outline(g, it.x, it.y, fp.w, fp.h, '#ffeb3b');
     } });
@@ -899,11 +930,34 @@ export function renderZoo(g: CanvasRenderingContext2D, s: Scene, dpr: number): v
       g.fill();
     }
   }
+  if (s.lift) {
+    // a pen that was picked up: the place it came from is a shaded patch, where it hangs now is tinted green or red and breathes a little
+    for (const [x, y] of s.lift.from) { diamond(g, x, y); g.fillStyle = 'rgba(60,60,40,0.16)'; g.fill(); }
+    const pulse = 0.3 + 0.08 * Math.sin(s.t * 4);
+    const set = new Set(s.lift.tiles.map(([x, y]) => `${x},${y}`));
+    for (const [x, y] of s.lift.tiles) {
+      diamond(g, x, y);
+      g.fillStyle = s.lift.ok ? `rgba(76,175,80,${pulse})` : `rgba(229,57,53,${pulse})`;
+      g.fill();
+    }
+    // the edge of the whole pen
+    g.strokeStyle = s.lift.ok ? '#43a047' : '#e53935';
+    g.lineWidth = 3;
+    g.beginPath();
+    for (const [x, y] of s.lift.tiles) {
+      const a = toIso(x, y); const b = toIso(x + 1, y); const c = toIso(x + 1, y + 1); const d = toIso(x, y + 1);
+      if (!set.has(`${x},${y - 1}`)) { g.moveTo(a.x, a.y); g.lineTo(b.x, b.y); }
+      if (!set.has(`${x + 1},${y}`)) { g.moveTo(b.x, b.y); g.lineTo(c.x, c.y); }
+      if (!set.has(`${x},${y + 1}`)) { g.moveTo(c.x, c.y); g.lineTo(d.x, d.y); }
+      if (!set.has(`${x - 1},${y}`)) { g.moveTo(d.x, d.y); g.lineTo(a.x, a.y); }
+    }
+    g.stroke();
+  }
   if (s.ghost) {
     const def = s.ghost.kind ? ITEM.get(s.ghost.kind) : undefined;
     if (def && !far) {
       g.globalAlpha = 0.7;
-      drawThing(g, def, s.ghost.x, s.ghost.y, s.t, 0, zoo, Boolean(s.ghost.turned));
+      drawThing(g, def, s.ghost.x, s.ghost.y, s.t, 0, zoo, Boolean(s.ghost.turned), s.ghost.r ?? (s.ghost.turned ? 3 : 0));
       g.globalAlpha = 1;
     }
     outline(g, s.ghost.x, s.ghost.y, s.ghost.w, s.ghost.h, s.ghost.ok ? '#43a047' : '#e53935', true);
@@ -1110,7 +1164,7 @@ let gateClock = 0;
  * that is shut unless someone from the staff (a keeper, a vet) is at it, then swings open towards the zoo grounds, a latch and lock on
  * the free side and the number of the pen on a little plate. `along` is true when the fence runs along x (the opening is crossed along y).
  */
-function drawGate(g: CanvasRenderingContext2D, kind: string, tall: number, fx: number, fy: number, along: boolean, swing: 1 | -1, open: number, num: number): void {
+function drawGate(g: CanvasRenderingContext2D, kind: string, tall: number, fx: number, fy: number, along: boolean, swing: 1 | -1, open: number, num: number, look: { l: number; c: number } | null = null): void {
   const A: [number, number] = along ? [fx, fy + 0.5] : [fx + 0.5, fy];
   const dir: [number, number] = along ? [1, 0] : [0, 1];
   const perp: [number, number] = along ? [0, swing] : [swing, 0];
@@ -1134,7 +1188,11 @@ function drawGate(g: CanvasRenderingContext2D, kind: string, tall: number, fx: n
   g.strokeStyle = 'rgba(30,36,20,0.2)';
   g.lineWidth = 4;
   g.beginPath(); g.moveTo(h0.x, h0.y + 1); g.lineTo(e0.x, e0.y + 1); g.stroke();
+  // (a wall that was upgraded or painted: the posts and the leaf follow its level and colour, see art/walls.ts)
+  const style = look ? (look.l <= 2 ? 'wood' : look.l === 3 ? 'stone' : look.l === 4 ? 'iron' : 'glass') : kind;
+  const main = look ? wallMain(look.l, look.c) : '#b4702c';
   const pillar = (p: { x: number; y: number }): void => {
+    if (look) { wallPostAt(g, { level: look.l, colour: look.c }, p.x, p.y); return; }
     if (kind === 'stone') {
       g.fillStyle = '#a9a396'; g.fillRect(p.x - 4, p.y - post, 8, post);
       g.fillStyle = '#cfc9bb'; g.fillRect(p.x - 4, p.y - post, 3, post);
@@ -1162,29 +1220,31 @@ function drawGate(g: CanvasRenderingContext2D, kind: string, tall: number, fx: n
   const rail = (z: number, col: string, w: number): void => {
     g.strokeStyle = col; g.lineWidth = w; g.beginPath(); g.moveTo(h0.x, h0.y - z); g.lineTo(e0.x, e0.y - z); g.stroke();
   };
-  if (kind === 'wood') {
-    quad(); g.fillStyle = '#4e2a12'; g.fill();
+  if (style === 'wood') {
+    quad(); g.fillStyle = look ? shade(main, 0.35) : '#4e2a12'; g.fill();
     for (let i = 0; i < 3; i++) {
       const t0 = i / 3 + 0.02; const t1 = (i + 1) / 3 - 0.02;
       const [a0, a1] = mid(t0, 1.5, hi - 1.5); const [b0, b1] = mid(t1, 1.5, hi - 1.5);
       g.beginPath(); g.moveTo(a0.x, a0.y); g.lineTo(a1.x, a1.y); g.quadraticCurveTo((a1.x + b1.x) / 2, (a1.y + b1.y) / 2 - 3, b1.x, b1.y); g.lineTo(b0.x, b0.y); g.closePath();
-      g.fillStyle = ['#bd7a34', '#b3702e', '#c4823c', '#b87530', '#ba7832'][i]; g.fill();
+      g.fillStyle = look ? shade(main, [1.04, 0.96, 1.1, 1, 1.02][i]) : ['#bd7a34', '#b3702e', '#c4823c', '#b87530', '#ba7832'][i]; g.fill();
       g.strokeStyle = 'rgba(255,224,160,0.6)'; g.lineWidth = 1; g.beginPath(); g.moveTo(a0.x + 0.8, a0.y - 1); g.lineTo(a1.x + 0.8, a1.y + 2); g.stroke();
       g.strokeStyle = 'rgba(58,28,8,0.55)'; g.lineWidth = 0.7; g.beginPath(); g.moveTo(a0.x, a0.y); g.lineTo(a1.x, a1.y); g.quadraticCurveTo((a1.x + b1.x) / 2, (a1.y + b1.y) / 2 - 3, b1.x, b1.y); g.lineTo(b0.x, b0.y); g.stroke();
     }
     // two cross bars on the back and the latch side
-    rail(6, '#7a4521', 2.4); rail(hi - 5, '#7a4521', 2.4);
+    rail(6, look ? (look.l === 2 ? '#2b2f35' : shade(main, 0.6)) : '#7a4521', 2.4); rail(hi - 5, look ? (look.l === 2 ? '#2b2f35' : shade(main, 0.6)) : '#7a4521', 2.4);
     rail(6.8, 'rgba(255,214,150,0.5)', 0.8); rail(hi - 4.2, 'rgba(255,214,150,0.5)', 0.8);
     quad(); g.strokeStyle = '#4e2a12'; g.lineWidth = 1; g.stroke();
-  } else if (kind === 'stone') {
+  } else if (style === 'stone' || style === 'iron') {
+    const bar = look ? shade(main, style === 'iron' ? 0.5 : 0.7) : '#2f353b';
     quad(); g.fillStyle = 'rgba(40,46,52,0.18)'; g.fill();
-    g.strokeStyle = '#2f353b'; g.lineWidth = 1.2;
-    for (let i = 0; i <= 6; i++) { const [p, q] = mid(i / 6, 1, hi); g.beginPath(); g.moveTo(p.x, p.y); g.lineTo(q.x, q.y); g.stroke(); }
-    rail(4, '#2f353b', 2.4); rail(hi - 2, '#2f353b', 2.4);
-  } else if (kind === 'glass') {
+    g.strokeStyle = bar; g.lineWidth = style === 'iron' ? 1.8 : 1.2;
+    for (let i = 0; i <= (style === 'iron' ? 8 : 6); i++) { const [p, q] = mid(i / (style === 'iron' ? 8 : 6), 1, hi); g.beginPath(); g.moveTo(p.x, p.y); g.lineTo(q.x, q.y); g.stroke(); if (style === 'iron') { g.fillStyle = bar; g.beginPath(); g.moveTo(q.x - 2, q.y); g.lineTo(q.x, q.y - 5); g.lineTo(q.x + 2, q.y); g.closePath(); g.fill(); } }
+    rail(4, bar, 2.4); rail(hi - 2, bar, 2.4);
+  } else if (style === 'glass') {
     quad(); g.fillStyle = 'rgba(191,230,245,0.42)'; g.fill();
     quad(); g.strokeStyle = '#7e96a6'; g.lineWidth = 1.6; g.stroke();
     rail(hi / 2, 'rgba(255,255,255,0.7)', 1);
+    if (look) { g.globalAlpha = 0.4; rail(hi - 7, wallGlow(look.c), 4); g.globalAlpha = 1; rail(hi - 7, wallGlow(look.c), 1.4); }
   } else {
     // wire and mesh: a steel frame with a net across it
     quad(); g.fillStyle = 'rgba(170,182,194,0.2)'; g.fill();
@@ -1216,14 +1276,15 @@ function drawEntrance(g: CanvasRenderingContext2D, t: number, def: Item | undefi
   const w = def?.w ?? 3;
   const p = toIso(ENTRANCE.x + 0.5 - w / 2, ENTRANCE.y);
   // the gate is big and never moves: drawn once into a picture for each theme and logo colour
-  const sp = sprite(`gate:${zoo.theme}:${zoo.logo.colour}:${zoo.logo.emblem}`, 340, 300, 130, 215, (gg) => drawBuilding(gg, 'entrance-gate', 0, 0, 1, 0, gateStyleOf(zoo, drawAnimalPicture)));
+  const gk = zoo.extra.b6b.gate;
+  const sp = sprite(`gate:${zoo.theme}:${zoo.logo.colour}:${zoo.logo.emblem}:${gk.lv}:${gk.pal}:${gk.sign ? zoo.name : ''}`, 340, 300, 130, 215, (gg) => drawBuilding(gg, 'entrance-gate', 0, 0, 1, 0, gateStyleOf(zoo, drawAnimalPicture)));
   if (sp) stamp(g, sp, p.x, p.y);
   else drawBuilding(g, 'entrance-gate', p.x, p.y, 1, t, gateStyleOf(zoo, drawAnimalPicture));
 }
 
 /** The gate of a zoo (with its theme and logo) as a picture of size by size (for the logo panel). */
-export function drawGatePicture(g: CanvasRenderingContext2D, zoo: Pick<Zoo, 'logo' | 'theme'>, size: number): void {
-  fitted(g, 'gate', size, 2.2, (gg, t) => drawBuilding(gg, 'entrance-gate', 0, 0, 1, t, gateStyleOf(zoo, drawAnimalPicture)));
+export function drawGatePicture(g: CanvasRenderingContext2D, zoo: Pick<Zoo, 'logo' | 'theme'> & { name?: string; extra?: Pick<Zoo['extra'], 'b6b'> }, size: number): void {
+  fitted(g, `gate:${zoo.extra?.b6b.gate.lv ?? 4}`, size, 2.2, (gg, t) => drawBuilding(gg, 'entrance-gate', 0, 0, 1, t, gateStyleOf(zoo, drawAnimalPicture)));
 }
 
 /** The logo of a zoo as a round badge that fills a size by size square. */

@@ -1,5 +1,6 @@
 // Dollars: what a finished activity pays, what the zoo is worth to a guest, how many guests come
 // at a price, and the zoo's rating. Pure.
+import { boostFor, gateAttract, upkeepOf } from './b6b';
 import { PATH, ITEM, BLOCK, canPerform } from './catalogue';
 import { speciesOf } from './data';
 import { animalsIn } from './habitat';
@@ -101,7 +102,7 @@ export function factsOf(zoo: Zoo, L: Layout = layoutOf(zoo)): Facts {
   let scenic = 0;
   for (const it of zoo.items) {
     const d = ITEM.get(it.kind);
-    if (d && (d.cat === 'scenery' || d.cat === 'fun' || d.tag === 'lamp')) scenic += d.appeal;
+    if (d && (d.cat === 'scenery' || d.cat === 'fun' || d.tag === 'lamp')) scenic += d.appeal + (d.building ? boostFor(it).appeal : 0);
   }
   for (const p of Object.values(zoo.paths)) scenic += PATH.get(p)?.nice ? 0.3 : 0;
   const land = zoo.land.length * BLOCK * BLOCK;
@@ -181,7 +182,7 @@ export function guestsPerDay(zoo: Zoo, f: Facts = factsOf(zoo), worth: number = 
   const pop = 0.55 + 0.12 * zoo.stars;
   const full = Math.min(160, pull * pop) * priceFactor(zoo.price, worth) * (0.55 + 0.45 * Math.min(1, zoo.mood / 70));
   // guests walk only on paths: when no animal can be seen from a path, hardly anyone comes (the ones who do are lost and leave)
-  return Math.round(full * (anySeen(zoo) ? 1 : UNSEEN_SHARE));
+  return Math.round(full * gateAttract(zoo) * (anySeen(zoo) ? 1 : UNSEEN_SHARE));
 }
 
 /** The share of the guests that still come when no animal can be seen from a path. */
@@ -196,7 +197,7 @@ export function anySeen(zoo: Zoo): boolean {
 /** The upkeep of everything for a day: animals, things and wages. */
 export function costsPerDay(zoo: Zoo): { animals: number; things: number; wages: number; total: number } {
   const animals = zoo.animals.reduce((n, a) => n + (speciesOf(a.sp)?.upkeep ?? 0), 0);
-  const things = zoo.items.reduce((n, it) => n + (ITEM.get(it.kind)?.upkeep ?? 0), 0);
+  const things = zoo.items.reduce((n, it) => n + upkeepOf(it), 0);
   const wages = Math.round(zoo.staff.reduce((n, s) => n + s.wage, 0) * (zoo.items.some((i) => ITEM.get(i.kind)?.tag === 'staffroom') ? 0.9 : 1));
   return { animals, things, wages, total: animals + things + wages };
 }

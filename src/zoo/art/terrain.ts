@@ -1,5 +1,6 @@
 // Ground tiles, paths and fences of the zoo, in the angled view. A tile is a
 // diamond 64 wide and 32 high; (x, y) is its top corner (see iso.ts toIso).
+import { parseWall, wallBack, wallFront } from './walls';
 import { type Ctx, type Pt, P, ball, box, hash, oval, poly, shade, stroke } from './kit';
 
 export const TERRAIN_KINDS = [
@@ -258,6 +259,12 @@ export interface FenceEdges {
   e?: boolean;
   s?: boolean;
   w?: boolean;
+  /**
+   * How much of the n and w edges is drawn, as a part of the way from this tile's middle to its neighbour's middle ([0, 1] is all of it).
+   * A fence that meets a gate stops half way (0.5): the gate's own posts stand there and the fence starts again on the other side.
+   */
+  rn?: [number, number];
+  rw?: [number, number];
 }
 
 type Edge = 'n' | 'e' | 's' | 'w';
@@ -299,8 +306,7 @@ function chunkyPost(ctx: Ctx, p: Pt): void {
 }
 
 /** A run of tall planks side by side along one edge: rounded tops of uneven height, a dark gap between, grain, the odd knot. */
-function planks(ctx: Ctx, a: Pt, b: Pt, h: number, seed: number): void {
-  const n = 3;
+function planks(ctx: Ctx, a: Pt, b: Pt, h: number, seed: number, n = 3): void {
   const at = (u: number, z: number): Pt => P(a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u, z);
   // a dark backing so that the gaps read as shade
   poly(ctx, [at(0, 0), at(1, 0), at(1, h - 3), at(0, h - 3)], '#4e2a12');
@@ -352,8 +358,11 @@ function post(ctx: Ctx, kind: FenceKind, p: Pt): void {
   ball(ctx, x1, y1, w * 0.62, shade(col, 1.25), 0.2);
 }
 
-function segment(ctx: Ctx, kind: FenceKind, e: Edge): void {
-  const [a, b] = ENDS[e];
+function segment(ctx: Ctx, kind: FenceKind, e: Edge, u0 = 0, u1 = 1): void {
+  const [a0, b0] = ENDS[e];
+  const a: Pt = [a0[0] + (b0[0] - a0[0]) * u0, a0[1] + (b0[1] - a0[1]) * u0];
+  const b: Pt = [a0[0] + (b0[0] - a0[0]) * u1, a0[1] + (b0[1] - a0[1]) * u1];
+  const frac = u1 - u0;
   const h = HEIGHT[kind];
   const pa = (z: number): Pt => P(a[0], a[1], z);
   const pb = (z: number): Pt => P(b[0], b[1], z);
@@ -368,7 +377,7 @@ function segment(ctx: Ctx, kind: FenceKind, e: Edge): void {
       break;
     }
     case 'wood': {
-      planks(ctx, a, b, h, Math.floor(a[0] * 7 + a[1] * 13 + b[0] * 3 + 5) + (e === 'n' ? 1 : e === 'w' ? 2 : e === 'e' ? 3 : 4));
+      planks(ctx, a, b, h, Math.floor(a[0] * 7 + a[1] * 13 + b[0] * 3 + 5) + (e === 'n' ? 1 : e === 'w' ? 2 : e === 'e' ? 3 : 4), frac < 0.75 ? 2 : 3);
       break;
     }
     case 'glass': {
@@ -393,10 +402,10 @@ function segment(ctx: Ctx, kind: FenceKind, e: Edge): void {
     case 'stone': {
       // a low wall: a slab along the edge on the inside of the tile
       const t = 0.12;
-      const [x, y, w, d] = e === 'n' ? [0, 0, 1, t] : e === 's' ? [0, 1 - t, 1, t] : e === 'w' ? [0, 0, t, 1] : [1 - t, 0, t, 1];
+      const [x, y, w, d] = e === 'n' ? [u0, 0, frac, t] : e === 's' ? [u0, 1 - t, frac, t] : e === 'w' ? [0, u0, t, frac] : [1 - t, u0, t, frac];
       box(ctx, x, y, w, d, h, { top: '#d6d2ca', left: '#b4b0a6', right: '#8a867e' });
       box(ctx, x - 0.015, y - 0.015, w + 0.03, d + 0.03, 2, { top: '#e4e0d6', left: '#c6c2b8', right: '#9a968c' }, h);
-      const n = 4;
+      const n = frac < 0.75 ? 2 : 4;
       for (let i = 1; i < n; i++) { const u = i / n; const [lx, ly] = e === 'n' || e === 's' ? [x + u, y + d] : [x + w, y + u]; stroke(ctx, [P(lx, ly, 1), P(lx, ly, h - 1)], 'rgba(60,56,50,0.35)', 0.8); }
       stroke(ctx, e === 'n' || e === 's' ? [P(x, y + d, h * 0.5), P(x + w, y + d, h * 0.5)] : [P(x + w, y, h * 0.5), P(x + w, y + d, h * 0.5)], 'rgba(60,56,50,0.3)', 0.8);
       break;
@@ -424,24 +433,32 @@ function moat(ctx: Ctx, edges: FenceEdges): void {
 
 /** The fences on the sides of a tile that are behind animals standing on it (n and w; the moat is flat so it is all here). */
 export function drawFenceBack(ctx: Ctx, kind: string, x: number, y: number, scale: number, edges: FenceEdges): void {
+  const wl = parseWall(kind);
+  if (wl) return wallBack(ctx, wl, x, y, scale, edges);
   const k = (FENCE_KINDS as readonly string[]).includes(kind) ? (kind as FenceKind) : 'wood';
   ctx.save();
   ctx.translate(x, y);
   ctx.scale(scale, scale);
   if (k === 'moat') moat(ctx, edges);
   else {
-    if (edges.n) segment(ctx, k, 'n');
-    if (edges.w) segment(ctx, k, 'w');
-    // posts at the back corner and the ends
-    if (edges.n || edges.w) post(ctx, k, [0, 0]);
-    if (edges.n) post(ctx, k, [1, 0]);
-    if (edges.w) post(ctx, k, [0, 1]);
+    const rn = edges.rn ?? [0, 1];
+    const rw = edges.rw ?? [0, 1];
+    const nOn = Boolean(edges.n) && rn[1] > rn[0];
+    const wOn = Boolean(edges.w) && rw[1] > rw[0];
+    if (nOn) segment(ctx, k, 'n', rn[0], rn[1]);
+    if (wOn) segment(ctx, k, 'w', rw[0], rw[1]);
+    // posts at the back corner and the ends (none where the fence meets a gate: the gate has its own posts)
+    if ((nOn && rn[0] <= 0) || (wOn && rw[0] <= 0)) post(ctx, k, [0, 0]);
+    if (nOn && rn[1] >= 1) post(ctx, k, [1, 0]);
+    if (wOn && rw[1] >= 1) post(ctx, k, [0, 1]);
   }
   ctx.restore();
 }
 
 /** The fences in front of the animals (e and s). */
 export function drawFenceFront(ctx: Ctx, kind: string, x: number, y: number, scale: number, edges: FenceEdges): void {
+  const wl = parseWall(kind);
+  if (wl) return wallFront(ctx, wl, x, y, scale, edges);
   const k = (FENCE_KINDS as readonly string[]).includes(kind) ? (kind as FenceKind) : 'wood';
   if (k === 'moat') return;
   ctx.save();

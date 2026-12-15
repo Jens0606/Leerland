@@ -1,0 +1,45 @@
+// Words of batch 6 (levels for buildings and the entrance gate, shops, turning). All of them are shown and none is spoken (no new voice clips);
+// the only new spoken phrases are the names of the ten new shops in the catalogue, which are read like every other name there.
+type Pair = { af: string; en: string };
+const P = (af: string, en: string): Pair => ({ af, en });
+
+export const B6B_UI = {
+  b6Level: P('Vlak {n}', 'Level {n}'),
+  b6Upgrade: P('Gradeer op na vlak {n} · {cost}', 'Upgrade to level {n} · {cost}'),
+  b6Max: P('Hoogste vlak bereik', 'Top level reached'),
+  b6Bought: P('Vlak {n}! Mooi so.', 'Level {n}! Lovely.'),
+  b6NoMoney: P('Nie genoeg dollars nie.', 'Not enough dollars.'),
+  b6Help: P('Hoe hoër die vlak, hoe mooier lyk dit en hoe beter werk dit.', 'The higher the level, the nicer it looks and the better it works.'),
+  b6Now: P('Nou: gaste betaal {fee}%, bediening {time}% vinniger, {spots} ekstra plekke, {happy}% gelukkiger.', 'Now: guests pay {fee}%, service {time}% quicker, {spots} extra places, {happy}% happier.'),
+  b6Next: P('Volgende vlak: {fee}% betaling, {time}% vinniger, {spots} ekstra plekke, {happy}% gelukkiger.', 'Next level: {fee}% pay, {time}% quicker, {spots} extra places, {happy}% happier.'),
+  b6Hot: P('Verkoop meer op warm dae.', 'Sells more on hot days.'),
+  b6Cold: P('Verkoop meer op koue of reënerige dae.', 'Sells more on cold or rainy days.'),
+  b6Turn: P('Draai dit met die Draai-knoppie: die deur kyk dan ’n ander kant toe.', 'Turn it with the Rotate button: the door then faces another way.'),
+  b6OwnLevels: P('Hierdie gebou het sy eie vlakke.', 'This building has its own levels.'),
+  // the entrance gate
+  b6GateTitle: P('Ingangshek', 'Entrance gate'),
+  b6GateHelp: P('’n Mooier hek lok effens meer gaste. Kies ook die kleure.', 'A prettier gate draws a few more guests. Pick its colours too.'),
+  b6GateAttract: P('Mooier hek: {n}% meer gaste', 'Prettier gate: {n}% more guests'),
+  b6GateColours: P('Kleure van die hek', 'Colours of the gate'),
+  b6GateTheme: P('Dieretuin-tema', 'Zoo theme'),
+  b6GateSign: P('Wys my dieretuin se naam op die bord', 'Show my zoo’s name on the sign'),
+  b6GateRename: P('Verander die naam en logo', 'Change the name and logo'),
+  b6GateL1: P('Houtboog', 'Wooden arch'),
+  b6GateL2: P('Geverfde boog met vlae', 'Painted arch with flags'),
+  b6GateL3: P('Klipspoort met lanterns', 'Stone gateway with lanterns'),
+  b6GateL4: P('Groot hek met standbeelde', 'Grand gate with statues'),
+  b6GateL5: P('Goue hek met fonteine', 'Golden gate with fountains'),
+  b6PalTimber: P('Hout', 'Timber'),
+  b6PalSunny: P('Sonskyn', 'Sunny'),
+  b6PalBerry: P('Bessie', 'Berry'),
+  b6PalOcean: P('Oseaan', 'Ocean'),
+  b6PalForest: P('Woud', 'Forest'),
+  b6PalCandy: P('Lekkergoed', 'Candy'),
+  b6PalRoyal: P('Koninklik', 'Royal'),
+  b6PalCream: P('Room', 'Cream'),
+  b6Facing: P('Hy kyk na: {side}', 'It faces: {side}'),
+  b6SideSW: P('onder-links', 'lower left'),
+  b6SideSE: P('onder-regs', 'lower right'),
+  b6SideNE: P('bo-regs', 'upper right'),
+  b6SideNW: P('bo-links', 'upper left'),
+} satisfies Record<string, Pair>;

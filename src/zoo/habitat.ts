@@ -1,5 +1,6 @@
 // What an animal needs from its enclosure, and how happy it should be as a result. Pure.
 import { ITEM } from './catalogue';
+import { wallNeed } from './b6a-tiles';
 import { speciesOf } from './data';
 import type { Exhibit, Layout } from './layout';
 import { depthNeeded, isSwimmer, tankShape, tooShallow } from './tank';
@@ -70,6 +71,9 @@ export interface Needs {
   /** a predator shares the enclosure with animals that are not predators */
   mixed: boolean;
   weakFence: boolean;
+  /** the wall level this kind needs for full safety (1, 3 or 4: see b6a-wall.ts) and whether the pen's wall is below it (only counted above what weakFence already says) */
+  wallNeed: number;
+  wallShort: boolean;
   noMesh: boolean;
   /** a sea animal or a reptile in a home that is not walled with glass all round (an aquarium, a reptile house) */
   noGlass: boolean;
@@ -124,6 +128,8 @@ export function needsOf(_zoo: Zoo, ex: Exhibit, sp: Species, all: ZooAnimal[]): 
   const prey = all.some((a) => !speciesOf(a.sp)?.predator);
   const mixed = predators && prey;
   const weakFence = (sp.predator || sp.size >= 3) && ex.weakest < 3;
+  const need = wallNeed(sp);
+  const wallShort = need >= 4 && !weakFence && ex.wallLevel < need;
   const noMesh = sp.habitat === 'aviary' && !aviaryOk(ex);
   const noGlass = (sp.habitat === 'ocean' || sp.habitat === 'reptile') && !ex.glass;
   const shallow = tooShallow(ex, sp);
@@ -141,7 +147,7 @@ export function needsOf(_zoo: Zoo, ex: Exhibit, sp: Species, all: ZooAnimal[]): 
   else if (social < 0.7) worst = 'social';
   else if (weakFence) worst = 'fence';
   else if (enrich < PLAY_OK) worst = 'enrich';
-  return { fit, free: freeTiles(ex), want: Math.round(needRoom * 10) / 10, space, water, shelter, shade, needShade, social, enrich, mixed, weakFence, noMesh, noGlass, shallow, depth: tankShape(ex)?.depth ?? 0, needDepth: tankShape(ex) ? depthNeeded(sp) : 0, worst };
+  return { fit, free: freeTiles(ex), want: Math.round(needRoom * 10) / 10, space, water, shelter, shade, needShade, social, enrich, mixed, weakFence, wallNeed: need, wallShort, noMesh, noGlass, shallow, depth: tankShape(ex)?.depth ?? 0, needDepth: tankShape(ex) ? depthNeeded(sp) : 0, worst };
 }
 
 /** How happy the animal should be, 0..100, given what it needs and how it is right now. */
@@ -150,6 +156,7 @@ export function targetHappy(a: ZooAnimal, n: Needs): number {
   v *= 0.6 + 0.4 * (a.health / 100);
   if (n.mixed) v -= 0.35;
   if (n.weakFence) v -= 0.05;
+  if (n.wallShort) v -= 0.03;
   return Math.max(0, Math.min(100, Math.round(v * 100)));
 }
 

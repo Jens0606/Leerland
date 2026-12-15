@@ -2,11 +2,14 @@
 // the dollars, changes the zoo and hands back a way to undo it. Pure (no screen).
 import { BLOCK, FENCE, GATE_FACTOR, GROUND, ITEM, PATH, PLAN, PLAN_MAX, RESEARCH_FACTOR, SELL_BACK, BABY_SELL, STAFF, landPrice, sizeOf } from './catalogue';
 import { speciesOf } from './data';
+import { facingOf, nextFacing, swapsSides } from './facing';
 import { TRAIN_ID, trainFull } from './b5';
 import { canStandOn } from './habitat';
 import { AGE_BOUGHT } from './growth';
 import { clearLimit, levelOpen, shopFull, speciesFull } from './b7a-xp';
 import { ENTRANCE, idx, inside, isOwned, key, layoutOf, unkey } from './layout';
+import { forgetWall, marks } from './b6a-tiles';
+import type { WallMark } from './b6a-state';
 import type { FenceKind, PathKind, Placed, StaffKind, Terrain, Zoo, ZooAnimal } from './types';
 
 export type Why = 'money' | 'locked' | 'blocked' | 'land' | 'entrance' | 'outside' | 'nothing' | 'unknown' | 'noenclosure' | 'taken' | 'adjacent' | 'full' | 'straddle' | 'needwater' | 'small' | 'path' | 'cap';
@@ -102,7 +105,7 @@ export function quote(zoo: Zoo, b: Brush, tiles: ReadonlyArray<[number, number]>
 }
 
 interface Layer { path?: PathKind; fence?: { k: FenceKind; gate?: boolean }; ground?: Terrain }
-interface TileChange { k: string; before: Layer; after: Layer; item?: Placed; paid: number; refund: number }
+interface TileChange { k: string; before: Layer; after: Layer; item?: Placed; paid: number; refund: number; wall?: WallMark }
 
 const layerOf = (zoo: Zoo, k: string): Layer => ({ path: zoo.paths[k], fence: zoo.fences[k], ground: zoo.ground[k] });
 const sameFence = (a?: { k: FenceKind; gate?: boolean }, b?: { k: FenceKind; gate?: boolean }): boolean => (!a && !b) || Boolean(a && b && a.k === b.k && Boolean(a.gate) === Boolean(b.gate));
@@ -158,12 +161,13 @@ export function paint(zoo: Zoo, b: Brush, tiles: ReadonlyArray<[number, number]>
   for (const [x, y] of todo) {
     const k = key(x, y);
     const before = layerOf(zoo, k);
-    const ch: TileChange = { k, before, after: {}, paid: 0, refund: 0 };
+    const ch: TileChange = { k, before, after: {}, paid: 0, refund: 0, ...(marks(zoo)[k] ? { wall: { ...marks(zoo)[k] } } : {}) };
     if (b.type === 'path') {
       zoo.paths[k] = b.kind;
       ch.paid = price;
     } else if (b.type === 'fence') {
       zoo.fences[k] = { k: b.kind, ...(b.gate ? { gate: true } : {}) };
+      forgetWall(zoo, k);
       delete zoo.paths[k];
       ch.paid = price;
     } else if (b.type === 'ground') {
@@ -179,6 +183,7 @@ export function paint(zoo: Zoo, b: Brush, tiles: ReadonlyArray<[number, number]>
         ch.refund = Math.floor((ITEM.get(it.kind)?.price ?? 0) * SELL_BACK);
       } else if (before.fence) {
         delete zoo.fences[k];
+        forgetWall(zoo, k);
         ch.refund = Math.floor((FENCE.get(before.fence.k)?.price ?? 0) * (before.fence.gate ? GATE_FACTOR : 1) * SELL_BACK);
       } else if (before.path) {
         delete zoo.paths[k];
@@ -214,10 +219,11 @@ export function paint(zoo: Zoo, b: Brush, tiles: ReadonlyArray<[number, number]>
           for (let dy = 0; def && dy < fp.h; dy++) for (let dx = 0; dx < fp.w; dx++) if (coveredBy(zoo, it.x + dx, it.y + dy) || zoo.fences[key(it.x + dx, it.y + dy)]) free = false;
           if (!free) continue;
           zoo.items.push(it);
-        } else if (b.type === 'erase') setLayer(zoo, c.k, c.before);
+        } else if (b.type === 'erase') { setLayer(zoo, c.k, c.before); if (c.wall) marks(zoo)[c.k] = { ...c.wall }; }
         else if (b.type === 'path') { if (c.before.path) zoo.paths[c.k] = c.before.path; else delete zoo.paths[c.k]; }
         else if (b.type === 'fence') {
           if (c.before.fence) zoo.fences[c.k] = c.before.fence; else delete zoo.fences[c.k];
+          if (c.wall && c.before.fence) marks(zoo)[c.k] = { ...c.wall }; else forgetWall(zoo, c.k);
           if (c.before.path) zoo.paths[c.k] = c.before.path;
         } else if (c.before.ground) zoo.ground[c.k] = c.before.ground; else delete zoo.ground[c.k];
         net += c.paid - c.refund;
@@ -260,14 +266,15 @@ export function canPlace(zoo: Zoo, kind: string, x: number, y: number, f = false
   return null;
 }
 
-export function place(zoo: Zoo, kind: string, x: number, y: number, f = false): Done {
+export function place(zoo: Zoo, kind: string, x: number, y: number, f = false, r?: number): Done {
   const def = ITEM.get(kind);
   if (!def) return fail('unknown');
   if (!isOpen(zoo, kind, def.stars)) return fail('locked');
   const why = canPlace(zoo, kind, x, y, f);
   if (why) return fail(why);
   if (zoo.dollars < def.price) return fail('money');
-  const item: Placed = { id: zoo.nextId++, kind, x, y, ...(f ? { f: true } : {}) };
+  const turn = r === undefined ? (f ? 3 : 0) : r % 4;
+  const item: Placed = { id: zoo.nextId++, kind, x, y, ...(turn % 2 ? { f: true } : {}), ...(turn ? { r: turn } : {}) };
   zoo.items.push(item);
   zoo.dollars -= def.price;
   touch(zoo);
@@ -316,17 +323,21 @@ export function rotateItem(zoo: Zoo, id: number): Done {
   if (!it) return fail('nothing');
   const def = ITEM.get(it.kind);
   if (!def) return fail('unknown');
-  const was = { x: it.x, y: it.y, f: Boolean(it.f) };
+  const was = { x: it.x, y: it.y, f: Boolean(it.f), r: facingOf(it) };
   const fp = sizeOf(def, it);
-  const to = sizeOf(def, { f: !it.f });
+  // a building has four ways to face (the door goes round), a thing in the scenery two (its picture is mirrored)
+  const nr = def.building ? nextFacing(was.r) : was.r ? 0 : 3;
+  const nf = swapsSides(nr);
+  const to = sizeOf(def, { f: nf });
   // the same middle, as near as the tiles allow
   const nx = it.x + Math.floor((fp.w - to.w) / 2);
   const ny = it.y + Math.floor((fp.h - to.h) / 2);
-  const why = canPlace(zoo, it.kind, nx, ny, !it.f, id);
+  const why = canPlace(zoo, it.kind, nx, ny, nf, id);
   if (why) return fail(why);
   it.x = nx;
   it.y = ny;
-  if (it.f) delete it.f; else it.f = true;
+  if (nf) it.f = true; else delete it.f;
+  if (nr) it.r = nr; else delete it.r;
   touch(zoo);
   return {
     ok: true, cost: 0,
@@ -336,6 +347,7 @@ export function rotateItem(zoo: Zoo, id: number): Done {
       now.x = was.x;
       now.y = was.y;
       if (was.f) now.f = true; else delete now.f;
+      if (was.r) now.r = was.r; else delete now.r;
       touch(zoo);
       return true;
     },
