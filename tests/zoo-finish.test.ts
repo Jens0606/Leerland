@@ -264,12 +264,14 @@ describe('a big zoo on a phone', () => {
     // land: several blocks
     z.land = ['0,0', '1,0', '0,1', '1,1', '2,0', '2,1', '0,2', '1,2', '2,2'];
     let n = 0;
+    // (7a: only so many animals of one kind may be bought, so the herd is made of several kinds)
+    const kinds = ['plains-zebra', 'african-elephant', 'giraffe', 'impala', 'common-eland', 'blue-wildebeest', 'warthog', 'african-buffalo', 'springbok'];
     for (let by = 0; by < 3; by++) for (let bx = 0; bx < 3; bx++) {
       const x0 = bx * 12;
       const y0 = by * 12;
       enclosure(z, x0, y0, x0 + 7, y0 + 6, 'savanna');
       for (let i = 0; i < 22 && z.animals.length < 200; i++) {
-        const r = buyAnimal(z, 'plains-zebra', x0 + 2 + (i % 4), y0 + 2 + Math.floor(i / 4) % 3);
+        const r = buyAnimal(z, kinds[(by * 3 + bx + i) % kinds.length], x0 + 2 + (i % 4), y0 + 2 + Math.floor(i / 4) % 3);
         if (r.ok) n++;
       }
     }

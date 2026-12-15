@@ -3,7 +3,7 @@
 import { PATH, ITEM, BLOCK, canPerform } from './catalogue';
 import { speciesOf } from './data';
 import { animalsIn } from './habitat';
-import { STAGE_SIGHT, stageOf } from './growth';
+import { pullBonus, sightOf7 } from './b7a-animals';
 import { key, layoutOf, type Layout } from './layout';
 import type { Zoo } from './types';
 import { LEVEL_BONUS, type Challenge } from '../levels';
@@ -76,7 +76,7 @@ export function factsOf(zoo: Zoo, L: Layout = layoutOf(zoo)): Facts {
     if (a.food < 35) hungry++;
     const e = bySpecies.get(a.sp) ?? { n: 0, sight: 0 };
     e.n++;
-    e.sight += sp.appeal * (a.happy / 100) * STAGE_SIGHT[stageOf(a)];
+    e.sight += sightOf7(zoo, a, sp.appeal);
     bySpecies.set(a.sp, e);
   }
   const animals = kept.size;
@@ -175,7 +175,7 @@ export function guestsPerDay(zoo: Zoo, f: Facts = factsOf(zoo), worth: number = 
   if (f.animals === 0) return 0;
   // (each new kind draws fewer guests than the one before after the tenth, so that a big zoo does not pay for itself)
   const kinds = 4 * Math.min(10, f.species) + 0.9 * Math.max(0, f.species - 10);
-  const raw = 10 + kinds + 0.9 * Math.min(f.animals, 50) * (f.happy / 100) + (f.arenas ? 3 * Math.min(4, f.cast) : 0) + 2 * Math.min(3, f.halls);
+  const raw = 10 + kinds + 0.9 * Math.min(f.animals, 50) * (f.happy / 100) + (f.arenas ? 3 * Math.min(4, f.cast) : 0) + 2 * Math.min(3, f.halls) + pullBonus(zoo);
   // a small zoo draws what it always did; past 40 each extra point of pull counts less than half
   const pull = raw <= 40 ? raw : 40 + (raw - 40) * 0.45;
   const pop = 0.55 + 0.12 * zoo.stars;

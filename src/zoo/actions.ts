@@ -5,6 +5,7 @@ import { speciesOf } from './data';
 import { TRAIN_ID, trainFull } from './b5';
 import { canStandOn } from './habitat';
 import { AGE_BOUGHT } from './growth';
+import { clearLimit, levelOpen, shopFull, speciesFull } from './b7a-xp';
 import { ENTRANCE, idx, inside, isOwned, key, layoutOf, unkey } from './layout';
 import type { FenceKind, PathKind, Placed, StaffKind, Terrain, Zoo, ZooAnimal } from './types';
 
@@ -16,7 +17,7 @@ export const fail = (why: Why): Done => ({ ok: false, why });
 
 /** The highest rating the zoo has had counts for what is open. */
 export const starsFor = (zoo: Zoo): number => Math.max(zoo.stars, zoo.bestStars);
-export const isOpen = (zoo: Zoo, id: string, stars: number): boolean => stars <= starsFor(zoo) || zoo.unlocked.includes(id);
+export const isOpen = (zoo: Zoo, id: string, stars: number): boolean => (stars <= starsFor(zoo) && levelOpen(zoo, id, stars)) || zoo.unlocked.includes(id);
 
 const touch = (zoo: Zoo): void => {
   zoo.rev++;
@@ -236,7 +237,9 @@ export function canPlace(zoo: Zoo, kind: string, x: number, y: number, f = false
   if (!def) return 'unknown';
   const L = layoutOf(zoo);
   // (batch 5: only a few zoo trains, each one draws a loop of track)
-  if (kind === TRAIN_ID && trainFull(zoo) && !zoo.items.some((i) => i.id === ignore)) return 'cap';
+  if (kind === TRAIN_ID && trainFull(zoo) && !zoo.items.some((i) => i.id === ignore)) { clearLimit(); return 'cap'; }
+  // (7a: only so many shops of one kind, more with the zoo level)
+  if (shopFull(zoo, kind, ignore)) return 'cap';
   let region = -9;
   const fp = sizeOf(def, { f });
   for (let dy = 0; dy < fp.h; dy++) for (let dx = 0; dx < fp.w; dx++) {
@@ -355,6 +358,8 @@ export function buyAnimal(zoo: Zoo, sp: string, x: number, y: number): Done {
   const s = speciesOf(sp);
   if (!s) return fail('unknown');
   if (!isOpen(zoo, sp, s.stars)) return fail('locked');
+  // (7a: only so many animals of one kind, more with the zoo level)
+  if (speciesFull(zoo, sp)) return fail('cap');
   const e = enclosureAt(zoo, x, y);
   if (e < 0) return fail('noenclosure');
   if (zoo.dollars < s.price) return fail('money');

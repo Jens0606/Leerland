@@ -28,6 +28,9 @@ import { healMult } from './b5-hosp';
 import { binNear, dropLitter as dropLitterB4, isPetCorner, litterMood, stepPet, stepRequests, tryPet } from './b4-guests';
 import { likeBonus } from './b4-likes';
 import { rt as b4rt, type B4Ev } from './b4-rt';
+import { GATE, bankFor, payIn } from './b7a-tills';
+import { happyDelta } from './b7a-care';
+import { stepB7a } from './b7a';
 import { awayAtTraining, careBonus, giveXp, patrolGoal, rangerNear, safetyNow, speedMult, stepPatrol, sweepRadius, trainingDay, workMult } from './b4-staff';
 
 /** Seconds a game day lasts while the zoo is open on the screen. */
@@ -370,7 +373,10 @@ function useItem(zoo: Zoo, v: ZooVisitor, itemId: number, ev: Ev[]): void {
   const attended = Boolean(helper);
   // batch 5: the zoo shop sells what the child priced (b5.ts), the zoo train takes the fee the child set
   if (def.id === SHOP_ID) {
+    // (7a: what the shop takes goes into its till)
+    const before7 = zoo.dollars;
     const sold = shopVisit(zoo, v, () => rand(zoo));
+    if (sold && zoo.dollars > before7) { const got = zoo.dollars - before7; zoo.dollars = before7; payIn(zoo, String(item.id), got); }
     const w = sizeOf(def, item);
     if (sold) {
       ev.push({ type: 'money', x: item.x + w.w / 2, y: item.y + w.h / 2, n: sold.price });
@@ -394,7 +400,7 @@ function useItem(zoo: Zoo, v: ZooVisitor, itemId: number, ev: Ev[]): void {
   if (fee) {
     if (def.id === TRAIN_ID) noteRide(zoo, fee);
     v.money -= fee;
-    zoo.dollars += fee;
+    payIn(zoo, String(item.id), fee);
     zoo.stats.incomeToday += fee;
     zoo.stats.guestMoney += fee;
     ev.push({ type: 'money', x: item.x + sizeOf(def, item).w / 2, y: item.y + sizeOf(def, item).h / 2, n: fee });
@@ -644,7 +650,7 @@ function updateAnimal(zoo: Zoo, L: Layout, a: ZooAnimal, ex: Exhibit | undefined
   a.dirt = clamp(a.dirt + 0.05 * gm * (0.5 + sp.size * 0.2));
   // the weather of the day: a few points either way (a warm-home animal dislikes cold and wet, a cold-home animal loves snow)
   const comfort = needs ? comfortOf(zoo, sp, needs.shelter, needs.shade) : null;
-  const target = needs ? Math.max(0, Math.min(100, targetHappy(a, needs) + (comfort?.shift ?? 0) + toyJoy(sp, ex) + dietBonus(zoo, a.id))) : 35;
+  const target = needs ? Math.max(0, Math.min(100, targetHappy(a, needs) + (comfort?.shift ?? 0) + toyJoy(sp, ex) + dietBonus(zoo, a.id) + happyDelta(zoo, a, ex))) : 35;
   a.happy += (target - a.happy) * Math.min(1, 0.008 * gm);
   // health: slowly worse when starving or miserable, slowly better otherwise (animals never die)
   const bad = a.food < 12 || a.happy < 18 || a.dirt > 92;
@@ -868,6 +874,8 @@ export function healEnclosure(zoo: Zoo, exId: number): { healed: number; cost: n
 
 function endOfDay(zoo: Zoo, L: Layout, an: Analysis, ev: Ev[]): void {
   const c = costsPerDay(zoo);
+  // (7a: the tills pay the bills when the wallet cannot, so that a coin nobody collected never causes a strike)
+  bankFor(zoo, c.total);
   // upkeep first (what cannot be paid is forgiven), then the wages: when the zoo cannot pay, the staff go on strike
   const upkeep = Math.min(zoo.dollars, c.animals + c.things);
   zoo.dollars -= upkeep;
@@ -948,7 +956,7 @@ function admit(zoo: Zoo, an: Analysis, members: ZooVisitor[], ev: Ev[], bus?: Se
       think(zoo, v, 'pricey', undefined, 3.5, true);
     }
     v.busy = k++ * 0.9;
-    zoo.dollars += fee;
+    payIn(zoo, GATE, fee);
     zoo.stats.incomeToday += fee;
     zoo.stats.guestMoney += fee;
     zoo.stats.guestsToday++;
@@ -1063,6 +1071,7 @@ function tick(zoo: Zoo, dt: number, ev: Ev[]): void {
   }
   stepShow(zoo, L, an, gm, ev);
   stepTroughs(zoo, L, dt);
+  stepB7a(zoo, L, an, dt, gm);
   // the gate, holidays, school trips, the conservation centre
   stepEvents(zoo, L, an, dt, () => rand(zoo), ev as FbEv[]);
   stepRescue(zoo, gm, ev as FbEv[]);

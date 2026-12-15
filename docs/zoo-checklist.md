@@ -15,19 +15,19 @@ Balancing numbers go in ONE config file (`src/zoo/zoo-config.ts`) so they can be
 - Species, rarity, popularity: Have
 - Baby/juvenile/adult/elderly (nobody dies): Have
 - Naming animals: Have
-- Animal level (XP) driving visitor draw: Missing (7a)
+- Animal level (XP) driving visitor draw: Have (7a)
 - Rare colour variants: Missing (7b)
-- Sex switch button: Missing (7a)
-- Babies draw double visitors: Partial (7a)
+- Sex switch button: Have (7a)
+- Babies draw double visitors: Have (7a, `animal.babyVisitors` in the config)
 
 ## 2 Needs and care
 - Fed meter, troughs, toys: Have
-- Water/clean/play as separate needs with timers: Partial (7a)
-- Equipment charges (run out, refill/repair): Missing (7a)
-- Equipment upgrade levels: Missing (7a, shared level helper from batch 6)
-- Floating pins for needs: Partial (7a)
-- Hands-on cleaning and play: Partial (7a)
-- Petting: Partial (7a)
+- Water/clean/play as separate needs with timers: Have (7a)
+- Equipment charges (run out, refill/repair): Have (7a)
+- Equipment upgrade levels: Have (7a, own tiny helper `b7a-levels.ts`; swap for batch 6's helper when merged)
+- Floating pins for needs: Have (7a: food, water, clean, play, low charges, coins)
+- Hands-on cleaning and play: Have (7a; keepers do it by themselves in proportion to their level)
+- Petting: Have (7a)
 
 ## 3 Pens
 - Biomes, habitat matching, capacity: Have
@@ -51,8 +51,8 @@ Balancing numbers go in ONE config file (`src/zoo/zoo-config.ts`) so they can be
 
 ## 6 Visitors and money
 - Gate fee, shops, happiness, thirst, litter, bins: Have
-- Till per building, tap to collect, upgradeable storage: Missing (7a)
-- Shop count limits: Missing (7a)
+- Till per building, tap to collect, upgradeable storage: Have (7a, gate and every shop; events and petting-corner fees still go straight to the wallet)
+- Shop count limits: Have (7a)
 - Visitor cap from popularity: Partial (7a)
 
 ## 7 Buildings
@@ -81,8 +81,8 @@ Balancing numbers go in ONE config file (`src/zoo/zoo-config.ts`) so they can be
 
 ## 11 Progression
 - Star rating, grade goals, trophies: Have
-- Player XP/levels with unlock gates: Missing (7a)
-- Per-species purchase limits rising with level: Missing (7a)
+- Player XP/levels with unlock gates: Have (7a)
+- Per-species purchase limits rising with level: Have (7a)
 - Achievements: Partial (7d)
 - Quest log and chains with givers: Partial, guided missions only (7d)
 

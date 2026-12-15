@@ -4,6 +4,7 @@
 import './zoo.css';
 import './zoo-fa.css';
 import './zoo-restyle-a.css';
+import './zoo-b7a.css';
 import { go, refresh, state, type Screen } from '../app';
 import { hook } from '../hook';
 import { lang, t, ui, type SayKey } from '../i18n';
@@ -80,6 +81,8 @@ import { canTrain, levelOf, safetyOf, trainStaff } from './b4-staff';
 import { tripSee, tripTask } from './b4-trip';
 import { babyParty, guestSentence, hoursSection, hoursTag, reactFb, rescueSection, offerPanel, type FbCtx } from './ui-fb';
 import { runPreview, type Preview } from './preview';
+import { createB7a } from './view-b7a';
+import { levelOpen, mapOldSave } from './b7a-xp';
 import { DRAWER_TABS, PIN_PIC, TAB_WORD, isNewCard, levelProgress, markSeen, pinsOf, seenCards, type Pin } from './restyle-a';
 import { CONTINENTS, type Act, type Face, type GuestKind, type Need, type PathKind, type Species, type Terrain, type Thought, type Zoo, type ZooAnimal, type ZooVisitor } from './types';
 
@@ -102,7 +105,8 @@ const WHY: Record<Why, SayKey> = {
   noenclosure: 'zooNeedFence', needwater: 'zooNeedSeaWater', taken: 'zooBlocked', adjacent: 'zooNotYours', full: 'zooBlocked', straddle: 'zooBlocked', small: 'zooPlanSmall', path: 'zooPathHere', cap: 'zooBlocked',
 };
 /** The words for why something cannot be placed (the cap on zoo trains has its own, shown but not spoken). */
-const whyText = (why: Why): string => (why === 'cap' ? ui('b5TrainCap') : t(WHY[why]));
+let capText: () => string | null = () => null;
+const whyText = (why: Why): string => (why === 'cap' ? capText() ?? ui('b5TrainCap') : t(WHY[why]));
 
 const PIC_FOR_STAFF: Record<string, string> = { keeper: 'paw-prints', cleaner: 'broom', vet: 'hospital', attendant: 'shopping-bags', guide: 'information', entertainer: 'sparkles', security: 'guard', ranger: 'guard', photographer: 'camera', mascot: 'teddy-bear' };
 
@@ -315,6 +319,16 @@ export async function zooScreen(): Promise<Screen> {
   const L = (): Layout => layoutOf(zoo);
   /** what the extra panels (logo, animal book) use of this screen */
   const panelCtx: PanelCtx = { zoo, profile: p, panel: (cls, title, clips, ...content) => panel(cls, title, clips, ...content), close: () => close(), toast: (cls, ...c) => toast(cls, ...c), touched: () => touched(), bars: () => bars() };
+  // (batch 7a) level, pins, care games, equipment and tills
+  const b7 = createB7a({
+    ...panelCtx,
+    floatAt: (x, y, text, colour) => floatAt(x, y, text, colour), burst: (x, y, n) => fb.burst(x, y, n),
+    speciesThumb: (sp, sz) => speciesThumb(sp, sz), itemThumb: (it, sz) => itemThumb(it, sz),
+    pinLayer, dollarChip, project: (x, y) => toScreen(cam, size, x, y), view: () => ({ w: size.w, h: size.h, zoom: cam.zoom }),
+    playing: () => mode.type === 'play', layout: () => L(), animalCard: (id) => animalCard(id),
+  });
+  capText = () => b7.limitText();
+  stage.append(b7.chip);
 
   function panel(cls: string, title: string, clips: string | string[], ...content: Array<Node | null>): Dialog {
     close();
@@ -556,6 +570,7 @@ export async function zooScreen(): Promise<Screen> {
     showHint();
     fpPulse();
     syncPins();
+    b7.sync();
   }
 
   // ----- (restyle A) pins over the pens that need food, a clean-up or a vet -----
@@ -574,6 +589,8 @@ export async function zooScreen(): Promise<Screen> {
       const el2 = button(`ra-pin pin-${pin.kind}`, () => {
         sfx('tap');
         selected = { type: 'exhibit', id: pin.ex };
+        // (7a: the broom pin starts the cleaning game itself; the pen's card is a tap away on the pen)
+        if (pin.kind === 'clean') { b7.cleanPen(pin.ex, () => exhibitCard(pin.ex)); return; }
         exhibitCard(pin.ex);
       }, h('span', { class: 'ra-pin-in' }, pic(PIN_PIC[pin.kind])));
       el2.dataset.pin = pin.kind;
@@ -869,10 +886,11 @@ export async function zooScreen(): Promise<Screen> {
     };
     const lockedCard = (id: string, title: string, stars: number, price: number, face: Node): HTMLElement => {
       const cost = researchPrice(price);
+      const lock = b7.lockLabel(id, stars);
       const c = button('shop-card zoo-card level', () => {
         void say([title, t('zooNeedsStars')]);
         askResearch(id, title, stars, price);
-      }, h('span', { class: 'ra-face' }, face, h('span', { class: 'ra-lock', 'data-level': stars }, pic('locked'), h('b', {}, String(stars)))), h('span', { class: 'shop-name' }, title), h('span', { class: 'price locked' }, pic('locked'), `★${stars}`, h('small', {}, ` · ${money(cost)}`)));
+      }, h('span', { class: 'ra-face' }, face, h('span', { class: 'ra-lock', 'data-level': lock.level ?? stars }, pic('locked'), h('b', {}, String(lock.level ?? stars)))), h('span', { class: 'shop-name' }, title), h('span', { class: 'price locked', 'data-lock': lock.level !== null ? 'level' : 'stars' }, pic('locked'), lock.text, h('small', {}, ` · ${money(cost)}`)));
       c.dataset.kind = id;
       c.dataset.locked = '1';
       return c;
@@ -958,7 +976,7 @@ export async function zooScreen(): Promise<Screen> {
     };
     const cards = (list: Array<{ id: string; title: string; price: number; stars: number; face: Node; pick: () => void }>, kindName: string): HTMLElement =>
       h('div', { class: 'card-grid zoo-grid' }, ...list.map((x) => {
-        const unlocked = x.stars <= starsFor(zoo) || zoo.unlocked.includes(x.id);
+        const unlocked = (x.stars <= starsFor(zoo) && levelOpen(zoo, x.id, x.stars)) || zoo.unlocked.includes(x.id);
         if (!unlocked) return lockedCard(x.id, x.title, x.stars, x.price * 20, x.face);
         const c = button(`shop-card zoo-card ok`, () => {
           void say(x.title);
@@ -994,7 +1012,7 @@ export async function zooScreen(): Promise<Screen> {
       toast('zoo-yes', pic('light-bulb', 'toast-pic'), `${title} ✓`);
     }, pic('light-bulb'), h('span', {}, `${t('zooResearch')} ${money(cost)}`));
     yes.dataset.action = 'research';
-    panel('zoo-ask', title, [title, t('zooResearchAsk')], h('p', { class: 'panel-note' }, `${t('zooNeedsStars')} ★${stars}`), h('p', { class: 'panel-note' }, t('zooResearchAsk')), yes);
+    panel('zoo-ask', title, [title, t('zooResearchAsk')], h('p', { class: 'panel-note' }, b7.lockLabel(id, stars).level !== null ? ui('b7aNeedsLevel', { n: b7.lockLabel(id, stars).level! }) : `${t('zooNeedsStars')} ★${stars}`), h('p', { class: 'panel-note' }, t('zooResearchAsk')), yes);
   }
 
   // ----- tools: brushes, placing, animals, land -----
@@ -1467,7 +1485,7 @@ export async function zooScreen(): Promise<Screen> {
     }, pic('ear-of-corn'), h('span', {}, t('zooTreat')), h('small', { class: 'treat-left', 'data-left': ts.left }, `${ts.left}/${TREATS_PER_DAY}`));
     treat.dataset.action = 'treat';
     treat.dataset.left = String(ts.left);
-    actions.append(treat);
+    actions.append(treat, ...b7.animalActions(a, () => animalCard(id)));
     if (ex !== undefined) {
       const feed = button('pill act', () => {
         feedEnclosure(zoo, ex);
@@ -1511,6 +1529,7 @@ export async function zooScreen(): Promise<Screen> {
           h('p', { class: 'zoo-sub b3-age', 'data-stage': stageOf(a) }, [ageText(a), a.ill ? t('zooSickAnimal') : null, habitatName(sp), `★${sp.appeal}`].filter(Boolean).join(' · ')))),
         h('div', { class: 'zoo-meters' },
           meter(t('zooHealth'), a.health, 'm-health'), meter(t('zooHappy'), a.happy, 'm-happy'), meter(ui('b3Fed'), a.food, 'm-food')),
+        b7.animalBlock(a, () => animalCard(id)),
         h('div', { class: 'b3-sec', 'data-sec': 'growth' }, stageStrip(sp, a), h('p', { class: 'zoo-sub b3-grows' }, growthLine(a)), babyWatch(zoo, an, a)),
         h('div', { class: 'b3-sec', 'data-sec': 'care' }, eatsLine(sp), dietBonus(zoo, a.id) > 0 ? h('p', { class: 'b3-tasty' }, `😋 ${ui('b3Tasty')}`) : null,
           likesLine(sp, ex !== undefined ? L().exhibits[ex]?.items ?? [] : []),
@@ -1551,7 +1570,7 @@ export async function zooScreen(): Promise<Screen> {
         ex.items.length === 0 ? h('p', { class: 'panel-note zoo-bare' }, ui('zooBarePen')) : null,
         petBlock(zoo, l, id),
         all.length && !(l.views.get(id)?.length) ? h('p', { class: 'panel-note zoo-no-path' }, t('zooNoPathHere')) : null),
-      all.length ? h('div', { class: 'dialog-actions zoo-actions' }, feed) : null);
+      all.length ? h('div', { class: 'dialog-actions zoo-actions' }, feed, ...b7.penActions(id, () => exhibitCard(id))) : null);
     open!.el.dataset.exhibit = String(id);
   }
 
@@ -1726,6 +1745,7 @@ export async function zooScreen(): Promise<Screen> {
       it.kind === 'conservation-centre' ? rescueHost : null,
       it.kind === TROUGH ? troughSection(panelCtx, it.id, () => itemCard(id)) : null,
       toyHint(zoo, it.kind),
+      ...b7.itemBlocks(it, () => itemCard(id)),
       h('div', { class: 'dialog-actions zoo-actions' }, ...(b5open ? [b5open] : []), turnB, sellB));
     if (it.kind === 'conservation-centre') drawRescue();
     open!.el.dataset.item = it.kind;
@@ -1784,7 +1804,7 @@ export async function zooScreen(): Promise<Screen> {
     guideRow.append(guideSwitch, dressBtn);
     panel('zoo-price-panel', t('zooGateTitle'), [t('zooGateTitle'), t('zooGateHelp'), t('mkGuideHelp')],
       h('p', { class: 'panel-note' }, t('zooGateHelp')),
-      h('div', { class: 'zoo-price-row' }, minus, big, plus), slider, steps, hint, info, guideRow, hoursHost);
+      h('div', { class: 'zoo-price-row' }, minus, big, plus), slider, steps, hint, info, b7.gateBlock(() => pricePanel()), guideRow, hoursHost);
     drawHours();
     draw();
     if (!zoo.hints.includes('price')) { zoo.hints.push('price'); touched(); }
@@ -2135,6 +2155,7 @@ export async function zooScreen(): Promise<Screen> {
     };
     renderZoo(g, scene, dpr);
     placePins();
+    b7.place();
   }
 
   const leaving = () => {
@@ -2363,6 +2384,8 @@ export async function zooScreen(): Promise<Screen> {
       const rev = zoo.rev;
       for (const k of Object.keys(zoo)) delete (zoo as unknown as Record<string, unknown>)[k];
       Object.assign(zoo, z);
+      // (7a: a test zoo that claims stars but has no XP is read like an older save: it gets the level that its stars and things are worth)
+      if (zoo.extra.b7a.xp === 0 && zoo.bestStars > 1) { zoo.extra.b7a.mapped = false; mapOldSave(zoo); }
       // (the revision only goes up, so that the cached layout of an earlier zoo is never taken for this one)
       zoo.rev = rev + 1;
       resetEvents(zoo);
@@ -2466,6 +2489,19 @@ export async function zooScreen(): Promise<Screen> {
         }
         syncPins();
       },
+    },
+    /** (tests) batch 7a: the pins, the care games, the level-up card and a way to give the zoo's XP, pay a till and drain the equipment */
+    b7a: {
+      pins: () => { b7.sync(); return [...document.querySelectorAll<HTMLElement>('.b7-pin')].map((e) => { const r = e.getBoundingClientRect(); return { key: e.dataset.key ?? '', kind: e.dataset.pin ?? '', hidden: e.hidden, x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2), w: Math.round(r.width), h: Math.round(r.height) }; }); },
+      sync: () => b7.sync(),
+      cleanPen: (exId: number) => b7.cleanPen(exId, () => exhibitCard(exId)),
+      playGame: (animalId: number) => { const a = zoo.animals.find((x) => x.id === animalId); if (a) b7.debug.playGame(a, () => animalCard(animalId)); },
+      levelPanel: () => b7.levelPanel(),
+      animalCard: (id: number) => animalCard(id),
+      itemCard: (id: number) => itemCard(id),
+      exhibitCard: (id: number) => exhibitCard(id),
+      pricePanel: () => pricePanel(),
+      buildMenu: (cat: string) => buildMenu(cat as Cat),
     },
     /** (tests) taps the card of a guest */
     guestCard: (id: number) => visitorCard(id),

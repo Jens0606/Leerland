@@ -3,11 +3,15 @@ import { buyAnimal, buyLand, hire, paint, place, ringTiles, type Brush } from '.
 import type { FenceKind, StaffKind, Terrain, Zoo } from '../src/zoo/types';
 import { ITEM } from '../src/zoo/catalogue';
 import { newZoo } from '../src/zoo/state';
+import { xpForLevel } from '../src/zoo/b7a-xp';
 
 export function rich(seed = 7): Zoo {
   const z = newZoo(seed, 0);
   z.dollars = 10_000_000;
   z.bestStars = 5;
+  // (7a: a rich test zoo is also a high-level one, so that the level gates and the limits on kinds and shops do not get in the way of the older tests)
+  z.extra.b7a.xp = xpForLevel(60);
+  z.extra.b7a.lvlSeen = 60;
   // (the missions of the first visit pay dollars: the tests of the economy do not want them)
   z.noMissions = true;
   return z;

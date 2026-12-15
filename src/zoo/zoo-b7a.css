@@ -1,0 +1,99 @@
+/* Zoo screen, batch 7a: the level chip and the level-up card, pins for coins and equipment, the animal's level and sex, the care games and the till / equipment blocks.
+   Same wooden look as restyle A (the colours are its variables). Loaded after zoo-restyle-a.css. */
+
+/* ---------- the level chip (top left of the picture, under the helper's corner on a narrow screen it sits beside the zoom buttons) ---------- */
+.screen.zoo .farm-chip.zoo-chip.b7-level-chip { position: absolute; left: 50%; transform: translateX(-50%); top: 0.5rem; width: max-content; height: auto; z-index: 6; gap: 0.3rem; padding: 0.15rem 0.5rem 0.15rem 0.5rem; min-height: 2.4rem; }
+.b7-lv-word { font-weight: 900; font-size: 0.95rem; letter-spacing: 0.02em; }
+.b7-lv-num { background: linear-gradient(#5a9bd4, #2c5f94); color: #fff; }
+.b7-lv-num.big { min-width: 3.4rem; height: 3.4rem; font-size: 1.9rem; }
+.b7-level-chip .ra-bar { width: 3rem; }
+.ra-bar.wide { width: 100%; height: 1rem; display: block; }
+.b7-level-big { display: flex; align-items: center; gap: 0.8rem; margin-bottom: 0.4rem; }
+.b7-level-bar { flex: 1; display: flex; flex-direction: column; gap: 0.25rem; }
+.b7-open-row { display: flex; gap: 0.6rem; padding: 0.35rem 0.6rem; border-radius: 0.8rem; background: var(--cream); border: 0.12rem solid var(--cream-d); margin: 0.25rem 0; align-items: center; }
+.b7-open-row b { flex: none; color: var(--wood-d); }
+.b7-limit-line { margin: 0.2rem 0; }
+
+/* the celebration: a card that pops in over the middle of the picture and fades away by itself (nobody has to tap it) */
+.b7-cel { position: absolute; left: 0; right: 0; top: 18%; z-index: 30; display: grid; place-items: center; pointer-events: none; }
+.b7-cel[hidden] { display: none; }
+.b7-cel-card { display: flex; flex-direction: column; align-items: center; gap: 0.2rem; padding: 0.9rem 1.6rem; border-radius: 1.6rem; max-width: min(24rem, 92%); text-align: center;
+  background: linear-gradient(#fff9d8, #ffe08a); border: 0.25rem solid var(--wood-d); box-shadow: 0 0.3rem 0 var(--wood-d), 0 1rem 2rem rgba(0, 0, 0, 0.35); color: var(--wood-d); }
+.b7-cel.go .b7-cel-card { animation: b7-pop 3.8s ease-out forwards; }
+.b7-cel-stars { font-size: 1.8rem; color: #ffc21a; text-shadow: 0 0.1rem 0 #b97800; letter-spacing: 0.2em; }
+.b7-cel-title { font-size: 1.7rem; }
+.b7-cel-sub, .b7-cel-open { font-size: 1rem; }
+.b7-cel-open { font-weight: 700; color: var(--leaf-d); }
+@keyframes b7-pop { 0% { transform: scale(0.3) rotate(-4deg); opacity: 0; } 8% { transform: scale(1.12) rotate(2deg); opacity: 1; } 14% { transform: scale(1); } 85% { transform: scale(1); opacity: 1; } 100% { transform: scale(0.9) translateY(-1.2rem); opacity: 0; } }
+
+/* ---------- pins ---------- */
+.b7-pin .ra-pin-in { background: radial-gradient(circle at 40% 30%, #fff, #ffe9b0); }
+.b7-pin-coin .ra-pin-in { background: radial-gradient(circle at 40% 30%, #fffbe0, #ffd84d); }
+.b7-pin-gear .ra-pin-in { background: radial-gradient(circle at 40% 30%, #fff, #ffe0b2); }
+.b7-pin-water .ra-pin-in { background: radial-gradient(circle at 40% 30%, #fff, #c9ecff); }
+.b7-pin-play .ra-pin-in { background: radial-gradient(circle at 40% 30%, #fff, #e1f5c8); }
+.b7-pin.high .ra-pin-in { border-color: #c0392b; }
+.b7-pin-badge { position: absolute; left: 50%; top: -0.7rem; transform: translateX(-50%); padding: 0 0.35rem; border-radius: 999px; background: var(--wood-d); color: #fff3d2; font-weight: 800; font-size: 0.8rem; line-height: 1.2rem; white-space: nowrap; box-shadow: 0 0.1rem 0 rgba(0, 0, 0, 0.3); pointer-events: none; }
+.b7-coin { position: fixed; z-index: 200; width: 1.6rem; height: 1.6rem; border-radius: 50%; display: grid; place-items: center; font-weight: 900; color: #8a5200; pointer-events: none;
+  background: radial-gradient(circle at 35% 30%, #fff6a8, #ffd234 55%, #e0a000); border: 0.12rem solid #b97800; box-shadow: 0 0.1rem 0.3rem rgba(0, 0, 0, 0.3); }
+.dollar-chip.b7-pop { animation: b7-chip 0.5s ease-out; }
+@keyframes b7-chip { 40% { transform: scale(1.18); } }
+
+/* ---------- the animal card ---------- */
+.b7-animal-sec { display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap; margin: 0.4rem 0; }
+.b7-animal-level { display: flex; align-items: center; gap: 0.5rem; flex: 1 1 11rem; min-width: 0; }
+.b7-animal-level .ra-num { background: linear-gradient(#5a9bd4, #2c5f94); color: #fff; min-width: 2.2rem; height: 2.2rem; }
+.b7-al-body { display: flex; flex-direction: column; gap: 0.15rem; flex: 1; min-width: 0; }
+.b7-al-body small { color: var(--wood); }
+.b7-baby-draw { color: var(--berry-d) !important; font-weight: 700; }
+.b7-sex { flex: none; gap: 0.35rem; }
+.b7-sex .b7-sex-mark { font-size: 1.4rem; font-weight: 900; line-height: 1; }
+.b7-sex.m { background: linear-gradient(#e3f2fd, #bbdefb) !important; }
+.b7-sex.f { background: linear-gradient(#fce4ec, #f8bbd0) !important; }
+.b7-sex small { display: none; }
+.b7-pet, .b7-play, .b7-clean, .b7-water { position: relative; }
+.b7-count { display: inline-grid; place-items: center; min-width: 1.4rem; height: 1.4rem; border-radius: 999px; background: var(--berry); color: #fff; font-weight: 800; padding: 0 0.3rem; }
+.b7-heart { position: absolute; left: 50%; top: 0; font-size: 1.4rem; color: #f06292; pointer-events: none; animation: b7-heart 1.2s ease-out forwards; text-shadow: 0 0.1rem 0 #fff; }
+@keyframes b7-heart { 0% { transform: translate(-50%, 0) scale(0.5); opacity: 0; } 15% { opacity: 1; } 100% { transform: translate(calc(-50% + var(--dx, 0px)), -4.5rem) scale(1.2); opacity: 0; } }
+
+/* ---------- the games ---------- */
+.b7-stage { position: relative; width: 100%; height: 15rem; border-radius: 1.2rem; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none;
+  background: radial-gradient(ellipse at 50% 90%, #8fd16a, #5ea84a 60%, #4a8f3a); border: 0.2rem solid var(--wood-d); box-shadow: inset 0 0 1.2rem rgba(0, 0, 0, 0.2); }
+.b7-peeker { position: absolute; left: 50%; top: 22%; transform: translateX(-50%); transition: left 0.45s ease, top 0.45s ease; pointer-events: none; }
+.b7-peeker canvas { display: block; }
+.b7-pal.hop canvas { animation: b7-hop 0.5s ease-out; }
+@keyframes b7-hop { 40% { transform: translateY(-1.1rem) rotate(-6deg); } 70% { transform: translateY(0) rotate(3deg); } }
+.b7-mess { position: absolute; width: 3.4rem; height: 3.4rem; margin: -1.7rem 0 0 -1.7rem; border: 0; padding: 0; background: none; cursor: pointer; transform: rotate(var(--r, 0deg)); transition: transform 0.38s ease, opacity 0.38s ease; -webkit-tap-highlight-color: transparent; }
+.b7-mess i { position: absolute; border-radius: 50% 45% 55% 50%; background: radial-gradient(circle at 35% 30%, #a7743f, #6b4423 70%); box-shadow: 0 0.15rem 0 rgba(0, 0, 0, 0.25); }
+.b7-mess i:nth-child(1) { left: 0.2rem; top: 1rem; width: 2.2rem; height: 1.6rem; }
+.b7-mess i:nth-child(2) { left: 0.9rem; top: 0.4rem; width: 1.5rem; height: 1.2rem; }
+.b7-mess i:nth-child(3) { left: 2rem; top: 1.7rem; width: 1rem; height: 0.8rem; }
+.b7-mess.gone { transform: translate(2.2rem, -1rem) rotate(100deg) scale(0); opacity: 0; }
+.b7-broom { position: absolute; left: 0; top: 0; width: 3rem; height: 3rem; margin: -2.2rem 0 0 -0.8rem; pointer-events: none; opacity: 0.0; transition: opacity 0.15s; z-index: 3; }
+.b7-broom.on { opacity: 1; }
+.b7-broom img { width: 3rem; height: 3rem; transform: rotate(-20deg); }
+.b7-progress { text-align: center; font-weight: 800; margin: 0.4rem 0 0; color: var(--wood-d); }
+.b7-toy { position: absolute; transform: translate(-50%, -50%); transition: left 0.3s ease, top 0.3s ease; pointer-events: none; }
+.b7-toy[hidden] { display: none; }
+.b7-toy-row { display: flex; gap: 0.5rem; justify-content: center; flex-wrap: wrap; margin: 0.3rem 0 0.5rem; }
+.b7-toy-btn { display: flex; flex-direction: column; align-items: center; position: relative; padding: 0.3rem 0.5rem; border-radius: 1rem; border: 0.15rem solid var(--wood-d); background: linear-gradient(var(--cream), var(--cream-d)); box-shadow: 0 0.14rem 0 var(--wood-d); min-width: 4.4rem; }
+.b7-toy-btn.on { background: linear-gradient(#ffd27a, var(--org)); }
+.b7-toy-btn small { font-size: 0.75rem; line-height: 1; max-width: 5rem; text-align: center; }
+.b7-likes { position: absolute; right: 0.15rem; top: 0.05rem; color: #e91e63; font-style: normal; font-weight: 900; }
+
+/* ---------- equipment and tills ---------- */
+.b7-sec { margin: 0.5rem 0; }
+.b7-gear-head { display: flex; justify-content: space-between; gap: 0.5rem; flex-wrap: wrap; align-items: baseline; }
+.b7-row { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+.b7-row .btn { flex: 1 1 8rem; }
+.b7-collect.primary { background: linear-gradient(#7ad66b, var(--leaf-d)); color: #fff; }
+
+/* a narrow screen: the chip goes next to the zoom buttons' column's top and the bar shrinks */
+@media (max-width: 520px) {
+  .screen.zoo .farm-chip.zoo-chip.b7-level-chip { top: 0.4rem; padding: 0.1rem 0.4rem; }
+  .b7-level-chip .ra-bar { display: none; }
+  .b7-stage { height: 12.5rem; }
+  .b7-cel { top: 14%; }
+  .b7-cel-title { font-size: 1.4rem; }
+}
+@media (prefers-reduced-motion: reduce) { .b7-heart, .b7-cel.go .b7-cel-card, .dollar-chip.b7-pop { animation: none; } .b7-peeker { transition: none; } }

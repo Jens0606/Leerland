@@ -8,6 +8,7 @@ import { speciesOf } from './data';
 import { RETIRED, RETIRED_PRICE } from './species/retired';
 import { dollarsFor } from './economy';
 import { mendExtra, newExtra } from './extra';
+import { mapOldSave } from './b7a-xp';
 import { dayNumber, noteLearning } from './bonus';
 import { DAILY_GAME } from '../daily/streak';
 import { ENTRANCE, key } from './layout';
@@ -192,6 +193,8 @@ function mendUnsafe(raw: unknown, now: number): Zoo {
   z.firstPen = (['on', 'done', 'skipped'] as FirstPen[]).includes(r.firstPen as FirstPen) && num(r.v, 1) >= 6 ? (r.firstPen as FirstPen) : 'done';
   z.band = normGrade(r.band);
   z.daily = mendDaily(r.daily);
+  // (7a: a zoo from before the player levels gets a level from what it already has, once; animals' and things' records of gone ones are let go)
+  mapOldSave(z);
   joinGate(z);
   z.v = ZOO_VERSION;
   return z;

@@ -9,6 +9,7 @@ import { FARM_MATS, STUFF, newMine } from './farm/mine-data';
 import { PER_GAME, themesFor, type Collection, type Sticker } from './content/stickers';
 import type { Profile, RoundRecord } from './db';
 import { POINT_KINDS, type PointKind, type Purse } from './wallet';
+import { xpForLevel as zooXpForLevel } from './zoo/b7a-xp';
 import type { Zoo } from './zoo/types';
 
 export const isTest = (p: { test?: boolean } | null | undefined): boolean => p?.test === true;
@@ -178,6 +179,9 @@ export function unlockAllZoo(p: Profile, zoo: Zoo): boolean {
   zoo.bestStars = 5;
   zoo.stars = Math.max(zoo.stars, 5);
   zoo.score = Math.max(zoo.score, 100);
+  // (7a: and the top zoo level, so that the level gates and the limits open too)
+  zoo.extra.b7a.xp = Math.max(zoo.extra.b7a.xp, zooXpForLevel(60));
+  zoo.extra.b7a.lvlSeen = 60;
   zoo.rev++;
   return true;
 }
