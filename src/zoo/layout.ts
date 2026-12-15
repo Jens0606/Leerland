@@ -2,7 +2,7 @@
 // to which enclosure, and how to find a way from one tile to another. It is worked out from the
 // saved zoo (paths, fences, things) and kept until the zoo changes (`zoo.rev`). Nothing here is saved.
 import { facingOf } from './facing';
-import { BLOCK, FENCE, ITEM, sizeOf } from './catalogue';
+import { BLOCK, ITEM, sizeOf } from './catalogue';
 import { tileLevel } from './b6a-tiles';
 import { inFront } from './tank';
 import type { FenceKind, Placed, Terrain, Zoo } from './types';
