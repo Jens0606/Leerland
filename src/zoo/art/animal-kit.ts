@@ -80,18 +80,25 @@ export function eye(a: A, x: number, y: number, r: number, colour = '#1b1410', l
     stroke(ctx, [[x - r, y], [x, y + r * 0.45], [x + r, y - r * 0.1]], '#2a1c10', Math.max(0.8, r * 0.55));
     return;
   }
-  if (lid) oval(ctx, x, y, r * 1.5, r * 1.3, lid);
+  // the big glossy cartoon eye: a bit larger, a soft dark rim, a warm lower glow, a big and a small highlight
+  r *= 1.3;
+  if (lid) oval(ctx, x, y, r * 1.45, r * 1.25, lid);
+  ball(ctx, x, y, r * 1.12, 'rgba(30,18,10,0.55)', 0);
   ball(ctx, x, y, r, colour, 0);
-  if (r > 1.1) ball(ctx, x + r * 0.3, y - r * 0.35, r * 0.34, '#ffffff', 0);
+  if (r > 1.2) ball(ctx, x - r * 0.05, y + r * 0.42, r * 0.38, 'rgba(255,210,150,0.35)', 0);
+  if (r > 1.1) ball(ctx, x + r * 0.28, y - r * 0.34, r * 0.4, '#ffffff', 0);
+  if (r > 1.6) ball(ctx, x - r * 0.35, y + r * 0.32, r * 0.16, 'rgba(255,255,255,0.85)', 0);
 }
 
 /** A cat-like eye: yellow with a slit. */
 export function catEye(a: A, x: number, y: number, r: number, iris = '#e6c43a'): void {
   const { ctx } = a;
   if (a.blink) return eye(a, x, y, r);
-  oval(ctx, x, y, r * 1.35, r * 1.05, iris, -0.2);
-  oval(ctx, x, y, r * 0.35, r * 0.95, '#141008', 0);
-  ball(ctx, x + r * 0.5, y - r * 0.4, r * 0.25, '#fff', 0);
+  r *= 1.25;
+  oval(ctx, x, y, r * 1.45, r * 1.2, 'rgba(30,18,10,0.55)', -0.2);
+  oval(ctx, x, y, r * 1.35, r * 1.1, iris, -0.2);
+  oval(ctx, x, y, r * 0.42, r * 1.0, '#141008', 0);
+  ball(ctx, x + r * 0.5, y - r * 0.4, r * 0.32, '#fff', 0);
 }
 
 /** Zzz drifting up from a sleeper at (x, y). */
@@ -114,10 +121,21 @@ export const WET = { under: false };
 export function groundShadow(a: A, rx: number, dx = 0, alpha = 0.24): void {
   if (WET.under) return;
   const { ctx } = a;
-  ctx.fillStyle = `rgba(20,30,10,${alpha})`;
+  // a small, soft, round contact shadow: dark in the middle, melting at the edge
+  const ry = rx * 0.36;
+  ctx.save();
+  ctx.translate(dx, 0);
+  ctx.scale(1, 0.36);
+  const gr = ctx.createRadialGradient(0, 0, 0, 0, 0, rx);
+  gr.addColorStop(0, `rgba(20,30,10,${alpha * 1.25})`);
+  gr.addColorStop(0.6, `rgba(20,30,10,${alpha * 0.8})`);
+  gr.addColorStop(1, 'rgba(20,30,10,0)');
+  ctx.fillStyle = gr;
   ctx.beginPath();
-  ctx.ellipse(dx, 0, rx, rx * 0.36, 0, 0, Math.PI * 2);
+  ctx.arc(0, 0, rx, 0, Math.PI * 2);
   ctx.fill();
+  ctx.restore();
+  void ry;
 }
 
 /** Walking phase (radians) for the animal. */

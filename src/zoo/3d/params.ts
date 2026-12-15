@@ -29,6 +29,7 @@ import { buildSwim } from './swim';
 import { type Model, modelFor } from './specs';
 import { seedOf } from './vec';
 import { applyPalette } from './palettes';
+import { cartoonMats, cartoonShapes } from './cartoon';
 
 /** The part of a Species that the 3D art needs. */
 export interface Look { id: string; shape: string; size: 1 | 2 | 3 | 4; colours: [string, string] }
@@ -157,7 +158,7 @@ export function sceneFor(sp: Look, pose: Pose): Scene {
   else if (m.k === 'crawl') buildCrawl(b, m.q, po, p.L);
   else buildMisc(b, m.q, po, p.L);
   const pattern = sp.id === 'giant-panda' && pose.name !== 'walk' ? { ...p.pattern, kind: 12, scale: 0.35 * p.L, contrast: 0.09 * p.L } : p.pattern;
-  return { prims: b.prims, mats: p.mats, pattern, eyeCol: p.eyeCol, belly: p.belly, gloss: p.gloss, gain: p.gain };
+  return { prims: cartoonShapes(b.prims, sp.shape, sp.id), mats: cartoonMats(p.mats, sp.id), pattern, eyeCol: p.eyeCol, belly: p.belly, gloss: p.gloss, gain: p.gain };
 }
 
 /** The palettes of the hero animals: natural tones (the data's colours are a starting point), a pale belly and a darker accent. */
