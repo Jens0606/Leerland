@@ -517,6 +517,7 @@ export const BUILDINGS: Record<string, BuildingDef> = {
   playground: mk(3, 3, playground),
   carousel: mk(3, 3, carousel),
   'train-ride': mk(4, 3, trainRide),
+  'zoo-shop': mk(2, 2, (c) => shopBuilding(c, 2, 2, '#ffe6ee', '#d8456a', '#d8456a', 'plush', 'ZOO SHOP')),
   'ferris-wheel': mk(3, 3, ferrisWheel),
   'show-arena': mk(5, 5, showArena),
   'shelter-den': mk(2, 2, shelter),

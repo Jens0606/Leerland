@@ -23,6 +23,8 @@ import { breedDay } from './breeding';
 import { STAGE_SPEED, stageOf, type Stage } from './growth';
 import { dietBonus, refillTroughs, stepTroughs, troughLow } from './feeding';
 import { toyJoy } from './toys';
+import { SHOP_ID, TRAIN_ID, noteRide, safariLevel, safariShare, safariWorth, salesTotal, shopVisit, stepTour, stepWard, trainFee, zoneReport, type B5Ev } from './b5';
+import { healMult } from './b5-hosp';
 import { binNear, dropLitter as dropLitterB4, isPetCorner, litterMood, stepPet, stepRequests, tryPet } from './b4-guests';
 import { likeBonus } from './b4-likes';
 import { rt as b4rt, type B4Ev } from './b4-rt';
@@ -58,7 +60,9 @@ export type Ev =
   /** hours, holidays, school trips, tours, rescues (events.ts) */
   | FbEv
   /** requests, staff levels, petting, the school class (b4-rt.ts) */
-  | B4Ev;
+  | B4Ev
+  /** the shop, tours and the ward (b5.ts) */
+  | B5Ev;
 
 /** How fast a guest's needs grow, per game minute (a visit lasts 160 to 320 of them). */
 export const RATE = { hunger: 0.62, thirst: 0.78, bladder: 0.6, energy: 0.4, fun: 0.16, fade: 0.004 } as const;
@@ -122,7 +126,7 @@ export function analyse(zoo: Zoo, force = false): Analysis {
   const facts = factsOf(zoo, L);
   const worth = worthOf(zoo, facts);
   const rating = ratingOf(zoo, facts);
-  const next: Analysis = { facts, worth, perDay: guestsPerDay(zoo, facts, worth), score: rating.score, needs, exOf, byEx, cast: [...cast], age: 0, rev: zoo.rev };
+  const next: Analysis = { facts, worth, perDay: guestsPerDay(zoo, facts, worth) * zoneReport(zoo, L, byEx).mult, score: rating.score, needs, exOf, byEx, cast: [...cast], age: 0, rev: zoo.rev };
   memo.set(zoo, next);
   return next;
 }
@@ -364,12 +368,31 @@ function useItem(zoo: Zoo, v: ZooVisitor, itemId: number, ev: Ev[]): void {
   if (!item || !def) return;
   const helper = zoo.strike ? undefined : zoo.staff.find((s) => s.kind === 'attendant' && !s.off && Math.hypot(s.x - item.x, s.y - item.y) < 4);
   const attended = Boolean(helper);
-  const fee = def.fee ? Math.round(def.fee * (attended ? 1.2 : 1) * feeBonus(def.tag)) : 0;
+  // batch 5: the zoo shop sells what the child priced (b5.ts), the zoo train takes the fee the child set
+  if (def.id === SHOP_ID) {
+    const sold = shopVisit(zoo, v, () => rand(zoo));
+    const w = sizeOf(def, item);
+    if (sold) {
+      ev.push({ type: 'money', x: item.x + w.w / 2, y: item.y + w.h / 2, n: sold.price });
+      ev.push({ type: 'b5', k: 'sale', x: item.x + w.w / 2, y: item.y + w.h / 2, n: sold.price - sold.cost, kind: sold.kind });
+      v.spent += sold.price;
+      v.happy = clamp(v.happy + def.fx.happy! * (attended ? 1.25 : 1));
+      v.fun = clamp(v.fun + 12);
+      if (helper) giveXp(zoo, helper, 1);
+      if (salesTotal(zoo) % 10 === 0) ev.push({ type: 'b5', k: 'milestone', what: 'sales' });
+    } else {
+      think(zoo, v, 'pricey');
+      v.happy = clamp(v.happy + 1);
+    }
+    return;
+  }
+  const fee = def.id === TRAIN_ID ? trainFee(zoo) : def.fee ? Math.round(def.fee * (attended ? 1.2 : 1) * feeBonus(def.tag)) : 0;
   if (fee > v.money) {
     think(zoo, v, 'broke');
     return;
   }
   if (fee) {
+    if (def.id === TRAIN_ID) noteRide(zoo, fee);
     v.money -= fee;
     zoo.dollars += fee;
     zoo.stats.incomeToday += fee;
@@ -444,7 +467,7 @@ function lookAt(zoo: Zoo, L: Layout, v: ZooVisitor, exId: number): void {
   const baby = all.find((a) => a.baby);
   const liked = all.find((a) => speciesOf(a.sp)?.group === v.fav);
   // by night the animals that live by night are the stars of the show
-  if (phaseOf(zoo) === 'night' && hasNightAnimals(analyse(zoo), exId)) { gain += 2.5; v.fun = clamp(v.fun + 10); }
+  if (phaseOf(zoo) === 'night' && hasNightAnimals(analyse(zoo), exId)) { gain += 2.5 + safariLevel(zoo) * 1.2; v.fun = clamp(v.fun + 10 + safariLevel(zoo) * 4); }
   v.fun = clamp(v.fun + Math.max(0, gain) * 3);
   // (a ranger close by, or a zoo that is safe, calms the fear a little)
   const safe = scary && (rangerNear(zoo, v.x, v.y) || safetyNow(zoo, L) >= 75);
@@ -719,7 +742,7 @@ function updateStaff(zoo: Zoo, L: Layout, s: ZooStaff, dt: number, an: Analysis,
   }
   if (s.job && s.job.type !== 'wander' && s.job.type !== 'mind') {
     // arrived: start the work
-    s.busy = (s.job.type === 'litter' ? 1.6 : s.job.type === 'heal' ? 6 : 5) * workMult(s);
+    s.busy = ((s.job.type === 'litter' ? 1.6 : s.job.type === 'heal' ? 6 / healMult(zoo) : 5)) * workMult(s);
     return;
   }
   s.job = null;
@@ -916,7 +939,7 @@ function admit(zoo: Zoo, an: Analysis, members: ZooVisitor[], ev: Ev[], bus?: Se
     if (zoo.visitors.length >= an.facts.capacity) break;
     // the day ticket, or the night ticket (a night out is worth more to a guest)
     const fee = ticketOf(zoo);
-    const worth = an.worth * (phaseOf(zoo) === 'night' ? 1.3 : 1);
+    const worth = an.worth * (phaseOf(zoo) === 'night' ? 1.3 * safariWorth(zoo) : 1);
     if (v.money < fee * 1.2) continue;
     v.money -= fee;
     v.happy += Math.max(-14, Math.min(8, (worth - fee) * 0.6)) + (currentHoliday() ? 4 : 0);
@@ -1028,7 +1051,7 @@ function tick(zoo: Zoo, dt: number, ev: Ev[]): void {
   const phase = phaseOf(zoo);
   if (phase !== 'closed' && an.perDay > 0) {
     const w = nightWindow(zoo);
-    const base = phase === 'night' && w ? (an.perDay * NIGHT_SHARE) / (w[1] - w[0]) : an.perDay / DAY_HOURS;
+    const base = phase === 'night' && w ? (an.perDay * NIGHT_SHARE * safariShare(zoo)) / (w[1] - w[0]) : an.perDay / DAY_HOURS;
     const rate = base * holidayMult();
     arrive.set(zoo, (arrive.get(zoo) ?? 0) + rate * gm);
     while ((arrive.get(zoo) ?? 0) >= 1) {
@@ -1043,6 +1066,9 @@ function tick(zoo: Zoo, dt: number, ev: Ev[]): void {
   // the gate, holidays, school trips, the conservation centre
   stepEvents(zoo, L, an, dt, () => rand(zoo), ev as FbEv[]);
   stepRescue(zoo, gm, ev as FbEv[]);
+  // batch 5: the ward of the hospital and the guide's tour
+  stepWard(zoo, gm, healMult(zoo), zoo.staff.some((s) => s.kind === 'vet' && !s.off && !zoo.strike), ev as B5Ev[]);
+  stepTour(zoo, L, an.byEx, ev as B5Ev[]);
   // batch 4: what the guests ask for, animals resting after a pet, rangers on patrol, litter that all the guests mind
   stepRequests(zoo, L, dt, gm);
   stepPet(zoo, dt);

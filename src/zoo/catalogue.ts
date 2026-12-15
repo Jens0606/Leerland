@@ -234,6 +234,16 @@ I('shade-sail', 'comfort', 60, 'shade', { af: 'Skadunet', en: 'Shade sail', soli
 I('photo-spot', 'comfort', 45, 'photo', { af: 'Fotoplek', en: 'Photo spot', solid: false, appeal: 2, upkeep: 0 });
 I('pet-corner', 'fun', 350, 'petting', { af: 'Troeteldierhoekie', en: 'Petting corner', stars: 1, appeal: 3, upkeep: 2 });
 
+// batch 5: the zoo shop (prices set by the child, see b5.ts), a cheap little zoo train (at most two), lamps in two more styles, statues, tulips and a paw sign
+I('zoo-shop', 'shops', 700, 'souvenir', { fee: 8, fx: { happy: 8 }, spots: 3, time: 5, stars: 1, upkeep: 5, appeal: 1 });
+I('zoo-train', 'fun', 1200, 'ride', { fee: 5, fx: { happy: 14, energy: 8 }, time: 16, spots: 6, stars: 1, appeal: 3, upkeep: 6 });
+I('lamp-lantern', 'comfort', 55, 'lamp', { solid: false, appeal: 1, upkeep: 0 });
+I('lamp-globe', 'comfort', 65, 'lamp', { solid: false, appeal: 1, upkeep: 0 });
+I('sign-paw', 'comfort', 60, 'sign', { solid: false, appeal: 1, upkeep: 0 });
+T('statue-giraffe', 500, 3, 1, 'scenery');
+T('statue-penguin', 450, 3, 1, 'scenery');
+T('flower-tulips', 35, 2, 0, 'scenery');
+
 /** Art that the zoo draws by itself and that is not for sale (the gate at the entrance). */
 export const ART_NOT_FOR_SALE: readonly string[] = ['entrance-gate'];
 

@@ -606,3 +606,72 @@
   .zoo-trip-tag .trip-short { display: inline; }
   .b4-lvl-chip { font-size: 0.7rem; padding: 0.05rem 0.35rem; }
 }
+
+/* batch 5: the zoo extras page (shop, night safari, train, zones, themes, music, tours, hospital, habitats game) */
+.b5-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.6rem; }
+.b5-tile { display: flex; flex-direction: column; align-items: center; gap: 0.2rem; padding: 0.6rem 0.4rem; min-height: 6.2rem; border-radius: 1rem; border: 3px solid #e2d3a8; background: linear-gradient(#fffefa, #f6ecd0); font: inherit; color: #4a3820; cursor: pointer; text-align: center; }
+.b5-tile strong { font-size: 0.95rem; }
+.b5-tile small { font-size: 0.78rem; color: #7a6a4a; }
+.zoo-panel img.b5-tile-pic { width: 2.6rem !important; height: 2.6rem !important; }
+.b5-back { margin-bottom: 0.4rem; min-height: 2.75rem; }
+.b5-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; margin: 0.5rem 0; }
+.b5-stepper { display: inline-flex; align-items: center; gap: 0.4rem; }
+.b5-step { min-width: 2.75rem; min-height: 2.75rem; font-size: 1.4rem; font-weight: 900; }
+.b5-step-value { min-width: 3.4rem; text-align: center; font-size: 1.1rem; }
+.b5-souvs { display: flex; flex-direction: column; gap: 0.5rem; margin: 0.5rem 0; }
+.b5-souv { display: grid; grid-template-columns: 2.6rem 1fr auto; gap: 0.6rem; align-items: center; padding: 0.5rem; border-radius: 0.9rem; background: #fff8e1; border: 2px solid #ecdcae; }
+.zoo-panel img.b5-souv-pic { width: 2.4rem !important; height: 2.4rem !important; }
+.b5-souv-what { display: flex; flex-direction: column; gap: 0.1rem; }
+.b5-souv-price { display: flex; flex-direction: column; align-items: flex-end; gap: 0.2rem; }
+.b5-profit.gain { color: #2f7a35; font-weight: 800; }
+.b5-profit.zero { color: #a06a2a; font-weight: 800; }
+.b5-tone.low { color: #2f7a35; } .b5-tone.high { color: #b23a3a; } .b5-tone.fair { color: #6a5a2a; }
+.b5-needs, .b5-levels { list-style: none; margin: 0.3rem 0; padding: 0; display: flex; flex-direction: column; gap: 0.3rem; }
+.b5-need-row { display: flex; gap: 0.5rem; align-items: center; }
+.b5-need-row.ok { color: #2f7a35; font-weight: 700; }
+.b5-level { display: flex; flex-direction: column; padding: 0.4rem 0.6rem; border-radius: 0.8rem; background: #f4efe0; border: 2px solid #e2d3a8; opacity: 0.75; }
+.b5-level.got { background: #eef8e6; border-color: #bfe0a8; opacity: 1; }
+.b5-level.next { border-color: #f5b301; opacity: 1; }
+.b5-awake { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.b5-zone { padding: 0.5rem; margin: 0.4rem 0; border-radius: 0.9rem; background: #fff8e1; border: 2px solid #ecdcae; }
+.b5-zone.themed { background: #f0f8ea; border-color: #bfe0a8; }
+.b5-zone-head { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+.b5-zone-tag { color: #fff; padding: 0.1rem 0.6rem; border-radius: 1rem; font-weight: 800; font-size: 0.85rem; }
+.b5-zone-chips { display: flex; flex-wrap: wrap; gap: 0.3rem; margin-top: 0.3rem; }
+.b5-zone-chip { min-height: 2.5rem; font-size: 0.85rem; }
+.zoo-panel .b5-zone-chip img { width: 1.4rem !important; height: 1.4rem !important; }
+.b5-skins { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.6rem; }
+.b5-skin { display: flex; flex-direction: column; align-items: center; gap: 0.2rem; padding: 0.6rem; min-height: 4.6rem; border-radius: 1rem; border: 3px solid #e2d3a8; background: #fffefa; font: inherit; color: #4a3820; cursor: pointer; }
+.b5-skin.on { border-color: #5aa85a; background: #eef8e6; }
+.b5-skin.short { opacity: 0.7; }
+.b5-swatch { width: 2.4rem; height: 1.4rem; border-radius: 0.6rem; border: 2px solid rgba(0,0,0,0.2); }
+.b5-styles, .b5-vols { gap: 0.4rem; }
+.b5-pens { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem; }
+.b5-pen { display: flex; align-items: center; gap: 0.4rem; padding: 0.3rem 0.5rem; min-height: 3.4rem; border-radius: 0.9rem; border: 3px solid #e2d3a8; background: #fffefa; font: inherit; font-weight: 700; color: #4a3820; cursor: pointer; }
+.b5-pen.on { border-color: #5aa85a; background: #eef8e6; }
+.b5-pen.dim { opacity: 0.6; }
+.b5-pen-name { flex: 1; text-align: left; font-size: 0.85rem; }
+.b5-pen-no { min-width: 1.8rem; height: 1.8rem; line-height: 1.8rem; text-align: center; border-radius: 50%; background: #f5b301; color: #fff; font-weight: 900; }
+.b5-facts { margin: 0.4rem 0 0; padding-left: 1rem; font-size: 0.85rem; }
+.b5-bed { display: grid; grid-template-columns: 3.6rem 1fr auto; gap: 0.5rem; align-items: center; padding: 0.4rem; margin: 0.3rem 0; border-radius: 0.9rem; background: #fff8e1; border: 2px solid #ecdcae; }
+.b5-bed.well { background: #eef8e6; border-color: #bfe0a8; }
+.b5-hab-animals, .b5-hab-targets { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.5rem; width: 100%; margin: 0.4rem 0; }
+.b5-hab-animal, .b5-hab-target { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.2rem; padding: 0.4rem 0.2rem; min-height: 4.2rem; border-radius: 1rem; border: 3px solid #e2d3a8; background: linear-gradient(#fffefa, #f6ecd0); font: inherit; font-weight: 800; font-size: 0.85rem; color: #4a3820; cursor: pointer; }
+.b5-hab-target { background: linear-gradient(#f2f8ff, #dcecf8); border-color: #b4d2ea; }
+.b5-hab-animal.picked, .b5-hab-target.picked { border-color: #f5b301; box-shadow: 0 0 0 3px rgba(245, 179, 1, 0.35); }
+.b5-hab-animal.right, .b5-hab-target.right { border-color: #5aa85a; background: #dff3d8; opacity: 0.8; }
+.b5-hab-animal.wrong, .b5-hab-target.wrong { border-color: #e57373; background: #fdeaea; }
+.zoo-panel img.b5-hab-pic { width: 2rem !important; height: 2rem !important; }
+.b5-hab-msg.yes { color: #2f7a35; font-weight: 800; }
+.b5-hab-msg.no { color: #b23a3a; font-weight: 700; }
+.b5-book-row { margin: 0.3rem 0; }
+@media (max-width: 40rem) {
+  .b5-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .b5-souv { grid-template-columns: 2rem 1fr; }
+  .b5-souv-price { grid-column: 1 / -1; flex-direction: row; justify-content: space-between; align-items: center; }
+  .b5-pens { grid-template-columns: 1fr; }
+  .b5-hab-animal, .b5-hab-target { font-size: 0.75rem; }
+  .b5-hab-animal .b3-stage-pic { width: 3.6rem; height: 3.6rem; }
+}
+.zoo-b5 button:not(.b5-tile) > img.pic { width: 1.5rem !important; height: 1.5rem !important; flex: none; }
+.zoo-b5 .note-pic, .zoo-b5 img.note-pic { width: 1.4rem !important; height: 1.4rem !important; }

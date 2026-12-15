@@ -7,6 +7,7 @@ import { B1_SAY, B1_UI } from './text-b1';
 import { B2_UI } from './text-b2';
 import { B3_UI } from './text-b3';
 import { B4_UI } from './text-b4';
+import { B5_UI } from './text-b5';
 
 type Pair = { af: string; en: string };
 const P = (af: string, en: string): Pair => ({ af, en });
@@ -495,4 +496,5 @@ export const ZOO_UI = {
   ...B2_UI,
   ...B3_UI,
   ...B4_UI,
+  ...B5_UI,
 } satisfies Record<string, Pair>;

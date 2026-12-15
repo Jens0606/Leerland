@@ -23,16 +23,16 @@ export const ZQ_TYPES: Record<GradeBand, readonly ZqType[]> = {
 export const ZQ_SAY: Record<ZqType, ZooSayKey> = { continent: 'zqContinent', diet: 'zqDiet', size: 'zqSize', habitat: 'zqHabitat', baby: 'zqBaby', group: 'zqGroup' };
 
 const say = (k: ZooSayKey): Pair => ZOO_SAY[k];
-const CONT: Partial<Record<Continent, ZooSayKey>> = {
+export const CONT: Partial<Record<Continent, ZooSayKey>> = {
   africa: 'zooCoAfrica', asia: 'zooCoAsia', europe: 'zooCoEurope', 'north-america': 'zooCoNorthAmerica', 'south-america': 'zooCoSouthAmerica', oceania: 'zooCoOceania', antarctica: 'zooCoAntarctica', arctic: 'zooCoArctic', ocean: 'zooCoOcean',
 };
 const DIET: Record<Diet, ZooSayKey> = { meat: 'zooDietMeat', plants: 'zooDietPlants', fish: 'zooDietFish', both: 'zooDietBoth', insects: 'zooDietInsects', nectar: 'zooDietNectar' };
 const SIZE: Record<number, ZooSayKey> = { 1: 'zooSize1', 2: 'zooSize2', 3: 'zooSize3', 4: 'zooSize4' };
-const HAB: Partial<Record<Habitat, ZooSayKey>> = {
+export const HAB: Partial<Record<Habitat, ZooSayKey>> = {
   savanna: 'zooHaSavanna', forest: 'zooHaForest', jungle: 'zooHaJungle', desert: 'zooHaDesert', arctic: 'zooHaArctic', ocean: 'zooHaOcean', wetland: 'zooHaWetland', grass: 'zooHaGrass', rock: 'zooHaRock',
 };
 /** Homes that could be mistaken for each other: a savanna animal also lives on grassland, so the two are never offered together. */
-const ALIKE: Partial<Record<Habitat, Habitat[]>> = { savanna: ['grass'], grass: ['savanna'], forest: ['jungle'], jungle: ['forest'] };
+export const ALIKE: Partial<Record<Habitat, Habitat[]>> = { savanna: ['grass'], grass: ['savanna'], forest: ['jungle'], jungle: ['forest'] };
 /** Animals that live on more than one continent (or whose continent a child could argue about): they get no question about where they come from. */
 const WIDE: ReadonlySet<string> = new Set(['grey-wolf', 'arctic-wolf', 'moose', 'puma', 'grizzly-bear', 'red-fox', 'golden-eagle', 'arctic-fox', 'snowy-owl', 'eurasian-eagle-owl', 'white-stork', 'harbour-seal', 'eurasian-otter', 'bearded-vulture', 'european-brown-bear', 'reindeer', 'honey-badger', 'cheetah', 'african-leopard', 'musk-ox', 'polar-bear', 'american-river-otter', 'bald-eagle', 'sea-otter', 'dromedary']);
 /** Homes that say where an animal lives in the wild (a bird house or a reptile house is where it lives in the zoo). */

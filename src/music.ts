@@ -243,6 +243,9 @@ export function musicFor(screen: string): void {
   update();
 }
 
+/** How loud the music is right now (0 when it is switched off, or on a screen without music; lower while the voice speaks): other soft sounds of the app follow it. */
+export const musicLevel = (): number => level();
+
 /** The voice is speaking (or has finished): the music steps back (or comes forward again). */
 export function duckMusic(on: boolean): void {
   if (ducked === on) return;

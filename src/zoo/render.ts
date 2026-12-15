@@ -33,6 +33,7 @@ import { sceneryPieces } from './scenery';
 import { flipped, onFlip, upright } from './flip';
 import { groundWeather, penSnow, screenWeather, sunGlow, seasonTree, umbrella, windOf, clearSeasonTrees } from './weather';
 import { comfortOf } from './climate';
+import { drawFireflies, drawHeli, drawSkin, drawZoneNames, drawZoneTints, type B5Scene } from './b5-draw';
 import { WET } from './art/animal-kit';
 import { glowAtNight, glowTank, inTank, pushTanks, tanksOf, type TankEnv } from './tank';
 import type { PathKind, Species, StaffKind, Terrain, Thought, VisitorLook, Zoo } from './types';
@@ -73,6 +74,8 @@ export interface Scene {
   showing?: boolean;
   /** the holiday whose decorations are up (events.ts) */
   holiday?: HolidayId | null;
+  /** batch 5: the themed zones, the skin, the safari level and the helicopter (b5-draw.ts) */
+  b5?: B5Scene;
 }
 
 /** The zoo's ground names and the art part's. */
@@ -632,6 +635,7 @@ export function renderZoo(g: CanvasRenderingContext2D, s: Scene, dpr: number): v
     g.restore();
   }
   prof('weather');
+  if (s.b5?.zones.length && !far) drawZoneTints(g, s.b5.zones);
   const sun = mir ? sunMirrored(sunAt(zoo.minute)) : sunAt(zoo.minute);
   shadowFrame(sun, zoo.minute);
   for (let y = Math.max(v.y0, L.minY - 1); y <= Math.min(v.y1, L.minY + L.h); y++) {
@@ -903,6 +907,7 @@ export function renderZoo(g: CanvasRenderingContext2D, s: Scene, dpr: number): v
     }
     outline(g, s.ghost.x, s.ghost.y, s.ghost.w, s.ghost.h, s.ghost.ok ? '#43a047' : '#e53935', true);
   }
+  if (s.b5?.zones.length && !far) drawZoneNames(g, s.b5.zones);
   // land prices
   if (s.forSale) {
     g.textAlign = 'center';
@@ -984,9 +989,11 @@ export function renderZoo(g: CanvasRenderingContext2D, s: Scene, dpr: number): v
     g.fillStyle = hz;
     g.fillRect(0, 0, size.w, size.h * 0.5);
   }
+  if (s.b5 && s.b5.skin !== 'classic') drawSkin(g, s.b5.skin, size.w, size.h, s.t, !fancy());
   if (fancy()) drawVignette(g, size.w, size.h, 0.2 + na * 0.3);
   if (na > 0.05) {
     g.globalCompositeOperation = 'lighter';
+    const lampSpots: Array<[number, number]> = [];
     for (const it of zoo.items) {
       const def = ITEM.get(it.kind);
       if (!def) continue;
@@ -1012,8 +1019,9 @@ export function renderZoo(g: CanvasRenderingContext2D, s: Scene, dpr: number): v
           g.fillRect(-pr, -pr, pr * 2, pr * 2);
           g.restore();
         }
-        const r = 46 * cam.zoom;
+        const r = 46 * cam.zoom * (1 + 0.3 * (s.b5?.safari ?? 0));
         const hy = sy - 30 * cam.zoom;
+        if (lampSpots.length < 6) lampSpots.push([sx, sy]);
         const grad = g.createRadialGradient(sx, hy, 1, sx, hy, r);
         grad.addColorStop(0, `rgba(255,226,140,${na * 0.95})`);
         grad.addColorStop(0.35, `rgba(255,200,100,${na * 0.35})`);
@@ -1031,10 +1039,12 @@ export function renderZoo(g: CanvasRenderingContext2D, s: Scene, dpr: number): v
         g.fillRect(sx - r, hy - r, r * 2, r * 2);
       }
     }
+    if ((s.b5?.safari ?? 0) >= 2 && fancy() && !far && na > 0.2) drawFireflies(g, lampSpots, s.t, na);
     for (const tk of tks.list) glowAtNight(g, tk, cam, size, na); // a tank is lit from inside
     g.globalCompositeOperation = 'source-over';
   }
   drawSky(g, s, na);
+  if (s.b5?.heli != null) drawHeli(g, size.w, size.h, s.b5.heli);
   prof('light');
 }
 

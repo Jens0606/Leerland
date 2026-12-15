@@ -7,6 +7,7 @@ import { ITEM } from './catalogue';
 import { speciesOf } from './data';
 import type { FbEv } from './events';
 import { onDuty } from './crew';
+import { bedsFree, healMult, offerChance } from './b5-hosp';
 import type { Zoo } from './types';
 
 export const CENTRE = 'conservation-centre';
@@ -70,9 +71,9 @@ const stamp = (zoo: Zoo): number => zoo.day * 1440 + zoo.minute;
 /** A rescued animal is offered (at most one a day; not while there is a patient or an offer); false when none. Call when a new day begins. */
 export function maybeOffer(zoo: Zoo, rnd: () => number, ev: FbEv[]): boolean {
   const x = zoo.extra;
-  if (!hasCentre(zoo) || x.patient || x.offer || x.ev.rescue === zoo.day || !RESCUE_IDS.length) return false;
+  if (!hasCentre(zoo) || (x.patient && bedsFree(zoo) <= 0) || x.offer || x.ev.rescue === zoo.day || !RESCUE_IDS.length) return false;
   x.ev.rescue = zoo.day;
-  if (rnd() >= 0.5) return false;
+  if (rnd() >= offerChance(zoo)) return false;
   x.offer = RESCUE_IDS[Math.floor(rnd() * RESCUE_IDS.length)];
   ev.push({ type: 'offer', sp: x.offer });
   return true;
@@ -81,8 +82,11 @@ export function maybeOffer(zoo: Zoo, rnd: () => number, ev: FbEv[]): boolean {
 /** The child takes the animal in. */
 export function acceptOffer(zoo: Zoo): boolean {
   const x = zoo.extra;
-  if (!x.offer || x.patient) return false;
-  x.patient = { sp: x.offer, care: 0, day: zoo.day, last: -1e9 };
+  if (!x.offer || (x.patient && bedsFree(zoo) <= 0)) return false;
+  const fresh = { sp: x.offer, care: 0, day: zoo.day, last: -1e9 };
+  // (a free bed in the ward takes the next one when the first bed is full: see b5-hosp.ts)
+  if (x.patient) x.b5.hosp.ward.push(fresh);
+  else x.patient = fresh;
   x.offer = null;
   x.stats.rescued++;
   return true;
@@ -113,7 +117,7 @@ export function stepRescue(zoo: Zoo, gm: number, ev: FbEv[]): void {
   const p = zoo.extra.patient;
   if (!p || p.care >= 100) return;
   const vet = onDuty(zoo, 'vet').length > 0;
-  p.care = Math.min(100, p.care + (vet ? CARE.vet : CARE.alone) * gm);
+  p.care = Math.min(100, p.care + (vet ? CARE.vet : CARE.alone) * gm * healMult(zoo));
   if (p.care >= 100) ev.push({ type: 'patient', phase: 'well', sp: p.sp });
 }
 

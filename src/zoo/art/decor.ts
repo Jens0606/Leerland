@@ -4,6 +4,7 @@
 // stands at (0, 0) and its footprint is the diamond around it.
 import { TANK_DECOR } from './tank-decor';
 import { DECOR_B4 } from './b4';
+import { DECOR_B5 } from './b5';
 import * as F from './flora';
 import { type Ctx, type Pt, P, ball, blob, box, colours, curve, cylinderAt, ground, oval, poly, shade, shadowAt, stroke, taper } from './kit';
 
@@ -456,6 +457,7 @@ export const DECOR: Record<string, DecorDef> = {
   'termite-mound': mk(1, 1, termiteMound),
   ...TANK_DECOR,
   ...DECOR_B4,
+  ...DECOR_B5,
 };
 
 export const DECOR_IDS: string[] = Object.keys(DECOR);

@@ -2,12 +2,13 @@
 // the dollars, changes the zoo and hands back a way to undo it. Pure (no screen).
 import { BLOCK, FENCE, GATE_FACTOR, GROUND, ITEM, PATH, PLAN, PLAN_MAX, RESEARCH_FACTOR, SELL_BACK, BABY_SELL, STAFF, landPrice, sizeOf } from './catalogue';
 import { speciesOf } from './data';
+import { TRAIN_ID, trainFull } from './b5';
 import { canStandOn } from './habitat';
 import { AGE_BOUGHT } from './growth';
 import { ENTRANCE, idx, inside, isOwned, key, layoutOf, unkey } from './layout';
 import type { FenceKind, PathKind, Placed, StaffKind, Terrain, Zoo, ZooAnimal } from './types';
 
-export type Why = 'money' | 'locked' | 'blocked' | 'land' | 'entrance' | 'outside' | 'nothing' | 'unknown' | 'noenclosure' | 'taken' | 'adjacent' | 'full' | 'straddle' | 'needwater' | 'small' | 'path';
+export type Why = 'money' | 'locked' | 'blocked' | 'land' | 'entrance' | 'outside' | 'nothing' | 'unknown' | 'noenclosure' | 'taken' | 'adjacent' | 'full' | 'straddle' | 'needwater' | 'small' | 'path' | 'cap';
 /** `undo` puts things back as far as they are still as the action left them, and says whether it did anything. */
 export type Done = { ok: true; cost: number; undo: () => boolean; warn?: 'mixed' | 'ground' | 'lonely' } | { ok: false; why: Why };
 
@@ -234,6 +235,8 @@ export function canPlace(zoo: Zoo, kind: string, x: number, y: number, f = false
   const def = ITEM.get(kind);
   if (!def) return 'unknown';
   const L = layoutOf(zoo);
+  // (batch 5: only a few zoo trains, each one draws a loop of track)
+  if (kind === TRAIN_ID && trainFull(zoo) && !zoo.items.some((i) => i.id === ignore)) return 'cap';
   let region = -9;
   const fp = sizeOf(def, { f });
   for (let dy = 0; dy < fp.h; dy++) for (let dx = 0; dx < fp.w; dx++) {

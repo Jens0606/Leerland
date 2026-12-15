@@ -56,7 +56,7 @@ export function animalCanvas(sp: Species, size: number, dark = false): HTMLCanva
 }
 
 /** Opens the book (the list). */
-export function bookPanel(ctx: PanelCtx, cards?: { open: () => void; unseen: number }): void {
+export function bookPanel(ctx: PanelCtx, cards?: { open: () => void; unseen: number; extras?: () => void }): void {
   const zoo = ctx.zoo;
   const count = bookCount(zoo);
   const next = BOOK_STICKERS.find((s) => count.have < s.pages);
@@ -107,7 +107,9 @@ export function bookPanel(ctx: PanelCtx, cards?: { open: () => void; unseen: num
   });
   const cardsBtn = cards ? button('pill act b3-cards-open', () => cards.open(), pic('card-index-dividers'), h('span', {}, ui('b3Cards')), cards.unseen ? h('span', { class: 'badge' }, String(cards.unseen)) : null) : null;
   if (cardsBtn) cardsBtn.dataset.action = 'cards-open';
-  ctx.panel('zoo-book zoo-tall', t('zooBook'), [t('zooBook')], head, cardsBtn, search, h('div', { class: 'zoo-book-filters' }, chips, groups, conts), h('div', { class: 'zoo-scroll' }, grid));
+  const extrasBtn = cards?.extras ? button('pill act b5-extras-open', () => cards.extras!(), pic('sparkles'), h('span', {}, ui('b5Open'))) : null;
+  if (extrasBtn) extrasBtn.dataset.action = 'extras-open';
+  ctx.panel('zoo-book zoo-tall', t('zooBook'), [t('zooBook')], head, cardsBtn || extrasBtn ? h('div', { class: 'zoo-groups b5-book-row' }, cardsBtn, extrasBtn) : null, search, h('div', { class: 'zoo-book-filters' }, chips, groups, conts), h('div', { class: 'zoo-scroll' }, grid));
   drawAll();
 
   /** One page of the book. */
