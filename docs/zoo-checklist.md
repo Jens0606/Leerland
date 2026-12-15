@@ -24,7 +24,7 @@ Balancing numbers go in ONE config file (`src/zoo/zoo-config.ts`) so they can be
 - Fed meter, troughs, toys: Have
 - Water/clean/play as separate needs with timers: Have (7a)
 - Equipment charges (run out, refill/repair): Have (7a)
-- Equipment upgrade levels: Have (7a, own tiny helper `b7a-levels.ts`; swap for batch 6's helper when merged)
+- Equipment upgrade levels: Have (7a, built on batch 6's shared track in `b7a-levels.ts`)
 - Floating pins for needs: Have (7a: food, water, clean, play, low charges, coins)
 - Hands-on cleaning and play: Have (7a; keepers do it by themselves in proportion to their level)
 - Petting: Have (7a)
