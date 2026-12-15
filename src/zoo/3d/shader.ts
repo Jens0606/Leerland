@@ -317,7 +317,7 @@ void main() {
         if (d < bn) { bn = d; fz = uMatSurf[int(PC(i).y + 0.5)].w * (uMatSurf[int(PC(i).y + 0.5)].x > 0.5 && uMatSurf[int(PC(i).y + 0.5)].x < 1.5 ? 1.0 : 0.0); }
       }
       float nz = vnoise(pm * 7.0) * 0.6 + vnoise(pm * 17.0) * 0.4;
-      fz *= (0.15 + 0.55 * nz) * 0.9;
+      fz *= (0.15 + 0.55 * nz) * 0.6;
     }
     cover = 1.0 - smoothstep(eps + fz, eps + fz + pixW * 1.1, minD);
     if (fz > 0.0) cover *= 0.55 + 0.45 * (1.0 - smoothstep(0.0, fz + 0.2, minD));
@@ -365,9 +365,9 @@ void main() {
   a1 = mix(a1, uPatCol, pat1 * ctrl(uPat.z));
   vec3 albedo = mix(a0, a1, wmix);
   // a little tonal variation so that flat colours do not look like plastic
-  albedo = mix(albedo, vec3(0.22), 0.07);
+  albedo = mix(albedo, vec3(0.22), 0.03);
   float tone = fbm(p * 0.35 + 2.0);
-  albedo *= 0.9 + 0.2 * tone;
+  albedo *= 0.93 + 0.14 * tone;
   // dust on the feet and lower legs, and soft blotches of colour
   albedo = mix(albedo, vec3(0.34, 0.25, 0.17), smoothstep(6.0, 0.0, p.y) * 0.3 * (0.5 + tone));
   albedo *= 0.93 + 0.14 * fbm(p * 0.11 + 5.0);
@@ -418,7 +418,7 @@ void main() {
     float ang = asin(clamp(eRho, 0.0, 1.0));
     vec3 iris = uEyeCol;
     float st = uMatSurf[4].w;   // 0: white and iris (cartoon), 0.5: animal (iris fills the eye), 1: dark bead
-    float pupilR = 0.3 + 0.1 * (1.0 - st);
+    float pupilR = 0.34 + 0.12 * (1.0 - st);
     float irisR = st < 0.25 ? 0.78 : (st < 0.75 ? 1.6 : 0.0);
     vec3 c = mix(vec3(0.95, 0.93, 0.88), iris, 1.0 - smoothstep(irisR, irisR + 0.06, ang));
     // a darker ring at the rim of the iris and a bright centre
@@ -431,7 +431,7 @@ void main() {
     float cover = smoothstep(lidEdge, lidEdge + 0.05, eLid);
     albedo = mix(albedo, col1 * 0.75, cover);
     albedo *= 1.0 - 0.85 * smoothstep(lidEdge - 0.14, lidEdge - 0.02, eLid) * (1.0 - smoothstep(lidEdge - 0.02, lidEdge + 0.05, eLid));
-    albedo *= 1.0 - 0.7 * smoothstep(0.78, 1.0, eRho);
+    albedo *= 1.0 - 0.92 * smoothstep(0.74, 0.97, eRho);
     bumpA = 0.0;
     gloss = 1.0;
     fuzz = 0.0;
@@ -449,7 +449,7 @@ void main() {
   vec3 L = normalize(uLightDir);
   vec3 V = uC;
   float ndl = dot(nb, L);
-  float wrap = 0.3 + 0.35 * fuzz;
+  float wrap = 0.42 + 0.35 * fuzz;
   float diff = clamp((ndl + wrap) / (1.0 + wrap), 0.0, 1.0);
   diff *= diff * (3.0 - 2.0 * diff) * 0.5 + 0.5 * diff;
   float sh = 1.0;
@@ -490,7 +490,7 @@ void main() {
   vec3 rimD = normalize(L * 0.6 - uC * 0.9 + uU * 0.3);
 
   vec3 alb = toLinear(albedo);
-  vec3 col = alb * hemi * 0.9 * amb;
+  vec3 col = alb * hemi * 1.0 * amb;
   col += alb * keyC * diff * sh * (0.85 + 0.15 * amb);
   col += alb * fillC * clamp(dot(nb, fillD) * 0.5 + 0.5, 0.0, 1.0) * amb;
   // soft bounce from the sunlit grass below
@@ -506,14 +506,23 @@ void main() {
   col += alb * vec3(1.0, 0.45, 0.25) * term * 0.16 * (0.4 + fuzz) * amb;
   // rim (fresnel): a bright soft edge, fuzzier on furry things
   float ndv = clamp(dot(nb, V), 0.0, 1.0);
-  float fres = pow(1.0 - ndv, 2.6);
+  float fres = pow(1.0 - ndv, 2.2);
   float rimLight = clamp(dot(nb, rimD) * 0.5 + 0.5, 0.0, 1.0);
-  col += (alb * 0.8 + 0.1) * fres * pow(rimLight, 2.0) * (0.6 + 1.6 * fuzz) * (0.5 + 0.5 * amb) * vec3(1.0, 0.86, 0.62) * 1.5;
+  col += (alb * 0.8 + 0.1) * fres * pow(rimLight, 2.0) * (0.7 + 1.6 * fuzz) * (0.5 + 0.5 * amb) * mix(vec3(1.0, 0.86, 0.62), alb * 2.4 + 0.25, 0.4) * 1.9;
   // specular: broad on fur, tight on wet or hard skin
   vec3 H = normalize(L + V);
   float ndh = clamp(dot(nb, H), 0.0, 1.0);
   float spec = pow(ndh, mix(12.0, 90.0, gloss)) * mix(0.10, 0.65, gloss);
   col += keyC * spec * sh * smoothstep(-0.05, 0.25, ndl);
+  if (!isEye) {
+    // glossy soft toy: a broad, gentle sheen on every surface, and a small crisp glint where it is smooth
+    float sheen = pow(clamp(dot(nb, normalize(L + V * 1.3)), 0.0, 1.0), 9.0);
+    col += keyC * sheen * (0.045 + 0.08 * gloss) * sh * smoothstep(-0.05, 0.3, ndl);
+    col += vec3(1.0, 0.97, 0.9) * pow(ndh, 140.0) * gloss * gloss * 0.7 * sh;
+    // shadows are coloured, never grey: a rich warm-violet bounce that follows the animal's own colour
+    float shd = 1.0 - clamp(diff * sh, 0.0, 1.0);
+    col += alb * (alb * 1.6 + vec3(0.05, 0.02, 0.08)) * vec3(0.9, 0.5, 0.75) * shd * 0.3 * (0.4 + 0.6 * amb);
+  }
   if ((sk == 1 || sk == 4) && !isEye) {
     // hair: anisotropic highlight along the strands (Kajiya-Kay), a tight white one and a broad coloured one
     vec3 T0 = sk == 4 ? normalize(vec3(-0.4, -1.0, 0.0)) : normalize(vec3(-1.0, -0.5, 0.0));
@@ -529,8 +538,9 @@ void main() {
     // the wet catch-light: a small bright spot on the side of the key light, and a faint one from the fill
     vec3 Lt = L - gaze * dot(L, gaze);
     vec3 Lq = length(Lt) > 0.01 ? normalize(Lt) : vec3(0.0, 1.0, 0.0);
-    col += vec3(1.0) * (1.0 - smoothstep(0.1, 0.2, length(eTan - Lq * 0.42))) * 1.6 * (1.0 - smoothstep(0.55, 0.9, eRho));
-    col += vec3(0.8, 0.9, 1.0) * (1.0 - smoothstep(0.05, 0.12, length(eTan + Lq * 0.4))) * 0.35;
+    col += vec3(1.0) * (1.0 - smoothstep(0.17, 0.27, length(eTan - Lq * 0.4))) * 2.2 * (1.0 - smoothstep(0.6, 0.92, eRho));
+    col += vec3(1.0) * (1.0 - smoothstep(0.05, 0.1, length(eTan + Lq * 0.42 - vec3(0.0, 0.08, 0.0)))) * 0.9;
+    col += vec3(0.8, 0.9, 1.0) * smoothstep(0.55, 0.95, eRho) * (1.0 - smoothstep(0.95, 1.0, eRho)) * 0.18;
   }
   col *= uLook.z;
   // tonemap (soft shoulder) and gamma
@@ -538,9 +548,9 @@ void main() {
   col = pow(clamp(col, 0.0, 1.0), vec3(1.0 / 2.0));
   // a little extra saturation: the game is bright
   float lum = dot(col, vec3(0.3, 0.59, 0.11));
-  col = mix(vec3(lum), col, 1.22);
+  col = mix(vec3(lum), col, 1.28);
   // a gentle S-curve for contrast and a warm cast in the lights, like a low late sun
-  col = mix(col, col * col * (3.0 - 2.0 * col), 0.35);
+  col = mix(col, col * col * (3.0 - 2.0 * col), 0.4);
   col *= mix(vec3(1.0), vec3(1.04, 1.0, 0.94), lum);
   outColor = vec4(col * cover, cover);
 }
