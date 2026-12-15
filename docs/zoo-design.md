@@ -149,3 +149,14 @@ An original look (warm wood, orange, cream; gradients only, no pictures) for the
 - **Levels (1 to 5)** for every building except habitats, the shelter den, the conservation centre (has its own) and the gate: one helper in `b6b.ts` (`levelOf`, `upgradeCost`, `upgradeItem`, `boostFor`). Cost to go up is 50%, 90%, 150%, 240% of the price. Level gives fee x1 to 1.75, shorter visits, more spots, happier guests, a little more appeal and more upkeep, and a generic dress-up in `art/levels-art.ts` (bunting and flag, flower boxes and lanterns, gold trim, a gold star). The hospital (`b5-hosp.ts`) and staff (`b4-staff.ts`) levels are untouched.
 - **Entrance**: `zoo.extra.b6b.gate = {lv, pal, sign}`. Levels 1 wooden arch, 2 painted arch with flags and bunting, 3 stone gateway with lanterns, 4 the themed gate, 5 gold with fountains. Costs $200, $700, $2000, $5000; each level adds 2% guests. Eight colour sets plus "zoo colours" (follows the logo and theme), and the name sign can be turned off. The price panel has one button that opens the gate's own panel.
 - Save: all in `zoo.extra.b6b` (+ `r`, `lv` on items), ZOO_VERSION stays 6; old saves are mended on read.
+
+## Real 3D models (Meshy GLB files)
+
+A species can be drawn from a real 3D model instead of the built-from-shapes animal. The lion (`african-lion`) and the zebra
+(`plains-zebra`) are the first. The model goes through the same pipeline as every other 3D animal: `3d/provider.ts` draws it
+once per pose and facing into the same picture cache (same camera, same size and anchor, same cross-fade, same lazy chunk),
+and `render.ts` stamps it (flip, baby/elderly size, breathing, shadow blob) as before. The still model is moved by small
+whole-body poses (walk bounce and sway, a slow turn when idle, a nod to eat, lowered and spread to sleep). The model's file is
+fetched only when the first such animal is drawn; until it has arrived the flat art stands in (no flicker between two looks).
+With the 3D tick box off, or without WebGL2, or if the file fails to load, the animal is drawn by the old art as before.
+There is no male/female in the zoo, so every lion has the mane. See `docs/zoo-meshes.md` for how to add a model.

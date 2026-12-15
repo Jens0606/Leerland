@@ -6,7 +6,7 @@ import { facingOf } from './facing';
 import { levelOf } from './b6b';
 import { ui } from '../i18n';
 import { STAGE_CHUB, STAGE_SCALE, stageOf } from './growth';
-import { animal3d } from './3d/hook';
+import { animal3d, thumb3d } from './3d/hook';
 import { TH, TW, fromIso, toIso, visible, type Cam, type Size } from '../farm/iso';
 import { shade } from '../farm/paint';
 import {
@@ -1350,6 +1350,13 @@ export { TH, TW };
 
 /** An animal standing, fitted into a size by size square. */
 export function drawAnimalPicture(g: CanvasRenderingContext2D, sp: Species, size: number): void {
+  // a species with a real 3D model shows it here once it is ready (the flat art until then)
+  const m = thumb3d(sp);
+  if (m) {
+    const k = Math.min((size * 0.94) / m.width, (size * 0.94) / m.height);
+    g.drawImage(m, (size - m.width * k) / 2, (size - m.height * k) / 2, m.width * k, m.height * k);
+    return;
+  }
   fitted(g, `animal:${sp.id}`, size, 3.2, (gg, t) => drawAnimal(gg, animalLook(sp), { pose: 'idle', t }, 0, 0, 1, false));
 }
 

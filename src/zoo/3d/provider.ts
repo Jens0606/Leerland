@@ -4,6 +4,8 @@ import { type Look, paramsFor, sceneFor } from './params';
 import type { Pose, PoseName } from './build';
 import { bounds, screenRect, type Scene } from './model';
 import { Renderer } from './renderer';
+import { type MeshAsset, MeshRenderer, assetOf, loadMesh, loadState, optsOf } from './mesh';
+import { MESH_MODELS, NEUTRAL, hasMesh, meshPose } from './meshmodels';
 
 export interface Pic3 { c: HTMLCanvasElement; ox: number; oy: number; w: number; h: number; shownAt: number }
 export interface OldBox { x0: number; y0: number; x1: number; y1: number }
@@ -28,7 +30,7 @@ let frameNo = 0;
 let scheduled = false;
 /** Memory budget for all the finished pictures (bytes of pixels). */
 export const BUDGET = 150 * 1024 * 1024;
-export const stats = { renders: 0, ms: 0, maxMs: 0, evicted: 0, failed: 0 };
+export const stats = { renders: 0, ms: 0, maxMs: 0, evicted: 0, failed: 0, mesh: 0, meshMs: 0 };
 /** Highest resolution allowed; lowered when the cache thrashes. */
 let resCap = 4;
 
@@ -36,6 +38,59 @@ let resCap = 4;
 export function available(): boolean {
   if (renderer === undefined) renderer = Renderer.create();
   return !!renderer && !renderer.lost;
+}
+
+// ---------- real 3D models (GLB, see meshmodels.ts): drawn into the same pictures, kept in the same cache ----------
+let meshR: MeshRenderer | null | undefined;
+const units = new Map<string, number>();
+
+/** 'none': the species has no model (the shapes draw it); 'loading' (the model's file is being fetched; the 2D art stands in); 'ready'; 'failed' (the shapes draw it). Starts the fetch the first time it is asked. */
+export function meshStatus(id: string): 'none' | 'loading' | 'ready' | 'failed' {
+  if (!hasMesh(id)) return 'none';
+  if (meshR === undefined) meshR = MeshRenderer.create();
+  if (!meshR || meshR.lost) return 'failed';
+  const st = loadState.get(id);
+  if (st === 'ready') return 'ready';
+  if (st === 'failed') return 'failed';
+  if (!st) loadMesh(id, MESH_MODELS[id].url).catch(() => { /* the state says failed */ });
+  return 'loading';
+}
+
+/** Picture units a unit of the file so that the model is about as big on the screen as the shapes' animal of the species would be. */
+function unitOf(sp: Look, a: MeshAsset, fit: Fit, store = true): number {
+  const hit = units.get(sp.id);
+  if (hit !== undefined) return hit;
+  const m = MESH_MODELS[sp.id];
+  const bb = bounds(sceneFor(sp, stand).prims, 0);
+  const r = screenRect(bb, camera0);
+  const ref = Math.max(1, (r.x1 - r.x0) * (r.y1 - r.y0)) * fit.k * fit.k;
+  const mr = meshR!.frame(a, NEUTRAL, optsOf(m, 1, 1, false)).rect;
+  const u = Math.sqrt(ref / Math.max(1e-6, (mr.x1 - mr.x0) * (mr.y1 - mr.y0))) * m.scale;
+  if (store) units.set(sp.id, u);
+  return u;
+}
+
+/** A big standing picture of a model for the little pictures of menus and cards (loads the model if need be); null when it cannot. */
+export async function meshThumb(sp: Look): Promise<{ c: HTMLCanvasElement } | null> {
+  if (!hasMesh(sp.id) || !available()) return null;
+  if (meshR === undefined) meshR = MeshRenderer.create();
+  if (!meshR || meshR.lost) return null;
+  const a = assetOf(sp.id) ?? (await loadMesh(sp.id, MESH_MODELS[sp.id].url).catch(() => null));
+  if (!a || meshR.lost) return null;
+  const m = MESH_MODELS[sp.id];
+  const out = meshR.render(a, NEUTRAL, optsOf(m, unitOf(sp, a, { k: 1, dy: 0 }, false), 3, false));
+  return out ? { c: out.c } : null;
+}
+
+function meshRender(sp: Look, pose: PoseName, tq: number, res: number, flip: boolean, fit: Fit): { c: HTMLCanvasElement; ox: number; oy: number; w: number; h: number } | null {
+  const a = assetOf(sp.id);
+  if (!a || !meshR) return null;
+  const m = MESH_MODELS[sp.id];
+  const t0 = performance.now();
+  const out = meshR.render(a, meshPose(pose, tq, sp.size, m), optsOf(m, unitOf(sp, a, fit), res, flip));
+  stats.mesh++;
+  stats.meshMs += performance.now() - t0;
+  return out;
 }
 
 const scaled = (sc: Scene, k: number): Scene => {
@@ -180,8 +235,9 @@ function renderJob(j: Job): void {
   if (!r || r.lost) return;
   const t0 = performance.now();
   try {
-    const scene = scaled({ ...sceneFor(j.sp, { name: j.pose, t: j.tq, under: j.under, seed: 0.3 }), flip: j.flip }, j.fit.k);
-    const out = r.render(scene, j.res);
+    const out = meshStatus(j.sp.id) === 'ready' && !j.under
+      ? meshRender(j.sp, j.pose, j.tq, j.res, j.flip, j.fit)
+      : r.render(scaled({ ...sceneFor(j.sp, { name: j.pose, t: j.tq, under: j.under, seed: 0.3 }), flip: j.flip }, j.fit.k), j.res);
     if (!out) { stats.failed++; return; }
     const b = out.c.width * out.c.height * 4;
     const now = performance.now();
@@ -225,8 +281,7 @@ function renderJob(j: Job): void {
 export function renderNow(sp: Look, pose: PoseName, tq: number, res: number, under = false, old: OldBox | null = null): Pic3 | null {
   if (!available() || !renderer) return null;
   const fit = fitOf(sp, under, old);
-  const scene = scaled(sceneFor(sp, { name: pose, t: tq, under, seed: 0.3 }), fit.k);
-  const out = renderer.render(scene, res);
+  const out = meshStatus(sp.id) === 'ready' && !under ? meshRender(sp, pose, tq, res, false, fit) : renderer.render(scaled(sceneFor(sp, { name: pose, t: tq, under, seed: 0.3 }), fit.k), res);
   return out ? { c: out.c, ox: out.ox, oy: out.oy - fit.dy, w: out.w, h: out.h, shownAt: 0 } : null;
 }
 
@@ -239,5 +294,8 @@ export function clear(): void {
   bytes = 0;
   epoch++;
 }
+
+/** (tests) what state each model's file is in. */
+export const meshStates = (): Record<string, string> => Object.fromEntries(loadState);
 
 export const info = (): { pics: number; mb: number; queued: number } => ({ pics: cache.size, mb: Math.round(bytes / 1048576), queued: queue.size });

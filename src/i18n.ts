@@ -800,6 +800,7 @@ export const UI = {
     af: 'Prente: Noto Emoji (Google, Apache 2.0). Lettertipe: Andika (SIL, OFL). Stemme: Piper.',
     en: 'Pictures: Noto Emoji (Google, Apache 2.0). Font: Andika (SIL, OFL). Voices: Piper.',
   },
+  creditsMeshes: { af: 'Leeu- en sebra-3D-modelle gemaak met Meshy AI.', en: 'Lion and zebra 3D models made with Meshy AI.' },
   updateTitle: { af: 'ʼn Nuwer weergawe is gereed ({v}).', en: 'A newer version is ready ({v}).' },
   updateText: {
     af: 'Jy het {v}. Tik “Kry die opdatering”, maak die afgelaaide lêer oop en tik “Update”. Alle kinders, sterre en vordering bly.',

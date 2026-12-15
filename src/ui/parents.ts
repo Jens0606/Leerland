@@ -186,6 +186,7 @@ export function parentsScreen(): Screen {
         h('p', { class: 'version' }, `Leerland ${isApp ? ui('appKind') : ui('webKind')} · ${ui('version')} ${version}`),
         isApp ? null : h('a', { class: 'btn plain', href: APK_URL, target: '_blank', rel: 'noopener' }, ui('getApp')),
         h('p', { class: 'note' }, ui('credits')),
+        h('p', { class: 'note' }, ui('creditsMeshes')),
         changePin),
     ),
   );
