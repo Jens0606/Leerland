@@ -9,7 +9,7 @@ import { buyAnimal, isOpen, place } from '../src/zoo/actions';
 import { DAY_SECONDS, fastForward, stepZoo } from '../src/zoo/sim';
 import { layoutOf } from '../src/zoo/layout';
 import { animalsIn } from '../src/zoo/habitat';
-import { clampLevel, maxLevel, upgradePrice, upgraded, valueAt } from '../src/zoo/b7a-levels';
+import { clampLevel, makeTrack, maxLevel, upgradePrice, upgraded, valueAt } from '../src/zoo/b7a-levels';
 import { newB7a, mendB7a } from '../src/zoo/b7a-state';
 import { giveCareXp, giveXp7, levelDollars, levelFromXp, levelOpen, lastLimit, mapOldSave, opensAt, playerLevel, playerProgress, shopFull, shopLimitAt, shopSize, speciesFull, speciesLimitAt, syncXp, takeLevelUps, unlockLevel, xpForLevel } from '../src/zoo/b7a-xp';
 import { GATE, bankFor, collect, payIn, tillCap, tillHas, tillPins, upgradeTill } from '../src/zoo/b7a-tills';
@@ -66,7 +66,7 @@ describe('the config', () => {
 });
 
 describe('level helper', () => {
-  const T = { values: [10, 20, 30], costs: [5, 9] };
+  const T = makeTrack('t', [10, 20, 30], [5, 9]);
   it('reads values, prices and upgrades', () => {
     expect(maxLevel(T)).toBe(3);
     expect(clampLevel(T, 99)).toBe(3);

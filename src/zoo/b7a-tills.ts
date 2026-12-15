@@ -5,12 +5,12 @@ import { ITEM, sizeOf } from './catalogue';
 import { ENTRANCE } from './layout';
 import type { Zoo } from './types';
 import { ZOO_CONFIG as C } from './zoo-config';
-import { maxLevel, upgradePrice, upgraded, valueAt, type Track } from './b7a-levels';
+import { makeTrack, maxLevel, upgradePrice, upgraded, valueAt, type Track } from './b7a-levels';
 import { giveCareXp } from './b7a-xp';
 
 export const GATE = 'gate';
-export const GATE_TRACK: Track = { values: C.tills.gateCap, costs: C.tills.upgrade };
-export const SHOP_TRACK: Track = { values: C.tills.shopCap, costs: C.tills.upgrade };
+export const GATE_TRACK: Track = makeTrack('gate-till', C.tills.gateCap, C.tills.upgrade);
+export const SHOP_TRACK: Track = makeTrack('shop-till', C.tills.shopCap, C.tills.upgrade);
 
 /** Whether a placed thing has a till (everything that takes a fee, the zoo shop included). */
 export const hasTill = (kind: string): boolean => { const d = ITEM.get(kind); return Boolean(d && d.fee > 0); };

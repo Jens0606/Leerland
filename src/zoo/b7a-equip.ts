@@ -6,10 +6,10 @@ import { animalsIn } from './habitat';
 import type { Exhibit, Layout } from './layout';
 import type { Placed, Zoo } from './types';
 import { EQUIP_KINDS, ZOO_CONFIG as C, type EquipClass } from './zoo-config';
-import { upgradePrice, upgraded, valueAt, type Track } from './b7a-levels';
+import { makeTrack, upgradePrice, upgraded, valueAt, type Track } from './b7a-levels';
 import { giveCareXp } from './b7a-xp';
 
-export const GEAR_TRACK: Track = { values: C.equip.maxCharges, costs: C.equip.upgrade };
+export const GEAR_TRACK: Track = makeTrack('gear', C.equip.maxCharges, C.equip.upgrade);
 export const equipClass = (kind: string): EquipClass | null => EQUIP_KINDS[kind] ?? null;
 export const hasGear = (kind: string): boolean => kind in EQUIP_KINDS && ITEM.has(kind);
 
