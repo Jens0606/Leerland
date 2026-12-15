@@ -584,7 +584,7 @@ export function renderZoo(g: CanvasRenderingContext2D, s: Scene, dpr: number): v
   if ((window as unknown as { __prof?: unknown }).__prof) profT = performance.now();
   const { zoo, L, cam, size } = s;
   g.setTransform(dpr, 0, 0, dpr, 0, 0);
-  g.fillStyle = '#80b957';
+  g.fillStyle = '#6cb83e';
   g.fillRect(0, 0, size.w, size.h);
   // (a flipped view is the same picture mirrored about the middle of the screen: see flip.ts)
   const mir = flipped();
@@ -622,6 +622,7 @@ export function renderZoo(g: CanvasRenderingContext2D, s: Scene, dpr: number): v
       const path = zoo.paths[k];
       return path ? pathArtOf(zoo, path, PATH_ART[path]) : GROUND_ART[zoo.ground[k] ?? 'grass'];
     },
+    penAt: (x, y) => x >= L.minX && y >= L.minY && x < L.minX + L.w && y < L.minY + L.h && L.grounds[(y - L.minY) * L.w + (x - L.minX)] === 1,
   }, { px: { x0: cam.x - size.w / (2 * cam.zoom) - 8, y0: cam.y - size.h / (2 * cam.zoom) - 8, x1: cam.x + size.w / (2 * cam.zoom) + 8, y1: cam.y + size.h / (2 * cam.zoom) + 8 }, land: lb, t: s.t, far, zoom: cam.zoom, water: (x, y, art) => waterLive(g, x, y, art, s.t) });
   prof('ground');
   windNow = windOf(s.weather);
@@ -1141,9 +1142,10 @@ function drawGate(g: CanvasRenderingContext2D, kind: string, tall: number, fx: n
       g.fillStyle = '#ddd7c8'; g.fillRect(p.x - 5.5, p.y - post - 3, 11, 3.5);
       g.strokeStyle = '#7b756a'; g.lineWidth = 0.7; g.strokeRect(p.x - 4, p.y - post, 8, post);
     } else if (kind === 'wood') {
-      g.strokeStyle = '#8a5a22'; g.lineWidth = 5.5; g.beginPath(); g.moveTo(p.x, p.y); g.lineTo(p.x, p.y - post); g.stroke();
-      g.strokeStyle = '#c98f40'; g.lineWidth = 2; g.beginPath(); g.moveTo(p.x - 1.2, p.y - 1); g.lineTo(p.x - 1.2, p.y - post + 1); g.stroke();
-      g.fillStyle = '#d9a550'; g.beginPath(); g.arc(p.x, p.y - post - 1, 3.4, 0, Math.PI * 2); g.fill();
+      g.strokeStyle = '#5a3014'; g.lineWidth = 7.4; g.beginPath(); g.moveTo(p.x, p.y); g.lineTo(p.x, p.y - post); g.stroke();
+      g.strokeStyle = '#b4702c'; g.lineWidth = 5.6; g.beginPath(); g.moveTo(p.x - 0.2, p.y); g.lineTo(p.x - 0.2, p.y - post); g.stroke();
+      g.strokeStyle = '#e0a456'; g.lineWidth = 2; g.beginPath(); g.moveTo(p.x - 1.2, p.y - 1); g.lineTo(p.x - 1.2, p.y - post + 1); g.stroke();
+      g.fillStyle = '#e0a456'; g.beginPath(); g.arc(p.x, p.y - post - 1, 4, 0, Math.PI * 2); g.fill(); g.strokeStyle = '#5a3014'; g.lineWidth = 0.8; g.stroke();
     } else {
       g.strokeStyle = '#5c6772'; g.lineWidth = 4.6; g.beginPath(); g.moveTo(p.x, p.y); g.lineTo(p.x, p.y - post); g.stroke();
       g.strokeStyle = '#a9b6c2'; g.lineWidth = 1.6; g.beginPath(); g.moveTo(p.x - 1, p.y - 1); g.lineTo(p.x - 1, p.y - post + 1); g.stroke();
@@ -1161,12 +1163,19 @@ function drawGate(g: CanvasRenderingContext2D, kind: string, tall: number, fx: n
     g.strokeStyle = col; g.lineWidth = w; g.beginPath(); g.moveTo(h0.x, h0.y - z); g.lineTo(e0.x, e0.y - z); g.stroke();
   };
   if (kind === 'wood') {
-    quad(); g.fillStyle = '#b98a50'; g.fill();
-    g.strokeStyle = '#8a5f2c'; g.lineWidth = 0.9;
-    for (let i = 1; i < 6; i++) { const [p, q] = mid(i / 6, 2, hi); g.beginPath(); g.moveTo(p.x, p.y); g.lineTo(q.x, q.y); g.stroke(); }
-    rail(5, '#e0a851', 2.2); rail(hi - 3, '#e0a851', 2.2);
-    g.strokeStyle = '#8a5f2c'; g.lineWidth = 1.7; g.beginPath(); g.moveTo(h0.x, h0.y - 4); g.lineTo(e0.x, e0.y - hi + 3); g.stroke();
-    quad(); g.strokeStyle = '#6a4519'; g.lineWidth = 1; g.stroke();
+    quad(); g.fillStyle = '#4e2a12'; g.fill();
+    for (let i = 0; i < 3; i++) {
+      const t0 = i / 3 + 0.02; const t1 = (i + 1) / 3 - 0.02;
+      const [a0, a1] = mid(t0, 1.5, hi - 1.5); const [b0, b1] = mid(t1, 1.5, hi - 1.5);
+      g.beginPath(); g.moveTo(a0.x, a0.y); g.lineTo(a1.x, a1.y); g.quadraticCurveTo((a1.x + b1.x) / 2, (a1.y + b1.y) / 2 - 3, b1.x, b1.y); g.lineTo(b0.x, b0.y); g.closePath();
+      g.fillStyle = ['#bd7a34', '#b3702e', '#c4823c', '#b87530', '#ba7832'][i]; g.fill();
+      g.strokeStyle = 'rgba(255,224,160,0.6)'; g.lineWidth = 1; g.beginPath(); g.moveTo(a0.x + 0.8, a0.y - 1); g.lineTo(a1.x + 0.8, a1.y + 2); g.stroke();
+      g.strokeStyle = 'rgba(58,28,8,0.55)'; g.lineWidth = 0.7; g.beginPath(); g.moveTo(a0.x, a0.y); g.lineTo(a1.x, a1.y); g.quadraticCurveTo((a1.x + b1.x) / 2, (a1.y + b1.y) / 2 - 3, b1.x, b1.y); g.lineTo(b0.x, b0.y); g.stroke();
+    }
+    // two cross bars on the back and the latch side
+    rail(6, '#7a4521', 2.4); rail(hi - 5, '#7a4521', 2.4);
+    rail(6.8, 'rgba(255,214,150,0.5)', 0.8); rail(hi - 4.2, 'rgba(255,214,150,0.5)', 0.8);
+    quad(); g.strokeStyle = '#4e2a12'; g.lineWidth = 1; g.stroke();
   } else if (kind === 'stone') {
     quad(); g.fillStyle = 'rgba(40,46,52,0.18)'; g.fill();
     g.strokeStyle = '#2f353b'; g.lineWidth = 1.2;

@@ -117,3 +117,10 @@ All of batch 5 is in `zoo.extra.b5` (`b5-state.ts`, read safely, no `ZOO_VERSION
 - **Tours**: the child sets the ticket and up to four pens; every 150 game minutes a guide takes up to six guests who can pay round the route, stops at each pen, tells a card fact not told before and the child gets a toast.
 - **Hospital**: levels 600 / 1500 / 3200 (healing ×1.5, ×2, ×3; beds 1, 3, 4; helicopter with more rescues and a fly-over). The extra beds are a ward the panel shows.
 - **Habitats game**: three rounds of three animals matched to three continents or homes; dollars and farm points like the other zoo quizzes (`game: 'zooquiz'`, item `habitats`).
+
+## Restyle B: ground, paths, fences, scenery (painted look)
+
+- **Grass** (`gfx-paint.ts` `texture`): grass, meadow, forest, savanna, wetland and jungle ground get a seamless painted texture (short brush strokes in three tones and small shaded tufts), made once per kind into a 256 by 128 pattern at 2x and filled over the grass tiles of each baked chunk (one clip path, so no tile seams). The base greens are more saturated (`art/terrain.ts` BASE). The ground of a pen (`GroundSrc.penAt`, from `Layout.grounds`) gets a warm yellow-green tint. Small rocks (`pebbleGroup`) lie about on the meadow and in forest. All of it is baked into the chunks: no per-frame cost.
+- **Paths**: sandy `path-dirt` is warm gold with pebbles; every path except the boardwalk (and any path tile that touches water) is clipped with its open corners rounded (`roundedTile`), has a soft inner shade along open sides and a border of cobbles (`cobbles`), half over the grass with a drop shadow. The grass under a path is drawn too, so the rounded corners show grass.
+- **Wood fence** (`art/terrain.ts` `planks`, `chunkyPost`): three chunky planks per tile with rounded tops of uneven height, grain, knots and a fat round-topped post; the wooden gate leaf in `render.ts` `drawGate` is made of planks too. Other fence kinds are unchanged.
+- **Trees and bushes** (`art/flora.ts` `leafMass`): a dark crescent under every crown, a glossy lit patch and a glint.
