@@ -63,6 +63,7 @@ export function strHash(s: string): number {
 export const OUTLINE = 'rgba(40,24,10,0.38)';
 
 export function poly(ctx: Ctx, pts: Pt[], fill: string, stroke?: string): void {
+  if (pts.length === 0 || (pts as HiddenPts).h) return; // a part on a wall that is turned away from the viewer is not drawn
   ctx.beginPath();
   ctx.moveTo(pts[0][0], pts[0][1]);
   for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
@@ -169,11 +170,59 @@ export function taper(ctx: Ctx, a: Pt, b: Pt, w0: number, w1: number, fill: stri
 
 // ----- the ground -----
 
-/** A point of the picture for a tile position, `z` pixels up. */
+type HiddenPts = Pt[] & { h?: boolean };
+
+// ----- turning a building (batch 6) -----
+// A building is drawn once for the way it faces. Its art is written for one facing (the door on the lower left wall); to show it facing another
+// way the art is drawn "through" a turn: every tile position is turned about the middle of the footprint by `r` quarter turns (so the picture
+// of a w by d building is drawn in a d by w footprint when r is odd), and the parts that sit on a wall that now looks away (doors, windows,
+// awnings, signs, the goods on a counter) are left out, because a wall that faces away from us shows its plain back.
+export interface Turn { r: number; w: number; d: number }
+let TURN: Turn | null = null;
+/** Runs `fn` with the turn in force (none when r is 0). */
+export function withTurn<T>(turn: Turn | null, fn: () => T): T {
+  const was = TURN;
+  TURN = turn && turn.r % 4 ? turn : null;
+  try { return fn(); } finally { TURN = was; }
+}
+function mapXY(x: number, y: number): [number, number] {
+  const T = TURN;
+  if (!T) return [x, y];
+  if (T.r === 1) return [T.d - y, x];
+  if (T.r === 2) return [T.w - x, T.d - y];
+  return [y, T.w - x];
+}
+function mapRect(x: number, y: number, w: number, d: number): [number, number, number, number] {
+  if (!TURN) return [x, y, w, d];
+  const a = mapXY(x, y);
+  const b = mapXY(x + w, y + d);
+  return [Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.abs(b[0] - a[0]), Math.abs(b[1] - a[1])];
+}
+export type Face = 'SW' | 'SE' | 'NE' | 'NW';
+const FACE_AT: Record<Face, Face[]> = { SW: ['SW', 'NW', 'NE', 'SE'], SE: ['SE', 'SW', 'NW', 'NE'], NE: ['NE', 'SE', 'SW', 'NW'], NW: ['NW', 'NE', 'SE', 'SW'] };
+/** Whether a wall of the building (named for where it is in the art as written: SW is the lower left wall with the door) can be seen now. */
+export const faceShown = (f: Face): boolean => !TURN || FACE_AT[f][TURN.r % 4] === 'SW' || FACE_AT[f][TURN.r % 4] === 'SE';
+/** The points of a part on a wall, marked so that `poly` leaves it out when the wall is turned away. */
+export function onFace(f: Face, q: Pt[]): Pt[] {
+  if (faceShown(f)) return q;
+  const out: HiddenPts = q.slice();
+  out.h = true;
+  return out;
+}
+export const isHidden = (q: Pt[]): boolean => Boolean((q as HiddenPts).h);
+/** True when the quarter turns put the art's wall `f` on one of the two walls we see. */
+export const turned = (): number => (TURN ? TURN.r % 4 : 0);
+
+/** A point of the picture for a tile position, `z` pixels up (turned when a building is being drawn turned). */
 export function P(tx: number, ty: number, z = 0): Pt {
+  if (TURN) [tx, ty] = mapXY(tx, ty);
   const p = toIso(tx, ty);
   return [p.x, p.y - z];
 }
+const P0 = (tx: number, ty: number, z = 0): Pt => {
+  const p = toIso(tx, ty);
+  return [p.x, p.y - z];
+};
 
 export function ground(ctx: Ctx, x: number, y: number, w: number, d: number, fill: string, stroke?: string): void {
   poly(ctx, [P(x, y), P(x + w, y), P(x + w, y + d), P(x, y + d)], fill, stroke);
@@ -196,32 +245,35 @@ export const colours = (base: string): Colours => ({ top: shade(base, 1.18), lef
 
 /** A block standing on the ground at tile (x, y), w by d tiles, `z` pixels high, starting `lift` pixels above the ground. */
 export function box(ctx: Ctx, x: number, y: number, w: number, d: number, z: number, c: Colours, lift = 0, line = false): void {
-  poly(ctx, [P(x, y + d, lift), P(x + w, y + d, lift), P(x + w, y + d, lift + z), P(x, y + d, lift + z)], c.left, line ? 'rgba(0,0,0,0.18)' : undefined);
-  poly(ctx, [P(x + w, y, lift), P(x + w, y + d, lift), P(x + w, y + d, lift + z), P(x + w, y, lift + z)], c.right, line ? 'rgba(0,0,0,0.18)' : undefined);
-  poly(ctx, [P(x, y, lift + z), P(x + w, y, lift + z), P(x + w, y + d, lift + z), P(x, y + d, lift + z)], c.top, line ? 'rgba(0,0,0,0.12)' : undefined);
+  [x, y, w, d] = mapRect(x, y, w, d);
+  poly(ctx, [P0(x, y + d, lift), P0(x + w, y + d, lift), P0(x + w, y + d, lift + z), P0(x, y + d, lift + z)], c.left, line ? 'rgba(0,0,0,0.18)' : undefined);
+  poly(ctx, [P0(x + w, y, lift), P0(x + w, y + d, lift), P0(x + w, y + d, lift + z), P0(x + w, y, lift + z)], c.right, line ? 'rgba(0,0,0,0.18)' : undefined);
+  poly(ctx, [P0(x, y, lift + z), P0(x + w, y, lift + z), P0(x + w, y + d, lift + z), P0(x, y + d, lift + z)], c.top, line ? 'rgba(0,0,0,0.12)' : undefined);
 }
 
 /** A roof with its ridge along x (`alongX`) or y, on top of a block. */
 export function gable(ctx: Ctx, x: number, y: number, w: number, d: number, base: number, rise: number, c: Colours, alongX = true, over = 0.12): void {
+  if (TURN) { [x, y, w, d] = mapRect(x, y, w, d); if (TURN.r % 2) alongX = !alongX; }
   if (alongX) {
     const ym = y + d / 2;
-    const a = P(x - over, ym, base + rise);
-    const b = P(x + w + over, ym, base + rise);
-    poly(ctx, [P(x - over, y + d + over, base), P(x + w + over, y + d + over, base), b, a], c.left);
-    poly(ctx, [P(x + w + over, y - over, base), P(x + w + over, y + d + over, base), b], c.right);
+    const a = P0(x - over, ym, base + rise);
+    const b = P0(x + w + over, ym, base + rise);
+    poly(ctx, [P0(x - over, y + d + over, base), P0(x + w + over, y + d + over, base), b, a], c.left);
+    poly(ctx, [P0(x + w + over, y - over, base), P0(x + w + over, y + d + over, base), b], c.right);
   } else {
     const xm = x + w / 2;
-    const a = P(xm, y - over, base + rise);
-    const b = P(xm, y + d + over, base + rise);
-    poly(ctx, [P(x + w + over, y - over, base), P(x + w + over, y + d + over, base), b, a], c.right);
-    poly(ctx, [P(x - over, y + d + over, base), P(x + w + over, y + d + over, base), b], c.left);
+    const a = P0(xm, y - over, base + rise);
+    const b = P0(xm, y + d + over, base + rise);
+    poly(ctx, [P0(x + w + over, y - over, base), P0(x + w + over, y + d + over, base), b, a], c.right);
+    poly(ctx, [P0(x - over, y + d + over, base), P0(x + w + over, y + d + over, base), b], c.left);
   }
 }
 
 export function pyramid(ctx: Ctx, x: number, y: number, w: number, d: number, base: number, rise: number, c: Colours, over = 0.1): void {
-  const tip = P(x + w / 2, y + d / 2, base + rise);
-  poly(ctx, [P(x - over, y + d + over, base), P(x + w + over, y + d + over, base), tip], c.left);
-  poly(ctx, [P(x + w + over, y - over, base), P(x + w + over, y + d + over, base), tip], c.right);
+  [x, y, w, d] = mapRect(x, y, w, d);
+  const tip = P0(x + w / 2, y + d / 2, base + rise);
+  poly(ctx, [P0(x - over, y + d + over, base), P0(x + w + over, y + d + over, base), tip], c.left);
+  poly(ctx, [P0(x + w + over, y - over, base), P0(x + w + over, y + d + over, base), tip], c.right);
 }
 
 /** An upright cylinder standing at a tile position. */

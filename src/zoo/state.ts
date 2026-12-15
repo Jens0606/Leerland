@@ -11,6 +11,8 @@ import { mendExtra, newExtra } from './extra';
 import { dayNumber, noteLearning } from './bonus';
 import { DAILY_GAME } from '../daily/streak';
 import { ENTRANCE, key } from './layout';
+import { clampLv } from './b6b';
+import { facingOf, swapsSides } from './facing';
 import type { DailyZoo, FirstPen, Terrain, ThemeId, Zoo, ZooStats } from './types';
 
 /** 6: no insects, spiders or scorpions (their owners are paid back the difference), goals, daily tasks and trophies. 5: pens are no longer furnished when built (no change to the data: a pen that was furnished keeps its things). 3: logo, theme, animal book (best happiness), treats; no `seen` and no photos. 2: names, missions, stickers, more records, sickness flag. (Older saves are read and made whole.) */
@@ -26,6 +28,12 @@ export const zooBackupKey = (profileId: string): string => `zoo1:${profileId}:ba
 export const newDaily = (): DailyZoo => ({ day: 0, ids: [], base: {}, paid: [], bonus: false, quizDay: 0, allDone: 0, quizzes: 0 });
 
 /** Reads the daily part of a save (anything odd falls back to the start values). */
+/** The way an item stands, read safely from a save (an old save has only `f`). */
+const turnOf = (i: { f?: boolean; r?: number }): { f?: true; r?: number } => {
+  const r = facingOf(i);
+  return r ? { r, ...(swapsSides(r) ? { f: true as const } : {}) } : {};
+};
+
 export function mendDaily(raw: unknown): DailyZoo {
   const d = newDaily();
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return d;
@@ -116,7 +124,7 @@ function mendUnsafe(raw: unknown, now: number): Zoo {
     ids.add(top);
     return top++;
   };
-  z.items = arr<Zoo['items'][number]>(r.items).filter((i) => i && typeof i.kind === 'string' && ITEM.has(i.kind) && Number.isFinite(i.x) && Number.isFinite(i.y)).slice(0, MAX.items).map((i) => ({ id: fresh(i.id), kind: i.kind, x: Math.round(i.x), y: Math.round(i.y), ...(i.f ? { f: true } : {}) }));
+  z.items = arr<Zoo['items'][number]>(r.items).filter((i) => i && typeof i.kind === 'string' && ITEM.has(i.kind) && Number.isFinite(i.x) && Number.isFinite(i.y)).slice(0, MAX.items).map((i) => ({ id: fresh(i.id), kind: i.kind, x: Math.round(i.x), y: Math.round(i.y), ...turnOf(i), ...(clampLv(i.lv) > 1 ? { lv: clampLv(i.lv) } : {}) }));
   z.animals = arr<Zoo['animals'][number]>(r.animals).filter((a) => a && typeof a.sp === 'string' && standIn(a.sp) && Number.isFinite(a.x) && Number.isFinite(a.y)).slice(0, MAX.animals).map((a) => {
     const name = short(a.name, 16);
     return {

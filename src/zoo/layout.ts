@@ -1,6 +1,7 @@
 // The map of the zoo as the simulation needs it: which tiles can be walked on, which tiles belong
 // to which enclosure, and how to find a way from one tile to another. It is worked out from the
 // saved zoo (paths, fences, things) and kept until the zoo changes (`zoo.rev`). Nothing here is saved.
+import { facingOf } from './facing';
 import { BLOCK, FENCE, ITEM, sizeOf } from './catalogue';
 import { inFront } from './tank';
 import type { FenceKind, Placed, Terrain, Zoo } from './types';
@@ -325,8 +326,8 @@ export function buildLayout(zoo: Zoo): Layout {
       const j = idx(L, x, y);
       if (!(L.walk[j] & 1 && L.reach[j])) continue;
       spots.push([x, y]);
-      // the door of a building is on its lower left face (the row below it), or on its lower right face (the column beside it) when it is turned
-      if (def.building && def.solid && (it.f ? x >= it.x + fp.w : y >= it.y + fp.h)) door.push([x, y]);
+      // the door of a building is on the side it faces: the lower left face (the row below it) as drawn, then lower right, upper right and upper left as it is turned (facing.ts)
+      if (def.building && def.solid && onDoorSide(facingOf(it), x, y, it.x, it.y, fp)) door.push([x, y]);
     }
     // a building is entered by its door: when a path reaches the door side, only that side counts (else any side does, as before)
     if (door.length) spots.splice(0, spots.length, ...door);
@@ -505,4 +506,9 @@ export function unreachable(zoo: Zoo, L: Layout): { items: Placed[]; exhibits: n
   });
   const exhibits = L.exhibits.filter((e) => (L.views.get(e.id)?.length ?? 0) === 0).map((e) => e.id);
   return { items, exhibits };
+}
+
+/** Whether the tile (x, y), next to a thing at (tx, ty) with footprint fp, is on the side of the door of a thing facing `r`. */
+function onDoorSide(r: number, x: number, y: number, tx: number, ty: number, fp: { w: number; h: number }): boolean {
+  return r === 0 ? y >= ty + fp.h : r === 3 ? x >= tx + fp.w : r === 2 ? y < ty : x < tx;
 }

@@ -4,6 +4,7 @@
 import './zoo.css';
 import './zoo-fa.css';
 import './zoo-restyle-a.css';
+import './zoo-b6b.css';
 import { go, refresh, state, type Screen } from '../app';
 import { hook } from '../hook';
 import { lang, t, ui, type SayKey } from '../i18n';
@@ -39,6 +40,8 @@ import { giveSticker } from './rewards';
 import { bookCount, giveBookStickers, trackBest } from './book';
 import { bookPanel } from './book-view';
 import { brandPanel } from './brand-view';
+import { gateSection, levelSection } from './view-b6b';
+import { nextFacing, swapsSides } from './facing';
 import { logoHex, setTheme, themeOf } from './brand';
 import { TREATS_PER_DAY, treatAnimal, treatState } from './feed';
 import type { PanelCtx } from './panels';
@@ -87,7 +90,7 @@ type Shape = 'line' | 'ring' | 'rect' | 'free';
 type Mode =
   | { type: 'play' }
   | { type: 'brush'; brush: Brush; shape: Shape; shapes: Shape[] }
-  | { type: 'place'; kind: string; x: number; y: number; f: boolean }
+  | { type: 'place'; kind: string; x: number; y: number; f: boolean; r: number }
   | { type: 'animal'; sp: string }
   | { type: 'land' }
   | { type: 'plan'; id: string };
@@ -642,12 +645,14 @@ export async function zooScreen(): Promise<Screen> {
   }
   function rotateNow(): void {
     if (mode.type === 'place') {
-      const f = !mode.f;
-      // (a turned thing keeps its middle where it was)
+      // a building goes round four ways, a thing in the scenery has two
       const it = ITEM.get(mode.kind)!;
+      const r = it.building ? nextFacing(mode.r) : mode.r ? 0 : 3;
+      const f = swapsSides(r);
+      // (a turned thing keeps its middle where it was)
       const was = sizeOf(it, { f: mode.f });
       const now = sizeOf(it, { f });
-      mode = { ...mode, f, x: mode.x + Math.floor((was.w - now.w) / 2), y: mode.y + Math.floor((was.h - now.h) / 2) };
+      mode = { ...mode, f, r, x: mode.x + Math.floor((was.w - now.w) / 2), y: mode.y + Math.floor((was.h - now.h) / 2) };
       sfx('tap');
       updateGhost();
       bars();
@@ -1018,7 +1023,7 @@ export async function zooScreen(): Promise<Screen> {
   function startPlace(kind: string): void {
     const it = ITEM.get(kind)!;
     const c = tileAt(cam, size, size.w / 2, size.h / 2);
-    mode = { type: 'place', kind, x: c.x, y: c.y, f: false };
+    mode = { type: 'place', kind, x: c.x, y: c.y, f: false, r: 0 };
     selected = null;
     updateGhost();
     void it;
@@ -1039,15 +1044,15 @@ export async function zooScreen(): Promise<Screen> {
     if (mode.type !== 'place') return;
     const it = ITEM.get(mode.kind)!;
     const fp = sizeOf(it, { f: mode.f });
-    ghost = { x: mode.x, y: mode.y, w: fp.w, h: fp.h, ok: !canPlace(zoo, mode.kind, mode.x, mode.y, mode.f) && zoo.dollars >= it.price, kind: mode.kind, turned: mode.f };
+    ghost = { x: mode.x, y: mode.y, w: fp.w, h: fp.h, ok: !canPlace(zoo, mode.kind, mode.x, mode.y, mode.f) && zoo.dollars >= it.price, kind: mode.kind, turned: mode.f, r: mode.r };
   }
   function commitPlace(): void {
     if (mode.type !== 'place') return;
     const it = ITEM.get(mode.kind)!;
-    const { kind, x, y, f } = mode;
+    const { kind, x, y, f, r: turn } = mode;
     const fp = sizeOf(it, { f });
-    const r = place(zoo, kind, x, y, f);
-    done(r, name(it), { x: x + fp.w / 2, y: y + fp.h / 2 }, () => place(zoo, kind, x, y, f));
+    const r = place(zoo, kind, x, y, f, turn);
+    done(r, name(it), { x: x + fp.w / 2, y: y + fp.h / 2 }, () => place(zoo, kind, x, y, f, turn));
     // (once it stands there the ghost goes: a half see-through copy and a green or red patch over the new thing look like it is not real)
     if (r.ok) ghost = null; else updateGhost();
     bars();
@@ -1726,6 +1731,7 @@ export async function zooScreen(): Promise<Screen> {
       it.kind === 'conservation-centre' ? rescueHost : null,
       it.kind === TROUGH ? troughSection(panelCtx, it.id, () => itemCard(id)) : null,
       toyHint(zoo, it.kind),
+      levelSection(panelCtx, id, () => itemCard(id)),
       h('div', { class: 'dialog-actions zoo-actions' }, ...(b5open ? [b5open] : []), turnB, sellB));
     if (it.kind === 'conservation-centre') drawRescue();
     open!.el.dataset.item = it.kind;
@@ -1784,7 +1790,7 @@ export async function zooScreen(): Promise<Screen> {
     guideRow.append(guideSwitch, dressBtn);
     panel('zoo-price-panel', t('zooGateTitle'), [t('zooGateTitle'), t('zooGateHelp'), t('mkGuideHelp')],
       h('p', { class: 'panel-note' }, t('zooGateHelp')),
-      h('div', { class: 'zoo-price-row' }, minus, big, plus), slider, steps, hint, info, guideRow, hoursHost);
+      h('div', { class: 'zoo-price-row' }, minus, big, plus, gateSection(panelCtx, () => { close(); brandPanel(panelCtx, ZOO_IDEAS[lang()], () => afterAction()); }, () => pricePanel())), slider, steps, hint, info, guideRow, hoursHost);
     drawHours();
     draw();
     if (!zoo.hints.includes('price')) { zoo.hints.push('price'); touched(); }
@@ -2243,6 +2249,7 @@ export async function zooScreen(): Promise<Screen> {
       brush: mode.type === 'brush' ? { ...mode.brush, shape: mode.shape } : null,
       placing: mode.type === 'place' ? mode.kind : mode.type === 'animal' ? mode.sp : null,
       turned: mode.type === 'place' ? mode.f : null,
+      facing: mode.type === 'place' ? mode.r : null,
       dollars: zoo.dollars,
       stars: zoo.stars,
       bestStars: zoo.bestStars,

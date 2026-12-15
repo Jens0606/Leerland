@@ -39,6 +39,9 @@ const NAMES: Record<string, [string, string]> = {
   'shade-sail': ['Skadunet', 'Shade sail'], 'photo-spot': ['Fotoplek', 'Photo spot'], 'pet-corner': ['Troeteldierhoekie', 'Petting corner'],
   'zoo-shop': ['Dieretuinwinkel', 'Zoo shop'], 'zoo-train': ['Dieretuintrein', 'Zoo train'], 'lamp-lantern': ['Lanternpaal', 'Lantern post'], 'lamp-globe': ['Bolamp', 'Globe lamp'],
   'statue-giraffe': ['Kameelperdbeeld', 'Giraffe statue'], 'statue-penguin': ['Pikkewynbeeld', 'Penguin statue'], 'flower-tulips': ['Tulpbedding', 'Tulip bed'], 'sign-paw': ['Pootjie-bord', 'Paw sign'],
+  'shop-slushy': ['Slushie-winkel', 'Slushy shop'], 'shop-icecream': ['Roomyswinkel', 'Ice-cream shop'], 'shop-waffle': ['Wafelwinkel', 'Waffle shop'],
+  'shop-hotdog': ['Worsrol-kraam', 'Hot-dog stand'], 'shop-candyfloss': ['Spookasem-kraam', 'Candyfloss stand'], 'shop-hotdrinks': ['Warm sjokolade en koffie', 'Hot chocolate and coffee'],
+  'shop-juice': ['Vrugtesap-kroeg', 'Fresh juice bar'], 'shop-cupcake': ['Koppiekoekie-winkel', 'Cupcake shop'], 'shop-pretzel': ['Pretzel-kraam', 'Pretzel stand'], 'shop-toys': ['Speelgoedwinkel', 'Toy and plush shop'],
   sand: ['Sand', 'Sand'], 'termite-mound': ['Termietheuwel', 'Termite mound'],
   kelp: ['Kelpwoud', 'Kelp forest'], anemone: ['See-anemoon', 'Sea anemone'], 'treasure-chest': ['Skatkis', 'Treasure chest'], 'rock-arch': ['Rotsboog', 'Rock arch'],
 };

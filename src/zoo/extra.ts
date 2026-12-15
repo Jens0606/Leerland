@@ -3,6 +3,7 @@
 // rest of the save does not change. Read safely: anything odd falls back to the start values.
 import { GARMENT, mendDress } from './wardrobe';
 import { mendB5, newB5, type B5 } from './b5-state';
+import { mendB6B, newB6B, type B6B } from './b6b';
 
 /** Batch 3: breeding bonds, troughs, the card album and the sound game. All of it lives in `extra`, so the save keeps its version. */
 export interface B3 {
@@ -153,6 +154,8 @@ export interface ZooExtra {
   b4: B4;
   /** batch 5: the zoo shop, night safari, trains, zones, skins, ambience, tours, hospital levels and the habitats game (see b5-state.ts) */
   b5: B5;
+  /** batch 6: the entrance gate's level and look, upgrades bought (see b6b.ts); the level of a building is on the placed thing */
+  b6b: B6B;
 }
 
 export const HOURS = { openMin: 6, openMax: 10, closeMin: 14, closeMax: 20, openDefault: 8, closeDefault: 18 } as const;
@@ -161,7 +164,7 @@ export const NIGHT_PRICE_DEFAULT = 8;
 export const newExtraStats = (): ExtraStats => ({ photographed: 0, calmed: 0, mascot: 0, tours: 0, trips: 0, tripTips: 0, eggs: 0, rescued: 0, released: 0, nights: 0, named: 0, bonusDays: 0 });
 
 export const newExtra = (): ZooExtra => ({
-  open: HOURS.openDefault, close: HOURS.closeDefault, night: false, nightPrice: NIGHT_PRICE_DEFAULT, ev: {}, offer: null, patient: null, released: [], stats: newExtraStats(), guide: true, learnKey: 0, learnN: 0, bonusKey: 0, flip: false, dress: { scarf: 'red' }, bought: [], b3: newB3(), b4: newB4(), b5: newB5(),
+  open: HOURS.openDefault, close: HOURS.closeDefault, night: false, nightPrice: NIGHT_PRICE_DEFAULT, ev: {}, offer: null, patient: null, released: [], stats: newExtraStats(), guide: true, learnKey: 0, learnN: 0, bonusKey: 0, flip: false, dress: { scarf: 'red' }, bought: [], b3: newB3(), b4: newB4(), b5: newB5(), b6b: newB6B(),
 });
 
 const num = (v: unknown, d: number): number => (typeof v === 'number' && Number.isFinite(v) ? v : d);
@@ -197,5 +200,6 @@ export function mendExtra(raw: unknown): ZooExtra {
     b3: mendB3(r.b3),
     b4: mendB4(r.b4),
     b5: mendB5(r.b5),
+    b6b: mendB6B(r.b6b),
   };
 }

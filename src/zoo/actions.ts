@@ -2,6 +2,7 @@
 // the dollars, changes the zoo and hands back a way to undo it. Pure (no screen).
 import { BLOCK, FENCE, GATE_FACTOR, GROUND, ITEM, PATH, PLAN, PLAN_MAX, RESEARCH_FACTOR, SELL_BACK, BABY_SELL, STAFF, landPrice, sizeOf } from './catalogue';
 import { speciesOf } from './data';
+import { facingOf, nextFacing, swapsSides } from './facing';
 import { TRAIN_ID, trainFull } from './b5';
 import { canStandOn } from './habitat';
 import { AGE_BOUGHT } from './growth';
@@ -257,14 +258,15 @@ export function canPlace(zoo: Zoo, kind: string, x: number, y: number, f = false
   return null;
 }
 
-export function place(zoo: Zoo, kind: string, x: number, y: number, f = false): Done {
+export function place(zoo: Zoo, kind: string, x: number, y: number, f = false, r?: number): Done {
   const def = ITEM.get(kind);
   if (!def) return fail('unknown');
   if (!isOpen(zoo, kind, def.stars)) return fail('locked');
   const why = canPlace(zoo, kind, x, y, f);
   if (why) return fail(why);
   if (zoo.dollars < def.price) return fail('money');
-  const item: Placed = { id: zoo.nextId++, kind, x, y, ...(f ? { f: true } : {}) };
+  const turn = r === undefined ? (f ? 3 : 0) : r % 4;
+  const item: Placed = { id: zoo.nextId++, kind, x, y, ...(turn % 2 ? { f: true } : {}), ...(turn ? { r: turn } : {}) };
   zoo.items.push(item);
   zoo.dollars -= def.price;
   touch(zoo);
@@ -313,17 +315,21 @@ export function rotateItem(zoo: Zoo, id: number): Done {
   if (!it) return fail('nothing');
   const def = ITEM.get(it.kind);
   if (!def) return fail('unknown');
-  const was = { x: it.x, y: it.y, f: Boolean(it.f) };
+  const was = { x: it.x, y: it.y, f: Boolean(it.f), r: facingOf(it) };
   const fp = sizeOf(def, it);
-  const to = sizeOf(def, { f: !it.f });
+  // a building has four ways to face (the door goes round), a thing in the scenery two (its picture is mirrored)
+  const nr = def.building ? nextFacing(was.r) : was.r ? 0 : 3;
+  const nf = swapsSides(nr);
+  const to = sizeOf(def, { f: nf });
   // the same middle, as near as the tiles allow
   const nx = it.x + Math.floor((fp.w - to.w) / 2);
   const ny = it.y + Math.floor((fp.h - to.h) / 2);
-  const why = canPlace(zoo, it.kind, nx, ny, !it.f, id);
+  const why = canPlace(zoo, it.kind, nx, ny, nf, id);
   if (why) return fail(why);
   it.x = nx;
   it.y = ny;
-  if (it.f) delete it.f; else it.f = true;
+  if (nf) it.f = true; else delete it.f;
+  if (nr) it.r = nr; else delete it.r;
   touch(zoo);
   return {
     ok: true, cost: 0,
@@ -333,6 +339,7 @@ export function rotateItem(zoo: Zoo, id: number): Done {
       now.x = was.x;
       now.y = was.y;
       if (was.f) now.f = true; else delete now.f;
+      if (was.r) now.r = was.r; else delete now.r;
       touch(zoo);
       return true;
     },

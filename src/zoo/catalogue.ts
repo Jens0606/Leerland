@@ -244,6 +244,19 @@ T('statue-giraffe', 500, 3, 1, 'scenery');
 T('statue-penguin', 450, 3, 1, 'scenery');
 T('flower-tulips', 35, 2, 0, 'scenery');
 
+// batch 6: ten more shops (2 by 1 tiles, each with its own sign on the roof). A guest pays `fee`; what a shop does gets better with its level (b6b.ts), and the
+// weather matters a little: ice cream, slushies and juice sell more on a hot day, hot drinks and waffles more on a cold or rainy one.
+I('shop-slushy', 'food', 260, 'drink', { fee: 4, fx: { thirst: -50, happy: 6 }, spots: 2, time: 4, upkeep: 3, appeal: 1 });
+I('shop-icecream', 'food', 380, 'snack', { fee: 5, fx: { hunger: -15, thirst: -20, happy: 9 }, spots: 3, time: 4, stars: 1, upkeep: 4, appeal: 1 });
+I('shop-waffle', 'food', 420, 'food', { fee: 6, fx: { hunger: -40, happy: 8 }, spots: 3, time: 6, stars: 1, upkeep: 4, appeal: 1 });
+I('shop-hotdog', 'food', 300, 'food', { fee: 5, fx: { hunger: -45, thirst: 8, happy: 4 }, spots: 2, time: 5, upkeep: 3, appeal: 1 });
+I('shop-candyfloss', 'food', 280, 'snack', { fee: 3, fx: { hunger: -8, happy: 10 }, spots: 2, time: 4, upkeep: 3, appeal: 1 });
+I('shop-hotdrinks', 'food', 320, 'drink', { fee: 4, fx: { thirst: -40, energy: 10, happy: 6 }, spots: 2, time: 5, upkeep: 3, appeal: 1 });
+I('shop-juice', 'food', 300, 'drink', { fee: 4, fx: { thirst: -55, happy: 4 }, spots: 2, time: 4, upkeep: 3, appeal: 1 });
+I('shop-cupcake', 'food', 340, 'snack', { fee: 4, fx: { hunger: -20, happy: 8 }, spots: 2, time: 4, stars: 1, upkeep: 3, appeal: 1 });
+I('shop-pretzel', 'food', 260, 'food', { fee: 4, fx: { hunger: -30, happy: 4 }, spots: 2, time: 4, upkeep: 3, appeal: 1 });
+I('shop-toys', 'shops', 600, 'souvenir', { fee: 9, fx: { happy: 10 }, spots: 3, time: 5, stars: 1, upkeep: 5, appeal: 1 });
+
 /** Art that the zoo draws by itself and that is not for sale (the gate at the entrance). */
 export const ART_NOT_FOR_SALE: readonly string[] = ['entrance-gate'];
 

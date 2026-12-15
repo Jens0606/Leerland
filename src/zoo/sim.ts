@@ -3,6 +3,7 @@
 // bills are paid. Pure: `stepZoo(zoo, seconds)` changes the zoo and says what happened.
 // Nothing is ever lost: animals do not die, dollars never go below zero, and the staff just stop
 // working (a gentle strike) when the zoo cannot pay them.
+import { boostFor, weatherMult, weatherPull } from './b6b';
 import { ITEM, SHOW_LENGTH, SHOW_TIMES, canPerform, sizeOf, type Item } from './catalogue';
 import { speciesOf } from './data';
 import { costsPerDay, factsOf, guestsPerDay, ratingOf, starsOf, worthOf, type Facts } from './economy';
@@ -194,9 +195,9 @@ function findItem(zoo: Zoo, L: Layout, v: ZooVisitor, tags: readonly string[], u
     if (!def || !tags.includes(def.tag)) return;
     if (def.tag === 'show' && !showOn(zoo)) return;
     if (needFee && def.fee > v.money) return;
-    if ((used.get(item.id) ?? 0) >= def.spots + 2) return;
+    if ((used.get(item.id) ?? 0) >= def.spots + boostFor(item).spots + 2) return;
     if (!L.access.get(i)?.length) return;
-    cands.push({ item, def, d: Math.hypot(item.x - v.x, item.y - v.y) + rand(zoo) * 2, i });
+    cands.push({ item, def, d: Math.hypot(item.x - v.x, item.y - v.y) + rand(zoo) * 2 - weatherPull(zoo, item.kind), i });
   });
   cands.sort((a, b) => a.d - b.d);
   for (const c of cands.slice(0, 3)) {
@@ -386,7 +387,8 @@ function useItem(zoo: Zoo, v: ZooVisitor, itemId: number, ev: Ev[]): void {
     }
     return;
   }
-  const fee = def.id === TRAIN_ID ? trainFee(zoo) : def.fee ? Math.round(def.fee * (attended ? 1.2 : 1) * feeBonus(def.tag)) : 0;
+  const bst = boostFor(item);
+  const fee = def.id === TRAIN_ID ? trainFee(zoo) : def.fee ? Math.round(def.fee * (attended ? 1.2 : 1) * feeBonus(def.tag) * bst.fee * weatherMult(zoo, item.kind)) : 0;
   if (fee > v.money) {
     think(zoo, v, 'broke');
     return;
@@ -404,7 +406,7 @@ function useItem(zoo: Zoo, v: ZooVisitor, itemId: number, ev: Ev[]): void {
   if (fx.thirst) v.thirst = clamp(v.thirst + fx.thirst);
   if (fx.bladder) v.bladder = clamp(v.bladder + fx.bladder);
   if (fx.energy) v.energy = clamp(v.energy + fx.energy);
-  if (fx.happy) v.happy = clamp(v.happy + fx.happy * (attended ? 1.25 : 1));
+  if (fx.happy) v.happy = clamp(v.happy + fx.happy * bst.happy * (attended ? 1.25 : 1));
   if (def.tag === 'atm') {
     v.money += 40;
     v.seen.push('atm');
@@ -593,7 +595,7 @@ function updateVisitor(zoo: Zoo, L: Layout, v: ZooVisitor, dt: number, gm: numbe
     // a place may be full: queue, and give up after a while
     let others = 0;
     for (const o of zoo.visitors) if (o.id !== v.id && o.using && o.plan.type === 'item' && o.plan.id === p.id) others++;
-    if (others >= def.spots) {
+    if (others >= def.spots + boostFor(item!).spots) {
       v.waitFor = def.tag;
       v.wait += 1;
       v.busy = 1;
@@ -613,7 +615,7 @@ function updateVisitor(zoo: Zoo, L: Layout, v: ZooVisitor, dt: number, gm: numbe
     v.waitFor = '';
     v.using = true;
     const shw = def.tag === 'show' ? showOn(zoo) : null;
-    v.busy = shw ? Math.max(5, shw.left * 0.625) + between(zoo, 0, 3) : def.time * between(zoo, 0.8, 1.2) * (!zoo.strike && zoo.staff.some((s) => s.kind === 'attendant' && Math.hypot(s.x - item!.x, s.y - item!.y) < 4) ? 0.7 : 1);
+    v.busy = shw ? Math.max(5, shw.left * 0.625) + between(zoo, 0, 3) : def.time * boostFor(item!).time * between(zoo, 0.8, 1.2) * (!zoo.strike && zoo.staff.some((s) => s.kind === 'attendant' && Math.hypot(s.x - item!.x, s.y - item!.y) < 4) ? 0.7 : 1);
     if (!shw && ROOFED.includes(def.tag) && isRainy(zoo)) v.busy *= RAIN_STAY; // waiting for the rain to ease
     return false;
   }
