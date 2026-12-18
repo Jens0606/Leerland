@@ -2,11 +2,11 @@
 // it drawn from the back to the front, the little signs above things that need
 // something, and the shadows and outlines that show what is chosen. Also the
 // other way round: what is under a finger.
-import { GOOD, GROWING_PIC, KIND, PLOT, type Kind } from './catalogue';
+import { KIND, PLOT, type Kind } from './catalogue';
 import { animal, hasLook, hive, person, shadowOf, type Pose } from './creatures';
 import { fromScreen, toIso, toScreen, visible, type Cam, type Size } from './iso';
 import { key, nodeAt, plotOf, plotsForSale, strength, type NodeKind } from './land';
-import { growing, minutesLeft, thirst, type Farm, type Placed } from './logic';
+import type { Farm, Placed } from './logic';
 import type { Piece } from './pens';
 import { P, ground, poly, shadow, sprite, stroke } from './paint';
 import { field, fence, fruitTree, groundTile, plotEdge, thing, wild } from './scenery';
@@ -407,25 +407,7 @@ export function render(ctx: CanvasRenderingContext2D, s: SceneState): void {
     ctx.restore();
   }
 
-  // signs above the things that wait for something (the small ones only when close enough to read)
-  const close = cam.zoom >= 0.6;
-  for (const d of list) {
-    if (d.hit.type === 'item') {
-      const item = s.farm.items.find((q) => q.id === (d.hit as { id: number }).id);
-      if (!item) continue;
-      const k = KIND.get(item.kind)!;
-      const m = s.movers.get(item.id);
-      const [bx, by] = P((m ? m.x : item.x) + k.w / 2, (m ? m.y : item.y) + k.h / 2);
-      if (k.field || k.fruit) {
-        const need = thirst(item);
-        if (need >= 0 && growing(item)) bubble(ctx, bx, by - (k.fruit ? 66 : 38), GROWING_PIC, s.t, close ? minutesLeft(growing(item)) : undefined);
-        else if (need === 0) bubble(ctx, bx, by - (k.fruit ? 66 : 38), GOOD.get(k.field ? item.crop! : k.fruit!)!.pic, s.t);
-        else if (need > 0 && close) bubble(ctx, bx, by - (k.fruit ? 66 : 38), 'droplet', s.t, String(need));
-        else if (need < 0 && k.field && !s.selected && close) bubble(ctx, bx, by - 34, 'seedling', s.t);
-      } else if (k.makes && item.ready) bubble(ctx, bx, by - 48, GOOD.get(k.makes)!.pic, s.t);
-      else if (close && k.makes && k.eats && !item.ready) bubble(ctx, bx, by - 48, GOOD.get(k.eats)!.pic, s.t, '?');
-    }
-  }
+  // (the signs over the things that wait for something are buttons on the page, see pins.ts)
   for (const w of s.farm.workers) {
     const run = s.runs.get(w.id);
     if (!run?.reason || run.task) continue;

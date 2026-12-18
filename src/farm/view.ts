@@ -31,6 +31,12 @@ import { loadFarm, playContext, saveFarm } from './store';
 import { catchUp, newRun, stepWorker, wander, STROKE, type Run } from './workers';
 import { whenPictureLoads } from './paint';
 import { MINE_LEVEL } from './mine';
+import { BUILDING_MAX, buildingLevel, extraOf, isUpgradable, rainAt, roomAt } from './blevels';
+import { canUpgradeBuilding, nextBuildingLevel, upgradeBuilding } from './upgrade-building';
+import { pinsFor, tappable, visiblePins, type Pin } from './pins';
+import { currentStep, showSteps, stepTarget, stepsOf } from './firststeps';
+import { fly, flights } from './fly';
+import './farm-polish.css';
 
 type Mode =
   | { type: 'play' }
@@ -85,11 +91,14 @@ export async function farmScreen(): Promise<Screen> {
   // ----- the frame -----
 
   const levelChip = button('pill farm-chip level-chip', () => album());
-  const waterChip = button('pill farm-chip water-chip', () => void say(t('farmJobsHint')));
+  const waterChip = button('pill farm-chip water-chip', () => jobs());
   const starChip = h('span', { class: 'farm-stars' });
   const mats = h('div', { class: 'farm-mats' });
   const canvas = h('canvas', { class: 'farm-canvas', 'aria-label': t('farmTitle') });
-  const stage = h('div', { class: 'farm-stage' }, canvas);
+  const pinsLayer = h('div', { class: 'farm-pins' });
+  const flyLayer = h('div', { class: 'farm-fly-layer' });
+  const steps = h('div', { class: 'farm-steps', hidden: true });
+  const stage = h('div', { class: 'farm-stage' }, canvas, pinsLayer, steps);
   const actions = h('div', { class: 'farm-actions', hidden: true });
   const modeBar = h('div', { class: 'farm-modebar', hidden: true });
   const tools = h('nav', { class: 'farm-tools' });
@@ -109,7 +118,7 @@ export async function farmScreen(): Promise<Screen> {
   }
   const el = h('main', { class: 'screen farm' },
     topBar({ title: t('farmTitle'), say: t('farmTitle'), right: [levelChip, waterChip, starChip] }),
-    mats, stage, modeBar, tools, toasts,
+    mats, stage, modeBar, tools, toasts, flyLayer,
   );
 
   // ----- the picture -----
@@ -165,6 +174,159 @@ export async function farmScreen(): Promise<Screen> {
     sfx('tap');
   }
 
+  // ----- signs over what wants something (real buttons on top of the picture) -----
+
+  const pinEls = new Map<string, HTMLButtonElement>();
+  let pinSig = '';
+  let pinAt = 0;
+
+  /** Where, on the page, the sign of something stands (the animal's own walking spot when it walks). */
+  function itemScreen(item: Placed, up = 0): { x: number; y: number } {
+    const k = kind(item.kind);
+    const m = scene.movers.get(item.id);
+    const s = toScreen(cam, size, (m && (k.size || k.eats) ? m.x : item.x) + k.w / 2, (m && (k.size || k.eats) ? m.y : item.y) + k.h / 2);
+    const r = canvas.getBoundingClientRect();
+    return { x: r.left + s.x, y: r.top + s.y - up * cam.zoom };
+  }
+
+  function pinButton(p: Pin): HTMLButtonElement {
+    const live = tappable(p);
+    const b = h('button', { class: `farm-pin pin-${p.kind}`, type: 'button', 'data-pin': p.kind, 'data-item': p.id, tabindex: live ? 0 : -1, 'aria-hidden': live ? null : 'true' },
+      h('span', { class: 'pin-in' }, pic(p.pic), p.text ? h('b', { class: 'pin-text' }, p.text) : null));
+    if (live) {
+      // A finger that goes down on a sign is a finger on the picture: it may be the start of a pinch or a drag, so the picture is told
+      // (and keeps the finger); if it lifts without moving, the picture calls pinTap for the sign under it.
+      b.addEventListener('pointerdown', (e) => {
+        canvas.dispatchEvent(new PointerEvent('pointerdown', { pointerId: e.pointerId, pointerType: e.pointerType, isPrimary: e.isPrimary, clientX: e.clientX, clientY: e.clientY, bubbles: true }));
+      });
+      // (a key press on a sign, for those who use one)
+      b.addEventListener('click', (e) => {
+        if (e.detail === 0) pinTap(p.id);
+      });
+    }
+    return b;
+  }
+
+  function pinTap(id: number): void {
+    const item = farm.items.find((i) => i.id === id);
+    if (!item || mode.type !== 'play') return;
+    sfx('tap');
+    scene.selected = { type: 'item', id: item.id } satisfies Sel;
+    showActions();
+    void onItem(item);
+  }
+
+  /** The sign (if any) under a page position. */
+  function pinUnder(x: number, y: number): number | null {
+    let best: { id: number; d: number } | null = null;
+    for (const p of pinList) {
+      const el2 = pinEls.get(p.key);
+      if (!el2 || !tappable(p) || pinsLayer.hidden || el2.style.visibility === 'hidden') continue;
+      const r = el2.getBoundingClientRect();
+      if (x < r.left || x > r.right || y < r.top || y > r.bottom) continue;
+      const d = Math.hypot(x - (r.left + r.width / 2), y - (r.top + r.height / 2));
+      if (!best || d < best.d) best = { id: p.id, d };
+    }
+    return best?.id ?? null;
+  }
+
+  /** Puts the signs where they belong: made when something starts to want, moved with the picture, taken away when it is done. */
+  function syncPins(): void {
+    const show = mode.type === 'play' && !open;
+    pinsLayer.hidden = !show;
+    if (!show) return;
+    const t0 = performance.now();
+    if (t0 - pinAt > 150) {
+      pinAt = t0;
+      const want = visiblePins(pinsFor(farm), cam.zoom);
+      const sig = want.map((p) => `${p.key}${p.text ?? ''}`).join('|');
+      if (sig !== pinSig) {
+        pinSig = sig;
+        const keep = new Set(want.map((p) => p.key));
+        for (const [k, el2] of pinEls) {
+          if (!keep.has(k)) {
+            el2.remove();
+            pinEls.delete(k);
+          }
+        }
+        for (const p of want) {
+          let el2 = pinEls.get(p.key);
+          if (!el2) {
+            el2 = pinButton(p);
+            pinEls.set(p.key, el2);
+            pinsLayer.append(el2);
+          } else {
+            const txt = el2.querySelector('.pin-text');
+            if (txt && p.text) txt.textContent = p.text;
+          }
+        }
+        pinList = want;
+        // the step to do now pulses
+        markStep();
+      }
+    }
+    const r = canvas.getBoundingClientRect();
+    const sr = stage.getBoundingClientRect();
+    for (const p of pinList) {
+      const el2 = pinEls.get(p.key);
+      const item = farm.items.find((i) => i.id === p.id);
+      if (!el2 || !item) continue;
+      const at = itemScreen(item, p.up);
+      const x = at.x - sr.left;
+      const y = at.y - sr.top;
+      const inside = x > -30 && y > -30 && x < r.width + 30 && y < r.height + 30;
+      el2.style.visibility = inside ? '' : 'hidden';
+      el2.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px)`;
+    }
+  }
+  let pinList: Pin[] = [];
+
+  // ----- the first steps, in pictures -----
+
+  function markStep(): void {
+    const cur = showSteps(farm, farmLevel(farm)) ? currentStep(farm) : null;
+    const target = cur ? stepTarget(farm, cur.id) : null;
+    for (const [k2, el2] of pinEls) {
+      const p = pinList.find((q) => q.key === k2);
+      el2.classList.toggle('pin-next', Boolean(p && target !== null && p.id === target && tappable(p)));
+    }
+  }
+
+  function stepsBar(): void {
+    const on = showSteps(farm, farmLevel(farm)) && mode.type === 'play';
+    steps.hidden = !on;
+    if (!on) return void steps.replaceChildren();
+    const cur = currentStep(farm);
+    steps.replaceChildren(...stepsOf(farm).map((st, n) => {
+      const b = button(`farm-step ${st.done ? 'done' : st.id === cur?.id ? 'now' : ''}`.trim(), () => {
+        const target = stepTarget(farm, st.id);
+        const item = farm.items.find((i) => i.id === target);
+        if (item) lookAt(item);
+      }, pic(st.pic), st.done ? icon('check', 'step-check') : h('span', { class: 'step-n' }, String(n + 1)));
+      b.dataset.step = st.id;
+      b.dataset.done = String(st.done);
+      b.setAttribute('aria-label', st.id);
+      return b;
+    }));
+    markStep();
+  }
+
+  /** Moves the picture so that something is in the middle. */
+  function lookAt(item: Placed): void {
+    const k = kind(item.kind);
+    const c = toScreen({ x: 0, y: 0, zoom: 1 }, { w: 0, h: 0 }, item.x + k.w / 2, item.y + k.h / 2);
+    cam = { x: c.x, y: c.y - 30, zoom: Math.max(cam.zoom, 0.9) };
+    sfx('tap');
+  }
+
+  /** Things picked up fly to where they are kept (and the points to the level). */
+  function flyGain(item: Placed, gain: Gain): void {
+    const from = itemScreen(item, 30);
+    const n = Math.min(gain.count, 4);
+    for (let i = 0; i < n; i++) fly(flyLayer, GOOD.get(gain.good)!.pic, { x: from.x + (i - (n - 1) / 2) * 14, y: from.y }, tools.querySelector('[data-tool="store"]'), i * 90, i === 0 && gain.count > 1 ? `×${gain.count}` : undefined);
+    if (gain.xp > 0) fly(flyLayer, 'glowing-star', from, levelChip, 160);
+  }
+
   // ----- little shows -----
 
   const pop = (id: number | string) => scene.bump.set(String(id), 0.6);
@@ -217,12 +379,13 @@ export async function farmScreen(): Promise<Screen> {
 
   function bars(): void {
     const lv = levelOf(farm.xp);
-    levelChip.replaceChildren(pic('glowing-star'), h('span', { class: 'chip-text' }, `${t('farmLevel')} ${lv.level}`),
+    levelChip.replaceChildren(pic('glowing-star'), h('span', { class: 'chip-text' }, h('span', { class: 'lv-word' }, `${t('farmLevel')} `), String(lv.level)),
       h('span', { class: 'xp-bar' }, h('span', { class: 'xp-fill', style: `width:${lv.need ? Math.round((100 * lv.into) / lv.need) : 100}%` })));
     levelChip.dataset.level = String(lv.level);
     waterChip.replaceChildren(pic('droplet'), h('span', { class: 'chip-text' }, String(farm.water)));
     waterChip.dataset.water = String(farm.water);
     starChip.replaceChildren(walletBadge(p));
+    el.dataset.mode = mode.type;
     scene.stars = coins('building');
     scene.landPrice = plotCost(farm);
 
@@ -314,6 +477,7 @@ export async function farmScreen(): Promise<Screen> {
     tool('store', 'basket', 'farmStore', storeRoomPanel);
     tool('album', 'open-book', 'farmAlbum', album);
     showActions();
+    stepsBar();
   }
 
   function cancelButton(): HTMLButtonElement {
@@ -794,8 +958,78 @@ export async function farmScreen(): Promise<Screen> {
     panel('kitchen-panel', 'farmKitchen', t('farmKitchen'), list);
   }
 
+  // ----- levels of the buildings -----
+
+  /** Five stars in a row: as many lit as the level. */
+  function pips(lvl: number, cls = ''): HTMLElement {
+    const row = h('span', { class: `pips ${cls}`.trim(), 'data-level': lvl });
+    for (let i = 1; i <= BUILDING_MAX; i++) row.append(h('span', { class: i <= lvl ? 'pip on' : 'pip' }, '★'));
+    return row;
+  }
+
+  /** What a building does at a level, as a picture and a number: more eggs, more crops, more room, more water. */
+  function effectAt(item: Placed, lvl: number): { pic: string; text: string } {
+    const k = kind(item.kind);
+    if (item.kind === 'barn') return { pic: 'egg', text: `+${extraOf(lvl)}` };
+    if (item.kind === 'silo') return { pic: 'carrot', text: `+${extraOf(lvl)}` };
+    if (k.room) return { pic: 'basket', text: String(roomAt(k.room, lvl)) };
+    return { pic: 'droplet', text: `+${rainAt(k.rain ?? 0, lvl)}` };
+  }
+
+  /** The building's own card: its level, what the next level gives, and the button that raises it. */
+  function buildingCard(item: Placed): HTMLElement {
+    const k = kind(item.kind);
+    const lvl = buildingLevel(item);
+    const next = nextBuildingLevel(item);
+    const check = canUpgradeBuilding(farm, item, coins('building'));
+    const now = effectAt(item, lvl);
+    const effect = h('span', { class: 'bld-effect' }, h('span', { class: 'bld-now', 'data-text': now.text }, pic(now.pic), now.text));
+    if (next) {
+      const after = effectAt(item, next.lvl);
+      effect.append(pic('right-arrow', 'row-arrow'), h('span', { class: 'bld-next', 'data-text': after.text }, pic(after.pic), after.text));
+    }
+    const card = h('div', { class: 'building-card', 'data-kind': item.kind, 'data-lvl': lvl },
+      h('span', { class: 'bld-head' }, farmPic(k.pic, 'bld-pic'), h('span', { class: 'bld-name' }, nameOf(k)), pips(lvl)), effect);
+    if (next) {
+      const need = kind(item.kind).level + 4 * lvl;
+      const go = button(`pill act upgrade-building ${check === 'ok' ? 'primary' : 'dim'}`, async () => {
+        const again = canUpgradeBuilding(farm, item, coins('building'));
+        if (again === 'farm') return void say(t('farmWorkerLater'));
+        if (again === 'stars') return void say(t('farmNoStars'));
+        if (again === 'mats') return void say(t('farmNoMats'));
+        if (again !== 'ok') return;
+        const price = next.stars;
+        upgradeBuilding(farm, item.id);
+        await spend(price, 'building');
+        dirty = true;
+        await save();
+        sfx('win');
+        floatItem(item, undefined, UPGRADE_PIC);
+        pop(item.id);
+        bars();
+        celebrate();
+        if (kind(item.kind).room || item.kind === 'barn' || item.kind === 'silo') storeRoomPanel(item);
+        else buildingPanel(item);
+      }, check === 'farm' ? pic('locked') : pic(UPGRADE_PIC),
+      check === 'farm' ? h('span', { class: 'price locked' }, `${t('farmLevel')} ${need}`) : costRow(next.cost, next.stars, 'building'));
+      go.dataset.action = 'upgrade-building';
+      go.dataset.check = check;
+      go.dataset.item = String(item.id);
+      card.append(go);
+    } else card.append(h('span', { class: 'bld-top' }, icon('check'), pips(BUILDING_MAX, 'full')));
+    return card;
+  }
+
+  /** A building that only gives water (well, wind pump, dam): a panel with its card. */
+  function buildingPanel(item: Placed): void {
+    const k = kind(item.kind);
+    panel('building-panel', 'farmTitle', [nameOf(k), ...(k.note ? [t(k.note)] : [])], buildingCard(item));
+    const h2 = open?.el.querySelector('h2');
+    if (h2) h2.textContent = nameOf(k);
+  }
+
   /** The store room: materials (with the workshops that make planks and bricks), and goods. */
-  function storeRoomPanel(): void {
+  function storeRoomPanel(owner?: Placed): void {
     const room = storeRoom(farm);
     const matGrid = h('div', { class: 'card-grid mats' });
     for (const m of MATS) {
@@ -832,7 +1066,7 @@ export async function farmScreen(): Promise<Screen> {
       grid.append(card);
     }
     const empty = grid.children.length === 0;
-    panel('store-panel', 'farmStore', t('farmStore'), h('div', { class: 'store-body' }, matGrid, works.children.length ? works : null, empty ? h('p', { class: 'panel-empty' }, t('farmEmptyStore')) : grid));
+    panel('store-panel', 'farmStore', t('farmStore'), h('div', { class: 'store-body' }, owner && isUpgradable(owner.kind) ? buildingCard(owner) : null, matGrid, works.children.length ? works : null, empty ? h('p', { class: 'panel-empty' }, t('farmEmptyStore')) : grid));
   }
 
   // ----- workers -----
@@ -882,7 +1116,7 @@ export async function farmScreen(): Promise<Screen> {
       const state2 = run?.reason === 'full' ? 'package' : run?.reason === 'dry' ? 'droplet' : run?.reason === 'nothing' ? 'zzz' : null;
       const lvl = w.lvl ?? 1;
       const up = canUpgrade(farm, w, coins('building'));
-      const label = h('span', { class: 'team-level', 'data-level': lvl }, `${t('farmLevel')} ${lvl}`);
+      const label = h('span', { class: 'team-level', 'data-level': lvl, 'aria-label': `${t('farmLevel')} ${lvl}` }, pips(lvl));
       const better = up === 'top'
         ? null
         : button(`pill act upgrade ${up}`, async () => {
@@ -899,7 +1133,7 @@ export async function farmScreen(): Promise<Screen> {
           bars();
           floatAt(w.x, w.y, undefined, UPGRADE_PIC);
           workersPanel();
-        }, pic(up === 'farm' ? 'locked' : UPGRADE_PIC), h('span', { class: `price ${up === 'stars' ? 'short' : ''}`.trim(), 'data-price': upgradePrice(lvl) }, up === 'farm' ? '' : String(upgradePrice(lvl))));
+        }, pic(up === 'farm' ? 'locked' : UPGRADE_PIC), h('span', { class: `price ${up === 'stars' ? 'short' : ''}`.trim(), 'data-price': upgradePrice(lvl) }, up === 'farm' ? `${t('farmLevel')} ${6 * lvl}` : String(upgradePrice(lvl))));
       if (better) {
         better.dataset.action = 'upgrade';
         better.dataset.check = up;
@@ -1044,6 +1278,7 @@ export async function farmScreen(): Promise<Screen> {
         await save();
         sfx('star');
         gained(item, gain);
+        flyGain(item, gain);
         pop(item.id);
         bars();
         celebrate();
@@ -1065,6 +1300,7 @@ export async function farmScreen(): Promise<Screen> {
         await save();
         sfx('star');
         gained(item, gain);
+        flyGain(item, gain);
         pop(item.id);
         bars();
         celebrate();
@@ -1100,7 +1336,10 @@ export async function farmScreen(): Promise<Screen> {
       pop(item.id);
       for (const { id, gain } of work.harvested) {
         const it = farm.items.find((q) => q.id === id);
-        if (it) gained(it, gain);
+        if (it) {
+          gained(it, gain);
+          flyGain(it, gain);
+        }
       }
       for (const id of work.watered) {
         const it = farm.items.find((q) => q.id === id);
@@ -1112,7 +1351,8 @@ export async function farmScreen(): Promise<Screen> {
     }
     if (k.id === 'truck' && farmLevel(farm) >= ORDERS_LEVEL) return orders();
     if (k.id === 'oven') return kitchen();
-    if (k.room || k.works || k.id === 'barn' || k.id === 'silo') return storeRoomPanel();
+    if (k.room || k.works || k.id === 'barn' || k.id === 'silo') return storeRoomPanel(item);
+    if (isUpgradable(k.id)) return buildingPanel(item);
     pop(item.id);
     void say(k.note ? [nameOf(k), t(k.note)] : nameOf(k));
   }
@@ -1250,7 +1490,11 @@ export async function farmScreen(): Promise<Screen> {
         bars();
         return;
       }
-      if (!was) tap(pt.x, pt.y);
+      if (!was) {
+        const onPin = pinUnder(e.clientX, e.clientY);
+        if (onPin !== null) pinTap(onPin);
+        else tap(pt.x, pt.y);
+      }
     }
   };
   canvas.addEventListener('pointerup', lift);
@@ -1373,6 +1617,7 @@ export async function farmScreen(): Promise<Screen> {
     }
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
     render(g, scene);
+    syncPins();
   }
   whenPictureLoads(() => undefined);
 
@@ -1424,6 +1669,10 @@ export async function farmScreen(): Promise<Screen> {
     landPrice: plotCost(farm),
     forSale: plotsForSale(farm),
     away,
+    pins: pinList.map((p) => ({ key: p.key, id: p.id, kind: p.kind })),
+    flights: { ...flights },
+    steps: stepsOf(farm).map((st) => ({ id: st.id, done: st.done })),
+    stepsShown: !steps.hidden,
   });
   /** For the automatic tests: where a tile is on the screen (page pixels), and a way to let time pass faster. */
   hook().farmApi = {

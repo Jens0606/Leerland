@@ -4,6 +4,7 @@ import {
   CROP, CROPS, FIELD_PRICE_MAX, FIELD_PRICE_STEP, GOOD, KIND, KINDS, MAT, MAX_LEVEL, MEDALS, ORDERS_LEVEL, RECIPE, RECIPES,
   STORE_BASE, WORKER, WORKER_MAX, WORKER_PACE, WORKS, kind, plotPrice, pointsFor, upgradePrice, workerCap, workerPrice, type Cost, type Job2, type Kind, type Mat, type Medal, type StatKey,
 } from './catalogue';
+import { buildingLevel, extraOf, isUpgradable, rainAt, roomAt } from './blevels';
 import { key, nextPlot, nodeAt, plotOrigin, plotsForSale, tileOwned } from './land';
 import { mendMine, type Mine } from './mine-data';
 import { animalFits, fenceCanGo, fenceCost, homeless, isFence, pensOf, type Piece } from './pens';
@@ -24,6 +25,8 @@ export interface Placed {
   ready?: boolean;
   /** a field or fruit tree that was watered: the time (ms) when it has grown enough to water again, or to harvest */
   until?: number;
+  /** a barn, silo, storehouse, warehouse or water maker: 1 to 5 (missing = 1) */
+  lvl?: number;
 }
 
 export interface Want {
@@ -232,7 +235,7 @@ export function house(farm: Farm): Kind {
 
 /** How much of each material the farm can keep. */
 export function storeRoom(farm: Farm): number {
-  return STORE_BASE + farm.items.reduce((n, i) => n + (kind(i.kind).room ?? 0), 0);
+  return STORE_BASE + farm.items.reduce((n, i) => n + roomAt(kind(i.kind).room ?? 0, buildingLevel(i)), 0);
 }
 
 export const matCount = (farm: Farm, m: string): number => farm.mats[m] ?? 0;
@@ -541,8 +544,13 @@ function growStep(item: Placed): number {
 
 /** Milliseconds left until a watered plant has grown (0 = it has). */
 export function growing(item: Placed, now = Date.now()): number {
-  return item.until && item.until > now ? item.until - now : 0;
+  if (!(item.until && item.until > now)) return 0;
+  // a clock that was put forward and back again must not leave a plant growing for days
+  return Math.min(item.until - now, MOST_GROW_MS);
 }
+
+/** The longest a plant ever grows between two waterings (the slowest crop, with a margin). */
+const MOST_GROW_MS = Math.round(growMinutes(40) * 60_000);
 
 /** "3 min" or "40 s": how long a growing plant still needs */
 export function minutesLeft(ms: number): string {
@@ -593,7 +601,7 @@ export function harvest(farm: Farm, id: number, now = Date.now()): Gain | null {
   if (!item || thirst(item) !== 0 || growing(item, now)) return null;
   delete item.until;
   const k = kind(item.kind);
-  const bonus = has(farm, 'silo') ? 1 : 0;
+  const bonus = bonusOf(farm, 'silo');
   let gain: Gain;
   if (k.field) {
     const crop = CROP.get(item.crop!)!;
@@ -637,11 +645,17 @@ export function collect(farm: Farm, id: number): Gain | null {
   const k = item && kind(item.kind);
   if (!item || !k?.makes || !item.ready) return null;
   item.ready = false;
-  const gain: Gain = { good: k.makes, count: 1 + (has(farm, 'barn') ? 1 : 0), xp: k.xp ?? 1 };
+  const gain: Gain = { good: k.makes, count: 1 + bonusOf(farm, 'barn'), xp: k.xp ?? 1 };
   farm.goods[gain.good] = (farm.goods[gain.good] ?? 0) + gain.count;
   farm.xp += gain.xp;
   farm.stats.produce++;
   return gain;
+}
+
+/** What the barn (more when collecting) or the silo (more when harvesting) adds: 0 when the farm has none. */
+export function bonusOf(farm: Farm, which: 'barn' | 'silo'): number {
+  const mine = farm.items.filter((i) => i.kind === which);
+  return mine.length ? extraOf(Math.max(...mine.map(buildingLevel))) : 0;
 }
 
 // ----- the tractor -----
@@ -807,7 +821,10 @@ export interface RoundDone {
 export const ROUND_WATER = 2;
 
 export function rain(farm: Farm): number {
-  return KINDS.filter((k) => k.rain && farm.items.some((i) => i.kind === k.id)).reduce((sum, k) => sum + (k.rain ?? 0), 0);
+  return KINDS.filter((k) => k.rain && farm.items.some((i) => i.kind === k.id)).reduce((sum, k) => {
+    const lvl = isUpgradable(k.id) ? Math.max(...farm.items.filter((i) => i.kind === k.id).map(buildingLevel)) : 1;
+    return sum + rainAt(k.rain ?? 0, lvl);
+  }, 0);
 }
 
 /** A round of a learning game is finished: the farm gets water and points, and the jobs move on. */
