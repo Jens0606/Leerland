@@ -98,7 +98,8 @@ export function oopsCard(detail: string, opts: { dismiss?: () => void } = {}): H
 /** A whole screen showing the card (when a screen could not be made). */
 export function oopsScreen(e: unknown): HTMLElement {
   noteProblem(e);
-  return h('main', { class: 'screen oops-screen' }, oopsCard(messageOf(e)));
+  // (a div: if making a <main> is what failed, this must still work)
+  return h('div', { class: 'screen oops-screen', role: 'main' }, oopsCard(messageOf(e)));
 }
 
 function showOverlay(e: unknown): void {
@@ -144,8 +145,8 @@ function onProblem(e: unknown, fatalLooking: boolean): void {
   lastMessage = message;
   lastAt = now;
   noteProblem(e);
-  burst = [...burst.filter((t) => now - t < 8000), now];
   // an exception stops what the child was doing; a promise that failed usually does not, unless it keeps happening
+  if (!fatalLooking) burst = [...burst.filter((t) => now - t < 8000), now];
   if (fatalLooking || burst.length >= 3) showOverlay(e);
 }
 
