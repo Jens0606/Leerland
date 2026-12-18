@@ -122,6 +122,11 @@ export function sanitizeSettings(raw: unknown, defaults: Settings): Settings {
     out.pinHash = raw.pinHash;
     out.pinSalt = raw.pinSalt;
   }
+  if (typeof raw.recoveryHash === 'string' && typeof raw.recoverySalt === 'string' && raw.recoveryHash && raw.recoverySalt) {
+    out.recoveryHash = raw.recoveryHash;
+    out.recoverySalt = raw.recoverySalt;
+    if (typeof raw.recoveryShow === 'string' && raw.recoveryShow) out.recoveryShow = raw.recoveryShow;
+  }
   return out;
 }
 

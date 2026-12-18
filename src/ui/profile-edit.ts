@@ -3,6 +3,7 @@
 // and it is for a parent.
 import { reloadProfiles, state } from '../app';
 import { word } from '../content/words';
+import { takeSnapshot } from '../backup';
 import { deleteProfile, newProfileId, saveProfile, type Profile } from '../db';
 import { AVATARS, lang, ui, type Avatar } from '../i18n';
 import { button, h, pic } from './dom';
@@ -114,6 +115,7 @@ export function editProfile(existing?: Profile): Promise<Profile | null> {
             h('div', { class: 'dialog-actions' },
               button('plain', () => ask.close(), ui('cancel')),
               button('danger', async () => {
+                await takeSnapshot('before-remove').catch(() => undefined);
                 await deleteProfile(existing.id);
                 await reloadProfiles();
                 ask.close();

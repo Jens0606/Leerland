@@ -356,3 +356,26 @@ export async function restoreSnapshot(id: string): Promise<RestoreReport | null>
   const p = await readSnapshot(id);
   return p.ok ? restoreBackup(p.data) : null;
 }
+
+// ----- resetting one game for one child -----
+
+/** Erases a child's levels, progress rows and rounds in one game. Stars and points already earned stay. A copy is taken first. */
+export async function resetGameProgress(profileId: string, game: string): Promise<void> {
+  await takeSnapshot('before-reset').catch(() => undefined);
+  const d = await rawDb();
+  const tx = d.transaction(['progress', 'rounds', 'kv'], 'readwrite');
+  for (const store of ['progress', 'rounds'] as const) {
+    let cursor = await tx.objectStore(store).index('byProfile').openCursor(profileId);
+    while (cursor) {
+      if ((cursor.value as { game?: unknown }).game === game) await cursor.delete();
+      cursor = await cursor.continue();
+    }
+  }
+  const key = `levels:${profileId}`;
+  const levels = cleanKv(key, await tx.objectStore('kv').get(key));
+  if (isObject(levels)) {
+    const kept = Object.fromEntries(Object.entries(levels).filter(([k]) => !k.startsWith(`${game}:`)));
+    await tx.objectStore('kv').put(kept, key);
+  }
+  await tx.done;
+}

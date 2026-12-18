@@ -2741,3 +2741,25 @@ img.pic.deep-q-pic { width: clamp(4.5rem, 14vh, 8rem); height: clamp(4.5rem, 14v
 .oops-detail summary { cursor: pointer; min-height: 2.75rem; display: flex; align-items: center; }
 .oops-detail p { word-break: break-word; }
 .crash-banner { position: fixed; left: 0.6rem; right: 0.6rem; bottom: calc(0.6rem + env(safe-area-inset-bottom, 0px)); z-index: 9998; display: flex; gap: 0.6rem; align-items: center; justify-content: space-between; background: #fff1d0; border: 0.15rem solid var(--oops); border-radius: 1rem; padding: 0.6rem 0.9rem; font-size: 0.95rem; }
+
+/* ----- backup, copies, recovery (src/ui/data-card.ts) ----- */
+.data-actions { display: flex; flex-wrap: wrap; gap: 0.6rem; margin: 0.4rem 0; }
+.data-actions .btn { flex: 1 1 12rem; min-height: 2.9rem; }
+.data-status { min-height: 1.2em; font-weight: 700; color: var(--leaf-dark); }
+.backup-last { font-weight: 700; }
+.snap-row { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; justify-content: space-between; padding: 0.35rem 0; border-top: 1px solid var(--line); font-size: 0.92rem; }
+.snap-row .btn { min-height: 2.75rem; }
+.recovery-card { border: 0.2rem solid var(--sun); background: var(--sun-pale); }
+.recovery-code { font-size: 2rem; font-weight: 800; letter-spacing: 0.15em; text-align: center; user-select: all; }
+.damage-card { border: 0.2rem solid var(--oops); }
+.reset-row { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0.4rem 0; }
+.reset-row select, .restore-paste, .recovery-input { min-height: 2.75rem; font: inherit; padding: 0.4rem 0.6rem; border-radius: 0.8rem; border: 0.12rem solid var(--line); background: #fff; color: var(--ink); }
+.reset-row select { flex: 1 1 9rem; }
+.restore-paste, .recovery-input { width: 100%; box-sizing: border-box; }
+.restore-file { min-height: 2.75rem; max-width: 100%; }
+.problem-list { font-size: 0.8rem; word-break: break-word; padding-left: 1.1rem; }
+.release-notes { white-space: pre-wrap; font-size: 0.9rem; }
+.update-check { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
+.update-check .btn { min-height: 2.75rem; }
+.forgot-pin { min-height: 2.75rem; }
+.recovery-nocode summary { min-height: 2.75rem; display: flex; align-items: center; cursor: pointer; }

@@ -55,6 +55,10 @@ export interface Settings {
   readAnswers?: 'always' | 'young' | 'off';
   pinHash?: string;
   pinSalt?: string;
+  /** the recovery code for a forgotten PIN: only a hash is kept; `recoveryShow` holds the code until the parent has written it down */
+  recoveryHash?: string;
+  recoverySalt?: string;
+  recoveryShow?: string;
 }
 
 export const DEFAULT_SETTINGS: Settings = { lang: 'af', voice: true, sfx: true, timers: true, music: true };

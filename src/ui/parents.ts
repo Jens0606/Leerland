@@ -17,6 +17,7 @@ import { pinChooser, pinGate } from './pinpad';
 import { voiceSpeedPicker } from './voice-speed';
 import { speedFor } from '../voice/speed';
 import { editProfile } from './profile-edit';
+import { dataCards, updateCheck } from './data-card';
 import { APK_URL, checkForUpdate, currentVersion, loadKnown, newerVersion, type Known } from './update';
 
 function toggle(name: string, label: string, on: boolean, onChange: (on: boolean) => void, hint?: string): HTMLElement {
@@ -54,6 +55,7 @@ function updateCard(): HTMLElement {
     el.replaceChildren(
       h('h2', {}, ui('updateTitle', { v: `1.0.${newer}` })),
       h('p', {}, ui('updateText', { v: `1.0.${current}` })),
+      ...(known?.notes ? [h('details', { class: 'release-notes-box' }, h('summary', {}, ui('whatsNew')), h('p', { class: 'release-notes' }, known.notes))] : []),
       h('a', { class: 'btn primary', href: APK_URL, target: '_blank', rel: 'noopener' }, ui('updateGet')),
     );
     el.hidden = false;
@@ -167,6 +169,7 @@ export function parentsScreen(): Screen {
         b.dataset.action = 'all-tasks';
         return h('section', { class: 'card' }, b);
       })(),
+      ...dataCards(),
       testCard,
       h('section', { class: 'card' },
         h('h2', {}, ui('sound')),
@@ -184,6 +187,7 @@ export function parentsScreen(): Screen {
         h('h2', {}, ui('about')),
         h('p', {}, ui('aboutPrivacy')),
         h('p', { class: 'version' }, `Leerland ${isApp ? ui('appKind') : ui('webKind')} · ${ui('version')} ${version}`),
+        updateCheck(),
         isApp ? null : h('a', { class: 'btn plain', href: APK_URL, target: '_blank', rel: 'noopener' }, ui('getApp')),
         h('p', { class: 'note' }, ui('credits')),
         h('p', { class: 'note' }, ui('creditsMeshes')),

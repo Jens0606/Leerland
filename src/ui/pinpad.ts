@@ -1,6 +1,6 @@
 // Asking for the parent PIN, and choosing one.
 import { ui } from '../i18n';
-import { checkPin, setPin, waitAfterWrongTries } from '../pin';
+import { checkPin, checkRecovery, setPin, waitAfterWrongTries } from '../pin';
 import { getValue, setValue } from '../db';
 import { button, h } from './dom';
 import { dialog, numberPad, type Pad } from './common';
@@ -63,7 +63,8 @@ export function pinGate(onOpen: () => void, onCancel?: () => void): HTMLElement 
       else pad.setEnabled(true);
     },
   });
-  const el = h('div', { class: 'pin-panel' }, h('h2', {}, ui('pinEnter')), d.el, message, pad.el, onCancel ? button('plain', onCancel, ui('cancel')) : null);
+  const forgot = button('plain forgot-pin', () => forgotPin(), ui('pinForgot'));
+  const el = h('div', { class: 'pin-panel' }, h('h2', {}, ui('pinEnter')), d.el, message, pad.el, onCancel ? button('plain', onCancel, ui('cancel')) : null, forgot);
   void getValue<Tries>('pinTries').then((t) => {
     if (t && t.until > Date.now()) countdown(t.until);
   });
@@ -113,4 +114,42 @@ export function pinChooser(onSet: () => void, onCancel?: () => void): HTMLElemen
     },
   });
   return h('div', { class: 'pin-panel' }, title, d.el, message, pad.el, onCancel ? button('plain', onCancel, ui('cancel')) : null);
+}
+
+/** "Forgot the PIN?": the recovery code written down earlier opens the way to a new PIN. */
+function forgotPin(): void {
+  const input = h('input', { class: 'recovery-input', type: 'text', autocomplete: 'off', autocapitalize: 'characters', spellcheck: 'false', maxlength: '12', 'aria-label': ui('recoveryCode'), placeholder: 'XXXX-XXXX' });
+  const message = h('p', { class: 'pin-message', role: 'status' });
+  const dlg = dialog('pin-dialog forgot-dialog');
+  const box = dlg.el.firstElementChild as HTMLElement;
+  const check = button('primary', async () => {
+    const tries = (await getValue<Tries>('pinTries')) ?? { wrong: 0, until: 0 };
+    const wait = Math.ceil((tries.until - Date.now()) / 1000);
+    if (wait > 0) {
+      message.textContent = ui('pinWait', { n: wait });
+      return;
+    }
+    if (await checkRecovery(input.value)) {
+      await setValue('pinTries', { wrong: 0, until: 0 });
+      box.replaceChildren(pinChooser(() => {
+        dlg.close();
+        const ok = dialog('confirm-dialog', h('p', {}, ui('pinChanged')), h('div', { class: 'dialog-actions' }, button('primary', () => ok.close(), ui('close'))));
+      }, () => dlg.close()));
+      return;
+    }
+    tries.wrong++;
+    tries.until = Date.now() + waitAfterWrongTries(tries.wrong) * 1000;
+    await setValue('pinTries', tries);
+    message.textContent = ui('recoveryWrong');
+  }, ui('recoveryUse'));
+  check.dataset.action = 'use-recovery';
+  box.append(
+    h('h2', {}, ui('pinForgot')),
+    h('p', {}, ui('recoveryAsk')),
+    input,
+    message,
+    h('div', { class: 'dialog-actions' }, button('plain', () => dlg.close(), ui('cancel')), check),
+    h('details', { class: 'recovery-nocode' }, h('summary', {}, ui('recoveryNoCode')), h('p', {}, ui('recoveryNoCodeText'))),
+  );
+  input.focus();
 }
