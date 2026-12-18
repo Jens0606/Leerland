@@ -1189,6 +1189,16 @@ svg.farm-art { display: block; width: 100%; height: 100%; pointer-events: none; 
 @media (max-width: 40rem) {
   .farm .bar-mid > * { display: none; }
   .farm .bar-side { gap: 0.35rem; }
+  /* the chips of the farm (level, water, the wallet) must all fit a phone held upright, also in Afrikaans */
+  .farm .bar-mid { flex: 0 1 0; }
+  .farm .bar-side.right { flex: 1 1 0; min-width: 0; gap: 0.25rem; flex-wrap: wrap; justify-content: flex-end; }
+  .farm .topbar { align-items: flex-start; }
+  .farm .farm-stars .wallet { flex-wrap: nowrap; gap: 0.2rem; }
+  .farm .farm-stars .wallet-item { font-size: 0.85rem; padding: 0.05rem 0.35rem 0.05rem 0.2rem; }
+  .farm .farm-stars .wallet-item .star { font-size: 0.9rem; }
+  .farm .farm-stars img.wallet-pic { width: 1.1rem !important; height: 1.1rem !important; }
+  .farm .topbar .farm-chip { min-height: 2.6rem; font-size: 0.9rem; padding: 0.2rem 0.45rem 0.2rem 0.3rem; gap: 0.2rem; }
+  .farm .topbar .farm-chip img { width: 1.3rem !important; height: 1.3rem !important; }
   .job-text { flex: 1 1 9rem; }
   .row.job { justify-content: flex-end; }
   .farm .xp-bar:not(.wide) { display: none; }
