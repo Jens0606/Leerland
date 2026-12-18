@@ -171,7 +171,7 @@ npm run build:app    # the web part of the Android app (dist-app/) and `cap sync
 
 ```
 npm run check            # tsc + all unit tests (what CI runs first)
-npm run test:fast        # unit tests without the slow chess-bot file (the bots have their own `npx vitest run tests/chess-bot.test.ts`)
+npm run test:fast        # unit tests without the slow chess-bot files (`npx vitest run tests/chess-bot`)
 npm run build:test       # build for the browser tests: phrase list, stand-in voice (seconds, skipped when unchanged), vite build
 npm run regress          # build:test, then EVERY browser suite at 1280x800 and 360x740, in parallel (one worker per core)
 npm run regress -- --resume                      # go on where an interrupted run stopped (results: build/regress/results.json)

@@ -62,7 +62,7 @@ the stand-in voice up to date and `--no-build` when `dist/` is current, 0.
 | voice models (Piper onnx, ~60 MB x2) | no, downloaded each run (~5 s) | left as is (small) |
 | Gradle | no | not done: needs `gradle/actions/setup-gradle` (owner review), saves ~30 s |
 | emulator AVD snapshot | no | not done: saves ~1-2 min of boot, risky on the free runner |
-| vitest | n/a | `chess-bot.test.ts` is the long pole, see below |
+| vitest | n/a | `chess-bot.test.ts` split into 4 files (see below) |
 
 ## Not worth doing
 
@@ -78,3 +78,13 @@ the stand-in voice up to date and `--no-build` when `dist/` is current, 0.
   runs its own copy of the voice step and `npm test` in parallel with the APK build, so a main push uses two runners.
 - A push to `main` repeats the voice step, `npm test` and the web build that `claude/release-N` just did. With the
   per-clip cache this repeat is ~1 minute instead of 20.
+
+## vitest
+
+`npx vitest run` (123 files, 1873 tests) was dominated by ONE file: `chess-bot.test.ts` took 194 s alone (the games
+"level 8 beats level 7" 72 s, "7 beats 6" 44 s, ...), while all other files together are ~4 minutes of CPU spread over
+the cores. Vitest runs files in parallel but a file serially, so that file set the wall time. The deterministic matches
+were moved to `chess-bot-match-a/b/c.test.ts` (shared helpers in `chess-bot-helpers.ts`; the same tests, the same seeds, no
+coverage lost: 1873 tests before and after). The longest file is now ~50 s. Measured wall time on this container
+(shared with other jobs, load average 10+): 198 s before, 110 s after. On an idle 4-core runner expect ~70-90 s
+(CI `npm test` was 85-120 s). `npm run test:fast` skips the chess-bot files entirely for quick loops.

@@ -27,7 +27,7 @@ Resolve conflicts by looking at both sides (never "take theirs" blindly in `src/
 
 ```
 npx tsc --noEmit          # must print nothing
-npx vitest run            # all pass (about 2 minutes; `npm run test:fast` skips the 30 s chess bot file)
+npx vitest run            # all pass (about 2 minutes; `npm run test:fast` skips the chess-bot files (~2.5 min of CPU))
 ```
 
 Commit the merge. If a merge brought in a missing import or a type error, fix it in its own small commit.

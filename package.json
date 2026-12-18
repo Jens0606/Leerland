@@ -18,7 +18,7 @@
     "regress": "node scripts/regress.mjs",
     "regress:quick": "node scripts/regress.mjs --only check,ptest,marks,world,thinking,puzzle --workers 4",
     "check": "tsc --noEmit && vitest run",
-    "test:fast": "vitest run --exclude tests/chess-bot.test.ts",
+    "test:fast": "vitest run --exclude tests/chess-bot*.test.ts",
     "voice:test": "python3 scripts/test_voice_reuse.py"
   },
   "dependencies": {
