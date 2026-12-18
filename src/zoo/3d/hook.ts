@@ -2,6 +2,7 @@
 // fetched when the first animal wants a picture), picks the frame of the cycle for a pose and hands back a finished picture.
 import type { Look } from './params';
 import type { OldBox, Pic3 } from './provider';
+import { hasMesh } from './meshmodels';
 
 type Mod = typeof import('./provider');
 let mod: Mod | null = null;
@@ -38,6 +39,23 @@ function load(): void {
     mod = m;
     state = 'ready';
   }).catch(() => { state = 'off'; });
+}
+
+const thumbs = new Map<string, HTMLCanvasElement | null>();
+/**
+ * The picture of a species that has a real 3D model, for the little pictures of menus and cards (drawAnimalPicture): the model's picture
+ * once it is ready, else null (the flat art is drawn then). The first call starts loading the model, so a card of a lion fetches it too.
+ */
+export function thumb3d(sp: Look): HTMLCanvasElement | null {
+  if (forcedOff || !wanted || !hasMesh(sp.id)) return null;
+  const hit = thumbs.get(sp.id);
+  if (hit !== undefined) return hit;
+  thumbs.set(sp.id, null);
+  import('./provider').then(async (m) => {
+    const t = await m.meshThumb(sp);
+    if (t) thumbs.set(sp.id, t.c);
+  }).catch(() => { /* the flat art stays */ });
+  return null;
 }
 
 export interface Shown { pic: Pic3; alpha: number }
@@ -78,6 +96,8 @@ export function animal3d(sp: Look, pose: 'idle' | 'walk' | 'eat' | 'sleep', t: n
   if (under && !UNDER3D.has(sp.shape)) return null;
   if (state === 'idle') { load(); return null; }
   if (state === 'loading' || !mod) return null;
+  // a species with a real 3D model (meshmodels.ts) keeps showing the flat art until the model's file is loaded (no flicker between two 3D looks)
+  if (!under && mod.meshStatus(sp.id) === 'loading') return null;
   if (mod.epoch !== epochSeen) { epochSeen = mod.epoch; est.clear(); }
   const { fi, tq } = frameOf(pose, t, id, sp.size);
   const k = `${sp.id}${under ? 'u' : ''}`;
@@ -111,7 +131,7 @@ function noteFlip(id: number, sp: string, pose: string): void {
 /** Whether the 3D animals are in use (for tests and the settings text). */
 export const status = (): string => (forcedOff ? 'off' : state);
 export const info = (): { pics: number; mb: number; queued: number } | null => (mod ? mod.info() : null);
-export const perf = (): { renders: number; ms: number; maxMs: number; evicted: number; failed: number } | null => (mod ? { ...mod.stats } : null);
+export const perf = (): { renders: number; ms: number; maxMs: number; evicted: number; failed: number; mesh: number; meshMs: number } | null => (mod ? { ...mod.stats } : null);
 
 // a peek for the browser tests and for looking at the cost
-if (typeof window !== 'undefined') (window as unknown as { __zoo3d: () => unknown }).__zoo3d = () => ({ status: status(), info: info(), perf: perf(), flips: { ...flips, first: [...flips.first] }, use3d: wanted });
+if (typeof window !== 'undefined') (window as unknown as { __zoo3d: () => unknown }).__zoo3d = () => ({ status: status(), info: info(), perf: perf(), flips: { ...flips, first: [...flips.first] }, use3d: wanted, meshes: mod ? mod.meshStates() : null });
