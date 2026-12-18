@@ -1,5 +1,6 @@
 // Small things the number games share.
 import { word } from '../content/words';
+import { lang } from '../i18n';
 import { sfx } from '../sfx';
 import { say } from '../voice/player';
 import { h, pic } from '../ui/dom';
@@ -19,7 +20,7 @@ export class TapCounter {
 
   /** A thing that can be tapped to count it. */
   thing(wordId: string): HTMLButtonElement {
-    const b = h('button', { class: 'thing', type: 'button' }, pic(word(wordId).pic));
+    const b = h('button', { class: 'thing', type: 'button', 'aria-label': word(wordId)[lang()] }, pic(word(wordId).pic));
     b.addEventListener('click', () => {
       if (b.classList.contains('counted')) return;
       this.counted++;

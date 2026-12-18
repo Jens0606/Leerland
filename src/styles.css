@@ -2714,8 +2714,8 @@ img.stop-pic { width: 1.7rem; height: 1.7rem; }
 .read-answers { margin: 0.4rem 0; }
 .setting-block { display: flex; flex-direction: column; gap: 0.4rem; }
 @media (max-width: 40rem) {
-  .opt-speak { width: var(--spk, 2.6rem); height: var(--spk, 2.6rem); right: 0.25rem; }
-  .option.has-read:not(.with-pic):not(.drawn) { padding-right: 3.2rem; padding-left: 3.2rem; }
+  .opt-speak { width: var(--spk, 2.6rem); height: var(--spk, 2.6rem); min-width: 44px; min-height: 44px; right: 0.25rem; }
+  .option.has-read:not(.with-pic):not(.drawn) { padding-right: 3.5rem; padding-left: 3.5rem; }
 }
 /* the picture of a lesson question is small ("img.pic" fills its box, so it has to be named as strongly) */
 img.pic.deep-q-pic { width: clamp(4.5rem, 14vh, 8rem); height: clamp(4.5rem, 14vh, 8rem); }
