@@ -14,6 +14,8 @@ import { periodsAt, type Period, type PeriodId } from '../marks/terms';
 import { levelsLine, reportText, tasksLine, tipFor, trendArrow, trendWord } from '../marks/text';
 import type { TaskStore } from '../marks/tasks';
 import { loadZoo } from '../zoo/state';
+import { loadFarm } from '../farm/store';
+import { farmLevel } from '../farm/logic';
 import { avatar, topBar } from './common';
 import { button, h, pic } from './dom';
 import { tasksSection } from './offline-tasks';
@@ -92,6 +94,9 @@ export async function reportScreen(args: string[]): Promise<Screen> {
   const zoo = await loadZoo(p.id).catch(() => null);
   const zooStarted = Boolean(zoo && (zoo.animals.length > 0 || zoo.stats.guestsTotal > 0 || zoo.stats.rounds > 0));
   const zooLine = !zoo ? '' : zooStarted ? ui('reportZooLine', { stars: zoo.bestStars || zoo.stars, species: new Set(zoo.animals.map((a) => a.sp)).size, guests: zoo.stats.guestsTotal }) : ui('reportZooNone');
+  // the farm: how much water learning brought, and the small daily tasks (only what a grown-up wants to know, in one line)
+  const farm = await loadFarm(p.id).catch(() => null);
+  const farmLine = !farm ? '' : farm.welcomed ? ui('reportFarmLine', { level: farmLevel(farm), water: farm.life?.learned ?? 0, tasks: farm.life?.tasks ?? 0, days: farm.life?.allDays ?? 0 }) : ui('reportFarmNone');
   const periods = periodsAt(now);
   let current: PeriodId = 'term';
   let store: TaskStore = data.store;
@@ -119,6 +124,7 @@ export async function reportScreen(args: string[]): Promise<Screen> {
       minutes: minutesText,
       coverage: data.coverageFor(store),
     });
+    if (farm) text += `\n${ui('reportFarm')}: ${farmLine}\n`;
     if (zoo) text += `\n${ui('reportZoo')}: ${zooLine}\n`;
     if (zoo && zooStarted) text += `${ui('reportZooStats', { days: zoo.day, best: zoo.stats.bestDay, peak: zoo.stats.peakGuests, kinds: new Set(zoo.everKept).size })}\n${ui('reportZooMore', { animals: zoo.stats.animalsBought, healed: zoo.stats.healed, shows: zoo.stats.shows, goals: zoo.goals.length, missions: zoo.missions.length })}\n`;
     box.value = text;
@@ -138,6 +144,7 @@ export async function reportScreen(args: string[]): Promise<Screen> {
       r.overall ? h('p', { class: 'rc-overall', 'data-percent': r.overall.percent, 'data-code': r.overall.code }, ui('reportOverall', { n: r.overall.percent, code: r.overall.code, name: capsBand(r.overall.code).name[lang()] })) : null,
       r.rounds === 0 && r.rows.every((x) => !x.mark) ? h('p', { class: 'empty' }, ui('reportNothing')) : null,
       h('div', { class: 'rc-rows' }, ...r.rows.map((x) => subjectRow(x, data))),
+      farm ? h('p', { class: 'rc-farm', 'data-water': farm.life?.learned ?? 0, 'data-tasks': farm.life?.tasks ?? 0 }, h('strong', {}, `${ui('reportFarm')}: `), farmLine) : null,
       zoo ? h('p', { class: 'rc-zoo', 'data-started': zooStarted ? 1 : 0, 'data-stars': zoo.bestStars || zoo.stars }, h('strong', {}, `${ui('reportZoo')}: `), zooLine) : null,
       zoo && zooStarted ? h('div', { class: 'rc-zoo-stats' },
         zoo.name ? h('p', {}, `${ui('reportZooName')}: ${zoo.name}`) : null,

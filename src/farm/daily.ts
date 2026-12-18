@@ -3,7 +3,6 @@
 // wood or stone once, and all three together pay a small bonus. The day is a number (year*10000+month*100+day) so that a test
 // can choose it. Pure.
 import { KIND } from './catalogue';
-import { noteHand } from './care';
 import { addMat, newLife, type Farm, type FarmDaily, type Stat } from './logic';
 import type { Mat } from './catalogue';
 
@@ -46,7 +45,7 @@ export const FARM_TASKS: readonly FarmTask[] = [
   { id: 'feed', af: 'Voer 3 diere', en: 'Feed 3 animals', need: 3, reward: { mat: ['stone', 2] }, group: 'animals', pic: 'carrot', stat: 'fed', offer: animals },
   { id: 'harvest', af: 'Pluk 4 plante', en: 'Pick 4 plants', need: 4, reward: { water: 2 }, group: 'crops', pic: 'ear-of-corn', stat: 'picked', offer: plants },
   { id: 'play', af: 'Speel 2 rondtes in die speletjies', en: 'Play 2 rounds in the games', need: 2, reward: { water: 3 }, group: 'learn', pic: 'open-book', stat: 'rounds', offer: () => true },
-  { id: 'gather', af: 'Maak 8 hout of klip bymekaar', en: 'Gather 8 wood or stone', need: 8, reward: { water: 1, mat: ['wood', 2] }, group: 'work', pic: 'axe', stat: 'chopped', offer: () => true },
+  { id: 'gather', af: 'Kap 8 hout of klip', en: 'Chop 8 wood or stone', need: 8, reward: { water: 1, mat: ['wood', 2] }, group: 'work', pic: 'axe', stat: 'chopped', offer: () => true },
 ];
 export const FARM_TASK = new Map(FARM_TASKS.map((t) => [t.id, t]));
 
@@ -129,4 +128,3 @@ export function checkTasks(farm: Farm): { tasks: FarmTask[]; bonus: boolean } {
   return out;
 }
 
-export { noteHand };

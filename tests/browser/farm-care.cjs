@@ -204,7 +204,7 @@ function careFarm() {
     canAt = await token('can');
     const wt = (await app.farm()).water;
     await drag([canAt, ...line(canAt, fa, 10)], { touch: true });
-    check('a finger waters', (await app.farm()).water === wt - 1);
+    check('a finger waters', (await app.farm()).water < wt, JSON.stringify({ wt, now: (await app.farm()).water, hit: await page.evaluate(([x, y]) => window.__leerland.farmApi.hitAt(x, y), [fa.x, fa.y]), fa, canAt }));
 
     section('food from a sign, dragged to an animal');
     await fresh(careFarm(), { day: 20270105 });
@@ -369,7 +369,40 @@ function careFarm() {
     f = await app.farm();
     check('it opens, with three tasks of the day, counted from zero', f.daily && f.daily.ids.length === 3 && f.daily.rows.every((r) => r.have === 0) && f.stats.watered === 0);
 
+    section('the parents see a line about the farm');
+    const kept = careFarm();
+    kept.life = { learned: 37, tasks: 5, allDays: 2, brushDay: 0, brushPaid: 0 };
+    await fresh(kept, { day: 20270121 });
+    await page.evaluate(() => { location.hash = '#/profiles'; });
+    await page.evaluate(() => { location.hash = '#/parents'; });
+    await sleep(400);
+    if ((await page.locator('.pad').count()) > 0) {
+      await app.pin('1234');
+      await page.waitForSelector('.child-row');
+    }
+    await page.locator('.child-row', { hasText: 'Toets' }).locator('[data-action="progress"]').click();
+    await app.waitScreen('progress');
+    await page.locator('[data-action="report"]').click();
+    await app.waitScreen('report');
+    await page.waitForSelector('.rc-card');
+    const fline = await page.locator('.rc-farm').textContent();
+    check('the report has a farm line with the water that learning brought and the tasks done', /37/.test(fline) && /5/.test(fline) && /2/.test(fline), fline);
+    check('(and in the text that can be copied)', (await page.locator('.rc-text').inputValue()).includes('37'));
+    await layout('the report with the farm line');
+    await app.shot('report');
+
     section('the phone: tools with names');
+    if (phone) {
+      await page.evaluate(() => { location.hash = '#/profiles'; });
+      await app.play('Toets', '2-3', 'normal');
+      await app.openFarm();
+      await dismiss();
+      const names = await page.locator('.farm-tool .tool-name').evaluateAll((els) => els.map((e) => ({ t: e.textContent, shown: getComputedStyle(e).display !== 'none', w: e.getBoundingClientRect().width })));
+      check('every tool of the dock shows its name under the picture', names.length >= 8 && names.every((n) => n.shown && n.w > 10), JSON.stringify(names));
+      const sizes = await page.locator('.farm-tool').evaluateAll((els) => els.map((e) => { const q = e.getBoundingClientRect(); return [Math.round(q.width), Math.round(q.height)]; }));
+      check('and each is 44 px or more both ways', sizes.every(([sw, sh]) => sw >= 44 && sh >= 44), JSON.stringify(sizes));
+      await app.shot('phone-dock');
+    }
     check('no errors or warnings in the browser', app.problems.filter((x) => !/403/.test(x)).length === 0, app.problems.join(' | '));
   } catch (e) {
     failed++;

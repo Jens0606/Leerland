@@ -95,6 +95,7 @@ export async function farmScreen(): Promise<Screen> {
   const close = () => {
     open?.close();
     open = null;
+    syncCare();
   };
 
   // ----- what happened while the farm was closed -----
@@ -891,6 +892,7 @@ export async function farmScreen(): Promise<Screen> {
     x.setAttribute('aria-label', lang() === 'af' ? 'Maak toe' : 'Close');
     const head = h('header', { class: 'panel-head' }, h('h2', {}, title), clips ? speaker(() => clips) : null, x);
     open = dialog(`farm-panel ${cls}`, head, ...content);
+    syncCare();
     open.el.addEventListener('click', (e) => {
       if (e.target === open?.el) close();
     });
