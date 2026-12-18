@@ -6,6 +6,29 @@ import { AVATARS } from './i18n';
 import { normChallenge, normCounts, normGrade } from './levels';
 import type { Profile, Settings } from './db';
 
+const DAMAGE_KEY = 'leerland-damage';
+const damaged = new Set<string>();
+
+/** Notes that something stored was damaged and had to be left out or repaired (a parent is told, see the parents' area). */
+export function noteDamage(what: string): void {
+  damaged.add(what);
+  try { localStorage.setItem(DAMAGE_KEY, JSON.stringify([...damaged].slice(-20))); } catch { /* the note is a help only */ }
+}
+
+/** What was found damaged (this time or an earlier time) and not yet looked at. */
+export function damageList(): string[] {
+  try {
+    const old = JSON.parse(localStorage.getItem(DAMAGE_KEY) ?? '[]') as unknown;
+    if (Array.isArray(old)) for (const x of old) if (typeof x === 'string') damaged.add(x);
+  } catch { /* none */ }
+  return [...damaged];
+}
+
+export function clearDamage(): void {
+  damaged.clear();
+  try { localStorage.removeItem(DAMAGE_KEY); } catch { /* none */ }
+}
+
 export const isObject = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
 const num = (v: unknown, fallback = 0): number => (typeof v === 'number' && Number.isFinite(v) ? v : fallback);
 const count = (v: unknown): number => Math.max(0, num(v));

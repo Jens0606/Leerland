@@ -5,7 +5,7 @@ import type { Avatar, Lang } from './i18n';
 import { CHALLENGES, isLegacyAge, levelsOpen, normChallenge, normCounts, normGameLevels, normGrade, passLevel, type Challenge, type GameLevels, type GradeBand } from './levels';
 import { award, awardMilestone, type Award, type Collection, type Gender } from './content/stickers';
 import { credit, payout, REPEAT_WINDOW_MS, type Payout, type Pts } from './wallet';
-import { cleanKv, sanitizeProfile, sanitizeProgress, sanitizeRound, sanitizeSettings } from './storage-guard';
+import { cleanKv, noteDamage, sanitizeProfile, sanitizeProgress, sanitizeRound, sanitizeSettings } from './storage-guard';
 
 export interface Profile {
   id: string;
@@ -133,6 +133,9 @@ function db(): Promise<IDBPDatabase<Schema>> {
 }
 
 /** For tests: forget the open database so the next call opens a fresh one. */
+/** The open database, for the backup (src/backup.ts). */
+export const rawDb = db;
+
 export function resetDbForTests(): void {
   dbPromise = null;
 }
@@ -150,7 +153,10 @@ export async function saveSettings(patch: Partial<Settings>): Promise<Settings> 
 }
 
 export async function getValue<T>(key: string): Promise<T | undefined> {
-  return cleanKv(key, await (await db()).get('kv', key)) as T | undefined;
+  const raw = await (await db()).get('kv', key);
+  const clean = cleanKv(key, raw);
+  if (raw !== undefined && clean === undefined) noteDamage(key);
+  return clean as T | undefined;
 }
 
 export async function setValue(key: string, value: unknown): Promise<void> {
@@ -198,6 +204,7 @@ export async function listProfiles(): Promise<Profile[]> {
   const all = await (await db()).getAll('profiles');
   // a record that is no child at all is left out; the others are repaired where a field is damaged
   const good = all.map(sanitizeProfile).filter((p): p is Profile => p !== null);
+  if (good.length < all.length) noteDamage('profiles');
   return good.map(normProfile).sort((a, b) => a.createdAt - b.createdAt);
 }
 
@@ -215,14 +222,10 @@ export async function deleteProfile(id: string): Promise<void> {
   const d = await db();
   const tx = d.transaction(['profiles', 'progress', 'rounds', 'kv'], 'readwrite');
   await tx.objectStore('profiles').delete(id);
-  // the child's farm, and how long they have played
-  await tx.objectStore('kv').delete(`farm:${id}`);
-  await tx.objectStore('kv').delete(`farm2:${id}`);
-  await tx.objectStore('kv').delete(`zoo1:${id}`);
-  await tx.objectStore('kv').delete(`zoo1:${id}:bak`);
-  await tx.objectStore('kv').delete(`time:${id}`);
-  await tx.objectStore('kv').delete(`chess:${id}`);
-  await tx.objectStore('kv').delete(`tasks:${id}`);
+  // everything else kept for the child (farm, zoo, time played, levels, lessons, stickers on the board ...): every key that ends with the id
+  for (const k of await tx.objectStore('kv').getAllKeys()) {
+    if (typeof k === 'string' && (k.endsWith(`:${id}`) || k.endsWith(`:${id}:bak`))) await tx.objectStore('kv').delete(k);
+  }
   for (const store of ['progress', 'rounds'] as const) {
     let cursor = await tx.objectStore(store).index('byProfile').openCursor(id);
     while (cursor) {
