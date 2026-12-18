@@ -38,7 +38,7 @@ export function mamHead(c: Ctx, o: MamSpec): void {
   b.cap(hp(nx, tipY - 0.12 * hr, 0), hp(nx - sl * 0.35, tipY - 0.25 * hr - jo * 0.3, 0.25 * hr), 0.035 * hr + 0.12, 0.03 * hr + 0.1, Mat.Dark, 0.1);   // the mouth line
   b.ell(hp(0.1 * hr, -0.5 * hr - jo * 0.3, 0), hp(nx - 0.1 * hr, tipY - 0.35 * hr - jo, 0), 0.34 * hr, 0.2 * hr, o.pale ? Mat.Alt : Mat.Body, 2.5);   // the lower jaw
   if (c.jaw > 0.15) b.ell(hp(0.5 * hr, -0.4 * hr - jo * 0.3, 0), hp(nx - 0.2 * hr, tipY - 0.25 * hr - jo * 0.5, 0), 0.2 * hr, 0.07 * hr + jo * 0.25, Mat.Flesh, 0.3);
-  const er = Math.max(0.12 * hr, 0.75);
+  const er = Math.max(0.16 * hr, 0.9);
   for (const z of [1, -1]) {
     b.ell(hp(0.3 * hr, 0.4 * hr + (o.brow ?? 0) * 0.1 * hr, z * 0.55 * hr), hp(0.85 * hr, 0.36 * hr, z * 0.64 * hr), 0.18 * hr * (1 + (o.brow ?? 0)), 0.16 * hr * (1 + (o.brow ?? 0)), Mat.Body, 1.5);
     if (o.mask) b.ell(hp(0.4 * hr, 0.3 * hr, z * 0.62 * hr), hp(1.0 * hr, -0.05 * hr, z * 0.45 * hr), 0.2 * hr, 0.26 * hr, Mat.Dark, 0.6);
@@ -46,10 +46,10 @@ export function mamHead(c: Ctx, o: MamSpec): void {
     b.eye(hp(0.55 * hr, 0.24 * hr, z * 0.64 * hr), er, fr.dv(0.5, 0.1, z * 0.85), c.closed);
     const es = (o.earS ?? 1) * hr;
     switch (o.ear ?? 'point') {
-      case 'point': b.ell(hp(-0.3 * hr, 0.7 * hr, z * 0.6 * hr), hp(-0.45 * hr, 0.7 * hr + 1.5 * es, z * 0.75 * hr), 0.4 * hr, 0.1 * hr, Mat.Body, 1.0); b.ell(hp(-0.28 * hr, 0.75 * hr, z * 0.58 * hr), hp(-0.38 * hr, 0.7 * hr + 0.9 * es, z * 0.7 * hr), 0.18 * hr, 0.05 * hr, Mat.Alt, 0.4); break;
-      case 'big': b.ell(hp(-0.3 * hr, 0.7 * hr, z * 0.6 * hr), hp(-0.5 * hr, 0.7 * hr + 2.0 * es, z * 1.1 * hr), 0.5 * hr, 0.1 * hr, Mat.Body, 1.0); b.ell(hp(-0.28 * hr, 0.8 * hr, z * 0.62 * hr), hp(-0.45 * hr, 0.7 * hr + 1.7 * es, z * 1.05 * hr), 0.32 * hr, 0.05 * hr, Mat.Alt, 0.4); break;
+      case 'point': b.cap(hp(-0.25 * hr, 0.62 * hr, z * 0.58 * hr), hp(-0.4 * hr, 0.7 * hr + 2.3 * es, z * 0.85 * hr), 0.52 * hr, 0.09 * hr, Mat.Body, 0.6); b.cap(hp(-0.14 * hr, 0.7 * hr, z * 0.6 * hr), hp(-0.28 * hr, 0.7 * hr + 1.9 * es, z * 0.82 * hr), 0.34 * hr, 0.05 * hr, Mat.Alt, 0.3); break;
+      case 'big': b.cap(hp(-0.25 * hr, 0.62 * hr, z * 0.6 * hr), hp(-0.5 * hr, 0.7 * hr + 1.9 * es, z * 1.15 * hr), 0.5 * hr, 0.12 * hr, Mat.Body, 0.6); b.cap(hp(-0.14 * hr, 0.7 * hr, z * 0.62 * hr), hp(-0.38 * hr, 0.7 * hr + 1.6 * es, z * 1.1 * hr), 0.34 * hr, 0.06 * hr, Mat.Alt, 0.3); break;
       case 'long': b.ell(hp(-0.3 * hr, 0.6 * hr, z * 0.6 * hr), hp(-1.3 * hr, 0.9 * hr + 0.4 * es, z * 0.9 * hr), 0.25 * hr, 0.08 * hr, Mat.Body, 1.0); break;
-      case 'round': b.ball(hp(-0.3 * hr, 0.75 * hr, z * 0.72 * hr), 0.32 * es + 0.3, Mat.Body, 1.0); b.ball(hp(-0.2 * hr, 0.75 * hr, z * 0.7 * hr), 0.18 * es + 0.2, Mat.Alt, 0.4); break;
+      case 'round': b.ball(hp(-0.3 * hr, 0.9 * hr, z * 0.72 * hr), 0.4 * es + 0.3, Mat.Body, 0.6); b.ball(hp(-0.16 * hr, 0.92 * hr, z * 0.7 * hr), 0.24 * es + 0.2, Mat.Alt, 0.3); break;
       case 'small': b.ball(hp(-0.3 * hr, 0.65 * hr, z * 0.8 * hr), 0.2 * es + 0.25, Mat.Body, 0.8); break;
       case 'floppy': b.ell(hp(-0.2 * hr, 0.6 * hr, z * 0.65 * hr), hp(-0.6 * hr, 0.0, z * 1.1 * hr), 0.35 * hr, 0.08 * hr, Mat.Body, 1.0); break;
       default: break;
