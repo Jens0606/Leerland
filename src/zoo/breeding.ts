@@ -8,10 +8,13 @@ import { isGrownUp, isYoung } from './growth';
 import type { Exhibit, Layout } from './layout';
 import type { Analysis, Ev } from './sim';
 import type { Zoo, ZooAnimal } from './types';
+import { bondDays, noteAttempt, onBirth, penShelterLevel, restDays, rollBaby, sexOfAnimal, shelterNeed } from './b7b-breed';
+import { groundFit } from './habitat';
+import { B7B_CONFIG } from './zoo-config';
 
-/** Days that a ready pair needs before a baby comes. */
+/** Days that a ready pair needs before a baby comes (with no Breeding Centre; a centre makes it shorter: b7b-breed.ts `bondDays`). */
 export const BOND_DAYS = 2;
-/** Days that the parents rest after a baby. */
+/** Days that the parents rest after a baby (with no Breeding Centre: `restDays`). */
 export const REST_DAYS = 5;
 /** The most young animals (babies and juveniles) of one kind in a pen, and in the whole zoo. */
 export const MAX_YOUNG_PEN = 2;
@@ -21,7 +24,7 @@ export const NEED_HAPPY = 65;
 export const NEED_HEALTH = 60;
 export const NEED_FOOD = 40;
 
-export type BreedWhy = 'adults' | 'mood' | 'room' | 'den' | 'mixed' | 'rest' | 'young' | 'full';
+export type BreedWhy = 'adults' | 'mood' | 'room' | 'den' | 'mixed' | 'rest' | 'young' | 'full' | 'shelter' | 'sex';
 export interface BreedInfo {
   /** whether a baby is on its way (everything is right) */
   ready: boolean;
@@ -42,19 +45,26 @@ export function breedInfo(zoo: Zoo, L: Layout, an: Analysis, ex: Exhibit, spId: 
   const here = all ?? animalsIn(zoo, L, ex);
   const mine = here.filter((a) => a.sp === spId);
   const grown = mine.filter((a) => isGrownUp(a));
-  const parents = grown.filter((a) => a.happy > NEED_HAPPY && a.health > NEED_HEALTH && a.food > NEED_FOOD && !a.ill).slice(0, 2);
+  const fit = grown.filter((a) => a.happy > NEED_HAPPY && a.health > NEED_HEALTH && a.food > NEED_FOOD && !a.ill);
+  // (7b: a boy and a girl make the pair when the pen has both; else the first two, and the card says that a boy and a girl are needed)
+  const boy = fit.find((a) => sexOfAnimal(zoo, a) === 'm');
+  const girl = fit.find((a) => sexOfAnimal(zoo, a) === 'f');
+  const pair = boy && girl;
+  const parents = pair ? [girl, boy] : fit.slice(0, 2);
   const days = parents.length ? Math.min(...parents.map((a) => zoo.extra.b3.bond[String(a.id)] ?? 0)) : 0;
-  const out = (why: BreedWhy | null): BreedInfo => ({ ready: why === null, why, days, need: BOND_DAYS, parents });
+  const out = (why: BreedWhy | null): BreedInfo => ({ ready: why === null, why, days, need: bondDays(zoo), parents });
   if (!sp) return out('adults');
   if (grown.length < 2) return out('adults');
   if (parents.length < 2) return out('mood');
   const needs = an.needs.get(parents[0].id);
   if (needs?.mixed) return out('mixed');
   if (!(needs?.shelter ?? ex.shelters > 0)) return out('den');
+  if (penShelterLevel(zoo, ex) < shelterNeed(sp)) return out('shelter');
+  if (!pair) return out('sex');
   const used = here.reduce((n, a) => n + (speciesOf(a.sp)?.space ?? 1) * (a.baby ? 0.5 : 1), 0);
   if (ex.tiles.length < (used + sp.space * 0.5) * 1.1) return out('room');
   const day = zoo.day;
-  if (parents.some((a) => day - (zoo.extra.b3.last[String(a.id)] ?? -99) < REST_DAYS)) return out('rest');
+  if (parents.some((a) => day - (zoo.extra.b3.last[String(a.id)] ?? -99) < restDays(zoo))) return out('rest');
   if (mine.filter((a) => isYoung(a)).length >= MAX_YOUNG_PEN) return out('young');
   if (youngCount(zoo) >= MAX_YOUNG_ZOO) return out('full');
   return out(null);
@@ -77,16 +87,25 @@ export function breedDay(zoo: Zoo, L: Layout, an: Analysis, ev: Ev[]): ZooAnimal
         continue;
       }
       for (const a of info.parents) b3.bond[String(a.id)] = (b3.bond[String(a.id)] ?? 0) + 1;
-      if (info.days + 1 < BOND_DAYS) continue;
+      if (info.days + 1 < info.need) continue;
       if (born.some((b) => b.sp === id) || youngCount(zoo) + born.length >= MAX_YOUNG_ZOO) continue;
+      // (7b) the chance of a baby: a failed attempt only makes the next one likelier, and the pair tries again the next day
+      if (!rollBaby(zoo, id)) {
+        noteAttempt(zoo, id, false);
+        for (const a of info.parents) b3.bond[String(a.id)] = Math.max(0, info.need - B7B_CONFIG.breed.retryDays);
+        continue;
+      }
+      noteAttempt(zoo, id, true);
       const mum = info.parents[0];
       const baby: ZooAnimal = { id: zoo.nextId++, sp: id, x: mum.x, y: mum.y, food: 90, health: 100, happy: 70, dirt: 0, age: 0, baby: true, tx: mum.x, ty: mum.y, wait: 1, dir: 1 };
       born.push(baby);
+      const fit = groundFit(speciesOf(id)!, ex) >= B7B_CONFIG.album.minFit;
+      const rare = onBirth(zoo, baby, info.parents, fit);
       for (const a of info.parents) { b3.last[String(a.id)] = zoo.day; delete b3.bond[String(a.id)]; }
       // a baby is a celebration: a few dollars (the child names it)
       const bonus = babyBonus(id);
       zoo.dollars += bonus;
-      ev.push({ type: 'baby', sp: id, x: baby.x, y: baby.y, id: baby.id, bonus });
+      ev.push({ type: 'baby', sp: id, x: baby.x, y: baby.y, id: baby.id, bonus, ...(rare ? { rare } : {}) });
     }
   }
   // (bonds and rests of animals that are gone are let go)

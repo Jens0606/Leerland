@@ -47,7 +47,7 @@ const DAY_HOURS = SHUT_AT - OPEN_AT;
 
 export type Ev =
   | { type: 'money'; x: number; y: number; n: number }
-  | { type: 'baby'; sp: string; x: number; y: number; id?: number; bonus?: number }
+  | { type: 'baby'; sp: string; x: number; y: number; id?: number; bonus?: number; rare?: string }
   /** an animal grew into a new stage (a retired one is announced, the others only when named) */
   | { type: 'stage'; id: number; sp: string; stage: Stage }
   | { type: 'sick'; sp: string; id: number }

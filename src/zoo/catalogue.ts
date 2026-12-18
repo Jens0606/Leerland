@@ -2,6 +2,7 @@
 // paths, fences, ground, buildings, decorations, staff and land. Pure data, so the tests, the voice
 // list and the balance checks can read it. Ids are stable once written.
 import type { Lang } from '../i18n';
+import './b7b-art';
 import { ART_ITEMS } from './art/catalogue-art';
 import type { FenceKind, PathKind, StaffKind, Terrain } from './types';
 
@@ -69,7 +70,8 @@ export type Tag =
   | 'toilet' | 'bench' | 'bin' | 'fountain' | 'firstaid' | 'info' | 'lamp' | 'atm' | 'parking' | 'sign'
   | 'ride' | 'playground' | 'show' | 'hall' | 'clinic' | 'staffroom' | 'night'
   | 'shelter' | 'water' | 'toy' | 'perch' | 'feeder' | 'tree' | 'rock' | 'scenery'
-  | 'shade' | 'photo' | 'petting';
+  | 'shade' | 'photo' | 'petting'
+  | 'breeding' | 'visitors';
 
 /** What one use does to a guest (negative hunger, thirst or bladder is relief). */
 export interface Fx { hunger?: number; thirst?: number; bladder?: number; energy?: number; happy?: number }
@@ -146,6 +148,9 @@ I('first-aid', 'comfort', 300, 'firstaid', { stars: 1, upkeep: 6 });
 I('vet-clinic', 'comfort', 1500, 'clinic', { stars: 1, upkeep: 12, appeal: 1 });
 I('staff-room', 'comfort', 600, 'staffroom', { stars: 1, upkeep: 4, appeal: 0 });
 I('car-park', 'comfort', 800, 'parking', { stars: 1, solid: false });
+// batch 7b: the Breeding Centre (levels 1 to 5; see b7b-breed.ts) and the Visitor Centre (stats, animal overview and the collector's album; see view-b7b.ts)
+I('breeding-centre', 'comfort', 2400, 'breeding', { stars: 2, upkeep: 9, appeal: 2 });
+I('visitor-centre', 'comfort', 1100, 'visitors', { stars: 2, upkeep: 5, appeal: 1 });
 
 // fun
 I('playground', 'fun', 900, 'playground', { fx: { happy: 15, energy: -10 }, time: 16, spots: 8, stars: 1, appeal: 2 });

@@ -7,6 +7,7 @@ import { levelOf } from './b6b';
 import { ui } from '../i18n';
 import { STAGE_CHUB, STAGE_SCALE, stageOf } from './growth';
 import { animal3d, thumb3d } from './3d/hook';
+import { tintCtx, tintedCopy, variantIds } from './b7b-tint';
 import { TH, TW, fromIso, toIso, visible, type Cam, type Size } from '../farm/iso';
 import { shade } from '../farm/paint';
 import {
@@ -330,7 +331,10 @@ const animalLook = (sp: Species): AnimalLook => sp;
 /** An animal in a pose at a moment: stamped from a small cache of frames (12 a cycle of a step, a few for the rest) with a soft outline and rim light, else drawn live. `under` is the picture inside the water of a tank: no ripples. */
 function drawAnimalCached(g: CanvasRenderingContext2D, sp: Species, pose: 'idle' | 'walk' | 'eat' | 'sleep', t: number, x: number, y: number, scale: number, flip: boolean, live: boolean, res: number, id: number, under = false): void {
   // the 3D animal (src/zoo/3d): stamped when its picture is ready and cross-faded in over the 2D art, which stands in until then
-  const sh = fancy() ? animal3d(sp, pose, t, id, live ? 4 : res * 1.5, under, boundsOf(`animal${under ? 'u' : ''}:${sp.id}`, (gg, tt) => { WET.under = under; try { drawAnimal(gg, animalLook(sp), { pose: 'idle', t: tt }, 0, 0, 1, false); } finally { WET.under = false; } }), flip) : null;
+  let sh = fancy() ? animal3d(sp, pose, t, id, live ? 4 : res * 1.5, under, boundsOf(`animal${under ? 'u' : ''}:${sp.id}`, (gg, tt) => { WET.under = under; try { drawAnimal(gg, animalLook(sp), { pose: 'idle', t: tt }, 0, 0, 1, false); } finally { WET.under = false; } }), flip) : null;
+  // (7b: an animal in a rare colour is the same picture, recoloured once)
+  const vr = variantIds.get(id);
+  if (sh && vr && vr.sp === sp.id) sh = { pic: { ...sh.pic, c: tintedCopy(sh.pic.c, vr.key, vr.op) }, alpha: sh.alpha };
   if (sh && sh.alpha >= 1) { stamp3d(g, sh, x, y, scale, flip, pose, t, id); return; }
   drawAnimal2d(g, sp, pose, t, x, y, scale, flip, live, res, id, under);
   if (sh) stamp3d(g, sh, x, y, scale, flip, pose, t, id);
@@ -348,6 +352,10 @@ function stamp3d(g: CanvasRenderingContext2D, sh: { pic: { c: HTMLCanvasElement;
 
 function drawAnimal2d(g: CanvasRenderingContext2D, sp: Species, pose: 'idle' | 'walk' | 'eat' | 'sleep', t: number, x: number, y: number, scale: number, flip: boolean, live: boolean, res: number, id: number, under = false): void {
   const look = animalLook(sp);
+  // (7b: a rare colour is drawn through the picture cache and recoloured once, so it is never drawn live)
+  const vr0 = variantIds.get(id);
+  const vr = vr0 && vr0.sp === sp.id ? vr0 : null;
+  if (vr) live = false;
   // animals are drawn a fifth bigger than their art (the creatures are what a child comes to see)
   scale *= ANIMAL_K;
   const art = (gg: CanvasRenderingContext2D, fr: { pose: 'idle' | 'walk' | 'eat' | 'sleep'; t: number }, ax: number, ay: number, sc: number, fl: boolean): void => {
@@ -381,7 +389,7 @@ function drawAnimal2d(g: CanvasRenderingContext2D, sp: Species, pose: 'idle' | '
   const my = (b.y1 - b.y0) * 0.35 + 8;
   const x0 = Math.floor(b.x0 - mx);
   const y0 = Math.floor(b.y0 - my);
-  const sp2 = lruPic(`animal${under ? 'u' : ''}:${sp.id}:${pose}:${f}:${res}`, Math.ceil(b.x1 + mx - x0), Math.ceil(b.y1 + my - y0), -x0, -y0, res * ANIMAL_K, (gg) => art(gg, { pose, t: tq }, 0, 0, 1, false), 900, true);
+  const sp2 = lruPic(`animal${under ? 'u' : ''}:${sp.id}${vr ? `~${vr.v}` : ''}:${pose}:${f}:${res}`, Math.ceil(b.x1 + mx - x0), Math.ceil(b.y1 + my - y0), -x0, -y0, res * ANIMAL_K, (gg) => { art(gg, { pose, t: tq }, 0, 0, 1, false); if (vr) tintCtx(gg, vr.op); }, 900, true);
   if (!sp2) {
     art(g, { pose, t }, x, y, scale, flip);
     return;
@@ -1348,8 +1356,25 @@ export { TH, TW };
 
 // ----- little pictures for menus and cards -----
 
+const rareThumbs = new Map<string, HTMLCanvasElement>();
 /** An animal standing, fitted into a size by size square. */
-export function drawAnimalPicture(g: CanvasRenderingContext2D, sp: Species, size: number): void {
+export function drawAnimalPicture(g: CanvasRenderingContext2D, sp: Species, size: number, rare?: { op: import('./b7b-variants').Recolour; key: string }): void {
+  // (7b: a rare colour is drawn flat, to a small picture of its own, recoloured once)
+  if (rare) {
+    const k = `${size}:${rare.key}`;
+    let c = rareThumbs.get(k);
+    if (!c) {
+      c = document.createElement('canvas');
+      c.width = Math.round(size * 2);
+      c.height = Math.round(size * 2);
+      const gg = c.getContext('2d', { willReadFrequently: true });
+      if (gg) { gg.scale(2, 2); fitted(gg, `animal:${sp.id}`, size, 3.2, (g3, t) => drawAnimal(g3, animalLook(sp), { pose: 'idle', t }, 0, 0, 1, false)); gg.setTransform(1, 0, 0, 1, 0, 0); tintCtx(gg, rare.op); }
+      if (rareThumbs.size > 200) rareThumbs.clear();
+      rareThumbs.set(k, c);
+    }
+    g.drawImage(c, 0, 0, size, size);
+    return;
+  }
   // a species with a real 3D model shows it here once it is ready (the flat art until then)
   const m = thumb3d(sp);
   if (m) {
