@@ -50,7 +50,8 @@ describe('levels of the buildings', () => {
       expect(roomAt(40, l)).toBeGreaterThan(roomAt(40, l - 1));
       expect(rainAt(1, l)).toBeGreaterThanOrEqual(rainAt(1, l - 1));
     }
-    expect(extraOf(BUILDING_MAX)).toBe(3);
+    expect(extraOf(BUILDING_MAX)).toBe(5);
+    expect(extraOf(2)).toBe(2);
     expect(roomAt(100, 5)).toBe(200);
     expect(rainAt(1, 5)).toBe(3);
   });
@@ -144,14 +145,14 @@ describe('what the levels do', () => {
     water(f, field.id);
     water(f, field.id);
     expect(harvest(f, field.id)!.count).toBe(2 + extraOf(3));
-    expect(bonusOf(f, 'silo')).toBe(2);
+    expect(bonusOf(f, 'silo')).toBe(3);
     expect(bonusOf(f, 'barn')).toBe(0);
     const barn = put(f, 'barn', 24, 24);
     f.items.find((i) => i.kind === 'chicken')!.ready = true;
     expect(collect(f, f.items.find((i) => i.kind === 'chicken')!.id)!.count).toBe(1 + 1);
     barn.lvl = 5;
     f.items.find((i) => i.kind === 'chicken')!.ready = true;
-    expect(collect(f, f.items.find((i) => i.kind === 'chicken')!.id)!.count).toBe(1 + 3);
+    expect(collect(f, f.items.find((i) => i.kind === 'chicken')!.id)!.count).toBe(1 + 5);
   });
 
   it('a storehouse and a warehouse keep more, a well gives more water', () => {
@@ -249,7 +250,7 @@ describe('the signs over things that want something', () => {
     const pins = pinsFor(f);
     expect(pins[0].kind).toBe('ready');
     expect(visiblePins(pins, 0.4).map((p) => p.kind)).toEqual(['ready']);
-    expect(visiblePins(pins, 0.7).map((p) => p.kind)).toEqual(['ready', 'seed']);
+    expect(visiblePins(pins, 0.55).map((p) => p.kind)).toEqual(['ready', 'seed']);
     expect(visiblePins(pins, 1.2).length).toBe(pins.length);
   });
 

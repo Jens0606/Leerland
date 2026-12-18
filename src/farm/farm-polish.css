@@ -226,7 +226,6 @@
   .shop-panel > .tabs .tab .tab-name { display: none; }
   .shop-panel .shop-card { min-height: 8.6rem; }
   .shop-panel .shop-card > .pic, .shop-panel .shop-card > svg.farm-art { width: 3.6rem !important; height: 3.6rem !important; }
-  .screen.farm .farm-stars .wallet-item[data-have='0'] { display: none; }
   .screen.farm .level-chip .lv-word { display: none; }
   .screen.farm .topbar { gap: 0.25rem; }
   .screen.farm .farm-chip { min-height: 2.7rem; }
@@ -241,4 +240,13 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .dialog.farm-panel.shop-panel, .screen.farm .farm-pin .pin-in, .screen.farm .farm-step.now, .screen.farm .pin-next .pin-in { animation: none; }
+}
+
+/* the store room: its parts keep their size and the panel scrolls (they must not be squeezed flat) */
+.dialog.farm-panel .store-body > * { flex: none; }
+.overlay:has(> .dialog.shop-panel) { backdrop-filter: none; -webkit-backdrop-filter: none; }
+
+/* only the points that count, on a phone or a tablet standing up (all five show on a wide screen) */
+@media (max-width: 56rem) {
+  .screen.farm .farm-stars .wallet-item[data-have='0'] { display: none; }
 }

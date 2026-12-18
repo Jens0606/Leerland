@@ -274,10 +274,12 @@ export async function farmScreen(): Promise<Screen> {
       const at = itemScreen(item, p.up);
       const x = at.x - sr.left;
       const y = at.y - sr.top;
-      // a sign that would be cut by the edge of the picture is not shown (it comes back when the picture is moved)
-      const inside = x >= 26 && y >= 58 && x <= r.width - 26 && y <= r.height - 4;
+      // a sign above or beyond the edge of the picture is not shown (it comes back when the picture is moved)
+      const inside = x >= -4 && y >= 58 && x <= r.width + 4 && y <= r.height - 4;
       el2.style.display = inside ? '' : 'none';
-      el2.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px)`;
+      // next to the edge the sign leans in, so that it is whole
+      const px = Math.min(r.width - 26, Math.max(26, x));
+      el2.style.transform = `translate(${Math.round(px)}px, ${Math.round(y)}px)`;
     }
   }
   let pinList: Pin[] = [];

@@ -16,7 +16,7 @@ export const isUpgradable = (kindId: string): boolean => UPGRADABLE.has(kindId);
 export const buildingLevel = (item: Pick<Placed, 'lvl'>): number => Math.max(1, Math.min(BUILDING_MAX, Math.floor(item.lvl ?? 1)));
 
 /** Extra things per harvest (silo) or per collecting (barn), by level. Level 1 is what the farm always had. */
-const EXTRA = [1, 1, 2, 2, 3];
+const EXTRA = [1, 2, 3, 4, 5];
 export const extraOf = (lvl: number): number => EXTRA[Math.max(1, Math.min(BUILDING_MAX, lvl)) - 1];
 
 /** Extra room, in the store, by level (the storehouse and the warehouse). */

@@ -64,5 +64,5 @@ export const tappable = (p: Pin): boolean => p.kind !== 'growing';
 export function visiblePins(pins: Pin[], zoom: number, max = 36): Pin[] {
   const ready = (p: Pin) => p.kind === 'ripe' || p.kind === 'ready';
   const near = (p: Pin) => ready(p) || p.kind === 'seed' || p.kind === 'thirsty';
-  return pins.filter((p) => (zoom < 0.5 ? ready(p) : zoom < 0.85 ? near(p) : true)).slice(0, max);
+  return pins.filter((p) => (zoom < 0.45 ? ready(p) : zoom < 0.65 ? near(p) : true)).slice(0, max);
 }
