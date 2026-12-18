@@ -2744,4 +2744,8 @@ img.pic.deep-q-pic { width: clamp(4.5rem, 14vh, 8rem); height: clamp(4.5rem, 14v
   .screen.zoo .bar-mid { flex: 0 1 0; }
   .screen.zoo .zoo-chip .chip-day { display: none; }
   .screen.zoo .bar-side.right { flex: 1 1 0; min-width: 0; justify-content: flex-end; }
+  /* (the farm the same: "My Plaas" was squeezed into a column under the speaker) */
+  .screen.farm .bar-mid > * { display: none; }
+  .screen.farm .bar-mid { flex: 0 1 0; }
+  .screen.farm .bar-side.right { flex: 1 1 0; min-width: 0; justify-content: flex-end; flex-wrap: wrap; }
 }
