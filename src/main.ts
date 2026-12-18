@@ -35,7 +35,7 @@ import { withLesson } from './tutor';
 import { togetherScreen } from './ui/together';
 import { getVoiceSpeed, isSpeaking, lastPlayed, missingLog, playedLog, spokenLog, stopVoice } from './voice/player';
 import { sfxLog } from './sfx';
-import { maybeAutoSnapshot } from './backup';
+import { maybeAutoSnapshot, takeSnapshot } from './backup';
 
 installCrashGuard();
 registerGames();
@@ -94,6 +94,8 @@ h0.earned = (): number => {
   return p ? p.stars + Object.values(p.pts ?? {}).reduce((n, x) => n + (x ?? 0), 0) : 0;
 };
 h0.clockSkip = clockSkip;
+/** an automatic copy now (for the tests) */
+h0.snapshot = (reason = 'auto') => takeSnapshot(reason);
 
 installAudioUnlock();
 // The play clock. When the time a parent allows is up, the child is taken to
