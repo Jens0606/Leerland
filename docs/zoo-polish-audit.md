@@ -42,3 +42,7 @@ high resolution). The lion and the zebra are real Meshy meshes and were left alo
 * Tests: `tests/browser/zoo-polish.cjs` (new). Tools: `zoo-polish-audit.cjs`, `zoo-polish-ui.cjs`, `zoo-polish-perf.cjs`, `zoo-polish-build.js`.
 
 No new spoken phrases and no new catalogue names.
+
+## Animal-look pass 2 (cats, theropods, bears, dogs)
+
+Done with `tests/browser/zoo3d-pic.cjs` renders (at game size and 8x): `catFace` in `hero.ts` (big cats and small cats: round skull, standing cone ears with pale inner and dark rim, lynx and caracal tufts, two whisker pads, bridge, pink nose bean, mouth line, whisker dots, big eyes; slimmer longer body on longer legs, chunkier paws, longer tail; paler muzzle colour for the cats in `params.ts`); `theropod` in `family-dino.ts` (S-curved neck, deeper skull with a long snout, small teeth, smile line, bigger head for the T-rex); bears (visible ears, pale muzzle, taller legs, bigger eyes and head, no loose tail stub); `mamHead` ears in `family-mam.ts` (cone ears for dogs, foxes and the other mammals). The lion and zebra meshes were not touched. Flaky: `zoo.cjs` at 1280x800 sometimes times out on a click or a selector (a different one each run, 360x740 passes completely).
