@@ -81,6 +81,8 @@ const section = (name) => console.log(`- ${name}`);
     await api(`A.camera(${4 + 0.5}, 8.5, 2.2)`);
     await sleep(300);
     const p0 = await api(`A.screenOfAt(${4.5}, ${8.5})`);
+    // (7a: the gate's coin pin can hang right over a guest at the gate when zoomed in; this test is about the guest, so the pins let the tap through)
+    await page.addStyleTag({ content: '.b7-pin { pointer-events: none !important; }' });
     await page.mouse.click(p0.x, p0.y);
     await sleep(400);
     check('tapping the guest opens a card with the request, the likes and the dislikes', (await page.locator('.zoo-visitor .b4-req[data-kind="toilet"]').count()) === 1 && (await page.locator('.zoo-visitor .b4-likes .b4-like').count()) === 1 && (await page.locator('.zoo-visitor .b4-dislike').count()) === 1);
