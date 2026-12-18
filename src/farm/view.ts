@@ -63,7 +63,15 @@ export async function farmScreen(): Promise<Screen> {
   const ctx = playContext(p.age);
   // the day is the real local date (a test may choose another one)
   let dayOverride: number | null = null;
-  const today = (): number => dayOverride ?? dayNumber(new Date());
+  const testDay = (): number | null => {
+    try {
+      const n = Number(localStorage.getItem('leerland-day'));
+      return Number.isInteger(n) && n > 20000101 ? n : null;
+    } catch {
+      return null;
+    }
+  };
+  const today = (): number => dayOverride ?? testDay() ?? dayNumber(new Date());
   fillJobs(farm, ctx, Math.random, today());
   ensureDaily(farm, today());
   fillOrders(farm, Math.random);
@@ -418,6 +426,8 @@ export async function farmScreen(): Promise<Screen> {
   let holdTimer = 0;
   let holdFired = false;
   let dailyBox: HTMLElement | null = null;
+  /** (for the tests) how many times an animal was petted */
+  let petted = 0;
 
   /** The tools, drawn with a few shapes. */
   function careArt(tool: CareTool, good?: string): Element {
@@ -598,6 +608,7 @@ export async function farmScreen(): Promise<Screen> {
   /** A hold on an animal: it is petted, for the heart only (it pays nothing). */
   function petIt(item: Placed): void {
     const k = kind(item.kind);
+    petted++;
     sfx('right');
     pop(item.id);
     for (let n = 0; n < 3; n++) floatAt(item.x + 0.2 + n * 0.45, item.y + 0.1 + (n % 2) * 0.4, undefined, 'red-heart');
@@ -2029,6 +2040,7 @@ export async function farmScreen(): Promise<Screen> {
     forSale: plotsForSale(farm),
     away,
     held,
+    petted,
     daily: farm.daily ? { day: farm.daily.day, ids: [...farm.daily.ids], paid: [...farm.daily.paid], bonus: farm.daily.bonus, rows: taskRows(farm).map((r) => ({ id: r.task.id, have: r.have, need: r.need, done: r.done })) } : null,
     life: farm.life ? { ...farm.life } : null,
     today: today(),

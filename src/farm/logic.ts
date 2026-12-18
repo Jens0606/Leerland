@@ -881,21 +881,14 @@ export function dayJob(farm: Farm, ctx: PlayContext, today: number, avoid: Reado
   return job;
 }
 
-/** Makes sure there is the job of today: an old one that was not done is taken away, and a job that is done stays to be claimed. */
+/** Makes sure there is the job of today, as one more than the three ordinary jobs. */
 export function ensureDayJob(farm: Farm, ctx: PlayContext, today: number): boolean {
   if (farm.jobs.some((j) => j.day === today) || farm.life?.jobDay === today) return false;
-  // yesterday's job that was not finished stays, as an ordinary job
+  // yesterday's job that was not finished stays, as an ordinary job (the job of the day is one more than the ordinary three, so nothing the child has begun is taken away)
+  // (when there are already three ordinary jobs, an old day job that was not done is let go: the list must not grow day after day)
+  let room = Math.max(0, JOB_SLOTS - farm.jobs.filter((j) => j.day === undefined).length);
+  farm.jobs = farm.jobs.filter((j) => j.day === undefined || j.done >= j.goal || room-- > 0);
   for (const j of farm.jobs) delete j.day;
-  // all slots in use: the job with the least done makes room (jobs that are done are claimed first; then the day job comes)
-  if (farm.jobs.length >= JOB_SLOTS) {
-    let swap = -1;
-    farm.jobs.forEach((j, n) => {
-      if (j.done >= j.goal) return;
-      if (swap < 0 || j.done / j.goal < farm.jobs[swap].done / farm.jobs[swap].goal) swap = n;
-    });
-    if (swap < 0) return false;
-    farm.jobs.splice(swap, 1);
-  }
   const avoid = new Set(farm.jobs.map((j) => `${j.type}:${j.island ?? ''}`));
   farm.jobs.unshift(dayJob(farm, ctx, today, avoid));
   return true;
@@ -905,7 +898,7 @@ export function fillJobs(farm: Farm, ctx: PlayContext, rnd: Rnd, today?: number)
   // A job for an island the child no longer plays on (another age level) is swapped.
   farm.jobs = farm.jobs.filter((j) => j.type !== 'island' || j.done >= j.goal || ctx.islands.includes(j.island!));
   if (today !== undefined) ensureDayJob(farm, ctx, today);
-  while (farm.jobs.length < JOB_SLOTS) farm.jobs.push(makeJob(farm, ctx, rnd));
+  while (farm.jobs.filter((j) => j.day === undefined).length < JOB_SLOTS) farm.jobs.push(makeJob(farm, ctx, rnd));
 }
 
 export interface RoundDone {

@@ -187,19 +187,32 @@ describe('the job of the day', () => {
     }
     expect(kinds.size).toBeGreaterThanOrEqual(4);
   });
-  it('is put in once a day, keeps the slots at three, and an old unfinished one stays as an ordinary job', () => {
+  it('is put in once a day, as one more than the three ordinary jobs, and an old unfinished one stays as an ordinary job', () => {
     const f = newFarm(21);
     fillJobs(f, ctx, Math.random, D1);
-    expect(f.jobs).toHaveLength(JOB_SLOTS);
+    const ordinary = () => f.jobs.filter((j) => j.day === undefined).length;
+    expect(f.jobs).toHaveLength(JOB_SLOTS + 1);
+    expect(ordinary()).toBe(JOB_SLOTS);
     expect(f.jobs.filter((j) => j.day === D1)).toHaveLength(1);
-    const todays = f.jobs.find((j) => j.day === D1)!;
-    todays.done = 1;
+    f.jobs.find((j) => j.day === D1)!.done = 0;
     fillJobs(f, ctx, Math.random, D1);
     expect(f.jobs.filter((j) => j.day === D1)).toHaveLength(1);
+    expect(f.jobs).toHaveLength(JOB_SLOTS + 1);
+    // the next day: yesterday's job is let go because there are already three ordinary jobs, so the list does not grow
+    for (let d = 1; d <= 20; d++) fillJobs(f, ctx, Math.random, D1 + d);
+    expect(f.jobs.length).toBeLessThanOrEqual(JOB_SLOTS + 1);
+    expect(f.jobs.filter((j) => j.day === D1 + 20)).toHaveLength(1);
+  });
+  it('a job that was begun is kept when there is room, and a done one is never taken away', () => {
+    const f = newFarm(21);
+    fillJobs(f, ctx, Math.random, D1);
+    const old = f.jobs.find((j) => j.day === D1)!;
+    old.done = old.goal;
+    // two ordinary jobs claimed meanwhile
+    f.jobs = f.jobs.filter((j, n) => j.day !== undefined || n > 1);
     fillJobs(f, ctx, Math.random, D1 + 1);
-    expect(f.jobs).toHaveLength(JOB_SLOTS);
-    expect(f.jobs.filter((j) => j.day === D1 + 1)).toHaveLength(1);
-    expect(f.jobs.filter((j) => j.day === D1)).toHaveLength(0);
+    expect(f.jobs.find((j) => j.id === old.id)).toBeDefined();
+    expect(f.jobs.find((j) => j.id === old.id)!.day).toBeUndefined();
   });
   it('is not made again on the day it was claimed (no endless water)', () => {
     const f = newFarm(21);
@@ -216,14 +229,13 @@ describe('the job of the day', () => {
     fillJobs(f, ctx, Math.random, D1 + 1);
     expect(f.jobs.some((j) => j.day === D1 + 1)).toBe(true);
   });
-  it('makes room when three jobs are waiting, without taking one that is done', () => {
+  it('is added without taking away any job that is waiting', () => {
     const f = newFarm(21);
     fillJobs(f, ctx, Math.random);
     f.jobs.forEach((j) => (j.done = j.goal));
-    expect(ensureDayJob(f, ctx, D1)).toBe(false);
-    expect(f.jobs.every((j) => j.done >= j.goal)).toBe(true);
-    f.jobs[0].done = 0;
+    const ids = f.jobs.map((j) => j.id);
     expect(ensureDayJob(f, ctx, D1)).toBe(true);
-    expect(f.jobs).toHaveLength(JOB_SLOTS);
+    expect(f.jobs.filter((j) => ids.includes(j.id))).toHaveLength(3);
+    expect(f.jobs).toHaveLength(4);
   });
 });
