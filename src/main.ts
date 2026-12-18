@@ -5,6 +5,7 @@ import '@fontsource/andika/latin-700.css';
 import './styles.css';
 import { back, defineRoute, refresh, replace, screenName, startApp, state } from './app';
 import { audio, installAudioUnlock, quietAudio } from './audio';
+import { installCrashGuard, noteProblem, oopsScreen } from './crash';
 import { hook } from './hook';
 import { registerGames } from './games/index';
 import { GAMES, game, islandOfGame, offeredAt } from './games/registry';
@@ -35,6 +36,7 @@ import { togetherScreen } from './ui/together';
 import { getVoiceSpeed, isSpeaking, lastPlayed, missingLog, playedLog, spokenLog, stopVoice } from './voice/player';
 import { sfxLog } from './sfx';
 
+installCrashGuard();
 registerGames();
 
 defineRoute('welcome', { make: welcomeScreen, parent: () => '/profiles' });
@@ -122,4 +124,10 @@ window.addEventListener('contextmenu', (e) => {
 void startApp(document.getElementById('app')!).then(() => {
   h0.ready = true;
   void checkForUpdate();
+}).catch((e: unknown) => {
+  // the tablet's storage cannot be opened, or the first screen broke: say so kindly instead of staying blank
+  noteProblem(e, 'start');
+  document.getElementById('app')?.replaceChildren(oopsScreen(e));
+  h0.ready = true;
+  h0.startFailed = true;
 });
