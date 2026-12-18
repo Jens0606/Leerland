@@ -25,6 +25,8 @@ const section = (name) => {
   const { page } = app;
   const shots = process.env.SHOTS || 'build/shots';
   const sleep = (ms) => page.waitForTimeout(ms);
+  /** Polls a condition instead of sleeping a fixed time: true as soon as it holds, false after `ms`. */
+  const until = async (cond, ms = 6000) => { const end = Date.now() + ms; for (;;) { if (await cond()) return true; if (Date.now() > end) return false; await sleep(100); } };
   const shot = (n) => (process.env.SHOTS ? page.screenshot({ path: `${process.env.SHOTS}/${n}-${w}x${h}.png` }) : Promise.resolve());
   const spokenCount = async () => (await app.hook('L.spoken')).length;
   const spokenHas = (n, test) => page.waitForFunction(([from, src]) => window.__leerland.spoken.slice(from).some((x) => new RegExp(src).test(x)), [n, test.source], { timeout: 8000 }).then(() => true).catch(() => false);
@@ -210,11 +212,15 @@ const section = (name) => {
     await app.shot('zoo-animals');
 
     section('the card of an animal');
-    const a0 = (await zoo()).animals[0];
     await page.evaluate(() => document.querySelectorAll('.zoo-toast').forEach((e) => e.remove()));
-    const ap = await api(`A.screenOfAt(${a0.x}, ${a0.y})`);
     before = await spokenCount();
-    await page.touchscreen.tap(ap.x, ap.y);
+    // (the animal walks about and on a phone a toast may be in the way: aim at where it is NOW, and tap again if the card does not open)
+    for (let k = 0; k < 6 && !(await page.locator('.zoo-animal').count()); k++) {
+      const a0 = (await zoo()).animals[0];
+      const ap = await api(`A.screenOfAt(${a0.x}, ${a0.y})`);
+      await page.touchscreen.tap(ap.x, ap.y);
+      await page.waitForSelector('.zoo-animal', { timeout: 1500 }).catch(() => undefined);
+    }
     await page.waitForSelector('.zoo-animal');
     check('tapping an animal opens its card with the fun fact', (await page.locator('.zoo-animal .zoo-fact').count()) === 1 && (await page.locator('.zoo-animal .zoo-meter').count()) === 3);
     check('an animal shows only its health, happiness and fed bars (hunger is an animal need since batch 3)', (await page.locator('.zoo-animal .zoo-meter.m-health').count()) === 1 && (await page.locator('.zoo-animal .zoo-meter.m-happy').count()) === 1 && (await page.locator('.zoo-animal .zoo-meter.m-food').count()) === 1 && (await page.locator('.zoo-animal .m-clean').count()) === 0);
@@ -703,6 +709,13 @@ const section = (name) => {
       for (let i = 0; i < q.length; i += 4) { sr += q[i]; sb += q[i + 2]; }
       return { n, blueness: (sb - sr) / (q.length / 4) };
     }, [hex, probe]);
+    // (the picture is redrawn some frames after a choice: wait until it shows the change instead of a fixed sleep)
+    const paintUntil = async (hex, probe, done, ms = 8000) => {
+      const end = Date.now() + ms;
+      let p = await paint(hex, probe);
+      while (!done(p) && Date.now() < end) { await sleep(150); p = await paint(hex, probe); }
+      return p;
+    };
     const pathKey = Object.keys((await api('A.raw()')).paths)[2].split(',').map(Number);
     await api(`A.look(${pathKey[0]}, ${pathKey[1]}, 1.2)`);
     await sleep(300);
@@ -722,7 +735,7 @@ const section = (name) => {
     z = await zoo();
     check('the choices are kept with the zoo and cost nothing', z.logo.colour === 'red' && z.logo.emblem === 'lion' && z.theme === 'arctic' && z.dollars === (await api('A.raw()')).dollars);
     check('the preview shows the choices', (await page.locator('.zoo-brand-preview').getAttribute('data-colour')) === 'red' && (await page.locator('.zoo-brand-preview').getAttribute('data-theme')) === 'arctic');
-    const after = await paint('#d84a3a', probe);
+    const after = await paintUntil('#d84a3a', probe, (a) => a.n > base.n + 80 && a.blueness > base.blueness + 12);
     check('the gate, the signs and the uniforms are drawn in the logo colour', after.n > base.n + 80, `${base.n} -> ${after.n}`);
     check('the arctic theme tints the paths blue', after.blueness > base.blueness + 12, `${base.blueness.toFixed(1)} -> ${after.blueness.toFixed(1)}`);
     await app.shot('zoo-theme-arctic');
@@ -847,12 +860,20 @@ const section = (name) => {
     const egg = [...fb.eggs].sort((p, q) => clear(q) - clear(p))[0];
     // (the eggs lie next to the paths, wherever they are: look at the one we tap)
     await api(`A.camera(${egg.x}, ${egg.y}, 1.1)`);
-    await sleep(1200); // (the camera glides there)
-    const ep = await api(`A.screenOfAt(${egg.x}, ${egg.y})`);
-    await page.touchscreen.tap(ep.x, ep.y);
-    await sleep(400);
-    // (on a phone the first tap after the camera has glided across can fall on a toast that is still sliding away: tap once more)
-    if ((await zoo()).dollars <= dol) { await page.touchscreen.tap(ep.x, ep.y); await sleep(400); }
+    // (the camera glides there: wait until the egg stands still on the screen, then tap until it is picked up)
+    let ep = await api(`A.screenOfAt(${egg.x}, ${egg.y})`);
+    for (let i = 0; i < 40; i++) {
+      await sleep(150);
+      const next = await api(`A.screenOfAt(${egg.x}, ${egg.y})`);
+      const still = Math.abs(next.x - ep.x) < 0.5 && Math.abs(next.y - ep.y) < 0.5;
+      ep = next;
+      if (still && i >= 2) break;
+    }
+    // (on a phone the first tap after the camera has glided across can fall on a toast that is still sliding away: tap again)
+    for (let tries = 0; tries < 4 && (await zoo()).dollars <= dol; tries++) {
+      await page.touchscreen.tap(ep.x, ep.y);
+      for (let i = 0; i < 6 && (await zoo()).dollars <= dol; i++) await sleep(150);
+    }
     check('tapping an egg pays dollars', (await zoo()).dollars > dol && (await api('A.fb()')).eggs.length === fb.eggs.length - 1, `${dol} -> ${(await zoo()).dollars}`);
     await api("A.preview('none')");
     check('back to the date of the device', (await api('A.fb()')).holiday === null);
@@ -919,7 +940,7 @@ const section = (name) => {
     await page.evaluate(() => document.querySelectorAll('.zoo-toast').forEach((e) => e.remove()));
     let vis0 = (await zoo()).visitors;
     await api("A.preview('bonus')");
-    await sleep(200);
+    await until(async () => (await api('A.fb()')).extra.stats.bonusDays === 1 && (await zoo()).visitors >= vis0 + 20);
     // (the toast may already be pushed off by the goal and sticker toasts that it earns, so the counts are what is checked)
     check('the test tool starts a bonus day: twenty extra guests come, counted once', (await api('A.fb()')).extra.stats.bonusDays === 1 && (await zoo()).visitors >= vis0 + 20, `${vis0} -> ${(await zoo()).visitors}`);
     await shot('zoo-bonus');
@@ -935,6 +956,7 @@ const section = (name) => {
     vis0 = (await zoo()).visitors;
     await api('A.still(false)');
     await page.waitForSelector('.zoo-toast [data-bonus="start"]', { timeout: 8000 }).catch(() => undefined);
+    await until(async () => (await api('A.fb()')).extra.stats.bonusDays === 1);
     const fbx = await api('A.fb()');
     check('after the day\'s learning, the bonus day comes by itself when the zoo is open', (await page.locator('.zoo-toast [data-bonus="start"]').count()) === 1 && fbx.extra.bonusKey === today && fbx.extra.stats.bonusDays === 1 && (await zoo()).visitors >= 15, JSON.stringify([fbx.extra.bonusKey, today, fbx.extra.stats.bonusDays, vis0, (await zoo()).visitors]));
     await api('A.step(40)');
