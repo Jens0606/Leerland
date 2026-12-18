@@ -1,0 +1,15 @@
+/* Zoo polish (batch 7b): small layout fixes on top of the earlier sheets. */
+
+/* the pen pins (needs: sick, dirty ...) sit under the helper and its buttons, so that they never cover the meerkat's hint button */
+.ra-pins { z-index: 4; }
+
+/* a phone: the top bar must hold a big wallet (7 digits), the stars, the mood and the clock without the clock running off the screen */
+@media (max-width: 26rem) {
+  .screen.zoo .topbar { flex-wrap: nowrap; gap: 0.15rem; padding-left: 0.3rem; padding-right: 0.3rem; }
+  .screen.zoo .topbar > * { min-width: 0; }
+  .screen.zoo .topbar > .btn.round { flex: none; width: 2.6rem; height: 2.6rem; min-width: 2.6rem; }
+  .screen.zoo .dollar-chip { flex: 1 1 auto; overflow: hidden; }
+  .screen.zoo .dollar-chip .chip-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.92rem; }
+  .screen.zoo .clock-chip { flex: 0 0 auto; padding: 0.15rem 0.3rem; }
+  .screen.zoo .clock-chip .chip-text { font-size: 0.9rem; }
+}

@@ -165,4 +165,4 @@ export const info = (): { pics: number; mb: number; queued: number } | null => (
 export const perf = (): { renders: number; ms: number; maxMs: number; evicted: number; failed: number; mesh: number; meshMs: number } | null => (mod ? { ...mod.stats } : null);
 
 // a peek for the browser tests and for looking at the cost
-if (typeof window !== 'undefined') (window as unknown as { __zoo3d: () => unknown }).__zoo3d = () => ({ status: status(), info: info(), perf: perf(), flips: { ...flips, first: [...flips.first] }, use3d: wanted, meshes: mod ? mod.meshStates() : null });
+if (typeof window !== 'undefined') (window as unknown as { __zoo3d: () => unknown }).__zoo3d = () => ({ status: status(), info: info(), perf: perf(), flips: { ...flips, first: [...flips.first] }, use3d: wanted, thumbs: [...thumbs.values()].filter(Boolean).length, meshes: mod ? mod.meshStates() : null });

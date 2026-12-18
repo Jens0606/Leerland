@@ -34,7 +34,7 @@ const dir = process.env.SHOTS || '/tmp/zpol'; fs.mkdirSync(dir, { recursive: tru
     console.log('log', JSON.stringify(res.log).slice(0, 1500));
     await page.evaluate(() => window.__leerland.zooApi.still(true));
     await page.evaluate(() => { try { window.__leerland.zooApi.step(20); } catch (e) {} });
-    await page.evaluate(() => window.__leerland.zooApi.clock(11 * 60));
+    await page.evaluate((c) => window.__leerland.zooApi.clock(c), +(process.env.CLOCK || 660));
     const zoomv = +(process.env.ZOOM || 1.6);
     let n = 0;
     for (const [name, x, y] of res.views) {
