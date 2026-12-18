@@ -90,7 +90,8 @@ const key = (profileId: string) => `tasks:${profileId}`;
 
 export async function loadTaskStore(profileId: string): Promise<TaskStore> {
   const s = await getValue<Partial<TaskStore>>(key(profileId));
-  return { shown: s?.shown ?? {}, marked: s?.marked ?? {} };
+  const rec = (v: unknown): Record<string, never> => (typeof v === 'object' && v !== null && !Array.isArray(v) ? (v as Record<string, never>) : {});
+  return { shown: rec(s?.shown), marked: rec(s?.marked) };
 }
 
 export async function saveTaskStore(profileId: string, store: TaskStore): Promise<void> {

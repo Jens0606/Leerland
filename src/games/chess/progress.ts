@@ -28,7 +28,8 @@ export const chessKey = (profileId: string): string => `chess:${profileId}`;
 
 export async function loadChess(profileId: string): Promise<ChessProgress> {
   const stored = await getValue<ChessProgress>(chessKey(profileId));
-  return { ...emptyProgress(), ...(stored ?? {}) };
+  const rec = (v: unknown): Record<string, never> => (typeof v === 'object' && v !== null && !Array.isArray(v) ? (v as Record<string, never>) : {});
+  return { ...emptyProgress(), ...(stored ?? {}), bots: rec(stored?.bots), puzzles: rec(stored?.puzzles) };
 }
 
 export async function saveChess(profileId: string, p: ChessProgress): Promise<void> {
