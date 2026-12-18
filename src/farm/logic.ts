@@ -620,14 +620,18 @@ export function harvest(farm: Farm, id: number, now = Date.now()): Gain | null {
 
 // ----- animals -----
 
-export type FeedResult = { ok: true; xp: number; pet: boolean } | { ok: false; why: 'ready' | 'hungry' | 'no' };
+export type FeedResult = { ok: true; xp: number; pet: boolean } | { ok: false; why: 'ready' | 'hungry' | 'no' | 'full' };
+
+/** How long a pet has had enough after a treat (ms, before the test speed): a treat for a pet is worth points, so it cannot be given again and again. */
+export const PET_FULL_MS = 45_000;
 
 /** Gives an animal what it eats. An animal that makes something then has it ready to collect. */
-export function feed(farm: Farm, id: number): FeedResult {
+export function feed(farm: Farm, id: number, now = Date.now()): FeedResult {
   const item = farm.items.find((i) => i.id === id);
   const k = item && kind(item.kind);
   if (!item || !k?.eats) return { ok: false, why: 'no' };
   if (item.ready) return { ok: false, why: 'ready' };
+  if (!k.makes && growing(item, now)) return { ok: false, why: 'full' };
   if (!(farm.goods[k.eats] > 0)) return { ok: false, why: 'hungry' };
   farm.goods[k.eats]--;
   if (k.makes) {
@@ -637,6 +641,8 @@ export function feed(farm: Farm, id: number): FeedResult {
   const xp = k.xp ?? 1;
   farm.xp += xp;
   farm.stats.produce++;
+  const full = Math.round(PET_FULL_MS * growScale());
+  if (full > 0) item.until = now + full;
   return { ok: true, xp, pet: true };
 }
 
@@ -655,7 +661,9 @@ export function collect(farm: Farm, id: number): Gain | null {
 /** What the barn (more when collecting) or the silo (more when harvesting) adds: 0 when the farm has none. */
 export function bonusOf(farm: Farm, which: 'barn' | 'silo'): number {
   const mine = farm.items.filter((i) => i.kind === which);
-  return mine.length ? extraOf(Math.max(...mine.map(buildingLevel))) : 0;
+  if (mine.length) return extraOf(Math.max(...mine.map(buildingLevel)));
+  // (a barn or silo put away still counts, at level 1)
+  return (farm.shed[which] ?? 0) > 0 ? extraOf(1) : 0;
 }
 
 // ----- the tractor -----

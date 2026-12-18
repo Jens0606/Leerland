@@ -171,6 +171,12 @@ describe('what the levels do', () => {
     expect(rain(f)).toBe(3);
   });
 
+  it('a barn put away still counts, at level 1, as it always did', () => {
+    const f = newFarm(16);
+    f.shed.barn = 1;
+    expect(bonusOf(f, 'barn')).toBe(1);
+  });
+
   it('a farm with no level on its buildings is exactly as before', () => {
     const f = newFarm(3);
     put(f, 'barn');
@@ -179,6 +185,37 @@ describe('what the levels do', () => {
     expect(bonusOf(f, 'barn')).toBe(1);
     expect(bonusOf(f, 'silo')).toBe(1);
     expect(rain(f)).toBe(1);
+  });
+});
+
+describe('a pet that has had a treat', () => {
+  it('is full for a while, so that treats cannot be given again and again for points', () => {
+    timing.scale = 1;
+    try {
+      const f = newFarm(14);
+      const rabbit = put(f, 'rabbit', 3, 5);
+      f.goods.carrot = 3;
+      const now = Date.now();
+      expect(feed(f, rabbit.id, now).ok).toBe(true);
+      const xp = f.xp;
+      expect(feed(f, rabbit.id, now + 1000)).toEqual({ ok: false, why: 'full' });
+      expect(f.goods.carrot).toBe(2);
+      expect(f.xp).toBe(xp);
+      expect(feed(f, rabbit.id, now + 60_000).ok).toBe(true);
+      // an animal that makes something is not held back: its own treat is worth nothing until it has made it
+      const hen = f.items.find((i) => i.kind === 'chicken')!;
+      f.goods.corn = 2;
+      expect(feed(f, hen.id, now).ok).toBe(true);
+    } finally {
+      timing.scale = 0;
+    }
+  });
+  it('is not held back at the speed of the tests', () => {
+    const f = newFarm(15);
+    const rabbit = put(f, 'rabbit', 3, 5);
+    f.goods.carrot = 2;
+    expect(feed(f, rabbit.id).ok).toBe(true);
+    expect(feed(f, rabbit.id).ok).toBe(true);
   });
 });
 

@@ -306,6 +306,65 @@ function footprint(ctx: CanvasRenderingContext2D, x: number, y: number, w: numbe
   ctx.stroke();
 }
 
+
+// ----- the ground, drawn once for every plot when the picture is far away (thousands of tiles otherwise, thirty times a second) -----
+
+/** Below this zoom the ground comes from a picture kept for each plot of land. */
+export const GROUND_CACHE_BELOW = 0.9;
+type GroundPic = HTMLCanvasElement & { left: number; top: number; scale: number };
+const groundPics = new Map<string, GroundPic | null>();
+
+/** The picture of one plot's ground, as seen from the usual angle (made once; half the size when the picture is very far away). */
+function plotGround(px: number, py: number, owned: boolean, seed: number, scale: number): GroundPic | null {
+  const id = `${seed}:${px},${py}:${owned ? 1 : 0}:${scale}`;
+  const had = groundPics.get(id);
+  if (had !== undefined) return had;
+  if (typeof document === 'undefined') return null;
+  const x0 = px * PLOT;
+  const y0 = py * PLOT;
+  const left = toIso(x0, y0 + PLOT).x - 2;
+  const top = toIso(x0, y0).y - 2;
+  const cv = document.createElement('canvas');
+  cv.width = Math.ceil((PLOT * 64 + 4) * scale);
+  cv.height = Math.ceil((PLOT * 32 + 8) * scale);
+  const c = cv.getContext('2d');
+  if (!c) {
+    groundPics.set(id, null);
+    return null;
+  }
+  c.scale(scale, scale);
+  c.translate(-left, -top);
+  for (let y = y0; y < y0 + PLOT; y++) for (let x = x0; x < x0 + PLOT; x++) groundTile(c, x, y, owned, seed);
+  // (a very long visit must not fill the memory)
+  if (groundPics.size > 260) groundPics.delete(groundPics.keys().next().value as string);
+  const ready = Object.assign(cv, { left, top, scale });
+  groundPics.set(id, ready);
+  return ready;
+}
+
+function cachedGround(ctx: CanvasRenderingContext2D, s: SceneState, v: { x0: number; y0: number; x1: number; y1: number }, owned: Set<string>): void {
+  const { cam, size } = s;
+  const scale = cam.zoom < 0.5 ? 0.5 : 1;
+  // the part of the picture that is on the screen (in picture pixels)
+  const sx0 = cam.x - size.w / 2 / cam.zoom;
+  const sx1 = cam.x + size.w / 2 / cam.zoom;
+  const sy0 = cam.y - size.h / 2 / cam.zoom;
+  const sy1 = cam.y + size.h / 2 / cam.zoom;
+  const p0 = plotOf(v.x0, v.y0).split(',').map(Number);
+  const p1 = plotOf(v.x1, v.y1).split(',').map(Number);
+  for (let py = p0[1]; py <= p1[1]; py++) {
+    for (let px = p0[0]; px <= p1[0]; px++) {
+      const left = toIso(px * PLOT, py * PLOT + PLOT).x - 2;
+      const top = toIso(px * PLOT, py * PLOT).y - 2;
+      if (left > sx1 || left + PLOT * 64 + 4 < sx0 || top > sy1 || top + PLOT * 32 + 8 < sy0) continue;
+      const isOwned = owned.has(`${px},${py}`);
+      const pic = plotGround(px, py, isOwned, s.farm.seed, scale);
+      if (pic) ctx.drawImage(pic, pic.left, pic.top, pic.width / scale, pic.height / scale);
+      else for (let y = py * PLOT; y < py * PLOT + PLOT; y++) for (let x = px * PLOT; x < px * PLOT + PLOT; x++) groundTile(ctx, x, y, isOwned, s.farm.seed);
+    }
+  }
+}
+
 export function render(ctx: CanvasRenderingContext2D, s: SceneState): void {
   const { cam, size } = s;
   ctx.save();
@@ -316,7 +375,8 @@ export function render(ctx: CanvasRenderingContext2D, s: SceneState): void {
 
   const v = visible(cam, size, 2);
   const owned = new Set(s.farm.plots);
-  for (let y = v.y0; y <= v.y1; y++) for (let x = v.x0; x <= v.x1; x++) groundTile(ctx, x, y, owned.has(plotOf(x, y)), s.farm.seed);
+  if (cam.zoom < GROUND_CACHE_BELOW) cachedGround(ctx, s, v, owned);
+  else for (let y = v.y0; y <= v.y1; y++) for (let x = v.x0; x <= v.x1; x++) groundTile(ctx, x, y, owned.has(plotOf(x, y)), s.farm.seed);
   // the edge of the farm, and of the land for sale
   for (const plot of s.farm.plots) {
     const [px, py] = plot.split(',').map(Number);

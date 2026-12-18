@@ -1,9 +1,11 @@
 // Things that fly from where they were picked up to where they are kept: a
 // carrot to the store, a star to the level. A real picture on the page, moved
 // by the browser's own animation (so that it costs the picture of the farm nothing).
+import { sfx } from '../sfx';
 import { h, pic } from '../ui/dom';
 
 export const flights = { started: 0, landed: 0 };
+let lastCoin = 0;
 
 export interface Spot {
   x: number;
@@ -27,6 +29,11 @@ export function fly(layer: HTMLElement, picName: string, from: Spot, to: Element
   const done = () => {
     el.remove();
     flights.landed++;
+    // one little sound for a handful that lands together
+    if (performance.now() - lastCoin > 250) {
+      lastCoin = performance.now();
+      sfx('coin');
+    }
     to.classList.remove('landed');
     // restart the hop even if two things land one after the other
     void (to as HTMLElement).offsetWidth;

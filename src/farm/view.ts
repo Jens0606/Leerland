@@ -843,7 +843,9 @@ export async function farmScreen(): Promise<Screen> {
       grid.append(card);
     }
     for (const k of shopList(cat)) {
-      const card = button(`shop-card ${canBuy(farm, k, coins(kindOf(k)))}`, () => choose(k), farmPic(k.pic), h('span', { class: 'shop-name' }, nameOf(k)), priceTag(k));
+      const mine = count(farm, k.id);
+      const card = button(`shop-card ${canBuy(farm, k, coins(kindOf(k)))}`, () => choose(k), farmPic(k.pic), h('span', { class: 'shop-name' }, nameOf(k)), priceTag(k),
+        mine > 0 && !k.single && !k.fence && !k.gate ? h('span', { class: 'have-count owned' }, `×${mine}`) : null);
       card.dataset.kind = k.id;
       card.dataset.check = canBuy(farm, k, coins(kindOf(k)));
       if (k.note) {
@@ -1310,6 +1312,13 @@ export async function farmScreen(): Promise<Screen> {
         return;
       }
       const result = feed(farm, item.id);
+      if (!result.ok && result.why === 'full') {
+        // a pet that has just had a treat: it is happy and asleep
+        sfx('tap');
+        pop(item.id);
+        floatItem(item, undefined, 'zzz');
+        return;
+      }
       if (!result.ok) {
         sfx('oops');
         pop(item.id);
