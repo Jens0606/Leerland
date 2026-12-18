@@ -323,7 +323,7 @@ const section = (name) => console.log(`- ${name}`);
     await sleep(500);
     // (the zoo keeps running between the save and this look, so counters and takings move on: compare what must not change)
     const b7b = (await raw()).extra.b7a;
-    const stable = (b) => JSON.stringify({ lvlSeen: b.lvlSeen, tills: Object.fromEntries(Object.entries(b.tills).map(([k, v]) => [k, v.lvl])), gear: Object.fromEntries(Object.entries(b.gear).map(([k, v]) => [k, v.lvl])), sex: Object.fromEntries(Object.entries(b.an).map(([k, v]) => [k, v.sex])) });
+    const stable = (b) => JSON.stringify({ lvlSeen: b.lvlSeen, tills: Object.fromEntries(Object.entries(b.tills).map(([k, v]) => [k, v.lvl])), gear: Object.fromEntries(Object.entries(b.gear).map(([k, v]) => [k, v.lvl])), sex: Object.fromEntries(Object.entries(b.an).filter(([k]) => k in b7.an).map(([k, v]) => [k, v.sex])) });
     check('the level, tills, equipment and animals survive a reload', b7b.xp >= b7.xp && stable(b7b) === stable(b7), stable(b7b) + ' vs ' + stable(b7));
     await api('A.still(false)');
     await api('A.camera(7, 7, 1.0)');
