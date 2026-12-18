@@ -54,7 +54,7 @@ const [w = '1280', h = '800', cpu = '4'] = process.argv.slice(2);
       await page.mouse.move(a.x + a.width / 2, a.y + a.height / 2); await page.mouse.down(); await page.mouse.move(c.x + c.width / 2, c.y + c.height / 2, { steps: 6 }); await page.mouse.up();
     }
   });
-  await probe('quiz (plus): 5 answers', async () => { await go('/map'); await go('/game/plus'); await page.waitForSelector('[data-option], .q-answers'); for (let i = 0; i < 5; i++) { await page.locator('[data-option="0"]').click().catch(() => {}); await page.waitForTimeout(900); } });
+  await probe('quiz (sums): 5 answers', async () => { await go('/map'); await go('/game/sums'); await page.waitForSelector('[data-option], .q-answers'); for (let i = 0; i < 5; i++) { await page.locator('[data-option="0"]').click().catch(() => {}); await page.waitForTimeout(900); } });
   await probe('daily screen', async () => { await go('/map'); await go('/daily'); await page.waitForTimeout(400); });
   await probe('stickers screen', async () => { await go('/map'); await go('/stickers'); await page.waitForTimeout(400); });
   console.log(`runtime at ${w}x${h}, CPU x${cpu}`);
