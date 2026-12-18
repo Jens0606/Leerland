@@ -23,12 +23,12 @@ four workers), looked at the screenshots, and measured frame time. Status key: *
 | 12 | Seed cards showed the water drops stacked in a tall blue column | low | low | **Done** (`.thirst` wraps in a row) |
 | 13 | Shop cards did not say how many of a thing the farm already has | low | low | **Done** (small "x3" tag, not for fence and gate) |
 | 14 | Store room panel: when the building card is on top, the materials row was squeezed flat | low | low | **Done** |
-| 15 | Hands-on care by dragging (water by dragging the can, brush, pet with an animation) | medium | high | **Not done** (tap on the sign waters; pets show a heart; a drag-to-water mode is the next step) |
+| 15 | Hands-on care by dragging (water by dragging the can, brush, pet with an animation) | medium | high | **Done in round 2** (see below) |
 | 16 | Market stall with sale prices | medium | medium | **Not done on purpose**: selling goods for stars would turn water (learning reward) into stars at a better rate than the learning games pay; orders already turn goods into farm points. Needs a design decision |
-| 17 | Daily farm tasks | medium | medium | **Not done**: the three jobs already work as the long-running tasks; a "daily" one needs a date in the save |
-| 18 | Phone: nine tools in the dock show as icons without names (names hidden under 40 rem), a six-year-old relies on the spoken name on tap | low | low | **Not done** (it works, it is just small) |
-| 19 | The grass/trees/animals are all drawn again every frame even when nothing moves | medium | high | **Not done**: needs a dirty flag and a layer for the static things; measured 60 fps at normal zoom on the big farm, so only weak tablets would gain |
-| 20 | Jobs never change until done (no variety by day), and a job for an island the child does not play is quietly swapped | low | medium | **Not done** |
+| 17 | Daily farm tasks | medium | medium | **Done in round 2** |
+| 18 | Phone: nine tools in the dock show as icons without names (names hidden under 40 rem), a six-year-old relies on the spoken name on tap | low | low | **Done in round 2** (names under the pictures, a strip that scrolls, 59x66 px buttons) |
+| 19 | The grass/trees/animals are all drawn again every frame even when nothing moves | medium | high | **Done in round 2** in a simple form: a calm picture is drawn ten times a second instead of thirty (the soft swaying stays); drawing work 132 -> 38 ms per second at zoom 1.2 and 318 -> 101 ms per second at zoom 0.35 (headless, big farm) |
+| 20 | Jobs never change until done (no variety by day), and a job for an island the child does not play is quietly swapped | low | medium | **Done in round 2**: a job of the day (deterministic from the date and the farm), as one more than the three ordinary jobs |
 | 21 | Spoken names: every catalogue item and worker already has a voice clip; the new screens speak only phrases that already exist | n/a | n/a | checked |
 
 ## Details
@@ -79,3 +79,13 @@ Headless Chromium with software rendering, 1280x800, big farm: 35 fps at zoom 1.
 * `src/farm/scene.ts`: the item bubbles are gone from the canvas; ground cache.
 * `src/farm/logic.ts`: `lvl`, `bonusOf`, `rain` and `storeRoom` read the building levels; `growing` is capped; `feed` has the pet timer.
 * Tests: `tests/farm-polish.test.ts`, `tests/browser/farm-polish.cjs`.
+
+
+## Round 2 (branch `claude/farm-polish`, after the audit)
+
+* **Hands-on care** (`care.ts`, `view.ts`, `farm-polish.css`): a tray with a watering can and a brush. Drag a tool out of the tray over the farm (the can pours a stream of drops when it is over a thirsty plant and waters each plant it passes, once per stroke; the brush must be rubbed to and fro over an animal: only passing over it is not a brushing), or tap the tool to pick it up (the finger then works with it on the picture; tap it again to put it down). Food: drag the food from a hungry animal's sign onto an animal (the same as tapping the animal). A hold of half a second on an animal pets it (hearts, no points). All the tap shortcuts are as before. Mouse and touch events both tested (1280x800 and 360x740).
+* **Economy of the new things**: watering costs the same water and the same plant stage as before; feeding is `feed()` as before (the pet is full for 45 s); picking and collecting are the old functions. The only new payment is the brush: 1 farm point for the first brushing of an animal in ten minutes, at most 12 paid brushings per real day over all animals (`BRUSH_DAY_MAX`), so at most 12 points a day. The brush rest and the day count are optional fields (`Placed.brushed`, `Farm.life`).
+* **Daily tasks** (`daily.ts`): three a day from seven (water 5 plants, collect 3 goods from animals, brush 2, feed 3, pick 4, play 2 rounds, chop 8), from different groups, only those the farm can do, same date and farm give the same tasks; each pays 1-3 water or 2-3 wood/stone once, all three pay a bonus once (3 water, 4 wood); measured from the start of the day with counters of the child's own hands (`stats.watered`, `fed`, `brushed`, `picked`, `eggs`, `chopped`; workers and the tractor do not count). Card from the dock ("Vandag") and shown once on opening; saved as `Farm.daily` (optional) and `Farm.life`.
+* **Job of the day** (`logic.ts`): one deterministic job per date, as a fourth job (so nothing the child began is taken away); once claimed it does not come again that day; an unfinished one of an earlier day stays as an ordinary job as long as there are fewer than three, else it is let go (the list never grows).
+* **Parents' report**: one line, "Farm: level, water earned by learning, farm tasks done (days with all three)". Water by learning counts from this update on (`Farm.life.learned`).
+* **Test switches**: `localStorage['leerland-day']` = 20270105 sets the day for the farm; `leerland-draw` = `always` draws every frame.
