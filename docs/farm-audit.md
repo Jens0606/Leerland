@@ -69,7 +69,7 @@ four workers), looked at the screenshots, and measured frame time. Status key: *
 
 ### Performance
 
-Headless Chromium with software rendering, 1280x800, big farm: 35 fps at zoom 1.2 and 0.6, 23 fps at zoom 0.35 (full-width view of nine plots and the wilderness). The ground was most of that (each visible tile is a path fill: about 8000 at the widest zoom). After the plot cache: see the final numbers in the report; the signs are DOM buttons moved with `transform` and rebuilt only when something changes (at most 36).
+Headless Chromium with software rendering, 1280x800, big farm: 35 fps at zoom 1.2 and 0.6, 23 fps at zoom 0.35 (full-width view of nine plots and the wilderness). The ground was most of that (each visible tile is a path fill: about 8000 at the widest zoom). After the plot cache: 60 fps at zoom 1.2 and 0.6 and about 48 fps at zoom 0.35 (the same machine and farm); the signs are DOM buttons moved with `transform` and rebuilt only when something changes (at most 36).
 
 ## What changed in the code
 
