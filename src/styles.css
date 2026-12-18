@@ -8,6 +8,7 @@
   --line: #ead9b2;
   --sun: #ffb629;
   --sun-dark: #d98a0b;
+  --sun-text: #8a5700; /* amber for TEXT (the colour above is only 2.7:1 on white) */
   --sun-pale: #ffedb8;
   --leaf: #4fa94a;
   --leaf-dark: #35803a;
@@ -305,7 +306,7 @@ img.pic { display: block; width: 100%; height: 100%; object-fit: contain; pointe
   font-size: 1.15rem;
   box-shadow: 0 0.22rem 0 var(--shadow);
 }
-.island-stars { display: inline-flex; align-items: center; gap: 0.15rem; color: var(--sun-dark); }
+.island-stars { display: inline-flex; align-items: center; gap: 0.15rem; color: var(--sun-text); }
 .island.empty .island-art, .island.empty .island-animal { filter: grayscale(0.7); opacity: 0.75; }
 
 @media (orientation: landscape) and (min-width: 56rem) {
@@ -334,7 +335,7 @@ img.pic { display: block; width: 100%; height: 100%; object-fit: contain; pointe
 .game-card { flex-direction: column; gap: 0.4rem; width: 13rem; padding: 1.1rem 0.8rem 0.9rem; border-radius: 1.8rem; }
 .game-pic { width: 6.2rem !important; height: 6.2rem !important; }
 .game-name { font-size: 1.3rem; font-weight: 700; text-align: center; line-height: 1.15; }
-.game-count { display: inline-flex; align-items: center; gap: 0.2rem; font-weight: 700; color: var(--sun-dark); }
+.game-count { display: inline-flex; align-items: center; gap: 0.2rem; font-weight: 700; color: var(--sun-text); }
 
 /* ---------- question games ---------- */
 
@@ -2280,7 +2281,7 @@ img.stop-pic { width: 1.7rem; height: 1.7rem; }
 .lesson-card { display: flex; flex-direction: column; align-items: center; gap: 0.2rem; padding: 0.5rem; border-radius: 1rem; border: 2px solid #ecd9b5; background: #fff; }
 .lesson-thumb { width: 100%; aspect-ratio: 1; }
 .lesson-name { font-weight: 800; }
-.lesson-level { font-size: 0.7rem; letter-spacing: 0.15em; color: #f08a4b; }
+.lesson-level { font-size: 0.7rem; letter-spacing: 0.15em; color: #b4500f; }
 
 /* learn to draw: the example on the left, your page on the right */
 .draw-screen .easel.learn { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(13rem, 17rem); align-items: start; }
@@ -2350,7 +2351,7 @@ img.stop-pic { width: 1.7rem; height: 1.7rem; }
 .level-line-row.back { flex-direction: row-reverse; }
 .level-node { position: relative; flex: 1 1 0; max-width: 4.8rem; aspect-ratio: 1; min-width: 3rem; border-radius: 50%; padding: 0; background: #fff; box-shadow: 0 0.22rem 0 var(--line); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 1.15rem; color: var(--soft); }
 .level-node .node-n { position: relative; z-index: 1; }
-.level-node.passed { background: var(--leaf-pale); box-shadow: 0 0.22rem 0 var(--leaf-dark); color: var(--leaf-dark); }
+.level-node.passed { background: var(--leaf-pale); box-shadow: 0 0.22rem 0 var(--leaf-dark); color: #27602c; }
 .level-node.ahead { background: #e9e4d6; box-shadow: 0 0.18rem 0 #cfc7b2; color: #9b927c; cursor: default; }
 .level-node.here { background: var(--sun); box-shadow: 0 0.26rem 0 var(--sun-dark), 0 0 0 5px #fff; color: var(--ink); transform: scale(1.18); z-index: 2; }
 .level-node.prize { border-radius: 1.3rem; }
@@ -2428,7 +2429,7 @@ img.stop-pic { width: 1.7rem; height: 1.7rem; }
 
 .story-card.word-sum { max-width: 40rem; }
 .word-sum .story-text { font-size: 1.25rem; line-height: 1.4; text-align: left; }
-.word-sum .story-ask { display: block; margin-top: 0.3rem; color: var(--sun-dark); }
+.word-sum .story-ask { display: block; margin-top: 0.3rem; color: var(--sun-text); }
 .bar-hint { display: flex; flex-direction: column; align-items: center; gap: 0.2rem; background: var(--leaf-pale); border-radius: 1.2rem; padding: 0.5rem 0.9rem; width: min(26rem, 100%); }
 .bar-hint-text { font-weight: 700; font-size: 0.95rem; color: var(--leaf-dark); }
 .bar-model { width: 100%; height: auto; max-height: 12rem; }
@@ -2761,3 +2762,6 @@ img.pic.deep-q-pic { width: clamp(4.5rem, 14vh, 8rem); height: clamp(4.5rem, 14v
 .screen.zoo .zoo-tool, .screen.zoo .btn.farm-tool.zoo-tool { min-width: 2.75rem; }
 .screen.zoo .zoo-banner .btn.pill.act, .screen.farm .farm-chip { min-height: 2.75rem; min-width: 2.75rem; }
 .screen.zoo .zoo-tick-3d { min-width: 2.75rem; min-height: 2.75rem; }
+
+.streak-badge .streak-n { color: var(--sun-text); }
+.sticker-slot .slot-n { color: #66707a; }

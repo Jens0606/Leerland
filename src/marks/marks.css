@@ -64,7 +64,7 @@
 .offline-text { flex: 1 1 auto; min-width: 0; }
 .offline-text h3 { margin: 0.1rem 0; font-size: 1.15rem; }
 .offline-text p { margin: 0.2rem 0; }
-.offline-kind { font-weight: 800; color: var(--sun-dark); text-transform: uppercase; letter-spacing: 0.04em; }
+.offline-kind { font-weight: 800; color: var(--sun-text); text-transform: uppercase; letter-spacing: 0.04em; }
 .offline-actions { display: flex; flex-direction: column; gap: 0.4rem; align-items: center; }
 .offline-card[data-state="waiting"] { border-style: solid; }
 
