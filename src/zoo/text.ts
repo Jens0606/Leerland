@@ -393,7 +393,7 @@ export const ZOO_SAY = {
   zooStThings: P('dinge om te bou', 'things to build'),
   zooStOther: P('heinings, grond, paaie en werkers', 'fences, ground, paths and workers'),
   zooStGo: P('Gaan bou', 'Go and build'),
-  zooStHow: P('Sterre maak nuwe diere en dinge oop. Jy kan enige iets ook vroeg oopmaak met dollars.', 'Stars open new animals and things. You can also open anything early with dollars.'),
+  zooStHow: P('Sterre maak nuwe diere en dinge oop. Jy kan enigiets ook vroeg oopmaak met dollars.', 'Stars open new animals and things. You can also open anything early with dollars.'),
   zooStTipAnimals: P('Kry meer soorte diere, en nog van dieselfde soort.', 'Get more kinds of animals, and more of the same kind.'),
   zooStTipHappy: P('Maak die diere gelukkig: die regte grond, plek, water, skuiling en maats.', 'Make the animals happy: the right ground, room, water, shelter and friends.'),
   zooStTipGuests: P('Maak gaste gelukkig: toilette, kos, drinkgoed, bankies en ’n billike prys.', 'Make guests happy: toilets, food, drinks, benches and a fair price.'),
