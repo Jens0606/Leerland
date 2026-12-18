@@ -9,7 +9,6 @@ import { avatar } from './common';
 import { say } from '../voice/player';
 import { ISLANDS, gamesFor, rememberIsland, type IslandId } from '../games/registry';
 import { button, h, pic, stars } from './dom';
-import { offlineCard } from './offline-tasks';
 import { playerChip, speaker, topBar } from './common';
 
 export async function islandScreen(args: string[]): Promise<Screen> {
@@ -66,7 +65,7 @@ export async function islandScreen(args: string[]): Promise<Screen> {
           return b;
         })())
     : null;
-  const offline = await offlineCard(island.id, p);
+  const offline = await import('./offline-tasks').then((m) => m.offlineCard(island.id, p));
   const el = h('main', { class: `screen island-screen island-bg-${island.id}` },
     topBar({ title: t(island.title), say: [t(island.title), t('chooseGame')], right: [playerChip()] }),
     who,
