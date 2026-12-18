@@ -1,7 +1,7 @@
 // The pictures of two buildings of batch 7b (drawn by code, in the same cartoon style as art/buildings.ts): the Breeding Centre (a warm barn with a heart sign and a nest
 // of eggs by the door) and the Visitor Centre (a bright hall with a big flag and a board). They are added to the art part's lists when this file is loaded
 // (the catalogue imports it before it makes its items), so the art folder itself is untouched.
-import { BUILDINGS, type BuildingDef } from './art/buildings';
+import { BUILDINGS, BUILDING_IDS, type BuildingDef } from './art/buildings';
 import { ART_ITEMS } from './art/catalogue-art';
 import { type Ctx, type Pt, P, ball, box, colours, faceShown, gable, onFace, oval, poly, shade, shadow, stroke } from './art/kit';
 
@@ -97,5 +97,6 @@ const NEW: Array<{ id: string; af: string; en: string; w: number; d: number; dra
 ];
 for (const n of NEW) {
   if (!BUILDINGS[n.id]) BUILDINGS[n.id] = { w: n.w, d: n.d, draw: n.draw, top: n.top };
+  if (!BUILDING_IDS.includes(n.id)) BUILDING_IDS.push(n.id);
   if (!ART_ITEMS.some((a) => a.id === n.id)) ART_ITEMS.push({ id: n.id, af: n.af, en: n.en, kind: 'building', w: n.w, h: n.d });
 }
