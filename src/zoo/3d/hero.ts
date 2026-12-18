@@ -843,7 +843,7 @@ function bearHead(c: Ctx, o: BearOpts): void {
   const { b, fr, hr } = c;
   const hp = fr.hp;
   const jo = c.jaw * hr * 0.5;
-  const snM = o.paleSnout ? Mat.Alt : Mat.Body;
+  const snM = o.paleSnout || !o.rings ? Mat.Alt : Mat.Body;
   b.ell(hp(-0.5 * hr, 0.05 * hr, 0), hp(0.4 * hr, 0.05 * hr, 0), 1.0 * hr, 0.95 * hr, Mat.Body, 5);
   for (const z of [1, -1]) b.ball(hp(0.0, -0.3 * hr, z * 0.72 * hr), 0.5 * hr, Mat.Body, 3.5);   // cheeks
   const sl = (0.9 + 0.8 * o.snout) * hr;
@@ -854,11 +854,11 @@ function bearHead(c: Ctx, o: BearOpts): void {
   b.cap(hp(0.0, -0.55 * hr - jo * 0.3, 0), hp(0.3 * hr + sl * 0.85, -0.6 * hr - jo, 0), 0.38 * hr, 0.2 * hr, snM, 2.5);
   if (c.jaw > 0.15) b.ell(hp(0.5 * hr, -0.42 * hr - jo * 0.3, 0), hp(0.3 * hr + sl * 0.7, -0.45 * hr - jo * 0.5, 0), 0.2 * hr, 0.07 * hr + jo * 0.25, Mat.Flesh, 0.3);
   for (const z of [1, -1]) {
-    b.ball(hp(-0.35 * hr, 0.95 * hr, z * 0.78 * hr), 0.42 * o.ear * hr + 0.3, Mat.Body, 1.0);
-    b.ball(hp(-0.22 * hr, 0.95 * hr, z * 0.76 * hr), 0.24 * o.ear * hr + 0.2, o.chest ? Mat.Alt : Mat.Dark, 0.5);
+    b.ball(hp(-0.3 * hr, 1.12 * hr, z * 0.76 * hr), 0.5 * o.ear * hr + 0.3, Mat.Body, 0.5);
+    b.ball(hp(-0.14 * hr, 1.14 * hr, z * 0.74 * hr), 0.3 * o.ear * hr + 0.2, o.chest ? Mat.Alt : Mat.Dark, 0.3);
     b.ball(hp(0.52 * hr, 0.3 * hr, z * 0.6 * hr), 0.12 * hr + 0.2, Mat.Body, 0.8);   // the brow
     if (o.rings) b.ball(hp(0.55 * hr, 0.25 * hr, z * 0.62 * hr), 0.3 * hr, Mat.Alt, 0.8);
-    b.eye(hp(0.55 * hr, 0.25 * hr, z * 0.62 * hr), Math.max(0.1 * hr, 0.7), fr.dv(0.5, 0.1, z * 0.85), c.closed);
+    b.eye(hp(0.55 * hr, 0.25 * hr, z * 0.62 * hr), Math.max(0.16 * hr, 1.0), fr.dv(0.5, 0.1, z * 0.85), c.closed);
     if (o.tufts) b.cap(hp(-0.4 * hr, 0.95 * hr, z * 0.75 * hr), hp(-0.45 * hr, 1.35 * hr, z * 0.8 * hr), 0.07 * hr + 0.2, 0.02 * hr + 0.1, Mat.Dark, 0.2);
   }
   if (o.shaggy) for (let i = 0; i < 9; i++) {
@@ -868,11 +868,14 @@ function bearHead(c: Ctx, o: BearOpts): void {
   }
 }
 export interface BearSpec { len?: number; cr?: number; rr?: number; hip?: number; legR?: number; head?: number; neck?: number; snout: number; ear: number; hump?: boolean; chest?: boolean; paleSnout?: boolean; rings?: boolean; shaggy?: boolean; tufts?: boolean; tail?: number; tailR?: number }
-export const bearSpec = (o: BearSpec): HeroSpec => ({
+export const bearSpec = (o0: BearSpec): HeroSpec => {
+  // a sturdier bear: a shorter body on taller legs and a bigger head (it read as a hog)
+  const o: BearSpec = { ...o0, len: (o0.len ?? 0.42) * 0.9, hip: (o0.hip ?? 0.3) * 1.22, head: (o0.head ?? 0.12) * 1.12, legR: (o0.legR ?? 0.06) * 1.05 };
+  return {
   len: o.len ?? 0.42, cr: o.cr ?? 0.15, rr: o.rr ?? 0.14, wid: 0.86, tuck: 0.0, hipY: o.hip ?? 0.3, hipYR: (o.hip ?? 0.3) * 0.97,
   leg: 'cat', legR: o.legR ?? 0.06, stance: (o.legR ?? 0.06) * 1.6, pastern: 0.1, hind: 0.2,
-  neck: o.neck ?? 0.17, neckAng: 14, neckR0: (o.cr ?? 0.15) * 0.75, neckR1: (o.head ?? 0.12) * 0.7, neckRise: o.hump ? 0.02 : 0, head: o.head ?? 0.12, yaw0: 0.5,
-  tail: { len: o.tail ?? 0.05, r0: o.tailR ?? 0.03, r1: (o.tailR ?? 0.03) * 0.5, n: o.tail && o.tail > 0.2 ? 7 : 2, droop: o.tail && o.tail > 0.2 ? 0.5 : 0.4 },
+  neck: o.neck ?? 0.17, neckAng: 26, neckR0: (o.cr ?? 0.15) * 0.75, neckR1: (o.head ?? 0.12) * 0.7, neckRise: o.hump ? 0.02 : 0, head: o.head ?? 0.12, yaw0: 0.5,
+  tail: { len: o.tail ?? 0, r0: o.tailR ?? 0.03, r1: (o.tailR ?? 0.03) * 0.5, n: o.tail && o.tail > 0.2 ? 7 : 2, droop: o.tail && o.tail > 0.2 ? 0.5 : 0.4 },
   lies: true,
   headFn: (c) => bearHead(c, o),
   bodyFn: (c) => {
@@ -885,7 +888,8 @@ export const bearSpec = (o: BearSpec): HeroSpec => ({
     }
     void rr;
   },
-});
+  };
+};
 const bears: Record<string, BearSpec> = {
   'american-black-bear': { len: 0.44, cr: 0.15, rr: 0.14, hip: 0.3, legR: 0.055, snout: 0.6, ear: 1.0, paleSnout: true, head: 0.13 },
   'asiatic-black-bear': { len: 0.44, cr: 0.15, rr: 0.14, hip: 0.3, legR: 0.055, snout: 0.5, ear: 1.5, chest: true, head: 0.13 },
