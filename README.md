@@ -167,27 +167,37 @@ npm run count        # counts islands, lesson units, questions ...
 npm run build:app    # the web part of the Android app (dist-app/) and `cap sync`
 ```
 
-Browser tests (Playwright) go through the whole app at tablet and phone sizes:
+### Contributing: the usual flows
 
 ```
-npm run build && npx vite preview --port 4173 &
+npm run check            # tsc + all unit tests (what CI runs first)
+npm run test:fast        # unit tests without the slow chess-bot file (the bots have their own `npx vitest run tests/chess-bot.test.ts`)
+npm run build:test       # build for the browser tests: phrase list, stand-in voice (seconds, skipped when unchanged), vite build
+npm run regress          # build:test, then EVERY browser suite at 1280x800 and 360x740, in parallel (one worker per core)
+npm run regress -- --resume                      # go on where an interrupted run stopped (results: build/regress/results.json)
+npm run regress -- --only zoo,farm --sizes 360   # a few suites; --no-build when dist/ is current; --list shows the suites
+npm run voice:test       # the clip-by-clip reuse of scripts/make-voice.py (fake Piper)
+```
+
+`regress` retries once the checks that are known to be timing-sensitive (listed in `scripts/regress.mjs`, `FLAKY`) and prints them as
+"flaky" if they pass the second time; any other failure is real and is shown with its log (`build/regress/logs/`). The release
+procedure is in [`docs/RELEASING.md`](docs/RELEASING.md); where the build time goes is in [`docs/release-speed.md`](docs/release-speed.md).
+
+A single suite by hand (needs a built site served with `npx vite preview --port 4173`, or set `LEERLAND_URL`):
+
+```
 node tests/browser/check.cjs 1280 800         # behaviour of the learning games
 node tests/browser/farm.cjs 1280 800          # behaviour of the farm
-node tests/browser/older.cjs 1280 800         # write it yourself, and what do they share
-node tests/browser/tutor.cjs 1280 800         # the tutor's lessons, for every game at every age
-node tests/browser/thinking.cjs 1280 800      # the games of Thinking Island, every step of each
-node tests/browser/parents.cjs 1280 800       # progress, play-time limits and the music
-node tests/browser/english.cjs 1280 800       # the games of English Island, every step of each
-node tests/browser/tales.cjs 1280 800         # Story Island: every page and every question of every story
-node tests/browser/draw.cjs 1280 800          # the Drawing and Colouring Island (DRAW_ALL=1 opens every colouring page)
-node tests/browser/levels.cjs 1280 800        # levels, points, stickers, sticker book, journey
-node tests/browser/duel.cjs 1280 800          # Play together: who plays, face to face, all five games, two touches at once, stars, the end screen
 node tests/browser/walk.cjs tablet 1280 800   # a picture of every screen, in build/shots/
 ```
 
+When you write a browser check, wait for a condition (`page.waitForFunction`, `waitForSelector`, or a small polling helper) instead of
+a fixed `waitForTimeout`; fixed sleeps are what made the phone-size runs flaky. A new suite file must be added to `SUITES` in
+`scripts/regress.mjs` (the runner warns about files it does not know).
+
 **The voice and the size of the website.** The main voice of each language (`public/voice/af.bin`, `en.bin`, about 100 MB each) holds the games and menus; every Bible story and every lesson unit has a pack of its own (`voice/bible/<story>/`, `voice/deep/<unit>/`), loaded when it opens. With the real voice all of it is about 1 GB (the APK is 1.03 GB), too much for GitHub Pages (about 1 GB), so `deploy.yml` builds the website with `LEERLAND_WEB_LITE=1`, which leaves the story and lesson packs out (about 0.25 GB); a missing pack is skipped quietly and the app just does not speak that text. The Android app has everything. The service worker (`vite.config.ts`) precaches only the app shell (about 17 MB) and keeps the voice files (whole files, no range requests) in runtime caches the first time they are heard, so the website's voice also works offline afterwards.
 
-The voice clips are made in the GitHub build (`.github/actions/voice`, `scripts/make-voice.py`) from the list of everything the app can say (`src/voice/phrases.ts`), and cached until that list changes.
+The voice clips are made in the GitHub build (`.github/actions/voice`, `scripts/make-voice.py`) from the list of everything the app can say (`src/voice/phrases.ts`), and cached per clip (a clip is made again only when its phrase, the voice, or the way it is made changes; `scripts/voice_reuse.py`). A run with no new phrases takes about a minute. Bump `PIPELINE` in `scripts/voice_overrides.py` to make every clip again on purpose.
 
 | Workflow | When | What |
 |---|---|---|
