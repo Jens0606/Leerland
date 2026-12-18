@@ -221,7 +221,7 @@ export async function farmScreen(): Promise<Screen> {
     let best: { id: number; d: number } | null = null;
     for (const p of pinList) {
       const el2 = pinEls.get(p.key);
-      if (!el2 || !tappable(p) || pinsLayer.hidden || el2.style.visibility === 'hidden') continue;
+      if (!el2 || !tappable(p) || pinsLayer.hidden || el2.style.display === 'none') continue;
       const r = el2.getBoundingClientRect();
       if (x < r.left || x > r.right || y < r.top || y > r.bottom) continue;
       const d = Math.hypot(x - (r.left + r.width / 2), y - (r.top + r.height / 2));
@@ -274,8 +274,9 @@ export async function farmScreen(): Promise<Screen> {
       const at = itemScreen(item, p.up);
       const x = at.x - sr.left;
       const y = at.y - sr.top;
-      const inside = x > -30 && y > -30 && x < r.width + 30 && y < r.height + 30;
-      el2.style.visibility = inside ? '' : 'hidden';
+      // a sign that would be cut by the edge of the picture is not shown (it comes back when the picture is moved)
+      const inside = x >= 26 && y >= 58 && x <= r.width - 26 && y <= r.height - 4;
+      el2.style.display = inside ? '' : 'none';
       el2.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px)`;
     }
   }

@@ -57,8 +57,12 @@ export function pinsFor(farm: Farm): Pin[] {
 /** Signs that can be tapped: the plant that is still growing only tells how long it takes. */
 export const tappable = (p: Pin): boolean => p.kind !== 'growing';
 
-/** The most signs shown at one time (a very big farm would be covered), and when the picture is far away only the ones that are ready. */
+/**
+ * The most signs shown at one time (a very big farm would be covered). The further away the picture, the fewer kinds:
+ * far away only what is ready to take, a little closer also what can be planted and watered, and close up everything.
+ */
 export function visiblePins(pins: Pin[], zoom: number, max = 36): Pin[] {
-  const far = zoom < 0.5;
-  return pins.filter((p) => !far || p.kind === 'ripe' || p.kind === 'ready').slice(0, max);
+  const ready = (p: Pin) => p.kind === 'ripe' || p.kind === 'ready';
+  const near = (p: Pin) => ready(p) || p.kind === 'seed' || p.kind === 'thirsty';
+  return pins.filter((p) => (zoom < 0.5 ? ready(p) : zoom < 0.85 ? near(p) : true)).slice(0, max);
 }
