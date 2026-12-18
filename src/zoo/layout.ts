@@ -120,7 +120,8 @@ export function layoutOf(zoo: Zoo): Layout {
   return layout;
 }
 
-export function buildLayout(zoo: Zoo): Layout {
+/** (`entrance` is only different for the turned copy of the zoo that the picture is drawn from: turn-zoo.ts) */
+export function buildLayout(zoo: Zoo, entrance: { x: number; y: number } = ENTRANCE): Layout {
   const blocks = zoo.land.map((b) => b.split(',').map(Number) as [number, number]);
   const bx0 = Math.min(...blocks.map((b) => b[0]));
   const by0 = Math.min(...blocks.map((b) => b[1]));
@@ -186,7 +187,7 @@ export function buildLayout(zoo: Zoo): Layout {
     }
     regions.push(tiles);
   }
-  const ent = (ENTRANCE.y - minY) * w + (ENTRANCE.x - minX);
+  const ent = (entrance.y - minY) * w + (entrance.x - minX);
   const groundLabel = ent >= 0 && ent < n ? label[ent] : -1;
   const exOf = new Map<number, number>();
   regions.forEach((tiles, id) => {
@@ -296,7 +297,7 @@ export function buildLayout(zoo: Zoo): Layout {
   if (ent >= 0 && ent < n && L.walk[ent] & 1) {
     const q = [ent];
     L.reach[ent] = 1;
-    L.nodes.push([ENTRANCE.x, ENTRANCE.y]);
+    L.nodes.push([entrance.x, entrance.y]);
     while (q.length) {
       const c = q.pop()!;
       const cx = c % w;

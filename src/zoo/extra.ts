@@ -147,6 +147,8 @@ export interface ZooExtra {
   bonusKey: number;
   /** the view is flipped left to right (flip.ts) */
   flip: boolean;
+  /** the view is turned this many quarter turns (turn.ts; 0 front, 1 right, 2 back, 3 left) */
+  turn: 0 | 1 | 2 | 3;
   /** what the meerkat guide wears: the id of the garment in each slot (wardrobe.ts), and the garments bought with dollars */
   dress: Record<string, string>;
   bought: string[];
@@ -170,7 +172,7 @@ export const NIGHT_PRICE_DEFAULT = 8;
 export const newExtraStats = (): ExtraStats => ({ photographed: 0, calmed: 0, mascot: 0, tours: 0, trips: 0, tripTips: 0, eggs: 0, rescued: 0, released: 0, nights: 0, named: 0, bonusDays: 0 });
 
 export const newExtra = (): ZooExtra => ({
-  open: HOURS.openDefault, close: HOURS.closeDefault, night: false, nightPrice: NIGHT_PRICE_DEFAULT, ev: {}, offer: null, patient: null, released: [], stats: newExtraStats(), guide: true, learnKey: 0, learnN: 0, bonusKey: 0, flip: false, dress: { scarf: 'red' }, bought: [], b3: newB3(), b4: newB4(), b5: newB5(), b6a: newB6A(), b6b: newB6B(), b7a: newB7a(),
+  open: HOURS.openDefault, close: HOURS.closeDefault, night: false, nightPrice: NIGHT_PRICE_DEFAULT, ev: {}, offer: null, patient: null, released: [], stats: newExtraStats(), guide: true, learnKey: 0, learnN: 0, bonusKey: 0, flip: false, turn: 0, dress: { scarf: 'red' }, bought: [], b3: newB3(), b4: newB4(), b5: newB5(), b6a: newB6A(), b6b: newB6B(), b7a: newB7a(),
 });
 
 const num = (v: unknown, d: number): number => (typeof v === 'number' && Number.isFinite(v) ? v : d);
@@ -201,6 +203,7 @@ export function mendExtra(raw: unknown): ZooExtra {
     guide: typeof r.guide === 'boolean' ? r.guide : true,
     learnKey: dayNum(r.learnKey), learnN: clampI(num(r.learnN, 0), 0, 999), bonusKey: dayNum(r.bonusKey),
     flip: r.flip === true,
+    turn: r.turn === 1 || r.turn === 2 || r.turn === 3 ? r.turn : 0,
     dress: mendDress(r.dress),
     bought: Array.isArray(r.bought) ? r.bought.filter((s): s is string => typeof s === 'string' && GARMENT.has(s)).slice(0, 80) : [],
     b3: mendB3(r.b3),

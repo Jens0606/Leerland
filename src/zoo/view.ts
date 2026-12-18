@@ -11,8 +11,10 @@ import './zoo-polish.css';
 import { go, refresh, state, type Screen } from '../app';
 import { hook } from '../hook';
 import { lang, t, ui, type SayKey, type UiKey } from '../i18n';
-import { clampZoom, fit, toIso, type Cam } from '../farm/iso';
-import { flipped, fromScreen, pan, setFlip, tileAt, toScreen, zoomAt } from './flip';
+import { clampZoom, fit, fromIso, toIso, type Cam } from '../farm/iso';
+import { flipped, fromScreen, pan, setFlip, tileAt, toScreen, toScreenView, zoomAt } from './flip';
+import { depthOf, rotFacing, rotPoint, rotRect, rotTile, setTurn, turnNow, unrotPoint, type Quarter } from './turn';
+import { turnedView } from './turn-zoo';
 import { sfx } from '../sfx';
 import { musicFor } from '../music';
 import { dialog, speaker, topBar, type Dialog } from '../ui/common';
@@ -272,6 +274,16 @@ export async function zooScreen(): Promise<Screen> {
   flipChip.dataset.action = 'flip';
   flipChip.title = ui('zooFlipHelp');
   flipChip.setAttribute('aria-label', `${ui('zooFlip')}: ${ui('zooFlipHelp')}`);
+  // turn view: four quarter turns of the whole zoo (turn.ts); two round buttons beside the flip chip, saved with the zoo
+  const turnLeft = button('round farm-zoom zoo-turn zoo-turn-left', () => turnBy(-1), '↺');
+  const turnRight = button('round farm-zoom zoo-turn zoo-turn-right', () => turnBy(1), '↻');
+  turnLeft.dataset.action = 'turn-left';
+  turnRight.dataset.action = 'turn-right';
+  for (const [b, k] of [[turnLeft, 'zooTurnLeft'], [turnRight, 'zooTurnRight']] as const) {
+    b.title = ui(k);
+    b.setAttribute('aria-label', ui(k));
+  }
+  const turnRow = h('div', { class: 'zoo-turn-row' }, turnLeft, turnRight);
   const wardrobeBtn = button('round zoo-wardrobe-btn', () => openWardrobe(), pic('top-hat'));
   wardrobeBtn.dataset.action = 'wardrobe';
   wardrobeBtn.title = ui('wrOpen');
@@ -281,7 +293,7 @@ export async function zooScreen(): Promise<Screen> {
   const helper = h('div', { class: 'ra-helper' }, guideBox, h('div', { class: 'ra-speech' }, banner, guideBubble));
   // (restyle A) pins over the pens that need something
   const pinLayer = h('div', { class: 'ra-pins' });
-  stage.append(h('div', { class: 'farm-zooms' }, zoomIn, zoomOut, fitBtn, h('div', { class: 'zoo-gfx-row' }, tick3d, gfxChip), flipChip), pinLayer, helper, h('div', { class: 'zoo-corner' }, nameChip, priceChip, speedChip, hoursChip, weatherTag), tripTag);
+  stage.append(h('div', { class: 'farm-zooms' }, zoomIn, zoomOut, fitBtn, h('div', { class: 'zoo-gfx-row' }, tick3d, gfxChip), flipChip, turnRow), pinLayer, helper, h('div', { class: 'zoo-corner' }, nameChip, priceChip, speedChip, hoursChip, weatherTag), tripTag);
   const testBtn = testToolsButton(() => refresh(), undefined, () => zoo);
   if (testBtn) {
     testBtn.classList.add('test-float');
@@ -306,6 +318,16 @@ export async function zooScreen(): Promise<Screen> {
     dirty: t('zooThDirty'), scared: t('zooThScared'), pricey: t('zooThPricey'), bored: t('zooThBored'), happy: t('zooThHappy'),
     lost: t('zooThLost'), crowded: t('zooThCrowded'), wow: t('zooThWow'), queue: t('zooThQueue'), litter: t('zooThLitter'), sadanimals: t('zooThSadAnimals'), photo: t('zooThPhoto'), sad: t('zooThSad'), angry: t('zooThAngry'),
   });
+  /** The unzoomed picture point of a point of the zoo, as the picture is turned now (turn.ts). */
+  const isoOf = (x: number, y: number): { x: number; y: number } => {
+    const q = rotPoint(turnNow(), x, y);
+    return toIso(q.x, q.y);
+  };
+  /** The point of the zoo that is in the middle of the screen. */
+  const centreOf = (c: Cam): { x: number; y: number } => {
+    const f = fromIso(c.x, c.y);
+    return unrotPoint(turnNow(), f.x, f.y);
+  };
   const fitAll = () => {
     const c = fit(size, 0, 0, BLOCK, BLOCK, 0.92);
     cam = { ...c, zoom: Math.min(1.3, Math.max(0.5, c.zoom)) };
@@ -1082,7 +1104,10 @@ export async function zooScreen(): Promise<Screen> {
   function startPlace(kind: string): void {
     const it = ITEM.get(kind)!;
     const c = tileAt(cam, size, size.w / 2, size.h / 2);
-    mode = { type: 'place', kind, x: c.x, y: c.y, f: false, r: 0 };
+    // (a new thing faces the way it would in the front view: in a turned view its door is turned back, so that it shows on the same side of the picture)
+    const k = turnNow();
+    const r0 = it.building ? (4 - k) % 4 : k % 2 === 1 ? 3 : 0;
+    mode = { type: 'place', kind, x: c.x, y: c.y, f: swapsSides(r0), r: r0 };
     selected = null;
     updateGhost();
     void it;
@@ -1349,6 +1374,16 @@ export async function zooScreen(): Promise<Screen> {
 
   // ----- tapping things -----
 
+  /**
+   * Where an animal that swims in a tank is, in the picture's own tile frame (the swimming is worked out for the picture: in a turned view, for the
+   * turned copy of the zoo), or null when it is not in a tank.
+   */
+  function tankSpot(a: ZooAnimal): { x: number; y: number; z: number; up: number } | null {
+    if (turnNow() === 0) return tankSpotFor(tankEnv, zoo, L(), a, t0);
+    const tv = turnedView(zoo);
+    const va = tv.zoo.animals.find((q) => q.id === a.id);
+    return va ? tankSpotFor(tankEnv, tv.zoo, tv.L, va, t0) : null;
+  }
   /** The thing under a screen point: animals, staff, guests, then things and enclosures. */
   function pick(px: number, py: number): Selection | null {
     const best: { sel: Selection; depth: number } | null = null as { sel: Selection; depth: number } | null;
@@ -1357,26 +1392,26 @@ export async function zooScreen(): Promise<Screen> {
       const dx = Math.abs(px - s.x);
       const dy = py - s.y;
       if (dx <= rx * cam.zoom && dy >= -top * cam.zoom && dy <= bottom * cam.zoom) {
-        const depth = x + y;
+        const depth = depthOf(x, y);
         if (!best || depth > best.depth) (pickBest = { sel, depth });
       }
     };
     let pickBest: { sel: Selection; depth: number } | null = null;
     void best;
-    const wrap = (sel: Selection, x: number, y: number, rx: number, top: number, bottom: number) => {
-      const s = toScreen(cam, size, x, y);
+    const wrap = (sel: Selection, x: number, y: number, rx: number, top: number, bottom: number, inView = false) => {
+      const s = inView ? toScreenView(cam, size, x, y) : toScreen(cam, size, x, y);
       const dx = Math.abs(px - s.x);
       const dy = py - s.y;
       if (dx <= rx * cam.zoom && dy >= -top * cam.zoom && dy <= bottom * cam.zoom) {
-        const depth = x + y;
+        const depth = inView ? x + y : depthOf(x, y);
         if (!pickBest || depth > pickBest.depth) pickBest = { sel, depth };
       }
     };
     void consider;
     for (const a of zoo.animals) {
       const sp = speciesOf(a.sp);
-      const spot = tankSpotFor(tankEnv, zoo, L(), a, t0); // an animal swimming in a tank is above the floor and not where its tile is
-      if (spot) wrap({ type: 'animal', id: a.id }, spot.x, spot.y, 20 + (sp?.size ?? 1) * 6, spot.z + spot.up + 6, 12 - spot.z);
+      const spot = tankSpot(a); // an animal swimming in a tank is above the floor and not where its tile is
+      if (spot) wrap({ type: 'animal', id: a.id }, spot.x, spot.y, 20 + (sp?.size ?? 1) * 6, spot.z + spot.up + 6, 12 - spot.z, true);
       else wrap({ type: 'animal', id: a.id }, a.x, a.y, 16 + (sp?.size ?? 1) * 5, 20 + (sp?.size ?? 1) * 12, 10);
     }
     for (const s of zoo.staff) wrap({ type: 'staff', id: s.id }, s.x, s.y, 14, 38, 8);
@@ -1631,7 +1666,7 @@ export async function zooScreen(): Promise<Screen> {
     sfx('tap');
     // (the view moves to the pen, so that the child sees it lift)
     const p = mv.plan();
-    if (p) { const c = toIso(p.x0 + p.w / 2, p.y0 + p.h / 2); cam = { ...cam, x: cam.x + (c.x - cam.x) * 0.6, y: cam.y + (c.y - cam.y) * 0.6 }; }
+    if (p) { const c = isoOf(p.x0 + p.w / 2, p.y0 + p.h / 2); cam = { ...cam, x: cam.x + (c.x - cam.x) * 0.6, y: cam.y + (c.y - cam.y) * 0.6 }; }
     bars();
   }
   function commitMove(): void {
@@ -2280,8 +2315,38 @@ export async function zooScreen(): Promise<Screen> {
     if (heli !== null && heli > 6) heliAt = null;
     return { skin: b.skin, safari: b.safari, zones, heli };
   }
+  /**
+   * The scene as the picture shows it in a turned view (turn.ts): the zoo and its layout are the turned copy (turn-zoo.ts), and everything that is
+   * given by tiles (the thing being placed, the brush, the land for sale, the pen that is lifted, floating money, the zones) is turned the same way.
+   * With no turn the scene is returned as it is.
+   */
+  function turnScene(sc: Scene): Scene {
+    const k = turnNow();
+    if (k === 0) return sc;
+    const tv = turnedView(sc.zoo, k, sc.L);
+    const tile = (x: number, y: number): [number, number] => rotTile(k, x, y);
+    const sel = sc.selected;
+    const out: Scene = { ...sc, zoo: tv.zoo, L: tv.L, turn: k, real: sc.zoo, exOf: tv.exToReal };
+    if (sel?.type === 'exhibit') out.selected = { type: 'exhibit', id: tv.exToView(sel.id) };
+    if (sc.ghost) {
+      const gh = sc.ghost;
+      const r = rotRect(k, gh.x, gh.y, gh.w, gh.h);
+      const def = gh.kind ? ITEM.get(gh.kind) : undefined;
+      const nr = rotFacing(k, gh.r ?? (gh.turned ? 3 : 0));
+      const turned = def ? (def.building ? nr % 2 === 1 : def.w === def.h ? Boolean(gh.turned) : nr % 2 === 1) : false;
+      out.ghost = { ...gh, x: r.x, y: r.y, w: r.w, h: r.h, turned, r: nr };
+    }
+    if (sc.preview) out.preview = { ...sc.preview, tiles: sc.preview.tiles.map(([x, y]) => tile(x, y)) };
+    if (sc.forSale) out.forSale = sc.forSale.map((b) => { const r = rotRect(k, b.bx * 12, b.by * 12, 12, 12); return { ...b, bx: Math.round(r.x / 12), by: Math.round(r.y / 12) }; });
+    out.floats = sc.floats.map((f) => ({ ...f, ...rotPoint(k, f.x, f.y) }));
+    if (sc.confetti) out.confetti = sc.confetti.map((c) => ({ ...c, ...rotPoint(k, c.x, c.y) }));
+    if (sc.lift) out.lift = { ...sc.lift, tiles: sc.lift.tiles.map(([x, y]) => tile(x, y)), from: sc.lift.from.map(([x, y]) => tile(x, y)) };
+    if (sc.b5) out.b5 = { ...sc.b5, zones: sc.b5.zones.map((z) => { const r = rotRect(k, z.bx * 12, z.by * 12, 12, 12); return { ...z, bx: Math.round(r.x / 12), by: Math.round(r.y / 12) }; }) };
+    return out;
+  }
   function paintFrame(): void {
     const lifted = mode.type === 'movepen' ? mv.scene() : null;
+    for (let i = confetti.length - 1; i >= 0; i--) if (t0 - confetti[i].born > 4) confetti.splice(i, 1);
     const scene: Scene = {
       zoo: lifted ? lifted.zoo : zoo, L: lifted ? lifted.L : L(), cam, size, t: t0, selected, ghost, preview, floats, words: words(), lang: lang(), far: cam.zoom < 0.55,
       forSale: mode.type === 'land' ? landForSale(zoo) : null,
@@ -2289,7 +2354,7 @@ export async function zooScreen(): Promise<Screen> {
       b5: b5Scene(),
       ...(lifted ? { lift: lifted.lift } : {}),
     };
-    renderZoo(g, scene, dpr);
+    renderZoo(g, turnScene(scene), dpr);
     placePins();
     b7.place();
   }
@@ -2330,6 +2395,26 @@ export async function zooScreen(): Promise<Screen> {
     flipChip.setAttribute('aria-pressed', String(zoo.extra.flip));
     flipChip.classList.toggle('on', zoo.extra.flip);
     stage.dataset.flip = zoo.extra.flip ? '1' : '0';
+  }
+  function applyTurn(): void {
+    setTurn(zoo.extra.turn);
+    stage.dataset.turn = String(zoo.extra.turn);
+  }
+  /** Turns the picture to k quarter turns (0 front, 1 right, 2 back, 3 left); the camera keeps looking at the same ground. */
+  function setTurnView(k: number, announce = true): void {
+    const to = (((Math.round(k) % 4) + 4) % 4) as Quarter;
+    if (to === turnNow() && to === zoo.extra.turn) return;
+    const c = centreOf(cam);
+    zoo.extra.turn = to;
+    applyTurn();
+    const m = isoOf(c.x, c.y);
+    cam = { ...cam, x: m.x, y: m.y };
+    touched();
+    if (announce) toast('zoo-yes', pic('repeat-button', 'toast-pic'), ui(`zooTurnView${to}` as UiKey));
+  }
+  function turnBy(d: number): void {
+    sfx('tap');
+    setTurnView(turnNow() + d);
   }
   function setFlipView(on: boolean): void {
     zoo.extra.flip = on;
@@ -2378,6 +2463,7 @@ export async function zooScreen(): Promise<Screen> {
   }
   applyGuide();
   applyFlip();
+  applyTurn();
   setAmbience(zoo.extra.b5.music);
 
   // ----- start -----
@@ -2479,12 +2565,12 @@ export async function zooScreen(): Promise<Screen> {
       const an = zoo.animals.find((q) => q.id === id);
       if (!an) return null;
       const r = canvas.getBoundingClientRect();
-      const spot = tankSpotFor(tankEnv, zoo, L(), an, t0);
-      const s = toScreen(cam, size, spot ? spot.x : an.x, spot ? spot.y : an.y);
+      const spot = tankSpot(an);
+      const s = spot ? toScreenView(cam, size, spot.x, spot.y) : toScreen(cam, size, an.x, an.y);
       return { x: r.left + s.x, y: r.top + s.y - (spot ? spot.z + spot.up : 12) * cam.zoom };
     },
     look: (tx: number, ty: number, zoom = 1) => {
-      const c = toIso(tx + 0.5, ty + 0.5);
+      const c = isoOf(tx + 0.5, ty + 0.5);
       cam = { x: c.x, y: c.y, zoom: clampZoom(zoom) };
     },
     step: (seconds: number) => {
@@ -2546,7 +2632,7 @@ export async function zooScreen(): Promise<Screen> {
       return (performance.now() - t1) / n;
     },
     camera: (x: number, y: number, zoom: number) => {
-      const c = toIso(x, y);
+      const c = isoOf(x, y);
       cam = { x: c.x, y: c.y, zoom: clampZoom(zoom) };
     },
     /** (tests) what a tap at a page position would pick */
@@ -2573,6 +2659,15 @@ export async function zooScreen(): Promise<Screen> {
     },
     /** (tests) the flipped view: whether it is on, and turning it on or off */
     flip: { on: () => zoo.extra.flip, set: (on: boolean) => setFlipView(on), shown: () => flipped() },
+    /** (tests) the turn view: how many quarter turns it is turned, turning it, the camera's place in the zoo, and the turned copy's tile of a tile */
+    turn: {
+      now: () => turnNow(),
+      saved: () => zoo.extra.turn,
+      set: (k: number) => setTurnView(k, false),
+      by: (d: number) => turnBy(d),
+      cam: () => ({ ...cam }),
+      centre: () => centreOf(cam),
+    },
     /** (tests) what the last frame drew for the weather */
     weatherDrawn: () => ({ ...weatherDrawn }),
     /** (tests) the meerkat's wardrobe: opening the panel */
@@ -2675,6 +2770,7 @@ export async function zooScreen(): Promise<Screen> {
       setDateSource(null);
       setHolidayOverride(null);
       setFlip(false);
+      setTurn(0);
     },
   };
 }

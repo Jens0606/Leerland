@@ -20,6 +20,7 @@ import { FENCE, ITEM, sizeOf, type Item } from './catalogue';
 import { speciesOf } from './data';
 import { seasonOf, type Weather } from './day';
 import { ENTRANCE, key, type Layout } from './layout';
+import { onTurn, rotPoint, rotRect, unrotPoint, type Quarter } from './turn';
 import { actOf } from './mood';
 import { clearSprites, moves, sprite, stamp, SPRITE_SCALE, type Sprite } from './sprites';
 import { drawCrew, type CrewRole } from './art/extra';
@@ -31,7 +32,7 @@ import {
   ambientOcclusion, blobShadow, buildingFinish, shadowFrame, shadowPic, stampShadow, confetti, darkness, drawParticles, drawVignette, dust, fancy, heartAt, lightAt, lruPic,
   resetShadows, silhouette, splash, steam, sunAt, sunMirrored, type Sun,
 } from './gfx';
-import { drawGround, outsideKind, waterLive } from './gfx-ground';
+import { drawGround, outsideKind, resetGround, waterLive } from './gfx-ground';
 import { sceneryPieces } from './scenery';
 import { flipped, onFlip, upright } from './flip';
 import { groundWeather, penSnow, screenWeather, sunGlow, seasonTree, umbrella, windOf, clearSeasonTrees } from './weather';
@@ -81,6 +82,11 @@ export interface Scene {
   b5?: B5Scene;
   /** batch 6a: a whole pen is lifted and hangs over these tiles (green when it can be put down there, red when not); where it was lifted from is shaded */
   lift?: { tiles: Array<[number, number]>; from: Array<[number, number]>; ok: boolean };
+  /** the turn view (turn.ts): `zoo` and `L` are then the turned copy (turn-zoo.ts) and `turn` is how many quarter turns it is turned; `real` is the zoo itself (for what is kept by the real objects) */
+  turn?: Quarter;
+  real?: Zoo;
+  /** the number of a pen of the real zoo, from its number in the turned layout (the plate on the gate of a pen) */
+  exOf?: (viewId: number) => number;
 }
 
 /** The zoo's ground names and the art part's. */
@@ -605,6 +611,10 @@ const prof = (k: string): void => {
 export function renderZoo(g: CanvasRenderingContext2D, s: Scene, dpr: number): void {
   if ((window as unknown as { __prof?: unknown }).__prof) profT = performance.now();
   const { zoo, L, cam, size } = s;
+  // (the turn view: where the gate is, in the picture)
+  const turnK = s.turn ?? 0;
+  const gateAt = rotPoint(turnK, ENTRANCE.x + 0.5, ENTRANCE.y + 1);
+  const gateDepth = gateAt.x + gateAt.y;
   g.setTransform(dpr, 0, 0, dpr, 0, 0);
   g.fillStyle = '#6cb83e';
   g.fillRect(0, 0, size.w, size.h);
@@ -676,12 +686,17 @@ export function renderZoo(g: CanvasRenderingContext2D, s: Scene, dpr: number): v
         if (!isOwned(x, y + 1)) edges.push([x, y + 1, x + 1, y + 1, false]);
         for (const [ax, ay, bx, by, back] of edges) {
           // the way in: no wall across the gate (the totems of the gate stand at the ends of the wall, which runs on from there)
-          if (ay === ENTRANCE.y + 1 && by === ay && ax >= ENTRANCE.x - 1 && ax <= ENTRANCE.x + 1) continue;
+          // (worked out for the edge as it is in the zoo, before the turn)
+          const ra = unrotPoint(turnK, ax, ay);
+          const rb = unrotPoint(turnK, bx, by);
+          const onGateRow = ra.y === ENTRANCE.y + 1 && rb.y === ra.y;
+          const rx = Math.min(ra.x, rb.x);
+          if (onGateRow && rx >= ENTRANCE.x - 1 && rx <= ENTRANCE.x + 1) continue;
           const a = toIso(ax, ay);
           const b = toIso(bx, by);
           // (the two pieces beside the gate are drawn before it, so that the totem stands in front of the wall's end)
-          const atGate = ay === ENTRANCE.y + 1 && by === ay && (ax === ENTRANCE.x - 2 || ax === ENTRANCE.x + 2);
-          drawn.push({ d: atGate ? ENTRANCE.x + ENTRANCE.y + 1.5 : ax + ay + bx + by - (back ? 4 : 0) + 0.2, f: () => wallPiece(g, a, b, back, sun) });
+          const atGate = onGateRow && (rx === ENTRANCE.x - 2 || rx === ENTRANCE.x + 2);
+          drawn.push({ d: atGate ? gateDepth : ax + ay + bx + by - (back ? 4 : 0) + 0.2, f: () => wallPiece(g, a, b, back, sun) });
         }
       }
     }
@@ -770,7 +785,7 @@ export function renderZoo(g: CanvasRenderingContext2D, s: Scene, dpr: number): v
         gateAmt.set(gk, Math.abs(amt - want) < 0.02 ? want : amt);
         fenceShade(g, c, hasR, hasD, tallHere, sun, spanR, spanD, false);
         if (hasR || hasD) fenceLines(g, art, c, hasR, hasD, false, spanR, spanD);
-        drawGate(g, f.k === 'mesh' ? 'mesh' : f.k, tallHere, fx, fy, alongX, side, gateAmt.get(gk) ?? 0, cam.zoom >= 0.8 && ex >= 0 ? ex + 1 : 0, look);
+        drawGate(g, f.k === 'mesh' ? 'mesh' : f.k, tallHere, fx, fy, alongX, side, gateAmt.get(gk) ?? 0, cam.zoom >= 0.8 && ex >= 0 ? (s.exOf ? s.exOf(ex) : ex) + 1 : 0, look);
         return;
       }
       fenceShade(g, c, hasR, hasD, tallHere, sun, spanR, spanD);
@@ -794,7 +809,7 @@ export function renderZoo(g: CanvasRenderingContext2D, s: Scene, dpr: number): v
   // the gate of the zoo
   {
     const gate = ITEM.get('entrance-gate');
-    drawn.push({ d: ENTRANCE.x + ENTRANCE.y + 1.9, f: () => drawEntrance(g, s.t, gate, zoo) });
+    drawn.push({ d: gateDepth + 0.4, f: () => drawEntrance(g, s.t, gate, zoo, turnK) });
   }
   // animals and guests: spread a little where they crowd each other, then drawn with their shadow
   let blobs = 0;
@@ -1158,6 +1173,8 @@ function wallPiece(g: CanvasRenderingContext2D, a: { x: number; y: number }, b: 
 /** How far each pen gate is open, 0 (shut) to 1 (wide), eased from frame to frame. */
 const gateAmt = new Map<string, number>();
 let gateClock = 0;
+// (the ground is baked for the picture's own tiles, and a gate's leaf is kept by tile: both start again after a turn)
+onTurn(() => { resetGround(); gateAmt.clear(); });
 
 /**
  * A gate in a pen fence: two posts in the style of the fence (stone pillars, wooden posts, steel posts), a leaf hinged on one post
@@ -1272,14 +1289,16 @@ function drawGate(g: CanvasRenderingContext2D, kind: string, tall: number, fx: n
 }
 
 /** The gate of the zoo (a 3 by 1 building of the art part) across the entrance tile. */
-function drawEntrance(g: CanvasRenderingContext2D, t: number, def: Item | undefined, zoo: Zoo): void {
+function drawEntrance(g: CanvasRenderingContext2D, t: number, def: Item | undefined, zoo: Zoo, turn = 0): void {
   const w = def?.w ?? 3;
-  const p = toIso(ENTRANCE.x + 0.5 - w / 2, ENTRANCE.y);
+  // (in a turned view the gate is turned with the zoo: its footprint and its picture)
+  const rc = rotRect(turn, ENTRANCE.x + 0.5 - w / 2, ENTRANCE.y, w, 1);
+  const p = toIso(rc.x, rc.y);
   // the gate is big and never moves: drawn once into a picture for each theme and logo colour
   const gk = zoo.extra.b6b.gate;
-  const sp = sprite(`gate:${zoo.theme}:${zoo.logo.colour}:${zoo.logo.emblem}:${gk.lv}:${gk.pal}:${gk.sign ? zoo.name : ''}`, 340, 300, 130, 215, (gg) => drawBuilding(gg, 'entrance-gate', 0, 0, 1, 0, gateStyleOf(zoo, drawAnimalPicture)));
+  const sp = sprite(`gate:${zoo.theme}:${zoo.logo.colour}:${zoo.logo.emblem}:${gk.lv}:${gk.pal}:${gk.sign ? zoo.name : ''}:r${turn}`, 340, 300, 170, 215, (gg) => drawBuilding(gg, 'entrance-gate', 0, 0, 1, 0, gateStyleOf(zoo, drawAnimalPicture), turn));
   if (sp) stamp(g, sp, p.x, p.y);
-  else drawBuilding(g, 'entrance-gate', p.x, p.y, 1, t, gateStyleOf(zoo, drawAnimalPicture));
+  else drawBuilding(g, 'entrance-gate', p.x, p.y, 1, t, gateStyleOf(zoo, drawAnimalPicture), turn);
 }
 
 /** The gate of a zoo (with its theme and logo) as a picture of size by size (for the logo panel). */
