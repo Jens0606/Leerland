@@ -256,6 +256,7 @@ const section = (name) => console.log(`- ${name}`);
     await closeAll();
     await api('A.still(false)');
     await sleep(200);
+    await shot('dock');
   } catch (e) {
     failed++;
     console.log('STOPPED:', e.stack || e.message);

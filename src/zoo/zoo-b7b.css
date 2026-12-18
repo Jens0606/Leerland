@@ -101,3 +101,7 @@
 /* the album page tabs must keep their height inside the column of the panel */
 .b7b-pages { flex: none; min-height: 3.4rem; overflow: visible; padding: 0.2rem 0 0.5rem; }
 .b7b-pages > button { flex: 1 1 0; min-width: 0; min-height: 3rem; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+
+/* with the Album button the "more" group is wider than a small screen: it wraps instead of squeezing the buttons */
+.zoo-tg.tg-more { flex-wrap: wrap; }
+.zoo-tg.tg-more .zoo-tool { flex: 0 0 auto; min-width: 2.9rem; }
