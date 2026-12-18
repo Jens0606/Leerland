@@ -78,32 +78,61 @@ function theropod(b: B, p: Pose, Lpx: number, T: Thero): void {
   // neck, head
   const turn = p.name === 'idle' && p.t > 0 ? Math.sin((Math.PI * p.t) / 2) : 0;
   const nl = T.neck * L;
-  const Hc: V3 = eat ? [C[0] + nl * 0.9 + 0.03 * L, C[1] - nl * 0.3, 0] : sleep ? [C[0] + nl * 0.6, C[1] - nl * 0.2, d * 0.3] : [C[0] + nl * 0.75, C[1] + nl * 0.6, 0];
-  const ctrl: V3 = [C[0] + nl * 0.1, C[1] + nl * 0.75, 0];
+  const u = T.head * L;
+  const q = T.hd / T.head;
+  // the neck is an S: it leaves the chest forward, rises steeply and arches forward under the head (it dips down to the ground to eat)
+  const A: V3 = [C[0] - 0.005 * L, C[1] + d * 0.3, 0];
+  const rel: V3[] = eat ? [[0, 0, 0], [0.35, 0.05, 0], [0.7, -0.2, 0], [1.0, -0.55, 0]]
+    : sleep ? [[0, 0, 0], [0.3, 0.1, 0], [0.55, 0.15, 0], [0.8, 0.0, 0]]
+    : [[0, 0, 0], [0.32, 0.2, 0], [0.5, 0.75, 0], [0.92, 1.02, 0]];
+  const cp: V3[] = rel.map((r) => [A[0] + r[0] * nl * 1.15, A[1] + r[1] * nl * 1.15, r[2]]);
   const nk: V3[] = [];
-  for (let i = 0; i <= 8; i++) { const t = i / 8, u = 1 - t; nk.push([u * u * C[0] + 2 * u * t * ctrl[0] + t * t * Hc[0], u * u * C[1] + 2 * u * t * ctrl[1] + t * t * Hc[1], 0]); }
-  for (let i = 0; i < 8; i++) b.cap(nk[i], nk[i + 1], lerp(d * 0.7, T.hd * L * 0.9, smooth(i / 8)), lerp(d * 0.7, T.hd * L * 0.9, smooth((i + 1) / 8)), Mat.Body, 5);
-  const hl = T.head * L, hd = T.hd * L;
-  const fr = frame(Hc, 0.55 + turn * 0.4, eat ? -0.7 : sleep ? -0.5 : -0.1);
+  const NS = 10;
+  for (let i = 0; i <= NS; i++) {
+    // a cubic bezier through the four points
+    const t = i / NS, w = 1 - t;
+    const k0 = w * w * w, k1 = 3 * w * w * t, k2 = 3 * w * t * t, k3 = t * t * t;
+    nk.push([k0 * cp[0][0] + k1 * cp[1][0] + k2 * cp[2][0] + k3 * cp[3][0], k0 * cp[0][1] + k1 * cp[1][1] + k2 * cp[2][1] + k3 * cp[3][1], 0]);
+  }
+  const hh = 0.38 * q * u;                                  // half height of the back of the skull
+  const sw = Math.min(1.3, T.snoutW ?? 1);
+  const Hc: V3 = nk[NS];
+  for (let i = 0; i < NS; i++) {
+    const r0 = lerp(d * 0.95, hh * 0.8, smooth(i / NS)), r1 = lerp(d * 0.95, hh * 0.8, smooth((i + 1) / NS));
+    b.cap(nk[i], nk[i + 1], r0, r1, Mat.Body, 5);
+  }
+  const fr = frame(Hc, 0.55 + turn * 0.4, eat ? -0.45 : sleep ? -0.4 : -0.08);
   const hp = fr.hp;
   const sn = T.snout ?? 1;
-  b.ell(hp(-0.3 * hd, 0, 0), hp(hl * 0.55, 0.0, 0), hd * 0.8, hd * 0.8, Mat.Body, 4);   // the skull
-  b.ell(hp(hl * 0.2, -0.05 * hd, 0), hp(hl * (0.9 + 0.3 * sn), -0.1 * hd, 0), hd * 0.55 * (sn > 1.2 ? 0.6 : 1) * (T.snoutW ?? 1), hd * 0.5 * (T.snoutW ?? 1), Mat.Body, 2.5);   // the snout
-  const jo = (eat ? (Math.sin(p.t * 6) * 0.5 + 0.5) : 0) * hd * 0.5;
-  b.ell(hp(0.0, -0.5 * hd - jo * 0.3, 0), hp(hl * (0.85 + 0.3 * sn), -0.6 * hd - jo, 0), hd * 0.45 * (T.snoutW ?? 1), hd * 0.25 * (T.snoutW ?? 1), Mat.Alt, 2);   // the lower jaw
+  const tipX = (0.92 + 0.2 * sn) * u;
+  // the skull: deep and wide at the back; the snout: a long, rounded box that runs to the nose
+  b.ell(hp(0.02 * u, 0.04 * hh, 0), hp(0.52 * u, 0.02 * hh, 0), hh * 1.05 * sw, hh * 1.0, Mat.Body, 4);
+  const sl = sn > 1.2 ? 0.62 : 1;
+  b.ell(hp(0.38 * u, -0.05 * hh, 0), hp(tipX, -0.1 * hh, 0), hh * 0.78 * sw * sl, hh * 0.66 * (sn > 1.2 ? 0.8 : 1), Mat.Body, 2.5);
+  b.ball(hp(tipX, -0.1 * hh, 0), hh * 0.5 * sw * sl, Mat.Body, 1.5);
+  // the lower jaw (a pale chin) that opens when eating
+  const jo = (eat ? (Math.sin(p.t * 6) * 0.5 + 0.5) : 0) * hh * 0.7;
+  b.ell(hp(0.08 * u, -0.72 * hh - jo * 0.3, 0), hp(tipX - 0.04 * u, -0.78 * hh - jo, 0), hh * 0.6 * sw * sl, hh * 0.3, Mat.Alt, 2);
+  // small teeth: a row along the upper lip, a few on the lower jaw
   const nt = T.teeth ?? 6;
   for (let i = 0; i < nt; i++) for (const z of [1, -1]) {
-    const x = hl * (0.25 + i / nt * (0.75 + 0.3 * sn)), zz = z * hd * 0.42;
-    b.cap(hp(x, -0.3 * hd, zz), hp(x + 0.03 * hl, -0.62 * hd - jo * 0.3, zz), hd * 0.07 + 0.15, 0.1, Mat.Bone, 0.1);
+    const x = (0.32 + (i / Math.max(1, nt - 1)) * 0.62) * tipX;
+    const zz = z * hh * (0.62 * sw * sl + 0.1);
+    b.cap(hp(x, -0.42 * hh, zz), hp(x + 0.01 * u, -0.72 * hh - jo * 0.3, zz), hh * 0.07 + 0.2, 0.12, Mat.Bone, 0.1);
   }
-  if (T.horns) for (const z of [1, -1]) b.cap(hp(hl * 0.35, 0.65 * hd, z * 0.5 * hd), hp(hl * 0.45, 1.3 * hd, z * 0.55 * hd), hd * 0.12 + 0.2, 0.15, Mat.Bone, 0.3);
-  if (T.crest) b.ell(hp(hl * 0.2, 0.7 * hd, 0), hp(hl * 0.8, 0.7 * hd, 0), 0.15 * hd + 0.2, 0.35 * hd, Mat.Accent, 1.0);
-  const er = Math.max(0.17 * hd, 0.8);
+  // the mouth line: a small smile that curls up at the back
+  for (const z of [1, -1]) {
+    b.cap(hp(tipX * 0.98, -0.4 * hh, z * hh * 0.3), hp(tipX * 0.6, -0.5 * hh, z * hh * 0.7 * sw * sl + 0.2), 0.03 * hh + 0.15, 0.03 * hh + 0.12, Mat.Dark, 0.1);
+    b.cap(hp(tipX * 0.6, -0.5 * hh, z * hh * 0.7 * sw * sl + 0.2), hp(0.3 * u, -0.28 * hh, z * hh * 0.98 * sw), 0.03 * hh + 0.15, 0.03 * hh + 0.12, Mat.Dark, 0.1);
+  }
+  if (T.horns) for (const z of [1, -1]) b.cap(hp(0.35 * u, 0.9 * hh, z * 0.5 * hh), hp(0.42 * u, 1.9 * hh, z * 0.55 * hh), hh * 0.2 + 0.2, 0.15, Mat.Bone, 0.3);
+  if (T.crest) b.ell(hp(0.2 * u, 1.0 * hh, 0), hp(0.8 * u, 1.0 * hh, 0), 0.15 * hh + 0.2, 0.5 * hh, Mat.Accent, 1.0);
+  const er = Math.max(0.26 * hh, 0.9);
   const closed = sleep || (p.name === 'idle' && p.t < 0);
   for (const z of [1, -1]) {
-    b.ell(hp(hl * 0.2, 0.4 * hd, z * 0.55 * hd), hp(hl * 0.55, 0.38 * hd, z * 0.65 * hd), hd * 0.2, hd * 0.17, Mat.Body, 1.2);   // the brow
-    b.eye(hp(hl * 0.38, 0.28 * hd, z * 0.7 * hd), er, fr.dv(0.3, 0.1, z * 0.9), closed);
-    b.ball(hp(hl * (0.95 + 0.3 * sn), 0.12 * hd, z * 0.18 * hd), 0.1 * hd + 0.15, Mat.Dark, 0.2);
+    b.ell(hp(0.28 * u, 0.62 * hh, z * 0.72 * hh * sw), hp(0.55 * u, 0.58 * hh, z * 0.78 * hh * sw), hh * 0.3, hh * 0.22, Mat.Body, 1.2);   // the brow ridge
+    b.eye(hp(0.4 * u, 0.4 * hh, z * 0.92 * hh * sw), er, fr.dv(0.4, 0.1, z * 0.9), closed);
+    b.ball(hp(tipX * 0.96, 0.2 * hh, z * 0.28 * hh * sw * sl), 0.1 * hh + 0.2, Mat.Dark, 0.2);   // the nostrils
   }
   // the sail or back plates
   if (T.sail) for (let i = 0; i < 9; i++) {
@@ -114,8 +143,8 @@ function theropod(b: B, p: Pose, Lpx: number, T: Thero): void {
 
 const mkT = (t: Thero) => (b: B, p: Pose, L: number): void => theropod(b, p, L, t);
 Object.assign(HERO_BIRDS, {
-  'tyrannosaurus-rex': mkT({ len: 0.3, depth: 0.1, leg: 0.42, arm: 0.07, tail: 0.5, head: 0.25, hd: 0.115, neck: 0.15, teeth: 8, fingers: 2, stance: 0.9, snoutW: 1.35 }),
-  'spinosaurus': mkT({ len: 0.34, depth: 0.09, leg: 0.34, arm: 0.12, tail: 0.5, head: 0.26, hd: 0.06, neck: 0.12, teeth: 8, snout: 1.6, sail: 0.18, fingers: 3 }),
+  'tyrannosaurus-rex': mkT({ len: 0.3, depth: 0.1, leg: 0.42, arm: 0.075, tail: 0.5, head: 0.27, hd: 0.14, neck: 0.17, teeth: 8, fingers: 2, stance: 0.9, snoutW: 1.35 }),
+  'spinosaurus': mkT({ len: 0.34, depth: 0.085, leg: 0.36, arm: 0.12, tail: 0.5, head: 0.26, hd: 0.075, neck: 0.15, teeth: 8, snout: 1.6, sail: 0.18, fingers: 3 }),
   'velociraptor': mkT({ len: 0.3, depth: 0.065, leg: 0.28, arm: 0.1, tail: 0.5, head: 0.16, hd: 0.045, neck: 0.1, teeth: 6, feathers: true, claw: true, fingers: 3, snout: 1.1 }),
   'compsognathus': mkT({ len: 0.26, depth: 0.05, leg: 0.28, arm: 0.1, tail: 0.5, head: 0.14, hd: 0.04, neck: 0.14, teeth: 5, fingers: 3, snout: 1.1 }),
 });
