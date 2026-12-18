@@ -3,6 +3,7 @@
 import { getValue, setValue } from '../db';
 import { type GradeBand } from '../levels';
 import { GAMES, ISLANDS, game, offeredAt } from '../games/registry';
+import { dayNumber } from './daily';
 import { creditRound, fillJobs, fillOrders, mend, type Farm, type PlayContext } from './logic';
 
 // The farm was made again, bigger (version 2): it starts fresh under a new key.
@@ -35,7 +36,7 @@ export function playContext(age: GradeBand): PlayContext {
 export async function farmRound(profileId: string, age: GradeBand, gameId: string, stars: number): Promise<number> {
   const farm = await loadFarm(profileId);
   const ctx = playContext(age);
-  fillJobs(farm, ctx, Math.random);
+  fillJobs(farm, ctx, Math.random, dayNumber(new Date()));
   const { water } = creditRound(farm, { stars, game: gameId, island: game(gameId)?.island ?? '' });
   fillOrders(farm, Math.random);
   await saveFarm(profileId, farm);

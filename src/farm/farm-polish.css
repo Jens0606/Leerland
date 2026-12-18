@@ -250,3 +250,55 @@
 @media (max-width: 56rem) {
   .screen.farm .farm-stars .wallet-item[data-have='0'] { display: none; }
 }
+
+/* ---------- hands-on care: the tray with the watering can and the brush, the tool in the hand, food dragged from a sign ---------- */
+.screen.farm .farm-care { position: absolute; left: 0.5rem; bottom: 4.4rem; z-index: 6; display: flex; flex-direction: column; gap: 0.5rem; }
+.screen.farm .farm-care[hidden] { display: none; }
+.screen.farm .care-tool {
+  width: 3.7rem; height: 3.7rem; padding: 0.25rem; border-radius: 50%; display: grid; place-items: center; touch-action: none; cursor: grab; font: inherit;
+  background: radial-gradient(circle at 40% 30%, #fffdf0, var(--cream-d)); border: 0.17rem solid var(--wood-d); box-shadow: 0 0.2rem 0 var(--wood-d), 0 0.5rem 0.9rem rgba(0, 0, 0, 0.25);
+  user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+}
+.screen.farm .care-tool:active { transform: translateY(0.1rem); box-shadow: 0 0.1rem 0 var(--wood-d); }
+.screen.farm .care-tool.on { background: radial-gradient(circle at 40% 30%, #fff6c8, #ffd44d); border-color: var(--org-dd); box-shadow: 0 0 0 0.3rem rgba(255, 159, 28, 0.55), 0 0.2rem 0 var(--org-dd); animation: care-bob 1s ease-in-out infinite; }
+.care-art { width: 100%; height: 100%; display: block; pointer-events: none; }
+.screen.farm.farm .stage-held, .screen.farm .farm-stage.care-held { cursor: crosshair; }
+.screen.farm .farm-stage.care-held .farm-pin { pointer-events: none; }
+.care-ghost { position: absolute; width: 4.4rem; height: 4.4rem; transform: translate(-50%, -85%); pointer-events: none; filter: drop-shadow(0 0.3rem 0.3rem rgba(0, 0, 0, 0.35)); transition: scale 0.12s; }
+.care-ghost .care-art, .care-ghost .care-food { width: 100%; height: 100%; }
+.care-ghost.can { transform: translate(-72%, -85%) rotate(-12deg); }
+.care-ghost.pouring { transform: translate(-72%, -85%) rotate(-32deg); }
+.care-ghost.brush { transform: translate(-30%, -70%); }
+.care-ghost.food { width: 3.6rem; height: 3.6rem; transform: translate(-50%, -75%); }
+.care-ghost.food.over { scale: 1.3; }
+.care-drops { position: absolute; left: 0; bottom: -2.2rem; width: 1.5rem; height: 2.4rem; display: none; }
+.care-ghost.pouring .care-drops { display: block; }
+.care-drops i { position: absolute; left: 0.2rem; width: 0.5rem; height: 0.8rem; border-radius: 50% 50% 55% 55%; background: #4aa3e8; box-shadow: inset 0.1rem 0.1rem 0 rgba(255, 255, 255, 0.6); animation: care-drop 0.55s linear infinite; opacity: 0; }
+.care-drops i:nth-child(2) { left: 0.7rem; animation-delay: 0.14s; }
+.care-drops i:nth-child(3) { left: 1.1rem; animation-delay: 0.28s; }
+.care-drops i:nth-child(4) { left: 0.45rem; animation-delay: 0.41s; }
+@keyframes care-drop { 0% { transform: translateY(-1rem); opacity: 0; } 20% { opacity: 1; } 100% { transform: translateY(1.6rem); opacity: 0; } }
+@keyframes care-bob { 50% { transform: translateY(-0.2rem); } }
+@media (prefers-reduced-motion: reduce) { .screen.farm .care-tool.on, .care-drops i { animation: none; } .care-drops i { opacity: 1; } }
+
+/* ---------- the tasks of the day ---------- */
+.farm-toast.daily-toast { flex-direction: column; align-items: stretch; gap: 0.4rem; width: min(24rem, calc(100% - 1.2rem)); background: linear-gradient(#fff6dc, #ffe9b8); border: 0.18rem solid #5b3416; box-shadow: 0 0.3rem 0 #3a200b, 0 0.8rem 1.6rem rgba(0, 0, 0, 0.3); color: #5b3416; font-size: 1rem; text-align: left; }
+.farm-toast.daily-toast strong { font-size: 1.15rem; }
+.farm-toast.task { background: linear-gradient(#f2ffe9, #d8f4c8); border: 0.17rem solid #46b04b; color: #1d4d20; font-size: 1.05rem; }
+.farm-toast.task.bonus { background: linear-gradient(#fff6c8, #ffd44d); border-color: #9a4c00; color: #4a2400; }
+.farm-toast .toast-pic { width: 1.9rem; height: 1.9rem; }
+.daily-rows { display: flex; flex-direction: column; gap: 0.45rem; }
+.daily-row { display: flex; align-items: center; gap: 0.55rem; min-height: 3rem; padding: 0.3rem 0.5rem; border-radius: 1rem; border: 0.15rem solid #c88a45; background: linear-gradient(#ffffff, #fff4d8); box-shadow: 0 0.14rem 0 #8f5626; }
+.daily-row.done { background: linear-gradient(#f2ffe9, #d8f4c8); border-color: #46b04b; box-shadow: 0 0.14rem 0 #2c7d32; }
+.daily-row .row-pic { width: 2.2rem; height: 2.2rem; flex: none; }
+.daily-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 0.12rem; font-weight: 800; line-height: 1.12; }
+.daily-row .job-bar { background: #e8d9b8; }
+.daily-row .job-fill { background: linear-gradient(#8ae07b, #46b04b); }
+.daily-row .reward { display: inline-flex; gap: 0.2rem; flex-wrap: nowrap; }
+.daily-row .mat-cost { box-shadow: inset 0 0 0 2px #e6c88c; font-size: 0.85rem; }
+.daily-tick { width: 1.8rem; height: 1.8rem; flex: none; padding: 0.2rem; border-radius: 50%; background: #46b04b; color: #fff; stroke-width: 3.4; }
+.daily-tick-gap { width: 1.8rem; flex: none; }
+.daily-bonus { background: linear-gradient(#fffbe0, #ffefa8); }
+.daily-hint { margin: 0 0 0.4rem; }
+.job-today { display: inline-grid; place-items: center; width: 1.6rem; height: 1.6rem; flex: none; }
+.job-today img { width: 1.5rem !important; height: 1.5rem !important; }
