@@ -38,7 +38,7 @@ describe('brushing', () => {
     expect(f.xp).toBe(xp0 + BRUSH_XP);
     expect(f.stats.brushed).toBe(1);
     // after the rest it pays again
-    expect(brush(f, hen.id, D1, now + BRUSH_COOLDOWN_MS + 1).xp).toBe(BRUSH_XP);
+    expect(brush(f, hen.id, D1, now + BRUSH_COOLDOWN_MS + 1)).toMatchObject({ ok: true, xp: BRUSH_XP });
   });
   it('can never pay more than the day limit, over all the animals, and starts again the next day', () => {
     const f = newFarm(3);

@@ -361,7 +361,7 @@ export async function farmScreen(): Promise<Screen> {
     void save();
   }
 
-  function dailyBody(): HTMLElement {
+  function dailyBody(compact = false): HTMLElement {
     const wrap = h('div', { class: 'daily-rows' });
     const rows = taskRows(farm);
     for (const r of rows) {
@@ -374,6 +374,7 @@ export async function farmScreen(): Promise<Screen> {
         r.done ? icon('check', 'daily-tick') : h('span', { class: 'daily-tick-gap' })));
     }
     const all = rows.length === 3 && rows.every((r) => r.paid);
+    if (compact) return wrap;
     wrap.append(h('div', { class: `daily-row daily-bonus ${all ? 'done' : ''}`.trim(), 'data-bonus': String(all) }, pic('sparkles', 'row-pic'), h('span', { class: 'daily-text' }, h('span', {}, ui('farmDailyAll'))), rewardChips(DAY_BONUS), all ? icon('check', 'daily-tick') : h('span', { class: 'daily-tick-gap' })));
     return wrap;
   }
@@ -388,13 +389,11 @@ export async function farmScreen(): Promise<Screen> {
     if (!farm.daily || farm.daily.seen === today()) return;
     farm.daily.seen = today();
     dirty = true;
-    const box = h('button', { class: 'farm-toast daily-toast', type: 'button' }, h('strong', {}, ui('farmDailyTitle')), dailyBody());
-    box.addEventListener('click', () => {
-      box.remove();
-      dailyPanel();
-    });
+    // (it only shows, and does not take taps: the picture below stays free; the "today" button opens the full card)
+    const box = h('div', { class: 'daily-toast', 'data-toast': 'daily' }, h('strong', {}, ui('farmDailyTitle')), dailyBody(true));
     toasts.append(box);
-    setTimeout(() => box.remove(), 9000);
+    dailyBox = box;
+    setTimeout(() => box.remove(), 7000);
   }
 
   // ----- hands-on care: the watering can, the brush, food from a sign, a hold to pet -----
@@ -418,6 +417,7 @@ export async function farmScreen(): Promise<Screen> {
   let pendingFood: { pointerId: number; good: string } | null = null;
   let holdTimer = 0;
   let holdFired = false;
+  let dailyBox: HTMLElement | null = null;
 
   /** The tools, drawn with a few shapes. */
   function careArt(tool: CareTool, good?: string): Element {
@@ -1746,6 +1746,7 @@ export async function farmScreen(): Promise<Screen> {
     canvas.setPointerCapture(e.pointerId);
     const pt = local(e);
     pointers.set(e.pointerId, pt);
+    dailyBox?.remove();
     if (pointers.size === 1) {
       start = pt;
       moved = false;
