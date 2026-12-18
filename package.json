@@ -13,7 +13,13 @@
     "voice:list": "vite-node scripts/voice-phrases.ts",
     "voice:recordings": "vite-node scripts/recording-list-write.ts",
     "count": "vite-node scripts/count-content.ts",
-    "build:app": "node scripts/copy-assets.mjs && tsc --noEmit && vite build --mode app && cap sync android"
+    "build:app": "node scripts/copy-assets.mjs && tsc --noEmit && vite build --mode app && cap sync android",
+    "build:test": "npm run -s voice:list && python3 scripts/standin-voice.py . && node scripts/copy-assets.mjs && vite build",
+    "regress": "node scripts/regress.mjs",
+    "regress:quick": "node scripts/regress.mjs --only check,ptest,marks,world,thinking,puzzle --workers 4",
+    "check": "tsc --noEmit && vitest run",
+    "test:fast": "vitest run --exclude tests/chess-bot.test.ts",
+    "voice:test": "python3 scripts/test_voice_reuse.py"
   },
   "dependencies": {
     "@capacitor/android": "8.3.7",
