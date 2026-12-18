@@ -63,7 +63,7 @@ export function pinGate(onOpen: () => void, onCancel?: () => void): HTMLElement 
       else pad.setEnabled(true);
     },
   });
-  const forgot = button('plain forgot-pin', () => forgotPin(), ui('pinForgot'));
+  const forgot = button('forgot-pin', () => forgotPin(), ui('pinForgot'));
   const el = h('div', { class: 'pin-panel' }, h('h2', {}, ui('pinEnter')), d.el, message, pad.el, onCancel ? button('plain', onCancel, ui('cancel')) : null, forgot);
   void getValue<Tries>('pinTries').then((t) => {
     if (t && t.until > Date.now()) countdown(t.until);

@@ -143,7 +143,7 @@ export function quizScreen(spec: QuizSpec): Promise<Screen> {
     const tier = asked > 0 ? asked : mapped ? tierAt(spec.bands, lv.age, mapped.setting, mapped.level) : Math.min(range.max, Math.max(range.min, progress?.tier ?? range.start));
     const timed = !spec.untimed && isTimed(lv, state.settings.timers);
     const base = spec.length ? spec.length(lv) : roundLength(lv.age);
-    const startedAt = Date.now();
+    let startedAt = Date.now();
     const drill = !!spec.drill;
     /** a clock runs, or a drill counts the points of its speed */
     const scored = timed || drill;
@@ -168,6 +168,19 @@ export function quizScreen(spec: QuizSpec): Promise<Screen> {
     let disposed = false;
     let over = false;
     let current: Question;
+    // The app put away (a phone call, the Home button): the clocks wait, so that coming back never costs the child the question.
+    let hiddenAt = 0;
+    const onVisibility = () => {
+      if (document.visibilityState === 'hidden') hiddenAt = Date.now();
+      else if (hiddenAt) {
+        const away = Date.now() - hiddenAt;
+        hiddenAt = 0;
+        startedAt += away;
+        questionAt += away;
+        if (deadline > 0) deadline += away;
+      }
+    };
+    document.addEventListener('visibilitychange', onVisibility);
     /** reads the options aloud (Grade 1 and as the parents choose) */
     let reading: Reader | null = null;
     const stopReading = () => {
@@ -521,6 +534,7 @@ export function quizScreen(spec: QuizSpec): Promise<Screen> {
       el,
       dispose() {
         disposed = true;
+        document.removeEventListener('visibilitychange', onVisibility);
         stopReading();
         clearInterval(drillTick);
         stopClock();
