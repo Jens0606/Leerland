@@ -129,7 +129,19 @@ function thumb(draw: (g: CanvasRenderingContext2D) => void, size = 64): HTMLCanv
   }
   return c;
 }
-const speciesThumb = (s: Species, size = 84) => thumb((g) => drawAnimalPicture(g, s, size), size);
+function speciesThumb(s: Species, size = 84): HTMLCanvasElement {
+  const c = thumb((g) => drawAnimalPicture(g, s, size, redraw), size);
+  // the 3D picture of the animal arrives a moment after the card is opened: draw it again then
+  function redraw(): void {
+    const g = c.getContext('2d');
+    if (!g) return;
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    g.clearRect(0, 0, c.width, c.height);
+    g.scale(2, 2);
+    try { drawAnimalPicture(g, s, size); } catch { /* the flat art stays */ }
+  }
+  return c;
+}
 const itemThumb = (it: Item, size = 84): HTMLCanvasElement => thumb((g) => drawThingPicture(g, it, size), size);
 const groundThumb = (what: { terrain?: Terrain; path?: PathKind }, size = 84): HTMLCanvasElement => thumb((g) => drawGroundPicture(g, what, size), size);
 const fenceThumb = (kind: string, size = 84, gate = false): HTMLCanvasElement => thumb((g) => drawFencePicture(g, kind, size, gate), size);

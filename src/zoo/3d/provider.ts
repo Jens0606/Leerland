@@ -82,6 +82,13 @@ export async function meshThumb(sp: Look): Promise<{ c: HTMLCanvasElement } | nu
   return out ? { c: out.c } : null;
 }
 
+/** A standing picture of any species made of shapes, for the little pictures of menus, cards and the book (one picture, not cached here). */
+export function renderThumb(sp: Look): { c: HTMLCanvasElement } | null {
+  if (!available() || !renderer) return null;
+  const out = renderer.render(sceneFor(sp, { name: 'idle', t: 0, under: false, seed: 0.3 }), 3);
+  return out ? { c: out.c } : null;
+}
+
 function meshRender(sp: Look, pose: PoseName, tq: number, res: number, flip: boolean, fit: Fit): { c: HTMLCanvasElement; ox: number; oy: number; w: number; h: number } | null {
   const a = assetOf(sp.id);
   if (!a || !meshR) return null;
