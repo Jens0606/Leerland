@@ -5,7 +5,7 @@ import { word } from '../content/words';
 import { lang, t, type SayKey } from '../i18n';
 import type { TierBands } from '../levels';
 import { BASE } from '../platform';
-import { MAX_SPOKEN_NUMBER } from '../voice/phrases';
+import { MAX_SPOKEN_NUMBER } from '../voice/limits';
 import { h, shuffle, svg } from '../ui/dom';
 import { between, distinct, questionText } from './kit';
 import type { Option, Question, QuizSpec, Rnd } from './quiz';

@@ -7,7 +7,7 @@ import { taskById, tasksFor, type OfflineTask } from '../content/offline-tasks';
 import { GRADE_BANDS } from '../levels';
 import { MARK_SUBJECTS, MARK_SUBJECT_NAME, type MarkSubject } from '../marks/subjects';
 import { activeTask, loadTaskStore, saveTaskStore, withMark, type TaskStore } from '../marks/tasks';
-import { childProfiles } from '../testmode';
+import { childProfiles } from '../testmode-core';
 import { button, h, pic } from './dom';
 import { topBar } from './common';
 import { rubricForm } from './offline-tasks';

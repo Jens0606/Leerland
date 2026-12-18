@@ -5,7 +5,7 @@ import { CLOSE_PAIRS, FAR_PAIRS, group } from '../../content/groups';
 import { word } from '../../content/words';
 import { lang, t } from '../../i18n';
 import type { TierBands } from '../../levels';
-import { MAX_SPOKEN_NUMBER } from '../../voice/phrases';
+import { MAX_SPOKEN_NUMBER } from '../../voice/limits';
 import { pick, shuffle } from '../../ui/dom';
 import { between, coin } from '../kit';
 import type { Option, Question, QuizSpec, Rnd } from '../quiz';

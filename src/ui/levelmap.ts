@@ -5,7 +5,7 @@ import { chooseSetting, getGameLevels, saveProfile } from '../db';
 import { t, ui } from '../i18n';
 import { CHALLENGES, CHALLENGE_PIC, CHALLENGE_SAY, LEVELS, STICKER_EVERY, reachedIn, settingsOpen, type Challenge, type GameLevels } from '../levels';
 import { hook } from '../hook';
-import { unlockAllFor } from '../testmode';
+import { unlockAllFor } from '../testmode-core';
 import { game } from '../games/registry';
 import { setPlayContext, unlockAll } from '../games/levelplay';
 import { button, h, pic } from './dom';

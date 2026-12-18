@@ -4,7 +4,7 @@
 // content/wordsum.ts.
 import { lang, t } from '../i18n';
 import type { TierBands } from '../levels';
-import { MAX_SPOKEN_NUMBER } from '../voice/phrases';
+import { MAX_SPOKEN_NUMBER } from '../voice/limits';
 import { word } from '../content/words';
 import { MAX_BAR_PARTS, makeWordSum, wordSumText, type Bar, type BarSeg, type WordSum } from '../content/wordsum';
 import { h, pic, svg } from '../ui/dom';

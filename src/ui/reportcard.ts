@@ -13,7 +13,6 @@ import { MARK_SUBJECT_NAME, MARK_SUBJECT_PIC } from '../marks/subjects';
 import { periodsAt, type Period, type PeriodId } from '../marks/terms';
 import { levelsLine, reportText, tasksLine, tipFor, trendArrow, trendWord } from '../marks/text';
 import type { TaskStore } from '../marks/tasks';
-import { loadZoo } from '../zoo/state';
 import { avatar, topBar } from './common';
 import { button, h, pic } from './dom';
 import { tasksSection } from './offline-tasks';
@@ -89,7 +88,7 @@ export async function reportScreen(args: string[]): Promise<Screen> {
   unlockParent();
   const now = Date.now();
   const data = await loadReportData(p);
-  const zoo = await loadZoo(p.id).catch(() => null);
+  const zoo = await import('../zoo/state').then((m) => m.loadZoo(p.id)).catch(() => null);
   const zooStarted = Boolean(zoo && (zoo.animals.length > 0 || zoo.stats.guestsTotal > 0 || zoo.stats.rounds > 0));
   const zooLine = !zoo ? '' : zooStarted ? ui('reportZooLine', { stars: zoo.bestStars || zoo.stars, species: new Set(zoo.animals.map((a) => a.sp)).size, guests: zoo.stats.guestsTotal }) : ui('reportZooNone');
   const periods = periodsAt(now);

@@ -11,10 +11,7 @@ import { GAMES, game, islandOfGame, offeredAt } from './games/registry';
 import { normGrade } from './levels';
 import { h } from './ui/dom';
 import { closeDialogs } from './ui/common';
-import { farmScreen } from './farm/view';
-import { zooScreen } from './zoo/view';
 import { dailyScreen } from './ui/daily';
-import { mineScreen } from './farm/mine-view';
 import { islandScreen } from './ui/island';
 import { journeyScreen } from './ui/journey';
 import { stickerScreen } from './ui/stickers';
@@ -51,9 +48,9 @@ defineRoute('island', { make: islandScreen, needsProfile: true, parent: () => '/
 defineRoute('journey', { make: journeyScreen, needsProfile: true, parent: () => '/map' });
 defineRoute('stickers', { make: stickerScreen, needsProfile: true, parent: () => '/map' });
 defineRoute('daily', { make: dailyScreen, needsProfile: true, parent: (args) => (args[0] === 'play' ? '/daily' : '/map') });
-defineRoute('farm', { make: farmScreen, needsProfile: true, parent: () => '/map' });
-defineRoute('zoo', { make: zooScreen, needsProfile: true, parent: () => '/map' });
-defineRoute('mine', { make: mineScreen, needsProfile: true, parent: () => '/farm' });
+defineRoute('farm', { make: async () => (await import('./farm/view')).farmScreen(), needsProfile: true, parent: () => '/map' });
+defineRoute('zoo', { make: async () => (await import('./zoo/view')).zooScreen(), needsProfile: true, parent: () => '/map' });
+defineRoute('mine', { make: async () => (await import('./farm/mine-view')).mineScreen(), needsProfile: true, parent: () => '/farm' });
 defineRoute('game', {
   needsProfile: true,
   // Above a letter is the list of letters; above everything else, the island.

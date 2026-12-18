@@ -1,6 +1,6 @@
 // "Who plays together?": two seats, each a child of the app or a friend who is
 // visiting (a typed name and an age). A visitor earns nothing.
-import { childProfiles } from '../testmode';
+import { childProfiles } from '../testmode-core';
 import { chooseProfile, go, state, type Screen, type Seat } from '../app';
 import { GRADE_BANDS, GRADE_LABEL, type GradeBand } from '../levels';
 import { t, ui } from '../i18n';

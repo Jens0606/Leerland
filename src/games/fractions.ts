@@ -4,7 +4,7 @@
 import { lang, t, type Lang } from '../i18n';
 import { HALF_OF, NAMED, type Frac } from '../content/maths';
 import type { TierBands } from '../levels';
-import { MAX_SPOKEN_NUMBER } from '../voice/phrases';
+import { MAX_SPOKEN_NUMBER } from '../voice/limits';
 import { h, pick, shuffle, svg } from '../ui/dom';
 import { COUNTABLE, nearbyNumbers } from './count';
 import { between, coin, distinct, questionText, thingRows } from './kit';

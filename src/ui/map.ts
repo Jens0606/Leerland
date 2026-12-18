@@ -1,5 +1,5 @@
 // The world map: one island for each area of learning.
-import { testToolsButton } from './testtools';
+import { isTest } from '../testmode-core';
 import { go, state, type Screen } from '../app';
 import { t, type SayKey } from '../i18n';
 import { say } from '../voice/player';
@@ -8,8 +8,6 @@ import { GAMES, ISLANDS, gamesFor, type IslandId } from '../games/registry';
 import { button, h, pic, svg } from './dom';
 import { langSwitch, playerChip, speaker, topBar } from './common';
 import { countOf } from '../content/stickers';
-import { loadFarm } from '../farm/store';
-import { loadZoo } from '../zoo/state';
 import { parentsButton } from './profiles';
 import { mapShortcuts } from './daily';
 
@@ -66,7 +64,9 @@ function journeyButton(): HTMLElement {
 }
 
 /** The test tools button, in a strip of its own under the title (only for the test profile). */
-function testStrip(): HTMLElement | null {
+async function testStrip(): Promise<HTMLElement | null> {
+  if (!isTest(state.profile)) return null;
+  const { testToolsButton } = await import('./testtools');
   const b = testToolsButton();
   return b ? h('div', { class: 'test-strip' }, b) : null;
 }
@@ -102,7 +102,7 @@ export async function mapScreen(): Promise<Screen> {
     sea.append(b);
   }
   // The child's own farm, built with the stars and the water from the games.
-  const farm = await loadFarm(p.id);
+  const farm = await import('../farm/store').then((m) => m.loadFarm(p.id));
   const farmButton = button('island island-farm', () => {
     void say(t('farmTitle'));
     go('/farm');
@@ -115,7 +115,7 @@ export async function mapScreen(): Promise<Screen> {
   farmButton.dataset.water = String(farm.water);
   sea.append(farmButton);
   // The child's own zoo, built with the dollars that every finished activity pays.
-  const zoo = await loadZoo(p.id);
+  const zoo = await import('../zoo/state').then((m) => m.loadZoo(p.id));
   const zooButton = button('island island-zoo', () => {
     void say(t('zooTitle'));
     go('/zoo');
@@ -148,7 +148,7 @@ export async function mapScreen(): Promise<Screen> {
     topBar({ back: () => go('/profiles'), right: [playerChip(), journeyButton(), langSwitch(), parentsButton()] }),
     h('div', { class: 'spoken hero' }, h('h1', {}, t(title)), speaker(() => t(title))),
     await mapShortcuts(),
-    testStrip(),
+    await testStrip(),
     sea,
   );
   return { el };
