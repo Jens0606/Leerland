@@ -10,7 +10,7 @@ interface Tune { head: number; eye: number }
 const BASE: Tune = { head: 0.28, eye: 1.3 };
 const BY_FAMILY: Record<string, Tune> = {
   // long or flat creatures: a milder head, they would look odd otherwise
-  snake: { head: 0.1, eye: 1.3 }, croc: { head: 0.1, eye: 1.4 }, shark: { head: 0.08, eye: 1.5 }, fish: { head: 0.06, eye: 1.4 },
+  snake: { head: 0.1, eye: 1.3 }, frog: { head: 0.05, eye: 1.0 }, croc: { head: 0.1, eye: 1.4 }, shark: { head: 0.08, eye: 1.5 }, fish: { head: 0.06, eye: 1.4 },
   whale: { head: 0.06, eye: 1.4 }, ray: { head: 0.05, eye: 1.3 }, sauropod: { head: 0.16, eye: 1.4 }, pterosaur: { head: 0.1, eye: 1.4 },
   theropod: { head: 0.14, eye: 1.4 }, tall: { head: 0.3, eye: 1.35 }, elephant: { head: 0.24, eye: 1.5 }, hippo: { head: 0.12, eye: 1.6 },
   rhino: { head: 0.12, eye: 1.6 }, dolphin: { head: 0.1, eye: 1.5 }, turtle: { head: 0.2, eye: 1.5 }, penguin: { head: 0.16, eye: 1.4 },

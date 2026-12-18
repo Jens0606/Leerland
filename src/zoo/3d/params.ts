@@ -83,7 +83,7 @@ function patternFor(id: string, c1: string, c2: string): PatternDef {
   else if (h('leopard-seal')) { kind = Pat.Speckle; scale = 0.22; col = '#3c3e42'; }
   else if (h('giraffe')) { kind = Pat.Giraffe; scale = 0.15; col = '#8b4a1b'; }
   else if (h('leopard', 'jaguar', 'ocelot', 'puma-never')) { kind = Pat.Rosettes; scale = 0.16; col = '#2b2018'; }
-  else if (h('cheetah', 'serval', 'hyena', 'fishing-cat', 'caracal-never', 'whale-shark', 'poison-dart', 'leopard-gecko', 'leopard-tortoise', 'star-tortoise', 'leopard-seal')) { kind = Pat.Spots; scale = h('whale-shark') ? 0.1 : h('poison-dart') ? 0.06 : 0.17; col = h('whale-shark') ? '#e8eef5' : h('ladybird') ? '#161212' : h('poison-dart') ? '#0b0b1c' : '#2b2018'; }
+  else if (h('cheetah', 'serval', 'hyena', 'fishing-cat', 'caracal-never', 'whale-shark', 'poison-dart', 'leopard-gecko', 'leopard-tortoise', 'star-tortoise', 'leopard-seal')) { kind = Pat.Spots; scale = h('whale-shark') ? 0.1 : h('poison-dart') ? 0.12 : 0.17; col = h('whale-shark') ? '#e8eef5' : h('ladybird') ? '#161212' : h('poison-dart') ? '#0b0b1c' : '#2b2018'; }
   else if (h('fallow', 'sika', 'axis', 'mandarin-no', 'trout')) { kind = Pat.Speckle; scale = 0.2; col = '#f4ecd8'; }
   else if (h('nguni', 'longhorn', 'holstein', 'pinto', 'appaloosa')) { kind = Pat.Patches; scale = 0.1; col = shade(c2, 0.9); }
   else if (h('anaconda')) { kind = Pat.Spots; scale = 0.1; col = '#1f2a14'; }
@@ -142,7 +142,7 @@ export function paramsFor(sp: Look): Params {
   if (id.includes('polar')) { mats[0] = { ...body, col: '#f2efe6' }; }
   if (sh === 'elephant' || sh === 'rhino' || sh === 'hippo') mats[1] = { ...mats[1], col: mixc(c1, '#f0d8d0', 0.25) };
   heroMats(id, mats, c1, c2);
-  const iris = ['bigcat', 'cat', 'dog'].includes(sh) ? '#d2a62a' : sh === 'bird' && id.includes('owl') ? '#e0a020' : id.includes('chameleon') || scaly ? '#c8a030' : '#5a3a1a';
+  const iris = id.includes('red-eyed') ? '#e0301c' : id.includes('poison-dart') ? '#202030' : ['bigcat', 'cat', 'dog'].includes(sh) ? '#d2a62a' : sh === 'bird' && id.includes('owl') ? '#e0a020' : id.includes('chameleon') || scaly ? '#c8a030' : '#5a3a1a';
   const swims = SWIMMERS.has(sh);
   const belly = ['dolphin', 'shark', 'fish', 'whale', 'seal', 'ray'].includes(sh) ? 0.9 : sh === 'penguin' ? 0 : id.includes('orca') ? 1 : 0.5;
   return { family: sh, model, mats, pattern, eyeCol: iris, belly, gloss: slick ? 0.5 : 0.1, gain: id === 'giant-panda' ? 1.16 : 1, L: SIZE_PX[Math.max(0, Math.min(3, sp.size - 1))], seed: seedOf(id), swims };
