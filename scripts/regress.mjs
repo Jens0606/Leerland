@@ -7,7 +7,7 @@
 //   npm run regress -- --no-build        the build in dist/ is current
 //
 // Options: --only a,b (names, `zoo*` globs ok)  --skip a,b  --sizes 1280x800,360x740  --workers N
-//          --timeout SECONDS (per suite, default 1500)  --resume  --rerun-failed (with --resume)
+//          --timeout SECONDS (per suite, default 1500)  --resume  --rerun-failed (run the failed/timed-out ones again after a fix, keep the passes)
 //          --no-build  --results FILE  --list  --retries N (default 1, only for known flaky checks)
 //
 // Results are written to build/regress/results.json after EVERY suite, logs to build/regress/logs/.
@@ -84,9 +84,9 @@ const sh = (cmd, args) => spawnSync(cmd, args, { encoding: 'utf8' }).stdout ?? '
 const codeStamp = createHash('sha1').update(sh('git', ['rev-parse', 'HEAD'])).update(sh('git', ['diff', 'HEAD', '--', 'src', 'tests', 'public', 'index.html', 'vite.config.ts'])).digest('hex').slice(0, 12);
 
 let state = { stamp: codeStamp, started: new Date().toISOString(), results: {} };
-if (flag('resume') && existsSync(RESULTS)) {
+if ((flag('resume') || flag('rerun-failed')) && existsSync(RESULTS)) {
   const old = JSON.parse(readFileSync(RESULTS, 'utf8'));
-  if (old.stamp === codeStamp) { state = old; console.log(`resuming: ${Object.keys(old.results).length} results kept from ${old.started}`); }
+  if (old.stamp === codeStamp || flag('rerun-failed')) { state = { ...old, stamp: codeStamp }; console.log(`resuming: ${Object.keys(old.results).length} results kept from ${old.started}${old.stamp === codeStamp ? '' : ' (the code changed since: only the failed ones run again; finish with a full run)'}`); }
   else console.log(`the code changed since ${old.started} (${old.stamp} -> ${codeStamp}): the old results are not used, starting again`);
 }
 mkdirSync(LOGS, { recursive: true });
