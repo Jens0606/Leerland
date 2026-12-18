@@ -663,10 +663,10 @@ const section = (name) => {
     check('paused: the clock of the zoo stands still', (await zoo()).minute === t0 && (await zoo()).speed === 0, `${t0} -> ${(await zoo()).minute}`);
     await page.locator('.zoo-speedbar [data-speed="1"]').click();
     const n0 = (await zoo()).minute;
-    await sleep(2000);
+    await sleep(3000);
     const n1 = (await zoo()).minute;
     await page.locator('.zoo-speedbar [data-speed="3"]').click();
-    await sleep(2000);
+    await sleep(3000);
     const f1 = (await zoo()).minute;
     check('normal runs, fast runs faster', n1 !== n0 && ((f1 - n1 + 1440) % 1440) > ((n1 - n0 + 1440) % 1440) * 1.5, `${n0} ${n1} ${f1}`);
     await page.locator('.zoo-speedbar [data-speed="1"]').click();

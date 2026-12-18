@@ -97,3 +97,10 @@
   .b7-cel-title { font-size: 1.4rem; }
 }
 @media (prefers-reduced-motion: reduce) { .b7-heart, .b7-cel.go .b7-cel-card, .dollar-chip.b7-pop { animation: none; } .b7-peeker { transition: none; } }
+
+/* a phone (360 px): the edit tools and the "more" tools each get a full row, so no button sits over another */
+@media (max-width: 40rem) {
+  .zoo-tools { flex-wrap: wrap; }
+  .zoo-tools .zoo-tg.tg-edit, .zoo-tools .zoo-tg.tg-more { flex: 1 1 100%; }
+  .zoo-tools .zoo-tg.tg-edit .zoo-tool, .zoo-tools .zoo-tg.tg-more .zoo-tool { height: 3.1rem; min-height: 2.9rem; padding-top: 0.1rem; padding-bottom: 0.1rem; }
+}
