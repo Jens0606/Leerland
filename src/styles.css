@@ -2238,7 +2238,7 @@ img.stop-pic { width: 1.7rem; height: 1.7rem; }
 .size { width: 2.8rem; height: 2.8rem; border-radius: 50%; border: 2px solid #e2c89a; background: #fff; display: grid; place-items: center; padding: 0; }
 .size.on { background: #ffe29a; border-color: #f08a4b; }
 .size-dot { width: var(--dot); height: var(--dot); border-radius: 50%; background: #444; }
-.swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(2.5rem, 1fr)); gap: 0.35rem; }
+.swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(2.75rem, 1fr)); gap: 0.35rem; }
 .swatch { width: 100%; aspect-ratio: 1; min-height: 2.5rem; border-radius: 50%; border: 3px solid #fff; box-shadow: 0 0 0 1.5px rgba(0, 0, 0, 0.25); padding: 0; }
 .swatch.on { box-shadow: 0 0 0 4px #f08a4b; transform: scale(1.08); }
 .sliders { display: grid; gap: 0.5rem; padding: 0.2rem 0.2rem 0.4rem; }
@@ -2749,3 +2749,15 @@ img.pic.deep-q-pic { width: clamp(4.5rem, 14vh, 8rem); height: clamp(4.5rem, 14v
   .screen.farm .bar-mid { flex: 0 1 0; }
   .screen.farm .bar-side.right { flex: 1 1 0; min-width: 0; justify-content: flex-end; flex-wrap: wrap; }
 }
+
+/* ---------- tap targets of at least 44 px (found by the screen sweep) ---------- */
+.switch { min-height: 2.75rem; height: 2.75rem; }
+.switch .knob { top: 0.375rem; }
+.btn.mat-chip { min-height: 2.75rem; }
+.btn.farm-zoom { min-width: 2.75rem; min-height: 2.75rem; }
+.pay-piece { min-width: 2.75rem; min-height: 2.75rem; }
+.swatch, .swatches .btn.swatch { min-height: 2.75rem; min-width: 2.75rem; }
+.slider { height: 2.75rem; }
+.screen.zoo .zoo-tool, .screen.zoo .btn.farm-tool.zoo-tool { min-width: 2.75rem; }
+.screen.zoo .zoo-banner .btn.pill.act, .screen.farm .farm-chip { min-height: 2.75rem; min-width: 2.75rem; }
+.screen.zoo .zoo-tick-3d { min-width: 2.75rem; min-height: 2.75rem; }
