@@ -342,7 +342,7 @@ export function createB7b(ctx: B7bCtx) {
     const info = h('div', { class: 'b7b-penfacts', 'data-used': dec.used, 'data-room': dec.room, 'data-pop': pop.total },
       h('p', { class: 'zoo-sub b7b-decor' }, '🌳 ', ui('b7bDecor', { used: dec.used, room: dec.room }), ' · ', dec.over ? ui('b7bDecorOver') : ui('b7bDecorLeft', { n: dec.left })),
       h('p', { class: 'zoo-sub b7b-pop' }, '★ ', ui('b7bPop', { n: pop.total }), ' (', ui('b7bPopParts', { a: pop.things, b: pop.animals }), ')'),
-      ex.gates.length && !gateConnected(zoo, L, exId) ? h('p', { class: 'panel-note zoo-no-path b7b-gatepath' }, ui('b7bGatePath')) : null);
+      ex.gates.length && !gateConnected(zoo, L, exId) ? h('p', { class: 'panel-note b7b-gatepath' }, ui('b7bGatePath')) : null);
     const grid = h('div', { class: 'b7b-sides' });
     if (box) {
       grid.append(h('p', { class: 'zoo-sub b7b-size', 'data-w': box.w, 'data-h': box.h }, ui('b7bPenSize', { w: box.w, h: box.h })));
