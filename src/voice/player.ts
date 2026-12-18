@@ -101,7 +101,13 @@ export function loadVoice(lang: Lang): Promise<boolean> {
 
 export function setVoiceLang(lang: Lang): void {
   currentLang = lang;
-  void loadVoice(lang);
+  // The voice is big: it is fetched once the first screen has been drawn, not in the middle of starting up
+  // (anything that needs a clip sooner starts the load itself, see `holder`).
+  if (packs.has(lang)) return;
+  const start = () => void loadVoice(lang);
+  const idle = (globalThis as unknown as { requestIdleCallback?: (f: () => void, o?: { timeout: number }) => number }).requestIdleCallback;
+  if (idle) idle.call(globalThis, start, { timeout: 1500 });
+  else setTimeout(start, 300);
 }
 
 /** Sets the voice speed (one of 0.5, 0.75, 1, 1.25, 1.5, 2; anything else is snapped to the nearest). */
