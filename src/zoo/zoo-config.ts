@@ -91,6 +91,38 @@ export const ZOO_CONFIG = {
   migrate: { perSpecies: 0.9, perItems: 0.1, perGoal: 0.5, max: 50 },
 } as const;
 
+
+/**
+ * Batch 7b: breeding upgrade, rare colours, the collector's album, pens that grow and shrink, and the room for decorations. Read by `b7b-*.ts`.
+ */
+export const B7B_CONFIG = {
+  /** the base chance of a baby when the bond is long enough: 0.9 for a plain kind, less for each star of the kind and each size above 1 (never under `floor`) */
+  breed: {
+    base: 0.9, perStar: 0.06, perSize: 0.03, floor: 0.4, cap: 0.97,
+    /** the first baby of every kind is always born (a gentle start) */
+    firstSure: true,
+    /** bad luck protection: each failed attempt adds this to the chance (up to `pityCap`), a baby resets it */
+    pityStep: 0.12, pityCap: 0.6,
+    /** the fertility feed: +chance per use, at most `feedCap` in all; price = max(feedMin, sp.price * feedShare) * feedGrow ^ uses already bought for this attempt */
+    feedBoost: 0.08, feedCap: 0.3, feedMin: 8, feedShare: 0.004, feedGrow: 1.7,
+    /** after a failed attempt the pair tries again the next day */
+    retryDays: 1,
+  },
+  /** the Breeding Centre (levels 1 to 5): its chance bonus, days of bond a pair needs, days that parents rest, and the price of each step up */
+  centre: { bonus: [0.05, 0.1, 0.15, 0.2, 0.25], bond: [2, 2, 1, 1, 1], rest: [5, 4, 4, 3, 3], upgrade: [200, 500, 1200, 3000], rareBonus: [0, 0.01, 0.02, 0.03, 0.04] },
+  /** the shelter (levels 1 to 5): the price of each step up; the shelter level a kind needs to raise a baby is 1 + size above 2 (+1 for a rare kind), at most 5 */
+  shelter: { upgrade: [60, 150, 400, 1000], rareAppeal: 9, maxNeed: 5 },
+  /** rare colours: the chance a baby is born in one, and what each Breeding Centre level adds */
+  rare: { chance: 0.06, perCentre: 0.01, cap: 0.2 },
+  /** level inheritance: two parents of one level N give N + 1; the animal level cap is `animal.max` */
+  /** the collector's album: dollars and XP for a finished collection by its star page (1 to 3) */
+  album: { dollars: [150, 400, 1000], xp: [60, 150, 350], minFit: 0.7 },
+  /** pens: dollars for one new row or column (per tile of the row), what shrinking gives back (share), the smallest pen (tiles across) */
+  pen: { expandPerTile: 14, refundShare: 0.5, minSide: 2, maxSide: 14 },
+  /** decoration room of a pen: floor(tiles * perTile) + base, at least `min`; items cost their footprint in tiles (at least 1) */
+  decor: { perTile: 0.4, base: 2, min: 3, animalPopularity: 0.5 },
+} as const;
+
 export type EquipClass = 'feed' | 'water' | 'toy';
 
 /** The things that have charges (by catalogue id) and what class each one is. */
