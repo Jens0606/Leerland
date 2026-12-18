@@ -42,12 +42,14 @@ eviction is least-recently-used and the voice copies push everything else out).
 
 ## The browser regression (local, 4 cores)
 
-~80 runs (41 suites x 2 sizes). Typical times with 2 parallel workers on this container (see the dry run in the
-final report): `check` ~5.5 min per size, `marks` ~70 s, `zoo*` suites several minutes each. One worker, sequential
-shell loops (`/tmp/final-r9.sh`) took 5+ hours; the work is CPU-bound (Chromium + SwiftShader), so the parallel
-speed-up is about the number of cores (3-3.5x on 4 cores). `scripts/regress.mjs` does this with a worker pool,
-slowest-first ordering (it remembers durations in `build/regress/durations.json`), a retry of known flaky checks and
-`--resume`, so a container restart costs at most the suites that were running.
+~80 runs (41 suites x 2 sizes). Measured dry run of the new runner (2 workers, container load average ~10 because other
+jobs shared the 4 cores, so these are pessimistic): `check` 320-330 s per size, `world` 300 s, `marks` 70 s,
+`thinking` 720-740 s; 8 runs in 23.9 min wall. The old shell loop (`/tmp/final-r9.sh`) ran one suite at a time
+(5+ hours for everything). The work is CPU-bound (Chromium + SwiftShader), so the speed-up is roughly the number of
+free cores; `scripts/regress.mjs` runs a worker pool with slowest-first ordering (durations are remembered in
+`build/regress/durations.json`), a retry of known flaky checks and `--resume`, so a container restart costs at most
+the suites that were running. Estimate for the full set with 4 workers on an otherwise idle box: ~1.5-2 hours
+(not measured end to end).
 
 Build for the regression (`npm run build:test`): `voice:list` ~10 s, stand-in voice ~1-2 min the first time and
 **skipped** when the phrase list is unchanged (stamp file), copy-assets ~5 s, `vite build` ~2 min. ~4 min cold; with
