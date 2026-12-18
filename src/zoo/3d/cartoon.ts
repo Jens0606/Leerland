@@ -22,6 +22,7 @@ const CUTE: [RegExp, Tune][] = [
   [/koala|meerkat|red-panda|rabbit|hare|lamb|kid|chick|piglet|kitten|cub|squirrel|hamster|lemur|sloth|otter/, { head: 0.36, eye: 1.4 }],
   [/giant-panda|polar|bear|panda/, { head: 0.32, eye: 1.3 }],
   [/chimpanzee|gorilla|orangutan|gibbon|monkey|baboon|mandrill/, { head: 0.3, eye: 1.3 }],
+  [/serval|cheetah|ocelot|lynx|pallas|leopard|jaguar|puma|tiger|caracal|wildcat/, { head: 0.12, eye: 1.2 }],
   [/lion|tiger|leopard|cheetah|jaguar|puma|lynx|wolf|fox|dog|hyena|sheep|goat|pig|cow|horse|zebra|deer|springbok|kangaroo|wallaby/, { head: 0.26, eye: 1.25 }],
   [/penguin|parrot|macaw|flamingo|toucan|owl|chicken|duck|goose|swan/, { head: 0.3, eye: 1.35 }],
   [/tyrannosaurus|triceratops|stegosaurus/, { head: 0.22, eye: 1.5 }],

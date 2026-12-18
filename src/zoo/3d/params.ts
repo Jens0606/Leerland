@@ -83,7 +83,7 @@ function patternFor(id: string, c1: string, c2: string): PatternDef {
   else if (h('leopard-seal')) { kind = Pat.Speckle; scale = 0.22; col = '#3c3e42'; }
   else if (h('giraffe')) { kind = Pat.Giraffe; scale = 0.15; col = '#8b4a1b'; }
   else if (h('leopard', 'jaguar', 'ocelot', 'puma-never')) { kind = Pat.Rosettes; scale = 0.16; col = '#2b2018'; }
-  else if (h('cheetah', 'serval', 'hyena', 'fishing-cat', 'caracal-never', 'whale-shark', 'poison-dart', 'leopard-gecko', 'leopard-tortoise', 'star-tortoise', 'leopard-seal')) { kind = Pat.Spots; scale = h('whale-shark') ? 0.1 : 0.17; col = h('whale-shark') ? '#e8eef5' : h('ladybird') ? '#161212' : '#2b2018'; }
+  else if (h('cheetah', 'serval', 'hyena', 'fishing-cat', 'caracal-never', 'whale-shark', 'poison-dart', 'leopard-gecko', 'leopard-tortoise', 'star-tortoise', 'leopard-seal')) { kind = Pat.Spots; scale = h('whale-shark') ? 0.1 : h('poison-dart') ? 0.06 : 0.17; col = h('whale-shark') ? '#e8eef5' : h('ladybird') ? '#161212' : h('poison-dart') ? '#0b0b1c' : '#2b2018'; }
   else if (h('fallow', 'sika', 'axis', 'mandarin-no', 'trout')) { kind = Pat.Speckle; scale = 0.2; col = '#f4ecd8'; }
   else if (h('nguni', 'longhorn', 'holstein', 'pinto', 'appaloosa')) { kind = Pat.Patches; scale = 0.1; col = shade(c2, 0.9); }
   else if (h('anaconda')) { kind = Pat.Spots; scale = 0.1; col = '#1f2a14'; }
@@ -128,7 +128,7 @@ export function paramsFor(sp: Look): Params {
     body,
     { col: feather ? c2 : light, patterned: false, surf: feather ? Surf.Smooth : surf, bump: feather ? 0 : body.bump * 0.8, gloss: feather ? 0.4 : body.gloss, fuzz: body.fuzz },
     { col: c2, patterned: false, surf: accentSurf, bump: body.bump * 1.2, gloss: body.gloss, fuzz: feather ? 0.35 : 0.8 },
-    { col: dark, patterned: false, surf: Surf.Smooth, bump: 0, gloss: 0.7, fuzz: 0 },
+    { col: dark, patterned: false, surf: Surf.Smooth, bump: 0, gloss: surf === Surf.Fur ? 0.3 : 0.7, fuzz: 0 },
     { col: '#101010', patterned: false, surf: Surf.Smooth, bump: 0, gloss: 1, fuzz: eyeStyle },
     { col: '#efe6cf', patterned: false, surf: Surf.Smooth, bump: 0.1, gloss: 0.5, fuzz: 0 },
     { col: '#e58a8a', patterned: false, surf: Surf.Smooth, bump: 0, gloss: 0.6, fuzz: 0 },
