@@ -249,8 +249,8 @@ function plesiosaur(): Build {
     const cy = Lb * 0.22;
     const closed = p.name === 'sleep' || (p.name === 'idle' && p.t < 0);
     // a barrel body, a short tapering tail, four long paddles
-    b.ell([-Lb * 0.18, cy, 0], [Lb * 0.2, cy + 0.3, 0], Lb * 0.17, Lb * 0.13, Mat.Body, 4);
-    b.ell([-Lb * 0.2, cy - Lb * 0.05, 0], [Lb * 0.18, cy - Lb * 0.06, 0], Lb * 0.13, Lb * 0.09, Mat.Alt, 3);
+    b.ell([-Lb * 0.18, cy, 0], [Lb * 0.2, cy + 0.3, 0], Lb * 0.2, Lb * 0.16, Mat.Body, 4);
+    b.ell([-Lb * 0.2, cy - Lb * 0.06, 0], [Lb * 0.18, cy - Lb * 0.07, 0], Lb * 0.16, Lb * 0.11, Mat.Alt, 3);
     const sw = Math.sin(ph * 0.7) * Lb * 0.04;
     const tl: V3[] = [[-Lb * 0.18, cy, 0], [-Lb * 0.3, cy + Lb * 0.02, sw * 0.4], [-Lb * 0.42, cy + Lb * 0.02, sw], [-Lb * 0.52, cy, sw * 1.3]];
     for (let i = 0; i < 3; i++) b.cap(tl[i], tl[i + 1], lerp(Lb * 0.1, Lb * 0.014, i / 3), lerp(Lb * 0.1, Lb * 0.014, (i + 1) / 3), Mat.Body, 1.5);
@@ -259,24 +259,24 @@ function plesiosaur(): Build {
     const n = 7;
     for (let i = 0; i <= n; i++) {
       const t = i / n;
-      nk.push([Lb * 0.18 + t * Lb * 0.52, cy + Lb * 0.03 + Math.sin(t * 2.4) * Lb * 0.2 + t * Lb * 0.06, Math.sin(t * 5 + ph * 0.5) * Lb * 0.035]);
+      nk.push([Lb * 0.18 + t * Lb * 0.5, cy + Lb * 0.05 + Math.sin(t * 2.4) * Lb * 0.3 + t * Lb * 0.12, Math.sin(t * 5 + ph * 0.5) * Lb * 0.035]);
     }
-    for (let i = 0; i < n; i++) b.cap(nk[i], nk[i + 1], lerp(Lb * 0.11, Lb * 0.03, Math.pow(i / n, 0.7)), lerp(Lb * 0.11, Lb * 0.03, Math.pow((i + 1) / n, 0.7)), Mat.Body, 2.5);
+    for (let i = 0; i < n; i++) b.cap(nk[i], nk[i + 1], lerp(Lb * 0.12, Lb * 0.04, Math.pow(i / n, 0.7)), lerp(Lb * 0.12, Lb * 0.04, Math.pow((i + 1) / n, 0.7)), Mat.Body, 2.5);
     const H = nk[n];
-    b.ell([H[0] - Lb * 0.03, H[1], H[2]], [H[0] + Lb * 0.05, H[1] - 0.2, H[2]], Lb * 0.04, Lb * 0.035, Mat.Body, 1.2);
-    b.cap([H[0] + Lb * 0.03, H[1] - 0.2, H[2]], [H[0] + Lb * 0.13, H[1] - Lb * 0.02, H[2]], Lb * 0.028, Lb * 0.014, Mat.Body, 0.5);
-    b.cap([H[0] + Lb * 0.03, H[1] - Lb * 0.02, H[2]], [H[0] + Lb * 0.12, H[1] - Lb * 0.035, H[2]], Lb * 0.022, Lb * 0.012, Mat.Alt, 0.4);
+    b.ell([H[0] - Lb * 0.03, H[1], H[2]], [H[0] + Lb * 0.06, H[1] - 0.2, H[2]], Lb * 0.058, Lb * 0.05, Mat.Body, 1.2);
+    b.cap([H[0] + Lb * 0.03, H[1] - 0.2, H[2]], [H[0] + Lb * 0.15, H[1] - Lb * 0.025, H[2]], Lb * 0.04, Lb * 0.02, Mat.Body, 0.5);
+    b.cap([H[0] + Lb * 0.03, H[1] - Lb * 0.02, H[2]], [H[0] + Lb * 0.14, H[1] - Lb * 0.045, H[2]], Lb * 0.03, Lb * 0.016, Mat.Alt, 0.4);
     for (const z of [1, -1]) {
       teeth(b, [H[0] + Lb * 0.05, H[1] - Lb * 0.022, H[2] + z * Lb * 0.018], [H[0] + Lb * 0.125, H[1] - Lb * 0.025, H[2] + z * Lb * 0.01], 5, 0.8, [0, -1, 0]);
-      b.eye([H[0] + Lb * 0.012, H[1] + Lb * 0.012, H[2] + z * Lb * 0.033], Math.max(Lb * 0.017, 0.85), [0.3, 0.1, z * 0.9], closed);
+      b.eye([H[0] + Lb * 0.012, H[1] + Lb * 0.012, H[2] + z * Lb * 0.048], Math.max(Lb * 0.022, 0.9), [0.3, 0.1, z * 0.9], closed);
     }
     // four paddles: the long, narrow flippers, beating like wings (the fore pair and hind pair out of step)
     for (const z of [1, -1]) for (const fore of [true, false]) {
       const x = fore ? Lb * 0.12 : -Lb * 0.12;
-      const fl = Lb * (fore ? 0.3 : 0.27);
+      const fl = Lb * (fore ? 0.42 : 0.37);
       const beat = Math.sin(ph * 0.9 + (fore ? 0 : 1.6)) * (walk ? fl * 0.22 : fl * 0.04);
       const r: V3 = [x, cy - Lb * 0.07, z * Lb * 0.12];
-      hfin(b, r, [x - fl * 0.5, cy - Lb * 0.09 + beat * 0.5, z * (Lb * 0.12 + fl * 0.85) + 0], fl * 0.17, Math.max(0.4, Lb * 0.012), Mat.Body, 0.7);
+      hfin(b, r, [x - fl * 0.5, cy - Lb * 0.09 + beat * 0.5, z * (Lb * 0.12 + fl * 0.85) + 0], fl * 0.24, Math.max(0.4, Lb * 0.012), Mat.Body, 0.7);
       b.ball([x - fl * 0.5, cy - Lb * 0.09 + beat * 0.5, z * (Lb * 0.12 + fl * 0.85)], fl * 0.06, Mat.Body, 0.3);
     }
   };
@@ -288,7 +288,7 @@ function mosasaur(): Build {
     // a long, low body with a deep, flattened tail that ends in a downturned fluke
     const ryK: Array<[number, number]> = [[0, 0.03], [0.04, 0.38], [0.13, 0.55], [0.2, 0.9], [0.4, 1], [0.6, 0.78], [0.76, 0.62], [0.86, 0.8], [0.94, 0.7], [1, 0.2]];
     const rzK: Array<[number, number]> = [[0, 0.03], [0.04, 0.4], [0.13, 0.55], [0.2, 0.9], [0.4, 1], [0.6, 0.7], [0.76, 0.42], [0.86, 0.2], [0.94, 0.12], [1, 0.1]];
-    const w = swimmer(b, p, Lb, L, scale(ryK, 0.06), scale(rzK, 0.06), { amp: 0.09, lag: 4.0 });
+    const w = swimmer(b, p, Lb, L, scale(ryK, 0.1), scale(rzK, 0.1), { amp: 0.09, lag: 4.0 });
     const { P, ry, rz } = w;
     bodyAlong(b, w.S, 16, Mat.Body, Lb * 0.03);
     const S2: Spine = { at: (t) => add(P(t), [0, -ry(t) * 0.5, 0]), ry: (t) => ry(t) * 0.55, rz: (t) => rz(t) * 0.98 + 0.1 };
@@ -296,26 +296,26 @@ function mosasaur(): Build {
     // the head: a long crocodile-like skull, big jaws with rows of teeth, the eye high on the side
     const H = P(0.07);
     b.ell([H[0] + Lb * 0.02, H[1] + ry(0.07) * 0.1, H[2]], [H[0] - Lb * 0.03, H[1], H[2]], rz(0.1) * 0.9, ry(0.1) * 0.9, Mat.Body, 1.5);
-    b.cap([H[0], H[1] + ry(0.1) * 0.1, H[2]], [H[0] + Lb * 0.12, H[1] + ry(0.1) * 0.12, H[2]], ry(0.1) * 0.62, ry(0.1) * 0.3, Mat.Body, 1.2);
-    b.cap([H[0], H[1] - ry(0.1) * 0.55, H[2]], [H[0] + Lb * 0.11, H[1] - ry(0.1) * 0.45, H[2]], ry(0.1) * 0.46, ry(0.1) * 0.22, Mat.Alt, 0.8);
+    b.cap([H[0], H[1] + ry(0.1) * 0.1, H[2]], [H[0] + Lb * 0.17, H[1] + ry(0.1) * 0.12, H[2]], ry(0.1) * 0.95, ry(0.1) * 0.45, Mat.Body, 1.2);
+    b.cap([H[0], H[1] - ry(0.1) * 0.55, H[2]], [H[0] + Lb * 0.16, H[1] - ry(0.1) * 0.5, H[2]], ry(0.1) * 0.7, ry(0.1) * 0.3, Mat.Alt, 0.8);
     for (const z of [1, -1]) {
-      teeth(b, [H[0] + Lb * 0.01, H[1] - ry(0.1) * 0.3, H[2] + z * ry(0.1) * 0.52], [H[0] + Lb * 0.115, H[1] - ry(0.1) * 0.25, H[2] + z * ry(0.1) * 0.25], 9, 1.1, [0, -1, 0]);
-      b.eye([H[0] + Lb * 0.015, H[1] + ry(0.07) * 0.62, H[2] + z * rz(0.07) * 0.8], Math.max(Lb * 0.011, 1), [0.3, 0.3, z * 0.9], w.closed);
+      teeth(b, [H[0] + Lb * 0.01, H[1] - ry(0.1) * 0.3, H[2] + z * ry(0.1) * 0.52], [H[0] + Lb * 0.165, H[1] - ry(0.1) * 0.3, H[2] + z * ry(0.1) * 0.3], 9, 1.4, [0, -1, 0]);
+      b.eye([H[0] + Lb * 0.015, H[1] + ry(0.07) * 0.62, H[2] + z * rz(0.07) * 0.8], Math.max(Lb * 0.016, 1.2), [0.3, 0.3, z * 0.9], w.closed);
       b.ball([H[0] + Lb * 0.125, H[1] + ry(0.1) * 0.25, H[2] + z * ry(0.1) * 0.1], 0.5, Mat.Dark, 0.1);
       // four paddles
       for (const fore of [true, false]) {
         const t = fore ? 0.26 : 0.55;
         const r = surf(w, t, -0.6, 0.85 * z);
-        const fl = Lb * (fore ? 0.1 : 0.08);
-        hfin(b, r, [r[0] - fl * 0.6, r[1] - fl * 0.3, r[2] + z * fl * 0.9], fl * 0.32, 0.4, Mat.Body, 0.5);
+        const fl = Lb * (fore ? 0.17 : 0.13);
+        hfin(b, r, [r[0] - fl * 0.6, r[1] - fl * 0.3, r[2] + z * fl * 0.9], fl * 0.42, 0.4, Mat.Body, 0.5);
       }
     }
     // a low crest along the back
     for (let i = 0; i < 9; i++) { const t = 0.2 + i * 0.07; const c = P(t); b.ball([c[0], c[1] + ry(t) * 0.98, c[2]], 0.5, Mat.Accent, 0.3); }
     // the tail fluke: the deepened end of the tail, with a longer lower lobe
     const R = P(0.95);
-    vfin(b, [R[0] + 1, R[1], R[2]], [R[0] - Lb * 0.035, R[1] - Lb * 0.075, R[2]], Lb * 0.03, 0.4, Mat.Body, 0.6);
-    vfin(b, [R[0] + 1, R[1], R[2]], [R[0] - Lb * 0.03, R[1] + Lb * 0.04, R[2]], Lb * 0.022, 0.4, Mat.Body, 0.6);
+    vfin(b, [R[0] + 1, R[1], R[2]], [R[0] - Lb * 0.06, R[1] - Lb * 0.14, R[2]], Lb * 0.05, 0.4, Mat.Body, 0.6);
+    vfin(b, [R[0] + 1, R[1], R[2]], [R[0] - Lb * 0.05, R[1] + Lb * 0.08, R[2]], Lb * 0.04, 0.4, Mat.Body, 0.6);
   };
 }
 

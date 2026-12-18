@@ -25,6 +25,7 @@ const CUTE: [RegExp, Tune][] = [
   [/lion|tiger|leopard|cheetah|jaguar|puma|lynx|wolf|fox|dog|hyena|sheep|goat|pig|cow|horse|zebra|deer|springbok|kangaroo|wallaby/, { head: 0.26, eye: 1.25 }],
   [/penguin|parrot|macaw|flamingo|toucan|owl|chicken|duck|goose|swan/, { head: 0.3, eye: 1.35 }],
   [/tyrannosaurus|triceratops|stegosaurus/, { head: 0.22, eye: 1.5 }],
+  [/mosasaurus|plesiosaurus|elasmosaurus|ichthyosaurus/, { head: 0.08, eye: 1.15 }],
   [/dolphin|green-sea-turtle|loggerhead/, { head: 0.2, eye: 1.5 }],
 ];
 function tuneOf(family: string, id: string): Tune {

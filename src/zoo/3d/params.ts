@@ -102,6 +102,7 @@ function patternFor(id: string, c1: string, c2: string): PatternDef {
   else if (h('velociraptor')) { kind = Pat.Stripes; scale = 0.15; col = shade(c1, 0.5); }
   else if (h('triceratops', 'ankylosaurus')) { kind = Pat.Speckle; scale = 0.26; col = shade(c1, 0.68); }
   else if (h('stegosaurus', 'pachycephalosaurus', 'diplodocus')) { kind = Pat.Spots; scale = 0.2; col = shade(c1, 0.7); }
+  else if (h('mosasaurus', 'plesiosaurus')) { kind = Pat.Speckle; scale = 0.3; col = '#3a5240'; }
   else if (h('brachiosaurus')) { kind = Pat.Patches; scale = 0.1; col = shade(c1, 0.8); }
   else if (h('armadillo', 'pangolin')) { kind = Pat.Rings; scale = 0.5; col = shade(c1, 0.55); }
   else if (h('hedgehog')) { kind = Pat.Speckle; scale = 0.4; col = '#2a1f17'; }
