@@ -13,7 +13,7 @@ interface Thero {
   /** head length, depth, neck length */
   head: number; hd: number; neck: number;
   /** options */
-  snout?: number; teeth?: number; sail?: number; feathers?: boolean; claw?: boolean; horns?: boolean; crest?: boolean; fingers?: number; stance?: number;
+  snout?: number; snoutW?: number; teeth?: number; sail?: number; feathers?: boolean; claw?: boolean; horns?: boolean; crest?: boolean; fingers?: number; stance?: number;
 }
 
 function theropod(b: B, p: Pose, Lpx: number, T: Thero): void {
@@ -88,9 +88,9 @@ function theropod(b: B, p: Pose, Lpx: number, T: Thero): void {
   const hp = fr.hp;
   const sn = T.snout ?? 1;
   b.ell(hp(-0.3 * hd, 0, 0), hp(hl * 0.55, 0.0, 0), hd * 0.8, hd * 0.8, Mat.Body, 4);   // the skull
-  b.ell(hp(hl * 0.2, -0.05 * hd, 0), hp(hl * (0.9 + 0.3 * sn), -0.1 * hd, 0), hd * 0.55 * (sn > 1.2 ? 0.6 : 1), hd * 0.5, Mat.Body, 2.5);   // the snout
+  b.ell(hp(hl * 0.2, -0.05 * hd, 0), hp(hl * (0.9 + 0.3 * sn), -0.1 * hd, 0), hd * 0.55 * (sn > 1.2 ? 0.6 : 1) * (T.snoutW ?? 1), hd * 0.5 * (T.snoutW ?? 1), Mat.Body, 2.5);   // the snout
   const jo = (eat ? (Math.sin(p.t * 6) * 0.5 + 0.5) : 0) * hd * 0.5;
-  b.ell(hp(0.0, -0.5 * hd - jo * 0.3, 0), hp(hl * (0.85 + 0.3 * sn), -0.6 * hd - jo, 0), hd * 0.45, hd * 0.25, Mat.Alt, 2);   // the lower jaw
+  b.ell(hp(0.0, -0.5 * hd - jo * 0.3, 0), hp(hl * (0.85 + 0.3 * sn), -0.6 * hd - jo, 0), hd * 0.45 * (T.snoutW ?? 1), hd * 0.25 * (T.snoutW ?? 1), Mat.Alt, 2);   // the lower jaw
   const nt = T.teeth ?? 6;
   for (let i = 0; i < nt; i++) for (const z of [1, -1]) {
     const x = hl * (0.25 + i / nt * (0.75 + 0.3 * sn)), zz = z * hd * 0.42;
@@ -114,7 +114,7 @@ function theropod(b: B, p: Pose, Lpx: number, T: Thero): void {
 
 const mkT = (t: Thero) => (b: B, p: Pose, L: number): void => theropod(b, p, L, t);
 Object.assign(HERO_BIRDS, {
-  'tyrannosaurus-rex': mkT({ len: 0.3, depth: 0.1, leg: 0.42, arm: 0.06, tail: 0.5, head: 0.24, hd: 0.085, neck: 0.1, teeth: 8, fingers: 2, stance: 0.9 }),
+  'tyrannosaurus-rex': mkT({ len: 0.3, depth: 0.1, leg: 0.42, arm: 0.07, tail: 0.5, head: 0.25, hd: 0.115, neck: 0.15, teeth: 8, fingers: 2, stance: 0.9, snoutW: 1.35 }),
   'spinosaurus': mkT({ len: 0.34, depth: 0.09, leg: 0.34, arm: 0.12, tail: 0.5, head: 0.26, hd: 0.06, neck: 0.12, teeth: 8, snout: 1.6, sail: 0.18, fingers: 3 }),
   'velociraptor': mkT({ len: 0.3, depth: 0.065, leg: 0.28, arm: 0.1, tail: 0.5, head: 0.16, hd: 0.045, neck: 0.1, teeth: 6, feathers: true, claw: true, fingers: 3, snout: 1.1 }),
   'compsognathus': mkT({ len: 0.26, depth: 0.05, leg: 0.28, arm: 0.1, tail: 0.5, head: 0.14, hd: 0.04, neck: 0.14, teeth: 5, fingers: 3, snout: 1.1 }),

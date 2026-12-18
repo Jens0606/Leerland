@@ -97,6 +97,12 @@ function patternFor(id: string, c1: string, c2: string): PatternDef {
   else if (h('orca')) kind = Pat.None;
   else if (id === 'malayan-tapir') { kind = Pat.Saddle; col = '#efebe3'; }
   else if (id === 'honey-badger') { kind = Pat.Saddle; scale = 0.35; col = '#dcd8cf'; }
+  // dinosaurs: a plain green body looks like rubber; every one gets its own gentle markings
+  else if (h('tyrannosaurus', 'parasaurolophus')) { kind = Pat.Stripes; scale = 0.3; col = shade(c1, 0.8); }
+  else if (h('velociraptor')) { kind = Pat.Stripes; scale = 0.15; col = shade(c1, 0.5); }
+  else if (h('triceratops', 'ankylosaurus')) { kind = Pat.Speckle; scale = 0.26; col = shade(c1, 0.68); }
+  else if (h('stegosaurus', 'pachycephalosaurus', 'diplodocus')) { kind = Pat.Spots; scale = 0.2; col = shade(c1, 0.7); }
+  else if (h('brachiosaurus')) { kind = Pat.Patches; scale = 0.1; col = shade(c1, 0.8); }
   else if (h('armadillo', 'pangolin')) { kind = Pat.Rings; scale = 0.5; col = shade(c1, 0.55); }
   else if (h('hedgehog')) { kind = Pat.Speckle; scale = 0.4; col = '#2a1f17'; }
   else if (id === 'giant-panda') { kind = 11; scale = 7; col = '#1a1a1c'; return { kind, scale, contrast: 4.6, seed, col }; }
