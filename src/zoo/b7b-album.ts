@@ -7,9 +7,14 @@ import { isOpen } from './actions';
 import { speciesOf } from './data';
 import { giveXp7, unlockLevel } from './b7a-xp';
 import { VARIANT_SPECIES, variantsOf } from './b7b-variants';
-import { B7B_CONFIG as C } from './zoo-config';
+import { B7B_CONFIG as C, ZOO_CONFIG } from './zoo-config';
 import { ZOO_STICKER_GAME } from './rewards';
 import type { Zoo } from './types';
+import { newAnimal } from './actions';
+import { famOf } from './b7b-breed';
+import { markVariant } from './b7b-tint';
+import { canStandOn, groundFit } from './habitat';
+import { idx, key, layoutOf, type Layout } from './layout';
 
 export type Star = 1 | 2 | 3;
 export interface Collection { id: string; star: Star; sp: string; count: number; lvl: number; reward: string }
@@ -89,3 +94,43 @@ export function claim(zoo: Zoo, id: string, profile?: Pick<Profile, 'stickers' |
 
 /** Collections that are full and can be claimed now. */
 export const claimable = (zoo: Zoo): Collection[] => COLLECTIONS.filter((c) => !isDone(zoo, c) && isFull(zoo, c) && !lockOf(zoo, c));
+
+// ----- animals that the album gave (to be placed in a pen by the child) -----
+
+
+/** The pens where a waiting animal could go (it can stand on some free tile there), best ground first. */
+export function giftPens(zoo: Zoo, L: Layout, spId: string): Array<{ id: number; fit: number; free: number }> {
+  const sp = speciesOf(spId);
+  if (!sp) return [];
+  const out: Array<{ id: number; fit: number; free: number }> = [];
+  for (const ex of L.exhibits) {
+    const free = ex.tiles.filter(([x, y]) => L.cover[idx(L, x, y)] < 0 && canStandOn(sp, zoo.ground[key(x, y)] ?? 'grass')).length;
+    if (free > 0) out.push({ id: ex.id, fit: groundFit(sp, ex), free });
+  }
+  return out.sort((a, b) => b.fit - a.fit || b.free - a.free);
+}
+
+/** Puts the first waiting animal of a kind into a pen: a grown-up in its rare colour, at a good level. */
+export function placeGift(zoo: Zoo, giftIndex: number, exId: number): { ok: true; id: number } | { ok: false; why: 'nothing' | 'nopen' } {
+  const b = zoo.extra.b7b;
+  const g = b.gifts[giftIndex];
+  const sp = g && speciesOf(g.sp);
+  if (!g || !sp) return { ok: false, why: 'nothing' };
+  const L = layoutOf(zoo);
+  const ex = L.exhibits[exId];
+  if (!ex) return { ok: false, why: 'nopen' };
+  const spots = ex.tiles.filter(([x, y]) => L.cover[idx(L, x, y)] < 0 && canStandOn(sp, zoo.ground[key(x, y)] ?? 'grass'));
+  if (!spots.length) return { ok: false, why: 'nopen' };
+  const [tx, ty] = spots[Math.floor(spots.length / 2)];
+  const a = newAnimal(zoo, g.sp, tx + 0.5, ty + 0.5);
+  a.happy = 70;
+  zoo.animals.push(a);
+  if (!zoo.everKept.includes(g.sp)) zoo.everKept.push(g.sp);
+  const f = famOf(zoo, a);
+  f.v = g.v;
+  markVariant(a.id, a.sp, g.v);
+  zoo.extra.b7a.an[String(a.id)] = { xp: ZOO_CONFIG.animal.xpPerLevel, sex: a.id % 2 === 0 ? 'f' : 'm', play: 0, thirst: 0 };
+  b.gifts.splice(giftIndex, 1);
+  zoo.rev++;
+  return { ok: true, id: a.id };
+}

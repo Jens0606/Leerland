@@ -5,6 +5,7 @@ import { speciesOf } from './data';
 import { makeTrack, upgradePrice, upgraded, valueAt } from './b7a-levels';
 import { levelOfXp, recOf } from './b7a-animals';
 import { rollVariant, variantById } from './b7b-variants';
+import { markVariant } from './b7b-tint';
 import type { FamRec, SpLuck } from './b7b-state';
 import { B7B_CONFIG as C, ZOO_CONFIG as Z } from './zoo-config';
 import type { Exhibit } from './layout';
@@ -152,7 +153,7 @@ export function onBirth(zoo: Zoo, baby: ZooAnimal, parents: readonly ZooAnimal[]
   f.v = v ?? '';
   f.lv = lv;
   f.d = zoo.day;
-  if (v) b.rareBorn++;
+  if (v) { b.rareBorn++; markVariant(baby.id, baby.sp, v); }
   if (penFit) {
     const arr = (b.born[baby.sp] ??= Array.from({ length: 10 }, () => 0));
     arr[lv - 1]++;

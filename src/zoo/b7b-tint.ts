@@ -102,3 +102,9 @@ export function registerVariants(list: ReadonlyArray<{ id: number; sp: string; v
   }
   for (const k of [...variantIds.keys()]) if (!seen.has(k)) variantIds.delete(k);
 }
+
+/** Tells the picture code at once that an animal wears a palette (a baby is drawn in its colour from its first picture). */
+export function markVariant(id: number, sp: string, v: string): void {
+  const def = v ? variantById(sp, v) : null;
+  if (def) variantIds.set(id, { sp, v, op: def.op, key: `${sp}~${v}` });
+}

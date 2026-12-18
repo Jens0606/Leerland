@@ -7,6 +7,7 @@ import { TRAIN_ID, trainFull } from './b5';
 import { canStandOn } from './habitat';
 import { AGE_BOUGHT } from './growth';
 import { clearLimit, levelOpen, shopFull, speciesFull } from './b7a-xp';
+import { clearDecorStop, decorBlocks } from './b7b-pen';
 import { ENTRANCE, idx, inside, isOwned, key, layoutOf, unkey } from './layout';
 import { forgetWall, marks } from './b6a-tiles';
 import type { WallMark } from './b6a-state';
@@ -244,6 +245,7 @@ export function canPlace(zoo: Zoo, kind: string, x: number, y: number, f = false
   const L = layoutOf(zoo);
   // (batch 5: only a few zoo trains, each one draws a loop of track)
   if (kind === TRAIN_ID && trainFull(zoo) && !zoo.items.some((i) => i.id === ignore)) { clearLimit(); return 'cap'; }
+  clearDecorStop();
   // (7a: only so many shops of one kind, more with the zoo level)
   if (shopFull(zoo, kind, ignore)) return 'cap';
   let region = -9;
@@ -263,6 +265,8 @@ export function canPlace(zoo: Zoo, kind: string, x: number, y: number, f = false
     if (region === -9) region = r;
     else if (region !== r) return 'straddle';
   }
+  // (7b: a pen has only so much room for decorations; a pen that is over its room keeps what it has)
+  if (region >= 0 && L.exhibits[region] && decorBlocks(L.exhibits[region], def, ignore)) { clearLimit(); return 'cap'; }
   return null;
 }
 
