@@ -17,7 +17,7 @@ production build. "4x" = CDP CPU throttling 4x (a modest tablet); "1.6 Mbps" = C
 | Colouring: 6 fills, long-task time, 4x | 1,041 ms | 199 ms |
 | Colouring: 4 brush strokes, long tasks, 4x | 174 tasks, 14.6 s | 60 tasks, 3.9 s |
 | Colouring: 3 undos, 4x | 568 ms | 124 ms |
-| Sticker book (all games filled), 4x | 1.9 s task | content-visibility on the pages (see below) |
+| Sticker book (all games filled), 4x | 1.9 s of long tasks (worst 1.6 s) | 0.16 s (worst 83 ms), `content-visibility: auto` on the pages |
 | Leaks over 200 screen visits (all games) | none: heap +0.3 MB after the first round, nodes +-0, window/document listeners +-0 | unchanged (guarded by perf-smoke) |
 
 ## What is in the entry script now
