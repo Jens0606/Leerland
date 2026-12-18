@@ -2763,3 +2763,4 @@ img.pic.deep-q-pic { width: clamp(4.5rem, 14vh, 8rem); height: clamp(4.5rem, 14v
 .update-check .btn { min-height: 2.75rem; }
 .forgot-pin { min-height: 2.75rem; }
 .recovery-nocode summary { min-height: 2.75rem; display: flex; align-items: center; cursor: pointer; }
+.parents-body details > summary, .data-card details > summary, .update-card details > summary { min-height: 2.75rem; display: flex; align-items: center; cursor: pointer; font-weight: 700; }

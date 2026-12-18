@@ -274,7 +274,7 @@ const section = (name) => console.log(`- ${name}`);
     await page.locator('.reset-go').click();
     await page.locator('.reset-yes').click();
     await page.waitForFunction(() => /Reset\./.test(document.querySelector('.reset-block .data-status').textContent));
-    const left = await idb(async () => (await ask(db.transaction('progress').objectStore('progress').getAll())).filter((r) => r.game === 'count' && r.item === '2-3').length);
+    const left = await idb(async () => { const rows = await ask(db.transaction('progress').objectStore('progress').getAll()); return rows.filter((r) => r.game === 'count' && r.item === '2-3').length; });
     check('the game’s progress row is gone', left === 0, String(left));
     check('a copy was made first', (await page.locator('.snap-row').count()) >= 1);
     await layout('parents after reset');
