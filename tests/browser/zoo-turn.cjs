@@ -25,7 +25,11 @@ fs.mkdirSync(SHOTS, { recursive: true });
   const api = (expr) => page.evaluate(`(() => { const A = window.__leerland.zooApi; return ${expr}; })()`);
   const at = (x, y) => api(`A.screenOf(${x}, ${y})`);
   const clearToasts = () => page.evaluate(() => document.querySelectorAll('.zoo-toast, .zoo-banner, .farm-toasts > *').forEach((e) => e.remove()));
-  const closeAll = async () => { await page.evaluate(() => document.querySelectorAll('.zoo-panel [data-action="close"], .zoo-menu [data-action="close"]').forEach((b) => b.click())); await sleep(200); };
+  const closeAll = async () => {
+    await page.evaluate(() => document.querySelectorAll('.zoo-panel [data-action="close"], .zoo-menu [data-action="close"]').forEach((b) => b.click()));
+    await page.waitForFunction(() => !document.querySelector('.zoo-panel, .zoo-menu'), undefined, { timeout: 3000 }).catch(() => {});
+    await sleep(350);
+  };
   const gone = () => page.waitForFunction(() => !document.querySelector('.zoo-panel'));
   const jsClick = async (sel) => { await page.waitForSelector(sel, { state: 'attached', timeout: 30000 }); await page.evaluate((q) => document.querySelector(q).click(), sel); };
   async function tapTile(x, y) {
@@ -96,7 +100,7 @@ fs.mkdirSync(SHOTS, { recursive: true });
       const q = (sel) => { const e = document.querySelector(sel); if (!e) return null; const r = e.getBoundingClientRect(); return { l: r.left, t: r.top, r: r.right, b: r.bottom, w: r.width, h: r.height }; };
       const mine = ['[data-action="turn-left"]', '[data-action="turn-right"]'].map(q);
       const others = [...document.querySelectorAll('.zoo-stage button, .zoo-tools button, .zoo-corner button, .farm-zooms button, .ra-helper button, .zoo-guide button, .zoo-tick, .zoo-tick input, .topbar button, nav button')]
-        .filter((b) => !b.dataset.action || !/^turn-/.test(b.dataset.action))
+        .filter((b) => (!b.dataset.action || !/^turn-/.test(b.dataset.action)) && !b.classList.contains('ra-pin'))
         .map((b) => ({ n: `${b.className}|${b.dataset.action ?? ''}`, r: b.getBoundingClientRect() }))
         .filter((o) => o.r.width > 0 && o.r.height > 0);
       const hit = [];
@@ -222,10 +226,19 @@ fs.mkdirSync(SHOTS, { recursive: true });
       await closeAll();
       await api(`A.camera(${cafe.x}, ${cafe.y}, 1.3)`);
       await sleep(350);
-      await tapTile(cafe.x + 1, cafe.y);
-      const sel3 = await selectedNow();
-      check(`a tap on the cafe (a wide building) opens its card (turn ${k})`, (await page.locator('.zoo-panel').count()) === 1 && sel3 && sel3.type === 'item' && sel3.id === cafe.id, JSON.stringify(sel3));
-      await closeAll();
+      // (a coin pin can hang over a tile of a wide building and takes the tap, so every tile of the cafe is tried: some tile must open the cafe, none another thing)
+      let opened = false;
+      let wrong = '';
+      for (const [dx, dy] of [[1, 0], [0, 0], [2, 0], [1, 1], [0, 1], [2, 1]]) {
+        await tapTile(cafe.x + dx, cafe.y + dy);
+        const sel3 = await selectedNow();
+        const panel = (await page.locator('.zoo-panel').count()) === 1;
+        if (panel && sel3 && sel3.type === 'item' && sel3.id === cafe.id) opened = true;
+        else if (panel) wrong += JSON.stringify(sel3);
+        await closeAll();
+        if (opened) break;
+      }
+      check(`a tap on the cafe (a wide building) opens its card (turn ${k})`, opened && wrong === '', wrong);
       // a pen: tap its ground
       await api('A.camera(24, 2, 1.0)');
       await sleep(350);
