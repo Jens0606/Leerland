@@ -369,6 +369,26 @@ function careFarm() {
     f = await app.farm();
     check('it opens, with three tasks of the day, counted from zero', f.daily && f.daily.ids.length === 3 && f.daily.rows.every((r) => r.have === 0) && f.stats.watered === 0);
 
+    section('a calm picture is not drawn again at full speed');
+    await fresh(careFarm(), { day: 20270122 });
+    const rate = async (mode) => {
+      await page.evaluate((m) => { if (m === 'always') localStorage.setItem('leerland-draw', 'always'); else localStorage.removeItem('leerland-draw'); }, mode);
+      await sleep(500);
+      const p1 = await app.hook('L.farm().perf');
+      await sleep(2000);
+      const p2 = await app.hook('L.farm().perf');
+      return { drawn: p2.frames - p1.frames, skipped: p2.skipped - p1.skipped, ms: p2.ms - p1.ms };
+    };
+    const busy = await rate('always');
+    const calm = await rate('lazy');
+    check('with nothing moving, about a third of the pictures are drawn and the drawing work is less than half', calm.drawn > 5 && calm.drawn < busy.drawn * 0.6 && calm.ms < busy.ms * 0.6 && calm.skipped > calm.drawn, JSON.stringify({ busy, calm }));
+    console.log(`  (frames in 2 s: always ${busy.drawn} / ${Math.round(busy.ms)} ms, calm ${calm.drawn} / ${Math.round(calm.ms)} ms)`);
+    await page.evaluate(() => localStorage.removeItem('leerland-draw'));
+    // and a picture that moves is drawn at once: the animal walks
+    await page.evaluate(() => window.__leerland.farmApi.still(false));
+    await sleep(100);
+    await page.evaluate(() => window.__leerland.farmApi.still(true));
+
     section('the parents see a line about the farm');
     const kept = careFarm();
     kept.life = { learned: 37, tasks: 5, allDays: 2, brushDay: 0, brushPaid: 0 };

@@ -1972,6 +1972,20 @@ export async function farmScreen(): Promise<Screen> {
     scene.cam = cam;
   }
 
+  /** (the picture is drawn again at once when something that is not in the picture's state changed: the pictures that come in late, the screen that is shown again) */
+  let dirtyPicture = true;
+  let drawnAt = 0;
+  let lastSig = '';
+  const CALM_MS = 100;
+  /** (for the tests: "always" draws every frame, as before) */
+  const lazyDraw = (): boolean => {
+    try {
+      return localStorage.getItem('leerland-draw') !== 'always';
+    } catch {
+      return true;
+    }
+  };
+  const perf = { frames: 0, skipped: 0, ms: 0 };
   let last = performance.now();
   let frame = 0;
   let sinceSave = 0;
@@ -1990,11 +2004,26 @@ export async function farmScreen(): Promise<Screen> {
       void save();
       celebrate();
     }
-    g.setTransform(dpr, 0, 0, dpr, 0, 0);
-    render(g, scene);
+    // When nothing moves (no finger, nothing walking, no little show, the picture where it was) only the soft swaying of the plants and
+    // animals is left, and ten pictures a second show that as well as thirty do: a tablet that is not asked to draw it all again sits cooler.
+    const sig = `${cam.x}|${cam.y}|${cam.zoom}|${size.w}|${size.h}|${mode.type}|${scene.selected ? JSON.stringify(scene.selected) : ''}|${scene.ghost ? 1 : 0}${scene.group ? 1 : 0}${scene.pen ? 1 : 0}`;
+    const calm = mode.type === 'play' && pointers.size === 0 && !careDrag && scene.fx.length === 0 && scene.bump.size === 0 && !dirtyPicture
+      && ![...scene.movers.values()].some((m) => m.walking || m.working > 0);
+    if (!(calm && sig === lastSig && now - drawnAt < CALM_MS && lazyDraw())) {
+      const t0 = performance.now();
+      g.setTransform(dpr, 0, 0, dpr, 0, 0);
+      render(g, scene);
+      perf.frames++;
+      perf.ms += performance.now() - t0;
+      drawnAt = now;
+      lastSig = sig;
+      dirtyPicture = false;
+    } else perf.skipped++;
     syncPins();
   }
-  whenPictureLoads(() => undefined);
+  whenPictureLoads(() => {
+    dirtyPicture = true;
+  });
 
   const leaving = () => {
     if (dirty) void save();
@@ -2047,6 +2076,7 @@ export async function farmScreen(): Promise<Screen> {
     away,
     held,
     petted,
+    perf: { ...perf },
     daily: farm.daily ? { day: farm.daily.day, ids: [...farm.daily.ids], paid: [...farm.daily.paid], bonus: farm.daily.bonus, rows: taskRows(farm).map((r) => ({ id: r.task.id, have: r.have, need: r.need, done: r.done })) } : null,
     life: farm.life ? { ...farm.life } : null,
     today: today(),
