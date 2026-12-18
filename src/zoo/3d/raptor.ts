@@ -13,11 +13,12 @@ interface RapO {
   tilt: number;       // 0 horizontal .. 1 upright
   body: number;       // breast radius share of L
   head: number; beak: number; neck: number; tail: number; wing: number;
-  white?: boolean; whiteBreast?: boolean; tufts?: boolean; ruff?: boolean; crest?: boolean; feathered?: boolean; bare?: boolean;
+  shrink?: number; white?: boolean; whiteBreast?: boolean; tufts?: boolean; ruff?: boolean; crest?: boolean; feathered?: boolean; bare?: boolean;
 }
 
 export function raptor(o: RapO): (b: B, p: Pose, L: number) => void {
-  return (b, p, L) => {
+  return (b, p, L0) => {
+    const L = L0 * (o.shrink ?? 1);
     const walk = p.name === 'walk', eat = p.name === 'eat', sleep = p.name === 'sleep';
     const closed = sleep || (p.name === 'idle' && p.t < 0);
     const ph = p.t * omega(L);
@@ -99,10 +100,10 @@ export function raptor(o: RapO): (b: B, p: Pose, L: number) => void {
 }
 
 Object.assign(SHOW, {
-  'golden-eagle': raptor({ kind: 'eagle', tilt: 0.6, body: 0.13, head: 0.09, beak: 0.07, neck: 0.07, tail: 0.3, wing: 0.42 }),
-  'bald-eagle': raptor({ white: true, kind: 'eagle', tilt: 0.6, body: 0.13, head: 0.095, beak: 0.08, neck: 0.07, tail: 0.28, wing: 0.42 }),
+  'golden-eagle': raptor({ shrink: 0.82, kind: 'eagle', tilt: 0.6, body: 0.13, head: 0.09, beak: 0.07, neck: 0.07, tail: 0.3, wing: 0.42 }),
+  'bald-eagle': raptor({ shrink: 0.82, white: true, kind: 'eagle', tilt: 0.6, body: 0.13, head: 0.095, beak: 0.08, neck: 0.07, tail: 0.28, wing: 0.42 }),
   'african-fish-eagle': raptor({ white: true, whiteBreast: true, kind: 'eagle', tilt: 0.65, body: 0.12, head: 0.09, beak: 0.07, neck: 0.06, tail: 0.24, wing: 0.38 }),
-  'harpy-eagle': raptor({ kind: 'eagle', tilt: 0.75, body: 0.14, head: 0.105, beak: 0.07, neck: 0.06, tail: 0.34, wing: 0.38, crest: true, feathered: true }),
+  'harpy-eagle': raptor({ shrink: 0.82, kind: 'eagle', tilt: 0.75, body: 0.14, head: 0.105, beak: 0.07, neck: 0.06, tail: 0.34, wing: 0.38, crest: true, feathered: true }),
   'cape-vulture': raptor({ kind: 'vulture', tilt: 0.6, body: 0.14, head: 0.075, beak: 0.07, neck: 0.1, tail: 0.2, wing: 0.38, ruff: true }),
   'bearded-vulture': raptor({ kind: 'vulture', tilt: 0.55, body: 0.12, head: 0.08, beak: 0.06, neck: 0.07, tail: 0.34, wing: 0.42 }),
   'andean-condor': raptor({ kind: 'vulture', tilt: 0.6, body: 0.14, head: 0.075, beak: 0.07, neck: 0.1, tail: 0.22, wing: 0.42, ruff: true }),
