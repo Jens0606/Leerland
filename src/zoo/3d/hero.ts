@@ -108,7 +108,7 @@ function leg(b: B, S: HeroSpec, hip: V3, foot: V3, front: boolean, r: number, ma
   // the joint reads as a bump (knee, elbow) and the lower leg is a clearly thinner, tapering shaft
   b.ball(knee, r * 0.88, mat, 1.8);
   if (front && kind !== 'elephant' && kind !== 'hippo' && kind !== 'rhino') b.ball(add(lerp3(hip, knee, 0.22), [-r * 0.7, -r * 0.1, 0]), r * 0.72, mat, 1.5);   // the elbow points back
-  b.cap(knee, wrist, r * 0.78, r * (kind === 'elephant' || kind === 'hippo' ? 0.9 : kind === 'cat' ? 0.56 : 0.6), mat, 2);
+  b.cap(knee, wrist, r * 0.78, r * (kind === 'elephant' || kind === 'hippo' ? 0.9 : kind === 'cat' ? 0.68 : 0.6), mat, 2);
   if (!front && S.hind > 0.25 && kind !== 'elephant' && kind !== 'hippo' && kind !== 'rhino') {
     // the hock sticks out behind
     b.ball(add(wrist, [-r * 0.25, r * 0.15, 0]), r * 0.66, mat, 1.5);
@@ -117,7 +117,7 @@ function leg(b: B, S: HeroSpec, hip: V3, foot: V3, front: boolean, r: number, ma
   if (kind === 'cat') {
     // a broad paw with four toes split by dark gaps and small claws
     b.cap(wrist, [foot[0], foot[1] + fr * 0.55, zs], r * 0.55, r * 0.62, mat, 1.5);
-    b.ell([foot[0] - fr * 0.55, foot[1] + 0.2, zs], [foot[0] + fr * 0.7, foot[1] + 0.1, zs], fr * 0.9, fr * 0.7, mat, 1.2);
+    b.ell([foot[0] - fr * 0.55, foot[1] + 0.2, zs], [foot[0] + fr * 0.8, foot[1] + 0.1, zs], fr * 1.05, fr * 0.8, mat, 1.2);
     for (let i = 0; i < 4; i++) {
       const dz = (i - 1.5) * 0.46;
       b.ball([foot[0] + fr * (1.0 - Math.abs(i - 1.5) * 0.1), foot[1] + fr * 0.38, zs + dz * fr * 0.8], fr * 0.3, mat, 0.5);
@@ -308,7 +308,7 @@ function catFace(c: Ctx, o: CatOpts): void {
     for (const z of [1, -1]) b.cap(V(1.0, -0.36, z * 0.2), V(1.0, -0.6 - jo / hr * 0.3, z * 0.2), 0.05 * hr, 0.02 * hr, Mat.Bone, 0.2);
   }
   // the nose: a big dark bean on the end of the bridge, a line down to the lip, and the mouth line running back along each pad
-  b.ell(V(1.68, 0.1, -0.2), V(1.68, 0.1, 0.2), 0.13 * hr, 0.14 * hr, Mat.Dark, 0.8);
+  b.ell(V(1.68, 0.1, -0.2), V(1.68, 0.1, 0.2), 0.12 * hr, 0.12 * hr, Mat.Flesh, 0.8);
   b.cap(V(1.66, 0.0, 0), V(1.55, -0.34, 0), 0.04 * hr + 0.16, 0.04 * hr + 0.12, Mat.Dark, 0.1);
   for (const z of [1, -1]) b.cap(V(1.55, -0.34, 0), V(0.95, -0.5, z * 0.5), 0.035 * hr + 0.13, 0.03 * hr + 0.1, Mat.Dark, 0.1);
   // whisker dots on the pads
@@ -336,7 +336,7 @@ function catFace(c: Ctx, o: CatOpts): void {
       b.ell(V(0.45, 0.5, z * 0.5), V(0.95, 0.46, z * 0.7), 0.12 * hr + 0.2, 0.1 * hr + 0.2, Mat.Alt, 0.6);
       for (let i = 0; i < 3; i++) {
         const zz = (0.18 + i * 0.22) * z;
-        b.cap(V(0.55 - i * 0.12, 0.92 - i * 0.06, zz), V(-0.15 - i * 0.1, 0.98 - i * 0.05, zz * 1.15), 0.07 * hr + 0.25, 0.06 * hr + 0.2, Mat.Accent, 0.15);
+        b.cap(V(0.55 - i * 0.12, 0.92 - i * 0.06, zz), V(-0.15 - i * 0.1, 0.98 - i * 0.05, zz * 1.15), 0.045 * hr + 0.2, 0.04 * hr + 0.15, Mat.Accent, 0.15);
       }
       b.cap(V(0.5, 0.0, z * 0.9), V(-0.1, -0.12, z * 1.02), 0.06 * hr + 0.22, 0.04 * hr + 0.15, Mat.Accent, 0.15);
       b.cap(V(0.45, -0.2, z * 0.88), V(-0.05, -0.4, z * 1.0), 0.05 * hr + 0.22, 0.04 * hr + 0.15, Mat.Accent, 0.15);
@@ -708,8 +708,10 @@ export function pandaFace(b: B, fr: Frame, hr: number, jaw: number, closed: bool
 // =====================================================================================================================
 
 export interface CatSpec { mane?: boolean | 'small'; ruff?: boolean; marks?: boolean; len?: number; cr?: number; rr?: number; tuck?: number; hip?: number; legR?: number; head?: number; neck?: number; tail?: number; tailR?: number; tuft?: number; sabre?: boolean; tuftEars?: boolean; tear?: boolean; stance?: number; wid?: number }
-export const catSpec = (o: CatSpec): HeroSpec => {
-  const mane = o.mane === true, small = o.mane === 'small';
+export const catSpec = (o0: CatSpec): HeroSpec => {
+  const mane = o0.mane === true, small = o0.mane === 'small';
+  // the cats other than the lion: a slimmer, longer body on longer legs with chunky paws and a longer tail
+  const o: CatSpec = mane || small ? o0 : { ...o0, len: (o0.len ?? 0.5) * 1.07, hip: (o0.hip ?? 0.4) * 1.12, legR: (o0.legR ?? 0.05) * 1.12, tuck: (o0.tuck ?? 0.26) + 0.08, tail: (o0.tail ?? 0.52) * 1.1, cr: (o0.cr ?? 0.18) * 0.95 };
   return {
     len: o.len ?? (mane ? 0.42 : 0.5), cr: o.cr ?? (mane ? 0.17 : 0.18), rr: o.rr ?? (mane ? 0.12 : 0.145), wid: o.wid ?? 0.84, tuck: o.tuck ?? (mane ? 0.34 : 0.26),
     hipY: o.hip ?? 0.4, hipYR: (o.hip ?? 0.4) * (mane ? 0.9 : 0.95), leg: 'cat', legR: o.legR ?? (mane ? 0.042 : 0.05), stance: (o.legR ?? (mane ? 0.042 : 0.05)) * 1.55, pastern: 0.22, hind: 0.4,
