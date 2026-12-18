@@ -85,8 +85,26 @@ export async function meshThumb(sp: Look): Promise<{ c: HTMLCanvasElement } | nu
 /** A standing picture of any species made of shapes, for the little pictures of menus, cards and the book (one picture, not cached here). */
 export function renderThumb(sp: Look): { c: HTMLCanvasElement } | null {
   if (!available() || !renderer) return null;
-  const out = renderer.render(sceneFor(sp, { name: 'idle', t: 0, under: false, seed: 0.3 }), 3);
-  return out ? { c: out.c } : null;
+  const out = renderer.render(sceneFor(sp, { name: 'idle', t: 0, under: false, seed: 0.3 }), [8, 6, 4.5, 3.5][Math.max(0, Math.min(3, sp.size - 1))]);
+  if (!out) return null;
+  // cut away the empty edge, so that the animal fills its card
+  try {
+    const g = out.c.getContext('2d');
+    if (g) {
+      const { width: W, height: H } = out.c;
+      const d = g.getImageData(0, 0, W, H).data;
+      let x0 = W, y0 = H, x1 = -1, y1 = -1;
+      for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (d[(y * W + x) * 4 + 3] > 12) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+      if (x1 > x0 && y1 > y0) {
+        const pad = 2, cw = x1 - x0 + 1 + pad * 2, ch = y1 - y0 + 1 + pad * 2;
+        const c2 = document.createElement('canvas');
+        c2.width = cw; c2.height = ch;
+        c2.getContext('2d')?.drawImage(out.c, x0 - pad, y0 - pad, cw, ch, 0, 0, cw, ch);
+        return { c: c2 };
+      }
+    }
+  } catch { /* the whole picture then */ }
+  return { c: out.c };
 }
 
 function meshRender(sp: Look, pose: PoseName, tq: number, res: number, flip: boolean, fit: Fit): { c: HTMLCanvasElement; ox: number; oy: number; w: number; h: number } | null {
