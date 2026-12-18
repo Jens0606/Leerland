@@ -142,6 +142,8 @@ export function paramsFor(sp: Look): Params {
   if (id.includes('polar')) { mats[0] = { ...body, col: '#f2efe6' }; }
   if (sh === 'elephant' || sh === 'rhino' || sh === 'hippo') mats[1] = { ...mats[1], col: mixc(c1, '#f0d8d0', 0.25) };
   heroMats(id, mats, c1, c2);
+  // the small and big cats: a clearly pale muzzle, chin and inner ear
+  if ((sh === 'bigcat' || sh === 'cat') && id !== 'african-lion' && id !== 'siberian-tiger' && !id.includes('red-panda')) mats[1] = { ...mats[1], col: mixc(mats[1].col, '#fffaf0', 0.55) };
   const iris = id.includes('red-eyed') ? '#e0301c' : id.includes('poison-dart') ? '#202030' : ['bigcat', 'cat', 'dog'].includes(sh) ? '#d2a62a' : sh === 'bird' && id.includes('owl') ? '#e0a020' : id.includes('chameleon') || scaly ? '#c8a030' : '#5a3a1a';
   const swims = SWIMMERS.has(sh);
   const belly = ['dolphin', 'shark', 'fish', 'whale', 'seal', 'ray'].includes(sh) ? 0.9 : sh === 'penguin' ? 0 : id.includes('orca') ? 1 : 0.5;

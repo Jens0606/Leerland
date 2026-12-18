@@ -288,7 +288,73 @@ function whiskers(c: Ctx, x: number, y: number, side: number, n: number, len: nu
 }
 
 export interface CatOpts { mane: boolean; ruff: boolean; stripesBrow: boolean; maneScale?: number; sabre?: boolean; muz?: number; tuftEars?: boolean; round?: number; tear?: boolean }
+/** The small and big cats (not the maned lions): a round skull, a clear muzzle with a nose and a mouth line, big eyes, two ears that stand up. */
+function catFace(c: Ctx, o: CatOpts): void {
+  const { b, fr, hr } = c;
+  const hp = fr.hp;
+  const jo = c.jaw * hr * 0.55;
+  const V = (x: number, y: number, z: number): V3 => hp(x * hr, y * hr, z * hr);
+  // the skull: a round dome, with fat cheeks that make the face wide
+  b.ell(V(-0.5, 0.02, 0), V(0.35, 0.05, 0), 0.95 * hr, 0.86 * hr, Mat.Body, 5);
+  for (const z of [1, -1]) b.ball(V(0.3, -0.3, z * 0.62), 0.46 * hr, o.ruff ? Mat.Alt : Mat.Body, 3);
+  // the muzzle: a nose bridge, two plump whisker pads and a small chin, all pale and standing out of the face
+  b.cap(V(0.6, 0.2, 0), V(1.5, 0.0, 0), 0.3 * hr, 0.27 * hr, Mat.Body, 2.5);
+  for (const z of [1, -1]) b.ball(V(1.22, -0.3, z * 0.27), 0.37 * hr, Mat.Alt, 1.4);
+  b.ball(V(1.3, -0.12, 0), 0.3 * hr, Mat.Alt, 1.6);
+  b.cap(V(0.2, -0.5 - jo / hr * 0.3, 0), V(1.15, -0.62 - jo / hr, 0), 0.34 * hr, 0.22 * hr, Mat.Alt, 2.5);
+  b.ball(V(1.2, -0.62 - jo / hr, 0), 0.2 * hr, Mat.Alt, 1.4);
+  if (c.jaw > 0.15) {
+    b.ell(V(0.4, -0.38 - jo / hr * 0.4, 0), V(1.2, -0.4 - jo / hr * 0.5, 0), 0.26 * hr, 0.1 * hr + jo * 0.3, Mat.Flesh, 0.5);
+    for (const z of [1, -1]) b.cap(V(1.0, -0.36, z * 0.2), V(1.0, -0.6 - jo / hr * 0.3, z * 0.2), 0.05 * hr, 0.02 * hr, Mat.Bone, 0.2);
+  }
+  // the nose: a big dark bean on the end of the bridge, a line down to the lip, and the mouth line running back along each pad
+  b.ell(V(1.68, 0.1, -0.2), V(1.68, 0.1, 0.2), 0.13 * hr, 0.14 * hr, Mat.Dark, 0.8);
+  b.cap(V(1.66, 0.0, 0), V(1.55, -0.34, 0), 0.04 * hr + 0.16, 0.04 * hr + 0.12, Mat.Dark, 0.1);
+  for (const z of [1, -1]) b.cap(V(1.55, -0.34, 0), V(0.95, -0.5, z * 0.5), 0.035 * hr + 0.13, 0.03 * hr + 0.1, Mat.Dark, 0.1);
+  // whisker dots on the pads
+  for (const z of [1, -1]) for (let i = 0; i < 6; i++) {
+    const rw = i < 3 ? 0 : 1, cl = i % 3;
+    const d: V3 = norm([0.75 - cl * 0.08, 0.15 - rw * 0.4, z * (0.4 + cl * 0.22)]);
+    const q: V3 = [1.22 + d[0] * 0.37, -0.3 + d[1] * 0.37, z * 0.27 * 0 + d[2] * 0.37 + z * 0.27];
+    b.ball(hp(q[0] * hr, q[1] * hr, q[2] * hr), Math.max(0.03 * hr, 0.35), Mat.Dark, 0.1);
+  }
+  // big eyes, set wide and a little high, with a dark rim for the lids
+  const er = Math.max(0.2 * hr, 1.2);
+  for (const z of [1, -1]) b.eye(V(0.72, 0.22, z * 0.55), er, fr.dv(0.6, 0.1, z * 0.8), c.closed);
+  // ears: two clear rounded ears that stand up out of the skull's outline (fur outside, pale inner, dark rim)
+  for (const z of [1, -1]) {
+    const e0 = (o.tuftEars ? 0.4 : 0.46) * hr, e1 = 0.17 * hr;
+    b.cap(V(-0.2, 0.72, z * 0.58), V(-0.34, 1.72, z * 0.95), e0, e1, Mat.Body, 0.6);
+    b.cap(V(-0.08, 0.82, z * 0.62), V(-0.2, 1.55, z * 0.92), e0 * 0.66, e1 * 0.5, Mat.Alt, 0.3);
+    b.ball(V(-0.36, 1.68, z * 0.96), e1 * 1.05, Mat.Dark, 0.2);
+    // the lynx's and caracal's black ear tufts
+    if (o.tuftEars) b.cap(V(-0.36, 1.7, z * 0.96), V(-0.44, 2.35, z * 1.02), 0.13 * hr, 0.03 * hr, Mat.Dark, 0.2);
+  }
+  if (o.stripesBrow) {
+    // the tiger and the wildcat: pale brows, dark forehead stripes and cheek stripes
+    for (const z of [1, -1]) {
+      b.ell(V(0.45, 0.5, z * 0.5), V(0.95, 0.46, z * 0.7), 0.12 * hr + 0.2, 0.1 * hr + 0.2, Mat.Alt, 0.6);
+      for (let i = 0; i < 3; i++) {
+        const zz = (0.18 + i * 0.22) * z;
+        b.cap(V(0.55 - i * 0.12, 0.92 - i * 0.06, zz), V(-0.15 - i * 0.1, 0.98 - i * 0.05, zz * 1.15), 0.07 * hr + 0.25, 0.06 * hr + 0.2, Mat.Accent, 0.15);
+      }
+      b.cap(V(0.5, 0.0, z * 0.9), V(-0.1, -0.12, z * 1.02), 0.06 * hr + 0.22, 0.04 * hr + 0.15, Mat.Accent, 0.15);
+      b.cap(V(0.45, -0.2, z * 0.88), V(-0.05, -0.4, z * 1.0), 0.05 * hr + 0.22, 0.04 * hr + 0.15, Mat.Accent, 0.15);
+    }
+  }
+  if (o.tear) for (const z of [1, -1]) b.cap(V(0.72, 0.05, z * 0.62), V(1.15, -0.42, z * 0.4), 0.06 * hr + 0.25, 0.05 * hr + 0.2, Mat.Dark, 0.15);   // the cheetah's tear marks
+  if (o.sabre) for (const z of [1, -1]) b.cap(V(1.1, -0.38, z * 0.34), V(1.22, -1.5 - jo / hr, z * 0.36), 0.11 * hr + 0.2, 0.03 * hr + 0.1, Mat.Bone, 0.2);
+  if (o.ruff) {
+    // the cheek ruff of the tiger and the lynx: tufts of long pale hair that hang from the cheeks
+    for (let i = 0; i < 5; i++) for (const z of [1, -1]) {
+      const a = (i / 4) * 1.2 - 0.6;
+      b.ell(V(0.15, -0.2 + a * 0.6, z * 0.85), V(-0.3, -0.55 + a * 0.6, z * 1.12), 0.2 * hr, 0.17 * hr, Mat.Alt, 1.5);
+    }
+  }
+}
+
 export function catHead(c: Ctx, o: CatOpts): void {
+  if (!o.mane) { catFace(c, o); return; }
   const { b, fr, hr } = c;
   const hp = fr.hp;
   const jo = c.jaw * hr * 0.55;
@@ -325,10 +391,13 @@ export function catHead(c: Ctx, o: CatOpts): void {
   // eyes
   const er = Math.max(0.15 * hr, 1.05);
   for (const z of [1, -1]) b.eye(hp(0.62 * hr, 0.17 * hr, z * 0.6 * hr), er, fr.dv(0.6, 0.1, z * 0.8), c.closed);
-  // ears: round, with a dark back and a pale inner
+  // ears: two clear rounded ears that stand up from the top of the skull and out of its outline (fur outside, pale inner, dark rim)
   for (const z of [1, -1]) {
-    b.ell(hp(-0.4 * hr, 0.7 * hr, z * 0.6 * hr), hp(-0.55 * hr, 1.32 * hr, z * 0.8 * hr), 0.4 * hr, 0.3 * hr, lionH ? Mat.Body : Mat.Accent, 1.2);
-    b.ell(hp(-0.3 * hr, 0.8 * hr, z * 0.6 * hr), hp(-0.38 * hr, 1.2 * hr, z * 0.7 * hr), 0.24 * hr, 0.18 * hr, Mat.Alt, 0.4);
+    const e0 = (o.tuftEars ? 0.4 : 0.46) * hr, e1 = 0.17 * hr;
+    const base = hp(-0.2 * hr, 0.72 * hr, z * 0.58 * hr), tip = hp(-0.34 * hr, 1.72 * hr, z * 0.95 * hr);
+    b.cap(base, tip, e0, e1, Mat.Body, 0.6);
+    b.cap(hp(-0.08 * hr, 0.82 * hr, z * 0.62 * hr), hp(-0.2 * hr, 1.55 * hr, z * 0.92 * hr), e0 * 0.66, e1 * 0.5, Mat.Alt, 0.3);
+    if (!lionH) b.ball(hp(-0.36 * hr, 1.68 * hr, z * 0.96 * hr), e1 * 1.05, Mat.Dark, 0.2);
   }
   if (o.stripesBrow) {
     // white eyebrows and chin, the dark forehead stripes with the "king" mark, the facial stripes and white spots on the ear backs
