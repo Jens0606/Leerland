@@ -51,18 +51,21 @@ let thumbBusy = false;
 function pumpThumbs(): void {
   if (thumbBusy || !thumbQueue.length) return;
   thumbBusy = true;
-  const sp = thumbQueue.pop() as Look;
+  // one picture at a time, a few times a second, and never while the animals on the map still wait for their own pictures
   setTimeout(() => {
     import('./provider').then((m) => {
-      if (m.available()) { const t = m.renderThumb(sp); if (t) thumbs.set(sp.id, t.c); }
-    }).catch(() => { /* the flat art stays */ }).finally(() => {
-      thumbBusy = false;
+      if (m.info().queued > 0 && thumbWaits++ < 40) { thumbBusy = false; pumpThumbs(); return; }
+      thumbWaits = 0;
+      const sp = thumbQueue.pop() as Look;
+      try { if (m.available()) { const t = m.renderThumb(sp); if (t) thumbs.set(sp.id, t.c); } } catch { /* the flat art stays */ }
       const cbs = waiting.get(sp.id);
       if (cbs) { waiting.delete(sp.id); for (const f of cbs) { try { f(); } catch { /* a closed card */ } } }
+      thumbBusy = false;
       pumpThumbs();
-    });
-  }, 60);
+    }).catch(() => { thumbBusy = false; });
+  }, 300);
 }
+let thumbWaits = 0;
 
 /**
  * The picture of a species for the little pictures of menus and cards (drawAnimalPicture): the animal in 3D once it is ready, else null
