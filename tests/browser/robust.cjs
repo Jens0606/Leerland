@@ -255,6 +255,27 @@ const section = (name) => console.log(`- ${name}`);
     const log = await page.evaluate(() => JSON.parse(localStorage.getItem('leerland-problems') || '[]'));
     check('problems are written to a log', log.length >= 3, String(log.length));
 
+    section('rotating the tablet mid-play');
+    await page.locator('[data-island="maths"]').click();
+    await app.waitScreen('island');
+    await page.locator('[data-game="count"]').click();
+    await app.waitScreen('game');
+    await page.setViewportSize({ width: 740, height: 360 });
+    await sleep(500);
+    check('a game survives the tablet turning sideways', (await app.screen()) === 'game' && (await overlay()) === 0);
+    check('and still fits the width', await page.evaluate(() => document.documentElement.scrollWidth - innerWidth) <= 0);
+    await page.setViewportSize({ width: Number(w), height: Number(h) });
+    await sleep(400);
+    check('and back again', (await app.screen()) === 'game' && (await page.locator('.topbar .back').count()) === 1);
+    await page.evaluate(() => Object.defineProperty(document, 'visibilityState', { value: 'hidden', configurable: true }) && document.dispatchEvent(new Event('visibilitychange')));
+    await sleep(200);
+    await page.evaluate(() => Object.defineProperty(document, 'visibilityState', { value: 'visible', configurable: true }) && document.dispatchEvent(new Event('visibilitychange')));
+    check('put away and brought back, the game is still there', (await app.screen()) === 'game' && (await overlay()) === 0);
+    await page.locator('.topbar .back').click();
+    await sleep(500);
+    await toHash('#/profiles');
+    await app.waitScreen('profiles');
+
     section('reset one game');
     await page.locator('.parents-btn').first().click().catch(() => undefined);
     await page.waitForSelector('.pin-dialog .pad:not(.off)').catch(() => undefined);
