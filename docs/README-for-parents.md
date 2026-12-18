@@ -34,7 +34,7 @@ Every game and every lesson course has a **map of levels**. There are three tier
 
 ## My Farm
 
-The farm is the reward. It cannot be played on its own: **everything on it is earned by learning.** Finished rounds bring stars and drops of water. Plants grow while the app is closed, animals need a pen, workers chop wood and mine stone, and the farm grows from a tent to a castle. Nothing wilts and nothing has to be done every day. Different games pay different kinds of points (plant, animal, building and decoration points), so the farm grows in many directions.
+The farm is the reward. It cannot be played on its own: **everything on it is earned by learning.** Finished rounds bring stars and drops of water. Plants grow while the app is closed, animals need a pen, workers chop wood and mine stone, and the farm grows from a tent to a castle. Nothing wilts and nothing has to be done every day. Different games pay different kinds of points (plant, animal, building and decoration points), so the farm grows in many directions. Little signs float over whatever is ready or wants something (a ripe crop, an egg, a thirsty plant, a hungry animal); a tap on the sign does it. A new farm shows its first five steps in pictures. The barn, silo, storehouse, warehouse, well, wind pump and dam can be raised to level 5 as the farm itself grows.
 
 ## The parents' area
 

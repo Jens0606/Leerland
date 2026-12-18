@@ -4,6 +4,7 @@ import {
   CROP, CROPS, FIELD_PRICE_MAX, FIELD_PRICE_STEP, GOOD, KIND, KINDS, MAT, MAX_LEVEL, MEDALS, ORDERS_LEVEL, RECIPE, RECIPES,
   STORE_BASE, WORKER, WORKER_MAX, WORKER_PACE, WORKS, kind, plotPrice, pointsFor, upgradePrice, workerCap, workerPrice, type Cost, type Job2, type Kind, type Mat, type Medal, type StatKey,
 } from './catalogue';
+import { buildingLevel, extraOf, isUpgradable, rainAt, roomAt } from './blevels';
 import { key, nextPlot, nodeAt, plotOrigin, plotsForSale, tileOwned } from './land';
 import { mendMine, type Mine } from './mine-data';
 import { animalFits, fenceCanGo, fenceCost, homeless, isFence, pensOf, type Piece } from './pens';
@@ -24,6 +25,10 @@ export interface Placed {
   ready?: boolean;
   /** a field or fruit tree that was watered: the time (ms) when it has grown enough to water again, or to harvest */
   until?: number;
+  /** a barn, silo, storehouse, warehouse or water maker: 1 to 5 (missing = 1) */
+  lvl?: number;
+  /** an animal that was brushed: the time (ms) when a brushing pays a bonus again (see care.ts) */
+  brushed?: number;
 }
 
 export interface Want {
@@ -52,9 +57,12 @@ export interface Job {
   games?: string[];
   water: number;
   xp: number;
+  /** the job of the day (a day number, see daily.ts): it changes with the date */
+  day?: number;
 }
 
-export type Stat = 'harvests' | 'produce' | 'orders' | 'cooked' | 'jobs' | 'rounds' | 'gathered';
+/** (the last five count what the child did with their own hands: the daily tasks are measured with them) */
+export type Stat = 'harvests' | 'produce' | 'orders' | 'cooked' | 'jobs' | 'rounds' | 'gathered' | 'watered' | 'fed' | 'brushed' | 'picked' | 'eggs' | 'chopped';
 
 /** Somebody who works on the farm. Where they are is kept; what they are doing is not. */
 export interface Worker {
@@ -100,9 +108,39 @@ export interface Farm {
   welcomed: boolean;
   /** the mine (see mine.ts); a farm from before the mine has none */
   mine?: Mine;
+  /** the three small tasks of the day (see daily.ts); missing on a farm from before them */
+  daily?: FarmDaily;
+  /** things worth a line in the parents' report, and the brushing that was paid today (see care.ts) */
+  life?: FarmLife;
+}
+
+/** The tasks of one real day: which, what the farm had at the start, which are paid, and whether the bonus was. */
+export interface FarmDaily {
+  day: number;
+  ids: string[];
+  base: Record<string, number>;
+  paid: string[];
+  bonus: boolean;
+  /** the day for which the card was shown on opening */
+  seen?: number;
+}
+
+export interface FarmLife {
+  /** all the water the learning games have brought */
+  learned: number;
+  /** tasks of the day that were done, and days with all three */
+  tasks: number;
+  allDays: number;
+  /** brushings that paid points on that day */
+  brushDay: number;
+  brushPaid: number;
+  /** the day whose job was claimed (it does not come again that day) */
+  jobDay?: number;
 }
 
 export type Rnd = () => number;
+
+export const newLife = (): FarmLife => ({ learned: 0, tasks: 0, allDays: 0, brushDay: 0, brushPaid: 0 });
 
 const pick = <T,>(list: readonly T[], rnd: Rnd): T => list[Math.floor(rnd() * list.length)];
 const between = (rnd: Rnd, lo: number, hi: number) => lo + Math.floor(rnd() * (hi - lo + 1));
@@ -141,7 +179,7 @@ export function newFarm(seed = 1 + Math.floor(Math.random() * 1e9)): Farm {
     xp: 0,
     jobs: [],
     orders: [],
-    stats: { harvests: 0, produce: 0, orders: 0, cooked: 0, jobs: 0, rounds: 0, gathered: 0 },
+    stats: { harvests: 0, produce: 0, orders: 0, cooked: 0, jobs: 0, rounds: 0, gathered: 0, watered: 0, fed: 0, brushed: 0, picked: 0, eggs: 0, chopped: 0 },
     owned: {},
     seenLevel: 1,
     // the first pen is there from the start: no medal for it
@@ -174,6 +212,9 @@ export function mend(raw: Partial<Farm> | undefined): Farm {
     cleared: raw.cleared ?? {},
     hits: raw.hits ?? {},
     ...(raw.mine ? { mine: mendMine(raw.mine) } : {}),
+    // (parts that came later: kept only when they look right)
+    ...(raw.daily && Array.isArray(raw.daily.ids) && typeof raw.daily.day === 'number' ? { daily: { ...raw.daily, base: raw.daily.base ?? {}, paid: raw.daily.paid ?? [] } } : { daily: undefined }),
+    ...(raw.life && typeof raw.life === 'object' ? { life: { ...newLife(), ...raw.life } } : { life: undefined }),
   };
 }
 
@@ -232,7 +273,7 @@ export function house(farm: Farm): Kind {
 
 /** How much of each material the farm can keep. */
 export function storeRoom(farm: Farm): number {
-  return STORE_BASE + farm.items.reduce((n, i) => n + (kind(i.kind).room ?? 0), 0);
+  return STORE_BASE + farm.items.reduce((n, i) => n + roomAt(kind(i.kind).room ?? 0, buildingLevel(i)), 0);
 }
 
 export const matCount = (farm: Farm, m: string): number => farm.mats[m] ?? 0;
@@ -541,8 +582,13 @@ function growStep(item: Placed): number {
 
 /** Milliseconds left until a watered plant has grown (0 = it has). */
 export function growing(item: Placed, now = Date.now()): number {
-  return item.until && item.until > now ? item.until - now : 0;
+  if (!(item.until && item.until > now)) return 0;
+  // a clock that was put forward and back again must not leave a plant growing for days
+  return Math.min(item.until - now, MOST_GROW_MS);
 }
+
+/** The longest a plant ever grows between two waterings (the slowest crop, with a margin). */
+const MOST_GROW_MS = Math.round(growMinutes(40) * 60_000);
 
 /** "3 min" or "40 s": how long a growing plant still needs */
 export function minutesLeft(ms: number): string {
@@ -593,7 +639,7 @@ export function harvest(farm: Farm, id: number, now = Date.now()): Gain | null {
   if (!item || thirst(item) !== 0 || growing(item, now)) return null;
   delete item.until;
   const k = kind(item.kind);
-  const bonus = has(farm, 'silo') ? 1 : 0;
+  const bonus = bonusOf(farm, 'silo');
   let gain: Gain;
   if (k.field) {
     const crop = CROP.get(item.crop!)!;
@@ -612,14 +658,18 @@ export function harvest(farm: Farm, id: number, now = Date.now()): Gain | null {
 
 // ----- animals -----
 
-export type FeedResult = { ok: true; xp: number; pet: boolean } | { ok: false; why: 'ready' | 'hungry' | 'no' };
+export type FeedResult = { ok: true; xp: number; pet: boolean } | { ok: false; why: 'ready' | 'hungry' | 'no' | 'full' };
+
+/** How long a pet has had enough after a treat (ms, before the test speed): a treat for a pet is worth points, so it cannot be given again and again. */
+export const PET_FULL_MS = 45_000;
 
 /** Gives an animal what it eats. An animal that makes something then has it ready to collect. */
-export function feed(farm: Farm, id: number): FeedResult {
+export function feed(farm: Farm, id: number, now = Date.now()): FeedResult {
   const item = farm.items.find((i) => i.id === id);
   const k = item && kind(item.kind);
   if (!item || !k?.eats) return { ok: false, why: 'no' };
   if (item.ready) return { ok: false, why: 'ready' };
+  if (!k.makes && growing(item, now)) return { ok: false, why: 'full' };
   if (!(farm.goods[k.eats] > 0)) return { ok: false, why: 'hungry' };
   farm.goods[k.eats]--;
   if (k.makes) {
@@ -629,6 +679,8 @@ export function feed(farm: Farm, id: number): FeedResult {
   const xp = k.xp ?? 1;
   farm.xp += xp;
   farm.stats.produce++;
+  const full = Math.round(PET_FULL_MS * growScale());
+  if (full > 0) item.until = now + full;
   return { ok: true, xp, pet: true };
 }
 
@@ -637,11 +689,19 @@ export function collect(farm: Farm, id: number): Gain | null {
   const k = item && kind(item.kind);
   if (!item || !k?.makes || !item.ready) return null;
   item.ready = false;
-  const gain: Gain = { good: k.makes, count: 1 + (has(farm, 'barn') ? 1 : 0), xp: k.xp ?? 1 };
+  const gain: Gain = { good: k.makes, count: 1 + bonusOf(farm, 'barn'), xp: k.xp ?? 1 };
   farm.goods[gain.good] = (farm.goods[gain.good] ?? 0) + gain.count;
   farm.xp += gain.xp;
   farm.stats.produce++;
   return gain;
+}
+
+/** What the barn (more when collecting) or the silo (more when harvesting) adds: 0 when the farm has none. */
+export function bonusOf(farm: Farm, which: 'barn' | 'silo'): number {
+  const mine = farm.items.filter((i) => i.kind === which);
+  if (mine.length) return extraOf(Math.max(...mine.map(buildingLevel)));
+  // (a barn or silo put away still counts, at level 1)
+  return (farm.shed[which] ?? 0) > 0 ? extraOf(1) : 0;
 }
 
 // ----- the tractor -----
@@ -791,10 +851,54 @@ export function makeJob(farm: Farm, ctx: PlayContext, rnd: Rnd): Job {
   return job;
 }
 
-export function fillJobs(farm: Farm, ctx: PlayContext, rnd: Rnd): void {
+/** The job of the day: the same for the same date and farm (a small repeatable choice from the kinds of job), so that a test can choose the date. */
+export function dayJob(farm: Farm, ctx: PlayContext, today: number, avoid: ReadonlySet<string> = new Set()): Job {
+  let a = (today * 2654435761 + (farm.seed >>> 0)) >>> 0;
+  const next = (): number => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+  const options: Job[] = [];
+  const at = (job: Omit<Job, 'id' | 'day'>): Job => ({ ...job, id: 0, day: today });
+  for (const island of ctx.islands) {
+    const goal = between(next, 1, 2);
+    options.push(at({ type: 'island', island, goal, done: 0, water: 3 * goal, xp: 6 * goal }));
+  }
+  const goal = between(next, 5, 8);
+  options.push(at({ type: 'stars', goal, done: 0, water: goal, xp: 2 * goal }));
+  options.push(at({ type: 'three', goal: 1, done: 0, water: 4, xp: 8 }));
+  if (ctx.games >= 2) {
+    const g = between(next, 2, Math.min(3, ctx.games));
+    options.push(at({ type: 'games', goal: g, done: 0, games: [], water: 3 * g, xp: 6 * g }));
+  }
+  const free = options.filter((o) => !avoid.has(`${o.type}:${o.island ?? ''}`));
+  const list = free.length ? free : options;
+  const job = list[Math.min(list.length - 1, Math.floor(next() * list.length))];
+  job.id = farm.nextId++;
+  return job;
+}
+
+/** Makes sure there is the job of today, as one more than the three ordinary jobs. */
+export function ensureDayJob(farm: Farm, ctx: PlayContext, today: number): boolean {
+  if (farm.jobs.some((j) => j.day === today) || farm.life?.jobDay === today) return false;
+  // yesterday's job that was not finished stays, as an ordinary job (the job of the day is one more than the ordinary three, so nothing the child has begun is taken away)
+  // (when there are already three ordinary jobs, an old day job that was not done is let go: the list must not grow day after day)
+  let room = Math.max(0, JOB_SLOTS - farm.jobs.filter((j) => j.day === undefined).length);
+  farm.jobs = farm.jobs.filter((j) => j.day === undefined || j.done >= j.goal || room-- > 0);
+  for (const j of farm.jobs) delete j.day;
+  const avoid = new Set(farm.jobs.map((j) => `${j.type}:${j.island ?? ''}`));
+  farm.jobs.unshift(dayJob(farm, ctx, today, avoid));
+  return true;
+}
+
+export function fillJobs(farm: Farm, ctx: PlayContext, rnd: Rnd, today?: number): void {
   // A job for an island the child no longer plays on (another age level) is swapped.
   farm.jobs = farm.jobs.filter((j) => j.type !== 'island' || j.done >= j.goal || ctx.islands.includes(j.island!));
-  while (farm.jobs.length < JOB_SLOTS) farm.jobs.push(makeJob(farm, ctx, rnd));
+  if (today !== undefined) ensureDayJob(farm, ctx, today);
+  while (farm.jobs.filter((j) => j.day === undefined).length < JOB_SLOTS) farm.jobs.push(makeJob(farm, ctx, rnd));
 }
 
 export interface RoundDone {
@@ -807,13 +911,17 @@ export interface RoundDone {
 export const ROUND_WATER = 2;
 
 export function rain(farm: Farm): number {
-  return KINDS.filter((k) => k.rain && farm.items.some((i) => i.kind === k.id)).reduce((sum, k) => sum + (k.rain ?? 0), 0);
+  return KINDS.filter((k) => k.rain && farm.items.some((i) => i.kind === k.id)).reduce((sum, k) => {
+    const lvl = isUpgradable(k.id) ? Math.max(...farm.items.filter((i) => i.kind === k.id).map(buildingLevel)) : 1;
+    return sum + rainAt(k.rain ?? 0, lvl);
+  }, 0);
 }
 
 /** A round of a learning game is finished: the farm gets water and points, and the jobs move on. */
 export function creditRound(farm: Farm, round: RoundDone): { water: number } {
   const gained = ROUND_WATER + round.stars + rain(farm);
   farm.water += gained;
+  farm.life = { ...newLife(), ...farm.life, learned: (farm.life?.learned ?? 0) + gained };
   farm.xp += 2 * round.stars;
   farm.stats.rounds++;
   for (const job of farm.jobs) {
@@ -829,14 +937,15 @@ export function creditRound(farm: Farm, round: RoundDone): { water: number } {
   return { water: gained };
 }
 
-export function claimJob(farm: Farm, jobId: number, ctx: PlayContext, rnd: Rnd): Job | null {
+export function claimJob(farm: Farm, jobId: number, ctx: PlayContext, rnd: Rnd, today?: number): Job | null {
   const job = farm.jobs.find((j) => j.id === jobId);
   if (!job || job.done < job.goal) return null;
   farm.jobs = farm.jobs.filter((j) => j.id !== jobId);
+  if (job.day !== undefined) farm.life = { ...newLife(), ...farm.life, jobDay: job.day };
   farm.water += job.water;
   farm.xp += job.xp;
   farm.stats.jobs++;
-  fillJobs(farm, ctx, rnd);
+  fillJobs(farm, ctx, rnd, today);
   return job;
 }
 

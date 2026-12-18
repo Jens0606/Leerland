@@ -6,11 +6,11 @@ import { go, refresh, state, type Screen } from '../app';
 import { testToolsButton } from '../ui/testtools';
 import { saveProfile } from '../db';
 import { hook } from '../hook';
-import { lang, t, type SayKey } from '../i18n';
+import { lang, t, ui, type SayKey } from '../i18n';
 import { ISLANDS } from '../games/registry';
 import { sfx } from '../sfx';
 import { say } from '../voice/player';
-import { button, h, icon, pic } from '../ui/dom';
+import { button, h, icon, pic, svg } from '../ui/dom';
 import { KIND_PIC, pay, power, totalHave, type PointKind } from '../wallet';
 import { dialog, speaker, topBar, walletBadge, type Dialog } from '../ui/common';
 import { art } from './art';
@@ -31,6 +31,14 @@ import { loadFarm, playContext, saveFarm } from './store';
 import { catchUp, newRun, stepWorker, wander, STROKE, type Run } from './workers';
 import { whenPictureLoads } from './paint';
 import { MINE_LEVEL } from './mine';
+import { BUILDING_MAX, buildingLevel, extraOf, isUpgradable, rainAt, roomAt } from './blevels';
+import { canUpgradeBuilding, nextBuildingLevel, upgradeBuilding } from './upgrade-building';
+import { pinsFor, tappable, visiblePins, type Pin } from './pins';
+import { currentStep, showSteps, stepTarget, stepsOf } from './firststeps';
+import { fly, flights } from './fly';
+import { brush, canPet, noteHand } from './care';
+import { checkTasks, dayNumber, DAY_BONUS, ensureDaily, taskRows, type Reward } from './daily';
+import './farm-polish.css';
 
 type Mode =
   | { type: 'play' }
@@ -53,7 +61,19 @@ export async function farmScreen(): Promise<Screen> {
   const p = state.profile!;
   const farm: Farm = await loadFarm(p.id);
   const ctx = playContext(p.age);
-  fillJobs(farm, ctx, Math.random);
+  // the day is the real local date (a test may choose another one)
+  let dayOverride: number | null = null;
+  const testDay = (): number | null => {
+    try {
+      const n = Number(localStorage.getItem('leerland-day'));
+      return Number.isInteger(n) && n > 20000101 ? n : null;
+    } catch {
+      return null;
+    }
+  };
+  const today = (): number => dayOverride ?? testDay() ?? dayNumber(new Date());
+  fillJobs(farm, ctx, Math.random, today());
+  ensureDaily(farm, today());
   fillOrders(farm, Math.random);
   let mode: Mode = { type: 'play' };
   let open: Dialog | null = null;
@@ -75,6 +95,7 @@ export async function farmScreen(): Promise<Screen> {
   const close = () => {
     open?.close();
     open = null;
+    syncCare();
   };
 
   // ----- what happened while the farm was closed -----
@@ -85,11 +106,15 @@ export async function farmScreen(): Promise<Screen> {
   // ----- the frame -----
 
   const levelChip = button('pill farm-chip level-chip', () => album());
-  const waterChip = button('pill farm-chip water-chip', () => void say(t('farmJobsHint')));
+  const waterChip = button('pill farm-chip water-chip', () => jobs());
   const starChip = h('span', { class: 'farm-stars' });
   const mats = h('div', { class: 'farm-mats' });
   const canvas = h('canvas', { class: 'farm-canvas', 'aria-label': t('farmTitle') });
-  const stage = h('div', { class: 'farm-stage' }, canvas);
+  const pinsLayer = h('div', { class: 'farm-pins' });
+  const flyLayer = h('div', { class: 'farm-fly-layer' });
+  const steps = h('div', { class: 'farm-steps', hidden: true });
+  const care = h('div', { class: 'farm-care', hidden: true });
+  const stage = h('div', { class: 'farm-stage' }, canvas, pinsLayer, steps, care);
   const actions = h('div', { class: 'farm-actions', hidden: true });
   const modeBar = h('div', { class: 'farm-modebar', hidden: true });
   const tools = h('nav', { class: 'farm-tools' });
@@ -109,7 +134,7 @@ export async function farmScreen(): Promise<Screen> {
   }
   const el = h('main', { class: 'screen farm' },
     topBar({ title: t('farmTitle'), say: t('farmTitle'), right: [levelChip, waterChip, starChip] }),
-    mats, stage, modeBar, tools, toasts,
+    mats, stage, modeBar, tools, toasts, flyLayer,
   );
 
   // ----- the picture -----
@@ -165,6 +190,440 @@ export async function farmScreen(): Promise<Screen> {
     sfx('tap');
   }
 
+  // ----- signs over what wants something (real buttons on top of the picture) -----
+
+  const pinEls = new Map<string, HTMLButtonElement>();
+  let pinSig = '';
+  let pinAt = 0;
+
+  /** Where, on the page, the sign of something stands (the animal's own walking spot when it walks). */
+  function itemScreen(item: Placed, up = 0): { x: number; y: number } {
+    const k = kind(item.kind);
+    const m = scene.movers.get(item.id);
+    const s = toScreen(cam, size, (m && (k.size || k.eats) ? m.x : item.x) + k.w / 2, (m && (k.size || k.eats) ? m.y : item.y) + k.h / 2);
+    const r = canvas.getBoundingClientRect();
+    return { x: r.left + s.x, y: r.top + s.y - up * cam.zoom };
+  }
+
+  function pinButton(p: Pin): HTMLButtonElement {
+    const live = tappable(p);
+    const b = h('button', { class: `farm-pin pin-${p.kind}`, type: 'button', 'data-pin': p.kind, 'data-item': p.id, tabindex: live ? 0 : -1, 'aria-hidden': live ? null : 'true' },
+      h('span', { class: 'pin-in' }, pic(p.pic), p.text ? h('b', { class: 'pin-text' }, p.text) : null));
+    if (live) {
+      // A finger that goes down on a sign is a finger on the picture: it may be the start of a pinch or a drag, so the picture is told
+      // (and keeps the finger); if it lifts without moving, the picture calls pinTap for the sign under it.
+      b.addEventListener('pointerdown', (e) => {
+        // (food on a sign can also be dragged to an animal: the picture sees the finger move and takes the food along)
+        if (p.kind === 'hungry') pendingFood = { pointerId: e.pointerId, good: kind(farm.items.find((i) => i.id === p.id)?.kind ?? 'chicken').eats ?? 'corn' };
+        canvas.dispatchEvent(new PointerEvent('pointerdown', { pointerId: e.pointerId, pointerType: e.pointerType, isPrimary: e.isPrimary, clientX: e.clientX, clientY: e.clientY, bubbles: true }));
+      });
+      // (a key press on a sign, for those who use one)
+      b.addEventListener('click', (e) => {
+        if (e.detail === 0) pinTap(p.id);
+      });
+    }
+    return b;
+  }
+
+  function pinTap(id: number): void {
+    const item = farm.items.find((i) => i.id === id);
+    if (!item || mode.type !== 'play') return;
+    sfx('tap');
+    scene.selected = { type: 'item', id: item.id } satisfies Sel;
+    showActions();
+    void onItem(item);
+  }
+
+  /** The sign (if any) under a page position. */
+  function pinUnder(x: number, y: number): number | null {
+    let best: { id: number; d: number } | null = null;
+    for (const p of pinList) {
+      const el2 = pinEls.get(p.key);
+      if (!el2 || !tappable(p) || pinsLayer.hidden || el2.style.display === 'none') continue;
+      const r = el2.getBoundingClientRect();
+      if (x < r.left || x > r.right || y < r.top || y > r.bottom) continue;
+      const d = Math.hypot(x - (r.left + r.width / 2), y - (r.top + r.height / 2));
+      if (!best || d < best.d) best = { id: p.id, d };
+    }
+    return best?.id ?? null;
+  }
+
+  /** Puts the signs where they belong: made when something starts to want, moved with the picture, taken away when it is done. */
+  function syncPins(): void {
+    const show = mode.type === 'play' && !open;
+    pinsLayer.hidden = !show;
+    if (!show) return;
+    const t0 = performance.now();
+    if (t0 - pinAt > 150) {
+      pinAt = t0;
+      const want = visiblePins(pinsFor(farm), cam.zoom);
+      const sig = want.map((p) => `${p.key}${p.text ?? ''}`).join('|');
+      if (sig !== pinSig) {
+        pinSig = sig;
+        const keep = new Set(want.map((p) => p.key));
+        for (const [k, el2] of pinEls) {
+          if (!keep.has(k)) {
+            el2.remove();
+            pinEls.delete(k);
+          }
+        }
+        for (const p of want) {
+          let el2 = pinEls.get(p.key);
+          if (!el2) {
+            el2 = pinButton(p);
+            pinEls.set(p.key, el2);
+            pinsLayer.append(el2);
+          } else {
+            const txt = el2.querySelector('.pin-text');
+            if (txt && p.text) txt.textContent = p.text;
+          }
+        }
+        pinList = want;
+        // the step to do now pulses
+        markStep();
+      }
+    }
+    const r = canvas.getBoundingClientRect();
+    const sr = stage.getBoundingClientRect();
+    for (const p of pinList) {
+      const el2 = pinEls.get(p.key);
+      const item = farm.items.find((i) => i.id === p.id);
+      if (!el2 || !item) continue;
+      const at = itemScreen(item, p.up);
+      const x = at.x - sr.left;
+      const y = at.y - sr.top;
+      // a sign above or beyond the edge of the picture is not shown (it comes back when the picture is moved)
+      const inside = x >= -4 && y >= 58 && x <= r.width + 4 && y <= r.height - 4;
+      el2.style.display = inside ? '' : 'none';
+      // next to the edge the sign leans in, so that it is whole
+      const px = Math.min(r.width - 26, Math.max(26, x));
+      el2.style.transform = `translate(${Math.round(px)}px, ${Math.round(y)}px)`;
+    }
+  }
+  let pinList: Pin[] = [];
+
+  // ----- the first steps, in pictures -----
+
+  function markStep(): void {
+    const cur = showSteps(farm, farmLevel(farm)) ? currentStep(farm) : null;
+    const target = cur ? stepTarget(farm, cur.id) : null;
+    for (const [k2, el2] of pinEls) {
+      const p = pinList.find((q) => q.key === k2);
+      el2.classList.toggle('pin-next', Boolean(p && target !== null && p.id === target && tappable(p)));
+    }
+  }
+
+  function stepsBar(): void {
+    const on = showSteps(farm, farmLevel(farm)) && mode.type === 'play';
+    steps.hidden = !on;
+    if (!on) return void steps.replaceChildren();
+    const cur = currentStep(farm);
+    steps.replaceChildren(...stepsOf(farm).map((st, n) => {
+      const b = button(`farm-step ${st.done ? 'done' : st.id === cur?.id ? 'now' : ''}`.trim(), () => {
+        const target = stepTarget(farm, st.id);
+        const item = farm.items.find((i) => i.id === target);
+        if (item) lookAt(item);
+      }, pic(st.pic), st.done ? icon('check', 'step-check') : h('span', { class: 'step-n' }, String(n + 1)));
+      b.dataset.step = st.id;
+      b.dataset.done = String(st.done);
+      b.setAttribute('aria-label', st.id);
+      return b;
+    }));
+    markStep();
+  }
+
+  /** Moves the picture so that something is in the middle. */
+  function lookAt(item: Placed): void {
+    const k = kind(item.kind);
+    const c = toScreen({ x: 0, y: 0, zoom: 1 }, { w: 0, h: 0 }, item.x + k.w / 2, item.y + k.h / 2);
+    cam = { x: c.x, y: c.y - 30, zoom: Math.max(cam.zoom, 0.9) };
+    sfx('tap');
+  }
+
+  /** Things picked up fly to where they are kept (and the points to the level). */
+  function flyGain(item: Placed, gain: Gain): void {
+    const from = itemScreen(item, 30);
+    const n = Math.min(gain.count, 4);
+    for (let i = 0; i < n; i++) fly(flyLayer, GOOD.get(gain.good)!.pic, { x: from.x + (i - (n - 1) / 2) * 14, y: from.y }, tools.querySelector('[data-tool="store"]'), i * 90, i === 0 && gain.count > 1 ? `×${gain.count}` : undefined);
+    if (gain.xp > 0) fly(flyLayer, 'glowing-star', from, levelChip, 160);
+  }
+
+
+  // ----- the three tasks of the day -----
+
+  const rewardChips = (r: Reward): HTMLElement => {
+    const row = h('span', { class: 'reward daily-reward' });
+    if (r.water) row.append(h('span', { class: 'mat-cost' }, pic('droplet'), `+${r.water}`));
+    if (r.mat) row.append(h('span', { class: 'mat-cost' }, farmPic(MAT.get(r.mat[0])!.pic), `+${r.mat[1]}`));
+    return row;
+  };
+
+  /** Pays what the child has finished (once each) and says so; also starts a new day when the date has changed while the farm was open. */
+  function tasksTick(): void {
+    if (ensureDaily(farm, today())) dirty = true;
+    const r = checkTasks(farm);
+    if (!r.tasks.length && !r.bonus) return;
+    dirty = true;
+    sfx('win');
+    for (const task of r.tasks) toast('task', icon('check', 'step-check'), pic(task.pic, 'toast-pic'), h('span', {}, task[lang()]), rewardChips(task.reward));
+    if (r.bonus) toast('task bonus', pic('sparkles', 'toast-pic'), h('span', {}, ui('farmDailyAll')), rewardChips(DAY_BONUS));
+    void save();
+  }
+
+  function dailyBody(compact = false): HTMLElement {
+    const wrap = h('div', { class: 'daily-rows' });
+    const rows = taskRows(farm);
+    for (const r of rows) {
+      wrap.append(h('div', { class: `daily-row ${r.done ? 'done' : ''}`.trim(), 'data-task': r.task.id, 'data-have': r.have, 'data-need': r.need, 'data-paid': String(r.paid) },
+        pic(r.task.pic, 'row-pic'),
+        h('span', { class: 'daily-text' }, h('span', {}, r.task[lang()]),
+          h('span', { class: 'job-bar' }, h('span', { class: 'job-fill', style: `width:${Math.round((100 * r.have) / r.need)}%` })),
+          h('span', { class: 'job-count' }, `${r.have}/${r.need}`)),
+        rewardChips(r.task.reward),
+        r.done ? icon('check', 'daily-tick') : h('span', { class: 'daily-tick-gap' })));
+    }
+    const all = rows.length === 3 && rows.every((r) => r.paid);
+    if (compact) return wrap;
+    wrap.append(h('div', { class: `daily-row daily-bonus ${all ? 'done' : ''}`.trim(), 'data-bonus': String(all) }, pic('sparkles', 'row-pic'), h('span', { class: 'daily-text' }, h('span', {}, ui('farmDailyAll'))), rewardChips(DAY_BONUS), all ? icon('check', 'daily-tick') : h('span', { class: 'daily-tick-gap' })));
+    return wrap;
+  }
+
+  function dailyPanel(): void {
+    const p2 = panelText('daily-panel', ui('farmDailyTitle'), null, h('p', { class: 'panel-note daily-hint' }, ui('farmDailyHint')), dailyBody());
+    p2.el.dataset.panel = 'daily';
+  }
+
+  /** On opening (once a day) a small card says what the three tasks are; it does not stop the play and goes away by itself. */
+  function dailyToast(): void {
+    if (!farm.daily || farm.daily.seen === today()) return;
+    farm.daily.seen = today();
+    dirty = true;
+    // (it only shows, and does not take taps: the picture below stays free; the "today" button opens the full card)
+    const box = h('div', { class: 'daily-toast', 'data-toast': 'daily' }, h('strong', {}, ui('farmDailyTitle')), dailyBody(true));
+    toasts.append(box);
+    dailyBox = box;
+    setTimeout(() => box.remove(), 7000);
+  }
+
+  // ----- hands-on care: the watering can, the brush, food from a sign, a hold to pet -----
+
+  type CareTool = 'can' | 'brush' | 'food';
+  interface CareDrag {
+    tool: CareTool;
+    pointerId: number;
+    /** where the finger went down: the tray (a tool dragged out of it) or the picture (a tool that is held, or food from a sign) */
+    source: 'token' | 'canvas';
+    ghost: HTMLElement;
+    lastX: number;
+    lastY: number;
+    /** how far the brush has gone over each animal, how often it turned (a rub goes to and fro; passing over is not a rub), the way it went last */
+    rub: Map<number, { dist: number; turns: number; dir: number; spark: number }>;
+    done: Set<number>;
+  }
+  let held: 'can' | 'brush' | null = null;
+  let careDrag: CareDrag | null = null;
+  let pendingFood: { pointerId: number; good: string } | null = null;
+  let holdTimer = 0;
+  let holdFired = false;
+  let dailyBox: HTMLElement | null = null;
+  /** (for the tests) how many times an animal was petted */
+  let petted = 0;
+
+  /** The tools, drawn with a few shapes. */
+  function careArt(tool: CareTool, good?: string): Element {
+    if (tool === 'food') return pic(GOOD.get(good ?? 'corn')?.pic ?? 'carrot', 'care-food');
+    const s = svg('svg', { viewBox: '0 0 64 64', class: `care-art ${tool}`, 'aria-hidden': 'true' });
+    if (tool === 'can') {
+      s.append(
+        svg('path', { d: 'M46 36 L58 18 L62 21 L51 41 Z', fill: '#4aa3e8', stroke: '#1c5d99', 'stroke-width': 3, 'stroke-linejoin': 'round' }),
+        svg('ellipse', { cx: 59, cy: 17, rx: 5, ry: 3.5, fill: '#7ad0ff', stroke: '#1c5d99', 'stroke-width': 2.5, transform: 'rotate(-40 59 17)' }),
+        svg('path', { d: 'M14 28 C2 28 2 46 15 44', fill: 'none', stroke: '#1c5d99', 'stroke-width': 4.5, 'stroke-linecap': 'round' }),
+        svg('rect', { x: 12, y: 24, width: 36, height: 32, rx: 8, fill: '#5db4f2', stroke: '#1c5d99', 'stroke-width': 3 }),
+        svg('rect', { x: 16, y: 30, width: 8, height: 18, rx: 4, fill: '#ffffff', opacity: 0.45 }),
+        svg('rect', { x: 12, y: 36, width: 36, height: 5, fill: '#2f8fd8', opacity: 0.55 }),
+      );
+    } else {
+      s.append(
+        svg('g', { transform: 'rotate(-35 32 32)' },
+          svg('rect', { x: 25, y: 4, width: 14, height: 34, rx: 7, fill: '#c88a45', stroke: '#5b3416', 'stroke-width': 3 }),
+          svg('rect', { x: 22, y: 36, width: 20, height: 8, rx: 3, fill: '#e4503f', stroke: '#8a1f14', 'stroke-width': 3 }),
+          svg('rect', { x: 23, y: 43, width: 18, height: 16, rx: 3, fill: '#ffd44d', stroke: '#b98a00', 'stroke-width': 3 }),
+          svg('path', { d: 'M28 46 V57 M32 46 V57 M36 46 V57', stroke: '#b98a00', 'stroke-width': 2, 'stroke-linecap': 'round' })),
+      );
+    }
+    return s;
+  }
+
+  function careToken(tool: 'can' | 'brush'): HTMLButtonElement {
+    const b = h('button', { class: `care-tool ${tool}`, type: 'button', 'data-care': tool, 'aria-label': tool === 'can' ? ui('farmCareCan') : ui('farmCareBrush'), title: tool === 'can' ? ui('farmCareCan') : ui('farmCareBrush') }, careArt(tool));
+    let from: { x: number; y: number; id: number } | null = null;
+    b.addEventListener('pointerdown', (e) => {
+      if (mode.type !== 'play' || careDrag) return;
+      e.preventDefault();
+      b.setPointerCapture(e.pointerId);
+      from = { x: e.clientX, y: e.clientY, id: e.pointerId };
+    });
+    b.addEventListener('pointermove', (e) => {
+      if (!from || e.pointerId !== from.id) return;
+      if (!careDrag && Math.hypot(e.clientX - from.x, e.clientY - from.y) >= 9) {
+        held = null;
+        startCare(tool, e.pointerId, e.clientX, e.clientY, 'token');
+        syncCare();
+      } else if (careDrag && careDrag.pointerId === e.pointerId && careDrag.source === 'token') careMove(e.clientX, e.clientY);
+    });
+    const up = (e: PointerEvent, cancel: boolean) => {
+      if (!from || e.pointerId !== from.id) return;
+      from = null;
+      if (careDrag && careDrag.pointerId === e.pointerId && careDrag.source === 'token') return endCare(e.clientX, e.clientY, cancel);
+      if (cancel) return;
+      // a tap picks the tool up (or puts it down): the finger then works with it on the picture
+      held = held === tool ? null : tool;
+      sfx('tap');
+      syncCare();
+    };
+    b.addEventListener('pointerup', (e) => up(e, false));
+    b.addEventListener('pointercancel', (e) => up(e, true));
+    b.addEventListener('click', (e) => {
+      // (a key press on the tool, for those who use one)
+      if (e.detail !== 0) return;
+      held = held === tool ? null : tool;
+      sfx('tap');
+      syncCare();
+    });
+    return b;
+  }
+  const careTokens = { can: careToken('can'), brush: careToken('brush') };
+
+  /** The tray shows the tools that have something to work on, only while playing. */
+  function syncCare(): void {
+    const plants = farm.items.some((i) => KIND.get(i.kind)?.field || KIND.get(i.kind)?.fruit);
+    const pets = farm.items.some((i) => KIND.get(i.kind)?.eats);
+    const show = mode.type === 'play' && !open;
+    if (held === 'can' && !plants) held = null;
+    if (held === 'brush' && !pets) held = null;
+    care.hidden = !show || (!plants && !pets);
+    const want = [plants ? careTokens.can : null, pets ? careTokens.brush : null].filter(Boolean) as HTMLElement[];
+    if (want.length !== care.children.length || want.some((w, n) => care.children[n] !== w)) care.replaceChildren(...want);
+    for (const [name, b] of Object.entries(careTokens)) b.classList.toggle('on', held === name);
+    care.dataset.held = held ?? '';
+    stage.classList.toggle('care-held', held !== null);
+  }
+
+  /** The animal or plant on the picture under a page position, if any. */
+  function careTarget(x: number, y: number): Placed | undefined {
+    const r = canvas.getBoundingClientRect();
+    if (x < r.left || x > r.right || y < r.top || y > r.bottom) return undefined;
+    const hitAt = pick(scene, x - r.left, y - r.top);
+    return hitAt.type === 'item' ? farm.items.find((i) => i.id === hitAt.id) : undefined;
+  }
+
+  function startCare(tool: CareTool, pointerId: number, x: number, y: number, source: 'token' | 'canvas', good?: string): void {
+    endCare(x, y, true);
+    const ghost = h('div', { class: `care-ghost ${tool}` }, careArt(tool, good), tool === 'can' ? h('span', { class: 'care-drops' }, h('i'), h('i'), h('i'), h('i')) : null);
+    ghost.style.left = `${x}px`;
+    ghost.style.top = `${y}px`;
+    flyLayer.append(ghost);
+    careDrag = { tool, pointerId, source, ghost, lastX: x, lastY: y, rub: new Map(), done: new Set() };
+    sfx('tap');
+    careMove(x, y);
+  }
+
+  function careMove(x: number, y: number): void {
+    const cd = careDrag;
+    if (!cd) return;
+    cd.ghost.style.left = `${x}px`;
+    cd.ghost.style.top = `${y}px`;
+    const mx = x - cd.lastX;
+    const dist = Math.hypot(mx, y - cd.lastY);
+    cd.lastX = x;
+    cd.lastY = y;
+    const item = careTarget(x, y);
+    const k = item && kind(item.kind);
+    if (cd.tool === 'can') {
+      const thirsty = Boolean(item && thirst(item) > 0 && !growing(item));
+      cd.ghost.classList.toggle('pouring', thirsty);
+      if (!item || thirst(item) <= 0 || cd.done.has(item.id)) return;
+      cd.done.add(item.id);
+      if (growing(item)) {
+        sfx('oops');
+        pop(item.id);
+        floatItem(item, minutesLeft(growing(item)), GROWING_PIC);
+        return;
+      }
+      const result = water(farm, item.id);
+      if (result === 'dry') {
+        endCare(x, y, true);
+        return noWater();
+      }
+      if (result !== 'ok') return;
+      noteHand(farm, 'watered');
+      dirty = true;
+      sfx('stroke');
+      for (let n = 0; n < 3; n++) floatAt(item.x + 0.3 + n * 0.5, item.y + 0.4 + (n % 2) * 0.5, undefined, 'droplet');
+      pop(item.id);
+      bars();
+    } else if (cd.tool === 'brush') {
+      if (!item || !k?.eats) return;
+      const rub = cd.rub.get(item.id) ?? { dist: 0, turns: 0, dir: 0, spark: 0 };
+      cd.rub.set(item.id, rub);
+      if (cd.done.has(item.id)) return;
+      rub.dist += dist;
+      const dir = Math.abs(mx) >= 3 ? Math.sign(mx) : 0;
+      if (dir !== 0 && rub.dir !== 0 && dir !== rub.dir) rub.turns++;
+      if (dir !== 0) rub.dir = dir;
+      if (rub.dist - rub.spark > 28) {
+        rub.spark = rub.dist;
+        floatAt(item.x + 0.4, item.y + 0.3, undefined, 'sparkles');
+      }
+      if (rub.dist < 60 || rub.turns < 2) return;
+      cd.done.add(item.id);
+      const r = brush(farm, item.id, today(), Date.now());
+      if (!r.ok) return;
+      dirty = true;
+      sfx('right');
+      pop(item.id);
+      floatItem(item, r.xp ? `+${r.xp}` : undefined, 'red-heart');
+      floatAt(item.x + 0.8, item.y + 0.2, undefined, 'sparkles');
+      void say(nameOf(k));
+      bars();
+      celebrate();
+    } else {
+      // food from a sign: the animal under it lights up
+      cd.ghost.classList.toggle('over', Boolean(k?.eats));
+    }
+  }
+
+  function endCare(x: number, y: number, cancel = false): void {
+    const cd = careDrag;
+    if (!cd) return;
+    careDrag = null;
+    cd.ghost.remove();
+    if (cd.tool === 'food' && !cancel) {
+      const item = careTarget(x, y);
+      // dropped on an animal: the same as a tap on it (it eats what it likes, or says what it wants)
+      if (item && kind(item.kind).eats && mode.type === 'play') {
+        scene.selected = { type: 'item', id: item.id } satisfies Sel;
+        showActions();
+        void onItem(item);
+      }
+    }
+    if (dirty) void save();
+  }
+
+  /** A hold on an animal: it is petted, for the heart only (it pays nothing). */
+  function petIt(item: Placed): void {
+    const k = kind(item.kind);
+    petted++;
+    sfx('right');
+    pop(item.id);
+    for (let n = 0; n < 3; n++) floatAt(item.x + 0.2 + n * 0.45, item.y + 0.1 + (n % 2) * 0.4, undefined, 'red-heart');
+    void say(nameOf(k));
+  }
+  const clearHold = (): void => {
+    if (holdTimer) window.clearTimeout(holdTimer);
+    holdTimer = 0;
+  };
+
   // ----- little shows -----
 
   const pop = (id: number | string) => scene.bump.set(String(id), 0.6);
@@ -216,13 +675,15 @@ export async function farmScreen(): Promise<Screen> {
   }
 
   function bars(): void {
+    tasksTick();
     const lv = levelOf(farm.xp);
-    levelChip.replaceChildren(pic('glowing-star'), h('span', { class: 'chip-text' }, `${t('farmLevel')} ${lv.level}`),
+    levelChip.replaceChildren(pic('glowing-star'), h('span', { class: 'chip-text' }, h('span', { class: 'lv-word' }, `${t('farmLevel')} `), String(lv.level)),
       h('span', { class: 'xp-bar' }, h('span', { class: 'xp-fill', style: `width:${lv.need ? Math.round((100 * lv.into) / lv.need) : 100}%` })));
     levelChip.dataset.level = String(lv.level);
     waterChip.replaceChildren(pic('droplet'), h('span', { class: 'chip-text' }, String(farm.water)));
     waterChip.dataset.water = String(farm.water);
     starChip.replaceChildren(walletBadge(p));
+    el.dataset.mode = mode.type;
     scene.stars = coins('building');
     scene.landPrice = plotCost(farm);
 
@@ -308,12 +769,22 @@ export async function farmScreen(): Promise<Screen> {
     tool('move', 'raised-hand', 'farmMove', startMulti);
     tool('workers', 'construction-worker', 'farmWorkers', workersPanel);
     tool('jobs', 'clipboard', 'farmJobs', jobs, farm.jobs.filter((j) => j.done >= j.goal).length);
+    {
+      const left = taskRows(farm).filter((r) => !r.paid).length;
+      const b = button('farm-tool', () => dailyPanel(), pic('sun'), h('span', { class: 'tool-name' }, ui('farmDailyTool')), left ? h('span', { class: 'badge' }, String(left)) : null);
+      b.dataset.tool = 'daily';
+      b.dataset.badge = String(left);
+      b.setAttribute('aria-label', ui('farmDailyTitle'));
+      tools.append(b);
+    }
     if (lv.level >= ORDERS_LEVEL) tool('orders', 'package', 'farmOrders', orders, farm.orders.filter((o) => canDeliver(farm, o)).length);
     if (has(farm, 'oven')) tool('kitchen', 'cooking', 'farmKitchen', kitchen, RECIPES.filter((r) => canCook(farm, r.id)).length);
     if (lv.level >= MINE_LEVEL) tool('mine', 'hammer-and-pick', 'farmMine', () => void save().then(() => go('/mine')));
     tool('store', 'basket', 'farmStore', storeRoomPanel);
     tool('album', 'open-book', 'farmAlbum', album);
     showActions();
+    stepsBar();
+    syncCare();
   }
 
   function cancelButton(): HTMLButtonElement {
@@ -410,12 +881,18 @@ export async function farmScreen(): Promise<Screen> {
   // ----- pop-ups -----
 
   function panel(cls: string, title: SayKey, clips: string | string[], ...content: Array<Node | null>): Dialog {
+    return panelText(cls, t(title), clips, ...content);
+  }
+
+  /** A pop-up whose title is a written word (clips = null: nothing is spoken). */
+  function panelText(cls: string, title: string, clips: string | string[] | null, ...content: Array<Node | null>): Dialog {
     close();
     const x = button('round panel-close', close, icon('close'));
     x.dataset.action = 'close';
     x.setAttribute('aria-label', lang() === 'af' ? 'Maak toe' : 'Close');
-    const head = h('header', { class: 'panel-head' }, h('h2', {}, t(title)), speaker(() => clips), x);
+    const head = h('header', { class: 'panel-head' }, h('h2', {}, title), clips ? speaker(() => clips) : null, x);
     open = dialog(`farm-panel ${cls}`, head, ...content);
+    syncCare();
     open.el.addEventListener('click', (e) => {
       if (e.target === open?.el) close();
     });
@@ -676,7 +1153,9 @@ export async function farmScreen(): Promise<Screen> {
       grid.append(card);
     }
     for (const k of shopList(cat)) {
-      const card = button(`shop-card ${canBuy(farm, k, coins(kindOf(k)))}`, () => choose(k), farmPic(k.pic), h('span', { class: 'shop-name' }, nameOf(k)), priceTag(k));
+      const mine = count(farm, k.id);
+      const card = button(`shop-card ${canBuy(farm, k, coins(kindOf(k)))}`, () => choose(k), farmPic(k.pic), h('span', { class: 'shop-name' }, nameOf(k)), priceTag(k),
+        mine > 0 && !k.single && !k.fence && !k.gate ? h('span', { class: 'have-count owned' }, `×${mine}`) : null);
       card.dataset.kind = k.id;
       card.dataset.check = canBuy(farm, k, coins(kindOf(k)));
       if (k.note) {
@@ -794,8 +1273,78 @@ export async function farmScreen(): Promise<Screen> {
     panel('kitchen-panel', 'farmKitchen', t('farmKitchen'), list);
   }
 
+  // ----- levels of the buildings -----
+
+  /** Five stars in a row: as many lit as the level. */
+  function pips(lvl: number, cls = ''): HTMLElement {
+    const row = h('span', { class: `pips ${cls}`.trim(), 'data-level': lvl });
+    for (let i = 1; i <= BUILDING_MAX; i++) row.append(h('span', { class: i <= lvl ? 'pip on' : 'pip' }, '★'));
+    return row;
+  }
+
+  /** What a building does at a level, as a picture and a number: more eggs, more crops, more room, more water. */
+  function effectAt(item: Placed, lvl: number): { pic: string; text: string } {
+    const k = kind(item.kind);
+    if (item.kind === 'barn') return { pic: 'egg', text: `+${extraOf(lvl)}` };
+    if (item.kind === 'silo') return { pic: 'carrot', text: `+${extraOf(lvl)}` };
+    if (k.room) return { pic: 'basket', text: String(roomAt(k.room, lvl)) };
+    return { pic: 'droplet', text: `+${rainAt(k.rain ?? 0, lvl)}` };
+  }
+
+  /** The building's own card: its level, what the next level gives, and the button that raises it. */
+  function buildingCard(item: Placed): HTMLElement {
+    const k = kind(item.kind);
+    const lvl = buildingLevel(item);
+    const next = nextBuildingLevel(item);
+    const check = canUpgradeBuilding(farm, item, coins('building'));
+    const now = effectAt(item, lvl);
+    const effect = h('span', { class: 'bld-effect' }, h('span', { class: 'bld-now', 'data-text': now.text }, pic(now.pic), now.text));
+    if (next) {
+      const after = effectAt(item, next.lvl);
+      effect.append(pic('right-arrow', 'row-arrow'), h('span', { class: 'bld-next', 'data-text': after.text }, pic(after.pic), after.text));
+    }
+    const card = h('div', { class: 'building-card', 'data-kind': item.kind, 'data-lvl': lvl },
+      h('span', { class: 'bld-head' }, farmPic(k.pic, 'bld-pic'), h('span', { class: 'bld-name' }, nameOf(k)), pips(lvl)), effect);
+    if (next) {
+      const need = kind(item.kind).level + 4 * lvl;
+      const go = button(`pill act upgrade-building ${check === 'ok' ? 'primary' : 'dim'}`, async () => {
+        const again = canUpgradeBuilding(farm, item, coins('building'));
+        if (again === 'farm') return void say(t('farmWorkerLater'));
+        if (again === 'stars') return void say(t('farmNoStars'));
+        if (again === 'mats') return void say(t('farmNoMats'));
+        if (again !== 'ok') return;
+        const price = next.stars;
+        upgradeBuilding(farm, item.id);
+        await spend(price, 'building');
+        dirty = true;
+        await save();
+        sfx('win');
+        floatItem(item, undefined, UPGRADE_PIC);
+        pop(item.id);
+        bars();
+        celebrate();
+        if (kind(item.kind).room || item.kind === 'barn' || item.kind === 'silo') storeRoomPanel(item);
+        else buildingPanel(item);
+      }, check === 'farm' ? pic('locked') : pic(UPGRADE_PIC),
+      check === 'farm' ? h('span', { class: 'price locked' }, `${t('farmLevel')} ${need}`) : costRow(next.cost, next.stars, 'building'));
+      go.dataset.action = 'upgrade-building';
+      go.dataset.check = check;
+      go.dataset.item = String(item.id);
+      card.append(go);
+    } else card.append(h('span', { class: 'bld-top' }, icon('check'), pips(BUILDING_MAX, 'full')));
+    return card;
+  }
+
+  /** A building that only gives water (well, wind pump, dam): a panel with its card. */
+  function buildingPanel(item: Placed): void {
+    const k = kind(item.kind);
+    panel('building-panel', 'farmTitle', [nameOf(k), ...(k.note ? [t(k.note)] : [])], buildingCard(item));
+    const h2 = open?.el.querySelector('h2');
+    if (h2) h2.textContent = nameOf(k);
+  }
+
   /** The store room: materials (with the workshops that make planks and bricks), and goods. */
-  function storeRoomPanel(): void {
+  function storeRoomPanel(owner?: Placed): void {
     const room = storeRoom(farm);
     const matGrid = h('div', { class: 'card-grid mats' });
     for (const m of MATS) {
@@ -832,7 +1381,7 @@ export async function farmScreen(): Promise<Screen> {
       grid.append(card);
     }
     const empty = grid.children.length === 0;
-    panel('store-panel', 'farmStore', t('farmStore'), h('div', { class: 'store-body' }, matGrid, works.children.length ? works : null, empty ? h('p', { class: 'panel-empty' }, t('farmEmptyStore')) : grid));
+    panel('store-panel', 'farmStore', t('farmStore'), h('div', { class: 'store-body' }, owner && isUpgradable(owner.kind) ? buildingCard(owner) : null, matGrid, works.children.length ? works : null, empty ? h('p', { class: 'panel-empty' }, t('farmEmptyStore')) : grid));
   }
 
   // ----- workers -----
@@ -882,7 +1431,7 @@ export async function farmScreen(): Promise<Screen> {
       const state2 = run?.reason === 'full' ? 'package' : run?.reason === 'dry' ? 'droplet' : run?.reason === 'nothing' ? 'zzz' : null;
       const lvl = w.lvl ?? 1;
       const up = canUpgrade(farm, w, coins('building'));
-      const label = h('span', { class: 'team-level', 'data-level': lvl }, `${t('farmLevel')} ${lvl}`);
+      const label = h('span', { class: 'team-level', 'data-level': lvl, 'aria-label': `${t('farmLevel')} ${lvl}` }, pips(lvl));
       const better = up === 'top'
         ? null
         : button(`pill act upgrade ${up}`, async () => {
@@ -899,7 +1448,7 @@ export async function farmScreen(): Promise<Screen> {
           bars();
           floatAt(w.x, w.y, undefined, UPGRADE_PIC);
           workersPanel();
-        }, pic(up === 'farm' ? 'locked' : UPGRADE_PIC), h('span', { class: `price ${up === 'stars' ? 'short' : ''}`.trim(), 'data-price': upgradePrice(lvl) }, up === 'farm' ? '' : String(upgradePrice(lvl))));
+        }, pic(up === 'farm' ? 'locked' : UPGRADE_PIC), h('span', { class: `price ${up === 'stars' ? 'short' : ''}`.trim(), 'data-price': upgradePrice(lvl) }, up === 'farm' ? `${t('farmLevel')} ${6 * lvl}` : String(upgradePrice(lvl))));
       if (better) {
         better.dataset.action = 'upgrade';
         better.dataset.check = up;
@@ -928,7 +1477,7 @@ export async function farmScreen(): Promise<Screen> {
         : pic('puzzle-piece', 'row-pic');
       const claim = button(`round big ${done ? 'primary' : 'dim'} claim`, async () => {
         if (job.done < job.goal) return void say([...jobClips(job), t('farmJobNotYet')]);
-        claimJob(farm, job.id, ctx, Math.random);
+        claimJob(farm, job.id, ctx, Math.random, today());
         dirty = true;
         await save();
         sfx('win');
@@ -940,7 +1489,8 @@ export async function farmScreen(): Promise<Screen> {
       claim.dataset.action = 'claim';
       claim.setAttribute('aria-label', 'OK');
       const text = job.type === 'island' ? `${t('farmJobIsland')} ${t(island!.title)}` : jobClips(job)[0];
-      list.append(h('div', { class: `row job ${done ? 'ready' : ''}`.trim(), 'data-job': job.type, 'data-done': job.done, 'data-goal': job.goal },
+      list.append(h('div', { class: `row job ${done ? 'ready' : ''}`.trim(), 'data-job': job.type, 'data-done': job.done, 'data-goal': job.goal, 'data-day': job.day ?? '' },
+        job.day !== undefined ? h('span', { class: 'job-today', title: ui('farmJobToday') }, pic('sun')) : null,
         what, h('span', { class: 'job-text' }, h('span', {}, text), h('span', { class: 'job-bar' }, h('span', { class: 'job-fill', style: `width:${Math.round((100 * job.done) / job.goal)}%` })), h('span', { class: 'job-count' }, `${job.done}/${job.goal}`)),
         speaker(() => jobClips(job)), h('span', { class: 'reward' }, pic('droplet'), `+${job.water}`), claim));
     }
@@ -1017,6 +1567,7 @@ export async function farmScreen(): Promise<Screen> {
     if (fell) {
       const n = addMat(farm, mat, fell.gives);
       farm.stats.gathered += n;
+      noteHand(farm, 'chopped', n);
       floatAt(x, y, `+${n}`, MAT.get(mat)!.pic);
       sfx('star');
       void say(t('farmChopped'));
@@ -1041,9 +1592,11 @@ export async function farmScreen(): Promise<Screen> {
       }
       if (need === 0) {
         const gain = harvest(farm, item.id)!;
+        noteHand(farm, 'picked');
         await save();
         sfx('star');
         gained(item, gain);
+        flyGain(item, gain);
         pop(item.id);
         bars();
         celebrate();
@@ -1052,6 +1605,7 @@ export async function farmScreen(): Promise<Screen> {
       const result = water(farm, item.id);
       if (result === 'dry') return noWater();
       if (result === 'wait') return;
+      noteHand(farm, 'watered');
       await save();
       sfx('stroke');
       floatItem(item, undefined, 'droplet');
@@ -1062,15 +1616,24 @@ export async function farmScreen(): Promise<Screen> {
     if (k.eats && (k.makes || k.size || k.id === 'dog' || k.id === 'cat' || k.id === 'bees')) {
       if (item.ready) {
         const gain = collect(farm, item.id)!;
+        noteHand(farm, 'eggs');
         await save();
         sfx('star');
         gained(item, gain);
+        flyGain(item, gain);
         pop(item.id);
         bars();
         celebrate();
         return;
       }
       const result = feed(farm, item.id);
+      if (!result.ok && result.why === 'full') {
+        // a pet that has just had a treat: it is happy and asleep
+        sfx('tap');
+        pop(item.id);
+        floatItem(item, undefined, 'zzz');
+        return;
+      }
       if (!result.ok) {
         sfx('oops');
         pop(item.id);
@@ -1078,6 +1641,7 @@ export async function farmScreen(): Promise<Screen> {
         void say([nameOf(k), t('farmHungry'), goodName(k.eats)]);
         return;
       }
+      noteHand(farm, 'fed');
       await save();
       sfx('right');
       pop(item.id);
@@ -1100,7 +1664,10 @@ export async function farmScreen(): Promise<Screen> {
       pop(item.id);
       for (const { id, gain } of work.harvested) {
         const it = farm.items.find((q) => q.id === id);
-        if (it) gained(it, gain);
+        if (it) {
+          gained(it, gain);
+          flyGain(it, gain);
+        }
       }
       for (const id of work.watered) {
         const it = farm.items.find((q) => q.id === id);
@@ -1112,7 +1679,8 @@ export async function farmScreen(): Promise<Screen> {
     }
     if (k.id === 'truck' && farmLevel(farm) >= ORDERS_LEVEL) return orders();
     if (k.id === 'oven') return kitchen();
-    if (k.room || k.works || k.id === 'barn' || k.id === 'silo') return storeRoomPanel();
+    if (k.room || k.works || k.id === 'barn' || k.id === 'silo') return storeRoomPanel(item);
+    if (isUpgradable(k.id)) return buildingPanel(item);
     pop(item.id);
     void say(k.note ? [nameOf(k), t(k.note)] : nameOf(k));
   }
@@ -1195,9 +1763,31 @@ export async function farmScreen(): Promise<Screen> {
     canvas.setPointerCapture(e.pointerId);
     const pt = local(e);
     pointers.set(e.pointerId, pt);
+    dailyBox?.remove();
     if (pointers.size === 1) {
       start = pt;
       moved = false;
+      holdFired = false;
+      clearHold();
+      if (mode.type === 'play' && held && !careDrag) {
+        // a tool that was picked up: the finger works with it (a plain tap works too)
+        moved = true;
+        startCare(held, e.pointerId, e.clientX, e.clientY, 'canvas');
+        return;
+      }
+      if (mode.type === 'play' && !open) {
+        // a hold on an animal pets it
+        holdTimer = window.setTimeout(() => {
+          holdTimer = 0;
+          if (moved || pointers.size !== 1 || mode.type !== 'play' || open || careDrag) return;
+          if (pinUnder(e.clientX, e.clientY) !== null) return;
+          const hitAt = pick(scene, pt.x, pt.y);
+          const item = hitAt.type === 'item' ? farm.items.find((i) => i.id === hitAt.id) : undefined;
+          if (!item || !canPet(farm, item.id)) return;
+          holdFired = true;
+          petIt(item);
+        }, 550);
+      }
       if (mode.type === 'pen') {
         const tl = tileAt(cam, size, pt.x, pt.y);
         mode = { type: 'pen', a: tl, b: tl };
@@ -1207,6 +1797,8 @@ export async function farmScreen(): Promise<Screen> {
       const [a, b] = [...pointers.values()];
       pinch = { dist: Math.hypot(a.x - b.x, a.y - b.y) };
       moved = true;
+      clearHold();
+      if (careDrag?.source === 'canvas') endCare(e.clientX, e.clientY, true);
     }
   });
 
@@ -1215,6 +1807,18 @@ export async function farmScreen(): Promise<Screen> {
     if (!prev) return;
     const pt = local(e);
     pointers.set(e.pointerId, pt);
+    if (careDrag && careDrag.source === 'canvas' && careDrag.pointerId === e.pointerId) {
+      careMove(e.clientX, e.clientY);
+      return;
+    }
+    if (pendingFood && pendingFood.pointerId === e.pointerId && start && Math.hypot(pt.x - start.x, pt.y - start.y) >= 9 && pointers.size === 1) {
+      const good = pendingFood.good;
+      pendingFood = null;
+      moved = true;
+      clearHold();
+      startCare('food', e.pointerId, e.clientX, e.clientY, 'canvas', good);
+      return;
+    }
     if (pointers.size >= 2 && pinch) {
       const [a, b] = [...pointers.values()];
       const dist = Math.hypot(a.x - b.x, a.y - b.y);
@@ -1234,6 +1838,7 @@ export async function farmScreen(): Promise<Screen> {
     if (!start) return;
     if (!moved && Math.hypot(pt.x - start.x, pt.y - start.y) < 9) return;
     moved = true;
+    clearHold();
     cam = pan(cam, pt.x - prev.x, pt.y - prev.y);
   });
 
@@ -1241,6 +1846,13 @@ export async function farmScreen(): Promise<Screen> {
     if (!pointers.has(e.pointerId)) return;
     const pt = local(e);
     pointers.delete(e.pointerId);
+    clearHold();
+    pendingFood = null;
+    if (careDrag && careDrag.source === 'canvas' && careDrag.pointerId === e.pointerId) {
+      if (pointers.size < 2) pinch = null;
+      if (pointers.size === 0) start = null;
+      return endCare(e.clientX, e.clientY);
+    }
     if (pointers.size < 2) pinch = null;
     if (pointers.size === 0 && start) {
       const was = moved;
@@ -1250,11 +1862,18 @@ export async function farmScreen(): Promise<Screen> {
         bars();
         return;
       }
-      if (!was) tap(pt.x, pt.y);
+      if (!was && !holdFired) {
+        const onPin = pinUnder(e.clientX, e.clientY);
+        if (onPin !== null) pinTap(onPin);
+        else tap(pt.x, pt.y);
+      }
     }
   };
   canvas.addEventListener('pointerup', lift);
   canvas.addEventListener('pointercancel', (e) => {
+    clearHold();
+    pendingFood = null;
+    if (careDrag?.source === 'canvas') endCare(e.clientX, e.clientY, true);
     pointers.delete(e.pointerId);
     pinch = null;
     start = null;
@@ -1353,6 +1972,20 @@ export async function farmScreen(): Promise<Screen> {
     scene.cam = cam;
   }
 
+  /** (the picture is drawn again at once when something that is not in the picture's state changed: the pictures that come in late, the screen that is shown again) */
+  let dirtyPicture = true;
+  let drawnAt = 0;
+  let lastSig = '';
+  const CALM_MS = 100;
+  /** (for the tests: "always" draws every frame, as before) */
+  const lazyDraw = (): boolean => {
+    try {
+      return localStorage.getItem('leerland-draw') !== 'always';
+    } catch {
+      return true;
+    }
+  };
+  const perf = { frames: 0, skipped: 0, ms: 0 };
   let last = performance.now();
   let frame = 0;
   let sinceSave = 0;
@@ -1371,10 +2004,26 @@ export async function farmScreen(): Promise<Screen> {
       void save();
       celebrate();
     }
-    g.setTransform(dpr, 0, 0, dpr, 0, 0);
-    render(g, scene);
+    // When nothing moves (no finger, nothing walking, no little show, the picture where it was) only the soft swaying of the plants and
+    // animals is left, and ten pictures a second show that as well as thirty do: a tablet that is not asked to draw it all again sits cooler.
+    const sig = `${cam.x}|${cam.y}|${cam.zoom}|${size.w}|${size.h}|${mode.type}|${scene.selected ? JSON.stringify(scene.selected) : ''}|${scene.ghost ? 1 : 0}${scene.group ? 1 : 0}${scene.pen ? 1 : 0}`;
+    const calm = mode.type === 'play' && pointers.size === 0 && !careDrag && scene.fx.length === 0 && scene.bump.size === 0 && !dirtyPicture
+      && ![...scene.movers.values()].some((m) => m.walking || m.working > 0);
+    if (!(calm && sig === lastSig && now - drawnAt < CALM_MS && lazyDraw())) {
+      const t0 = performance.now();
+      g.setTransform(dpr, 0, 0, dpr, 0, 0);
+      render(g, scene);
+      perf.frames++;
+      perf.ms += performance.now() - t0;
+      drawnAt = now;
+      lastSig = sig;
+      dirtyPicture = false;
+    } else perf.skipped++;
+    syncPins();
   }
-  whenPictureLoads(() => undefined);
+  whenPictureLoads(() => {
+    dirtyPicture = true;
+  });
 
   const leaving = () => {
     if (dirty) void save();
@@ -1398,6 +2047,7 @@ export async function farmScreen(): Promise<Screen> {
   }
   dirty = true;
   celebrate();
+  if (farm.welcomed) setTimeout(() => (disposed ? undefined : dailyToast()), 900);
 
   hook().farm = () => ({
     mode: mode.type,
@@ -1424,6 +2074,16 @@ export async function farmScreen(): Promise<Screen> {
     landPrice: plotCost(farm),
     forSale: plotsForSale(farm),
     away,
+    held,
+    petted,
+    perf: { ...perf },
+    daily: farm.daily ? { day: farm.daily.day, ids: [...farm.daily.ids], paid: [...farm.daily.paid], bonus: farm.daily.bonus, rows: taskRows(farm).map((r) => ({ id: r.task.id, have: r.have, need: r.need, done: r.done })) } : null,
+    life: farm.life ? { ...farm.life } : null,
+    today: today(),
+    pins: pinList.map((p) => ({ key: p.key, id: p.id, kind: p.kind })),
+    flights: { ...flights },
+    steps: stepsOf(farm).map((st) => ({ id: st.id, done: st.done })),
+    stepsShown: !steps.hidden,
   });
   /** For the automatic tests: where a tile is on the screen (page pixels), and a way to let time pass faster. */
   hook().farmApi = {
@@ -1450,6 +2110,18 @@ export async function farmScreen(): Promise<Screen> {
     itemAt: (x: number, y: number) => itemAt(farm, x, y)?.id ?? null,
     roomOf: (id: number) => roomOf(farm.items.find((i) => i.id === id)!),
     save: () => save(),
+    /** (for the tests) what is under a page position */
+    hitAt: (x: number, y: number) => {
+      const r = canvas.getBoundingClientRect();
+      const hitAt = pick(scene, x - r.left, y - r.top);
+      return hitAt.type === 'item' ? { type: 'item', id: hitAt.id, kind: farm.items.find((i) => i.id === hitAt.id)?.kind } : hitAt;
+    },
+    /** (for the tests) pretend it is another day: new tasks and the job of that day */
+    setDay: (n: number | null) => {
+      dayOverride = n;
+      fillJobs(farm, ctx, Math.random, today());
+      bars();
+    },
     still: (on: boolean) => {
       still = on;
     },

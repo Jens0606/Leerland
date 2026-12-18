@@ -11,6 +11,7 @@ export const LANGS: Lang[] = ['af', 'en'];
 export const LANG_NAME: Record<Lang, string> = { af: 'Afrikaans', en: 'English' };
 
 import { MINE_SAY } from './farm/mine-text';
+import { FARM_UI } from './farm/farm-text';
 import { MARKS_SAY, MARKS_UI } from './marks/say';
 import { ZOO_SAY, ZOO_UI } from './zoo/text';
 
@@ -1081,6 +1082,7 @@ export const UI = {
   testNoReport: { af: 'Geen verslag vir die toetsprofiel nie.', en: 'No report for the test profile.' },
   ...MARKS_UI,
   ...ZOO_UI,
+  ...FARM_UI,
   voiceSpeed: { af: 'Stemspoed', en: 'Voice speed' },
   voiceSpeedHint: { af: 'Hoe vinnig die stem vir hierdie kind praat. Die toonhoogte bly dieselfde.', en: 'How fast the voice talks to this child. The pitch stays the same.' },
   voiceSpeedGlobal: { af: 'Stemspoed (as geen kind speel nie)', en: 'Voice speed (when no child is playing)' },

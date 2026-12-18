@@ -638,7 +638,7 @@ describe('where the farm is kept', () => {
     expect(got).toBe(ROUND_WATER + 3);
     const farm = await loadFarm(p.id);
     expect(farm.water).toBe(before + got);
-    expect(farm.jobs.length).toBe(JOB_SLOTS);
+    expect(farm.jobs.filter((j) => j.day === undefined).length).toBe(JOB_SLOTS);
     expect(farm.stats.rounds).toBe(1);
   });
   it('gives jobs only for islands that have games at the child\'s level', () => {
