@@ -26,8 +26,15 @@ const jelly: Build = (b, p, L) => {
     const a = (i / nL) * Math.PI * 2;
     const x = Math.cos(a) * W * 0.96, z = Math.sin(a) * W * 0.96;
     b.ball([x, cy - H * 0.78, z], L * 0.026, Mat.Alt, 0.6);
-    const sw = Math.sin(ph + i) * L * 0.012;
-    b.cap([x, cy - H * 0.8, z], [x * 1.02 + sw, cy - H * 0.8 - L * 0.1, z * 1.02 + sw * 0.5], 0.4, 0.15, Mat.Alt, 0.1);
+    // a long, fine tentacle that sways in its own time; every third one is longer
+    const len = L * (i % 3 === 0 ? 0.46 : 0.3);
+    const pts: V3[] = [];
+    for (let j = 0; j <= 4; j++) {
+      const t = j / 4;
+      const sw = Math.sin(ph * 0.9 + i * 1.3 + t * 3.2) * L * 0.035 * t;
+      pts.push([x * (1 + t * 0.06) + sw * Math.cos(a), cy - H * 0.8 - t * len, z * (1 + t * 0.06) + sw * Math.sin(a)]);
+    }
+    tubeR(b, spline(pts, 2), (t) => 0.55 * (1 - t * 0.75) + 0.12, Mat.Alt, 0.15);
   }
   // the four horseshoe-shaped gonads showing through the dome
   for (let k = 0; k < 4; k++) {
