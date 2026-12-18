@@ -244,8 +244,9 @@ export function decorOf(ex: Pick<Exhibit, 'items' | 'tiles'>): Decor {
   return { used, room, left: Math.max(0, room - used), over: used > room };
 }
 /** The last thing that was stopped by the limit (the screen says why: shown, not spoken). */
-let lastStop: { used: number; room: number; need: number } | null = null;
-export const lastDecorStop = (): typeof lastStop => lastStop;
+let lastStop: { used: number; room: number; need: number; at: number } | null = null;
+/** The last stop by the limit, while it is fresh (a stop from a while ago is not the reason for a new refusal). */
+export const lastDecorStop = (): { used: number; room: number; need: number } | null => (lastStop && Date.now() - lastStop.at < 1500 ? lastStop : null);
 export const clearDecorStop = (): void => { lastStop = null; };
 /** Whether a thing may not be put in a pen because the pen has no more decoration room. Things moved inside the same pen (`ignore`) do not count twice; a pen that is over its room keeps what it has. */
 export function decorBlocks(ex: Pick<Exhibit, 'items' | 'tiles'>, def: Pick<Item, 'w' | 'h' | 'tag'>, ignoreId = 0): boolean {
@@ -254,7 +255,7 @@ export function decorBlocks(ex: Pick<Exhibit, 'items' | 'tiles'>, def: Pick<Item
   const used = ex.items.reduce((n, it) => { if (it.id === ignoreId) return n; const d = ITEM.get(it.kind); return n + (d ? decorCost(d) : 0); }, 0);
   const room = decorRoom(ex.tiles.length);
   if (used + need <= room) return false;
-  lastStop = { used, room, need };
+  lastStop = { used, room, need, at: Date.now() };
   return true;
 }
 
