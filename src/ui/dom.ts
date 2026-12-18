@@ -1,6 +1,8 @@
 // Small helpers for building the screens.
 import { BASE } from '../platform';
 import { sfx } from '../sfx';
+import { lang } from '../i18n';
+import { WORDS } from '../content/words';
 
 type Child = Node | string | number | null | undefined | false;
 type Attrs = Record<string, string | number | boolean | null | undefined | ((e: Event) => void)>;
@@ -47,7 +49,23 @@ export function button(cls: string, onTap: (e: Event) => void, ...children: Chil
     sfx('tap');
     onTap(e);
   });
+  nameFromPicture(b);
   return b;
+}
+
+let PIC_WORDS: Map<string, { af: string; en: string }> | null = null;
+
+/** A button that holds only a picture gets a name for screen readers: the word of the picture ("leeu"), or its file name. */
+function nameFromPicture(b: HTMLButtonElement): void {
+  if (b.getAttribute('aria-label') || b.textContent?.trim()) return;
+  const names: string[] = [];
+  for (const img of b.querySelectorAll('img.pic')) {
+    const file = (img.getAttribute('src') ?? '').split('/').pop()?.replace(/\.svg$/, '') ?? '';
+    if (!file) continue;
+    PIC_WORDS ??= new Map(WORDS.map((w) => [w.pic, w]));
+    names.push(PIC_WORDS.get(file)?.[lang()] ?? file.replace(/-/g, ' '));
+  }
+  if (names.length) b.setAttribute('aria-label', names.join(', '));
 }
 
 /** The symbols used on buttons, drawn as simple line pictures. */
