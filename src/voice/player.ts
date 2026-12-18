@@ -165,9 +165,22 @@ export async function canSay(key: string, lang: Lang = currentLang): Promise<boo
   return Boolean(pack?.clips[c.key]);
 }
 
-async function buffer(pack: Pack, key: string): Promise<AudioBuffer | null> {
+/** Clips being decoded right now, so that asking twice (the next clip is decoded while the one before it plays) decodes once. */
+const decoding = new WeakMap<Pack, Map<string, Promise<AudioBuffer | null>>>();
+
+function buffer(pack: Pack, key: string): Promise<AudioBuffer | null> {
   const cached = pack.decoded.get(key);
-  if (cached) return cached;
+  if (cached) return Promise.resolve(cached);
+  let pending = decoding.get(pack);
+  if (!pending) decoding.set(pack, (pending = new Map()));
+  const running = pending.get(key);
+  if (running) return running;
+  const made = decode(pack, key).finally(() => pending!.delete(key));
+  pending.set(key, made);
+  return made;
+}
+
+async function decode(pack: Pack, key: string): Promise<AudioBuffer | null> {
   const where = pack.clips[key];
   const ctx = audio();
   if (!where || !ctx) return null;
@@ -179,6 +192,13 @@ async function buffer(pack: Pack, key: string): Promise<AudioBuffer | null> {
   } catch {
     return null;
   }
+}
+
+/** Decodes a clip ahead of time (while the one before it is playing) so that there is no pause for it later. */
+async function warm(raw: string, usual: Lang): Promise<void> {
+  const { key, lang } = clipLang(raw, usual);
+  const pack = await holder(lang, key);
+  if (pack?.clips[key]) await buffer(pack, key);
 }
 
 /** The clip as it is to be played at a speed: stretched without changing the pitch (cached; speed 1 is the clip itself). */
@@ -298,6 +318,7 @@ async function speak(keys: string | string[], options: SayOptions): Promise<void
     lastPlayed.playedMs = Math.round(slowed.duration * 1000);
     lastPlayed.recorded = buf;
     lastPlayed.buffer = slowed;
+    if (i < list.length - 1) void warm(list[i + 1], usual).catch(() => undefined);
     await play(ctx, slowed, myTurn);
     if (i < list.length - 1 && myTurn === turn) await wait(options.gap ?? 220);
   }
