@@ -75,5 +75,16 @@ export async function islandScreen(args: string[]): Promise<Screen> {
     cards,
   );
   void go;
-  return { el };
+  // The drawing code builds its pictures when it is first loaded (a second or more on a slow tablet): do it now, while the child
+  // looks at the island, and not when they tap "colour" (a game of the drawing island may be opened straight away: then it just waits).
+  let warm = 0;
+  if (island.id === 'arts') {
+    warm = window.setTimeout(() => {
+      const idle = (window as unknown as { requestIdleCallback?: (f: () => void, o?: { timeout: number }) => number }).requestIdleCallback;
+      const load = () => void import('../draw/views').catch(() => undefined);
+      if (idle) idle.call(window, load, { timeout: 2500 });
+      else load();
+    }, 700);
+  }
+  return { el, dispose: () => window.clearTimeout(warm) };
 }
