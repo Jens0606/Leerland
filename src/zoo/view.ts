@@ -2667,6 +2667,7 @@ export async function zooScreen(): Promise<Screen> {
       by: (d: number) => turnBy(d),
       cam: () => ({ ...cam }),
       centre: () => centreOf(cam),
+      ghost: () => (ghost ? { ...ghost } : null),
     },
     /** (tests) what the last frame drew for the weather */
     weatherDrawn: () => ({ ...weatherDrawn }),
