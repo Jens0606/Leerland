@@ -1349,9 +1349,9 @@ export { TH, TW };
 // ----- little pictures for menus and cards -----
 
 /** An animal standing, fitted into a size by size square. */
-export function drawAnimalPicture(g: CanvasRenderingContext2D, sp: Species, size: number): void {
-  // a species with a real 3D model shows it here once it is ready (the flat art until then)
-  const m = thumb3d(sp);
+export function drawAnimalPicture(g: CanvasRenderingContext2D, sp: Species, size: number, again?: () => void, flat = false): void {
+  // the animal in 3D (the same as on the map) once it is ready: the flat art until then, and `again` says when to draw it again
+  const m = flat ? null : thumb3d(animalLook(sp), again);
   if (m) {
     const k = Math.min((size * 0.94) / m.width, (size * 0.94) / m.height);
     g.drawImage(m, (size - m.width * k) / 2, (size - m.height * k) / 2, m.width * k, m.height * k);

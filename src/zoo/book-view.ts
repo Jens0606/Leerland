@@ -39,11 +39,14 @@ export function animalCanvas(sp: Species, size: number, dark = false): HTMLCanva
   const c = h('canvas', { class: `zoo-thumb ${dark ? 'zoo-dark' : ''}`.trim(), width: size * 2, height: size * 2 });
   c.style.width = `${size}px`;
   c.style.height = `${size}px`;
-  const g = c.getContext('2d');
-  if (g) {
+  const paint = (first: boolean): void => {
+    const g = c.getContext('2d');
+    if (!g) return;
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    g.clearRect(0, 0, c.width, c.height);
     g.scale(2, 2);
     try {
-      drawAnimalPicture(g, sp, size);
+      drawAnimalPicture(g, sp, size, first ? () => paint(false) : undefined, dark);
       if (dark) {
         // a silhouette: everything that was painted becomes one dark colour
         g.globalCompositeOperation = 'source-atop';
@@ -51,7 +54,8 @@ export function animalCanvas(sp: Species, size: number, dark = false): HTMLCanva
         g.fillRect(0, 0, size, size);
       }
     } catch { /* a missing picture is simply not drawn */ }
-  }
+  };
+  paint(true);
   return c;
 }
 

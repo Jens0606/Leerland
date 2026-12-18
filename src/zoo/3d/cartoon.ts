@@ -10,7 +10,7 @@ interface Tune { head: number; eye: number }
 const BASE: Tune = { head: 0.28, eye: 1.3 };
 const BY_FAMILY: Record<string, Tune> = {
   // long or flat creatures: a milder head, they would look odd otherwise
-  snake: { head: 0.1, eye: 1.3 }, croc: { head: 0.1, eye: 1.4 }, shark: { head: 0.08, eye: 1.5 }, fish: { head: 0.06, eye: 1.4 },
+  snake: { head: 0.1, eye: 1.3 }, frog: { head: 0.05, eye: 1.0 }, croc: { head: 0.1, eye: 1.4 }, shark: { head: 0.08, eye: 1.5 }, fish: { head: 0.06, eye: 1.4 },
   whale: { head: 0.06, eye: 1.4 }, ray: { head: 0.05, eye: 1.3 }, sauropod: { head: 0.16, eye: 1.4 }, pterosaur: { head: 0.1, eye: 1.4 },
   theropod: { head: 0.14, eye: 1.4 }, tall: { head: 0.3, eye: 1.35 }, elephant: { head: 0.24, eye: 1.5 }, hippo: { head: 0.12, eye: 1.6 },
   rhino: { head: 0.12, eye: 1.6 }, dolphin: { head: 0.1, eye: 1.5 }, turtle: { head: 0.2, eye: 1.5 }, penguin: { head: 0.16, eye: 1.4 },
@@ -22,9 +22,11 @@ const CUTE: [RegExp, Tune][] = [
   [/koala|meerkat|red-panda|rabbit|hare|lamb|kid|chick|piglet|kitten|cub|squirrel|hamster|lemur|sloth|otter/, { head: 0.36, eye: 1.4 }],
   [/giant-panda|polar|bear|panda/, { head: 0.32, eye: 1.3 }],
   [/chimpanzee|gorilla|orangutan|gibbon|monkey|baboon|mandrill/, { head: 0.3, eye: 1.3 }],
+  [/serval|cheetah|ocelot|lynx|pallas|leopard|jaguar|puma|tiger|caracal|wildcat/, { head: 0.12, eye: 1.2 }],
   [/lion|tiger|leopard|cheetah|jaguar|puma|lynx|wolf|fox|dog|hyena|sheep|goat|pig|cow|horse|zebra|deer|springbok|kangaroo|wallaby/, { head: 0.26, eye: 1.25 }],
   [/penguin|parrot|macaw|flamingo|toucan|owl|chicken|duck|goose|swan/, { head: 0.3, eye: 1.35 }],
   [/tyrannosaurus|triceratops|stegosaurus/, { head: 0.22, eye: 1.5 }],
+  [/mosasaurus|plesiosaurus|elasmosaurus|ichthyosaurus/, { head: 0.08, eye: 1.15 }],
   [/dolphin|green-sea-turtle|loggerhead/, { head: 0.2, eye: 1.5 }],
 ];
 function tuneOf(family: string, id: string): Tune {

@@ -42,19 +42,53 @@ function load(): void {
 }
 
 const thumbs = new Map<string, HTMLCanvasElement | null>();
+/** Pictures waiting to be drawn once their thumbnail is ready (a card or the book opened before it was). */
+const waiting = new Map<string, Set<() => void>>();
+/** Species (not made of a real model) whose thumbnail is wanted, the newest first: one is drawn at a time, between frames. */
+const thumbQueue: Look[] = [];
+let thumbBusy = false;
+
+function pumpThumbs(): void {
+  if (thumbBusy || !thumbQueue.length) return;
+  thumbBusy = true;
+  // one picture at a time, a few times a second, and never while the animals on the map still wait for their own pictures
+  setTimeout(() => {
+    import('./provider').then((m) => {
+      if (m.info().queued > 0 && thumbWaits++ < 40) { thumbBusy = false; pumpThumbs(); return; }
+      thumbWaits = 0;
+      const sp = thumbQueue.pop() as Look;
+      try { if (m.available()) { const t = m.renderThumb(sp); if (t) thumbs.set(sp.id, t.c); } } catch { /* the flat art stays */ }
+      const cbs = waiting.get(sp.id);
+      if (cbs) { waiting.delete(sp.id); for (const f of cbs) { try { f(); } catch { /* a closed card */ } } }
+      thumbBusy = false;
+      pumpThumbs();
+    }).catch(() => { thumbBusy = false; });
+  }, 300);
+}
+let thumbWaits = 0;
+
 /**
- * The picture of a species that has a real 3D model, for the little pictures of menus and cards (drawAnimalPicture): the model's picture
- * once it is ready, else null (the flat art is drawn then). The first call starts loading the model, so a card of a lion fetches it too.
+ * The picture of a species for the little pictures of menus and cards (drawAnimalPicture): the animal in 3D once it is ready, else null
+ * (the flat art is drawn then, and `again` is called when the 3D picture arrives, so that the card can draw itself again).
+ * A species with a real 3D model is fetched; the others are drawn from their shapes, one at a time, between frames.
  */
-export function thumb3d(sp: Look): HTMLCanvasElement | null {
-  if (forcedOff || !wanted || !hasMesh(sp.id)) return null;
+export function thumb3d(sp: Look, again?: () => void): HTMLCanvasElement | null {
+  if (forcedOff || !wanted) return null;
   const hit = thumbs.get(sp.id);
-  if (hit !== undefined) return hit;
+  if (hit !== undefined) {
+    if (hit === null && again) { let w = waiting.get(sp.id); if (!w) waiting.set(sp.id, (w = new Set())); w.add(again); }
+    return hit;
+  }
+  if (again) { let w = waiting.get(sp.id); if (!w) waiting.set(sp.id, (w = new Set())); w.add(again); }
   thumbs.set(sp.id, null);
-  import('./provider').then(async (m) => {
-    const t = await m.meshThumb(sp);
-    if (t) thumbs.set(sp.id, t.c);
-  }).catch(() => { /* the flat art stays */ });
+  if (hasMesh(sp.id)) {
+    import('./provider').then(async (m) => {
+      const t = await m.meshThumb(sp);
+      if (t) thumbs.set(sp.id, t.c);
+      const cbs = waiting.get(sp.id);
+      if (cbs) { waiting.delete(sp.id); for (const f of cbs) { try { f(); } catch { /* a closed card */ } } }
+    }).catch(() => { /* the flat art stays */ });
+  } else { thumbQueue.push(sp); pumpThumbs(); }
   return null;
 }
 
@@ -134,4 +168,4 @@ export const info = (): { pics: number; mb: number; queued: number } | null => (
 export const perf = (): { renders: number; ms: number; maxMs: number; evicted: number; failed: number; mesh: number; meshMs: number } | null => (mod ? { ...mod.stats } : null);
 
 // a peek for the browser tests and for looking at the cost
-if (typeof window !== 'undefined') (window as unknown as { __zoo3d: () => unknown }).__zoo3d = () => ({ status: status(), info: info(), perf: perf(), flips: { ...flips, first: [...flips.first] }, use3d: wanted, meshes: mod ? mod.meshStates() : null });
+if (typeof window !== 'undefined') (window as unknown as { __zoo3d: () => unknown }).__zoo3d = () => ({ status: status(), info: info(), perf: perf(), flips: { ...flips, first: [...flips.first] }, use3d: wanted, thumbs: [...thumbs.values()].filter(Boolean).length, meshes: mod ? mod.meshStates() : null });

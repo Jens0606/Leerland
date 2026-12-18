@@ -7,6 +7,7 @@ import './zoo-restyle-a.css';
 import './zoo-b7a.css';
 import './zoo-b6a.css';
 import './zoo-b6b.css';
+import './zoo-polish.css';
 import { go, refresh, state, type Screen } from '../app';
 import { hook } from '../hook';
 import { lang, t, ui, type SayKey, type UiKey } from '../i18n';
@@ -133,7 +134,19 @@ function thumb(draw: (g: CanvasRenderingContext2D) => void, size = 64): HTMLCanv
   }
   return c;
 }
-const speciesThumb = (s: Species, size = 84) => thumb((g) => drawAnimalPicture(g, s, size), size);
+function speciesThumb(s: Species, size = 84): HTMLCanvasElement {
+  const c = thumb((g) => drawAnimalPicture(g, s, size, redraw), size);
+  // the 3D picture of the animal arrives a moment after the card is opened: draw it again then
+  function redraw(): void {
+    const g = c.getContext('2d');
+    if (!g) return;
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    g.clearRect(0, 0, c.width, c.height);
+    g.scale(2, 2);
+    try { drawAnimalPicture(g, s, size); } catch { /* the flat art stays */ }
+  }
+  return c;
+}
 const itemThumb = (it: Item, size = 84): HTMLCanvasElement => thumb((g) => drawThingPicture(g, it, size), size);
 const groundThumb = (what: { terrain?: Terrain; path?: PathKind }, size = 84): HTMLCanvasElement => thumb((g) => drawGroundPicture(g, what, size), size);
 const fenceThumb = (kind: string, size = 84, gate = false): HTMLCanvasElement => thumb((g) => drawFencePicture(g, kind, size, gate), size);
@@ -638,7 +651,8 @@ export async function zooScreen(): Promise<Screen> {
       }
       const x = Math.round(s.x);
       const y = Math.round(s.y - 34 * cam.zoom);
-      const hide = x < pad || x > size.w - pad || y < 2 * pad + 8 || y > size.h - 8;
+      // (a pin that would hang over the helper's hint button, top left, is hidden: it must not cover it)
+      const hide = x < pad || x > size.w - pad || y < 2 * pad + 8 || y > size.h - 8 || (x < 92 && y < 176);
       const at = hide ? 'h' : `${x},${y}`;
       if (at === v.at) continue;
       v.at = at;

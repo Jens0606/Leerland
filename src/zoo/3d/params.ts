@@ -83,7 +83,7 @@ function patternFor(id: string, c1: string, c2: string): PatternDef {
   else if (h('leopard-seal')) { kind = Pat.Speckle; scale = 0.22; col = '#3c3e42'; }
   else if (h('giraffe')) { kind = Pat.Giraffe; scale = 0.15; col = '#8b4a1b'; }
   else if (h('leopard', 'jaguar', 'ocelot', 'puma-never')) { kind = Pat.Rosettes; scale = 0.16; col = '#2b2018'; }
-  else if (h('cheetah', 'serval', 'hyena', 'fishing-cat', 'caracal-never', 'whale-shark', 'poison-dart', 'leopard-gecko', 'leopard-tortoise', 'star-tortoise', 'leopard-seal')) { kind = Pat.Spots; scale = h('whale-shark') ? 0.1 : 0.17; col = h('whale-shark') ? '#e8eef5' : h('ladybird') ? '#161212' : '#2b2018'; }
+  else if (h('cheetah', 'serval', 'hyena', 'fishing-cat', 'caracal-never', 'whale-shark', 'poison-dart', 'leopard-gecko', 'leopard-tortoise', 'star-tortoise', 'leopard-seal')) { kind = Pat.Spots; scale = h('whale-shark') ? 0.1 : h('poison-dart') ? 0.12 : 0.17; col = h('whale-shark') ? '#e8eef5' : h('ladybird') ? '#161212' : h('poison-dart') ? '#0b0b1c' : '#2b2018'; }
   else if (h('fallow', 'sika', 'axis', 'mandarin-no', 'trout')) { kind = Pat.Speckle; scale = 0.2; col = '#f4ecd8'; }
   else if (h('nguni', 'longhorn', 'holstein', 'pinto', 'appaloosa')) { kind = Pat.Patches; scale = 0.1; col = shade(c2, 0.9); }
   else if (h('anaconda')) { kind = Pat.Spots; scale = 0.1; col = '#1f2a14'; }
@@ -97,6 +97,13 @@ function patternFor(id: string, c1: string, c2: string): PatternDef {
   else if (h('orca')) kind = Pat.None;
   else if (id === 'malayan-tapir') { kind = Pat.Saddle; col = '#efebe3'; }
   else if (id === 'honey-badger') { kind = Pat.Saddle; scale = 0.35; col = '#dcd8cf'; }
+  // dinosaurs: a plain green body looks like rubber; every one gets its own gentle markings
+  else if (h('tyrannosaurus', 'parasaurolophus')) { kind = Pat.Stripes; scale = 0.3; col = shade(c1, 0.8); }
+  else if (h('velociraptor')) { kind = Pat.Stripes; scale = 0.15; col = shade(c1, 0.5); }
+  else if (h('triceratops', 'ankylosaurus')) { kind = Pat.Speckle; scale = 0.26; col = shade(c1, 0.68); }
+  else if (h('stegosaurus', 'pachycephalosaurus', 'diplodocus')) { kind = Pat.Spots; scale = 0.2; col = shade(c1, 0.7); }
+  else if (h('mosasaurus', 'plesiosaurus')) { kind = Pat.Speckle; scale = 0.3; col = '#3a5240'; }
+  else if (h('brachiosaurus')) { kind = Pat.Patches; scale = 0.1; col = shade(c1, 0.8); }
   else if (h('armadillo', 'pangolin')) { kind = Pat.Rings; scale = 0.5; col = shade(c1, 0.55); }
   else if (h('hedgehog')) { kind = Pat.Speckle; scale = 0.4; col = '#2a1f17'; }
   else if (id === 'giant-panda') { kind = 11; scale = 7; col = '#1a1a1c'; return { kind, scale, contrast: 4.6, seed, col }; }
@@ -121,7 +128,7 @@ export function paramsFor(sp: Look): Params {
     body,
     { col: feather ? c2 : light, patterned: false, surf: feather ? Surf.Smooth : surf, bump: feather ? 0 : body.bump * 0.8, gloss: feather ? 0.4 : body.gloss, fuzz: body.fuzz },
     { col: c2, patterned: false, surf: accentSurf, bump: body.bump * 1.2, gloss: body.gloss, fuzz: feather ? 0.35 : 0.8 },
-    { col: dark, patterned: false, surf: Surf.Smooth, bump: 0, gloss: 0.7, fuzz: 0 },
+    { col: dark, patterned: false, surf: Surf.Smooth, bump: 0, gloss: surf === Surf.Fur ? 0.3 : 0.7, fuzz: 0 },
     { col: '#101010', patterned: false, surf: Surf.Smooth, bump: 0, gloss: 1, fuzz: eyeStyle },
     { col: '#efe6cf', patterned: false, surf: Surf.Smooth, bump: 0.1, gloss: 0.5, fuzz: 0 },
     { col: '#e58a8a', patterned: false, surf: Surf.Smooth, bump: 0, gloss: 0.6, fuzz: 0 },
@@ -135,7 +142,9 @@ export function paramsFor(sp: Look): Params {
   if (id.includes('polar')) { mats[0] = { ...body, col: '#f2efe6' }; }
   if (sh === 'elephant' || sh === 'rhino' || sh === 'hippo') mats[1] = { ...mats[1], col: mixc(c1, '#f0d8d0', 0.25) };
   heroMats(id, mats, c1, c2);
-  const iris = ['bigcat', 'cat', 'dog'].includes(sh) ? '#d2a62a' : sh === 'bird' && id.includes('owl') ? '#e0a020' : id.includes('chameleon') || scaly ? '#c8a030' : '#5a3a1a';
+  // the small and big cats: a clearly pale muzzle, chin and inner ear
+  if ((sh === 'bigcat' || sh === 'cat') && id !== 'african-lion' && id !== 'siberian-tiger' && !id.includes('red-panda')) mats[1] = { ...mats[1], col: mixc(mats[1].col, '#fffaf0', 0.55) };
+  const iris = id.includes('red-eyed') ? '#e0301c' : id.includes('poison-dart') ? '#202030' : ['bigcat', 'cat', 'dog'].includes(sh) ? '#d2a62a' : sh === 'bird' && id.includes('owl') ? '#e0a020' : id.includes('chameleon') || scaly ? '#c8a030' : '#5a3a1a';
   const swims = SWIMMERS.has(sh);
   const belly = ['dolphin', 'shark', 'fish', 'whale', 'seal', 'ray'].includes(sh) ? 0.9 : sh === 'penguin' ? 0 : id.includes('orca') ? 1 : 0.5;
   return { family: sh, model, mats, pattern, eyeCol: iris, belly, gloss: slick ? 0.5 : 0.1, gain: id === 'giant-panda' ? 1.16 : 1, L: SIZE_PX[Math.max(0, Math.min(3, sp.size - 1))], seed: seedOf(id), swims };
