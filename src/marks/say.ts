@@ -63,7 +63,7 @@ export const MARKS_UI = {
   reportDate: { af: 'Gedruk op {date}', en: 'Printed on {date}' },
   reportTextHeading: { af: 'Rapportkaart: {name} ({age}), {period}', en: 'Report card: {name} ({age}), {period}' },
   tasksTitle: { af: 'Take sonder skerm', en: 'Offline tasks' },
-  tasksIntro: { af: 'Werk wat die toep nie kan nasien nie: praat, hardop lees, skryf, proefnemings. Die kind doen dit weg van die skerm en jy sit die punt in. Dit tel mee in die vak se punt, gemerk "deur ouer gemerk".', en: 'Work the app cannot check: speaking, reading aloud, writing, experiments. The child does it away from the screen and you enter the mark. It counts towards the subject mark, labelled "marked by parent".' },
+  tasksIntro: { af: 'Werk wat die app nie kan nasien nie: praat, hardop lees, skryf, proefnemings. Die kind doen dit weg van die skerm en jy sit die punt in. Dit tel mee in die vak se punt, gemerk "deur ouer gemerk".', en: 'Work the app cannot check: speaking, reading aloud, writing, experiments. The child does it away from the screen and you enter the mark. It counts towards the subject mark, labelled "marked by parent".' },
   tasksWaiting: { af: 'Wag vir jou punt', en: 'Waiting for your mark' },
   tasksNoneWaiting: { af: 'Niks wag nie.', en: 'Nothing is waiting.' },
   tasksFor: { af: 'Take vir {subject}', en: 'Tasks for {subject}' },

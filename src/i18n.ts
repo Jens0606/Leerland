@@ -908,7 +908,7 @@ export const UI = {
   kindbuilding: { af: 'Boupunte', en: 'Building points' },
   kinddecor: { af: 'Versierpunte', en: 'Decoration points' },
   kindstar: { af: 'Sterre (enige iets)', en: 'Stars (buy anything)' },
-  duelTurnOf: { af: '{name} se beurt', en: "{name}'s turn" },
+  duelTurnOf: { af: '{name} se beurt', en: '{name}’s turn' },
   duelTurn: { af: 'Jou beurt', en: 'Your turn' },
   duelOneMore: { af: 'Nog een kans', en: 'One more try' },
   duelWins: { af: '{name} wen!', en: '{name} wins!' },
