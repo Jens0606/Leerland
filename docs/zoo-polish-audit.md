@@ -18,7 +18,7 @@ high resolution). The lion and the zebra are real Meshy meshes and were left alo
 | 6 | Jellyfish: a muffin with stubby white cones | fixed (14 long, fine, swaying tentacles, every third longer) |
 | 7 | Frogs: bulb eyes the size of the head; red-eyed tree frog had brown eyes | fixed (smaller eyes, red iris for the red-eyed frog) |
 | 8 | At 360 wide the top bar overflowed with a 7-digit wallet (the clock ran off the screen) | fixed (`zoo-polish.css`) |
-| 9 | Floating pen pins (z 7) sat above the meerkat helper (z 6) and could cover the hint button | fixed (pins z 4) |
+| 9 | Floating pen pins (z 7) sat above the meerkat helper (z 6) and could cover the hint button (and a pin cannot simply go under it: then the pin cannot be tapped) | fixed (a pin that would hang over the hint button, top left, is hidden: `placePins` in `view.ts`, one condition) |
 | 10 | Chameleon, salamander, axolotl | looked at: the chameleon (turret eyes, grasping feet, curled tail) and the salamanders are fine at game size; left |
 | 11 | Performance: 68 animals, 25 guests, 1280x800, software GL: 11 to 20 ms per paint (3D pictures render in the background); renders queue up on a software GL (about 300 waiting after 15 s) but on a real GPU they are 10 to 50 times faster | no change needed |
 

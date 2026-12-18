@@ -27,9 +27,9 @@ function check(what, ok, detail = '') { if (ok) passed++; else { failed++; conso
     // 1. the top bar
     const bar = await page.evaluate(() => [...document.querySelectorAll('.screen.zoo .topbar .zoo-chip, .screen.zoo .topbar .btn')].filter((e) => e.getBoundingClientRect().width > 0).map((e) => { const r = e.getBoundingClientRect(); return { c: e.className.toString().slice(0, 30), right: Math.round(r.right), left: Math.round(r.left) }; }));
     check('every chip of the top bar is inside the screen', bar.length >= 4 && bar.every((b) => b.right <= Number(w) + 1 && b.left >= -1), JSON.stringify(bar));
-    // 2. the pins sit under the helper
-    const z = await page.evaluate(() => ({ pins: Number(getComputedStyle(document.querySelector('.ra-pins')).zIndex), helper: Number(getComputedStyle(document.querySelector('.ra-helper')).zIndex) }));
-    check('the pen pins are under the helper', z.pins < z.helper, JSON.stringify(z));
+    // 2. no pen pin hangs over the helper's hint button (a pin that would is hidden)
+    const over = await page.evaluate(() => { const g = document.querySelector('.ra-helper .zoo-guide-btn'); if (!g) return -1; const a = g.getBoundingClientRect(); return [...document.querySelectorAll('.ra-pin:not([hidden])')].filter((p) => { const r = p.getBoundingClientRect(); return r.left < a.right && r.right > a.left && r.top < a.bottom && r.bottom > a.top; }).length; });
+    check('no pen pin covers the hint button', over === 0 || over === -1, String(over));
     // 3. the shop cards draw the animals in 3D
     const has3d = await page.evaluate(() => { const z3 = window.__zoo3d && window.__zoo3d(); return !!z3; });
     await page.locator('.zoo-tool[data-tool="animals"]').click({ force: true });

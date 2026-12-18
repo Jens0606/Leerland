@@ -634,7 +634,8 @@ export async function zooScreen(): Promise<Screen> {
       }
       const x = Math.round(s.x);
       const y = Math.round(s.y - 34 * cam.zoom);
-      const hide = x < pad || x > size.w - pad || y < 2 * pad + 8 || y > size.h - 8;
+      // (a pin that would hang over the helper's hint button, top left, is hidden: it must not cover it)
+      const hide = x < pad || x > size.w - pad || y < 2 * pad + 8 || y > size.h - 8 || (x < 92 && y < 176);
       const at = hide ? 'h' : `${x},${y}`;
       if (at === v.at) continue;
       v.at = at;
