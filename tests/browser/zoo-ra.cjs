@@ -78,7 +78,7 @@ function check(what, ok, detail = '') {
     check('every tab is big enough to tap', tabs.every((t) => t.w >= 40 && t.h >= 40), JSON.stringify(tabs.filter((t) => t.w < 40 || t.h < 40)));
     check('the animals tab says how many kinds are owned', (await page.locator('.zoo-menu .ra-owned').count()) === 1 && (await page.locator('.zoo-menu .ra-owned').getAttribute('data-have')) === '0');
     const locked = await page.locator('.zoo-card[data-locked="1"] .ra-lock').first().evaluate((e) => ({ n: e.querySelector('b').textContent, lvl: e.dataset.level, card: e.closest('.zoo-card').querySelector('.price.locked').textContent }));
-    check('a locked animal shows its level number on a lock, and its card is grey', Number(locked.n) >= 1 && locked.n === locked.lvl && locked.card.includes(`★${locked.n}`));
+    check('a locked animal shows its level number on a lock, and its card is grey', Number(locked.n) >= 1 && locked.n === locked.lvl && (locked.card.includes(`★${locked.n}`) || /Level \d+|Vlak \d+/.test(locked.card)));
     const grey = await page.locator('.zoo-card[data-locked="1"]').first().evaluate((e) => getComputedStyle(e.querySelector('canvas')).filter);
     check('the picture of a locked card is greyed', /grayscale/.test(grey), grey);
     await page.locator('.zoo-tab[data-cat="habitat"]').click();

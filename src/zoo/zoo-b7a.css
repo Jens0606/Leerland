@@ -90,7 +90,7 @@
 
 /* a narrow screen: the chip goes next to the zoom buttons' column's top and the bar shrinks */
 @media (max-width: 520px) {
-  .screen.zoo .farm-chip.zoo-chip.b7-level-chip { top: 0.4rem; padding: 0.1rem 0.4rem; }
+  .screen.zoo .farm-chip.zoo-chip.b7-level-chip { top: 0.4rem; padding: 0.1rem 0.4rem; min-height: 2.9rem; }
   .b7-level-chip .ra-bar { display: none; }
   .b7-stage { height: 12.5rem; }
   .b7-cel { top: 14%; }

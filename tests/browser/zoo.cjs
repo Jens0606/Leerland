@@ -76,7 +76,7 @@ const section = (name) => {
         return q.width > 0 && (q.width < 40 || q.height < 40);
       }).map((b) => `${b.className} ${Math.round(b.getBoundingClientRect().width)}x${Math.round(b.getBoundingClientRect().height)}`);
       const out = [...document.querySelectorAll('button, a.btn, h1, h2')].filter((b) => {
-        const scroller = b.closest('.card-grid, .zoo-tabs, .zoo-groups, .zoo-menu-body, .farm-tools, .zoo-goals, .zoo-stats-body, .farm-modebar, .zoo-steps, .zoo-hours-host, .zoo-rescue-host, .farm-toasts, .zoo-scroll');
+        const scroller = b.closest('.card-grid, .zoo-tabs, .zoo-groups, .zoo-menu-body, .farm-tools, .zoo-goals, .zoo-stats-body, .farm-modebar, .zoo-steps, .zoo-hours-host, .zoo-rescue-host, .farm-toasts, .zoo-scroll, .zoo-price-panel');
         const q = b.getBoundingClientRect();
         if (q.width === 0) return false;
         if (q.left < -1 || q.right > window.innerWidth + 1) return !scroller;

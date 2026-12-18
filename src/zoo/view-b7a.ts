@@ -592,6 +592,8 @@ export function createB7a(ctx: B7aCtx) {
         y = Math.round(s.y - (v.kind === 'coin' ? 56 : 40) * view.zoom);
       }
       const hide = x < pad || x > view.w - pad || y < 2 * pad + 8 || y > view.h - 8;
+      // (just under the top bar and the level chip a pin slides down a little instead of hiding behind them)
+      if (!hide && y < 150) y = 150;
       const at = hide ? 'h' : `${x},${y}`;
       if (at === v.at) continue;
       v.at = at;
