@@ -18,7 +18,7 @@ export const B3_UI = {
   b3Retire: P('{name} het afgetree en geniet nou die rustige lewe.', '{name} has retired and now enjoys a quiet life.'),
   b3Grew: P('{name} is nou ’n {stage}!', '{name} is now a {stage}!'),
   // babies
-  b3WatchTitle: P('Baba-kyk', 'Baby watch'),
+  b3WatchTitle: P('Babakyk', 'Baby watch'),
   b3WatchReady: P('Daar kom ’n baba! Nog ongeveer {n} dae.', 'A baby is coming! About {n} more days.'),
   b3WatchSoon: P('Daar kom môre ’n baba!', 'A baby is coming tomorrow!'),
   b3WhyAdults: P('Twee volwasse diere van dieselfde soort is nodig.', 'It takes two grown-up animals of the same kind.'),

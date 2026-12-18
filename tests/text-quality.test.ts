@@ -36,6 +36,14 @@ describe('the text for grown-ups (UI)', () => {
   });
 });
 
+describe('Afrikaans compounds in the text for grown-ups', () => {
+  it('are written as one word (dierepunte, gastegemak, pionskuif), not with a hyphen', () => {
+    const hyphenated = /\b(?:Diere|Dierehospitaal|Dieretuin|Gaste|Gids|Gloei|Gunsteling|Skou|sone|klank|kermis|gebou|skoolreis|les|doelwit|kos|dier|pion|Bonus)-[a-zë]+/i;
+    const bad = ui.filter(([, v]) => hyphenated.test(v.af)).map(([k]) => k);
+    expect(bad).toEqual([]);
+  });
+});
+
 describe('the spoken text (SAY)', () => {
   it('has no leading, trailing or doubled spaces', () => {
     for (const [k, v] of say) for (const s of both(v)) {

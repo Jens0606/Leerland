@@ -22,6 +22,6 @@ export const B2_UI = {
   wrBought: P('Gekoop!', 'Bought!'),
   wrPoor: P('Nie genoeg dollars nie.', 'Not enough dollars.'),
   wrTrophy: P('Wen die trofee: {name}', 'Win the trophy: {name}'),
-  wrGoals: P('Wen {n} doelwit-trofeë', 'Win {n} goal trophies'),
+  wrGoals: P('Wen {n} doelwittrofeë', 'Win {n} goal trophies'),
   wrCount: P('{n} van {all} klere', '{n} of {all} garments'),
 } satisfies Record<string, Pair>;

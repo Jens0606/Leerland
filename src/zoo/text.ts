@@ -474,7 +474,7 @@ export type ZooSayKey = keyof typeof ZOO_SAY;
 
 /** Words for grown-ups (the parents' area and the test tools): shown, never spoken. */
 export const ZOO_UI = {
-  testZooDollars: P('Dieretuin-dollars', 'Zoo dollars'),
+  testZooDollars: P('Dieretuindollars', 'Zoo dollars'),
   reportZoo: P('Dieretuin', 'Zoo'),
   reportZooLine: P('{stars} sterre, {species} soorte diere, {guests} gaste', '{stars} stars, {species} kinds of animals, {guests} guests'),
   reportZooNone: P('Nog nie begin nie', 'Not started yet'),
