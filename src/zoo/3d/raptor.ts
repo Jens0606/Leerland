@@ -13,7 +13,7 @@ interface RapO {
   tilt: number;       // 0 horizontal .. 1 upright
   body: number;       // breast radius share of L
   head: number; beak: number; neck: number; tail: number; wing: number;
-  tufts?: boolean; ruff?: boolean; crest?: boolean; feathered?: boolean; bare?: boolean;
+  white?: boolean; whiteBreast?: boolean; tufts?: boolean; ruff?: boolean; crest?: boolean; feathered?: boolean; bare?: boolean;
 }
 
 export function raptor(o: RapO): (b: B, p: Pose, L: number) => void {
@@ -31,7 +31,7 @@ export function raptor(o: RapO): (b: B, p: Pose, L: number) => void {
     const chest: V3 = [L * 0.04 + up * 0, y0 + L * (0.14 + up * 0.28) + R * 0.4, 0];
     // body and the pale breast
     b.ell(rump, chest, R * 0.95, R, Mat.Body, R * 0.5);
-    b.ell(add(rump, [L * 0.04, R * 0.15, 0]), add(chest, [L * 0.02, -R * 0.1, 0]), R * 0.82, R * 0.85, Mat.Alt, R * 0.5);
+    b.ell(add(rump, [L * 0.04, R * 0.15, 0]), add(chest, [L * 0.02, -R * 0.1, 0]), R * 0.82, R * 0.85, o.white && !o.whiteBreast ? Mat.Body : Mat.Alt, R * 0.5);
     // trousers and legs
     const fl = o.feathered;
     for (const z of [1, -1]) {
@@ -59,7 +59,7 @@ export function raptor(o: RapO): (b: B, p: Pose, L: number) => void {
       b.cap(add(tip, [wl * 0.1, R * 0.4, 0]), add(tip, [-wl * 0.2, -R * 0.1, 0]), R * 0.16, R * 0.06, Mat.Dark, 0.1);   // the primaries
     }
     const tl = o.tail * L;
-    b.ell(add(rump, [-L * 0.03, -R * 0.1, 0]), [rump[0] - tl, rump[1] - tl * 0.55 * (1 - up * 0.3) - R * 0.1, 0], R * 0.38, R * 0.1, Mat.Accent, R * 0.1);
+    b.ell(add(rump, [-L * 0.03, -R * 0.1, 0]), [rump[0] - tl, rump[1] - tl * 0.55 * (1 - up * 0.3) - R * 0.1, 0], R * 0.38, R * 0.1, o.white ? Mat.Alt : Mat.Accent, R * 0.1);
     // neck and head
     const hr = o.head * L;
     const lowered = eat ? 1 : 0;
@@ -70,7 +70,7 @@ export function raptor(o: RapO): (b: B, p: Pose, L: number) => void {
     const nk = spline([base, [base[0] + nl * 0.1, base[1] + nl * 0.5, 0], [Hc[0] - hr * 0.4, Hc[1] - hr * 0.7, 0]], 3);
     for (let i = 0; i < nk.length - 1; i++) {
       const bare = o.kind === 'vulture';
-      b.cap(nk[i], nk[i + 1], lerp(R * 0.7, hr * (bare ? 0.35 : 0.65), i / nk.length), lerp(R * 0.7, hr * (bare ? 0.35 : 0.65), (i + 1) / nk.length), bare && i > 0 ? Mat.Flesh : Mat.Body, R * 0.2);
+      b.cap(nk[i], nk[i + 1], lerp(R * 0.7, hr * (bare ? 0.35 : 0.65), i / nk.length), lerp(R * 0.7, hr * (bare ? 0.35 : 0.65), (i + 1) / nk.length), bare && i > 0 ? Mat.Flesh : o.white ? Mat.Alt : Mat.Body, R * 0.2);
     }
     const fr = frame(Hc, turn * 0.8, (o.kind === 'owl' ? 0 : -0.25) - lowered * 0.5);
     const hp = fr.hp;
@@ -85,12 +85,12 @@ export function raptor(o: RapO): (b: B, p: Pose, L: number) => void {
       }
       b.cap(hp(hr * 0.95, -hr * 0.12, 0), hp(hr * 1.25, -hr * 0.3, 0), hr * 0.13, hr * 0.05, Mat.Dark, hr * 0.03);
     } else {
-      b.ell(hp(-hr * 0.8, 0, 0), hp(hr * 0.5, -hr * 0.05, 0), hr * 0.62, hr * (o.kind === 'vulture' ? 0.5 : 0.58), o.kind === 'vulture' ? Mat.Flesh : Mat.Body, hr * 0.3);
+      b.ell(hp(-hr * 0.8, 0, 0), hp(hr * 0.5, -hr * 0.05, 0), hr * 0.62, hr * (o.kind === 'vulture' ? 0.5 : 0.58), o.kind === 'vulture' ? Mat.Flesh : o.white ? Mat.Alt : Mat.Body, hr * 0.3);
       const bl = o.beak * L;
       b.cap(hp(hr * 0.3, -hr * 0.05, 0), hp(hr * 0.3 + bl, -hr * 0.05, 0), hr * 0.5, hr * 0.32, Mat.Flesh, hr * 0.1);                  // the cere
       b.cap(hp(hr * 0.3 + bl, -hr * 0.05, 0), hp(hr * 0.35 + bl * 1.65, -hr * 0.5, 0), hr * 0.3, hr * 0.06, Mat.Bone, hr * 0.05);       // the hooked tip
       b.cap(hp(hr * 0.3, -hr * 0.4, 0), hp(hr * 0.3 + bl * 1.3, -hr * 0.4, 0), hr * 0.22, hr * 0.08, Mat.Bone, hr * 0.04);
-      if (o.kind === 'eagle') b.cap(hp(hr * 0.2, hr * 0.38, -hr * 0.55), hp(hr * 0.2, hr * 0.38, hr * 0.55), hr * 0.2, hr * 0.2, Mat.Body, hr * 0.1);   // the brow
+      if (o.kind === 'eagle') b.cap(hp(hr * 0.2, hr * 0.38, -hr * 0.55), hp(hr * 0.2, hr * 0.38, hr * 0.55), hr * 0.2, hr * 0.2, o.white ? Mat.Alt : Mat.Body, hr * 0.1);   // the brow
       for (const z of [1, -1]) eye(hr * 0.35, hr * 0.12, z * hr * 0.5, hr * 0.17);
       if (o.ruff) b.ell(add(base, [-L * 0.02, R * 0.1, 0]), add(base, [L * 0.04, R * 0.2, 0]), R * 0.95, R * 0.55, Mat.Alt, R * 0.4);
       if (o.crest) for (let i = -2; i <= 2; i++) b.cap(hp(-hr * 0.5, hr * 0.4, i * hr * 0.1), hp(-hr * 1.2, hr * 1.3, i * hr * 0.22), hr * 0.1, 0.1, Mat.Body, 0.05);
@@ -100,8 +100,8 @@ export function raptor(o: RapO): (b: B, p: Pose, L: number) => void {
 
 Object.assign(SHOW, {
   'golden-eagle': raptor({ kind: 'eagle', tilt: 0.6, body: 0.13, head: 0.09, beak: 0.07, neck: 0.07, tail: 0.3, wing: 0.42 }),
-  'bald-eagle': raptor({ kind: 'eagle', tilt: 0.6, body: 0.13, head: 0.095, beak: 0.08, neck: 0.07, tail: 0.28, wing: 0.42 }),
-  'african-fish-eagle': raptor({ kind: 'eagle', tilt: 0.65, body: 0.12, head: 0.09, beak: 0.07, neck: 0.06, tail: 0.24, wing: 0.38 }),
+  'bald-eagle': raptor({ white: true, kind: 'eagle', tilt: 0.6, body: 0.13, head: 0.095, beak: 0.08, neck: 0.07, tail: 0.28, wing: 0.42 }),
+  'african-fish-eagle': raptor({ white: true, whiteBreast: true, kind: 'eagle', tilt: 0.65, body: 0.12, head: 0.09, beak: 0.07, neck: 0.06, tail: 0.24, wing: 0.38 }),
   'harpy-eagle': raptor({ kind: 'eagle', tilt: 0.75, body: 0.14, head: 0.105, beak: 0.07, neck: 0.06, tail: 0.34, wing: 0.38, crest: true, feathered: true }),
   'cape-vulture': raptor({ kind: 'vulture', tilt: 0.6, body: 0.14, head: 0.075, beak: 0.07, neck: 0.1, tail: 0.2, wing: 0.38, ruff: true }),
   'bearded-vulture': raptor({ kind: 'vulture', tilt: 0.55, body: 0.12, head: 0.08, beak: 0.06, neck: 0.07, tail: 0.34, wing: 0.42 }),
