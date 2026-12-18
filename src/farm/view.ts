@@ -415,10 +415,9 @@ export async function farmScreen(): Promise<Screen> {
     ghost: HTMLElement;
     lastX: number;
     lastY: number;
-    /** how far the brush has gone over each animal, and what was already done to each one in this stroke */
-    rub: Map<number, number>;
+    /** how far the brush has gone over each animal, how often it turned (a rub goes to and fro; passing over is not a rub), the way it went last */
+    rub: Map<number, { dist: number; turns: number; dir: number; spark: number }>;
     done: Set<number>;
-    sparkle: number;
   }
   let held: 'can' | 'brush' | null = null;
   let careDrag: CareDrag | null = null;
@@ -523,7 +522,7 @@ export async function farmScreen(): Promise<Screen> {
     ghost.style.left = `${x}px`;
     ghost.style.top = `${y}px`;
     flyLayer.append(ghost);
-    careDrag = { tool, pointerId, source, ghost, lastX: x, lastY: y, rub: new Map(), done: new Set(), sparkle: 0 };
+    careDrag = { tool, pointerId, source, ghost, lastX: x, lastY: y, rub: new Map(), done: new Set() };
     sfx('tap');
     careMove(x, y);
   }
@@ -533,7 +532,8 @@ export async function farmScreen(): Promise<Screen> {
     if (!cd) return;
     cd.ghost.style.left = `${x}px`;
     cd.ghost.style.top = `${y}px`;
-    const dist = Math.hypot(x - cd.lastX, y - cd.lastY);
+    const mx = x - cd.lastX;
+    const dist = Math.hypot(mx, y - cd.lastY);
     cd.lastX = x;
     cd.lastY = y;
     const item = careTarget(x, y);
@@ -563,14 +563,18 @@ export async function farmScreen(): Promise<Screen> {
       bars();
     } else if (cd.tool === 'brush') {
       if (!item || !k?.eats) return;
-      const sum = (cd.rub.get(item.id) ?? 0) + dist;
-      cd.rub.set(item.id, sum);
+      const rub = cd.rub.get(item.id) ?? { dist: 0, turns: 0, dir: 0, spark: 0 };
+      cd.rub.set(item.id, rub);
       if (cd.done.has(item.id)) return;
-      if (sum - cd.sparkle > 28) {
-        cd.sparkle = sum;
+      rub.dist += dist;
+      const dir = Math.abs(mx) >= 3 ? Math.sign(mx) : 0;
+      if (dir !== 0 && rub.dir !== 0 && dir !== rub.dir) rub.turns++;
+      if (dir !== 0) rub.dir = dir;
+      if (rub.dist - rub.spark > 28) {
+        rub.spark = rub.dist;
         floatAt(item.x + 0.4, item.y + 0.3, undefined, 'sparkles');
       }
-      if (sum < 70) return;
+      if (rub.dist < 60 || rub.turns < 2) return;
       cd.done.add(item.id);
       const r = brush(farm, item.id, today(), Date.now());
       if (!r.ok) return;
@@ -2074,6 +2078,12 @@ export async function farmScreen(): Promise<Screen> {
     itemAt: (x: number, y: number) => itemAt(farm, x, y)?.id ?? null,
     roomOf: (id: number) => roomOf(farm.items.find((i) => i.id === id)!),
     save: () => save(),
+    /** (for the tests) what is under a page position */
+    hitAt: (x: number, y: number) => {
+      const r = canvas.getBoundingClientRect();
+      const hitAt = pick(scene, x - r.left, y - r.top);
+      return hitAt.type === 'item' ? { type: 'item', id: hitAt.id, kind: farm.items.find((i) => i.id === hitAt.id)?.kind } : hitAt;
+    },
     /** (for the tests) pretend it is another day: new tasks and the job of that day */
     setDay: (n: number | null) => {
       dayOverride = n;
