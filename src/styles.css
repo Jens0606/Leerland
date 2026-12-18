@@ -2761,7 +2761,7 @@ img.pic.deep-q-pic { width: clamp(4.5rem, 14vh, 8rem); height: clamp(4.5rem, 14v
 .swatch, .swatches .btn.swatch { min-height: 2.75rem; min-width: 2.75rem; }
 .slider { height: 2.75rem; }
 .screen.zoo .zoo-tool, .screen.zoo .btn.farm-tool.zoo-tool { min-width: 2.75rem; }
-.screen.zoo .zoo-banner .btn.pill.act, .screen.farm .farm-chip { min-height: 2.75rem; min-width: 2.75rem; }
+.screen.zoo .zoo-banner .btn.pill.act, .screen.farm .farm-chip, .screen.zoo .farm-chip { min-height: 2.75rem; min-width: 2.75rem; }
 .screen.zoo .zoo-tick-3d { min-width: 2.75rem; min-height: 2.75rem; }
 
 .streak-badge .streak-n { color: var(--sun-text); }
