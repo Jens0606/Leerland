@@ -8,6 +8,13 @@ export const B2_UI = {
   zooFlipHelp: P('Draai die dieretuin se beeld links en regs om.', 'Mirror the zoo view left to right.'),
   zooFlipOn: P('Die beeld is omgedraai.', 'The view is flipped.'),
   zooFlipOff: P('Die beeld is weer soos dit was.', 'The view is back to normal.'),
+  // turn view (four quarter turns): silent, like the flip
+  zooTurnLeft: P('Draai die dieretuin na links', 'Turn the zoo to the left'),
+  zooTurnRight: P('Draai die dieretuin na regs', 'Turn the zoo to the right'),
+  zooTurnView0: P('Voorkant', 'Front view'),
+  zooTurnView1: P('Regterkant', 'Right side'),
+  zooTurnView2: P('Agterkant', 'Back view'),
+  zooTurnView3: P('Linkerkant', 'Left side'),
   // the wardrobe
   wrWardrobe: P('Klerekas', 'Wardrobe'),
   wrOpen: P('Trek die meerkat aan', 'Dress the meerkat'),

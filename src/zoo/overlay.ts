@@ -12,6 +12,8 @@ import { ITEM } from './catalogue';
 import { speciesOf } from './data';
 import { busUntil, eggsOf, nowStamp } from './events';
 import { ENTRANCE } from './layout';
+import { rotPoint } from './turn';
+import { realOf } from './turn-zoo';
 import type { Scene } from './render';
 import { CENTRE } from './rescue';
 import { nameInSentence, sayingOf, sentenceText } from './talk';
@@ -38,18 +40,25 @@ export function extraDrawables(g: CanvasRenderingContext2D, s: Scene, v: View, h
   const { zoo } = s;
   const gate = ENTRANCE;
   const seen = (x: number, y: number): boolean => x >= v.x0 - 2 && x <= v.x1 + 2 && y >= v.y0 - 2 && y <= v.y1 + 2;
+  // (what stands by the gate, the eggs, the bus and the patient are worked out for the zoo as it is, then turned with it for the picture)
+  const K = s.turn ?? 0;
+  const rz = s.real ?? zoo;
+  const isoR = (x: number, y: number) => { const q = rotPoint(K, x, y); return toIso(q.x, q.y); };
+  const dR = (x: number, y: number): number => { const q = rotPoint(K, x, y); return q.x + q.y; };
+  const seenR = (x: number, y: number): boolean => { const q = rotPoint(K, x, y); return seen(q.x, q.y); };
+  const tileTopR = (x: number, y: number, z: number): [number, number] => { const q = isoR(x, y); return [q.x, q.y - z]; };
   // holidays
   const hol = s.holiday;
   if (hol && !s.far) {
     if (hol === 'christmas') {
-      out.push({ d: gate.x + 3.4 + gate.y - 0.6, f: () => { const c = toIso(gate.x + 3.4, gate.y - 0.6); drawXmasTree(g, c.x, c.y, 0.8, s.t); } });
-      out.push({ d: gate.x + gate.y + 2.2, f: () => drawLights(g, tileTop(gate.x - 1, gate.y + 0.2, 42), tileTop(gate.x + 2.2, gate.y + 0.2, 42), s.t, 9) });
+      out.push({ d: dR(gate.x + 3.4, gate.y - 0.6), f: () => { const c = isoR(gate.x + 3.4, gate.y - 0.6); drawXmasTree(g, c.x, c.y, 0.8, s.t); } });
+      out.push({ d: dR(gate.x + 1, gate.y + 1.2), f: () => drawLights(g, tileTopR(gate.x - 1, gate.y + 0.2, 42), tileTopR(gate.x + 2.2, gate.y + 0.2, 42), s.t, 9) });
       for (const it of zoo.items) {
         if (ITEM.get(it.kind)?.tag !== 'lamp' || !seen(it.x, it.y)) continue;
         out.push({ d: it.x + it.y + 1.2, f: () => { const [x, y] = tileTop(it.x + 0.5, it.y + 0.5, 30); drawLights(g, [x - 9, y + 6], [x + 9, y + 6], s.t + it.id, 4); } });
       }
     } else if (hol === 'heritage') {
-      for (const dx of [-1.4, 2.4]) out.push({ d: gate.x + dx + gate.y + 0.3, f: () => { const c = toIso(gate.x + dx, gate.y + 0.3); drawFlag(g, c.x, c.y, 0.9, s.t + dx); } });
+      for (const dx of [-1.4, 2.4]) out.push({ d: dR(gate.x + dx, gate.y + 0.3), f: () => { const c = isoR(gate.x + dx, gate.y + 0.3); drawFlag(g, c.x, c.y, 0.9, s.t + dx); } });
       let n = 0;
       for (const k of Object.keys(zoo.paths)) {
         if (++n % 5 !== 0 || n > 60) continue;
@@ -76,8 +85,8 @@ export function extraDrawables(g: CanvasRenderingContext2D, s: Scene, v: View, h
       const cols = ['#e8442a', '#f2b82a', '#3a78d8', '#3aa860', '#9a4ac8'];
       for (let i = 0; i < 5; i++) {
         const dx = -1.8 + i * 1.2;
-        out.push({ d: gate.x + dx + gate.y + 0.5, f: () => {
-          const [x, y] = tileTop(gate.x + dx, gate.y + 0.4, 0);
+        out.push({ d: dR(gate.x + dx, gate.y + 0.5), f: () => {
+          const [x, y] = tileTopR(gate.x + dx, gate.y + 0.4, 0);
           const sway = Math.sin(s.t * 1.6 + i) * 2;
           g.strokeStyle = 'rgba(60,60,60,0.6)';
           g.lineWidth = 0.8;
@@ -94,22 +103,22 @@ export function extraDrawables(g: CanvasRenderingContext2D, s: Scene, v: View, h
     }
   }
   // easter eggs
-  for (const e of eggsOf(zoo)) {
-    if (!seen(e.x, e.y)) continue;
-    out.push({ d: e.x + e.y, f: () => { const c = toIso(e.x, e.y); drawEgg(g, c.x, c.y, e.col, 1.15, s.t); } });
+  for (const e of eggsOf(rz)) {
+    if (!seenR(e.x, e.y)) continue;
+    out.push({ d: dR(e.x, e.y), f: () => { const c = isoR(e.x, e.y); drawEgg(g, c.x, c.y, e.col, 1.15, s.t); } });
   }
   // the school bus
-  if (busUntil(zoo) > nowStamp(zoo)) out.push({ d: gate.x + 3.6 + gate.y + 1.6, f: () => { const c = toIso(gate.x + 3.6, gate.y + 1.6); drawBus(g, c.x, c.y, 0.9, false, s.t); } });
+  if (busUntil(rz) > nowStamp(rz)) out.push({ d: dR(gate.x + 3.6, gate.y + 1.6), f: () => { const c = isoR(gate.x + 3.6, gate.y + 1.6); drawBus(g, c.x, c.y, 0.9, false, s.t); } });
   // the patient of the conservation centre rests in its pen
   const p = zoo.extra.patient;
   const sp = p ? speciesOf(p.sp) : undefined;
   if (p && sp) {
-    const centre = zoo.items.find((i) => i.kind === CENTRE);
+    const centre = rz.items.find((i) => i.kind === CENTRE);
     if (centre) {
       const px = centre.x + 3.2;
       const py = centre.y + 1.6;
-      out.push({ d: px + py + 0.2, f: () => {
-        const c = toIso(px, py);
+      out.push({ d: dR(px, py) + 0.2, f: () => {
+        const c = isoR(px, py);
         h.animal(sp, c.x, c.y, s.t, false);
         // a bandage, and the care meter
         g.strokeStyle = '#f4f4f0';
@@ -178,7 +187,7 @@ function drawRequests(g: CanvasRenderingContext2D, s: Scene, v: View): void {
   if (s.far) return;
   const k = Math.max(1, Math.min(2.4, 1.7 / s.cam.zoom));
   let n = 0;
-  for (const { id, req } of openRequests(s.zoo)) {
+  for (const { id, req } of openRequests(s.real ?? s.zoo)) {
     const p = s.zoo.visitors.find((o) => o.id === id);
     if (!p || p.x < v.x0 || p.x > v.x1 || p.y < v.y0 || p.y > v.y1 || n++ >= 6) continue;
     const c = toIso(p.x, p.y);
@@ -245,7 +254,7 @@ export function drawSpeech(g: CanvasRenderingContext2D, s: Scene, v: View): void
   if (s.far) return;
   const k = Math.max(1, Math.min(2.2, 1.5 / s.cam.zoom));
   for (const p of s.zoo.visitors) {
-    const say = sayingOf(p);
+    const say = sayingOf(realOf(p));
     if (!say || p.x < v.x0 || p.x > v.x1 || p.y < v.y0 || p.y > v.y1) continue;
     const c = toIso(p.x, p.y);
     const art = fromGuest(p.look);
