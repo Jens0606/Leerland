@@ -19,11 +19,16 @@ runs:
       id: clips
       uses: actions/cache/restore@v4
       with:
-        path: public/voice
+        path: |
+          public/voice
+          build/voice-meta
         # (nothing has this exact key: the newest saved clips are found by the start of the key.
-        #  A change of one story only makes that story's clips again: the rest is kept)
-        key: voice-v2-none-${{ github.run_id }}
+        #  scripts/make-voice.py keeps every clip whose phrase and way of making it are unchanged, so a change of
+        #  one phrase makes one clip. voice-v2- is the older cache without clip fingerprints: its packs are
+        #  adopted as they are when nothing in them changed, so the first run after the switch does not start over)
+        key: voice-v3-none-${{ github.run_id }}
         restore-keys: |
+          voice-v3-
           voice-v2-
     - name: Python for the speech engine
       uses: actions/setup-python@v5
@@ -39,11 +44,15 @@ runs:
         python -m pip install --quiet piper-tts==1.9.0 lameenc==1.9.0
         python scripts/make-voice.py
     - name: Keep the clips for the next run
-      if: always()
+      # only when this run made or recorded something: an unchanged voice is already in the cache (saving 1.3 GB again
+      # takes time and fills the 10 GB cache limit with copies)
+      if: always() && hashFiles('build/voice-changed') != ''
       uses: actions/cache/save@v4
       with:
-        path: public/voice
-        key: voice-v2-${{ hashFiles('build/phrases.json', 'scripts/make-voice.py', 'scripts/voice_overrides.py', 'scripts/pronunciations.json', 'voice-recordings/**') }}-${{ github.run_id }}-${{ github.run_attempt }}
+        path: |
+          public/voice
+          build/voice-meta
+        key: voice-v3-${{ hashFiles('build/phrases.json', 'scripts/make-voice.py', 'scripts/voice_overrides.py', 'scripts/pronunciations.json', 'voice-recordings/**') }}-${{ github.run_id }}-${{ github.run_attempt }}
     - name: Check that every phrase has a clip
       shell: bash
       run: |

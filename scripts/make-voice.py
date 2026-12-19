@@ -26,6 +26,7 @@ from piper_tts.download_voices import download_voice
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import voice_overrides as ov  # recordings and the pronunciation layer
+import voice_reuse as reuse  # clip-by-clip reuse of the last run's clips
 
 # The first voice in each list that can be downloaded is used.
 VOICES = {
@@ -42,9 +43,11 @@ BITRATE = 48  # kbit/s, mono
 # The Bible stories are hours of speech: a lower rate keeps the app a size that can be downloaded.
 PACK_BITRATE = 24
 
-root = Path(__file__).resolve().parent.parent
+root = Path(os.environ.get("VOICE_ROOT") or Path(__file__).resolve().parent.parent)  # (VOICE_ROOT: tests)
 models = root / "build" / "voices"
 out_dir = root / "public" / "voice"
+meta_dir = root / "build" / "voice-meta"  # clip fingerprints (kept in the cache next to public/voice, never shipped)
+changed_marker = root / "build" / "voice-changed"  # exists when this run made/adopted something worth saving to the cache
 
 
 def load_voice(lang: str) -> tuple[PiperVoice, str]:
@@ -183,6 +186,7 @@ def main() -> None:
     unfinished = 0
     phrases = json.loads((root / "build" / "phrases.json").read_text(encoding="utf-8"))
     out_dir.mkdir(parents=True, exist_ok=True)
+    changed_marker.unlink(missing_ok=True)
     problems = []
     voices = {}
     pron = ov.Pron()
@@ -203,27 +207,45 @@ def main() -> None:
         plans = [ov.plan_item(lang, it, pron, recs) for it in items]
         digest = hashlib.sha256(json.dumps([name, bitrate, items, [p["fingerprint"] for p in plans]], ensure_ascii=False,
                                            sort_keys=True).encode()).hexdigest()
+        fps = [reuse.clip_fingerprint(name, bitrate, items[n], plans[n]["fingerprint"]) for n in range(len(items))]
         done = target / f"{lang}.json"
         if done.exists() and (target / f"{lang}.bin").exists():
             try:
                 if json.loads(done.read_text(encoding="utf-8")).get("digest") == digest:
                     print(f"{pack_id}: kept ({len(items)} phrases)", flush=True)
+                    if not reuse.meta_path(meta_dir, pack, lang).exists():
+                        # a pack from before the clip fingerprints: they are recorded now, so the next change is incremental
+                        reuse.write_meta(meta_dir, pack, lang, {it["key"]: fps[n] for n, it in enumerate(items)})
+                        changed_marker.touch()
                     continue
             except ValueError:
                 pass
         if budget and time.time() - started > budget * 60:
             unfinished += 1
             continue
+        previous = reuse.Previous(target, meta_dir, pack, lang, name)
+        reused = 0
         print(f"{pack_id}: {len(items)} phrases with {name}", flush=True)
         blob = bytearray()
         index = {}
+        new_fps = {}
         seconds = 0.0
         for n, item in enumerate(items):
             plan = plans[n]
+            old = previous.get(item["key"], fps[n])
+            if old is not None:
+                mp3, ms = old
+                index[item["key"]] = [len(blob), len(mp3), ms]
+                new_fps[item["key"]] = fps[n]
+                blob += mp3
+                seconds += ms / 1000
+                reused += 1
+                continue
             if plan["source"] == "recording":
                 try:
                     mp3, ms = clip_from_recording(Path(plan["file"]), voice.config.sample_rate, bitrate)
                     index[item["key"]] = [len(blob), len(mp3), ms]
+                    new_fps[item["key"]] = fps[n]
                     blob += mp3
                     seconds += ms / 1000
                     print(f"  recording {Path(plan['file']).name} for {item['key']!r}: {ms} ms", flush=True)
@@ -245,6 +267,7 @@ def main() -> None:
                     problems.append(f"{lang}: the sound {item['key']} is too short to hear ({ms} ms)")
             mp3 = to_mp3(audio, rate, bitrate)
             index[item["key"]] = [len(blob), len(mp3), ms]
+            new_fps[item["key"]] = fps[n]
             blob += mp3
             seconds += ms / 1000
             if n % 100 == 99 and not pack:
@@ -254,7 +277,9 @@ def main() -> None:
             json.dumps({"voice": name, "digest": digest, "clips": index}, ensure_ascii=False, separators=(",", ":")),
             encoding="utf-8",
         )
-        print(f"{pack_id}: {len(index)} clips, {seconds / 60:.1f} minutes, {len(blob) / 1e6:.1f} MB", flush=True)
+        reuse.write_meta(meta_dir, pack, lang, new_fps)
+        changed_marker.touch()
+        print(f"{pack_id}: {len(index)} clips ({reused} reused, {len(index) - reused} made), {seconds / 60:.1f} minutes, {len(blob) / 1e6:.1f} MB", flush=True)
     if problems:
         print("\n".join(problems))
         sys.exit(1)

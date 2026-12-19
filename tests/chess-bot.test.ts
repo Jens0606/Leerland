@@ -1,46 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { BLACK, Game, Position, START_FEN, WHITE, uci } from '../src/games/chess/engine';
+import { Game, Position, START_FEN, uci } from '../src/games/chess/engine';
 import { BOT_LEVELS, chooseMove, levelOf, positionAfter, think } from '../src/games/chess/bot';
 import { chunkedMove } from '../src/games/chess/botClient';
 import { BOTS, botOf } from '../src/games/chess/botinfo';
 import { evaluate, mateIn, mateMoves } from '../src/games/chess/search';
 import { SAY, UI } from '../src/i18n';
-
-function lcg(seed: number): () => number {
-  let s = seed >>> 0;
-  return () => ((s = (Math.imul(s, 1664525) + 1013904223) >>> 0) / 4294967296);
-}
-
-/** Positions looked at, in place of time, so that the games are the same every time (a level gets more with the time it is allowed). */
-const tuneFor = (level: number) => ({ maxNodes: BOT_LEVELS[level - 1].ms * (level >= 7 ? 50 : 25), timeScale: 1000 });
-
-/** Plays a game between two levels; 1 when white wins, -1 when black wins, 0 for a draw (or too close to tell). */
-function play(white: number, black: number, seed: number, maxPlies = 90): number {
-  const rnd = lcg(seed);
-  const g = new Game();
-  for (let ply = 0; ply < maxPlies; ply++) {
-    const st = g.status();
-    if (st.state === 'checkmate') return st.winner;
-    if (st.state === 'draw') return 0;
-    const level = g.turn === WHITE ? white : black;
-    // (the first two moves of each side are random, so that the same two bots do not play the same game again)
-    const moves = g.pos.legalMoves();
-    const m = ply < 4 ? moves[Math.floor(rnd() * moves.length)] : chooseMove(g.pos.clone(), level, rnd, tuneFor(level));
-    g.play(m);
-  }
-  const d = g.pos.material(WHITE) - g.pos.material(BLACK);
-  return d >= 200 ? 1 : d <= -200 ? -1 : 0;
-}
-
-/** The score of the stronger level over a few games with colours swapped (win 1, draw 0, loss -1). */
-function match(strong: number, weak: number, seeds: number[]): number {
-  let net = 0;
-  for (const seed of seeds) {
-    net += play(strong, weak, seed);
-    net -= play(weak, strong, seed + 100);
-  }
-  return net;
-}
+import { lcg, tuneFor } from './chess-bot-helpers';
 
 describe('the bots: the eight levels', () => {
   it('has eight levels that look further ahead and think longer as they climb, within a tablet-friendly time', () => {
@@ -180,19 +145,3 @@ describe('the bots: how they play', () => {
     expect(positionAfter(START_FEN, ['e2e4', 'e2e4', 'd7d5']).fen().startsWith('rnbqkbnr/pppppppp/8/8/4P3')).toBe(true);
   });
 });
-
-describe('the bots: each level beats the one below it', () => {
-  // a few games each, colours swapped; the net score (wins minus losses) must be above nothing
-  it.each([[2, 1], [3, 2], [4, 3], [5, 4]])('level %i beats level %i', (hi, lo) => {
-    expect(match(hi, lo, [1, 2]), `${hi} v ${lo}`).toBeGreaterThan(0);
-  }, 120000);
-  it.each([[6, 5], [7, 6], [8, 7]])('level %i beats level %i', (hi, lo) => {
-    expect(match(hi, lo, [1, 2]), `${hi} v ${lo}`).toBeGreaterThan(0);
-  }, 300000);
-  it('level 8 beats level 1 and level 4 every time', () => {
-    expect(play(8, 1, 7)).toBe(1);
-    expect(play(1, 8, 8)).toBe(-1);
-    expect(play(8, 4, 3)).toBeGreaterThanOrEqual(0);
-  }, 120000);
-});
-

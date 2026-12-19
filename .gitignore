@@ -13,3 +13,5 @@ build
 *.jks
 .signing/
 __pycache__
+*.pid
+stopped.png
