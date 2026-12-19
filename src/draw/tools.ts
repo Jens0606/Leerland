@@ -85,6 +85,8 @@ export interface Toolbox {
   width: () => number;
   setCanUndo: (can: boolean) => void;
   setCanRedo: (can: boolean) => void;
+  /** lets go of what the box holds on the page (call when the screen is left) */
+  dispose: () => void;
 }
 
 const label = (k: string): string => ui(`kind_${k}` as never);
@@ -391,6 +393,7 @@ export function toolbox(o: ToolOptions): Toolbox {
     right,
     foot,
     state,
+    dispose: () => document.removeEventListener('pointerdown', outside),
     width: () => sizes[state.size] * KINDS[state.kind].w,
     setCanUndo: (can) => {
       undo.disabled = !can;

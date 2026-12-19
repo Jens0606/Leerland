@@ -167,7 +167,7 @@ export async function colourScreen(args: string[]): Promise<Screen> {
     topBar({ title: t('gameColour'), say: [t('gameColour')], right: [nextButton] }),
     studio(box, [h('div', { class: 'sq-slot' }, stage)]),
   );
-  return { el, dispose: () => (view.stop(), page.dispose()) };
+  return { el, dispose: () => (view.stop(), page.dispose(), box.dispose()) };
 }
 
 // ---------- free drawing ----------
@@ -209,7 +209,7 @@ export function sketchScreen(): Screen {
     topBar({ title: t('gameSketch'), say: [t('gameSketch')], right: [playerChip()] }),
     studio(box, [h('div', { class: 'sq-slot' }, h('div', { class: 'easel-stage' }, stage))]),
   );
-  return { el, dispose: stop };
+  return { el, dispose: () => (stop(), box.dispose()) };
 }
 
 /** Lets a finger draw strokes on a layer; each stroke is one thing to undo. */
@@ -381,5 +381,5 @@ export function learnScreen(args: string[]): Screen {
   }
 
   paint();
-  return { el, dispose: stop };
+  return { el, dispose: () => (stop(), box.dispose()) };
 }
