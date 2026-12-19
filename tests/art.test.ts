@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { ARTS, ART_BY_ID, THEMES } from '../src/draw/art';
 import { LESSONS } from '../src/draw/lessons';
 import { ALL_PAGES } from '../src/content/colouring';
-import { detailedFirst, lessonsFor, simpleGroupFor } from '../src/draw/catalogue';
+import { lessonsFor } from '../src/draw/catalogue';
 
 const ARGS: Record<string, number> = { M: 2, L: 2, H: 1, V: 1, C: 6, S: 4, Q: 4, T: 2, A: 7, Z: 0 };
 
@@ -85,12 +85,5 @@ describe('what each age is offered', () => {
     expect(lessonsFor('boy', '4-5').filter((l) => l.level === 4)).toHaveLength(ARTS.length);
     expect(lessonsFor(undefined, '2-3').some((l) => l.level === 4)).toBe(true);
     expect(lessonsFor(undefined, '2-3').some((l) => l.level === 1)).toBe(true);
-  });
-  it('keeps the dull groups of simple pictures from the older children', () => {
-    expect(simpleGroupFor('sport', '1')).toBe(true);
-    expect(simpleGroupFor('sport', '2-3')).toBe(false);
-    expect(simpleGroupFor('wild', '4-5')).toBe(true);
-    expect(detailedFirst('1')).toBe(false);
-    expect(detailedFirst('2-3')).toBe(true);
   });
 });
