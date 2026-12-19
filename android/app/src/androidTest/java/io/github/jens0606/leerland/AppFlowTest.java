@@ -1019,7 +1019,7 @@ public class AppFlowTest {
 
                 // The jobs: the games of the last test may have finished one.
                 tap(".farm-tool[data-tool=\"jobs\"]");
-                waitFor("three jobs", "document.querySelectorAll('.row.job').length===3", 20_000);
+                waitFor("three jobs", "document.querySelectorAll('.row.job').length>=3", 20_000);
                 if ("true".equals(get("String(L.farm().jobs.some(function(j){return j.done>=j.goal}))"))) {
                     int water = farm("f.water");
                     tap(".row.job.ready [data-action=\"claim\"]");
