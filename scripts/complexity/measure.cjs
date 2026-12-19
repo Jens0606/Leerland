@@ -35,6 +35,17 @@ const only = process.env.ONLY ? new Set(process.env.ONLY.split(',')) : null;
     return r;
   }, [only ? [...only] : null, px]);
   res.arts = arts;
+  res.lessons = await page.evaluate(async (px) => {
+    const r = {};
+    for (const a of CX.LESSONS) {
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="${px}" height="${px}">${CX.lessonSvg(a)}</svg>`;
+      const img = new Image(); img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg); await img.decode();
+      const c = document.createElement('canvas'); c.width = c.height = px; const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(img, 0, 0, px, px);
+      const d = x.getImageData(0, 0, px, px);
+      r[a.id] = { regions: CX.labelLineArt(d.data, px, px, { speck: Math.round(CX.LINE_ART.speck * (px / 1536) ** 2) + 4 }).count, level: a.level, steps: a.steps.length };
+    }
+    return r;
+  }, px);
   if (!only) {
     const p2 = page;
     res.pics = {};

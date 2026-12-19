@@ -6,6 +6,7 @@
 import type { GradeBand } from '../levels';
 import { ARTS, ART_BY_ID, THEMES } from './art';
 import { LESSONS, type Lesson } from './lessons';
+import { COLOURING_MIN_REGIONS, REGIONS } from './complexity';
 
 export type Gender = 'girl' | 'boy' | 'other' | undefined;
 
@@ -30,14 +31,37 @@ export function lessonsFor(gender: Gender, age: GradeBand): Lesson[] {
   return ALL_LESSONS.filter((l) => levels.includes(l.level)).sort((a, b) => levels.indexOf(a.level) - levels.indexOf(b.level) || rank(a) - rank(b));
 }
 
-/** Do the detailed colouring pages come before the simple ones? (Only the youngest start with the simple ones.) */
-export const detailedFirst = (age: GradeBand): boolean => age !== '1';
+/** Does a detailed picture have enough closed areas to be a colouring page (see docs/colouring-complexity.md)? */
+export const isColourable = (l: Lesson): boolean => (REGIONS[l.id] ?? 0) >= COLOURING_MIN_REGIONS;
+
+export interface ColourTab {
+  id: string;
+  af: string;
+  en: string;
+  pic: string;
+  items: Lesson[];
+}
+
+/** A theme needs this many complex pictures to be a tab of its own; the few left over share one tab. */
+export const MIN_TAB = 4;
 
 /**
- * The groups of simple pictures that are still offered to the older children: animals, plants, sky and vehicles
- * have something to colour in. A ball, a tool or a musical note is just a blob, so the older ones do not get those.
+ * The tabs of the colouring list. Only complex pictures are offered, to every grade (Grade 1 too); the plain
+ * icons of the picture set and the simple lessons are not colouring pages. A theme with too few complex pictures
+ * left gives them to the last tab, "More pictures".
  */
-const OLDER_SIMPLE = new Set(['wild', 'farm', 'birds', 'sea', 'flowers', 'fairy', 'space', 'cars', 'go']);
-export const simpleGroupFor = (id: string, age: GradeBand): boolean => age === '1' || OLDER_SIMPLE.has(id);
-/** Are the detailed colouring pages shown at all (all the grades get them now: there is no age level under Grade 1)? */
-export const detailedShown = (_age: GradeBand): boolean => true;
+export function colouringTabs(): ColourTab[] {
+  const tabs: ColourTab[] = [];
+  const rest: Lesson[] = [];
+  for (const t of THEMES) {
+    const items = t.items.filter(isColourable);
+    if (items.length >= MIN_TAB) tabs.push({ ...t, items });
+    else rest.push(...items);
+  }
+  if (rest.length) tabs.push({ id: 'more', af: 'Nog mooi prente', en: 'More pictures', pic: 'framed-picture', items: rest });
+  return tabs;
+}
+
+/** The colouring pages of the whole catalogue, in tab order. */
+export const COLOURING_PAGES = (): Lesson[] => colouringTabs().flatMap((t) => t.items);
+
