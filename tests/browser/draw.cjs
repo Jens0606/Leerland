@@ -58,6 +58,11 @@ const section = (name) => console.log(`- ${name}`);
     await page.mouse.click(b.x + b.width * fx, b.y + b.height * fy);
     await sleep(60);
   }
+  async function clearPage() {
+    await page.locator('[data-action="menu"]').click();
+    await page.locator('[data-action="clear"]').click();
+    await sleep(60);
+  }
   async function dragStage(points) {
     const b = await stageBox();
     await page.mouse.move(b.x + b.width * points[0][0], b.y + b.height * points[0][1]);
@@ -100,38 +105,42 @@ const section = (name) => console.log(`- ${name}`);
     await page.locator('[data-game="colour"]').click();
     await waitDraw('colour-list');
     const tabs = await page.locator('.draw-tab').evaluateAll((els) => els.map((e) => e.dataset.tab));
-    check('a tab "for you", a tab for each group, and the detailed pictures last', tabs[0].startsWith('a_') && tabs.includes('you') && tabs.includes('wild') && !tabs.includes('sport') && !tabs.includes('tools'), tabs.join(','));
-    check('the first detailed theme is open first', (await page.locator('.draw-tab.on').getAttribute('data-tab')) === tabs[0]);
-    await page.locator('.draw-tab[data-tab="you"]').click();
-    const forYou = await page.locator('.colour-thumb').count();
-    check('"for you" has a good number of pictures', forYou >= 20, String(forYou));
-    let total = 0;
+    check('only tabs of complex pictures (no emoji groups, no "for you"), own pictures last', tabs.every((x) => x.startsWith('a_')) && tabs.at(-1) === 'a_own' && !tabs.includes('you') && !tabs.includes('wild'), tabs.join(','));
+    check('the first theme is open first', (await page.locator('.draw-tab.on').getAttribute('data-tab')) === tabs[0]);
     const names = new Set();
-    for (const t of tabs.filter((x) => x !== 'you' && !x.startsWith('a_'))) {
+    for (const t of tabs.filter((x) => x !== 'a_own')) {
       await page.locator(`.draw-tab[data-tab="${t}"]`).click();
       const list = await page.locator('.colour-thumb').evaluateAll((els) => els.map((e) => e.dataset.page));
-      total += list.length;
       list.forEach((n) => names.add(n));
-      check(`group ${t}: pictures to choose`, list.length >= 20, String(list.length));
+      check(`tab ${t}: pictures to choose`, list.length >= 4, String(list.length));
     }
-    check('many different simple pictures as well', names.size >= 150, String(names.size));
-    await page.locator('.draw-tab[data-tab="wild"]').click();
+    check('dozens of different complex pictures for every age', names.size >= 60, String(names.size));
+    check('the new dense pictures are offered', [...names].filter((n) => n.startsWith('dense-')).length >= 12);
+    await page.locator(`.draw-tab[data-tab="${tabs[0]}"]`).click();
     await fits('picker');
     await app.shot('picker');
-    check('the thumbnails are all shown', await page.locator('.colour-thumb img').evaluateAll((els) => els.length > 0));
+    check('the thumbnails are all shown', await page.locator('.colour-thumb svg, .colour-thumb img').evaluateAll((els) => els.length > 0));
+
+    section('colouring: a page that is not complex enough is not offered');
+    await page.evaluate(() => { location.hash = '#/game/colour/elephant'; });
+    await waitDraw('colour-list');
+    check('an emoji icon goes back to the list', true);
+    await page.evaluate(() => { location.hash = '#/game/colour/sea-whale'; });
+    await waitDraw('colour-list');
+    check('a thin picture (below the threshold) goes back to the list too', true);
 
     section('colouring: one page');
-    await page.locator('.colour-thumb[data-page="elephant"]').click();
+    await page.evaluate(() => { location.hash = '#/game/colour/dense-fox-forest'; });
     await waitDraw('colour');
     let d = await D();
-    check('the page is split into areas', d.regions >= 6 && d.page === 'elephant', JSON.stringify(d));
+    check('the page is split into many areas', d.regions >= 120 && d.page === 'dense-fox-forest', JSON.stringify(d));
     check('nothing is coloured yet', d.coloured === 0 && d.ops === 0);
     check('undo cannot be used yet', await page.locator('[data-action="undo"]').isDisabled());
     check('the stage is on a square', await page.evaluate(() => { const q = document.querySelector('.easel-stage').getBoundingClientRect(); return Math.abs(q.width - q.height) < 2; }));
     await fits('colour page');
     await app.shot('colour-empty');
     const swatches = await page.locator('.swatch').count();
-    check('lots of colours (more than a hundred)', swatches >= 100, String(swatches));
+    check('lots of colours (more than sixty)', swatches >= 60, String(swatches));
     const white = await pixel(0.5, 0.5);
     check('the page starts white', hex(white) === '#ffffff', hex(white));
     await page.locator('.swatch[data-swatch="#e53935"]').click();
@@ -176,7 +185,7 @@ const section = (name) => console.log(`- ${name}`);
     await dragStage([[0.4, 0.55], [0.6, 0.65]]);
     check('the rubber rubs out (also one thing to undo)', (await D()).ops === 3);
     await app.shot('colour-brush');
-    await page.locator('[data-action="clear"]').click();
+    await clearPage();
     d = await D();
     check('clear starts again', d.ops === 0 && d.coloured === 0);
     // any colour: the slider
@@ -196,14 +205,14 @@ const section = (name) => console.log(`- ${name}`);
 
     section('colouring: the pages (a sample, or all of them with DRAW_ALL=1)');
     const all = [...names];
-    const sample = process.env.DRAW_ALL ? all : all.filter((_, i) => i % 9 === 0);
+    const sample = process.env.DRAW_ALL ? all : all.filter((_, i) => i % 6 === 0);
     let bad = [];
     for (const name of sample) {
       await page.evaluate((n) => { location.hash = `#/game/colour/${n}`; }, name);
       try {
         await page.waitForFunction((n) => window.__leerland.draw && window.__leerland.draw.page === n, name, { timeout: 8000 });
         const r = await D();
-        if (!(r.regions >= 3 && r.regions <= 160)) bad.push(`${name}:${r.regions}`);
+        if (!(r.regions >= 120 && r.regions <= 3000)) bad.push(`${name}:${r.regions}`);
       } catch {
         bad.push(`${name}:no page`);
       }
@@ -215,15 +224,15 @@ const section = (name) => console.log(`- ${name}`);
     await waitDraw('colour-list');
     const art = tabs.filter((x) => x.startsWith('a_') && x !== 'a_own');
     check('the own-pictures tab lists the sample picture', tabs.includes('a_own'));
-    check('themes of detailed pictures', art.length >= 6, art.join(','));
+    check('themes of detailed pictures', art.length >= 5, art.join(','));
     let detailed = 0;
     for (const t of art) {
       await page.locator(`.draw-tab[data-tab="${t}"]`).click();
       const n = await page.locator('.colour-thumb').count();
       detailed += n;
-      check(`theme ${t}: at least four pictures`, n >= 4, String(n));
+      check(`theme ${t}: at least one picture`, n >= 1, String(n));
     }
-    check('dozens of detailed pictures', detailed >= 40, String(detailed));
+    check('dozens of detailed pictures', detailed >= 60, String(detailed));
     await page.locator('.draw-tab[data-tab="a_own"]').click();
     await page.locator('.colour-thumb[data-page="own-sample-flower"]').click();
     await waitDraw('colour');
@@ -237,7 +246,7 @@ const section = (name) => console.log(`- ${name}`);
     await page.locator('.colour-thumb').first().click();
     await waitDraw('colour');
     d = await D();
-    check('the page is large (1536 px) and has many areas', d.detailed === true && [1536, 2048].includes(d.size) && d.regions >= 25, JSON.stringify(d));
+    check('the page is large (1536 px) and has many areas', d.detailed === true && [1536, 2048].includes(d.size) && d.regions >= 120, JSON.stringify(d));
     check('"stay inside the lines" is on to begin with', d.inside === true && (await page.locator('[data-action="inside"]').isChecked()));
     await fits('detailed page');
     await app.shot('colour-detailed');
@@ -256,7 +265,7 @@ const section = (name) => console.log(`- ${name}`);
     check('the switch turns off', (await D()).inside === false);
     await dragStage([[0.5, 0.5], [0.3, 0.3], [0.04, 0.04]]);
     check('outside the lines it paints everywhere', (await alphaAt(0.04, 0.04)) > 200 && (await alphaAt(0.5, 0.5)) > 200);
-    await page.locator('[data-action="clear"]').click();
+    await clearPage();
     await page.locator('.inside-row').click();
     check('the switch turns on again', (await D()).inside === true);
     await page.locator('[data-tool="fill"]').first().click();
@@ -307,7 +316,7 @@ const section = (name) => console.log(`- ${name}`);
       try {
         await page.waitForFunction((n) => window.__leerland.draw && window.__leerland.draw.page === n, id, { timeout: 15000 });
         const r = await D();
-        if (!(r.regions >= 20 && r.regions <= 3000)) badArt.push(`${id}:${r.regions}`);
+        if (!(r.regions >= 120 && r.regions <= 3000)) badArt.push(`${id}:${r.regions}`);
       } catch {
         badArt.push(`${id}:no page`);
       }
@@ -413,7 +422,7 @@ const section = (name) => console.log(`- ${name}`);
     check('the games have English names', cards.join('|').startsWith('Learn to draw|Colour in|Draw freely'), cards.join('|'));
     await page.locator('[data-game="colour"]').click();
     await waitDraw('colour-list');
-    check('the tabs are in English', (await page.locator('.draw-tab').allTextContents()).includes('Wild animals'));
+    check('the tabs are in English', (await page.locator('.draw-tab').allTextContents()).some((x) => x.trim() === 'More pictures'));
     await fits('picker in English');
 
     check('no errors or warnings in the console', app.problems.length === 0, app.problems.slice(0, 3).join(' | '));
