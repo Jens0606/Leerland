@@ -22,80 +22,93 @@ it rewrites `src/draw/complexity.ts` (the numbers the app uses) and this file.
 
 * The most complex icon of the picture set has 111 areas ("night-with-stars"); only 4 icons reach 100, and 0 reach 120. The typical icon has 14.
 * The simple lessons (levels 1–3) have at most 12 areas.
-* The detailed pictures run from 33 to 2099 areas. The reference screenshot the parent sent (a whale with waves, fish, seaweed and shells) scores about 185 with the same counter (a one-off measurement of a JPEG, so approximate).
+* The detailed pictures run from 33 to 2092 areas. The reference screenshot the parent sent (a whale with waves, fish, seaweed and shells) scores about 185 with the same counter (a one-off measurement of a JPEG, so approximate).
 * 120 lies above every icon and below the reference, so every offered page is at least about two thirds as busy as the reference page; below it a page is a drawing of one thing
   with a few shapes (a plain dolphin, a lion's silhouette with a mane), above it there is a scene or an ornamented animal.
 
-Result: **131 of 157 detailed pictures are offered** (26 are hidden from colouring), **0 of 1002 icons**
+Result: **143 of 169 detailed pictures are offered** (26 are hidden from colouring), **0 of 1002 icons**
 and none of the simple lessons. The test `tests/colouring-complexity.test.ts` keeps this true.
 
-Distribution of areas — detailed pictures: 0–9: 0 · 10–19: 0 · 20–39: 1 · 40–59: 1 · 60–79: 6 · 80–99: 14 · 100–119: 4 · 120–159: 14 · 160–239: 26 · 240–399: 45 · 400–…: 46
+Distribution of areas — detailed pictures: 0–9: 0 · 10–19: 0 · 20–39: 1 · 40–59: 1 · 60–79: 6 · 80–99: 14 · 100–119: 4 · 120–159: 14 · 160–239: 27 · 240–399: 44 · 400–…: 58
 
 Distribution — icons: 0–9: 301 · 10–19: 352 · 20–39: 267 · 40–59: 56 · 60–79: 17 · 80–99: 5 · 100–119: 4 · 120–159: 0 · 160–239: 0 · 240–399: 0 · 400–…: 0
 
 Distribution — simple lessons (levels 1–3): 0–9: 33 · 10–19: 3 · 20–39: 0 · 40–59: 0 · 60–79: 0 · 80–99: 0 · 100–119: 0 · 120–159: 0 · 160–239: 0 · 240–399: 0 · 400–…: 0
 
-## Detailed pictures (157), most complex first
+## Detailed pictures (169), most complex first
 
 | picture | theme | areas | offered for colouring |
 | --- | --- | ---: | --- |
-| m2-owls | patterns | 2099 | yes |
-| c2-oldtown | buildings | 1831 | yes |
-| c2-iso | buildings | 1672 | yes |
-| c2-bakery | buildings | 1464 | yes |
-| c2-canal | buildings | 1391 | yes |
-| c2-castle | buildings | 1346 | yes |
-| z2-owl | patterns | 1216 | yes |
-| m2-fruit | festive | 1187 | yes |
-| m2-steam-octopus | patterns | 977 | yes |
-| c2-pagoda | buildings | 917 | yes |
-| m2-mushrooms | patterns | 837 | yes |
-| m2-coach | festive | 818 | yes |
-| v2-galleon | vehicles | 812 | yes |
-| v2-regatta | vehicles | 807 | yes |
-| v2-vintage-car | vehicles | 801 | yes |
-| v2-truck | vehicles | 760 | yes |
-| c2-lighthouse | buildings | 735 | yes |
-| m2-square | mandala | 719 | yes |
+| m2-owls | patterns | 2092 | yes |
+| c2-oldtown | buildings | 1801 | yes |
+| c2-iso | buildings | 1670 | yes |
+| c2-bakery | buildings | 1455 | yes |
+| c2-canal | buildings | 1376 | yes |
+| c2-castle | buildings | 1347 | yes |
+| z2-owl | patterns | 1231 | yes |
+| m2-fruit | festive | 1191 | yes |
+| m2-steam-octopus | patterns | 979 | yes |
+| c2-pagoda | buildings | 919 | yes |
+| m2-mushrooms | patterns | 839 | yes |
+| v2-galleon | vehicles | 818 | yes |
+| m2-coach | festive | 814 | yes |
+| v2-regatta | vehicles | 811 | yes |
+| v2-vintage-car | vehicles | 795 | yes |
+| m4-tractor | vehicles | 766 | yes |
+| v2-truck | vehicles | 753 | yes |
+| m2-dahlia | mandala | 736 | yes |
+| c2-lighthouse | buildings | 733 | yes |
+| m3-teapot | patterns | 713 | yes |
+| m2-sun | mandala | 697 | yes |
 | v2-tram | vehicles | 696 | yes |
+| m2-stars | mandala | 696 | yes |
+| m3-dragonfly | patterns | 690 | yes |
 | m2-eggs | festive | 670 | yes |
-| m2-rosette | mandala | 670 | yes |
-| z2-turtle | patterns | 666 | yes |
-| co-holland | countries | 640 | yes |
-| co-paris | countries | 626 | yes |
-| co-africa | countries | 621 | yes |
+| z2-turtle | patterns | 660 | yes |
+| co-holland | countries | 657 | yes |
+| m2-square | mandala | 644 | yes |
+| co-paris | countries | 639 | yes |
+| co-japan | countries | 638 | yes |
+| co-africa | countries | 636 | yes |
+| m4-balloons | vehicles | 628 | yes |
+| m3-peacock | patterns | 627 | yes |
 | m2-cupcakes | festive | 617 | yes |
-| m2-stars | mandala | 609 | yes |
-| m2-snow | mandala | 608 | yes |
-| co-japan | countries | 601 | yes |
+| m2-compass | mandala | 606 | yes |
+| m4-gingerbread | festive | 597 | yes |
+| m2-rosette | mandala | 590 | yes |
 | dense-castle-clouds | world | 582 | yes |
 | dense-butterfly-garden | meadow | 573 | yes |
 | dense-peacock | meadow | 568 | yes |
-| m2-bouquet | patterns | 568 | yes |
+| m2-bouquet | patterns | 565 | yes |
 | kids-picnic | kids | 561 | yes |
-| v2-race-car | vehicles | 551 | yes |
+| v2-race-car | vehicles | 545 | yes |
 | dino-dragon | dino | 538 | yes |
-| v2-loco | vehicles | 532 | yes |
-| m2-sun | mandala | 529 | yes |
-| m2-steam-crab | patterns | 521 | yes |
-| co-south-africa | countries | 480 | yes |
-| m2-planets | world | 468 | yes |
-| c2-cabin | buildings | 457 | yes |
-| co-britain | countries | 447 | yes |
+| v2-loco | vehicles | 529 | yes |
+| m2-steam-crab | patterns | 520 | yes |
+| co-south-africa | countries | 520 | yes |
+| m2-lotus | mandala | 519 | yes |
+| m2-snow | mandala | 486 | yes |
+| co-britain | countries | 475 | yes |
+| m2-planets | world | 470 | yes |
+| c2-cabin | buildings | 446 | yes |
 | nature-butterfly-garden | nature | 437 | yes |
 | fairy-knight-dragon-friends | fantasy2 | 429 | yes |
 | dense-elephant-ornate | savanna | 420 | yes |
+| m2-christmas | festive | 404 | yes |
+| m3-fishbowl | patterns | 402 | yes |
+| co-canada | countries | 402 | yes |
+| m2-lace | mandala | 397 | yes |
 | world-balloons-farm | world | 392 | yes |
+| m3-seahorse | patterns | 380 | yes |
 | m2-snowflakes | festive | 379 | yes |
 | nature-peacock-fan | nature | 377 | yes |
-| co-usa | countries | 375 | yes |
-| co-canada | countries | 369 | yes |
+| m2-bloom | mandala | 368 | yes |
 | m2-pumpkins | festive | 364 | yes |
 | dino-rexes | dino | 357 | yes |
 | nature-protea-sugarbirds | nature | 353 | yes |
 | cute-meerkats-kalahari | cute | 349 | yes |
-| m2-christmas | festive | 346 | yes |
 | building-church | buildings | 346 | yes |
+| co-usa | countries | 340 | yes |
 | dense-lion-flowers | savanna | 340 | yes |
 | dense-fox-forest | forest | 340 | yes |
 | fairy-princess-castle | fantasy2 | 339 | yes |
@@ -104,13 +117,11 @@ Distribution — simple lessons (levels 1–3): 0–9: 33 · 10–19: 3 · 20–
 | fantasy-trex | fantasy | 325 | yes |
 | cute-panda-stream | cute | 324 | yes |
 | building-castle | buildings | 324 | yes |
+| m2-cats | patterns | 322 | yes |
 | building-windmill | buildings | 321 | yes |
-| m2-cats | patterns | 320 | yes |
-| m2-lotus | mandala | 318 | yes |
 | nature-tortoise-rocks | nature | 316 | yes |
-| z2-butterfly | patterns | 313 | yes |
+| z2-butterfly | patterns | 316 | yes |
 | meadow-mother-nest | meadow | 311 | yes |
-| dense-jellyfish-garden | reef | 310 | yes |
 | nature-fox-forest | nature | 309 | yes |
 | cute-penguin-iceberg | cute | 303 | yes |
 | world-train-viaduct | world | 298 | yes |
@@ -138,6 +149,7 @@ Distribution — simple lessons (levels 1–3): 0–9: 33 · 10–19: 3 · 20–
 | fairy-mermaid-crown | fantasy2 | 226 | yes |
 | forest-bear | forest | 224 | yes |
 | building-pyramids | buildings | 222 | yes |
+| m4-clock | patterns | 221 | yes |
 | world-cape-town | world | 216 | yes |
 | cute-elephant-bath | cute | 212 | yes |
 | kids-kite-hill | kids | 207 | yes |

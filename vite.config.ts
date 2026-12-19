@@ -60,7 +60,7 @@ export default defineConfig(({ mode }) => {
           // main af/en packs are 100 MB each, plus one pack per Bible story and per lesson unit)
           // is NOT precached: it is kept by the runtime caches below, the first time it is heard.
           globPatterns: ['**/*.{js,css,html,svg,png,webmanifest,woff2,json,glb}'],
-          globIgnores: ['voice/**'],
+          globIgnores: ['voice/**', 'art-thumbs/**'],
           maximumFileSizeToCacheInBytes: 5_000_000,
           runtimeCaching: [
             // The main voice of each language (af.bin/en.bin + index): fetched whole by src/voice/player.ts

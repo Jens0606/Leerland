@@ -89,7 +89,22 @@ export function colourPicker(): Screen {
  * A small picture of a detailed drawing. The drawing itself (hundreds of lines) is put in only when the thumbnail comes near
  * the screen: a tab can hold dozens, and drawing them all at once took seconds on a slow tablet.
  */
-function thumbOf(l: Lesson, watch: IntersectionObserver | null): SVGSVGElement {
+function thumbOf(l: Lesson, watch: IntersectionObserver | null): SVGSVGElement | HTMLImageElement {
+  const box = l.size ?? 100;
+  // the big pictures have a small file made at build time (scripts/art-thumbs.ts): no lines to build here
+  if (box >= 300) {
+    const img = h('img', { class: 'pic art-thumb', src: `${BASE}art-thumbs/${l.id}.svg`, alt: '', draggable: 'false', loading: 'lazy' }) as HTMLImageElement;
+    // (no file, as in a dev server that did not run the asset step: draw it here, when it comes near the screen)
+    img.addEventListener('error', () => {
+      const art = thumbSvg(l, watch);
+      img.replaceWith(art);
+    }, { once: true });
+    return img;
+  }
+  return thumbSvg(l, watch);
+}
+
+function thumbSvg(l: Lesson, watch: IntersectionObserver | null): SVGSVGElement {
   const box = l.size ?? 100;
   const art = svg('svg', { viewBox: `0 0 ${box} ${box}`, class: 'pic art-thumb', 'aria-hidden': 'true' });
   const fill = (): void => {

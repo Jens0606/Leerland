@@ -133,6 +133,7 @@ const LET: Record<string, number[][][]> = {
 export function title(p: Pic, text: string, x: number, y: number, h: number, kind = 'hatch'): number {
   const k = h / 7;
   let cx = x;
+  let n = 0;
   for (const ch of text) {
     if (ch === ' ') { cx += 3 * k; continue; }
     const g = LET[ch];
@@ -140,8 +141,13 @@ export function title(p: Pic, text: string, x: number, y: number, h: number, kin
     const outs = g.map((pts) => poly(pts.map(([a, b]) => [cx + a * k, y + b * k] as [number, number])));
     const body = outs[0];
     const holes = outs.slice(1);
-    p.layer(body, [fill(body, kind as never, 3.4, 60, 0.4)], { w: 1.4 });
-    for (const h of holes) p.layer(h, [], { w: 1.2 });
+    // a shadow behind the letter, then the letter with a pattern of its own, then the holes
+    const sh = g.map((pts) => poly(pts.map(([a, b]) => [cx + a * k + 0.55 * k, y + b * k + 0.55 * k] as [number, number])))[0];
+    p.layer(sh, [], { w: 1 });
+    const kinds = [kind, 'dots', 'zig', 'cross', 'waves', 'chevron'];
+    const pat = kinds[n++ % kinds.length];
+    p.layer(body, [fill(body, pat as never, pat === 'dots' ? 3.6 : 3.4, 60, 0.4), nest(body, [0.0001], 0.1)].slice(0, 1), { w: 1.7 });
+    for (const h of holes) p.layer(h, [], { w: 1.3 });
     cx += 6.3 * k;
   }
   return cx - x;

@@ -20,6 +20,8 @@ import { SCENES_REEF } from './scenes-reef';
 import { SCENES_WORLD } from './scenes-world';
 import { DENSE } from './scenes-dense';
 import { MANDALAS2 } from './scenes-mandala2';
+import { MORE3 } from './scenes-more3';
+import { MORE4 } from './scenes-more4';
 import { VEHICLES2 } from './scenes-vehicles2';
 import { CITY2 } from './scenes-city2';
 import { ZEN } from './scenes-zen';
@@ -53,8 +55,8 @@ export const THEMES: Array<{ id: string; af: string; en: string; pic: string; it
   { id: 'kids', af: 'Kinders en troeteldiere', en: 'Children and pets', pic: 'girl', items: SCENES_KIDS.map(clean) },
   { id: 'fantasy2', af: 'Towerwêreld', en: 'Fairy-tale world', pic: 'unicorn', items: SCENES_FANTASY.map(clean) },
   { id: 'nature', af: 'Fyn natuur', en: 'Fine nature', pic: 'turtle', items: SCENES_NATURE.map(clean) },
-  { id: 'patterns', af: 'Patroonprente', en: 'Pattern pages', pic: 'owl', items: [...ZEN, ...PATTERNS2].map(clean) },
-  { id: 'festive', af: 'Fees en lekkers', en: 'Feasts and sweets', pic: 'cupcake', items: FESTIVE2.map(clean) },
+  { id: 'patterns', af: 'Patroonprente', en: 'Pattern pages', pic: 'owl', items: [...ZEN, ...PATTERNS2, ...MORE3, ...MORE4.filter((a) => a.id === 'm4-clock')].map(clean) },
+  { id: 'festive', af: 'Fees en lekkers', en: 'Feasts and sweets', pic: 'cupcake', items: [...FESTIVE2, ...MORE4.filter((a) => a.id === 'm4-gingerbread')].map(clean) },
   { id: 'countries', af: 'Lande-bladsye', en: 'Country pages', pic: 'world-map', items: COUNTRY.map(clean) },
   { id: 'cute', af: 'Oulike diere', en: 'Cute animals', pic: 'panda', items: SCENES_CUTE.map(clean) },
   { id: 'reef', af: 'Onder die see', en: 'Under the sea', pic: 'mermaid', items: [...SCENES_REEF, ...DENSE.reef].map(clean) },
@@ -65,7 +67,7 @@ export const THEMES: Array<{ id: string; af: string; en: string; pic: string; it
   { id: 'sea', af: 'Seediere', en: 'Sea animals', pic: 'dolphin', items: SEA.map(clean) },
   { id: 'pets', af: 'Plaas en troeteldiere', en: 'Farm and pets', pic: 'horse', items: PETS.map(clean) },
   { id: 'buildings', af: 'Geboue', en: 'Buildings', pic: 'castle', items: [...BUILDINGS, ...CITY2].map(clean) },
-  { id: 'vehicles', af: 'Voertuie', en: 'Vehicles', pic: 'locomotive', items: [...VEHICLES, ...VEHICLES2].map(clean) },
+  { id: 'vehicles', af: 'Voertuie', en: 'Vehicles', pic: 'locomotive', items: [...VEHICLES, ...VEHICLES2, ...MORE4.filter((a) => ['m4-balloons', 'm4-tractor'].includes(a.id))].map(clean) },
   { id: 'fantasy', af: 'Draak en dinosourus', en: 'Dragons and dinosaurs', pic: 'dragon', items: FANTASY.map(clean) },
   { id: 'mandala', af: 'Mandalas', en: 'Mandalas', pic: 'cherry-blossom', items: [...MANDALAS, ...MANDALAS2].map(clean) },
 ];

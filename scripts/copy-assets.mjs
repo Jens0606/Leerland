@@ -47,3 +47,7 @@ if (missing.length) {
   process.exit(1);
 }
 console.log(`${names.size} pictures copied to public/pics/`);
+
+// The small pictures of the detailed colouring pages (see scripts/art-thumbs.ts).
+import { execSync } from 'node:child_process';
+execSync('npx vite-node scripts/art-thumbs.ts', { stdio: 'inherit' });

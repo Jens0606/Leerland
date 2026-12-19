@@ -228,11 +228,12 @@ export { circleRing, dotRing, drops, petals, scallops, spokes, starRing };
 
 const near = (a: Pt, b: Pt, c: Pt): boolean => Math.abs((b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])) < 0.03 * (Math.hypot(c[0] - a[0], c[1] - a[1]) + 0.01);
 
-function cutPath(d: string, ok: (x: number, y: number) => boolean, dot: boolean): string {
+function cutPath(d: string, okFor: (box: [number, number, number, number]) => (x: number, y: number) => boolean, dot: boolean): string {
   const out: string[] = [];
   for (const part of d.split(/(?=M)/)) {
     if (!part.trim()) continue;
-    const pls = flatten(part, 14);
+    const pls = flatten(part, 30);
+    const ok = okFor(boxOf(pls));
     if (dot) {
       const [x0, y0, x1, y1] = boxOf(pls);
       const cx = (x0 + x1) / 2;
@@ -246,7 +247,7 @@ function cutPath(d: string, ok: (x: number, y: number) => boolean, dot: boolean)
     for (const pl of pls) {
       const pts: Pt[] = [pl[0]];
       for (let i = 1; i < pl.length; i++) {
-        const n = Math.max(1, Math.ceil(Math.hypot(pl[i][0] - pl[i - 1][0], pl[i][1] - pl[i - 1][1]) / 2));
+        const n = Math.max(1, Math.ceil(Math.hypot(pl[i][0] - pl[i - 1][0], pl[i][1] - pl[i - 1][1]) / 3.5));
         for (let k = 1; k <= n; k++) pts.push([pl[i - 1][0] + ((pl[i][0] - pl[i - 1][0]) * k) / n, pl[i - 1][1] + ((pl[i][1] - pl[i - 1][1]) * k) / n]);
       }
       const fl = pts.map(([x, y]) => ok(x, y));
@@ -314,7 +315,7 @@ export class Pic {
    */
   layer(outline: string | string[] | null, details: Any = [], o: { hide?: boolean; w?: number; join?: boolean } = {}): this {
     const outs = outline === null ? [] : Array.isArray(outline) ? outline : [outline];
-    this.layers.push({ outline: outs, shapes: outs.map((s) => shapeOf([s])), hide: o.hide !== false, ow: o.w ?? 1.15, dts: flat(details).map((x) => (outline === null ? { ...x, free: true } : x)), join: o.join ?? false });
+    this.layers.push({ outline: outs, shapes: outs.map((s) => shapeOf([s])), hide: o.hide !== false, ow: o.w ?? 1.5, dts: flat(details).map((x) => (outline === null ? { ...x, free: true } : x)), join: o.join ?? false });
     return this;
   }
   /** Several layers, in the order given. */
@@ -332,17 +333,29 @@ export class Pic {
       const L = this.layers[i];
       const front = this.layers.slice(i + 1).filter((l) => l.hide).flatMap((l) => l.shapes);
       const own = L.shapes;
-      const hidden = (x: number, y: number): boolean => front.some((s) => inShape(s, x, y));
-      const inside = (x: number, y: number): boolean => own.some((s) => inShape(s, x, y));
+      const touch = (list: Shape[], b: [number, number, number, number]): Shape[] => list.filter((s) => !(s.x1 < b[0] - 1 || s.x0 > b[2] + 1 || s.y1 < b[1] - 1 || s.y0 > b[3] + 1));
+      const hiddenIn = (b: [number, number, number, number]) => {
+        const fs = touch(front, b);
+        return (x: number, y: number): boolean => fs.some((s) => inShape(s, x, y));
+      };
+      const insideIn = (b: [number, number, number, number]) => {
+        const os = touch(own, b);
+        return (x: number, y: number): boolean => os.some((s) => inShape(s, x, y));
+      };
       const step: Piece[] = [];
       for (const d of L.outline) {
-        const c = cutPath(d, (x, y) => !hidden(x, y), false);
+        const c = cutPath(d, (b) => { const h = hiddenIn(b); return (x, y) => !h(x, y); }, false);
         if (c && L.ow > 0) step.push({ d: c, w: L.ow });
       }
       for (const t of L.dts) {
         const wsh = t.within ? shapeOf([t.within]) : null;
-        const c = cutPath(t.d, t.free ? (x, y) => !hidden(x, y) : (x, y) => inside(x, y) && !hidden(x, y) && (!wsh || inShape(wsh, x, y)), !!t.dot);
-        if (c) step.push({ d: c, ...(t.dot ? { dot: true } : {}), ...{ w: t.w ?? 0.8 } });
+        const c = cutPath(t.d, (b) => {
+          const h = hiddenIn(b);
+          if (t.free) return (x, y) => !h(x, y);
+          const i = insideIn(b);
+          return (x, y) => i(x, y) && !h(x, y) && (!wsh || inShape(wsh, x, y));
+        }, !!t.dot);
+        if (c) step.push({ d: c, ...(t.dot ? { dot: true } : {}), ...{ w: t.w ?? 0.7 } });
       }
       if (!step.length) continue;
       if (L.join && steps.length) steps[steps.length - 1].push(...step);
