@@ -121,7 +121,7 @@ export function namePicker(ctx: PanelCtx, id: number, hooks: NameHooks): void {
 // ----- what an animal's card says about growing up, babies, food and toys -----
 
 const WHY_KEY: Record<BreedWhy, UiKey> = {
-  adults: 'b3WhyAdults', mood: 'b3WhyMood', room: 'b3WhyRoom', den: 'b3WhyDen', mixed: 'b3WhyMixed', rest: 'b3WhyRest', young: 'b3WhyYoung', full: 'b3WhyFull',
+  adults: 'b3WhyAdults', mood: 'b3WhyMood', room: 'b3WhyRoom', den: 'b3WhyDen', mixed: 'b3WhyMixed', rest: 'b3WhyRest', young: 'b3WhyYoung', full: 'b3WhyFull', shelter: 'b7bWhyShelter', sex: 'b7bWhySex',
 };
 
 /** The baby-watch line of a grown-up animal: what is missing, or that a baby is coming. */

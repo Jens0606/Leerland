@@ -9,6 +9,7 @@ import { B3_UI } from './text-b3';
 import { B4_UI } from './text-b4';
 import { B5_UI } from './text-b5';
 import { B7A_UI } from './text-b7a';
+import { B7B_UI } from './text-b7b';
 import { B6A_UI } from './text-b6a';
 import { RA_UI } from './text-ra';
 import { B6B_UI } from './text-b6b';
@@ -502,6 +503,7 @@ export const ZOO_UI = {
   ...B4_UI,
   ...B5_UI,
   ...B7A_UI,
+  ...B7B_UI,
   ...B6A_UI,
   ...RA_UI,
   ...B6B_UI,

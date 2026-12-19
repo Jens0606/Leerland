@@ -442,12 +442,14 @@ describe('animal levels, sex and babies', () => {
     giveAnimalXp(z, z.animals[1], 80);
     expect(inheritedXp(z, [z.animals[1], z.animals[2]])).toBe(40);
   });
-  it('keeps breeding as it was (the sex does not matter yet)', () => {
+  it('keeps breeding as it was for a boy and a girl (7b: two of one sex have no baby until one is switched)', () => {
     const z = rich(11);
     enclosure(z, 1, 1, 10, 10, 'savanna');
     furnish(z, 2, 2, ['log-hollow', 'pond', 'tree-acacia', 'log', 'ball']);
     animals(z, 'plains-zebra', 2, 3, 6);
     for (const a of z.animals) if (sexOf(z, a) !== 'm') switchSex(z, a);
+    // (7b: a boy and a girl: one of them is switched)
+    switchSex(z, z.animals[0]);
     for (let i = 0; i < 4; i++) { for (const a of z.animals) { a.happy = 100; a.health = 100; a.food = 100; } fastForward(z, DAY_SECONDS); }
     expect(z.stats.babies).toBeGreaterThanOrEqual(1);
   });

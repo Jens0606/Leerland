@@ -91,6 +91,10 @@ import { tripSee, tripTask } from './b4-trip';
 import { babyParty, guestSentence, hoursSection, hoursTag, reactFb, rescueSection, offerPanel, type FbCtx } from './ui-fb';
 import { runPreview, type Preview } from './preview';
 import { createB7a } from './view-b7a';
+import { createB7b } from './view-b7b';
+import { variantById } from './b7b-variants';
+import { COLLECTION } from './b7b-album';
+import { syncB7b } from './b7b';
 import { levelOpen, mapOldSave } from './b7a-xp';
 import { DRAWER_TABS, PIN_PIC, TAB_WORD, isNewCard, levelProgress, markSeen, pinsOf, seenCards, type Pin } from './restyle-a';
 import { CONTINENTS, type Act, type Face, type GuestKind, type Need, type PathKind, type Species, type Terrain, type Thought, type Zoo, type ZooAnimal, type ZooVisitor } from './types';
@@ -354,7 +358,14 @@ export async function zooScreen(): Promise<Screen> {
     pinLayer, dollarChip, project: (x, y) => toScreen(cam, size, x, y), view: () => ({ w: size.w, h: size.h, zoom: cam.zoom }),
     playing: () => mode.type === 'play', layout: () => L(), animalCard: (id) => animalCard(id),
   });
-  capText = () => b7.limitText();
+  // (batch 7b) breeding upgrade, rare colours, family tree, album, pens that grow and shrink, decoration room
+  const b7b = createB7b({
+    ...panelCtx,
+    floatAt: (x, y, text, colour) => floatAt(x, y, text, colour), burst: (x, y, n) => fb.burst(x, y, n), layout: () => L(),
+    animalCard: (id) => animalCard(id), exhibitCard: (id) => exhibitCard(id), itemCard: (id) => itemCard(id),
+    openBook: () => bookPanel(panelCtx, { open: () => openCards(), unseen: unseenCards(zoo), extras: () => extrasPanel(panelCtx, b5Hooks) }),
+  });
+  capText = () => b7b.capText() ?? b7.limitText();
   stage.append(b7.chip);
 
   function panel(cls: string, title: string, clips: string | string[], ...content: Array<Node | null>): Dialog {
@@ -595,6 +606,7 @@ export async function zooScreen(): Promise<Screen> {
     tool('more', 'goals', 'trophy', 'zooToolGoals', () => stats('goals'), claimable + dailyReady(zoo));
     tool('more', 'land', 'world-map', 'zooToolLand', () => startLand());
     tool('more', 'book', 'open-book', 'zooBook', () => bookPanel(panelCtx, { open: () => openCards(), unseen: unseenCards(zoo), extras: () => extrasPanel(panelCtx, b5Hooks) }), unseenCards(zoo));
+    groups.more.append(b7b.albumTool());
     tool('learn', 'learn', 'open-book', 'zooToolLearn', () => void save().then(() => go('/map')));
     const mi = zoo.firstPen === 'on' ? undefined : currentMission(zoo);
     const pulse = mi ? MISSION_TOOL[mi.tool ?? ''] : undefined;
@@ -1014,7 +1026,7 @@ export async function zooScreen(): Promise<Screen> {
           void say(name(it));
           close();
           startPlace(it.id);
-        }, itemThumb(it), h('span', { class: 'shop-name' }, name(it)), h('span', { class: `price ${zoo.dollars < it.price ? 'short' : ''}`.trim(), 'data-price': it.price }, money(it.price)), it.upkeep ? h('small', { class: 'upkeep' }, `${money(it.upkeep)}/${t('zooDayShort')}`) : null, cat === 'toys' ? toyHint(zoo, it.id) : null);
+        }, itemThumb(it), h('span', { class: 'shop-name' }, name(it)), h('span', { class: `price ${zoo.dollars < it.price ? 'short' : ''}`.trim(), 'data-price': it.price }, money(it.price)), it.upkeep ? h('small', { class: 'upkeep' }, `${money(it.upkeep)}/${t('zooDayShort')}`) : null, cat === 'toys' ? toyHint(zoo, it.id) : null, b7b.shopNote(it));
         c.dataset.kind = it.id;
         dragCard(c, { item: it.id });
         return adorn(c, it.id, it.stars);
@@ -1530,7 +1542,7 @@ export async function zooScreen(): Promise<Screen> {
     const n = an.needs.get(a.id);
     animalCall(sp);
     const clips = [spName(sp), spFact(sp)];
-    const face = speciesThumb(sp, 96);
+    const face = b7b.faceOf(a, 96, speciesThumb(sp, 96));
     const actions = h('div', { class: 'dialog-actions zoo-actions' });
     const ex = an.exOf.get(a.id);
     // a treat for this animal: a happiness bonus, with a short wait and a small limit for each day (the keepers feed by themselves)
@@ -1553,7 +1565,7 @@ export async function zooScreen(): Promise<Screen> {
     }, pic('ear-of-corn'), h('span', {}, t('zooTreat')), h('small', { class: 'treat-left', 'data-left': ts.left }, `${ts.left}/${TREATS_PER_DAY}`));
     treat.dataset.action = 'treat';
     treat.dataset.left = String(ts.left);
-    actions.append(treat, ...b7.animalActions(a, () => animalCard(id)));
+    actions.append(treat, ...b7.animalActions(a, () => animalCard(id)), ...b7b.animalButtons(a));
     if (ex !== undefined) {
       const feed = button('pill act', () => {
         feedEnclosure(zoo, ex);
@@ -1594,6 +1606,7 @@ export async function zooScreen(): Promise<Screen> {
       h('div', { class: 'zoo-scroll' },
         h('div', { class: 'zoo-card-head' }, face, h('div', {},
           h('p', { class: 'zoo-fact' }, spFact(sp)),
+          b7b.rareLine(a),
           h('p', { class: 'zoo-sub b3-age', 'data-stage': stageOf(a) }, [ageText(a), a.ill ? t('zooSickAnimal') : null, habitatName(sp), `★${sp.appeal}`].filter(Boolean).join(' · ')))),
         h('div', { class: 'zoo-meters' },
           meter(t('zooHealth'), a.health, 'm-health'), meter(t('zooHappy'), a.happy, 'm-happy'), meter(ui('b3Fed'), a.food, 'm-food')),
@@ -1701,6 +1714,7 @@ export async function zooScreen(): Promise<Screen> {
         all.length ? h('div', {}, ...rows) : h('p', { class: 'panel-note' }, t('zooEmptyEnclosure')),
         ex.items.length === 0 ? h('p', { class: 'panel-note zoo-bare' }, ui('zooBarePen')) : null,
         petBlock(zoo, l, id),
+        b7b.penBlock(id, () => exhibitCard(id)),
         wall,
         all.length && !(l.views.get(id)?.length) ? h('p', { class: 'panel-note zoo-no-path' }, t('zooNoPathHere')) : null),
       h('div', { class: 'dialog-actions zoo-actions' }, ...(all.length ? [feed] : []), ...(all.length ? b7.penActions(id, () => exhibitCard(id)) : []), moveBtn));
@@ -1879,6 +1893,7 @@ export async function zooScreen(): Promise<Screen> {
       it.kind === TROUGH ? troughSection(panelCtx, it.id, () => itemCard(id)) : null,
       toyHint(zoo, it.kind),
       ...b7.itemBlocks(it, () => itemCard(id)),
+      ...b7b.itemBlocks(it, () => itemCard(id)),
       levelSection(panelCtx, id, () => itemCard(id)),
       h('div', { class: 'dialog-actions zoo-actions' }, ...(b5open ? [b5open] : []), turnB, sellB));
     if (it.kind === 'conservation-centre') drawRescue();
@@ -2135,6 +2150,11 @@ export async function zooScreen(): Promise<Screen> {
       }
       else if (e.type === 'baby') {
         babyParty(e, fb);
+        if (e.rare) {
+          const rsp = speciesOf(e.sp);
+          toast('zoo-yes level-up', pic('sparkles', 'toast-pic'), h('strong', { 'data-b7b': 'rare-born' }, ui('b7bRareBorn', { colour: (() => { const v = variantById(e.sp, e.rare!); return v ? (lang() === 'af' ? v.af : v.en) : ''; })() })), rsp ? spName(rsp) : null);
+          fb.burst(e.x, e.y, 24);
+        }
       } else if (e.type === 'stage') {
         const sp = speciesOf(e.sp);
         const a = zoo.animals.find((x) => x.id === e.id);
@@ -2648,6 +2668,21 @@ export async function zooScreen(): Promise<Screen> {
       exhibitCard: (id: number) => exhibitCard(id),
       pricePanel: () => pricePanel(),
       buildMenu: (cat: string) => buildMenu(cat as Cat),
+    },
+    /** (tests) batch 7b: the panels and the actions that the new screens call */
+    b7b: {
+      breed: (animalId: number) => b7b.breedPanel(animalId),
+      family: (animalId: number) => b7b.familyPanel(animalId),
+      album: (page?: number) => b7b.albumPanel(page as 1 | 2 | 3 | undefined),
+      visitor: () => b7b.visitorPanel(),
+      grow: (exId: number, side: string) => b7b.debug.doGrow(exId, side as 'N', () => exhibitCard(exId)),
+      shrink: (exId: number, side: string) => b7b.debug.doShrink(exId, side as 'N', () => exhibitCard(exId)),
+      claim: (id: string) => { const c = COLLECTION.get(id); if (c) b7b.debug.claimIt(c); },
+      place: (i: number) => b7b.debug.placePanel(i),
+      animalCard: (id: number) => animalCard(id),
+      itemCard: (id: number) => itemCard(id),
+      exhibitCard: (id: number) => exhibitCard(id),
+      sync: () => syncB7b(zoo),
     },
     /** (tests) taps the card of a guest */
     guestCard: (id: number) => visitorCard(id),

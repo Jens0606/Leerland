@@ -6,6 +6,7 @@ import { mendB5, newB5, type B5 } from './b5-state';
 import { mendB7a, newB7a, type B7a } from './b7a-state';
 import { mendB6A, newB6A, type B6A } from './b6a-state';
 import { mendB6B, newB6B, type B6B } from './b6b';
+import { mendB7b, newB7b, type B7b } from './b7b-state';
 
 /** Batch 3: breeding bonds, troughs, the card album and the sound game. All of it lives in `extra`, so the save keeps its version. */
 export interface B3 {
@@ -158,6 +159,8 @@ export interface ZooExtra {
   b5: B5;
   /** batch 7a: player XP, tills, equipment charges, animal levels (see b7a-state.ts) */
   b7a: B7a;
+  /** batch 7b: family records, breeding luck, shelter and centre levels, the collector's album (see b7b-state.ts) */
+  b7b: B7b;
   /** batch 6 (walls and moving pens): the level and colour of upgraded walls (see b6a-state.ts) */
   b6a: B6A;
   /** batch 6: the entrance gate's level and look, upgrades bought (see b6b.ts); the level of a building is on the placed thing */
@@ -170,7 +173,7 @@ export const NIGHT_PRICE_DEFAULT = 8;
 export const newExtraStats = (): ExtraStats => ({ photographed: 0, calmed: 0, mascot: 0, tours: 0, trips: 0, tripTips: 0, eggs: 0, rescued: 0, released: 0, nights: 0, named: 0, bonusDays: 0 });
 
 export const newExtra = (): ZooExtra => ({
-  open: HOURS.openDefault, close: HOURS.closeDefault, night: false, nightPrice: NIGHT_PRICE_DEFAULT, ev: {}, offer: null, patient: null, released: [], stats: newExtraStats(), guide: true, learnKey: 0, learnN: 0, bonusKey: 0, flip: false, dress: { scarf: 'red' }, bought: [], b3: newB3(), b4: newB4(), b5: newB5(), b6a: newB6A(), b6b: newB6B(), b7a: newB7a(),
+  open: HOURS.openDefault, close: HOURS.closeDefault, night: false, nightPrice: NIGHT_PRICE_DEFAULT, ev: {}, offer: null, patient: null, released: [], stats: newExtraStats(), guide: true, learnKey: 0, learnN: 0, bonusKey: 0, flip: false, dress: { scarf: 'red' }, bought: [], b3: newB3(), b4: newB4(), b5: newB5(), b6a: newB6A(), b6b: newB6B(), b7a: newB7a(), b7b: newB7b(),
 });
 
 const num = (v: unknown, d: number): number => (typeof v === 'number' && Number.isFinite(v) ? v : d);
@@ -207,6 +210,7 @@ export function mendExtra(raw: unknown): ZooExtra {
     b4: mendB4(r.b4),
     b5: mendB5(r.b5),
     b7a: mendB7a(r.b7a),
+    b7b: mendB7b(r.b7b),
     b6a: mendB6A(r.b6a),
     b6b: mendB6B(r.b6b),
   };

@@ -16,7 +16,7 @@ Balancing numbers go in ONE config file (`src/zoo/zoo-config.ts`) so they can be
 - Baby/juvenile/adult/elderly (nobody dies): Have
 - Naming animals: Have
 - Animal level (XP) driving visitor draw: Have (7a)
-- Rare colour variants: Missing (7b)
+- Rare colour variants: Have (7b)
 - Sex switch button: Have (7a)
 - Babies draw double visitors: Have (7a, `animal.babyVisitors` in the config)
 
@@ -31,23 +31,23 @@ Balancing numbers go in ONE config file (`src/zoo/zoo-config.ts`) so they can be
 
 ## 3 Pens
 - Biomes, habitat matching, capacity: Have
-- Expand one square at a time / shrink with refund: Missing (7b)
-- Decoration space limit, popularity per item: Missing (7b)
-- Path-connection warning: Partial (7b)
+- Expand one square at a time / shrink with refund: Have (7b)
+- Decoration space limit, popularity per item: Have (7b)
+- Path-connection warning: Partial (7b: a note in the pen card when the gate is cut off from the path)
 - Move/rotate whole pen, wall levels and colours: batch 6
 - Mixed-species pens: Partial (7c)
 
 ## 4 Breeding
 - Pair, shelter, bond days, rest, caps: Have
-- Level inheritance: Missing (7b)
-- Bad-luck bonus, fertility feed: Missing (7b)
-- Breeding centre building: Missing (7b)
-- Shelter level per species: Missing (7b)
-- Rare colour chance: Missing (7b)
-- Family tree: Missing (7b)
+- Level inheritance: Have (7b)
+- Bad-luck bonus, fertility feed: Have (7b)
+- Breeding centre building: Have (7b)
+- Shelter level per species: Have (7b)
+- Rare colour chance: Have (7b)
+- Family tree: Have (7b)
 
 ## 5 Collections
-- Collector's album, 1/2/3-star pages: Missing (7b). Sticker book is separate and exists.
+- Collector's album, 1/2/3-star pages: Have (7b). Sticker book is separate and exists.
 
 ## 6 Visitors and money
 - Gate fee, shops, happiness, thirst, litter, bins: Have
@@ -57,7 +57,7 @@ Balancing numbers go in ONE config file (`src/zoo/zoo-config.ts`) so they can be
 
 ## 7 Buildings
 - Many shops, building levels, rotation, entrance levels: batch 6
-- Visitor centre (stats, animal overview, album): Missing (7c)
+- Visitor centre (stats, animal overview, album): Partial (7b: a small Visitor Centre with the animal overview and the album; stats in 7c)
 - Admin building (hire staff): Missing (7e)
 - Clubhouse, transport station: Missing (7d/7e)
 
@@ -77,7 +77,7 @@ Balancing numbers go in ONE config file (`src/zoo/zoo-config.ts`) so they can be
 ## 10 Decorations
 - Statues, lamps, beds, signs: Have
 - Plants needing water: Missing (7e)
-- Popularity per decoration: Missing (7b)
+- Popularity per decoration: Have (7b)
 
 ## 11 Progression
 - Star rating, grade goals, trophies: Have
