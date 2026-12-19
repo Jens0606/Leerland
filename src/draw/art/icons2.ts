@@ -7,7 +7,7 @@ export class Q {
   constructor(public p: Pic, public x: number, public y: number, public s: number, public rot = 0) {}
   L(d: string): string { return xf(d, this.x, this.y, this.s, this.rot); }
   pt(x: number, y: number): [number, number] { const a = (this.rot * Math.PI) / 180; return [this.x + (x * Math.cos(a) - y * Math.sin(a)) * this.s, this.y + (x * Math.sin(a) + y * Math.cos(a)) * this.s]; }
-  layer(d: string, details: Dt[] = [], o: { w?: number; hide?: boolean } = {}): this { this.p.layer(this.L(d), details, { w: (o.w ?? 1) * 1, hide: o.hide }); return this; }
+  layer(d: string | null, details: Dt[] = [], o: { w?: number; hide?: boolean } = {}): this { this.p.layer(d === null ? null : this.L(d), details, { w: (o.w ?? 1) * 1, hide: o.hide }); return this; }
   fill(d: string, kind: string, a = 8, b = 0, w = 0.5): Dt { return fill(this.L(d), kind as never, a * this.s, b, w); }
   raw(d: string, w = 0.7): Dt { return { d: this.L(d), w }; }
   spots(pts: Array<[number, number]>, r = 1.4): Dt { return spots(pts.map(([x, y]) => this.pt(x, y)), r * this.s); }
@@ -194,3 +194,13 @@ export function collage(p: Pic, lines: string[], icons: Ic[], seed = 1, hLetter 
     fill2[m % 2](new Q(p, x, y, 0.28 + r() * 0.12, (r() - 0.5) * 40));
   }
 }
+// ---- Christmas
+export const bell: Ic = (q) => { const d = bz([[-4, -24, 1], [-18, -8], [-22, 14], [-26, 20, 1], [26, 20, 1], [22, 14], [18, -8], [4, -24, 1]], 0.7); q.layer(d, [q.raw('M-20 8 Q0 14 20 8', 0.8), q.fill(d, 'hatch', 3.5, 80, 0.35)], { w: 1.2 }); q.layer(circ(0, 25, 4), [], { w: 1 }); q.layer(circ(0, -27, 3), [], { w: 1 }); };
+export const candy: Ic = (q) => { q.layer('M8 28 V-10 A14 14 0 0 0 -20 -10 V-6', [], { w: 7 }); const d = 'M-2 28 H8 V-8 A8 8 0 0 0 -8 -8 V-4 H-14 V-8 A14 14 0 0 1 14 -8 V28Z'; void d; q.layer(poly([[2, 28], [14, 28], [14, -8], [-14, -8], [-14, -4], [2, -4]]), [q.fill(poly([[-14, -8], [14, -8], [14, 28], [2, 28], [2, -4], [-14, -4]]), 'stripes', 7, 20, 0.5)], { w: 1.2 }); };
+export const ginger: Ic = (q) => { const d = bz([[0, -28], [10, -26], [12, -16], [6, -10], [20, -12], [28, -6], [24, 2], [12, 2], [14, 10], [20, 26], [8, 28], [0, 14], [-8, 28], [-20, 26], [-14, 10], [-12, 2], [-24, 2], [-28, -6], [-20, -12], [-6, -10], [-12, -16], [-10, -26]], 0.8); q.layer(d, [q.spots([[-4, -20], [4, -20], [0, -2], [0, 6]], 1.6), q.raw('M-5 -14 Q0 -10 5 -14 M-22 -4 q4 3 8 0 M14 -4 q4 3 8 0 M-14 22 q4 3 8 0 M6 22 q4 3 8 0', 0.8)], { w: 1.2 }); };
+export const sock: Ic = (q) => { const d = bz([[-10, -26, 1], [12, -26, 1], [12, 4], [26, 18], [22, 28], [4, 24], [-10, 8]], 0.8); q.layer(d, [q.fill(d, 'chevron', 5, 0, 0.4)], { w: 1.2 }); q.layer(rr(-12, -32, 26, 10, 3), [q.fill(rr(-12, -32, 26, 10, 3), 'hatch', 3, 80, 0.4)], { w: 1.1 }); };
+export const wreath: Ic = (q) => { q.layer(rep(at(leaf(18, 6), 0, -22, 1, 90), 0, 0, 14).join(' '), [], { w: 1 }); q.layer(circ(0, 0, 22), [q.nest(circ(0, 0, 22), [0.6], 0.6)], { w: 1.1, hide: false }); q.layer(poly([[-8, 22], [0, 26], [8, 22], [10, 32], [0, 28], [-10, 32]]), [], { w: 1.1 }); q.layer(null, [q.spots([[-14, -16], [16, -10], [-4, 20], [18, 12]], 2.2)]); };
+export const present: Ic = (q) => { q.layer(R(-24, -6, 48, 32, 1), [q.raw('M0 -6 V26', 1.2), q.fill(R(-24, -6, 48, 32, 1), 'dots', 6, 1.0)], { w: 1.2 }); q.layer(R(-27, -16, 54, 12, 2), [q.raw('M0 -16 V-4', 1.2)], { w: 1.2 }); q.layer(bz([[0, -16, 1], [-16, -34], [-24, -22], [0, -16]], 0.8), [], { w: 1 }); q.layer(bz([[0, -16, 1], [16, -34], [24, -22], [0, -16]], 0.8), [], { w: 1 }); };
+export const candle: Ic = (q) => { q.layer(R(-8, -6, 16, 34, 1), [q.raw('M-8 4 Q-4 10 0 4 Q4 10 8 4', 0.8)], { w: 1.2 }); q.layer(bz([[0, -8, 1], [-8, -18], [0, -32], [8, -18]], 0.8), [q.nest(bz([[0, -8], [-8, -18], [0, -32], [8, -18]]), [0.5], 0.6)], { w: 1.1 }); q.layer(ell(0, 30, 18, 4), [], { w: 1.1 }); };
+export const reindeer: Ic = (q) => moose(q);
+export const snowman: Ic = (q) => { q.layer(circ(0, 14, 16), [q.spots([[0, 8], [0, 16], [0, 24]], 1.6)], { w: 1.2 }); q.layer(circ(0, -10, 11), [q.spots([[-4, -13], [4, -13]], 1.4)], { w: 1.1 }); q.layer(poly([[0, -9], [10, -7], [0, -5]]), [], { w: 1 }); q.layer(R(-10, -24, 20, 6, 1), [], { w: 1 }); q.layer(R(-7, -34, 14, 11, 1), [q.fill(R(-7, -34, 14, 11, 1), 'hatch', 3, 80, 0.4)], { w: 1.1 }); q.layer('M-14 4 L-30 -6 M14 4 L30 -6', [], { w: 1.4 }); };

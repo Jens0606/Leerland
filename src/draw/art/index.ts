@@ -24,6 +24,7 @@ import { VEHICLES2 } from './scenes-vehicles2';
 import { CITY2 } from './scenes-city2';
 import { ZEN } from './scenes-zen';
 import { COUNTRY } from './scenes-country';
+import { FESTIVE2, PATTERNS2, SPACE2 } from './scenes-more2';
 
 /** The themes, in the order the tabs show them; `pic` is a picture of the picture set for the tab. */
 /** A piece with nothing to draw (a pattern that fell outside its shape) is dropped, and so is a step left empty by that; a move with no line ("MZ") is taken out of a path, because a browser refuses the whole path. */
@@ -51,10 +52,13 @@ export const THEMES: Array<{ id: string; af: string; en: string; pic: string; it
   { id: 'dino', af: 'Dinosourusse en draaie', en: 'Dinosaurs and dragons', pic: 't-rex', items: [...SCENES_DINO, ...DENSE.dino].map(clean) },
   { id: 'kids', af: 'Kinders en troeteldiere', en: 'Children and pets', pic: 'girl', items: SCENES_KIDS.map(clean) },
   { id: 'fantasy2', af: 'Towerwêreld', en: 'Fairy-tale world', pic: 'unicorn', items: SCENES_FANTASY.map(clean) },
-  { id: 'nature', af: 'Fyn natuur', en: 'Fine nature', pic: 'turtle', items: [...SCENES_NATURE, ...ZEN].map(clean) },
+  { id: 'nature', af: 'Fyn natuur', en: 'Fine nature', pic: 'turtle', items: SCENES_NATURE.map(clean) },
+  { id: 'patterns', af: 'Patroonprente', en: 'Pattern pages', pic: 'owl', items: [...ZEN, ...PATTERNS2].map(clean) },
+  { id: 'festive', af: 'Fees en lekkers', en: 'Feasts and sweets', pic: 'cupcake', items: FESTIVE2.map(clean) },
+  { id: 'countries', af: 'Lande-bladsye', en: 'Country pages', pic: 'world-map', items: COUNTRY.map(clean) },
   { id: 'cute', af: 'Oulike diere', en: 'Cute animals', pic: 'panda', items: SCENES_CUTE.map(clean) },
   { id: 'reef', af: 'Onder die see', en: 'Under the sea', pic: 'mermaid', items: [...SCENES_REEF, ...DENSE.reef].map(clean) },
-  { id: 'world', af: 'Wêreld en ruim', en: 'World and space', pic: 'rocket', items: [...SCENES_WORLD, ...DENSE.world, ...COUNTRY].map(clean) },
+  { id: 'world', af: 'Wêreld en ruim', en: 'World and space', pic: 'rocket', items: [...SCENES_WORLD, ...DENSE.world, ...SPACE2].map(clean) },
   { id: 'savanna', af: 'Wilde diere', en: 'Wild animals', pic: 'lion', items: [...SAVANNA, ...DENSE.savanna].map(clean) },
   { id: 'forest', af: 'Bos en berg', en: 'Forest and hills', pic: 'wolf', items: [...FOREST, OWL, ...DENSE.forest].map(clean) },
   { id: 'birds', af: 'Voëls', en: 'Birds', pic: 'eagle', items: BIRDS.map(clean) },

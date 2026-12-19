@@ -204,43 +204,40 @@ function fairyCastle(p: Pic): void {
 }
 
 function lighthouse(p: Pic): void {
-  sun(p, 310, 100, 30); cloud(p, 90, 56, 0.9); cloud(p, 330, 36, 0.6);
-  // light beams
-  const beam = (x0: number, y0: number, x1: number, y1: number, x2: number, y2: number): void => { const d = poly([[x0, y0], [x1, y1], [x2, y2]]); p.layer(d, [fill(d, 'hatch', 6, 0, 0.4)], { w: 0.9 }); };
-  beam(196, 98, 0, 60, 0, 130); beam(204, 98, 400, 56, 400, 126);
-  // tower: bands
-  const x0 = 164; const x1 = 236;
-  const tw = (yy: number): [number, number] => [x0 + (yy - 110) * 0.08, x1 - (yy - 110) * 0.08];
-  const bandsY = [110, 160, 210, 260, 310];
-  for (let k = 0; k < bandsY.length - 1; k++) {
-    const [a0, a1] = tw(bandsY[k]); const [b0, b1] = tw(bandsY[k + 1]);
-    const d = poly([[a0, bandsY[k]], [a1, bandsY[k]], [b1, bandsY[k + 1]], [b0, bandsY[k + 1]]]);
-    p.layer(d, [k % 2 ? fill(d, 'hatch', 5, 0, 0.45) : fill(d, 'bricks', 12, 7, 0.4), ...windows(a0 + 20, bandsY[k] + 12, a1 - a0 - 40, 26, 1, 1, 0.6, true, true)], { w: 1.2 });
+  sun(p, 322, 120, 30); cloud(p, 80, 56, 0.9); cloud(p, 330, 36, 0.6);
+  // sea behind
+  const bands: Array<[number, number, string]> = [[236, 280, 'scales'], [280, 330, 'waves']];
+  for (const [a0, b0, k] of bands) { const d = `M-4 ${a0} q22 -8 44 0 t44 0 t44 0 t44 0 t44 0 t44 0 t44 0 t44 0 t44 0 V${b0} H-4Z`; p.layer(d, [fill(d, k, k === 'waves' ? 8 : 7, k === 'waves' ? 6 : 0, 0.6)], { w: 1.1 }); }
+  // light beams: wedges that widen
+  for (const sx of [-1, 1]) { const d = poly([[200 + sx * 16, 60], [200 + sx * 220, 4], [200 + sx * 220, 124]]); p.layer(d, [fill(d, 'hatch', 6, 0, 0.4)], { w: 0.9 }); }
+  const lx = (y: number): number => 172 - (y - 110) * 0.105;
+  const rx = (y: number): number => 228 + (y - 110) * 0.105;
+  const ys = [110, 170, 230, 290, 340];
+  for (let k = 0; k < ys.length - 1; k++) {
+    const d = poly([[lx(ys[k]), ys[k]], [rx(ys[k]), ys[k]], [rx(ys[k + 1]), ys[k + 1]], [lx(ys[k + 1]), ys[k + 1]]]);
+    const cx = 200; const wy = ys[k] + 16;
+    p.layer(d, [k % 2 ? fill(d, 'hatch', 5, 0, 0.45) : fill(d, 'bricks', 12, 7, 0.4), ...windows(cx - 9, wy, 18, 26, 1, 1, 1, true, true)], { w: 1.3 });
   }
-  p.layer(rr(150, 100, 100, 12, 2), [rivets('M154 106 H246', 8, 1.3), nest(rr(150, 100, 100, 12, 2), [0.5], 0.6)], { w: 1.2 });
-  p.layer(null, [{ d: 'M150 100 V82 M250 100 V82 M150 82 H250 M150 91 H250 M164 82 V100 M178 82 V100 M192 82 V100 M206 82 V100 M220 82 V100 M234 82 V100', w: 0.9 }]);
+  p.layer(rr(150, 100, 100, 12, 2), [rivets('M154 106 H246', 8, 1.3)], { w: 1.3 });
+  p.layer(rr(150, 82, 100, 18, 0), [{ d: Array.from({ length: 13 }, (_, k) => `M${156 + k * 7.5} 82 V100`).join(' '), w: 0.8 }, { d: 'M150 91 H250', w: 0.9 }], { w: 1 });
   const lant = rr(168, 40, 64, 42, 4);
-  p.layer(lant, [...windows(172, 44, 56, 34, 4, 1, 0.8, true, true)], { w: 1.3 });
+  p.layer(lant, [...windows(172, 44, 56, 34, 4, 1, 0.8, true, true)], { w: 1.4 });
   const dome = bz([[160, 40, 1], [170, 20], [200, 8], [230, 20], [240, 40, 1]], 0.9);
-  p.layer(dome, [fill(dome, 'scales', 6, 0, 0.5), nest(dome, [0.0001], 0.1)], { w: 1.2 });
-  p.layer(`M200 8 V-4`, [], { w: 1.2 });
-  p.layer(circ(200, 10, 4), [], { w: 1 });
-  const door = `M186 310 V284 A14 14 0 0 1 214 284 V310Z`;
-  p.layer(door, [nest(door, [0.7], 0.7), { d: 'M200 270 V310', w: 0.6 }], { w: 1.1 });
-  // rocks
-  const r1 = bz([[96, 340], [110, 298], [160, 306], [200, 300], [250, 308], [296, 300], [320, 340], [300, 360], [160, 366]]);
-  p.layer(r1, [fill(r1, 'bricks', 22, 12, 0.5), fill(r1, 'scales', 10, 0, 0.4)], { w: 1.4 });
-  const r2 = bz([[20, 380], [40, 350], [90, 346], [120, 380], [110, 404], [30, 404]]);
-  p.layer(r2, [fill(r2, 'hatch', 7, 50, 0.45)], { w: 1.2 });
-  const r3 = bz([[290, 380], [320, 346], [370, 342], [400, 360], [404, 404], [300, 404]]);
-  p.layer(r3, [fill(r3, 'hatch', 7, -50, 0.45)], { w: 1.2 });
-  // sea behind rocks
-  const bands: Array<[number, number, string]> = [[250, 296, 'scales'], [296, 330, 'waves']];
-  void bands;
-  const sea = `M-4 252 q22 -10 44 0 t44 0 t44 0 t44 0 t44 0 t44 0 t44 0 t44 0 t44 0 V404 H-4Z`;
-  // gulls and boat
-  p.layer(null, [{ d: 'M60 130 q8 -8 16 0 q8 -8 16 0 M310 160 q6 -6 12 0 q6 -6 12 0 M120 160 q6 -6 12 0 q6 -6 12 0', w: 1.1 }]);
-  void sea;
+  p.layer(dome, [fill(dome, 'scales', 6, 0, 0.5)], { w: 1.3 });
+  p.layer(circ(200, 6, 4), [], { w: 1 });
+  const door = `M186 340 V316 A14 14 0 0 1 214 316 V340Z`;
+  p.layer(door, [nest(door, [0.7], 0.7), { d: 'M200 302 V340', w: 0.6 }], { w: 1.2 });
+  // rocks, waves in front
+  const r1 = bz([[84, 366], [100, 334], [160, 340], [200, 334], [250, 342], [304, 336], [330, 366], [300, 392], [160, 398]]);
+  p.layer(r1, [fill(r1, 'bricks', 22, 12, 0.5), fill(r1, 'scales', 10, 0, 0.4)], { w: 1.5 });
+  const r2 = bz([[-10, 392], [20, 362], [76, 362], [104, 392], [100, 410], [-10, 410]]);
+  p.layer(r2, [fill(r2, 'hatch', 7, 50, 0.45)], { w: 1.3 });
+  const r3 = bz([[300, 396], [330, 366], [380, 362], [410, 380], [410, 410], [300, 410]]);
+  p.layer(r3, [fill(r3, 'hatch', 7, -50, 0.45)], { w: 1.3 });
+  const w3 = `M-4 372 q22 -14 44 0 t44 0 t44 0 t44 0 t44 0 V410 H-4Z`;
+  p.layer(w3, [fill(w3, 'waves', 6, 5, 0.5)], { w: 1.2, hide: false });
+  p.layer(null, [{ d: 'M60 150 q8 -8 16 0 q8 -8 16 0 M310 190 q6 -6 12 0 q6 -6 12 0 M120 190 q6 -6 12 0 q6 -6 12 0', w: 1.1 }]);
+  sparkles(p, [[44, 110, 4], [360, 70, 4]]);
 }
 
 /** A pagoda tier: a curved roof with upturned corners, a body with windows. */
@@ -408,6 +405,19 @@ function cabin(p: Pic): void {
   p.layer(door, [nest(door, [0.7], 0.7), { d: 'M232 230 V300', w: 0.7 }, spots([[244, 276]], 1.2)], { w: 1.3 });
   p.layer(poly([[96, 200], [200, 128], [304, 200], [296, 204], [200, 136], [104, 204]]), []);
   for (const [x, y] of [[64, 214], [338, 230]] as Array<[number, number]>) void x, void y;
+  // shutters, wreath, woodpile, snowman, lamp
+  for (const x of [118, 160]) for (const sx of [-1, 1]) p.layer(rr(sx < 0 ? x - 6 : x + 26, 216, 8, 30, 1), [{ d: `M${sx < 0 ? x - 4 : x + 28} 220 V242`, w: 0.5 }], { w: 0.9 });
+  p.layer(circ(232, 262, 13), [nest(circ(232, 262, 13), [0.6], 0.6), spots([[226, 256], [238, 258], [230, 268]], 1.6)], { w: 1.1 });
+  for (let k = 0; k < 4; k++) for (let j = 0; j <= k; j++) { const x = 118 + (j - k / 2) * 17 + 140; const y = 296 - k * 15; p.layer(circ(x, y, 8), [circles(x, y, [5, 2], 0.5)], { w: 0.9 }); }
+  // snowman
+  p.layer(circ(64, 332, 22), [spots([[64, 326], [64, 336], [64, 346]], 1.6)], { w: 1.2 });
+  p.layer(circ(64, 296, 15), [spots([[59, 293], [69, 293]], 1.4)], { w: 1.1 });
+  p.layer(poly([[64, 297], [78, 300], [64, 302]]), [], { w: 1 });
+  p.layer(rr(52, 278, 24, 6, 1), [], { w: 1 }); p.layer(rr(56, 266, 16, 13, 1), [fill(rr(56, 266, 16, 13, 1), 'hatch', 3, 80, 0.4)], { w: 1.1 });
+  p.layer(null, [{ d: 'M42 318 L20 304 M86 318 L108 304', w: 1.5 }]);
+  p.layer(rr(332, 308, 5, 50, 1), []); p.layer(circ(334.5, 308, 10), [circles(334.5, 308, [5], 0.7)], { w: 1.1 });
+  // chimney smoke
+  cloud(p, 262, 88, 0.45, false); cloud(p, 290, 60, 0.36, false);
   // fence and snowflakes
   fence(p, 20, 380, 360, 34, 14);
   const flakes: string[] = [];
@@ -451,5 +461,4 @@ export const CITY2: Lesson[] = [
   lazyPic('c2-iso', 'Isometriese stad', 'Isometric city', isoCity),
   lazyPic('c2-bakery', 'Bakkery', 'The bakery', bakery),
   lazyPic('c2-cabin', 'Hut in die sneeu', 'Snowy cabin', cabin),
-  lazyPic('c2-night', 'Stad by nag', 'City at night', nightCity),
 ];

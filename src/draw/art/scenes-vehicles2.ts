@@ -346,10 +346,8 @@ function regatta(p: Pic): void {
   for (const [a, b, k] of bands) {
     const d = `M-4 ${a} q22 -${k === 'waves' ? 12 : 8} 44 0 t44 0 t44 0 t44 0 t44 0 t44 0 t44 0 t44 0 t44 0 V${b} H-4Z`;
     p.layer(d, [fill(d, k, k === 'waves' ? 8 : 7, k === 'waves' ? 6 : 0, 0.6)], { w: 1.1 });
-    if (a === 200) { sailboat(p, 90, 232, 0.8, 1); sailboat(p, 230, 244, 0.9, 0); }
-    if (a === 236) { sailboat(p, 300, 290, 1.0, 1); }
-    if (a === 280) { sailboat(p, 130, 336, 1.2, 0); }
   }
+  sailboat(p, 90, 240, 0.8, 1); sailboat(p, 230, 252, 0.9, 0); sailboat(p, 310, 306, 1.0, 1); sailboat(p, 120, 362, 1.2, 0);
   p.layer(null, [{ d: 'M30 60 q8 -8 16 0 q8 -8 16 0 M190 110 q6 -6 12 0 q6 -6 12 0 M330 50 q6 -6 12 0 q6 -6 12 0', w: 1 }]);
 }
 
@@ -359,7 +357,6 @@ export const VEHICLES2: Lesson[] = [
   lazyPic('v2-truck', 'Gelaaide trok', 'Loaded truck', truck),
   lazyPic('v2-tram', 'Stadstram', 'City tram', tram),
   lazyPic('v2-loco', 'Stoomlokomotief op die brug', 'Steam locomotive on the viaduct', locomotive),
-  lazyPic('v2-motorbike', 'Motorfiets in die woestyn', 'Motorbike in the desert', motorbike),
   lazyPic('v2-galleon', 'Seilskip', 'Sailing galleon', galleon),
   lazyPic('v2-regatta', 'Seilbootwedvaart', 'Sailing regatta', regatta),
 ];

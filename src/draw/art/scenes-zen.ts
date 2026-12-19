@@ -3,6 +3,7 @@
 import type { Lesson } from '../lessons';
 import { Pic, at, band, bz, circ, circles, curve, ell, fill, inset, lazyPic, mirror, nest, petal, poly, radial, rays, ringDots, rivets, rr, rep, spots, rings, star, turn, xf, leaf, lace, sector, paisley, bboxOf } from './kit2';
 import type { Dt } from './kit2';
+import { ribbon } from './scenes-reef';
 import { cloud, flower, grass, hill, pine, roundTree, sparkles, sun, rng } from './scenery2';
 
 const mir = (d: Dt, cx = 200): Dt => ({ ...d, d: mirror(d.d, cx), ...(d.within ? { within: mirror(d.within, cx) } : {}) });
@@ -86,39 +87,6 @@ function butterfly(p: Pic): void {
   sparkles(p, [[200, 30, 5], [60, 30, 4], [340, 30, 4], [30, 240, 3], [370, 240, 3]]);
 }
 
-function koi(p: Pic): void {
-  // two koi circling, in a pond with lilies
-  const water = circ(200, 200, 190);
-  p.layer(water, [fill(water, 'waves', 8, 7, 0.45)], { w: 1.5 });
-  p.layer(circ(200, 200, 150), [], { w: 0.8, hide: false });
-  const fish = (cx: number, cy: number, rot: number, s: number, k: number): void => {
-    const f = (d: string): string => turn(xf(d, cx, cy, s), cx, cy, rot);
-    const body = f(bz([[-96, 0, 1], [-60, -34], [0, -42], [60, -22], [96, 0], [60, 22], [0, 42], [-60, 34]], 0.9));
-    const tail = f(bz([[-92, 0, 1], [-124, -30], [-150, -52, 1], [-130, -12], [-146, 0], [-130, 12], [-150, 52, 1], [-124, 30]], 0.7));
-    const fin1 = f(bz([[-10, -38, 1], [20, -72], [50, -50, 1], [30, -36]], 0.7));
-    const fin2 = f(bz([[-10, 38, 1], [20, 72], [50, 50, 1], [30, 36]], 0.7));
-    p.layer(tail, [fill(tail, 'hatch', 5, 0 + rot, 0.5)], { w: 1.2 });
-    p.layer(fin1, [fill(fin1, 'hatch', 4, 60 + rot, 0.5)], { w: 1.1 });
-    p.layer(fin2, [fill(fin2, 'hatch', 4, -60 + rot, 0.5)], { w: 1.1 });
-    p.layer(body, [fill(body, 'scales', 9 * s, 0, 0.6), nest(body, [0.0001], 0.1)], { w: 1.3 });
-    const spot = f(bz([[-20, -22], [10, -28], [34, -12], [20, 6], [-14, 8], [-34, -6]]));
-    p.layer(spot, [fill(spot, k ? 'lotus' : 'rings', k ? 9 : 5, 0, 0.5)], { w: 1.1 });
-    const [ex, ey] = (() => { const a = (rot * Math.PI) / 180; return [cx + (70 * s) * Math.cos(a) - (-12 * s) * Math.sin(a), cy + (70 * s) * Math.sin(a) + (-12 * s) * Math.cos(a)]; })();
-    p.layer(circ(ex, ey, 6 * s), [circles(ex, ey, [3 * s], 0.7)], { w: 1 });
-  };
-  fish(192, 214, 200, 1.0, 0);
-  fish(214, 190, 20, 0.9, 1);
-  // lily pads and flowers
-  for (const [x, y, r] of [[90, 100, 26], [320, 300, 28], [330, 110, 20], [86, 310, 22]] as Array<[number, number, number]>) {
-    const pad = `M${x} ${y} L${x + r} ${y - r * 0.3} A${r} ${r} 0 1 1 ${x + r * 0.3} ${y - r}Z`;
-    p.layer(pad, [rays(x, y, 2, r, 9, 20, 0.5)], { w: 1.1 });
-    const lf = rep(at(petal(r * 0.8, r * 0.28), x - r * 0.2, y - r * 0.2), x - r * 0.2, y - r * 0.2, 8);
-    p.layer(lf, [], { w: 0.9 });
-    p.layer(circ(x - r * 0.2, y - r * 0.2, r * 0.18), [], { w: 0.9 });
-  }
-  p.layer(null, [circles(200, 200, [190, 194], 1.2), band(200, 200, 194, 204, 60, 'round', [0.5], {}).slice(0, 0)]);
-}
-
 function horse(p: Pic): void {
   halo(p, 200, 200, 130, 195, 28);
   // head and neck in profile, facing left
@@ -176,7 +144,5 @@ function turtle(p: Pic): void {
 export const ZEN: Lesson[] = [
   lazyPic('z2-owl', 'Pronk-uil', 'Ornate owl', owl),
   lazyPic('z2-butterfly', 'Pronk-skoenlapper', 'Ornate butterfly', butterfly),
-  lazyPic('z2-koi', 'Koi-visse', 'Koi in the pond', koi),
-  lazyPic('z2-horse', 'Pronk-perd', 'Ornate horse', horse),
   lazyPic('z2-turtle', 'Skilpad met patrone', 'Patterned turtle', turtle),
 ];

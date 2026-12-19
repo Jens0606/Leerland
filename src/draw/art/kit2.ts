@@ -226,7 +226,7 @@ export { circleRing, dotRing, drops, petals, scallops, spokes, starRing };
 
 // ------------------------------------------------------------------------------------------ cutting
 
-const near = (a: Pt, b: Pt, c: Pt): boolean => Math.abs((b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])) < 0.02 * (Math.hypot(c[0] - a[0], c[1] - a[1]) + 0.01);
+const near = (a: Pt, b: Pt, c: Pt): boolean => Math.abs((b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])) < 0.03 * (Math.hypot(c[0] - a[0], c[1] - a[1]) + 0.01);
 
 function cutPath(d: string, ok: (x: number, y: number) => boolean, dot: boolean): string {
   const out: string[] = [];

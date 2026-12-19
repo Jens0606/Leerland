@@ -965,10 +965,10 @@ function jellyGarden(): Lesson {
 
 /** The new dense pictures, by the theme they join (see index.ts). */
 export const DENSE = {
-  reef: [whaleWaves(), mermaid(), turtleWaves(), jellyGarden()],
-  world: [rocketSky(), castleClouds()],
+  reef: [whaleWaves(), turtleWaves(), jellyGarden()],
+  world: [castleClouds()],
   savanna: [lionFlowers(), elephantOrnate()],
   forest: [foxForest()],
   meadow: [peacock(), butterflyGarden()],
-  dino: [dragonClouds()],
+  dino: [],
 } as const;

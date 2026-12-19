@@ -111,7 +111,6 @@ export const MANDALAS2: Lesson[] = [
   lazyPic('m2-sun', 'Sonmandala', 'Sunburst mandala', sun),
   lazyPic('m2-square', 'Vierkantige mandala', 'Square mandala', square),
   lazyPic('m2-stars', 'Sterrandala', 'Star mandala', stars),
-  lazyPic('m2-garden', 'Blommandala', 'Flower garden mandala', flowerGarden),
   lazyPic('m2-rosette', 'Roset', 'Rosette mandala', rosette),
   lazyPic('m2-snow', 'Sneeuvlokmandala', 'Snowflake mandala', halfFlower),
 ];
