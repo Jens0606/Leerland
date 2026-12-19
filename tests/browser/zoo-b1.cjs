@@ -269,7 +269,7 @@ const section = (name) => console.log(`- ${name}`);
     await page.evaluate(() => { location.hash = '#/stickers'; });
     await app.waitScreen('stickers');
     await sleep(500);
-    check('the sticker book has the Zoo trophies page', (await page.locator('.sticker-page, .sticker-body').count()) >= 1 && /Dieretuin-trofe/.test(await page.locator('body').innerText()));
+    check('the sticker book has the Zoo trophies page', (await page.locator('.sticker-page, .sticker-body').count()) >= 1 && /Dieretuin-trofe/.test(await page.locator('.sticker-page[data-game="zootrophy"] h2').textContent()));
     await shot('stickerbook');
   } catch (e) {
     console.log(`  STOPPED at screen "${await app.screen().catch(() => '?')}": ${e.message.split('\n')[0]} @${(e.stack.match(/zoo-b1.cjs:\d+/g) || []).join(',')}`);
