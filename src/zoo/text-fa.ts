@@ -16,7 +16,7 @@ export const ZOO_SAY_MORE = {
   zooBookEats: P('Eet', 'Eats'),
   zooBookSize: P('Grootte', 'Size'),
   zooBookWhere: P('Waar in die wêreld', 'Where in the world'),
-  zooBookBest: P('Beste geluk in jou dieretuin', 'Best happiness in your zoo'),
+  zooBookBest: P('Hoogste geluk in jou dieretuin', 'Highest happiness in your zoo'),
   zooBookNotYet: P('Nog nie in ’n kamp nie', 'Not in an enclosure yet'),
   zooBookSticker: P('Plakker by', 'Sticker at'),
   zooBookStickerWon: P('Jy het ’n bladsy-plakker gekry!', 'You earned a book sticker!'),
