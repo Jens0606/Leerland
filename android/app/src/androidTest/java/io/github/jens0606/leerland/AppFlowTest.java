@@ -1364,9 +1364,9 @@ public class AppFlowTest {
                 assertEquals("five games on the Creative Arts island (three to draw and colour with, music and art)", "5", get("document.querySelectorAll('[data-game]').length"));
                 tap("[data-game=\"colour\"]");
                 waitFor("the pictures to choose from", "L.draw && L.draw.kind==='colour-list' && document.querySelectorAll('.draw-tab').length>=5", 30_000);
-                tap(".draw-tab[data-tab=\"wild\"]");
-                waitFor("the wild animals to choose from", "document.querySelectorAll('.colour-thumb').length>=20", 30_000);
-                tap(".colour-thumb[data-page=\"elephant\"]");
+                // (only detailed pictures are offered now: the first theme is open, and its pictures are thumbnails)
+                waitFor("the detailed pictures to choose from", "document.querySelectorAll('.colour-thumb').length>=4", 30_000);
+                eval("location.hash='#/game/colour/dense-fox-forest';return 1;");
                 waitFor("a page to colour", "L.draw && L.draw.kind==='colour' && L.draw.regions>3", 30_000);
                 tap(".swatch[data-swatch=\"#e53935\"]");
                 String[] mid = need("the middle of the page", "(function(){var r=document.querySelector('.easel-stage').getBoundingClientRect();return Math.round(r.left+r.width/2)+','+Math.round(r.top+r.height/2)})()").split(",");
