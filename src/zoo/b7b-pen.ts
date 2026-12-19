@@ -52,6 +52,14 @@ function lines(b: PenBox, side: Side): { line: Array<[number, number]>; inner: A
   return { line, inner, out, step: [dx, dy], len: hi - lo - 1 };
 }
 
+/** The tiles that a row on a side would use (`grow`: the new strip of ground and the new wall line beyond it) and the row that would be given back (`shrink`: the strip of ground next to the wall); null when the pen has no plain shape. For the picture of what is about to change. */
+export function sideTiles(zoo: Pick<Zoo, 'fences'>, ex: Pick<Exhibit, 'tiles'>, side: Side): { grow: Array<[number, number]>; shrink: Array<[number, number]> } | null {
+  const b = penBox(zoo, ex);
+  if (!b) return null;
+  const { line, inner, out } = lines(b, side);
+  return { grow: [...line.slice(1, -1), ...out], shrink: inner };
+}
+
 const sizeAcross = (b: PenBox, side: Side): number => (side === 'E' || side === 'W' ? b.w : b.h);
 export const rowTiles = (b: PenBox, side: Side): number => (side === 'E' || side === 'W' ? b.h : b.w);
 

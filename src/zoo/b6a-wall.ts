@@ -192,3 +192,77 @@ export const wallLevelName = (l: number, lang: 'af' | 'en'): string => WALL_LEVE
 /** A tile key of a wall made into numbers (for tests). */
 export const wallTilesXY = (zoo: Pick<Zoo, 'fences'>, L: Layout, ex: Exhibit): Array<[number, number]> => wallTiles(zoo, L, ex).map(unkey);
 
+
+// ----- (zoo ux) choosing any level for the whole wall of a pen in one go -----
+
+/** Part of the price of the steps that are taken away that comes back when a wall is made weaker (the same share as when a pen row is given back). */
+export const WALL_REFUND_SHARE = 0.5;
+
+export interface LevelChoice {
+  /** the level asked for */
+  to: number;
+  /** dollars to pay (more than 0), or the refund (less than 0) */
+  cost: number;
+  /** how many wall tiles change */
+  tiles: number;
+  /** `same` nothing changes, `stars` the zoo rating is too low, `money` not enough dollars, `none` the pen has no wall that can change */
+  why: 'ok' | 'same' | 'stars' | 'money' | 'none';
+}
+
+/** What it costs (or gives back) to make every levelled wall tile of a pen exactly level `to`: tiles below pay each step up, tiles above get a share of the steps back. */
+export function levelChoice(zoo: Zoo, L: Layout, exId: number, to: number): LevelChoice {
+  const ex = L.exhibits[exId];
+  const lvl = Math.max(1, Math.min(WALL_MAX, Math.floor(to)));
+  if (!ex) return { to: lvl, cost: 0, tiles: 0, why: 'none' };
+  const pw = penWall(zoo, L, ex);
+  if (!pw.levelled) return { to: lvl, cost: 0, tiles: 0, why: 'none' };
+  let pay = 0;
+  let back = 0;
+  let tiles = 0;
+  for (const k of pw.tiles) {
+    const f = zoo.fences[k];
+    if (!LEVELLED.has(f.k)) continue;
+    const cur = tileLevel(zoo, k, f);
+    if (cur === lvl) continue;
+    tiles++;
+    const factor = f.gate ? GATE_FACTOR : 1;
+    if (cur < lvl) for (let l = cur + 1; l <= lvl; l++) pay += WALL_TRACK.steps[l] * factor;
+    else for (let l = lvl + 1; l <= cur; l++) back += WALL_TRACK.steps[l] * factor;
+  }
+  const cost = Math.round(pay - back * WALL_REFUND_SHARE);
+  if (!tiles) return { to: lvl, cost: 0, tiles: 0, why: 'same' };
+  const why = pay > 0 && (WALL_TRACK.stars[lvl] ?? 0) > starsFor(zoo) ? 'stars' : cost > zoo.dollars ? 'money' : 'ok';
+  return { to: lvl, cost, tiles, why };
+}
+
+/** Makes the whole wall of a pen one level (any of the five) in one go; one undo puts every tile and the dollars back. */
+export function setWallLevel(zoo: Zoo, L: Layout, exId: number, to: number): Done {
+  const q = levelChoice(zoo, L, exId, to);
+  const ex = L.exhibits[exId];
+  if (!ex || q.why === 'none' || q.why === 'same') return fail('nothing');
+  if (q.why === 'stars') return fail('locked');
+  if (q.why === 'money') return fail('money');
+  const pw = penWall(zoo, L, ex);
+  const before: Saved = [];
+  const after: Saved = [];
+  for (const k of pw.tiles) {
+    const f = zoo.fences[k];
+    if (!LEVELLED.has(f.k) || tileLevel(zoo, k, f) === q.to) continue;
+    before.push([k, marks(zoo)[k] ? { ...marks(zoo)[k] } : undefined]);
+    after.push([k, { l: q.to, c: tileColour(zoo, k, f) }]);
+  }
+  zoo.dollars -= q.cost;
+  setMarks(zoo, after);
+  if (q.cost > 0) zoo.extra.b6a.upgraded += after.length;
+  return {
+    ok: true, cost: q.cost,
+    undo: () => {
+      const back = before.filter(([k], i) => same(marks(zoo)[k], after[i][1]));
+      if (!back.length) return false;
+      if (q.cost < 0 && zoo.dollars < -q.cost) return false;
+      setMarks(zoo, back);
+      zoo.dollars += Math.round((q.cost * back.length) / before.length);
+      return true;
+    },
+  };
+}
