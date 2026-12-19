@@ -5,6 +5,7 @@ import { DEFAULT_SETTINGS, getSettings, listProfiles, saveProfile, saveSettings,
 import { lang, setLang, type Lang } from './i18n';
 import type { GradeBand } from './levels';
 import { musicFor, setMusicEnabled } from './music';
+import { noteProblem, oopsScreen, setCrashActions } from './crash';
 import { PLAY_SCREENS, clockFor, clockIsUp, clockScreen } from './playclock';
 import { setSfxEnabled } from './sfx';
 import { setVoiceEnabled, setVoiceLang, setVoiceSpeed, stopVoice } from './voice/player';
@@ -45,6 +46,15 @@ export const state = {
 };
 
 const routes = new Map<string, RouteDef>();
+setCrashActions({
+  // never opens the same broken screen again: Back to the map, or to the first screen when nobody is playing
+  home: () => {
+    const here = root?.dataset.screen ?? '';
+    if (!here || here === 'profiles') location.reload();
+    else replace(state.profile && state.settings.pinHash && here !== 'map' && here !== 'start' ? '/map' : '/profiles');
+  },
+  screen: () => root?.dataset.screen ?? '',
+});
 let root: HTMLElement;
 let current: Screen | null = null;
 let renderTurn = 0;
@@ -190,11 +200,18 @@ async function render(): Promise<void> {
   if (currentPath() !== wanted) history.replaceState({ i: depth() }, '', `#${wanted}`);
   // The old screen is told that it is over before the new one is made, so
   // that the new one starts with a clean slate (clocks, sounds, test hooks).
-  current?.dispose?.();
+  try { current?.dispose?.(); } catch (e) { noteProblem(e, name); }
   current = null;
-  const next = await def.make(args);
+  let next: Screen;
+  try {
+    next = await def.make(args);
+  } catch (e) {
+    // a screen that cannot be made shows a friendly card with a way back (never a white screen)
+    noteProblem(e, name);
+    next = { el: oopsScreen(e) };
+  }
   if (turn !== renderTurn) {
-    next.dispose?.();
+    try { next.dispose?.(); } catch { /* gone anyway */ }
     return;
   }
   current = next;

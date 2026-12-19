@@ -18,6 +18,8 @@ public class MainActivity extends BridgeActivity {
     public void onCreate(Bundle savedInstanceState) {
         // listening to a child read, on the tablet only (see OnDeviceSpeechPlugin)
         registerPlugin(OnDeviceSpeechPlugin.class);
+        // saving a backup file where the parent chooses (see FileSavePlugin)
+        registerPlugin(FileSavePlugin.class);
         super.onCreate(savedInstanceState);
         Bridge bridge = getBridge();
         // The tablet's Back button (or Back gesture) goes one screen back
@@ -26,9 +28,20 @@ public class MainActivity extends BridgeActivity {
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
             @Override
             public void handleOnBackPressed() {
-                WebView w = getBridge() == null ? null : getBridge().getWebView();
-                if (w != null && w.canGoBack()) w.goBack();
-                else moveTaskToBack(true);
+                final WebView w = getBridge() == null ? null : getBridge().getWebView();
+                if (w == null) {
+                    moveTaskToBack(true);
+                    return;
+                }
+                // First the app may use Back itself (close a pop-up that is open); otherwise one screen back.
+                w.evaluateJavascript(
+                    "(function(){try{return window.__leerlandBack?window.__leerlandBack():false}catch(e){return false}})()",
+                    value -> {
+                        if ("true".equals(value)) return;
+                        if (w.canGoBack()) w.goBack();
+                        else moveTaskToBack(true);
+                    }
+                );
             }
         });
         bridge.setWebViewClient(new BridgeWebViewClient(bridge) {

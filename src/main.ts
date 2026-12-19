@@ -5,6 +5,7 @@ import '@fontsource/andika/latin-700.css';
 import './styles.css';
 import { back, defineRoute, refresh, replace, screenName, startApp, state } from './app';
 import { audio, installAudioUnlock, quietAudio } from './audio';
+import { installCrashGuard, noteProblem, oopsScreen } from './crash';
 import { hook } from './hook';
 import { registerGames } from './games/index';
 import { GAMES, game, islandOfGame, offeredAt } from './games/registry';
@@ -22,7 +23,9 @@ import { welcomeScreen } from './ui/welcome';
 import { withLesson } from './tutor';
 import { getVoiceSpeed, isSpeaking, lastPlayed, missingLog, playedLog, spokenLog, stopVoice } from './voice/player';
 import { sfxLog } from './sfx';
+import { maybeAutoSnapshot, takeSnapshot } from './backup';
 
+installCrashGuard();
 registerGames();
 
 defineRoute('welcome', { make: welcomeScreen, parent: () => '/profiles' });
@@ -79,6 +82,8 @@ h0.earned = (): number => {
   return p ? p.stars + Object.values(p.pts ?? {}).reduce((n, x) => n + (x ?? 0), 0) : 0;
 };
 h0.clockSkip = clockSkip;
+/** an automatic copy now (for the tests) */
+h0.snapshot = (reason = 'auto') => takeSnapshot(reason);
 
 installAudioUnlock();
 // The play clock. When the time a parent allows is up, the child is taken to
@@ -107,7 +112,29 @@ window.addEventListener('contextmenu', (e) => {
   if (!(e.target instanceof HTMLInputElement)) e.preventDefault();
 });
 
+/**
+ * The tablet's Back button asks this first (see MainActivity.java): a pop-up that is open is closed (by its Cancel button
+ * when it has one) and Back goes no further; otherwise the app goes one screen back as usual.
+ */
+(window as unknown as { __leerlandBack: () => boolean }).__leerlandBack = () => {
+  const open = [...document.querySelectorAll<HTMLElement>('.overlay')].pop();
+  if (!open) return false;
+  const cancel = open.querySelector<HTMLButtonElement>('.dialog-actions .btn.plain:not(.danger)');
+  if (cancel) cancel.click();
+  else open.remove();
+  return true;
+};
+
 void startApp(document.getElementById('app')!).then(() => {
   h0.ready = true;
   void checkForUpdate();
+  // keep what is stored from being cleaned up by the browser (the website), and keep a rolling copy of it
+  try { void navigator.storage?.persist?.(); } catch { /* not offered */ }
+  window.setTimeout(() => void maybeAutoSnapshot(), 10_000);
+}).catch((e: unknown) => {
+  // the tablet's storage cannot be opened, or the first screen broke: say so kindly instead of staying blank
+  noteProblem(e, 'start');
+  document.getElementById('app')?.replaceChildren(oopsScreen(e));
+  h0.ready = true;
+  h0.startFailed = true;
 });

@@ -1,7 +1,7 @@
 // "Count with me": a number of things on the grass; how many are there?
 // Tapping a thing counts it out loud. From step 5 there are two groups to
 // add together.
-import { t } from '../i18n';
+import { lang, t } from '../i18n';
 import { word } from '../content/words';
 import type { TierBands } from '../levels';
 import { say } from '../voice/player';
@@ -67,7 +67,7 @@ function countQuestion(tier: number, rnd: Rnd): Question {
       for (const g of task.groups) {
         const group = h('div', { class: 'count-group' });
         for (let i = 0; i < g.count; i++) {
-          const thing = h('button', { class: 'thing', type: 'button' }, pic(word(g.word).pic));
+          const thing = h('button', { class: 'thing', type: 'button', 'aria-label': word(g.word)[lang()] }, pic(word(g.word).pic));
           thing.addEventListener('click', () => {
             if (thing.classList.contains('counted')) return;
             counted++;

@@ -15,6 +15,8 @@ export interface Known {
   checkedAt: number;
   /** the newest version there is: the N of "1.0.N" */
   latest: number;
+  /** what the release says is new (the start of its notes) */
+  notes?: string;
 }
 
 /** "1.0.12 · 2026-12-05 · abc123" or "app-v1.0.12" → 12; null for a build without a number. */
@@ -48,9 +50,11 @@ export async function checkForUpdate(force = false): Promise<Known | null> {
   try {
     const res = await fetch(LATEST, { headers: { Accept: 'application/vnd.github+json' }, credentials: 'omit', cache: 'no-store' });
     if (!res.ok) return known;
-    const latest = versionNumber(((await res.json()) as { tag_name?: string }).tag_name);
+    const body = (await res.json()) as { tag_name?: string; body?: string };
+    const latest = versionNumber(body.tag_name);
     if (latest === null) return known;
-    const next: Known = { checkedAt: Date.now(), latest };
+    const notes = typeof body.body === 'string' ? body.body.replace(/\r/g, '').trim().slice(0, 700) : '';
+    const next: Known = { checkedAt: Date.now(), latest, ...(notes ? { notes } : {}) };
     try { localStorage.setItem(KEY, JSON.stringify(next)); } catch { /* asked again next time */ }
     return next;
   } catch {

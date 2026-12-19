@@ -5,6 +5,7 @@ import type { Avatar, Lang } from './i18n';
 import { CHALLENGES, isLegacyAge, levelsOpen, normChallenge, normCounts, normGameLevels, normGrade, passLevel, type Challenge, type GameLevels, type GradeBand } from './levels';
 import { award, awardMilestone, type Award, type Collection, type Gender } from './content/stickers';
 import { credit, payout, REPEAT_WINDOW_MS, type Payout, type Pts } from './wallet';
+import { cleanKv, noteDamage, sanitizeProfile, sanitizeProgress, sanitizeRound, sanitizeSettings } from './storage-guard';
 
 export interface Profile {
   id: string;
@@ -54,6 +55,10 @@ export interface Settings {
   readAnswers?: 'always' | 'young' | 'off';
   pinHash?: string;
   pinSalt?: string;
+  /** the recovery code for a forgotten PIN: only a hash is kept; `recoveryShow` holds the code until the parent has written it down */
+  recoveryHash?: string;
+  recoverySalt?: string;
+  recoveryShow?: string;
 }
 
 export const DEFAULT_SETTINGS: Settings = { lang: 'af', voice: true, sfx: true, timers: true, music: true };
@@ -116,11 +121,25 @@ function db(): Promise<IDBPDatabase<Schema>> {
       d.createObjectStore('progress', { keyPath: 'key' }).createIndex('byProfile', 'profileId');
       d.createObjectStore('rounds', { keyPath: 'id', autoIncrement: true }).createIndex('byProfile', 'profileId');
     },
+    // Another tab or a newer version wants to change the database: let go of it. And if the browser closes
+    // the connection by itself (storage cleaned up, low memory), the next call opens it again.
+    blocking() {
+      void dbPromise?.then((d) => d.close()).catch(() => undefined);
+      dbPromise = null;
+    },
+    terminated() {
+      dbPromise = null;
+    },
   });
+  // A database that could not be opened is tried again next time, not remembered as broken.
+  dbPromise.catch(() => { dbPromise = null; });
   return dbPromise;
 }
 
 /** For tests: forget the open database so the next call opens a fresh one. */
+/** The open database, for the backup (src/backup.ts). */
+export const rawDb = db;
+
 export function resetDbForTests(): void {
   dbPromise = null;
 }
@@ -128,8 +147,7 @@ export function resetDbForTests(): void {
 // ----- settings -----
 
 export async function getSettings(): Promise<Settings> {
-  const stored = (await (await db()).get('kv', 'settings')) as Partial<Settings> | undefined;
-  return { ...DEFAULT_SETTINGS, ...stored };
+  return sanitizeSettings(await (await db()).get('kv', 'settings'), DEFAULT_SETTINGS);
 }
 
 export async function saveSettings(patch: Partial<Settings>): Promise<Settings> {
@@ -139,7 +157,10 @@ export async function saveSettings(patch: Partial<Settings>): Promise<Settings> 
 }
 
 export async function getValue<T>(key: string): Promise<T | undefined> {
-  return (await (await db()).get('kv', key)) as T | undefined;
+  const raw = await (await db()).get('kv', key);
+  const clean = cleanKv(key, raw);
+  if (raw !== undefined && clean === undefined) noteDamage(key);
+  return clean as T | undefined;
 }
 
 export async function setValue(key: string, value: unknown): Promise<void> {
@@ -185,11 +206,14 @@ export function normProfile(p: Profile): Profile {
 
 export async function listProfiles(): Promise<Profile[]> {
   const all = await (await db()).getAll('profiles');
-  return all.map(normProfile).sort((a, b) => a.createdAt - b.createdAt);
+  // a record that is no child at all is left out; the others are repaired where a field is damaged
+  const good = all.map(sanitizeProfile).filter((p): p is Profile => p !== null);
+  if (good.length < all.length) noteDamage('profiles');
+  return good.map(normProfile).sort((a, b) => a.createdAt - b.createdAt);
 }
 
 export async function getProfile(id: string): Promise<Profile | undefined> {
-  const p = await (await db()).get('profiles', id);
+  const p = sanitizeProfile(await (await db()).get('profiles', id));
   return p ? normProfile(p) : undefined;
 }
 
@@ -202,14 +226,10 @@ export async function deleteProfile(id: string): Promise<void> {
   const d = await db();
   const tx = d.transaction(['profiles', 'progress', 'rounds', 'kv'], 'readwrite');
   await tx.objectStore('profiles').delete(id);
-  // the child's farm, and how long they have played
-  await tx.objectStore('kv').delete(`farm:${id}`);
-  await tx.objectStore('kv').delete(`farm2:${id}`);
-  await tx.objectStore('kv').delete(`zoo1:${id}`);
-  await tx.objectStore('kv').delete(`zoo1:${id}:bak`);
-  await tx.objectStore('kv').delete(`time:${id}`);
-  await tx.objectStore('kv').delete(`chess:${id}`);
-  await tx.objectStore('kv').delete(`tasks:${id}`);
+  // everything else kept for the child (farm, zoo, time played, levels, lessons, stickers on the board ...): every key that ends with the id
+  for (const k of await tx.objectStore('kv').getAllKeys()) {
+    if (typeof k === 'string' && (k.endsWith(`:${id}`) || k.endsWith(`:${id}:bak`))) await tx.objectStore('kv').delete(k);
+  }
   for (const store of ['progress', 'rounds'] as const) {
     let cursor = await tx.objectStore(store).index('byProfile').openCursor(id);
     while (cursor) {
@@ -251,7 +271,7 @@ function mergeLevels(a: GameLevels, b: GameLevels, preferSecond: boolean): GameL
 }
 
 async function readLevels(profileId: string): Promise<Record<string, GameLevels>> {
-  return normLevelStore((await (await db()).get('kv', levelsKey(profileId))) as Record<string, GameLevels> | undefined);
+  return normLevelStore(cleanKv(levelsKey(profileId), await (await db()).get('kv', levelsKey(profileId))) as Record<string, GameLevels> | undefined);
 }
 
 export async function getGameLevels(profileId: string, game: string, age: GradeBand): Promise<GameLevels> {
@@ -274,7 +294,7 @@ export async function listAllGameLevels(profileId: string): Promise<Record<strin
 /** Remembers the setting last used in an activity. */
 export async function chooseSetting(profileId: string, game: string, age: GradeBand, setting: Challenge): Promise<void> {
   const d = await db();
-  const all = normLevelStore((await d.get('kv', levelsKey(profileId))) as Record<string, GameLevels> | undefined);
+  const all = normLevelStore(cleanKv(levelsKey(profileId), await d.get('kv', levelsKey(profileId))) as Record<string, GameLevels> | undefined);
   const key = levelsOf(game, age);
   all[key] = { ...normGameLevels(all[key]), setting };
   await d.put('kv', all, levelsKey(profileId));
@@ -289,8 +309,9 @@ const OLD_ITEM: Partial<Record<string, string>> = { '1': '3-5', '2-3': '6-8', '4
 
 export async function getProgress(profileId: string, game: string, item: string): Promise<Progress | undefined> {
   const d = await db();
-  const now = await d.get('progress', progressKey(profileId, game, item));
-  const old = OLD_ITEM[item] ? await d.get('progress', progressKey(profileId, game, OLD_ITEM[item]!)) : undefined;
+  const now = (sanitizeProgress(await d.get('progress', progressKey(profileId, game, item))) ?? undefined) as Progress | undefined;
+  const oldRaw = OLD_ITEM[item] ? await d.get('progress', progressKey(profileId, game, OLD_ITEM[item]!)) : undefined;
+  const old = (sanitizeProgress(oldRaw) ?? undefined) as Progress | undefined;
   if (!old) return now;
   return now ? mergeProgress(now, old) : { ...old, item };
 }
@@ -301,7 +322,7 @@ function mergeProgress(a: Progress, b: Progress): Progress {
 
 /** What is remembered about the games of a child. Rows kept under an age band ("item" '6-8') are read as the grade band ('2-3'). */
 export async function listProgress(profileId: string, game?: string): Promise<Progress[]> {
-  const all = await (await db()).getAllFromIndex('progress', 'byProfile', profileId);
+  const all = (await (await db()).getAllFromIndex('progress', 'byProfile', profileId)).map(sanitizeProgress).filter((r): r is Record<string, unknown> => r !== null) as unknown as Progress[];
   const rows = new Map<string, Progress>();
   for (const p of all) {
     const row = isLegacyAge(p.item) ? { ...p, item: normGrade(p.item) } : p;
@@ -357,7 +378,7 @@ export async function saveRound(o: RoundOutcome): Promise<RoundSaved> {
   const tx = d.transaction(['profiles', 'progress', 'rounds', 'kv'], 'readwrite');
   const now = Date.now();
   const key = progressKey(o.profileId, o.game, o.item);
-  const old = await tx.objectStore('progress').get(key);
+  const old = (sanitizeProgress(await tx.objectStore('progress').get(key)) ?? undefined) as Progress | undefined;
   const newBest = o.score !== undefined && o.score > 0 && (old?.best === undefined || o.score > old.best);
   const best = o.score === undefined ? old?.best : Math.max(old?.best ?? 0, o.score);
   await tx.objectStore('progress').put({
@@ -375,7 +396,8 @@ export async function saveRound(o: RoundOutcome): Promise<RoundSaved> {
   const before = await tx.objectStore('rounds').index('byProfile').getAll(o.profileId);
   const recent = before.filter((r) => r.game === o.game && now - r.at < REPEAT_WINDOW_MS).length;
   const storedProfile = await tx.objectStore('profiles').get(o.profileId);
-  const profile = storedProfile ? normProfile(storedProfile) : undefined;
+  const cleanProfile = sanitizeProfile(storedProfile);
+  const profile = cleanProfile ? normProfile(cleanProfile) : undefined;
   await tx.objectStore('rounds').add({ ...o.record, profileId: o.profileId, game: o.game, item: o.item, stars: o.stars, score: o.score, ...(o.level !== undefined ? { level: o.level } : {}), at: now, ...(profile?.test ? { test: true } : {}) });
   let totalStars = o.stars;
   let paid: Payout | undefined;
@@ -388,7 +410,7 @@ export async function saveRound(o: RoundOutcome): Promise<RoundSaved> {
     if (o.level !== undefined) {
       // the map of levels: a level is passed with enough stars, a sticker comes at every tenth level
       const store = tx.objectStore('kv');
-      const all = normLevelStore((await store.get(levelsKey(o.profileId))) as Record<string, GameLevels> | undefined);
+      const all = normLevelStore(cleanKv(levelsKey(o.profileId), await store.get(levelsKey(o.profileId))) as Record<string, GameLevels> | undefined);
       const key = levelsOf(o.game, normGrade(o.record.age));
       const result = passLevel(all[key] ? normGameLevels(all[key]) : undefined, normChallenge(o.record.challenge), o.level, o.stars);
       all[key] = result.levels;
@@ -414,7 +436,7 @@ export async function saveRound(o: RoundOutcome): Promise<RoundSaved> {
 }
 
 export async function listRounds(profileId: string): Promise<RoundRecord[]> {
-  const all = await (await db()).getAllFromIndex('rounds', 'byProfile', profileId);
+  const all = (await (await db()).getAllFromIndex('rounds', 'byProfile', profileId)).map(sanitizeRound).filter((r): r is Record<string, unknown> => r !== null) as unknown as RoundRecord[];
   return all.map((r) => {
     const fine = r.challenge === 'gentle' || r.challenge === 'normal' || r.challenge === 'hard';
     const age = normGrade(r.age);
