@@ -190,6 +190,7 @@ const section = (name) => console.log(`- ${name}`);
     check('clear starts again', d.ops === 0 && d.coloured === 0);
     // any colour: the slider
     const before = await page.locator('.colour-now').getAttribute('data-colour');
+    await page.locator('[data-action="own-colour"]').click();
     await page.locator('.slider.hue').evaluate((el) => { el.value = '300'; el.dispatchEvent(new Event('input')); });
     const after = await page.locator('.colour-now').getAttribute('data-colour');
     check('the slider makes any colour', after !== before && /^#[0-9a-f]{6}$/.test(after), `${before} → ${after}`);
