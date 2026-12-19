@@ -2694,6 +2694,10 @@ export async function zooScreen(): Promise<Screen> {
       fitState: () => (mode.type === 'penfit' ? { id: mode.id, side: mode.side, kind: mode.kind, preview: preview ? preview.tiles.length : 0, ok: preview ? preview.ok : null } : null),
       commitFit: () => { commitFit(); return mode.type; },
       mode: () => mode.type,
+      facts: (sp: string) => { const x = speciesOf(sp); return x ? factsOf(x).map((f) => factText(f, lang())) : []; },
+      /** the pen that has a tile of ground, and the tiles of a pen's fence (not the gates) */
+      penAt: (x: number, y: number) => { const l = L(); return inside(l, x, y) ? l.ex[idx(l, x, y)] : -1; },
+      wall: (id: number) => { const l = L(); const e = l.exhibits[id]; return e ? wallTiles(zoo, l, e).filter((k) => !zoo.fences[k]?.gate).map((k) => k.split(',').map(Number)) : []; },
     },
     screenOf: (tx: number, ty: number) => {
       const r = canvas.getBoundingClientRect();
