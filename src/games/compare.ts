@@ -2,7 +2,7 @@
 // the older children the signs <, = and >.
 import { t } from '../i18n';
 import type { TierBands } from '../levels';
-import { MAX_SPOKEN_NUMBER } from '../voice/phrases';
+import { MAX_SPOKEN_NUMBER } from '../voice/limits';
 import { h, pick, shuffle } from '../ui/dom';
 import { COUNTABLE } from './count';
 import { between, coin, questionText, thingRows } from './kit';

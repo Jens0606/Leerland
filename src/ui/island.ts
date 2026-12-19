@@ -9,7 +9,6 @@ import { avatar } from './common';
 import { say } from '../voice/player';
 import { ISLANDS, gamesFor, rememberIsland, type IslandId } from '../games/registry';
 import { button, h, pic, stars } from './dom';
-import { offlineCard } from './offline-tasks';
 import { playerChip, speaker, topBar } from './common';
 
 export async function islandScreen(args: string[]): Promise<Screen> {
@@ -66,7 +65,7 @@ export async function islandScreen(args: string[]): Promise<Screen> {
           return b;
         })())
     : null;
-  const offline = await offlineCard(island.id, p);
+  const offline = await import('./offline-tasks').then((m) => m.offlineCard(island.id, p));
   const el = h('main', { class: `screen island-screen island-bg-${island.id}` },
     topBar({ title: t(island.title), say: [t(island.title), t('chooseGame')], right: [playerChip()] }),
     who,
@@ -76,5 +75,16 @@ export async function islandScreen(args: string[]): Promise<Screen> {
     cards,
   );
   void go;
-  return { el };
+  // The drawing code builds its pictures when it is first loaded (a second or more on a slow tablet): do it now, while the child
+  // looks at the island, and not when they tap "colour" (a game of the drawing island may be opened straight away: then it just waits).
+  let warm = 0;
+  if (island.id === 'arts') {
+    warm = window.setTimeout(() => {
+      const idle = (window as unknown as { requestIdleCallback?: (f: () => void, o?: { timeout: number }) => number }).requestIdleCallback;
+      const load = () => void import('../draw/views').catch(() => undefined);
+      if (idle) idle.call(window, load, { timeout: 2500 });
+      else load();
+    }, 700);
+  }
+  return { el, dispose: () => window.clearTimeout(warm) };
 }

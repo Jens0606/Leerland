@@ -5,7 +5,7 @@ import { SAY, lang, type Lang } from '../i18n';
 import { THINGS, WHO, WITH_WHO, isMark, storySegs, type Seg, type StoryKind } from '../content/maths';
 import { word } from '../content/words';
 import type { TierBands } from '../levels';
-import { MAX_SPOKEN_NUMBER } from '../voice/phrases';
+import { MAX_SPOKEN_NUMBER } from '../voice/limits';
 import { h, pic, pick } from '../ui/dom';
 import { between } from './kit';
 import type { Question, QuizSpec, Rnd } from './quiz';

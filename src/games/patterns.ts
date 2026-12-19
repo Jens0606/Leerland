@@ -6,7 +6,7 @@
 import { lang, t } from '../i18n';
 import { word } from '../content/words';
 import { isOlder, type Level, type TierBands } from '../levels';
-import { MAX_SPOKEN_NUMBER } from '../voice/phrases';
+import { MAX_SPOKEN_NUMBER } from '../voice/limits';
 import { h, pic, pick, shuffle, svg } from '../ui/dom';
 import { hook } from '../hook';
 import { nearbyNumbers } from './count';

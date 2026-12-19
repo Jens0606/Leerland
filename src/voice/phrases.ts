@@ -32,7 +32,8 @@ export interface Phrase {
 }
 
 /** The largest number the voice can say. */
-export const MAX_SPOKEN_NUMBER = 120;
+import { MAX_SPOKEN_NUMBER } from './limits';
+export { MAX_SPOKEN_NUMBER };
 
 /** Words the speech engine would otherwise say the English way. */
 const PRONOUNCE: Record<Lang, Array<[RegExp, string]>> = {

@@ -3,7 +3,7 @@
 // picked from a few; later it is typed on the number keys.
 import { lang, t, type SayKey } from '../i18n';
 import type { TierBands } from '../levels';
-import { MAX_SPOKEN_NUMBER } from '../voice/phrases';
+import { MAX_SPOKEN_NUMBER } from '../voice/limits';
 import { h, shuffle, svg } from '../ui/dom';
 import { between, coin, distinct, questionText } from './kit';
 import type { Question, QuizSpec, Rnd } from './quiz';

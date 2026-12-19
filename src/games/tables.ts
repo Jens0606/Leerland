@@ -6,7 +6,7 @@ import { go, replace, state, type Screen } from '../app';
 import { listProgress } from '../db';
 import { t } from '../i18n';
 import { isOlder, type GradeBand, type TierBands } from '../levels';
-import { MAX_SPOKEN_NUMBER } from '../voice/phrases';
+import { MAX_SPOKEN_NUMBER } from '../voice/limits';
 import { button, h, shuffle, stars } from '../ui/dom';
 import { playerChip, topBar } from '../ui/common';
 import { between, coin, distinct } from './kit';

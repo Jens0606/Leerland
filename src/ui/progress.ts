@@ -1,6 +1,6 @@
 // The parents' view of one child: how long they played, which games go well,
 // and the limit on play time. Behind the PIN; nothing here is for the child.
-import { reportRounds } from '../testmode';
+import { reportRounds } from '../testmode-core';
 import { back, go, parentIsUnlocked, reloadProfiles, replace, state, unlockParent, type Screen } from '../app';
 import { listProgress, listRounds, saveProfile, type Profile } from '../db';
 import { GAMES, ISLANDS, game as gameOf } from '../games/registry';

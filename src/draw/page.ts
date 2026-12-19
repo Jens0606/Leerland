@@ -143,7 +143,7 @@ export class ColourPage {
     this.strokes.undone.length = 0;
     this.ops.push({ k: 'fill', label, prev: this.cols[label], next });
     this.cols[label] = next;
-    this.render();
+    this.render(label);
     this.onChange();
     return true;
   }
@@ -228,7 +228,7 @@ export class ColourPage {
     this.undone.push(op);
     if (op.k === 'fill') {
       this.cols[op.label] = op.prev;
-      this.render();
+      this.render(op.label);
     } else this.strokes.undo();
     this.onChange();
     return true;
@@ -264,12 +264,28 @@ export class ColourPage {
     this.stop();
   }
 
-  private render(): void {
-    const img = this.fillCtx.createImageData(this.size, this.size);
+  /** Paints the colours layer: all of it, or (for one area that changed) only the box round that area. */
+  private render(only?: number): void {
+    const { label, w } = this.regions;
+    let x0 = 0;
+    let y0 = 0;
+    let bw = this.size;
+    let bh = this.size;
+    if (only !== undefined) {
+      const [a, b, c, d] = this.box(only);
+      x0 = a;
+      y0 = b;
+      bw = c - a + 1;
+      bh = d - b + 1;
+    }
+    const img = this.fillCtx.createImageData(bw, bh);
     const u32 = new Uint32Array(img.data.buffer);
-    const { label } = this.regions;
-    for (let i = 0; i < u32.length; i++) u32[i] = this.cols[label[i]];
-    this.fillCtx.putImageData(img, 0, 0);
+    for (let y = 0; y < bh; y++) {
+      const row = (y + y0) * w + x0;
+      const out = y * bw;
+      for (let x = 0; x < bw; x++) u32[out + x] = this.cols[label[row + x]];
+    }
+    this.fillCtx.putImageData(img, x0, y0);
   }
 
   private listen(): () => void {

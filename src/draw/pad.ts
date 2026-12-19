@@ -121,24 +121,64 @@ export class StrokeLayer {
     this.baseCtx = this.base.getContext('2d')!;
   }
 
+  /** the stroke waiting to be shown on the next frame (moves come faster than frames: only the last one matters) */
+  private pending: Stroke | null = null;
+  private frame = 0;
+
   /** Draws everything again from the list of strokes. */
   redraw(): void {
+    this.cancel();
     this.baseCtx.clearRect(0, 0, this.size, this.size);
     for (const s of this.strokes) drawStroke(this.baseCtx, s);
     this.show();
   }
 
-  private show(live?: Stroke): void {
-    this.ctx.clearRect(0, 0, this.size, this.size);
-    this.ctx.drawImage(this.base, 0, 0);
+  /** Shows the strokes that are done and, on top, the one being made. Only the part the live stroke touches is drawn again. */
+  private show(live?: Stroke, area: Stroke | undefined = live): void {
+    const r = area ? this.reach(area) : null;
+    if (r) {
+      this.ctx.clearRect(r.x, r.y, r.w, r.h);
+      this.ctx.drawImage(this.base, r.x, r.y, r.w, r.h, r.x, r.y, r.w, r.h);
+    } else {
+      this.ctx.clearRect(0, 0, this.size, this.size);
+      this.ctx.drawImage(this.base, 0, 0);
+    }
     if (live) drawStroke(this.ctx, live);
+  }
+
+  /** The box a stroke can reach (with room for its width and the soft edge), cut to the pad; null for nothing to go by. */
+  private reach(s: Stroke): { x: number; y: number; w: number; h: number } | null {
+    if (!s.pts.length) return null;
+    let x0 = Infinity;
+    let y0 = Infinity;
+    let x1 = -Infinity;
+    let y1 = -Infinity;
+    for (const p of s.pts) {
+      if (p.x < x0) x0 = p.x;
+      if (p.y < y0) y0 = p.y;
+      if (p.x > x1) x1 = p.x;
+      if (p.y > y1) y1 = p.y;
+    }
+    const m = s.size / 2 + 4;
+    x0 = Math.max(0, Math.floor(x0 - m));
+    y0 = Math.max(0, Math.floor(y0 - m));
+    x1 = Math.min(this.size, Math.ceil(x1 + m));
+    y1 = Math.min(this.size, Math.ceil(y1 + m));
+    return x1 > x0 && y1 > y0 ? { x: x0, y: y0, w: x1 - x0, h: y1 - y0 } : null;
+  }
+
+  private cancel(): void {
+    if (this.frame) cancelAnimationFrame(this.frame);
+    this.frame = 0;
+    this.pending = null;
   }
 
   add(s: Stroke, keepRedo = false): void {
     if (!keepRedo) this.undone.length = 0;
+    this.cancel();
     this.strokes.push(s);
     drawStroke(this.baseCtx, s);
-    this.show();
+    this.show(undefined, s);
   }
 
   /** Takes back the last stroke; false when there was none. */
@@ -164,9 +204,16 @@ export class StrokeLayer {
     this.redraw();
   }
 
-  /** Draws the stroke being made (without keeping it). */
+  /** Shows the stroke being made (without keeping it): once per frame, however many points came since the last one. */
   preview(s: Stroke): void {
-    this.show(s);
+    this.pending = s;
+    if (this.frame) return;
+    this.frame = requestAnimationFrame(() => {
+      this.frame = 0;
+      const live = this.pending;
+      this.pending = null;
+      if (live) this.show(live);
+    });
   }
 }
 

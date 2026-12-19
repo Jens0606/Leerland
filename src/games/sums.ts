@@ -2,7 +2,7 @@
 // number pad. Twelve steps of difficulty.
 import { t } from '../i18n';
 import type { Level, TierBands } from '../levels';
-import { MAX_SPOKEN_NUMBER } from '../voice/phrases';
+import { MAX_SPOKEN_NUMBER } from '../voice/limits';
 import { h } from '../ui/dom';
 import type { Question, QuizSpec, Rnd } from './quiz';
 

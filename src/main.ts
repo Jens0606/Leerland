@@ -11,19 +11,8 @@ import { GAMES, game, islandOfGame, offeredAt } from './games/registry';
 import { normGrade } from './levels';
 import { h } from './ui/dom';
 import { closeDialogs } from './ui/common';
-import { farmScreen } from './farm/view';
-import { zooScreen } from './zoo/view';
-import { dailyScreen } from './ui/daily';
-import { mineScreen } from './farm/mine-view';
 import { islandScreen } from './ui/island';
-import { journeyScreen } from './ui/journey';
-import { stickerScreen } from './ui/stickers';
 import { mapScreen } from './ui/map';
-import { parentsScreen } from './ui/parents';
-import { progressScreen } from './ui/progress';
-import { reportScreen } from './ui/reportcard';
-import { tasksListScreen } from './ui/tasks-list';
-import { timeSoonNotice, timeUpScreen } from './ui/timeup';
 import { clockSkip, clockState, startClock } from './playclock';
 import { musicState } from './music';
 import { profilesScreen } from './ui/profiles';
@@ -31,7 +20,6 @@ import { startScreen } from './ui/start';
 import { checkForUpdate } from './ui/update';
 import { welcomeScreen } from './ui/welcome';
 import { withLesson } from './tutor';
-import { togetherScreen } from './ui/together';
 import { getVoiceSpeed, isSpeaking, lastPlayed, missingLog, playedLog, spokenLog, stopVoice } from './voice/player';
 import { sfxLog } from './sfx';
 
@@ -39,21 +27,21 @@ registerGames();
 
 defineRoute('welcome', { make: welcomeScreen, parent: () => '/profiles' });
 defineRoute('profiles', { make: profilesScreen, parent: () => '/profiles' });
-defineRoute('together', { make: togetherScreen, parent: () => '/profiles' });
-defineRoute('parents', { make: parentsScreen, parent: () => '/profiles' });
-defineRoute('progress', { make: progressScreen, parent: () => '/parents' });
-defineRoute('report', { make: reportScreen, parent: (args) => `/progress/${args[0] ?? ''}` });
-defineRoute('tasks', { make: tasksListScreen, parent: () => '/parents' });
-defineRoute('timeup', { make: timeUpScreen, needsProfile: true, parent: () => '/profiles' });
+defineRoute('together', { make: async () => (await import('./ui/together')).togetherScreen(), parent: () => '/profiles' });
+defineRoute('parents', { make: async () => (await import('./ui/parents')).parentsScreen(), parent: () => '/profiles' });
+defineRoute('progress', { make: async (args) => (await import('./ui/progress')).progressScreen(args), parent: () => '/parents' });
+defineRoute('report', { make: async (args) => (await import('./ui/reportcard')).reportScreen(args), parent: (args) => `/progress/${args[0] ?? ''}` });
+defineRoute('tasks', { make: async () => (await import('./ui/tasks-list')).tasksListScreen(), parent: () => '/parents' });
+defineRoute('timeup', { make: async () => (await import('./ui/timeup')).timeUpScreen(), needsProfile: true, parent: () => '/profiles' });
 defineRoute('start', { make: startScreen, needsProfile: true, parent: () => '/profiles' });
 defineRoute('map', { make: mapScreen, needsProfile: true, parent: () => '/start' });
 defineRoute('island', { make: islandScreen, needsProfile: true, parent: () => '/map' });
-defineRoute('journey', { make: journeyScreen, needsProfile: true, parent: () => '/map' });
-defineRoute('stickers', { make: stickerScreen, needsProfile: true, parent: () => '/map' });
-defineRoute('daily', { make: dailyScreen, needsProfile: true, parent: (args) => (args[0] === 'play' ? '/daily' : '/map') });
-defineRoute('farm', { make: farmScreen, needsProfile: true, parent: () => '/map' });
-defineRoute('zoo', { make: zooScreen, needsProfile: true, parent: () => '/map' });
-defineRoute('mine', { make: mineScreen, needsProfile: true, parent: () => '/farm' });
+defineRoute('journey', { make: async () => (await import('./ui/journey')).journeyScreen(), needsProfile: true, parent: () => '/map' });
+defineRoute('stickers', { make: async () => (await import('./ui/stickers')).stickerScreen(), needsProfile: true, parent: () => '/map' });
+defineRoute('daily', { make: async (args) => (await import('./ui/daily')).dailyScreen(args), needsProfile: true, parent: (args) => (args[0] === 'play' ? '/daily' : '/map') });
+defineRoute('farm', { make: async () => (await import('./farm/view')).farmScreen(), needsProfile: true, parent: () => '/map' });
+defineRoute('zoo', { make: async () => (await import('./zoo/view')).zooScreen(), needsProfile: true, parent: () => '/map' });
+defineRoute('mine', { make: async () => (await import('./farm/mine-view')).mineScreen(), needsProfile: true, parent: () => '/farm' });
 defineRoute('game', {
   needsProfile: true,
   // Above a letter is the list of letters; above everything else, the island.
@@ -97,7 +85,7 @@ installAudioUnlock();
 // the "see you tomorrow" screen, but never out of a round that is being
 // played: there it waits until the round is over (see showResults).
 startClock({
-  warn: timeSoonNotice,
+  warn: () => void import('./ui/timeup').then((m) => m.timeSoonNotice()),
   up: () => {
     if (screenName() !== 'game') void refresh();
   },

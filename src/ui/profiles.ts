@@ -6,7 +6,7 @@ import { say } from '../voice/player';
 import { button, h, icon } from './dom';
 import { avatar, langSwitch, speaker, starBadge } from './common';
 import { totalHave } from '../wallet';
-import { childProfiles } from '../testmode';
+import { childProfiles } from '../testmode-core';
 import { askPin } from './pinpad';
 
 export async function openParents(): Promise<void> {

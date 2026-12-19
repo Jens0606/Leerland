@@ -35,17 +35,29 @@ export function colourPicker(): Screen {
   if (!tabs.some((x) => x.id === lastTab)) lastTab = tabs[0].id;
   const bar = h('div', { class: 'draw-tabs', role: 'tablist' });
   const grid = h('div', { class: 'colour-grid' });
+  // thumbnails are drawn when they come near the screen (see thumbOf)
+  const watch = typeof IntersectionObserver === 'function'
+    ? new IntersectionObserver((seen) => {
+      // a few at a time: scrolling fast should not make one long wait
+      for (const e of seen) {
+        if (!e.isIntersecting) continue;
+        watch!.unobserve(e.target);
+        thumbFill.get(e.target)?.();
+      }
+    }, { root: grid, rootMargin: '200px' })
+    : null;
   const show = (id: string): void => {
     lastTab = id;
     const tab = tabs.find((x) => x.id === id)!;
     for (const b of bar.querySelectorAll('button')) b.classList.toggle('on', (b as HTMLElement).dataset.tab === id);
     grid.classList.toggle('detailed', id.startsWith('a_'));
+    watch?.disconnect();
     grid.replaceChildren(
       ...tab.items.map((name) => {
         const art = ART_BY_ID.get(name);
         const own = OWN_BY_ID.get(name);
         const thumb = art
-          ? thumbOf(art)
+          ? thumbOf(art, watch)
           : own
           ? h('img', { class: 'pic art-thumb', src: own.url, alt: own.title, draggable: 'false', loading: 'lazy' })
           : h('img', { class: 'pic', src: `${BASE}pics/${name}.svg`, alt: '', draggable: 'false', loading: 'lazy' });
@@ -70,16 +82,27 @@ export function colourPicker(): Screen {
   );
   show(lastTab);
   hook().draw = { kind: 'colour-list' };
-  return { el };
+  return { el, dispose: () => watch?.disconnect() };
 }
 
-/** A small picture of a detailed drawing. */
-function thumbOf(l: Lesson): SVGSVGElement {
+/**
+ * A small picture of a detailed drawing. The drawing itself (hundreds of lines) is put in only when the thumbnail comes near
+ * the screen: a tab can hold dozens, and drawing them all at once took seconds on a slow tablet.
+ */
+function thumbOf(l: Lesson, watch: IntersectionObserver | null): SVGSVGElement {
   const box = l.size ?? 100;
   const art = svg('svg', { viewBox: `0 0 ${box} ${box}`, class: 'pic art-thumb', 'aria-hidden': 'true' });
-  art.innerHTML = lessonSvg(l);
+  const fill = (): void => {
+    art.innerHTML = lessonSvg(l);
+  };
+  if (watch) {
+    thumbFill.set(art, fill);
+    watch.observe(art);
+  } else fill();
   return art;
 }
+
+const thumbFill = new WeakMap<Element, () => void>();
 
 export async function colourScreen(args: string[]): Promise<Screen> {
   const name = args[0];

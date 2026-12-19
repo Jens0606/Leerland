@@ -4,7 +4,7 @@
 import { lang, t, type Lang } from '../i18n';
 import { word } from '../content/words';
 import type { TierBands } from '../levels';
-import { MAX_SPOKEN_NUMBER } from '../voice/phrases';
+import { MAX_SPOKEN_NUMBER } from '../voice/limits';
 import { sfx } from '../sfx';
 import { button, h, icon, pic, pick, shuffle } from '../ui/dom';
 import { between, coin, distinct } from './kit';

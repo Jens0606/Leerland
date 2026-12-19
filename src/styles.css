@@ -2105,6 +2105,8 @@ svg.sticker.t3 .sticker-shine { animation: sticker-shimmer 2.4s ease-in-out infi
 .sticker-body { padding: 0 1rem 2rem; max-width: 70rem; margin: 0 auto; width: 100%; }
 .sticker-pages { display: grid; gap: 1.2rem; }
 .sticker-page { background: var(--card); border-radius: 1.4rem; box-shadow: 0 0.2rem 0 var(--shadow); padding: 0.8rem 1rem 1rem; }
+/* pages far off the screen are not laid out or painted until they come near (there is one page for each game) */
+.sticker-page { content-visibility: auto; contain-intrinsic-size: auto 12rem; }
 .sticker-page header { display: flex; align-items: center; gap: 0.6rem; margin-bottom: 0.5rem; }
 .sticker-page h2 { margin: 0; font-size: 1.3rem; flex: 1; }
 img.sticker-page-pic { width: 2.2rem; height: 2.2rem; }

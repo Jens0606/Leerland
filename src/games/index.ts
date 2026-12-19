@@ -1,5 +1,5 @@
 // The games of the islands.
-import type { AgeBand } from '../levels';
+import type { AgeBand, TierBands } from '../levels';
 import { registerGame } from './registry';
 import { seekQuiz } from './seek/view';
 import { commonQuiz } from './category';
@@ -46,7 +46,6 @@ import { vocabQuiz } from './english/vocab';
 import { sentenceQuiz } from './english/sentence';
 import { gapQuiz } from './english/gap';
 import { openReadAloud, readAloudQuiz } from './english/readaloud';
-import { openTale } from './tales';
 import { cursiveQuiz } from './cursive/cursive';
 import { joinQuiz } from './cursive/join';
 import { penQuiz } from './cursive/pen';
@@ -56,9 +55,9 @@ import { levelMapScreen } from '../ui/levelmap';
 import { mapsOn, setPlayContext } from './levelplay';
 import { GAMES, type IslandId } from './registry';
 import { normChallenge } from '../levels';
-import { openBible } from '../bible/view';
-import { ZOO_QUIZ_BANDS, ZOO_QUIZ_GAME, zooQuizOpen } from '../zoo/quiz';
-import { openDuel } from './duel/view';
+/** (The same as ZOO_QUIZ_GAME and ZOO_QUIZ_BANDS in src/zoo/quiz.ts, which is loaded only when the zoo quiz is opened; tests/perf-split.test.ts keeps the two in step.) */
+const ZOO_QUIZ_GAME = 'zooquiz';
+const ZOO_QUIZ_BANDS: TierBands = { '3-5': [1, 2], '6-8': [1, 4], '9-11': [2, 5] };
 import { DUEL_GAMES, type DuelGame } from './duel/logic';
 import { COURSE_META, courseIdsWithFiles, gameOfCourse, loadDeep } from '../content/deep';
 import { DEEP_BANDS, levelInfo, openDeep } from '../deep/view';
@@ -91,7 +90,7 @@ export function registerGames(): void {
   registerGame({ id: 'learn', island: 'arts', title: 'gameLearn', pic: 'pencil', ages: ALL, picker: true, fun: true, open: async (args) => (await drawing()).learnScreen(args) });
   registerGame({ id: 'colour', island: 'arts', title: 'gameColour', pic: 'artist-palette', ages: ALL, picker: true, fun: true, open: async (args) => (await drawing()).colourScreen(args) });
   registerGame({ id: 'sketch', island: 'arts', title: 'gameSketch', pic: 'paintbrush', ages: ALL, fun: true, open: async () => (await drawing()).sketchScreen() });
-  registerGame({ id: 'bible', island: 'bible', title: 'gameBible', pic: 'open-book', ages: ALL, picker: true, open: (args) => openBible(args) });
+  registerGame({ id: 'bible', island: 'bible', title: 'gameBible', pic: 'open-book', ages: ALL, picker: true, open: async (args) => (await import('../bible/view')).openBible(args) });
   registerGame({
     id: 'letters',
     island: 'reading',
@@ -165,7 +164,7 @@ export function registerGames(): void {
     registerGame({ id, island: KNOW_ISLAND[id] ?? 'science', ...(islands ? { islands } : {}), title, pic: picName, ages: [...ages], bands: spec.bands, open: () => quizScreen(spec) });
   }
   // the zoo quiz: questions about the animals of the child's own zoo (on the biology island, so it is part of "Learn and earn")
-  registerGame({ id: ZOO_QUIZ_GAME, island: 'biology', title: 'gameZooQuiz', pic: 'lion', ages: ['3-5', '6-8', '9-11'], bands: ZOO_QUIZ_BANDS, open: () => zooQuizOpen() });
+  registerGame({ id: ZOO_QUIZ_GAME, island: 'biology', title: 'gameZooQuiz', pic: 'lion', ages: ['3-5', '6-8', '9-11'], bands: ZOO_QUIZ_BANDS, open: async () => (await import('../zoo/quiz')).zooQuizOpen() });
   // A deep course for each subject (the headline option of the subject's island) that has units (lessons and hard questions, for the older children).
   // (which courses have files is known without loading them; the lessons are loaded when a course map opens)
   for (const id of courseIdsWithFiles()) {
@@ -196,12 +195,12 @@ export function registerGames(): void {
   registerGame({ id: 'sentence', minGrade: 2, island: 'english', title: 'gameSentence', pic: 'locomotive', ages: ['6-8', '9-11'], bands: sentenceQuiz.bands, open: () => quizScreen(sentenceQuiz) });
   registerGame({ id: 'readaloud', island: 'reading', islands: ['english'], title: 'gameReadAloud', pic: 'studio-microphone', ages: ['3-5', '6-8', '9-11'], bands: readAloudQuiz.bands, open: () => openReadAloud() });
   registerGame({ id: 'gap', minGrade: 2, island: 'english', title: 'gameGap', pic: 'red-question-mark', ages: ['6-8', '9-11'], bands: gapQuiz.bands, open: () => quizScreen(gapQuiz) });
-  registerGame({ id: 'hear', island: 'reading', title: 'gameHear', pic: 'speaking-head', ages: ['3-5', '6-8'], picker: true, open: (args) => openTale('hear', args) });
-  registerGame({ id: 'read', minGrade: 2, island: 'reading', title: 'gameRead', pic: 'open-book', ages: ['6-8', '9-11'], picker: true, open: (args) => openTale('read', args) });
+  registerGame({ id: 'hear', island: 'reading', title: 'gameHear', pic: 'speaking-head', ages: ['3-5', '6-8'], picker: true, open: async (args) => (await import('./tales')).openTale('hear', args) });
+  registerGame({ id: 'read', minGrade: 2, island: 'reading', title: 'gameRead', pic: 'open-book', ages: ['6-8', '9-11'], picker: true, open: async (args) => (await import('./tales')).openTale('read', args) });
   const duelPic: Record<DuelGame, string> = { tug: 'knot', eyes: 'eyes', pairs2: 'joker', four: 'yellow-circle', seek2: 'telescope' };
   const duelTitle = { tug: 'gameTug', eyes: 'gameEyes', pairs2: 'gamePairs2', four: 'gameFour', seek2: 'gameSeek2' } as const;
   for (const id of DUEL_GAMES) {
-    registerGame({ id, island: 'together', title: duelTitle[id], pic: duelPic[id], ages: ['3-5', '6-8', '9-11'], picker: true, fun: true, open: (args) => openDuel(id, args) });
+    registerGame({ id, island: 'together', title: duelTitle[id], pic: duelPic[id], ages: ['3-5', '6-8', '9-11'], picker: true, fun: true, open: async (args) => (await import('./duel/view')).openDuel(id, args) });
   }
   // Every quiz activity opens on its map of a hundred levels; a round is played at one level of it.
   {

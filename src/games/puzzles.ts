@@ -2,7 +2,7 @@
 // that does something to every number, and the magic square.
 import { t } from '../i18n';
 import type { TierBands } from '../levels';
-import { MAX_SPOKEN_NUMBER } from '../voice/phrases';
+import { MAX_SPOKEN_NUMBER } from '../voice/limits';
 import { sfx } from '../sfx';
 import { h, pick, shuffle } from '../ui/dom';
 import { between, coin, questionText } from './kit';

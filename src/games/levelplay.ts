@@ -2,7 +2,7 @@
 // round opens, and the round (src/games/quiz.ts) takes it when it starts.
 import { state } from '../app';
 import type { Challenge } from '../levels';
-import { unlockAllFor } from '../testmode';
+import { unlockAllFor } from '../testmode-core';
 
 /** The map of levels can be switched off by the automatic tests (each of them looks at one thing at a time). */
 export function mapsOn(): boolean {

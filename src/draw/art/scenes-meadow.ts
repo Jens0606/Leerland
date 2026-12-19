@@ -154,7 +154,13 @@ const inPoly = (poly: Pt[], x: number, y: number): boolean => {
 function hide(d: string, fronts: string[]): string {
   if (!fronts.length) return d;
   const polys = fronts.flatMap((fr) => flat(fr, 1.5).map((p) => p.pts));
-  const inside = (x: number, y: number): boolean => polys.some((p) => inPoly(p, x, y));
+  // (a point outside the box round a polygon is outside it: most polygons are ruled out without a look at their edges)
+  const boxes = polys.map((p) => {
+    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+    for (const [x, y] of p) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+    return [x0, y0, x1, y1];
+  });
+  const inside = (x: number, y: number): boolean => polys.some((p, k) => x >= boxes[k][0] && x <= boxes[k][2] && y >= boxes[k][1] && y <= boxes[k][3] && inPoly(p, x, y));
   const subs: Seg[][] = [];
   for (const s of segs(d)) {
     if (s.c === 'M' || !subs.length) subs.push([s]);

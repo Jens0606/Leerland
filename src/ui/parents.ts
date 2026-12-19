@@ -11,7 +11,7 @@ import { deleteProfile, newProfileId, saveProfile } from '../db';
 import { GAMES } from '../games/registry';
 import { AVATARS } from '../i18n';
 import { COLOURS } from './profile-edit';
-import { childProfiles, newTestProfile, setUnlockAll, testProfileOf } from '../testmode';
+import { childProfiles, newTestProfile, setUnlockAll, testProfileOf } from '../testmode-core';
 import { reloadProfiles } from '../app';
 import { pinChooser, pinGate } from './pinpad';
 import { voiceSpeedPicker } from './voice-speed';
