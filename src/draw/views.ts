@@ -16,7 +16,7 @@ import { lessonSvg, lineWidth, pathMarkup, type Lesson } from './lessons';
 import { zoomView } from './zoom';
 import { StrokeLayer, addPoint, trackPointer, type Stroke } from './pad';
 import { ColourPage } from './page';
-import { toolbox, type Toolbox } from './tools';
+import { studio, toolbox, type Toolbox } from './tools';
 
 // ---------- colouring ----------
 
@@ -109,12 +109,15 @@ export async function colourScreen(args: string[]): Promise<Screen> {
   const view = zoomView(stage, page.el, { onGesture: () => page.abort(), onChange: () => publish() });
   stage.append(view.controls);
   box = toolbox({
-    tools: ['fill', 'brush', 'erase'],
+    tools: ['fill', 'erase'],
     start: 'fill',
     sizes: art ? [4, 9, 20] : undefined,
     insideSwitch: true,
     onUndo: () => void page.undo(),
+    onRedo: () => void page.redo(),
     onClear: () => page.clear(),
+    onDone: () => go('/game/colour'),
+    menu: [{ action: 'pictures', label: ui('drawPictures'), icon: 'home', onTap: () => go('/game/colour') }],
     onChange: () => publish(),
   });
   function publish(): void {
@@ -122,6 +125,7 @@ export async function colourScreen(args: string[]): Promise<Screen> {
     page.inside = box.state.inside;
     page.paused = view.hand();
     box.setCanUndo(page.count > 0);
+    box.setCanRedo(page.canRedo);
     hook().draw = {
       kind: 'colour', page: name, regions: page.regions.count, ops: page.count, coloured: page.coloured, colour: box.state.colour, tool: box.state.tool,
       inside: box.state.inside, size: page.size, zoom: view.scale(), hand: view.hand(), detailed: Boolean(art) || OWN_BY_ID.has(name),
@@ -140,7 +144,7 @@ export async function colourScreen(args: string[]): Promise<Screen> {
   nextButton.dataset.action = 'next-picture';
   const el = h('main', { class: 'screen draw-screen' },
     topBar({ title: t('gameColour'), say: [t('gameColour')], right: [nextButton] }),
-    h('div', { class: 'easel' }, stage, box.el),
+    studio(box, [h('div', { class: 'sq-slot' }, stage)]),
   );
   return { el, dispose: () => (view.stop(), page.dispose()) };
 }
@@ -156,16 +160,22 @@ export function sketchScreen(): Screen {
   stage.append(layer.canvas);
   const publish = (): void => {
     box.setCanUndo(layer.strokes.length > 0);
+    box.setCanRedo(layer.undone.length > 0);
     hook().draw = { kind: 'sketch', strokes: layer.strokes.length, colour: box.state.colour, tool: box.state.tool };
   };
   box = toolbox({
-    tools: ['brush', 'erase'],
+    tools: ['erase'],
     start: 'brush',
     colour: '#2f5fd0',
     onUndo: () => {
       layer.undo();
       publish();
     },
+    onRedo: () => {
+      layer.redo();
+      publish();
+    },
+    onDone: () => go('/island/arts'),
     onClear: () => {
       layer.clear();
       publish();
@@ -176,7 +186,7 @@ export function sketchScreen(): Screen {
   publish();
   const el = h('main', { class: 'screen draw-screen' },
     topBar({ title: t('gameSketch'), say: [t('gameSketch')], right: [playerChip()] }),
-    h('div', { class: 'easel' }, h('div', { class: 'easel-stage' }, stage), box.el),
+    studio(box, [h('div', { class: 'sq-slot' }, h('div', { class: 'easel-stage' }, stage))]),
   );
   return { el, dispose: stop };
 }
@@ -187,7 +197,7 @@ function followPen(el: HTMLElement, size: number, layer: StrokeLayer, box: () =>
   return trackPointer(el, size, {
     down: (p) => {
       const b = box();
-      live = { pts: [p], colour: b.state.colour, size: b.width(), erase: b.state.tool === 'erase' };
+      live = { pts: [p], colour: b.state.colour, size: b.width(), erase: b.state.tool === 'erase', alpha: b.state.alpha };
       layer.preview(live);
     },
     move: (p) => {
@@ -245,17 +255,25 @@ export function learnScreen(args: string[]): Screen {
   const dots = h('div', { class: 'lesson-dots' });
   const publish = (): void => {
     box.setCanUndo(layer.strokes.length > 0);
+    box.setCanRedo(layer.undone.length > 0);
     hook().draw = { kind: 'learn', lesson: lesson.id, step: index, steps: lesson.steps.length, strokes: layer.strokes.length, done: over, colour: box.state.colour };
   };
   const box = toolbox({
-    tools: ['pen', 'erase'],
+    tools: ['erase'],
     start: 'pen',
+    paint: 'pen',
+    kinds: ['pencil', 'liner', 'crayon', 'marker', 'brush'],
     colour: '#2b2b2b',
     sizes: SIZE > 600 ? [5, 9, 16] : [8, 14, 24],
     onUndo: () => {
       layer.undo();
       publish();
     },
+    onRedo: () => {
+      layer.redo();
+      publish();
+    },
+    onDone: () => finish(),
     onClear: () => {
       layer.clear();
       publish();
@@ -306,11 +324,12 @@ export function learnScreen(args: string[]): Screen {
 
   const el = h('main', { class: 'screen draw-screen lesson-draw' },
     topBar({ title: lesson[lang()], right: [] }),
-    h('div', { class: 'easel learn' },
-      h('section', { class: 'learn-demo' }, h('h2', {}, ui('drawWatch')), h('div', { class: 'demo-box' }, demo), stepText, dots),
-      h('section', { class: 'learn-pad' }, h('h2', {}, ui('drawYours')), h('div', { class: 'easel-stage' }, pad)),
-      box.el),
-    h('div', { class: 'learn-nav' }, back, again, nextB),
+    studio(box, [
+      h('div', { class: 'learn-pair' },
+        h('section', { class: 'learn-demo' }, h('h2', {}, ui('drawWatch')), h('div', { class: 'sq-slot' }, h('div', { class: 'demo-box' }, demo)), stepText, dots),
+        h('section', { class: 'learn-pad' }, h('h2', {}, ui('drawYours')), h('div', { class: 'sq-slot' }, h('div', { class: 'easel-stage' }, pad)))),
+      h('div', { class: 'learn-nav' }, back, again, nextB),
+    ], 'learn'),
   );
 
   function finish(): void {

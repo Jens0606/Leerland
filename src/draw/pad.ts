@@ -23,6 +23,8 @@ export interface Stroke {
   erase?: boolean;
   /** the stroke only shows inside this */
   mask?: Mask;
+  /** how solid it is (0–1; solid when it is not said) */
+  alpha?: number;
 }
 
 let scratch: HTMLCanvasElement | null = null;
@@ -41,6 +43,7 @@ export function drawStroke(ctx: CanvasRenderingContext2D, s: Stroke): void {
   ctx.strokeStyle = s.colour;
   ctx.fillStyle = s.colour;
   ctx.globalCompositeOperation = s.erase ? 'destination-out' : 'source-over';
+  if (s.alpha !== undefined && !s.erase) ctx.globalAlpha = s.alpha;
   if (s.pts.length === 1) {
     ctx.beginPath();
     ctx.arc(s.pts[0].x, s.pts[0].y, s.size / 2, 0, Math.PI * 2);
@@ -101,6 +104,8 @@ function drawMasked(ctx: CanvasRenderingContext2D, s: Stroke, m: Mask): void {
 export class StrokeLayer {
   readonly canvas: HTMLCanvasElement;
   readonly strokes: Stroke[] = [];
+  /** the strokes taken back by Undo, last one first (Redo puts them back) */
+  readonly undone: Stroke[] = [];
   private ctx: CanvasRenderingContext2D;
   private base: HTMLCanvasElement;
   private baseCtx: CanvasRenderingContext2D;
@@ -129,7 +134,8 @@ export class StrokeLayer {
     if (live) drawStroke(this.ctx, live);
   }
 
-  add(s: Stroke): void {
+  add(s: Stroke, keepRedo = false): void {
+    if (!keepRedo) this.undone.length = 0;
     this.strokes.push(s);
     drawStroke(this.baseCtx, s);
     this.show();
@@ -137,12 +143,23 @@ export class StrokeLayer {
 
   /** Takes back the last stroke; false when there was none. */
   undo(): boolean {
-    if (!this.strokes.pop()) return false;
+    const s = this.strokes.pop();
+    if (!s) return false;
+    this.undone.push(s);
     this.redraw();
     return true;
   }
 
+  /** Puts back the stroke that Undo took away; false when there is none. */
+  redo(): boolean {
+    const s = this.undone.pop();
+    if (!s) return false;
+    this.add(s, true);
+    return true;
+  }
+
   clear(): void {
+    this.undone.length = 0;
     this.strokes.length = 0;
     this.redraw();
   }

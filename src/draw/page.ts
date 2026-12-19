@@ -17,7 +17,7 @@ export const DETAIL = ((navigator as { deviceMemory?: number }).deviceMemory ?? 
 const LINE = packColour('#2b2b2b');
 const WHITE = packColour('#ffffff');
 
-type Op = { k: 'fill'; label: number; prev: number } | { k: 'stroke' };
+type Op = { k: 'fill'; label: number; prev: number; next: number } | { k: 'stroke' };
 
 export class ColourPage {
   readonly el: HTMLElement;
@@ -33,6 +33,8 @@ export class ColourPage {
   private strokes: StrokeLayer;
   private cols: Uint32Array;
   private ops: Op[] = [];
+  /** what Undo took away, last one first (Redo puts it back) */
+  private undone: Op[] = [];
   private stop: () => void;
   private live: Stroke | null = null;
   private boxes: Int32Array | null = null;
@@ -137,7 +139,9 @@ export class ColourPage {
     const label = this.labelAt(p);
     const next = packColour(hex);
     if (this.cols[label] === next) return false;
-    this.ops.push({ k: 'fill', label, prev: this.cols[label] });
+    this.undone.length = 0;
+    this.strokes.undone.length = 0;
+    this.ops.push({ k: 'fill', label, prev: this.cols[label], next });
     this.cols[label] = next;
     this.render();
     this.onChange();
@@ -221,6 +225,7 @@ export class ColourPage {
   undo(): boolean {
     const op = this.ops.pop();
     if (!op) return false;
+    this.undone.push(op);
     if (op.k === 'fill') {
       this.cols[op.label] = op.prev;
       this.render();
@@ -229,8 +234,26 @@ export class ColourPage {
     return true;
   }
 
+  /** Puts back what Undo took away. */
+  redo(): boolean {
+    const op = this.undone.pop();
+    if (!op) return false;
+    this.ops.push(op);
+    if (op.k === 'fill') {
+      this.cols[op.label] = op.next;
+      this.render();
+    } else this.strokes.redo();
+    this.onChange();
+    return true;
+  }
+
+  get canRedo(): boolean {
+    return this.undone.length > 0;
+  }
+
   clear(): void {
     this.ops.length = 0;
+    this.undone.length = 0;
     this.cols.fill(WHITE);
     this.strokes.clear();
     this.render();
@@ -260,7 +283,7 @@ export class ColourPage {
           return;
         }
         const erase = s.tool === 'erase';
-        this.live = { pts: [p], colour: s.colour, size: this.width() * k, erase };
+        this.live = { pts: [p], colour: s.colour, size: this.width() * k, erase, alpha: s.alpha };
         if (this.inside && !erase) this.live.mask = this.maskOf(this.labelAt(p));
         this.strokes.preview(this.live);
       },
@@ -275,6 +298,7 @@ export class ColourPage {
         if (!live) return;
         this.live = null;
         this.strokes.add(live);
+        this.undone.length = 0;
         this.ops.push({ k: 'stroke' });
         this.onChange();
       },
