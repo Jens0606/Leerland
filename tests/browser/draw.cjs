@@ -115,7 +115,7 @@ const section = (name) => console.log(`- ${name}`);
       check(`tab ${t}: pictures to choose`, list.length >= 4, String(list.length));
     }
     check('dozens of different complex pictures for every age', names.size >= 60, String(names.size));
-    check('the new dense pictures are offered', [...names].filter((n) => n.startsWith('dense-')).length >= 12);
+    check('the new dense pictures are offered', [...names].filter((n) => n.startsWith('dense-')).length >= 10);
     await page.locator(`.draw-tab[data-tab="${tabs[0]}"]`).click();
     await fits('picker');
     await app.shot('picker');

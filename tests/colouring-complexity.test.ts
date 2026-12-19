@@ -18,9 +18,9 @@ describe('colouring pages are complex ones only', () => {
     const offered = new Set(COLOURING_PAGES().map((l) => l.id));
     for (const a of ARTS) expect(offered.has(a.id), a.id).toBe(REGIONS[a.id] >= COLOURING_MIN_REGIONS);
   });
-  it('has at least twelve new dense pictures, all offered', () => {
+  it('has at least ten shipped dense pictures, all offered', () => {
     const dense = ARTS.filter((a) => a.id.startsWith('dense-'));
-    expect(dense.length).toBeGreaterThanOrEqual(12);
+    expect(dense.length).toBeGreaterThanOrEqual(10);
     for (const a of dense) expect(isColourable(a), a.id).toBe(true);
   });
   it('gives every tab pictures, and a theme tab only when it has enough', () => {

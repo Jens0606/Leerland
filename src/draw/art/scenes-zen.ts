@@ -73,7 +73,6 @@ function butterfly(p: Pic): void {
   for (const [x, y, r] of [[96, 100, 20], [90, 300, 16], [60, 130, 8], [132, 322, 8]] as Array<[number, number, number]>) {
     const c = circ(x, y, r);
     p.layer(c, [circles(x, y, [r * 0.7, r * 0.42], 0.8)], { w: 1.2 });
-    p.layer(circ(310 + (90 - x) + (x - 90) * 0 + (200 - x) * 0 + 0, 0.1), []);
     const mx = 400 - x;
     p.layer(circ(mx, y, r), [circles(mx, y, [r * 0.7, r * 0.42], 0.8)], { w: 1.2 });
   }
