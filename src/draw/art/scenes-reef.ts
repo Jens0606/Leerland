@@ -1827,3 +1827,7 @@ function dolphins(): Lesson {
 }
 
 export const SCENES_REEF: Lesson[] = [reefTurtle(), octopusSeahorse(), whaleBoat(), sharkTreasure(), crabBeach(), dolphins()];
+
+// The helpers, for the denser pictures in scenes-dense.ts
+export { Scene, along, anemone, boxOf, branchCoral, brainCoral, bubble, bubbleSil, circ, cloudD, DOT, dotsAt, drop, eye, fanCoral, fishThing, flatten, gull, hexgrid, inShape, jelly, kelp, mapThing, mp, P, parse, reg, ribbon, ringsIn, ripple, rock, scallop, shapeOf, smooth, spiralShell, sparkle, starD, starfish, sunRays, tf, tubes, turtleThing, walk, wavy, yRange, Zp };
+export type { Pt, SP, Thing, Tf, Z };

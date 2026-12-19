@@ -326,8 +326,9 @@ export function learnScreen(args: string[]): Screen {
     topBar({ title: lesson[lang()], right: [] }),
     studio(box, [
       h('div', { class: 'learn-pair' },
-        h('section', { class: 'learn-demo' }, h('h2', {}, ui('drawWatch')), h('div', { class: 'sq-slot' }, h('div', { class: 'demo-box' }, demo)), stepText, dots),
+        h('section', { class: 'learn-demo' }, h('h2', {}, ui('drawWatch')), h('div', { class: 'sq-slot' }, h('div', { class: 'demo-box' }, demo))),
         h('section', { class: 'learn-pad' }, h('h2', {}, ui('drawYours')), h('div', { class: 'sq-slot' }, h('div', { class: 'easel-stage' }, pad)))),
+      h('div', { class: 'learn-steps' }, stepText, dots),
       h('div', { class: 'learn-nav' }, back, again, nextB),
     ], 'learn'),
   );
