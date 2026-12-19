@@ -31,7 +31,7 @@ describe('the text for grown-ups (UI)', () => {
     for (const [k, v] of ui) {
       expect(/sticker/i.test(v.af), `${k}: ${v.af}`).toBe(false);
       expect(/\btoep\b/i.test(v.af), `${k}: ${v.af}`).toBe(false);
-      expect(/\blevel\b/i.test(v.af), `${k}: ${v.af}`).toBe(false);
+      expect(/\blevel\b/i.test(v.af.replace(/\{[^}]*\}/g, "")), `${k}: ${v.af}`).toBe(false);
     }
   });
 });

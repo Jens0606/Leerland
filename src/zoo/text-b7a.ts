@@ -7,7 +7,7 @@ export const B7A_UI = {
   // the level
   b7aLevel: P('Vlak {n}', 'Level {n}'),
   b7aLevelShort: P('Vl', 'Lv'),
-  b7aLevelTitle: P('Dieretuin-vlak', 'Zoo level'),
+  b7aLevelTitle: P('Dieretuinvlak', 'Zoo level'),
   b7aLevelUp: P('Nuwe vlak: {n}!', 'New level: {n}!'),
   b7aLevelUpSub: P('Wonderlik gedoen! Jy kry {money}.', 'Well done! You get {money}.'),
   b7aOpensNow: P('Nou oop:', 'Now open:'),
@@ -26,7 +26,7 @@ export const B7A_UI = {
   b7aShopCap: P('Net {n} van hierdie winkel. Bereik vlak {l} vir nog een.', 'Only {n} of this shop. Reach level {l} for one more.'),
   b7aShopCapMax: P('Net {n} van hierdie winkel: dis die meeste.', 'Only {n} of this shop: that is the most.'),
   // the animal
-  b7aAnimalLevel: P('Dier-vlak {n}', 'Animal level {n}'),
+  b7aAnimalLevel: P('Diervlak {n}', 'Animal level {n}'),
   b7aAppeal: P('Vlak gee +{n} gewildheid', 'Its level adds +{n} popularity'),
   b7aBabyDraw: P('’n Baba lok dubbel soveel gaste!', 'A baby draws twice the guests!'),
   b7aSexM: P('Seun', 'Boy'),
