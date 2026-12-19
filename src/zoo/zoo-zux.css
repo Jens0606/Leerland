@@ -1,0 +1,40 @@
+/* zoo ux: the fence card, the "bigger or smaller" bar, the food card */
+.screen.zoo .zux-tools { display: flex; flex-wrap: wrap; gap: 0.5rem; justify-content: center; margin: 0.4rem 0 0.6rem; }
+.screen.zoo .zux-tool { flex: 1 1 5.2rem; min-height: 3.4rem; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.1rem; font-weight: 800; }
+.screen.zoo .zux-tool .pic, .screen.zoo .zux-tool .icon { width: 1.8rem; height: 1.8rem; }
+.screen.zoo .zux-tool.dim { opacity: 0.55; }
+.screen.zoo .zux-level { display: flex; align-items: center; gap: 0.5rem; padding: 0.4rem 0.5rem; border-radius: 0.9rem; background: rgba(255, 250, 235, 0.7); border: 0.12rem solid rgba(120, 84, 40, 0.25); margin: 0.3rem 0; }
+.screen.zoo .zux-level.now { border-color: var(--leaf-d, #2e7d32); background: rgba(200, 235, 190, 0.7); }
+.screen.zoo .zux-level-text { flex: 1 1 auto; display: flex; flex-direction: column; min-width: 0; }
+.screen.zoo .zux-level-text small { opacity: 0.8; }
+.screen.zoo .zux-weak { color: #b3261e; }
+.screen.zoo .zux-level-pick { flex: 0 0 auto; min-width: 6rem; }
+.screen.zoo .zux-level-pick.on { background: var(--leaf, #4caf50); color: #fff; }
+/* the mode bar of the bigger / smaller mode */
+.screen.zoo .zoo-modebar[data-mode='penfit'] { flex-wrap: wrap; justify-content: center; gap: 0.4rem 0.6rem; max-width: 24rem; padding: 0.4rem 0.6rem; }
+.screen.zoo .zoo-modebar[data-mode='penfit'] .zux-fit-what { flex: 1 1 100%; flex-direction: column; align-items: center; text-align: center; font-size: 0.95rem; }
+.screen.zoo .zoo-modebar[data-mode='penfit'] .zux-fit-what .pic { width: 1.6rem; height: 1.6rem; }
+.screen.zoo .zoo-modebar[data-mode='penfit'] .zux-fit-what small { opacity: 0.8; }
+.screen.zoo .zux-fit-kinds, .screen.zoo .zux-fit-sides { display: flex; gap: 0.35rem; justify-content: center; flex-wrap: nowrap; }
+.screen.zoo .zux-fit-kind .pic { width: 1.4rem; height: 1.4rem; }
+.screen.zoo .zux-fit-kind.on, .screen.zoo .zux-fit-side.on { background: var(--leaf, #4caf50); color: #fff; outline: 0.18rem solid #fff59d; }
+.screen.zoo .zux-fit-side { min-width: 3.6rem; min-height: 3rem; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 0.15rem 0.4rem; line-height: 1.05; }
+.screen.zoo .zux-fit-side.dim { opacity: 0.6; }
+.screen.zoo .zux-arrow { font-size: 1.4rem; }
+.screen.zoo .zux-fit-note { flex: 1 1 100%; text-align: center; }
+/* the food card */
+.screen.zoo .zux-eats { font-size: 1.15rem; font-weight: 800; }
+.screen.zoo .zux-hunger.hungry { color: #b3261e; font-weight: 800; }
+.screen.zoo .zux-hunger.full { color: #2e7d32; font-weight: 800; }
+.screen.zoo .zux-foods { display: grid; grid-template-columns: repeat(auto-fit, minmax(6.4rem, 1fr)); gap: 0.5rem; margin: 0.4rem 0; }
+.screen.zoo .zux-food { display: flex; flex-direction: column; align-items: center; gap: 0.15rem; min-height: 6.2rem; padding: 0.5rem 0.3rem; }
+.screen.zoo .zux-food .b3-food-pic { width: 2.6rem; height: 2.6rem; }
+.screen.zoo .zux-food-name { font-weight: 800; }
+.screen.zoo .zux-food-status { opacity: 0.85; font-size: 0.8rem; text-align: center; }
+.screen.zoo .zux-food.stocked { outline: 0.18rem solid #66bb6a; }
+/* the fact button */
+.screen.zoo .zux-fact-row { display: flex; align-items: flex-start; gap: 0.5rem; }
+.screen.zoo .zux-fact-row .zoo-fact { flex: 1 1 auto; }
+.screen.zoo .zux-fact-btn { flex: 0 0 auto; display: flex; flex-direction: column; align-items: center; min-width: 3.4rem; min-height: 3.4rem; padding: 0.2rem 0.5rem; }
+.screen.zoo .zux-fact-btn .pic { width: 1.7rem; height: 1.7rem; }
+.screen.zoo .zux-fact-btn small { font-size: 0.7rem; opacity: 0.85; }

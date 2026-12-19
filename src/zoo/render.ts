@@ -50,7 +50,7 @@ export type Selection =
   | { type: 'visitor'; id: number }
   | { type: 'staff'; id: number }
   | { type: 'item'; id: number }
-  | { type: 'exhibit'; id: number };
+  | { type: 'exhibit'; id: number; /** the touch was on the pen's fence (the fence card opens) */ wall?: boolean };
 
 export interface Scene {
   zoo: Zoo;

@@ -94,6 +94,11 @@ import { babyParty, guestSentence, hoursSection, hoursTag, reactFb, rescueSectio
 import { runPreview, type Preview } from './preview';
 import { createB7a } from './view-b7a';
 import { createB7b } from './view-b7b';
+import { createZux, whyOf } from './view-zux';
+import { fitOf, sideAtScreen, sidesOnScreen, type FitKind } from './zux-pen';
+import { growPen, penBox, shrinkPen, type PenDone, type Side } from './b7b-pen';
+import { factsOf, factText, firstFact, nextFact } from './facts';
+import { wallTiles } from './b6a-wall';
 import { variantById } from './b7b-variants';
 import { COLLECTION } from './b7b-album';
 import { syncB7b } from './b7b';
@@ -109,7 +114,8 @@ type Mode =
   | { type: 'animal'; sp: string }
   | { type: 'land' }
   | { type: 'plan'; id: string }
-  | { type: 'movepen' };
+  | { type: 'movepen' }
+  | { type: 'penfit'; id: number; side: Side | null; kind: FitKind };
 
 const name = (x: { name: Record<'af' | 'en', string> }) => x.name[lang()];
 const spName = (s: Species) => (lang() === 'af' ? s.af : s.en);
@@ -387,6 +393,14 @@ export async function zooScreen(): Promise<Screen> {
     animalCard: (id) => animalCard(id), exhibitCard: (id) => exhibitCard(id), itemCard: (id) => itemCard(id),
     openBook: () => bookPanel(panelCtx, { open: () => openCards(), unseen: unseenCards(zoo), extras: () => extrasPanel(panelCtx, b5Hooks) }),
   });
+  // (zoo ux) the fence card, the bigger / smaller mode and the food card
+  const zux = createZux({
+    ...panelCtx,
+    layout: () => L(), exhibitCard: (id) => exhibitCard(id), animalCard: (id) => animalCard(id),
+    startFit: (id, kind) => startFit(id, kind), startMove: (id) => startMove(id), startPlace: (kind) => startPlace(kind),
+    done: (r, label, at, again) => done(r, label, at, again), floatAt: (x, y, text, colour) => floatAt(x, y, text, colour),
+    feedPen: (exId) => { feedEnclosure(zoo, exId); touched(); sfx('star'); toast('zoo-yes', pic('hay', 'toast-pic'), t('zooFed')); },
+  });
   capText = () => b7b.capText() ?? b7.limitText();
   stage.append(b7.chip);
 
@@ -591,6 +605,16 @@ export async function zooScreen(): Promise<Screen> {
       yes.setAttribute('aria-label', 'OK');
       const note = why && why !== 'same' ? h('span', { class: 'mode-note' }, ui(MOVE_WHY[why])) : null;
       modeBar.append(h('span', { class: 'mode-what b6a-move-what' }, pic('hammer-and-wrench'), h('span', {}, ui('b6aMoving', { n: mv.exId() + 1 })), h('span', { class: 'mode-hint' }, ui('b6aMoveHint'))), ...(note ? [note] : []), yes, rotateButton(), doneButton());
+    } else if (mode.type === 'penfit') {
+      const st = mode;
+      const fit = st.side ? fitOf(zoo, L(), st.id, st.side, st.kind) : null;
+      preview = fit && fit.tiles.length ? { tiles: fit.tiles, ok: !fit.why } : null;
+      modeBar.append(...zux.fitBar(st, fit, {
+        pick: (side) => { if (mode.type === 'penfit') { mode = { ...mode, side }; sfx('tap'); bars(); } },
+        kind: (kind) => { if (mode.type === 'penfit') { mode = { ...mode, kind, side: firstOpenSide(st.id, kind, mode.side) }; sfx('tap'); bars(); } },
+        commit: () => commitFit(),
+        extra: [undoButton(), fitDone(st.id)],
+      }));
     } else if (mode.type === 'plan') {
       const plan = PLAN.get(mode.id)!;
       const q = hook().zooPreview as { cost: number; why: Why | null } | undefined;
@@ -1443,6 +1467,14 @@ export async function zooScreen(): Promise<Screen> {
       const e = l.ex[idx(l, tl.x, tl.y)];
       if (e >= 0) return { type: 'exhibit', id: e };
     }
+    // a piece of a pen's fence (the fence is drawn tall, so a touch a little above its tile counts too): the fence card of that pen
+    for (const dy of [0, 1]) {
+      const q = tileAt(cam, size, px, py - dy * 14 * cam.zoom);
+      const fk = `${q.x},${q.y}`;
+      if (!zoo.fences[fk]) continue;
+      const ex = l.exhibits.find((e) => wallTiles(zoo, l, e).includes(fk));
+      if (ex) return { type: 'exhibit', id: ex.id, wall: true };
+    }
     return null;
   }
 
@@ -1453,6 +1485,12 @@ export async function zooScreen(): Promise<Screen> {
       mode = { ...mode, x: tl.x - Math.floor((fp.w - 1) / 2), y: tl.y - Math.floor((fp.h - 1) / 2) };
       updateGhost();
       bars();
+      return;
+    }
+    if (mode.type === 'penfit') {
+      const ex = L().exhibits[mode.id];
+      const box = ex ? penBox(zoo, ex) : null;
+      if (box) { mode = { ...mode, side: sideAtScreen(box, cam, size, px, py) }; sfx('tap'); bars(); }
       return;
     }
     if (mode.type === 'movepen') {
@@ -1562,13 +1600,16 @@ export async function zooScreen(): Promise<Screen> {
   const habitatName = (sp: Species) => t(HABITAT_KEY[sp.habitat] ?? 'zooHaGrass');
 
   function card(sel: Selection): void {
-    if (sel.type === 'animal') return animalCard(sel.id);
+    if (sel.type === 'animal') { factNow = null; return animalCard(sel.id); }
     if (sel.type === 'visitor') return visitorCard(sel.id);
     if (sel.type === 'staff') return staffCard(sel.id);
     if (sel.type === 'item') return itemCard(sel.id);
+    if (sel.wall) return zux.fenceCard(sel.id);
     return exhibitCard(sel.id);
   }
 
+  /** The fact an animal card tells now (kept while the card is open; a tap on an animal picks a new one). */
+  let factNow: { id: number; idx: number; said: boolean } | null = null;
   function animalCard(id: number): void {
     const a = zoo.animals.find((x) => x.id === id);
     const sp = a && speciesOf(a.sp);
@@ -1576,7 +1617,27 @@ export async function zooScreen(): Promise<Screen> {
     const an = analyse(zoo);
     const n = an.needs.get(a.id);
     animalCall(sp);
-    const clips = [spName(sp), spFact(sp)];
+    // (zoo ux) five facts for every animal: the card tells one (not the one told last), the fact button tells it again and then goes on to the next one
+    const facts = factsOf(sp);
+    const fresh = !factNow || factNow.id !== id;
+    if (fresh) factNow = { id, idx: firstFact(sp.id, facts.length), said: false };
+    const fnow = factNow!;
+    const factStr = factText(facts[fnow.idx], lang());
+    const clips = [spName(sp), factStr];
+    const factP = h('p', { class: 'zoo-fact', 'data-fact': fnow.idx }, factStr);
+    const factCount = h('small', { class: 'zux-fact-n' }, `${fnow.idx + 1}/${facts.length}`);
+    const factBtn = button('pill act zux-fact-btn', () => {
+      if (fnow.said) fnow.idx = nextFact(sp.id, fnow.idx, facts.length);
+      fnow.said = true;
+      const txt = factText(facts[fnow.idx], lang());
+      factP.textContent = txt;
+      factP.dataset.fact = String(fnow.idx);
+      factCount.textContent = `${fnow.idx + 1}/${facts.length}`;
+      clips[1] = txt;
+      void say(txt);
+    }, pic('light-bulb'), h('span', {}, ui('zuxFact')), factCount);
+    factBtn.dataset.action = 'fact';
+    factBtn.setAttribute('aria-label', `${ui('zuxFact')}: ${ui('zuxFactAgain')}`);
     const face = b7b.faceOf(a, 96, speciesThumb(sp, 96));
     const actions = h('div', { class: 'dialog-actions zoo-actions' });
     const ex = an.exOf.get(a.id);
@@ -1601,21 +1662,18 @@ export async function zooScreen(): Promise<Screen> {
     treat.dataset.action = 'treat';
     treat.dataset.left = String(ts.left);
     actions.append(treat, ...b7.animalActions(a, () => animalCard(id)), ...b7b.animalButtons(a));
+    // (zoo ux) the feed button opens the food card: what this animal eats (said and shown), the foods to put in its trough
+    const feed = button('pill act', () => zux.feedCard(id), pic('ear-of-corn'), h('span', {}, t('zooFeed')));
+    feed.dataset.action = 'feed';
+    actions.append(feed);
     if (ex !== undefined) {
-      const feed = button('pill act', () => {
-        feedEnclosure(zoo, ex);
-        touched();
-        sfx('star');
-        animalCard(id);
-      }, pic('ear-of-corn'), h('span', {}, t('zooFeed')));
-      feed.dataset.action = 'feed';
       const heal = button(`pill act ${zoo.dollars < HEAL_COST ? 'dim' : ''}`.trim(), () => {
         const r = healEnclosure(zoo, ex);
         if (r.healed) { touched(); sfx('win'); toast('zoo-yes', pic('hospital', 'toast-pic'), t('zooHealed')); bars(); }
         animalCard(id);
       }, pic('hospital'), h('span', {}, `${t('zooVet')} ${money(HEAL_COST)}`));
       heal.dataset.action = 'heal';
-      actions.append(feed, heal);
+      actions.append(heal);
     }
     const pickFood = button('pill act', () => feedPicker(panelCtx, a, (food) => {
       const r = treatAnimal(zoo, a.id);
@@ -1640,7 +1698,7 @@ export async function zooScreen(): Promise<Screen> {
     panel('zoo-animal', a.name ? `${a.name} · ${spName(sp)}` : spName(sp), a.name ? [a.name, ...clips] : clips,
       h('div', { class: 'zoo-scroll' },
         h('div', { class: 'zoo-card-head' }, face, h('div', {},
-          h('p', { class: 'zoo-fact' }, spFact(sp)),
+          h('div', { class: 'zux-fact-row' }, factP, factBtn),
           b7b.rareLine(a),
           h('p', { class: 'zoo-sub b3-age', 'data-stage': stageOf(a) }, [ageText(a), a.ill ? t('zooSickAnimal') : null, habitatName(sp), `★${sp.appeal}`].filter(Boolean).join(' · ')))),
         h('div', { class: 'zoo-meters' },
@@ -1654,7 +1712,7 @@ export async function zooScreen(): Promise<Screen> {
       actions);
     open!.el.dataset.animal = String(a.id);
     open!.el.dataset.ill = a.ill ? '1' : '0';
-    void say(clips);
+    if (fresh) void say(clips);
   }
 
   const EX_KEY: Record<string, SayKey> = { open: 'zooExOpen', aquarium: 'zooExAquarium', aviary: 'zooExAviary', reptile: 'zooExReptile' };
@@ -1682,6 +1740,62 @@ export async function zooScreen(): Promise<Screen> {
     if (p) { const c = isoOf(p.x0 + p.w / 2, p.y0 + p.h / 2); cam = { ...cam, x: cam.x + (c.x - cam.x) * 0.6, y: cam.y + (c.y - cam.y) * 0.6 }; }
     bars();
   }
+  // ----- (zoo ux) making a pen bigger or smaller on the map: pick a side, see the green ghost and the price, tap OK -----
+
+  /** The first side (in screen order) where the pen can grow or shrink now; the side that is already picked is kept when it works. */
+  function firstOpenSide(id: number, kind: FitKind, keep: Side | null = null): Side | null {
+    const l = L();
+    const ok = (s: Side): boolean => !fitOf(zoo, l, id, s, kind).why;
+    if (keep && ok(keep)) return keep;
+    return sidesOnScreen().find(ok) ?? keep ?? sidesOnScreen()[0];
+  }
+  function startFit(id: number, kind: FitKind): void {
+    const ex = L().exhibits[id];
+    const box = ex ? penBox(zoo, ex) : null;
+    if (!ex || !box) {
+      sfx('tap');
+      toast('zoo-no', pic('prohibited', 'toast-pic'), ui('b7bWhyShape'));
+      return;
+    }
+    close();
+    mode = { type: 'penfit', id, side: firstOpenSide(id, kind), kind };
+    selected = { type: 'exhibit', id };
+    ghost = null;
+    preview = null;
+    sfx('tap');
+    // (the view moves to the pen, so that the child sees the whole pen and its new row)
+    const c = isoOf(box.x0 + box.w / 2, box.y0 + box.h / 2);
+    cam = { ...cam, x: cam.x + (c.x - cam.x) * 0.7, y: cam.y + (c.y - cam.y) * 0.7 };
+    bars();
+  }
+  const asDone = (r: PenDone): Done => (r.ok ? r : { ok: false, why: r.why === 'money' ? 'money' : 'blocked' });
+  function commitFit(): void {
+    if (mode.type !== 'penfit') return;
+    const { id, side, kind } = mode;
+    if (!side) return;
+    const fit = fitOf(zoo, L(), id, side, kind);
+    if (fit.why) {
+      sfx('tap');
+      toast('zoo-no', pic('prohibited', 'toast-pic'), whyOf(fit.why));
+      return;
+    }
+    const run = (): Done => asDone(kind === 'grow' ? growPen(zoo, id, side) : shrinkPen(zoo, id, side));
+    const at = fit.box ? { x: fit.box.x0 + fit.box.w / 2, y: fit.box.y0 + fit.box.h / 2 } : undefined;
+    if (done(run(), 'pen-size', at, run)) {
+      sfx(kind === 'grow' ? 'win' : 'coin');
+      toast('zoo-yes', pic('building-construction', 'toast-pic'), kind === 'grow' ? ui('b7bGrown') : ui('b7bShrunk', { money: money(fit.price) }), kind === 'grow' ? `-${money(fit.price)}` : null);
+      if (mode.type === 'penfit') mode = { ...mode, side: firstOpenSide(id, kind, side) };
+      bars();
+    }
+  }
+  /** The Done button of the bigger / smaller mode: back to the fence card. */
+  function fitDone(id: number): HTMLButtonElement {
+    const b = button('round mode-cancel', () => { leaveMode(); zux.fenceCard(id); }, icon('close'));
+    b.dataset.action = 'mode-cancel';
+    b.setAttribute('aria-label', lang() === 'af' ? 'Klaar' : 'Done');
+    return b;
+  }
+
   function commitMove(): void {
     if (mode.type !== 'movepen') return;
     const id = mv.exId();
@@ -1744,6 +1858,7 @@ export async function zooScreen(): Promise<Screen> {
     });
     panel('zoo-exhibit', t('zooEnclosure'), t('zooEnclosure'),
       h('div', { class: 'zoo-scroll' },
+        zux.fenceTools(id, true, false),
         h('p', { class: 'zoo-sub zoo-ex-kind', 'data-kind': ex.kind }, t(EX_KEY[ex.kind])),
         h('p', { class: 'zoo-sub' }, `${ex.tiles.length} ${t('zooTiles')} · ${ex.open.length ? t('zooHasGate') : t('zooNoGate')} · ${ex.shelters ? t('zooHasShelter') : t('zooNoShelter')} · ${ex.water ? t('zooHasWater') : t('zooNoWater')}`),
         all.length ? h('div', {}, ...rows) : h('p', { class: 'panel-note' }, t('zooEmptyEnclosure')),
@@ -2570,6 +2685,15 @@ export async function zooScreen(): Promise<Screen> {
       commit: () => { commitMove(); return mode.type; },
       mode: () => mode.type,
       sceneFences: () => { const sc = mv.scene(); return sc ? Object.keys(sc.zoo.fences).length : -1; },
+    },
+    /** (tests) zoo ux: the fence card, the bigger / smaller mode and the food card */
+    zux: {
+      fenceCard: (id: number) => zux.fenceCard(id),
+      feedCard: (id: number) => zux.feedCard(id),
+      fit: (id: number, kind: FitKind) => { startFit(id, kind); return mode.type; },
+      fitState: () => (mode.type === 'penfit' ? { id: mode.id, side: mode.side, kind: mode.kind, preview: preview ? preview.tiles.length : 0, ok: preview ? preview.ok : null } : null),
+      commitFit: () => { commitFit(); return mode.type; },
+      mode: () => mode.type,
     },
     screenOf: (tx: number, ty: number) => {
       const r = canvas.getBoundingClientRect();
