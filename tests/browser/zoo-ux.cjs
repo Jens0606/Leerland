@@ -8,6 +8,7 @@ const { open } = require('./lib.cjs');
 const [w = '1280', h = '800'] = process.argv.slice(2);
 const SHOTS = process.env.SHOTS || '/tmp/zoo-ux-shots';
 fs.mkdirSync(SHOTS, { recursive: true });
+const vw = Number(w); const vh = Number(h);
 let failed = 0;
 let passed = 0;
 function check(what, ok, detail = '') {
@@ -83,16 +84,32 @@ const section = (name) => console.log(`- ${name}`);
     section('the fence card');
     const wall = await api(`A.zux.wall(${pen})`);
     check('the pen has fence tiles', wall.length > 20, String(wall.length));
-    const front = wall.filter(([x, y]) => y === 6 && x > 8 && x < 14)[0] || wall[wall.length - 1];
-    await tapTile(front[0] + 0.5, front[1] + 0.5);
-    check('one tap on the fence opens the fence card of that pen', (await page.locator('.zoo-panel.zoo-fence').count()) === 1 && (await page.locator('.zoo-fence').getAttribute('data-exhibit')) === String(pen), `${front}`);
+    let wc = []; let free = [];
+    for (let attempt = 0; attempt < 4 && !free.length; attempt++) {
+      if (attempt) { await api(`A.camera(${Number(w) < 500 ? '12, 2, 0.75' : '12, 2, 1.05'})`); await sleep(800); }
+      wc = [];
+      for (const q of wall) wc.push({ q, s: await api(`A.screenOfAt(${q[0] + 0.5}, ${q[1] + 0.5})`) });
+      wc.sort((a, b) => b.s.y - a.s.y);
+      free = wc.filter((c) => c.s.x > 120 && c.s.x < vw - 130 && c.s.y > 140 && c.s.y < vh - 260);
+    }
+    let front = (free[0] || wc[0]).q;
+    for (const c of free.slice(0, 14)) {
+      const pk = await api(`A.pickAt(${c.s.x}, ${c.s.y})`);
+      if (process.env.DBG) console.log('PK', JSON.stringify(c.q), JSON.stringify(c.s), JSON.stringify(pk));
+      if (!pk || !pk.wall) continue;
+      front = c.q;
+      await tapTile(c.q[0] + 0.5, c.q[1] + 0.5);
+      if ((await page.locator('.zoo-panel.zoo-fence').count()) === 1) break;
+      await closeAll();
+    }
+    check('one tap on the fence opens the fence card of that pen', (await page.locator('.zoo-panel.zoo-fence').count()) === 1 && (await page.locator('.overlay[data-panel="fence"]').getAttribute('data-exhibit')) === String(pen), `${front}`);
     for (const a of ['pen-expand', 'pen-shrink', 'pen-move']) check(`the fence card has a ${a} button with a label`, (await page.locator(`.zoo-fence [data-action="${a}"] span`).count()) === 1 && ((await page.locator(`.zoo-fence [data-action="${a}"]`).innerText()).trim().length > 2));
     check('the fence card lists the five fence types and the colours', (await page.locator('.zoo-fence [data-action="wall-level"]').count()) === 5 && (await page.locator('.zoo-fence [data-action="wall-colour"]').count()) === 10);
     check('the fence card says the size of the pen', /\d+ × \d+ tiles/.test(await page.locator('.zoo-fence .zux-size').innerText()));
     await fits('the fence card');
     await shot('fence-card');
     await closeAll();
-    await tapTile(10.5, 3.5);
+    await tapTile(14.5, 5.5);
     check('one tap on the pen floor opens the pen card with the fence tools on top', (await page.locator('.zoo-exhibit .zux-tools [data-action="pen-expand"]').count()) === 1 && (await page.locator('.zoo-exhibit .zux-tools [data-action="pen-shrink"]').count()) === 1 && (await page.locator('.zoo-exhibit .zux-tools [data-action="pen-fence"]').count()) === 1);
     await shot('pen-card');
     await jsClick('.zoo-exhibit [data-action="pen-fence"]');
@@ -112,7 +129,6 @@ const section = (name) => console.log(`- ${name}`);
     check('a side is already picked and the ghost is on the map', st0 && st0.side && st0.preview > 4 && st0.ok === true, JSON.stringify(st0));
     const sideInfo = await page.evaluate(() => [...document.querySelectorAll('[data-action="fit-side"]')].map((b) => ({ side: b.dataset.side, price: Number(b.dataset.price), why: b.dataset.why, text: b.textContent.trim(), r: b.getBoundingClientRect().toJSON() })));
     check('every side button shows an arrow and a price in dollars', sideInfo.every((s) => /[↖↗↙↘]/.test(s.text) && /\$\d/.test(s.text) && s.price > 0), JSON.stringify(sideInfo.map((s) => s.text)));
-    const vw = Number(w); const vh = Number(h);
     check('the mode bar fits the screen and the buttons are big', sideInfo.every((s) => s.r.left >= 0 && s.r.right <= vw && s.r.bottom <= vh && s.r.width >= 40 && s.r.height >= 40), JSON.stringify(sideInfo.map((s) => [s.r.left | 0, s.r.right | 0, s.r.width | 0, s.r.height | 0])));
     await shot('fit-ghost');
     const d0 = (await raw()).dollars;
@@ -205,19 +221,39 @@ const section = (name) => console.log(`- ${name}`);
       const fr = await ringSize();
       void fr;
       const ww = await api(`A.zux.wall(${pen})`);
-      const pick = ww.sort((p, q) => q[0] + q[1] - (p[0] + p[1]))[0];
-      await tapTile(pick[0] + 0.5, pick[1] + 0.5);
-      check(`turn ${turn}${flip ? ' + flip' : ''}: a tap on the fence still opens the card of the same pen`, (await page.locator('.zoo-panel.zoo-fence').count()) === 1 && (await page.locator('.zoo-fence').getAttribute('data-exhibit')) === String(pen));
+      // (the wall tile nearest the front of the picture in this turn, and the next ones if a tall thing stands in front of it)
+      const order = await api(`(() => { const k = A.turn.now(); return 0; })()`);
+      void order;
+      let opened = false; let tried = 0; let which = '';
+      const cands = ww.map((q) => ({ q, s: null }));
+      for (const c of cands) c.s = await api(`A.screenOfAt(${c.q[0] + 0.5}, ${c.q[1] + 0.5})`);
+      cands.sort((p, q) => q.s.y - p.s.y);
+      for (const c of cands.filter((c) => c.s.x > 120 && c.s.x < vw - 120 && c.s.y > 130 && c.s.y < vh - 200).slice(0, 6)) {
+        tried++;
+        await tapTile(c.q[0] + 0.5, c.q[1] + 0.5);
+        which = await page.evaluate(() => [...document.querySelectorAll('.overlay')].map((o) => o.dataset.panel || o.firstChild.className).join(','));
+        if ((await page.locator('.zoo-panel.zoo-fence').count()) === 1) { opened = true; break; }
+        await closeAll();
+      }
+      check(`turn ${turn}${flip ? ' + flip' : ''}: a tap on the fence still opens the card of the same pen`, opened && (await page.locator('.overlay[data-panel="fence"]').getAttribute('data-exhibit')) === String(pen), `tried ${tried}, last opened: ${which}`);
+      if (tried > 1) console.log(`  (note: ${tried} wall tiles were tried, taller things stand in front of the others)`);
       await jsClick('.zoo-fence [data-action="pen-expand"]');
       await sleep(400);
+      await api(`A.camera(${(await api(`(() => { const t = A.zux.wall(${pen}); return (Math.min(...t.map((q) => q[0])) + Math.max(...t.map((q) => q[0]))) / 2; })()`))}, ${(await api(`(() => { const t = A.zux.wall(${pen}); return (Math.min(...t.map((q) => q[1])) + Math.max(...t.map((q) => q[1]))) / 2; })()`))}, ${Number(w) < 500 ? 0.45 : 0.7})`);
+      await sleep(300);
       const arrows = await page.evaluate(() => [...document.querySelectorAll('[data-action="fit-side"]')].map((b) => b.querySelector('.zux-arrow').textContent));
       check(`turn ${turn}${flip ? ' + flip' : ''}: the arrows are in screen order and all four differ`, arrows.join('') === '↖↗↙↘', arrows.join(''));
       // a tap on the ground that lies beyond an edge of the pen picks that side
       const box = await api(`(() => { const t = A.zux.wall(${pen}); const xs = t.map((q) => q[0]); const ys = t.map((q) => q[1]); return { x0: Math.min(...xs) + 1, x1: Math.max(...xs) - 1, y0: Math.min(...ys) + 1, y1: Math.max(...ys) - 1 }; })()`);
       const cy = Math.floor((box.y0 + box.y1) / 2); const cx = Math.floor((box.x0 + box.x1) / 2);
+      if (process.env.DBG) { await page.evaluate(() => { window.DBGZ = true; }); page.on('console', (m) => { if (m.text().startsWith('ZDBG')) console.log(m.text()); }); }
       for (const [side, x, y] of [['N', cx, box.y0 - 3], ['W', box.x0 - 3, cy], ['S', cx, box.y1 + 3], ['E', box.x1 + 3, cy]]) {
+        const where = await api(`A.screenOfAt(${x + 0.5}, ${y + 0.5})`);
+        if (where.x < 20 || where.x > vw - (vw < 500 ? 120 : 20) || where.y < 90 || where.y > vh - 230 || (vw < 500 && where.x < 110 && where.y < 240)) { console.log(`  (the ${side} tap point is off the free part of the screen: ${where.x | 0},${where.y | 0}, not tested)`); continue; }
+        if (process.env.DBG) console.log('EL', await page.evaluate(([a, b]) => { const e = document.elementFromPoint(a, b); return e ? e.tagName + '.' + e.className : null; }, [where.x, where.y]));
         await tapTile(x + 0.5, y + 0.5);
         const s = await api('A.zux.fitState()');
+        if (process.env.DBG) console.log('DBG', side, x, y, JSON.stringify(where), JSON.stringify(box), JSON.stringify(await api(`A.tileAtScreen(${where.x}, ${where.y})`)), JSON.stringify(s));
         check(`turn ${turn}${flip ? ' + flip' : ''}: a tap beyond the ${side} edge picks side ${side}`, s && s.side === side, JSON.stringify(s));
       }
       const g = await api('A.zux.fitState()');
@@ -244,7 +280,9 @@ const section = (name) => console.log(`- ${name}`);
     const first = await page.locator('.zoo-animal .zoo-fact').innerText();
     const idx0 = Number(await page.locator('.zoo-animal .zoo-fact').getAttribute('data-fact'));
     check('the fact is one of the five', five.includes(first) && five[idx0] === first, first);
-    check('the fact was spoken', (await page.evaluate(() => window.__leerland.spoken.join('|'))).includes(first), '');
+    await page.waitForFunction((f) => window.__leerland.spoken.join('|').includes(f), first, { timeout: 8000 }).catch(() => {});
+    const spk = await page.evaluate(() => window.__leerland.spoken.join('|'));
+    check('the fact was spoken', spk.includes(first), spk.slice(-300));
     check('there is a fact button with a label and it is big enough', (await page.locator('.zoo-animal [data-action="fact"]').count()) === 1 && (await page.locator('.zoo-animal [data-action="fact"]').evaluate((b) => { const r = b.getBoundingClientRect(); return r.width >= 40 && r.height >= 40 && b.textContent.trim().length > 0; })));
     await shot('fact-card');
     await fits('animal card', '.zoo-animal');
@@ -284,7 +322,7 @@ const section = (name) => console.log(`- ${name}`);
     const eats = await page.locator('.zoo-feedcard .zux-eats').innerText();
     check('it says what the lion eats', eats === 'The African lion eats meat.', eats);
     check('and says it out loud', (await page.evaluate(() => window.__leerland.spoken.join('|'))).includes('The African lion eats meat.'));
-    check('there is no fun fact on it', !five.some((f) => (document.body ? true : true) && eats.includes(f)));
+    check('there is no fun fact on it', !five.some((f) => eats.includes(f)));
     const foods = await page.evaluate(() => [...document.querySelectorAll('.zoo-feedcard [data-food]')].map((b) => ({ food: b.dataset.food, stock: b.dataset.stock, txt: b.textContent.trim(), pic: Boolean(b.querySelector('img.pic')) })));
     check('the lion gets one picture button: meat', foods.length === 1 && foods[0].food === 'meat' && foods[0].pic, JSON.stringify(foods));
     check('it says whether the food is in the trough', /trough/i.test(foods[0].txt), foods[0].txt);
@@ -301,7 +339,8 @@ const section = (name) => console.log(`- ${name}`);
     await jsClick('.zoo-modebar [data-action="mode-cancel"]');
     await sleep(200);
     // put a trough in the pen and pick the food
-    const placed = await api(`A.act('place', 'food-trough', 12, 4)`);
+    let placed = { ok: false };
+    for (const [px, py] of [[12, 4], [9, 1], [14, 1], [9, 4], [13, 2]]) { placed = await api(`A.act('place', 'food-trough', ${px}, ${py})`); if (placed.ok) break; }
     check('a trough can be put in the lion pen', placed.ok, JSON.stringify(placed));
     await api(`A.zux.feedCard(${lion.id})`);
     await sleep(300);

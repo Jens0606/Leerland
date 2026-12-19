@@ -219,7 +219,7 @@ export function createZux(ctx: ZuxCtx) {
       h('div', { class: 'zoo-scroll' },
         h('div', { class: 'zoo-card-head' }, stagePicture(sp, stageOf(a), 84), h('div', {},
           h('p', { class: 'zoo-fact zux-eats', 'data-diet': sp.diet }, info.sentence),
-          h('p', { class: `zoo-sub zux-hunger ${info.hunger}`, 'data-hunger': info.hunger, 'data-food': Math.round(a.food) }, hungerText))),
+          h('p', { class: `zoo-sub zux-hunger ${info.hunger}`, 'data-hunger': info.hunger, 'data-level': Math.round(a.food) }, hungerText))),
         h('div', { class: 'zoo-meter m-food', 'data-value': Math.round(a.food) }, h('span', { class: 'meter-label' }, ui('b3Fed')), h('span', { class: 'meter-bar' }, h('span', { class: `meter-fill ${tone}`, style: `width:${Math.round(a.food)}%` }))),
         h('p', { class: 'panel-note zux-feed-help' }, info.troughs ? ui('zuxFeedHelp') : ui('zuxFeedHelpHand')),
         h('div', { class: 'b3-foods zux-foods' }, ...foods),
