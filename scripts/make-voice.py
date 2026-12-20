@@ -258,6 +258,13 @@ def main() -> None:
             audio, rate, note = synth_clip(voice, item, plan)
             ms = round(1000 * audio.size / rate)
             rms = float(np.sqrt(np.mean(audio**2))) if audio.size else 0.0
+            for _again in range(2):
+                # the engine sometimes says nothing for a very short sound ("th", "ck"): ask again before giving up
+                if ms >= 60 and rms >= 0.01:
+                    break
+                audio, rate, note = synth_clip(voice, item, plan)
+                ms = round(1000 * audio.size / rate)
+                rms = float(np.sqrt(np.mean(audio**2))) if audio.size else 0.0
             if ms < 60 or rms < 0.01:
                 problems.append(f"{lang}: nothing to hear for {item['key']!r} ({ms} ms)")
                 continue
@@ -273,8 +280,10 @@ def main() -> None:
             if n % 100 == 99 and not pack:
                 print(f"  {n + 1} done", flush=True)
         (target / f"{lang}.bin").write_bytes(bytes(blob))
+        # a pack with a missing clip must not count as finished: the next run makes the missing clips (the rest are reused)
+        complete = len(index) == len(items)
         (target / f"{lang}.json").write_text(
-            json.dumps({"voice": name, "digest": digest, "clips": index}, ensure_ascii=False, separators=(",", ":")),
+            json.dumps({"voice": name, "digest": digest if complete else "incomplete", "clips": index}, ensure_ascii=False, separators=(",", ":")),
             encoding="utf-8",
         )
         reuse.write_meta(meta_dir, pack, lang, new_fps)
