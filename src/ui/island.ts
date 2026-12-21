@@ -9,7 +9,7 @@ import { avatar } from './common';
 import { say } from '../voice/player';
 import { ISLANDS, gamesFor, rememberIsland, type IslandId } from '../games/registry';
 import { button, h, pic, stars } from './dom';
-import { playerChip, speaker, topBar } from './common';
+import { playerChip, topBar } from './common';
 
 export async function islandScreen(args: string[]): Promise<Screen> {
   const island = ISLANDS.find((i) => i.id === (args[0] as IslandId));
@@ -21,7 +21,7 @@ export async function islandScreen(args: string[]): Promise<Screen> {
   rememberIsland(island.id);
   const progress = await listProgress(p.id);
   const games = gamesFor(island.id, p.age);
-  const cards = h('div', { class: games.length > 8 ? 'game-grid many' : 'game-grid' });
+  const cards = h('div', { class: games.length <= 6 ? 'game-grid few' : 'game-grid' });
   for (const g of games) {
     const mine = progress.filter((x) => x.game === g.id);
     // Writing games show the stars of all letters together; the others show the best round at this age level.
@@ -69,11 +69,12 @@ export async function islandScreen(args: string[]): Promise<Screen> {
   const el = h('main', { class: `screen island-screen island-bg-${island.id}` },
     topBar({ title: t(island.title), say: [t(island.title), t('chooseGame')], right: [playerChip()] }),
     who,
-    h('div', { class: 'island-hero' }, pic(island.pic, 'hero-animal'), h('div', { class: 'spoken' }, h('h2', {}, t('chooseGame')), speaker(() => t('chooseGame')))),
     filter,
-    offline,
     cards,
+    offline,
   );
+  // a small island animal beside the title (the games come first, not a big picture)
+  el.querySelector('.bar-mid')?.prepend(pic(island.pic, 'island-mini'));
   void go;
   // The drawing code builds its pictures when it is first loaded (a second or more on a slow tablet): do it now, while the child
   // looks at the island, and not when they tap "colour" (a game of the drawing island may be opened straight away: then it just waits).
