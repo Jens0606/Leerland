@@ -1859,8 +1859,9 @@ img.tale-pic:nth-child(3) { animation-delay: 0.24s; }
 .duel-guest-ages { display: flex; gap: 0.5rem; }
 .duel-guest-ages .seg { min-width: 4.2rem; }
 /* who plays together: two seats side by side, the chosen card lit up, and a line that says what is still needed */
-.screen.together { gap: 0.4rem; }
-.together-seats { display: grid; grid-template-columns: 1fr 1fr; gap: 0.9rem; padding: 0.2rem 1rem 0; align-items: start; }
+.screen.together { gap: 0.4rem; height: 100vh; height: 100dvh; min-height: 0; overflow: hidden; }
+/* the seats scroll when they are tall (a phone); the Play button and the line under it always stay in view */
+.together-seats { display: grid; grid-template-columns: 1fr 1fr; gap: 0.9rem; padding: 0.2rem 1rem 0.6rem; align-items: start; flex: 1; min-height: 0; overflow-y: auto; }
 .together-seat { display: flex; flex-direction: column; gap: 0.6rem; min-width: 0; background: rgba(255, 255, 255, 0.55); border-radius: 1.6rem; padding: 0.8rem; }
 .together-title { font-size: 1.2rem; text-align: center; }
 .together-cards { display: flex; flex-wrap: wrap; gap: 0.7rem; justify-content: center; }
@@ -1872,8 +1873,9 @@ img.tale-pic:nth-child(3) { animation-delay: 0.24s; }
 .together-guest { flex: 1 1 100%; max-width: 22rem; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; gap: 0.5rem; text-align: center; padding: 0.8rem 1rem; }
 .together-guest.on { box-shadow: 0 0.2rem 0 var(--shadow), inset 0 0 0 4px var(--sun); background: var(--sun-pale); }
 .together-guest .name-input { width: 100%; max-width: 100%; box-sizing: border-box; }
-.together-guest .duel-guest-ages { flex-wrap: wrap; justify-content: center; }
-.together-actions { display: flex; flex-direction: column; align-items: center; gap: 0.6rem; padding: 0.4rem 1rem 1.2rem; }
+.together-guest .duel-guest-ages { flex-wrap: wrap; justify-content: center; gap: 0.4rem; }
+.together-guest .duel-guest-ages .seg { min-width: 3.6rem; padding-left: 0.5rem; padding-right: 0.5rem; }
+.together-actions { flex: none; display: flex; flex-direction: column; align-items: center; gap: 0.5rem; padding: 0.5rem 1rem 0.9rem; background: var(--bg); box-shadow: 0 -0.3rem 0.6rem rgba(0, 0, 0, 0.05); }
 .together-note { font-size: 1rem; font-weight: 600; color: var(--soft); text-align: center; min-height: 1.4rem; }
 .together-note[data-state="ready"] { color: var(--leaf-dark); }
 .together-play { min-width: 12rem; }
@@ -1883,6 +1885,8 @@ img.tale-pic:nth-child(3) { animation-delay: 0.24s; }
   .together-card { min-width: 6.4rem; padding: 0.6rem 0.7rem 0.5rem; }
   .together-card .avatar.big { width: 4.2rem; height: 4.2rem; }
   .together-card .profile-name { font-size: 1.05rem; }
+  .together-guest { padding: 0.6rem 0.7rem; }
+  .together-play { min-width: 10rem; }
 }
 
 .screen.duel { position: relative; height: 100vh; height: 100dvh; min-height: 0; overflow: hidden; -webkit-user-select: none; user-select: none; }
