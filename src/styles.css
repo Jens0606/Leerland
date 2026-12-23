@@ -2277,6 +2277,8 @@ img.stop-pic { width: 1.7rem; height: 1.7rem; }
 .colour-page { will-change: transform; }
 .zoom-controls { position: absolute; top: 0.4rem; right: 0.4rem; z-index: 3; display: flex; flex-direction: column; gap: 0.35rem; }
 .zoom-btn { width: 2.7rem; height: 2.7rem; border-radius: 50%; border: 2px solid #e2c89a; background: rgba(255, 250, 240, 0.94); display: grid; place-items: center; padding: 0; color: #6b4a1e; box-shadow: 0 2px 0 #d9bd8a; }
+/* (they sit on the picture's corner: faint until a finger comes near, so the picture shows through) */
+.zoom-controls:not(:hover):not(:focus-within) .zoom-btn:not(.on) { opacity: 0.55; }
 .zoom-btn .icon { width: 1.5rem; height: 1.5rem; }
 .zoom-btn.on { background: #ffe29a; border-color: #f08a4b; }
 .zoom-btn:disabled { opacity: 0.35; }
@@ -2351,6 +2353,8 @@ img.stop-pic { width: 1.7rem; height: 1.7rem; }
 /* the two tall panels */
 .tool-panel, .colour-panel { min-height: 0; display: flex; flex-direction: column; gap: 0.4rem; padding: 0.4rem 0.35rem; background: rgba(255, 252, 245, 0.96); border: 2px solid #e2d3b3; border-radius: 1.4rem; box-shadow: 0 2px 8px rgba(80, 60, 20, 0.12); overflow: hidden; }
 .tool-list, .swatches { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; -webkit-overflow-scrolling: touch; }
+/* the last row of colours fades a little: there is more below */
+.swatches { -webkit-mask-image: linear-gradient(#000 calc(100% - 1.4rem), rgba(0, 0, 0, 0.35)); mask-image: linear-gradient(#000 calc(100% - 1.4rem), rgba(0, 0, 0, 0.35)); }
 .tool-list { display: flex; flex-direction: column; gap: 0.2rem; }
 .tool-item { flex: none; width: 100%; min-height: 3.1rem; display: grid; place-items: center; padding: 0.15rem 0.2rem; border-radius: 0.9rem; border: 2px solid transparent; background: transparent; }
 .tool-item .tool-art { width: 100%; height: 2.4rem; display: block; overflow: visible; }
