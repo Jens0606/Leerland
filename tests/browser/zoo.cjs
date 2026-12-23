@@ -32,7 +32,10 @@ const section = (name) => {
   const spokenHas = (n, test) => page.waitForFunction(([from, src]) => window.__leerland.spoken.slice(from).some((x) => new RegExp(src).test(x)), [n, test.source], { timeout: 8000 }).then(() => true).catch(() => false);
   const zoo = () => app.hook('L.zoo()');
   const api = (expr) => page.evaluate(`(() => { const A = window.__leerland.zooApi; return ${expr}; })()`);
-  const tool = (id) => page.locator(`.zoo-tool[data-tool="${id}"]`);
+  // (areas) the dock's tools sit in five rows, one open at a time: a tool's row is opened before it is tapped (the tap itself is as before)
+  const AREA_OF = { build: 'build', path: 'build', fence: 'build', move: 'build', erase: 'build', rotate: 'build', undo: 'build', redo: 'build', animals: 'animals', book: 'animals', album: 'animals', staff: 'care', price: 'care', mood: 'care', goals: 'zoo', level: 'zoo', name: 'zoo', land: 'zoo', wardrobe: 'zoo', camera: 'more', gfx: 'more' };
+  const openArea = async (a) => { await page.evaluate((x) => { const A = window.__leerland.zooApi; if (A && A.needs) A.needs.area(x); }, a); await page.waitForTimeout(120); };
+  const tool = (id) => { const loc = page.locator(`.zoo-tool[data-tool="${id}"]`); return new Proxy(loc, { get(t, k) { if (k === 'click' && AREA_OF[id]) return async (o) => { await openArea(AREA_OF[id]); return loc.click(o); }; const v = t[k]; return typeof v === 'function' ? v.bind(t) : v; } }); };
   const gone = () => page.waitForFunction(() => !document.querySelector('.zoo-panel'));
   const at = (x, y) => api(`A.screenOf(${x}, ${y})`);
   async function tapTile(x, y) {
@@ -190,6 +193,7 @@ const section = (name) => {
     await gone();
 
     section('animals');
+    await page.evaluate(() => { const A = window.__leerland.zooApi; if (A && A.needs) A.needs.area('animals'); }); await page.waitForTimeout(120);
     await page.locator('.zoo-tool[data-tool="animals"]').click();
     await page.waitForSelector('.zoo-menu');
     check('the animal list has cards with prices', (await page.locator('.zoo-card[data-kind="springbok"] .price').count()) === 1);
@@ -894,6 +898,7 @@ const section = (name) => {
     await page.evaluate(() => document.querySelectorAll('.zoo-toast').forEach((e) => e.remove()));
     const closeAll = async () => { for (let i = 0; i < 3 && (await page.locator('.zoo-panel').count()); i++) { await page.locator('.zoo-panel [data-action="close"]').first().click(); await sleep(150); } };
     await closeAll();
+    await openArea('more');
     await page.locator('[data-action="speed"][data-speed="1"]').click();
     await api('A.still(false)');
     check('the guide is on by default and the meerkat stands on the screen', (await api('A.guide.state()')).on === true && (await page.locator('.zoo-guide-btn').isVisible()));
@@ -924,6 +929,7 @@ const section = (name) => {
     check('the next hint is another one (never the same twice in a row)', g.id && g.id !== id0, JSON.stringify([id0, g.id]));
     await sleep(1800);
     check('not another hint within two minutes of play', (await api('A.guide.state()')).id === g.id);
+    await openArea('care');
     await page.locator('[data-action="price"]').click();
     await page.waitForSelector('.zoo-price-panel');
     check('the switch is in the price panel and says "on"', (await page.locator('[data-action="guide-toggle"]').getAttribute('aria-pressed')) === 'true');
@@ -935,6 +941,7 @@ const section = (name) => {
     await api('A.guide.ready()');
     await sleep(2300);
     check('when it is off there are no hints', !(await api('A.guide.state()')).shown);
+    await openArea('care');
     await page.locator('[data-action="price"]').click();
     await page.waitForSelector('.zoo-price-panel');
     await page.locator('[data-action="guide-toggle"]').click();

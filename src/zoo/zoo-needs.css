@@ -87,17 +87,58 @@
 /* the undo toast */
 .zoo-toast-act { pointer-events: auto; }
 .zoo-toast-act .toast-act { margin-left: 0.5rem; padding: 0.15rem 0.6rem; border-radius: 999px; background: #fff; color: #3b2a1a; }
-/* a phone: the dock is one row that scrolls sideways, so the map keeps most of the height; the level chip and the toasts stay off the guide */
+}
+
+/* ---- (areas) the dock: five area tabs, one row of tools above them; the camera folded into one button; the status chip ---- */
+.screen.zoo .zoo-tools { flex-direction: column; align-items: stretch; gap: 0.3rem; padding: 0.35rem 0.5rem; }
+.screen.zoo .zoo-drawer { display: flex; gap: 0.35rem; justify-content: center; align-items: stretch; flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; padding: 0.1rem 0.1rem 0.2rem; border-bottom: 2px dotted rgba(110, 76, 24, 0.25); }
+.screen.zoo .zoo-drawer::-webkit-scrollbar { display: none; }
+.screen.zoo .zoo-drawer .zoo-tool { flex: 0 0 auto; width: 4.6rem; min-width: 4.6rem; max-width: none; min-height: 3.6rem; height: auto; padding: 0.15rem; border-radius: 1rem; background: linear-gradient(#ffffff, #f4ecd8); box-shadow: 0 0.1rem 0 rgba(110, 76, 24, 0.16); }
+.screen.zoo .zoo-drawer .zoo-tool img { width: 1.8rem !important; height: 1.8rem !important; }
+.screen.zoo .zoo-drawer .zoo-tool .tool-name { display: block; font-size: 0.68rem; line-height: 1.05; }
+.screen.zoo .zoo-drawer .zoo-speedbar { display: flex; gap: 0.3rem; align-items: center; }
+.screen.zoo .zoo-drawer .zoo-speed { min-height: 3.2rem; min-width: 3.2rem; padding: 0.2rem 0.6rem; }
+.screen.zoo .zoo-drawer .zoo-tool .value-dot { position: absolute; right: 0.4rem; top: 0.4rem; }
+.screen.zoo .zoo-areas { display: flex; gap: 0.35rem; align-items: stretch; justify-content: center; }
+.screen.zoo .zoo-area { flex: 1 1 0; min-width: 0; max-width: 9rem; min-height: 3.6rem; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.05rem; padding: 0.2rem 0.3rem; border-radius: 1.1rem; background: linear-gradient(#fff3c4, #f6dc8a); box-shadow: 0 0.14rem 0 #c9962a; font-weight: 800; color: #3b2a1a; position: relative; }
+.screen.zoo .zoo-area img { width: 1.9rem !important; height: 1.9rem !important; }
+.screen.zoo .zoo-area .area-name { font-size: 0.72rem; line-height: 1.05; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.screen.zoo .zoo-area.on { background: linear-gradient(#ffd25a, #ffb629); box-shadow: 0 0.14rem 0 #d98a0b, inset 0 0 0 0.15rem #fff6d6; transform: translateY(-0.05rem); }
+.screen.zoo .zoo-area .badge { position: absolute; top: -0.3rem; right: -0.2rem; }
+.screen.zoo .zoo-areas .zoo-tool.t-learn { flex: 0 0 auto; width: auto; min-width: 5.4rem; max-width: 8rem; min-height: 3.6rem; height: auto; padding: 0.2rem 0.5rem; }
+.screen.zoo .zoo-areas .zoo-tool.t-learn .tool-name { display: block; font-size: 0.7rem; }
+.zoo-camera { position: absolute; right: 0.6rem; top: 0.6rem; z-index: 5; display: flex; flex-direction: column; align-items: flex-end; gap: 0.4rem; pointer-events: none; }
+.zoo-camera > * { pointer-events: auto; }
+.zoo .zoo-camera .farm-zooms { position: static; }
+.zoo .btn.round.zoo-camera-btn { width: 3.4rem; height: 3.4rem; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.05rem; font-size: 0.62rem; font-weight: 800; line-height: 1; padding: 0.15rem; }
+.zoo .btn.round.zoo-camera-btn img { width: 1.5rem !important; height: 1.5rem !important; }
+.zoo .btn.round.zoo-camera-btn.on { background: linear-gradient(#e3f6dc, #bfe6b2); border-color: #5aa85a; }
+.zoo-status-chip { min-height: 3rem; display: inline-flex; gap: 0.4rem; align-items: center; padding: 0.2rem 0.7rem; background: linear-gradient(#fff, #fff1d0); border: 1px solid rgba(110, 76, 24, 0.25); box-shadow: 0 0.1rem 0 rgba(110, 76, 24, 0.18); }
+.zoo-status-chip .zoo-hours-tag, .zoo-status-chip .zoo-weather-tag { background: none; box-shadow: none; backdrop-filter: none; padding: 0; font-size: 0.85rem; font-weight: 700; }
+.zoo-pen-edit-btn { min-height: 3rem; margin: 0.4rem auto 0.2rem; display: flex; }
+.zoo-pen-edit { margin-top: 0.3rem; padding-top: 0.3rem; border-top: 2px dotted rgba(110, 76, 24, 0.25); }
 @media (max-width: 40rem) {
-  .screen.zoo .zoo-tools { flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; gap: 0.3rem; padding: 0.3rem 0.35rem; align-items: stretch; }
-  .screen.zoo .zoo-tools::-webkit-scrollbar { display: none; }
-  .screen.zoo .zoo-tg { flex: 0 0 auto; min-width: 0; gap: 0.3rem; }
-  .screen.zoo .zoo-tg.tg-main { order: 1; } .screen.zoo .zoo-tg.tg-learn { order: 2; } .screen.zoo .zoo-tg.tg-edit { order: 3; padding-left: 0.3rem; border-left: 2px dotted rgba(110, 76, 24, 0.25); } .screen.zoo .zoo-tg.tg-more { order: 4; padding-left: 0.3rem; border-left: 2px dotted rgba(110, 76, 24, 0.25); flex-wrap: nowrap; }
-  .screen.zoo .zoo-tools .zoo-tool { flex: 0 0 auto; width: 3.4rem; min-width: 3.4rem; max-width: none; min-height: 3.6rem; height: auto; padding: 0.15rem; }
-  .screen.zoo .zoo-tools .zoo-tool.t-main, .screen.zoo .zoo-tools .zoo-tool.t-learn { width: 3.9rem; min-width: 3.9rem; min-height: 3.9rem; }
-  .screen.zoo .zoo-tools .zoo-tool.t-learn { width: 4.6rem; min-width: 4.6rem; }
-  .screen.zoo .zoo-tools .zoo-tool.t-main img, .screen.zoo .zoo-tools .zoo-tool.t-learn img { width: 1.9rem !important; height: 1.9rem !important; }
-  .screen.zoo .zoo-tools .zoo-tool.t-main .tool-name, .screen.zoo .zoo-tools .zoo-tool.t-learn .tool-name { font-size: 0.62rem; line-height: 1.05; }
+  .screen.zoo .zoo-tools { padding: 0.25rem 0.3rem calc(0.3rem + env(safe-area-inset-bottom, 0px)); gap: 0.25rem; }
+  .screen.zoo .zoo-drawer { justify-content: flex-start; gap: 0.3rem; }
+  .screen.zoo .zoo-drawer .zoo-tool { width: 3.7rem; min-width: 3.7rem; min-height: 3.5rem; }
+  .screen.zoo .zoo-drawer .zoo-tool img { width: 1.6rem !important; height: 1.6rem !important; }
+  .screen.zoo .zoo-drawer .zoo-tool .tool-name { font-size: 0.6rem; }
+  .screen.zoo .zoo-area { min-height: 3.5rem; padding: 0.15rem 0.1rem; }
+  .screen.zoo .zoo-area img { width: 1.6rem !important; height: 1.6rem !important; }
+  .screen.zoo .zoo-area .area-name { font-size: 0.6rem; }
+  .screen.zoo .zoo-areas .zoo-tool.t-learn { min-width: 3.6rem; width: 3.6rem; padding: 0.15rem; }
+  .screen.zoo .zoo-areas .zoo-tool.t-learn .tool-name { font-size: 0.55rem; }
+  .screen.zoo .zoo-status-chip .zoo-weather-tag { display: inline; }
   .screen.zoo .farm-chip.zoo-chip.b7-level-chip { top: auto; bottom: 0.5rem; left: auto; right: 0.5rem; transform: none; }
-  .zoo .farm-toasts { top: auto; bottom: 13rem; }
+  .zoo .farm-toasts { top: 4.2rem; }
+}
+/* the area tabs keep a set width (the dock's older rules let a button shrink to its picture) */
+.screen.zoo .zoo-areas .zoo-area { flex: 0 0 auto; width: 6.4rem; max-width: none; }
+.screen.zoo .zoo-areas .zoo-tool.t-learn { flex: 0 0 auto; }
+.nd-who-sec { overflow: hidden; }
+.nd-who-list { width: 100%; flex-wrap: wrap; }
+@media (max-width: 40rem) {
+  .screen.zoo .zoo-areas { gap: 0.25rem; justify-content: space-between; }
+  .screen.zoo .zoo-areas .zoo-area { width: 3.05rem; min-width: 3.05rem; padding: 0.15rem 0.05rem; }
+  .screen.zoo .zoo-areas .zoo-tool.t-learn { width: 3.5rem; min-width: 3.5rem; }
 }

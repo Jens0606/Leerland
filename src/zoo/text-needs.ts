@@ -76,5 +76,18 @@ export const NEEDS_UI = {
   ndWhoFits: P('Wie kan hier bly?', 'Who can live here?'),
   ndWhoNone: P('Nog niemand pas hier nie. Kyk hierbo wat kort.', 'Nobody fits here yet. See above what is missing.'),
   ndWhoHelp: P('Tik op ’n dier om dit te koop, dan tik in die hok.', 'Tap an animal to buy it, then tap inside the pen.'),
+  // the dock in areas, the camera button, the status chip and the pen card's "Change the pen…"
+  arBuild: P('Bou', 'Build'),
+  arAnimals: P('Diere', 'Animals'),
+  arCare: P('Sorg', 'Care'),
+  arZoo: P('My dieretuin', 'My zoo'),
+  arMore: P('Meer', 'More'),
+  arLevel: P('Vlak', 'Level'),
+  arName: P('Naam', 'Name'),
+  arCamera: P('Kamera', 'Camera'),
+  arCameraHelp: P('Zoem, draai en spieël die prentjie, en diere in 3D.', 'Zoom, turn and mirror the picture, and animals in 3D.'),
+  arStatus: P('Tyd en weer', 'Time and weather'),
+  arPenEdit: P('Verander hok…', 'Change the pen…'),
+  arPenEditLess: P('Klaar verander', 'Done changing'),
   ndReadFail: P('Jou dieretuin kon nie gelees word nie. Niks word gestoor totdat dit weer werk nie.', 'Your zoo could not be read. Nothing is saved until it works again.'),
 } as const satisfies Record<string, Pair>;

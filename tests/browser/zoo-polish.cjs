@@ -32,6 +32,7 @@ function check(what, ok, detail = '') { if (ok) passed++; else { failed++; conso
     check('no pen pin covers the hint button', over === 0 || over === -1, String(over));
     // 3. the shop cards draw the animals in 3D
     const has3d = await page.evaluate(() => { const z3 = window.__zoo3d && window.__zoo3d(); return !!z3; });
+    await page.evaluate(() => { const A = window.__leerland.zooApi; if (A && A.needs) A.needs.area('animals'); }); await page.waitForTimeout(120);
     await page.locator('.zoo-tool[data-tool="animals"]').click({ force: true });
     await page.waitForSelector('.zoo-menu .zoo-card');
     const flat = await page.evaluate(() => document.querySelectorAll('.zoo-menu .zoo-card canvas').length);

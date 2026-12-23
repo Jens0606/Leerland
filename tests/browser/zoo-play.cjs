@@ -77,6 +77,7 @@ fs.mkdirSync(dir, { recursive: true });
     // the new panels
     const closeAll = async () => { await page.evaluate(() => document.querySelectorAll('.zoo-panel [data-action="close"]').forEach((b) => b.click())); await sleep(200); };
     await page.locator('.star-chip').click(); await page.waitForSelector('.zoo-starpanel'); await sleep(250); await shot('starpanel'); await closeAll();
+    await page.evaluate(() => { const A = window.__leerland.zooApi; if (A && A.needs) A.needs.area('zoo'); }); await sleep(120);
     await page.locator('.zoo-tool[data-tool="goals"]').click(); await page.waitForSelector('.zoo-stats'); await sleep(250); await shot('goals');
     await page.locator('.tab[data-tab="records"]').click(); await sleep(200); await shot('records');
     await page.locator('.tab[data-tab="numbers"]').click(); await sleep(200); await shot('numbers'); await closeAll();

@@ -56,6 +56,7 @@ const SHOPS = ['shop-slushy', 'shop-icecream', 'shop-waffle', 'shop-hotdog', 'sh
     console.log('- the shops');
     const prices = await api(`${JSON.stringify(SHOPS)}.map((k) => A.itemPrice(k))`);
     check('all ten shops are for sale', prices.length === 10 && prices.every((p) => p > 0), JSON.stringify(prices));
+    await page.evaluate(() => { const A = window.__leerland.zooApi; if (A && A.needs) A.needs.area('animals'); }); await page.waitForTimeout(120);
     await page.locator('.zoo-tool[data-tool="animals"]').click();
     await page.waitForSelector('.zoo-menu');
     await sleep(400);

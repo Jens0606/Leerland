@@ -66,6 +66,7 @@ function check(what, ok, detail = '') {
     await page.evaluate(() => document.querySelectorAll('.zoo-banner').forEach((e) => { e.hidden = true; }));
 
     console.log('- the shop drawer');
+    await page.evaluate(() => { const A = window.__leerland.zooApi; if (A && A.needs) A.needs.area('animals'); }); await page.waitForTimeout(120);
     await page.locator('.zoo-tool[data-tool="animals"]').click();
     await page.waitForSelector('.zoo-menu');
     await sleep(500);
@@ -197,6 +198,7 @@ function check(what, ok, detail = '') {
 
     console.log('- drag an animal onto a pen');
     await api(phone ? 'A.look(5, 9, 0.9)' : 'A.look(5, 3, 1.1)');
+    await page.evaluate(() => { const A = window.__leerland.zooApi; if (A && A.needs) A.needs.area('animals'); }); await page.waitForTimeout(120);
     await page.locator('.zoo-tool[data-tool="animals"]').click();
     await page.waitForSelector('.zoo-menu');
     await page.locator('.zoo-menu .zoo-groups .btn[data-group="all"]').first().click();

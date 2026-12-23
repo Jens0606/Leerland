@@ -213,8 +213,6 @@ export async function zooScreen(): Promise<Screen> {
   const dollarChip = button('pill farm-chip zoo-chip dollar-chip', () => void say(t('zooDollars')));
   const starChip = button('pill farm-chip zoo-chip star-chip', () => starPanel());
   starChip.dataset.action = 'stars';
-  const nameChip = button('pill zoo-name-chip', () => namePanel());
-  nameChip.dataset.action = 'name-zoo';
   const clockChip = button('pill farm-chip zoo-chip clock-chip', () => void say(t('zooClock')));
   const moodChip = button('pill farm-chip zoo-chip mood-chip', () => moodPanel());
   moodChip.dataset.action = 'mood';
@@ -234,8 +232,6 @@ export async function zooScreen(): Promise<Screen> {
   zoomIn.setAttribute('aria-label', 'Zoom in');
   zoomOut.setAttribute('aria-label', 'Zoom out');
   fitBtn.setAttribute('aria-label', 'Fit');
-  const priceChip = button('pill zoo-price-chip', () => pricePanel());
-  priceChip.dataset.action = 'price';
   // the speed of the zoo's time: paused, normal or fast (a paused zoo stands still, and the child can still build)
   const SPEEDS: Array<[number, string, SayKey]> = [[0, '❚❚', 'zooSpeedPause'], [1, '▶', 'zooSpeedNormal'], [3, '▶▶', 'zooSpeedFast']];
   const speedChip = h('div', { class: 'zoo-speedbar', role: 'group', 'aria-label': t('zooSpeed') }, ...SPEEDS.map(([v, mark, key]) => {
@@ -255,6 +251,10 @@ export async function zooScreen(): Promise<Screen> {
   };
   const weatherTag = h('span', { class: 'zoo-weather-tag' });
   const hoursChip = h('span', { class: 'zoo-hours-tag', 'data-hours': 'open' });
+  // (areas) one status chip: the opening hours and the weather in a word each; a tap opens the More drawer (where the speed is) and says the time
+  const statusChip = button('pill zoo-status-chip', () => { void say(t('zooClock')); openArea('more'); }, hoursChip, weatherTag);
+  statusChip.dataset.action = 'status';
+  statusChip.setAttribute('aria-label', ui('arStatus'));
   // the school trip's chip: what the class has seen so far (it shows while a trip is in the zoo)
   const tripTag = button('pill zoo-trip-tag zoo-trip-float', () => tripPanel(panelCtx, b4Hooks), pic('school'), h('span', { class: 'trip-text' }), h('span', { class: 'trip-short' }));
   tripTag.dataset.action = 'trip';
@@ -314,7 +314,19 @@ export async function zooScreen(): Promise<Screen> {
   const helper = h('div', { class: 'ra-helper' }, guideBox, h('div', { class: 'ra-speech' }, banner, guideBubble));
   // (restyle A) pins over the pens that need something
   const pinLayer = h('div', { class: 'ra-pins' });
-  stage.append(h('div', { class: 'farm-zooms' }, zoomIn, zoomOut, fitBtn, h('div', { class: 'zoo-gfx-row' }, tick3d, gfxChip), flipChip, turnRow), pinLayer, helper, h('div', { class: 'zoo-corner' }, nameChip, priceChip, speedChip, hoursChip, weatherTag), tripTag);
+  const zooms = h('div', { class: 'farm-zooms zoo-zooms', hidden: true }, zoomIn, zoomOut, fitBtn, h('div', { class: 'zoo-gfx-row' }, tick3d, gfxChip), flipChip, turnRow);
+  const cameraBtn = button('round zoo-camera-btn', () => setCamera(zooms.hidden), pic('camera'), h('span', { class: 'zoo-camera-word' }, ui('arCamera')));
+  cameraBtn.dataset.action = 'camera';
+  cameraBtn.title = ui('arCameraHelp');
+  cameraBtn.setAttribute('aria-label', `${ui('arCamera')}: ${ui('arCameraHelp')}`);
+  cameraBtn.setAttribute('aria-expanded', 'false');
+  function setCamera(on: boolean): void {
+    zooms.hidden = !on;
+    cameraBtn.classList.toggle('on', on);
+    cameraBtn.setAttribute('aria-expanded', String(on));
+    stage.dataset.camera = on ? '1' : '0';
+  }
+  stage.append(h('div', { class: 'zoo-camera' }, cameraBtn, zooms), pinLayer, helper, h('div', { class: 'zoo-corner' }, statusChip), tripTag);
   const testBtn = testToolsButton(() => refresh(), undefined, () => zoo);
   if (testBtn) {
     testBtn.classList.add('test-float');
@@ -392,13 +404,33 @@ export async function zooScreen(): Promise<Screen> {
     toastQueue.shift()?.();
     if (toastQueue.length) setTimeout(flushToasts, 1500);
   }
+  /** Pop-ups come one at a time: a cheer waits while another is on the screen (a "no" or a warning is shown at once, in its place). */
+  const waiting: Array<() => void> = [];
+  let pumping = false;
   function showToast(cls: string, ...content: Array<Node | string | null>): void {
-    const box = h('button', { class: `farm-toast zoo-toast ${cls}`, type: 'button' });
-    for (const c of content) if (c) box.append(c);
-    box.addEventListener('click', () => box.remove());
-    toasts.append(box);
-    while (toasts.children.length > 3) toasts.firstElementChild?.remove();
-    setTimeout(() => box.remove(), cls.includes('zoo-aotd') ? 11000 : 4500);
+    const urgent = cls.includes('zoo-no') || cls.includes('zoo-warn');
+    const show = (): void => {
+      const box = h('button', { class: `farm-toast zoo-toast ${cls}`, type: 'button' });
+      for (const c of content) if (c) box.append(c);
+      box.addEventListener('click', () => box.remove());
+      toasts.append(box);
+      while (toasts.children.length > (urgent ? 2 : 1)) toasts.firstElementChild?.remove();
+      setTimeout(() => box.remove(), cls.includes('zoo-aotd') ? 9000 : 3800);
+    };
+    if (urgent || (!toasts.children.length && !pumping)) { show(); return; }
+    if (waiting.length < 6) waiting.push(show);
+    pump();
+  }
+  function pump(): void {
+    if (pumping) return;
+    pumping = true;
+    const next = (): void => {
+      if (!waiting.length || disposed) { pumping = false; return; }
+      if (toasts.children.length) { setTimeout(next, 500); return; }
+      waiting.shift()?.();
+      setTimeout(next, 2600);
+    };
+    setTimeout(next, 300);
   }
   /** A toast that does something when it is tapped (an undo): it stays a little longer and says what a tap does. */
   function actionToast(cls: string, icon: Node | null, text: string, label: string, act: () => void): void {
@@ -433,7 +465,7 @@ export async function zooScreen(): Promise<Screen> {
     layout: () => L(), exhibitCard: (id) => exhibitCard(id), animalCard: (id) => animalCard(id),
     startFit: (id, kind) => startFit(id, kind), startMove: (id) => startMove(id), startPlace: (kind) => startPlace(kind),
     done: (r, label, at, again) => done(r, label, at, again), floatAt: (x, y, text, colour) => floatAt(x, y, text, colour),
-    feedPen: (exId) => { feedEnclosure(zoo, exId); touched(); sfx('star'); toast('zoo-yes', pic('hay', 'toast-pic'), t('zooFed')); },
+    feedPen: (exId) => { feedEnclosure(zoo, exId); touched(); sfx('star'); toast('zoo-yes', pic('ear-of-corn', 'toast-pic'), t('zooFed')); },
   });
   // (needs batch) the "What I need" checklist, the "This animal needs" panel with the ready pen, and the pills of the animal mode bar
   const needsUi = createNeeds({
@@ -446,7 +478,7 @@ export async function zooScreen(): Promise<Screen> {
       if (r.healed) { touched(); sfx('win'); toast('zoo-yes', pic('hospital', 'toast-pic'), t('zooHealed')); bars(); } else if (zoo.dollars < HEAL_COST) fail('money');
     },
     cleanPen: (exId, back) => b7.cleanPen(exId, back),
-    feedPen: (exId) => { feedEnclosure(zoo, exId); touched(); sfx('star'); toast('zoo-yes', pic('hay', 'toast-pic'), t('zooFed')); bars(); },
+    feedPen: (exId) => { feedEnclosure(zoo, exId); touched(); sfx('star'); toast('zoo-yes', pic('ear-of-corn', 'toast-pic'), t('zooFed')); bars(); },
     movePanel: (animalId) => movePanel(panelCtx, animalId, () => afterAction(), () => startMoveMode({ type: 'animal', id: animalId })),
     look: (x, y) => { const c = isoOf(x, y); cam = { ...cam, x: c.x, y: c.y }; },
     speciesThumb: (sp, sz) => speciesThumb(sp, sz), itemThumb: (it, sz) => itemThumb(it, sz), groundThumb: (terrain, sz) => groundThumb({ terrain }, sz), fenceThumb: (kind, sz) => fenceThumb(kind, sz),
@@ -560,7 +592,7 @@ export async function zooScreen(): Promise<Screen> {
       return;
     }
     if (mode.type === 'place') return mark(modeBar.querySelector('[data-action="mode-done"]'));
-    if (mode.type === 'play') mark(tools.querySelector(`[data-tool="${step.tool}"]`));
+    if (mode.type === 'play') mark(AREA_OF[step.tool] === area ? tools.querySelector(`[data-tool="${step.tool}"]`) : tools.querySelector(`.zoo-area[data-area="${AREA_OF[step.tool] ?? 'build'}"]`));
   }
 
   // ----- the bars -----
@@ -573,8 +605,6 @@ export async function zooScreen(): Promise<Screen> {
     starChip.replaceChildren(h('span', { class: 'ra-star', 'aria-hidden': 'true' }, '★'), h('span', { class: 'ra-bar', 'aria-hidden': 'true' }, h('i', { style: `width:${Math.round(levelProgress(zoo) * 100)}%` })), h('span', { class: 'ra-num' }, String(s)));
     starChip.dataset.stars = String(s);
     starChip.setAttribute('aria-label', `${ui('raLevelBar')}: ${s}`);
-    nameChip.replaceChildren(pic('pencil', 'name-pic'), h('span', {}, zoo.name || t('zooNameShort')));
-    nameChip.dataset.named = zoo.name ? '1' : '0';
     const wx = weatherOf(zoo, zoo.day);
     weatherTag.textContent = `${t(SEASON_KEY[seasonOf(zoo.day)])} · ${t(WEATHER_KEY[wx])}`;
     const hh = Math.floor(zoo.minute / 60);
@@ -605,10 +635,6 @@ export async function zooScreen(): Promise<Screen> {
     moodChip.dataset.guests = String(ms.guests);
     updateCard();
     bookTick();
-    const hint = valueHint(zoo.price, an.worth);
-    priceChip.replaceChildren(pic('admission-tickets'), h('span', {}, money(zoo.price)), h('span', { class: `value-dot ${hint}` }));
-    priceChip.dataset.price = String(zoo.price);
-    priceChip.dataset.value = hint;
 
     modeBar.hidden = mode.type === 'play';
     modeBar.dataset.mode = mode.type;
@@ -693,40 +719,65 @@ export async function zooScreen(): Promise<Screen> {
 
     tools.hidden = mode.type !== 'play';
     tools.replaceChildren();
-    // the tools in groups: what builds (big), what edits and manages (small), and the way to earn dollars (the one that stands out)
-    const groups = { main: h('div', { class: 'zoo-tg tg-main' }), edit: h('div', { class: 'zoo-tg tg-edit' }), more: h('div', { class: 'zoo-tg tg-more' }), learn: h('div', { class: 'zoo-tg tg-learn' }) };
-    tools.append(groups.main, groups.edit, groups.more, groups.learn);
-    const tool = (grp: keyof typeof groups, id: string, picName: string, title: SayKey, onTap: () => void, badge = 0) => {
+    // (areas) the dock: five areas as big tabs, each with one row of tools (the open area's row shows above the tabs); the way to earn dollars stands beside them
+    const drawers: Record<Area, HTMLElement> = { build: h('div', { class: 'zoo-drawer', 'data-area': 'build' }), animals: h('div', { class: 'zoo-drawer', 'data-area': 'animals' }), care: h('div', { class: 'zoo-drawer', 'data-area': 'care' }), zoo: h('div', { class: 'zoo-drawer', 'data-area': 'zoo' }), more: h('div', { class: 'zoo-drawer', 'data-area': 'more' }) };
+    const tool = (grp: Area, id: string, picName: string, title: SayKey | UiKey, onTap: () => void, badge = 0, spoken = true) => {
+      const label = spoken ? t(title as SayKey) : ui(title as UiKey);
       const b = button(`farm-tool zoo-tool t-${grp}`, () => {
-        void say(t(title));
+        if (spoken) void say(label);
         onTap();
-      }, pic(picName), h('span', { class: 'tool-name' }, t(title)), badge ? h('span', { class: 'badge' }, String(badge)) : null);
+      }, pic(picName), h('span', { class: 'tool-name' }, label), badge ? h('span', { class: 'badge' }, String(badge)) : null);
       b.dataset.tool = id;
       b.dataset.badge = String(badge);
-      groups[grp].append(b);
+      drawers[grp].append(b);
+      return b;
     };
     const claimable = goalStates(zoo, an).filter((x) => x.done && !x.paid).length;
-    tool('main', 'build', 'hammer-and-wrench', 'zooToolBuild', () => buildMenu('plans'));
-    tool('main', 'animals', 'lion', 'zooToolAnimals', () => buildMenu('animals'));
-    tool('main', 'path', 'person-walking', 'zooToolPath', () => buildMenu('paths'));
-    tool('main', 'fence', 'wood', 'zooToolFence', () => buildMenu('fences'));
-    tool('edit', 'move', 'backhand-index-pointing-down', 'zooToolMove', () => startMoveMode());
-    tool('edit', 'erase', 'eraser', 'zooToolErase', () => startBrush({ type: 'erase' }));
-    tool('edit', 'undo', 'counterclockwise-arrows-button', 'zooToolUndo', () => undoLast());
-    tool('edit', 'rotate', 'repeat-button', 'zooToolRotate', () => rotateNow());
-    if (hist.canRedo) tool('edit', 'redo', 'counterclockwise-arrows-button', 'zooToolRedo', () => redoLast());
-    tool('more', 'staff', 'construction-worker', 'zooToolStaff', () => staffPanel());
-    tool('more', 'goals', 'trophy', 'zooToolGoals', () => stats('goals'), claimable + dailyReady(zoo));
-    tool('more', 'land', 'world-map', 'zooToolLand', () => startLand());
-    tool('more', 'book', 'open-book', 'zooBook', () => bookPanel(panelCtx, { open: () => openCards(), unseen: unseenCards(zoo), extras: () => extrasPanel(panelCtx, b5Hooks) }), unseenCards(zoo));
-    groups.more.append(b7b.albumTool());
-    tool('learn', 'learn', 'open-book', 'zooToolLearn', () => void save().then(() => go('/map')));
+    tool('build', 'build', 'hammer-and-wrench', 'zooToolBuild', () => buildMenu('plans'));
+    tool('build', 'path', 'person-walking', 'zooToolPath', () => buildMenu('paths'));
+    tool('build', 'fence', 'wood', 'zooToolFence', () => buildMenu('fences'));
+    tool('build', 'move', 'backhand-index-pointing-down', 'zooToolMove', () => startMoveMode());
+    tool('build', 'erase', 'eraser', 'zooToolErase', () => startBrush({ type: 'erase' }));
+    tool('build', 'rotate', 'repeat-button', 'zooToolRotate', () => rotateNow());
+    tool('build', 'undo', 'counterclockwise-arrows-button', 'zooToolUndo', () => undoLast());
+    if (hist.canRedo) tool('build', 'redo', 'counterclockwise-arrows-button', 'zooToolRedo', () => redoLast());
+    tool('animals', 'animals', 'lion', 'zooToolAnimals', () => buildMenu('animals'));
+    tool('animals', 'book', 'open-book', 'zooBook', () => bookPanel(panelCtx, { open: () => openCards(), unseen: unseenCards(zoo), extras: () => extrasPanel(panelCtx, b5Hooks) }), unseenCards(zoo));
+    drawers.animals.append(b7b.albumTool());
+    tool('care', 'staff', 'construction-worker', 'zooToolStaff', () => staffPanel());
+    const priceTool = tool('care', 'price', 'admission-tickets', 'zooGateTitle', () => pricePanel());
+    priceTool.dataset.action = 'price';
+    priceTool.dataset.price = String(zoo.price);
+    priceTool.dataset.value = valueHint(zoo.price, an.worth);
+    priceTool.append(h('span', { class: `value-dot ${valueHint(zoo.price, an.worth)}` }));
+    tool('care', 'mood', 'smiling-face', 'zooMoodTitle', () => moodPanel());
+    tool('zoo', 'goals', 'trophy', 'zooToolGoals', () => stats('goals'), claimable + dailyReady(zoo));
+    tool('zoo', 'level', 'glowing-star', 'arLevel', () => b7.levelPanel(), 0, false);
+    const nameTool = tool('zoo', 'name', 'pencil', 'arName', () => namePanel(), 0, false);
+    nameTool.dataset.action = 'name-zoo';
+    nameTool.dataset.named = zoo.name ? '1' : '0';
+    tool('zoo', 'land', 'world-map', 'zooToolLand', () => startLand());
+    tool('zoo', 'wardrobe', 'top-hat', 'wrOpen', () => openWardrobe(), 0, false);
+    drawers.more.append(speedChip);
+    tool('more', 'camera', 'camera', 'arCamera', () => setCamera(zooms.hidden), 0, false);
+    const gfxTool = tool('more', 'gfx', gfxLevel() === 'normal' ? 'glowing-star' : 'leaf-fluttering-in-wind', gfxLevel() === 'normal' ? 'zooGfxNormal' : 'zooGfxLight', () => { gfxChip.click(); bars(); });
+    gfxTool.dataset.gfx = gfxLevel();
+    const tabs = h('div', { class: 'zoo-areas' }, ...AREAS.map((a) => {
+      const b = button(`zoo-area ${area === a.id ? 'on' : ''}`.trim(), () => openArea(area === a.id ? null : a.id), pic(a.pic), h('span', { class: 'area-name' }, ui(a.word)), a.id === 'zoo' && claimable + dailyReady(zoo) ? h('span', { class: 'badge' }, String(claimable + dailyReady(zoo))) : a.id === 'animals' && unseenCards(zoo) ? h('span', { class: 'badge' }, String(unseenCards(zoo))) : null);
+      b.dataset.area = a.id;
+      b.setAttribute('aria-expanded', String(area === a.id));
+      return b;
+    }));
+    const learn = button('farm-tool zoo-tool t-learn', () => { void say(t('zooToolLearn')); void save().then(() => go('/map')); }, pic('open-book'), h('span', { class: 'tool-name' }, t('zooToolLearn')));
+    learn.dataset.tool = 'learn';
+    tabs.append(learn);
+    for (const [id, d] of Object.entries(drawers)) d.hidden = id !== area;
+    tools.append(...Object.values(drawers), tabs);
+    tools.dataset.area = area ?? '';
     const mi = zoo.firstPen === 'on' ? undefined : currentMission(zoo);
     const pulse = mi ? MISSION_TOOL[mi.tool ?? ''] : undefined;
-    if (pulse) tools.querySelector<HTMLElement>(`[data-tool="${pulse}"]`)?.classList.add('pulse');
-    priceChip.classList.toggle('pulse', mi?.tool === 'price');
+    if (pulse) pulseTool(pulse);
     starChip.classList.toggle('pulse', mi?.tool === 'stars');
-    nameChip.classList.toggle('pulse', mi?.tool === 'name');
     showHint();
     fpPulse();
     syncPins();
@@ -786,7 +837,28 @@ export async function zooScreen(): Promise<Screen> {
     }
   }
 
-  const MISSION_TOOL: Record<string, string> = { plans: 'build', animals: 'animals', paths: 'path', comfort: 'build', staff: 'staff' };
+  const MISSION_TOOL: Record<string, string> = { plans: 'build', animals: 'animals', paths: 'path', comfort: 'build', staff: 'staff', price: 'price', name: 'name' };
+  /** (areas) the five areas of the dock, each with one row of tools; `area` is the one whose row is open (the Build row to start with) */
+  type Area = 'build' | 'animals' | 'care' | 'zoo' | 'more';
+  const AREAS: Array<{ id: Area; pic: string; word: UiKey }> = [
+    { id: 'build', pic: 'hammer-and-wrench', word: 'arBuild' }, { id: 'animals', pic: 'lion', word: 'arAnimals' }, { id: 'care', pic: 'construction-worker', word: 'arCare' },
+    { id: 'zoo', pic: 'trophy', word: 'arZoo' }, { id: 'more', pic: 'gear', word: 'arMore' },
+  ];
+  const AREA_OF: Record<string, Area> = { build: 'build', path: 'build', fence: 'build', move: 'build', erase: 'build', rotate: 'build', undo: 'build', redo: 'build', animals: 'animals', book: 'animals', album: 'animals', staff: 'care', price: 'care', mood: 'care', goals: 'zoo', level: 'zoo', name: 'zoo', land: 'zoo', wardrobe: 'zoo', camera: 'more', gfx: 'more' };
+  let area: Area | null = 'build';
+  function openArea(a: Area | null): void {
+    area = a;
+    sfx('tap');
+    bars();
+  }
+  /** Makes a tool pulse; a tool whose row is closed makes its area's tab pulse instead, so that the child finds it. */
+  function pulseTool(id: string): void {
+    const b = tools.querySelector<HTMLElement>(`[data-tool="${id}"]`);
+    const a = AREA_OF[id];
+    if (b && a === area) b.classList.add('pulse');
+    else if (a) tools.querySelector<HTMLElement>(`.zoo-area[data-area="${a}"]`)?.classList.add('pulse');
+    else b?.classList.add('pulse');
+  }
   const SEASON_KEY: Record<0 | 1 | 2 | 3, SayKey> = { 0: 'zooSeason0', 1: 'zooSeason1', 2: 'zooSeason2', 3: 'zooSeason3' };
   const WEATHER_KEY: Record<Weather, SayKey> = { sun: 'zooWeatherSun', cloud: 'zooWeatherCloud', rain: 'zooWeatherRain', snow: 'zooWeatherSnow', leaves: 'zooWeatherLeaves', petals: 'zooWeatherPetals' };
 
@@ -1759,6 +1831,8 @@ export async function zooScreen(): Promise<Screen> {
   let factNow: { id: number; idx: number; said: boolean } | null = null;
   /** the animal whose send-away button was tapped once (the second tap within a few seconds sends it) */
   let sellArm: { id: number; at: number } | null = null;
+  /** the pen card's "Change the pen…" part is unfolded (kept while the card is drawn again after a change) */
+  let penEditOpen = false;
   function animalCard(id: number): void {
     const a = zoo.animals.find((x) => x.id === id);
     const sp = a && speciesOf(a.sp);
@@ -1870,7 +1944,7 @@ export async function zooScreen(): Promise<Screen> {
     }, h('span', {}, ui('ndMore')));
     moreBtn.dataset.action = 'more-actions';
     moreBtn.setAttribute('aria-expanded', 'false');
-    const keep = new Set(['treat', 'pet', 'play', 'feed']);
+    const keep = new Set(['feed', 'pet', 'play']);
     for (const b of [...actions.children]) if (!keep.has((b as HTMLElement).dataset.action ?? '')) more.append(b);
     more.append(sell);
     actions.append(moreBtn, more);
@@ -2116,7 +2190,7 @@ export async function zooScreen(): Promise<Screen> {
       feedEnclosure(zoo, id);
       touched();
       sfx('star');
-      toast('zoo-yes', pic('hay', 'toast-pic'), t('zooFed'));
+      toast('zoo-yes', pic('ear-of-corn', 'toast-pic'), t('zooFed'));
     }, pic('ear-of-corn'), h('span', {}, t('zooFeedAll')));
     feed.dataset.action = 'feed-all';
     const moveBtn = button('pill act b6a-move', () => startMove(id), icon('hand'), h('span', {}, ui('b6aMove')));
@@ -2136,19 +2210,22 @@ export async function zooScreen(): Promise<Screen> {
         exhibitCard(id);
       },
     });
+    // (areas) what is wrong comes first; everything that changes the pen (size, fence, colours, moving it) folds behind "Change the pen…"
+    const edit = h('div', { class: 'zoo-pen-edit', hidden: !penEditOpen }, zux.fenceTools(id, true, false), b7b.penBlock(id, () => exhibitCard(id)), wall, h('div', { class: 'dialog-actions zoo-actions' }, moveBtn));
+    const editBtn = button('pill act zoo-pen-edit-btn', () => { penEditOpen = edit.hidden; edit.hidden = !penEditOpen; editBtn.replaceChildren(pic('hammer-and-wrench'), h('span', {}, penEditOpen ? ui('arPenEditLess') : ui('arPenEdit'))); editBtn.setAttribute('aria-expanded', String(penEditOpen)); }, pic('hammer-and-wrench'), h('span', {}, penEditOpen ? ui('arPenEditLess') : ui('arPenEdit')));
+    editBtn.dataset.action = 'pen-edit';
+    editBtn.setAttribute('aria-expanded', String(penEditOpen));
     panel('zoo-exhibit', t('zooEnclosure'), t('zooEnclosure'),
       h('div', { class: 'zoo-scroll' },
-        zux.fenceTools(id, true, false),
         h('p', { class: 'zoo-sub zoo-ex-kind', 'data-kind': ex.kind }, t(EX_KEY[ex.kind])),
         h('p', { class: 'zoo-sub' }, `${ex.tiles.length} ${t('zooTiles')} · ${ex.open.length ? t('zooHasGate') : t('zooNoGate')} · ${ex.shelters ? t('zooHasShelter') : t('zooNoShelter')} · ${ex.water ? t('zooHasWater') : t('zooNoWater')}`),
+        all.length && !(l.views.get(id)?.length) ? h('p', { class: 'panel-note zoo-no-path' }, t('zooNoPathHere')) : null,
         all.length ? needsBlock : h('p', { class: 'panel-note' }, t('zooEmptyEnclosure')),
-        needsUi.whoFits(id),
         ex.items.length === 0 ? h('p', { class: 'panel-note zoo-bare' }, ui('zooBarePen')) : null,
+        needsUi.whoFits(id),
         petBlock(zoo, l, id),
-        b7b.penBlock(id, () => exhibitCard(id)),
-        wall,
-        all.length && !(l.views.get(id)?.length) ? h('p', { class: 'panel-note zoo-no-path' }, t('zooNoPathHere')) : null),
-      h('div', { class: 'dialog-actions zoo-actions' }, ...(all.length ? [feed] : []), ...(all.length ? b7.penActions(id, () => exhibitCard(id)) : []), moveBtn));
+        editBtn, edit),
+      h('div', { class: 'dialog-actions zoo-actions' }, ...(all.length ? [feed] : []), ...(all.length ? b7.penActions(id, () => exhibitCard(id)) : [])));
     open!.el.dataset.exhibit = String(id);
   }
 
@@ -2874,7 +2951,7 @@ export async function zooScreen(): Promise<Screen> {
     }
     // a hint when it is time (only while the zoo runs, with nothing open on top of it)
     guideCheck += dt;
-    if (guideCheck > 1.5 && !still && speed > 0 && !open && mode.type === 'play' && hintDue(zoo, gs)) {
+    if (guideCheck > 1.5 && !still && speed > 0 && !open && mode.type === 'play' && banner.hidden && hintDue(zoo, gs)) {
       guideCheck = 0;
       const id = nextHint(zoo, analyse(zoo), gs);
       if (id) sayHint(id);
@@ -2982,6 +3059,8 @@ export async function zooScreen(): Promise<Screen> {
       commitMove: () => { commitMoveItem(); return mode.type; },
       placeIn: (kind: string, exId: number) => { startPlace(kind, exId); return mode.type === 'place' ? { x: mode.x, y: mode.y } : null; },
       dbg: () => ({ open: Boolean(open), pointers: pointers.size, moved, start: Boolean(start), hold: Boolean(mvHold), mode: mode.type }),
+      area: (a?: string) => { if (a !== undefined) openArea((a || null) as Area | null); return area; },
+      camera: (on?: boolean) => { if (on !== undefined) setCamera(on); return !zooms.hidden; },
     },
     /** (tests) zoo ux: the fence card, the bigger / smaller mode and the food card */
     zux: {

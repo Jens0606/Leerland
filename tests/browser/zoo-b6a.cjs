@@ -70,6 +70,9 @@ const ring = (x0, y0, x1, y1) => { const o = []; for (let x = x0; x <= x1; x++) 
     const id0 = 0;
     await api(`A.b4.exhibit(${id0})`);
     await sleep(300);
+    // (areas) the parts that change the pen fold behind "Change the pen…"
+    await page.locator('.zoo-exhibit [data-action="pen-edit"]').click();
+    await sleep(200);
     check('the card has a wall block', (await page.locator('.zoo-exhibit .b6a-wall').count()) === 1);
     check('it shows the level chip', (await page.locator('.zoo-exhibit .b6a-chip').count()) >= 1);
     check('10 colours', (await page.locator('.zoo-exhibit [data-action="wall-colour"]').count()) === 10);

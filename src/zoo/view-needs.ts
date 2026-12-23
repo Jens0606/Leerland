@@ -199,7 +199,7 @@ export function createNeeds(ctx: NeedsCtx) {
     const there = animalsIn(zoo, L, ex);
     const here = new Set(there.map((a) => a.sp));
     const fits = SPECIES.filter((sp) => isOpen(zoo, sp.id, sp.stars) && !lacksOf(needsOf(zoo, ex, sp, [...there, newcomer(sp.id)])).some((l) => HARD.includes(l)))
-      .sort((a, b) => Number(here.has(b.id)) - Number(here.has(a.id)) || a.price - b.price).slice(0, 8);
+      .sort((a, b) => Number(here.has(b.id)) - Number(here.has(a.id)) || a.price - b.price).slice(0, 6);
     const chips = fits.map((sp) => {
       const b = button(`nd-who ${zoo.dollars < sp.price ? 'short' : ''}`.trim(), () => { ctx.close(); ctx.startAnimal(sp.id); ctx.toast('zoo-yes', pic('backhand-index-pointing-down', 'toast-pic'), t('zooTapEnclosure')); }, ctx.speciesThumb(sp, 44), h('span', { class: 'nd-who-name' }, spName(sp)), h('small', { class: 'price' }, money(sp.price)));
       b.dataset.action = 'who-buy';

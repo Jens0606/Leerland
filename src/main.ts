@@ -21,7 +21,7 @@ import { startScreen } from './ui/start';
 import { checkForUpdate } from './ui/update';
 import { welcomeScreen } from './ui/welcome';
 import { withLesson } from './tutor';
-import { getVoiceSpeed, isSpeaking, lastPlayed, missingLog, playedLog, spokenLog, stopVoice } from './voice/player';
+import { askedLog, getVoiceSpeed, isSpeaking, lastPlayed, missingLog, playedLog, spokenLog, stopVoice } from './voice/player';
 import { sfxLog } from './sfx';
 import { maybeAutoSnapshot, takeSnapshot } from './backup';
 
@@ -64,6 +64,7 @@ const h0 = hook();
 h0.ready = false;
 h0.state = state;
 h0.spoken = spokenLog;
+h0.asked = askedLog;
 h0.missing = missingLog;
 h0.played = playedLog;
 /** the voice speed in use and what the last clip played was like (recorded and played length) */
