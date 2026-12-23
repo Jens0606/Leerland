@@ -6,6 +6,7 @@ export const LANGUAGE: Topic = {
   id: 'language',
   tap: 'knowTap',
   what: 'knowWhat',
+  core: 10,
   things: [
     T('book', 'open-book', 'boek', 'book'),
     T('books', 'books', 'boeke', 'books'),

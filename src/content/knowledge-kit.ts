@@ -31,6 +31,8 @@ export interface Topic {
   tap: 'knowTap' | 'knowTapFlag';
   /** what the picture question asks */
   what: 'knowWhat' | 'knowWhatFlag';
+  /** the first levels ("tap the ...") use only the first `core` things: the ones that are the topic itself (shapes for the shapes quiz, instruments for music); the rest come from level 3 */
+  core?: number;
 }
 
 export const T = (id: string, pic: string, af: string, en: string): Thing => ({ id, pic, af, en });

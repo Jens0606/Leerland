@@ -5,6 +5,7 @@ export const MEASURE: Topic = {
   id: 'measure',
   tap: 'knowTap',
   what: 'knowWhat',
+  core: 16,
   things: [
     T('ruler', 'straight-ruler', 'liniaal', 'ruler'),
     T('setsquare', 'triangular-ruler', 'geodriehoek', 'set square'),

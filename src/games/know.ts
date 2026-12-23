@@ -31,11 +31,14 @@ export interface FindTask {
   others: Thing[];
 }
 
-/** "Tap the heart": the thing, and wrong things next to it. */
-export function findTask(tp: Topic, howMany: number, rnd: Rnd, avoid: readonly string[] = []): FindTask {
-  const fresh = tp.things.filter((x) => !avoid.includes(x.id));
-  const right = pick(fresh.length ? fresh : tp.things, rnd);
-  const others = distinct(right.id, shuffle(tp.things, rnd).map((x) => x.id), howMany - 1).map((id) => tp.things.find((x) => x.id === id)!);
+/** The things the first two levels tap: the topic's own (tp.core of them), so that the shapes quiz starts with shapes and not with a door. */
+export const coreThings = (tp: Topic): Thing[] => (tp.core && tp.core < tp.things.length ? tp.things.slice(0, tp.core) : tp.things);
+
+/** "Tap the heart": the thing, and wrong things next to it (from `pool`, the whole topic when it is not given). */
+export function findTask(tp: Topic, howMany: number, rnd: Rnd, avoid: readonly string[] = [], pool: readonly Thing[] = tp.things): FindTask {
+  const fresh = pool.filter((x) => !avoid.includes(x.id));
+  const right = pick(fresh.length ? fresh : pool, rnd);
+  const others = distinct(right.id, shuffle(pool, rnd).map((x) => x.id), howMany - 1).map((id) => pool.find((x) => x.id === id)!);
   return { right, others };
 }
 
@@ -60,7 +63,7 @@ export function factTask(tp: Topic, hard: boolean, rnd: Rnd, avoid: readonly str
 function question(tp: Topic, recent: Recent, tier: number, rnd: Rnd): Question {
   const step = Math.max(1, Math.min(5, tier));
   if (step <= 3) {
-    const task = findTask(tp, step === 1 ? 3 : step === 2 ? 4 : 3, rnd, recent.items);
+    const task = findTask(tp, step === 1 ? 3 : step === 2 ? 4 : 3, rnd, recent.items, step <= 2 ? coreThings(tp) : tp.things);
     recent.add(task.right.id);
     const x = task.right;
     if (step === 3) {
