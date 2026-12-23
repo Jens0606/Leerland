@@ -6,6 +6,7 @@
 // every closed shape stays closed and nothing runs through something that stands in front of it.
 import { bricks, dots, ellipsePath, scales, waves } from '../pattern';
 import type { Lesson, Piece } from '../lessons';
+import { lazyLesson } from './lazy';
 
 // ---------------------------------------------------------------- geometry
 
@@ -1832,7 +1833,15 @@ function dolphins(): Lesson {
   return sc.lesson('reef-dolphins-sunset', 'Drie dolfyne by sonsondergang', 'Three dolphins at sunset');
 }
 
-export const SCENES_REEF: Lesson[] = [reefTurtle(), octopusSeahorse(), whaleBoat(), sharkTreasure(), crabBeach(), dolphins()];
+// (each scene is built when it is first opened; see lazy.ts)
+export const SCENES_REEF: Lesson[] = [
+  lazyLesson(['reef-turtle-coral', 'Skilpad by die koraalrif', 'Sea turtle at the coral reef'], 400, reefTurtle),
+  lazyLesson(['reef-octopus-seahorse', 'Seekat en seeperd tussen die seegras', 'Octopus and seahorse in the seaweed'], 400, octopusSeahorse),
+  lazyLesson(['reef-whale-boat', 'Walvis en seilbootjie', 'Whale and little boat'], 400, whaleBoat),
+  lazyLesson(['reef-shark-treasure', 'Vriendelike haai en die skatkis', 'Friendly shark and the sunken treasure'], 400, sharkTreasure),
+  lazyLesson(['reef-crab-beach', 'Krap op die strand', 'Crab on the beach'], 400, crabBeach),
+  lazyLesson(['reef-dolphins-sunset', 'Drie dolfyne by sonsondergang', 'Three dolphins at sunset'], 400, dolphins),
+];
 
 // The helpers, for the denser pictures in scenes-dense.ts
 export { Scene, along, anemone, boxOf, branchCoral, brainCoral, bubble, bubbleSil, circ, cloudD, DOT, dotsAt, drop, eye, fanCoral, fishThing, flatten, gull, hexgrid, inShape, jelly, kelp, mapThing, mp, P, parse, reg, ribbon, ringsIn, ripple, rock, scallop, shapeOf, smooth, spiralShell, sparkle, starD, starfish, sunRays, tf, tubes, turtleThing, walk, wavy, yRange, Zp };
