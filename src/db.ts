@@ -5,7 +5,7 @@ import type { Avatar, Lang } from './i18n';
 import { CHALLENGES, isLegacyAge, levelsOpen, normChallenge, normCounts, normGameLevels, normGrade, passLevel, type Challenge, type GameLevels, type GradeBand } from './levels';
 import { award, awardMilestone, type Award, type Collection, type Gender } from './content/stickers';
 import { credit, payout, REPEAT_WINDOW_MS, type Payout, type Pts } from './wallet';
-import { cleanKv, noteDamage, sanitizeProfile, sanitizeProgress, sanitizeRound, sanitizeSettings } from './storage-guard';
+import { cleanKv, noteDamage, sanitizeProfile, sanitizeProgress, sanitizeRound, sanitizeSettings, markSetUp } from './storage-guard';
 
 export interface Profile {
   id: string;
@@ -153,6 +153,7 @@ export async function getSettings(): Promise<Settings> {
 export async function saveSettings(patch: Partial<Settings>): Promise<Settings> {
   const next = { ...(await getSettings()), ...patch };
   await (await db()).put('kv', next, 'settings');
+  if (next.pinHash) markSetUp();
   return next;
 }
 

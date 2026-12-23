@@ -2,6 +2,7 @@
 // playing) and which screen is showing. Screens are addressed like pages
 // ("#/map", "#/game/letters/b") so the tablet's Back button works.
 import { DEFAULT_SETTINGS, getSettings, listProfiles, saveProfile, saveSettings, type Profile, type Settings } from './db';
+import { wasSetUp } from './storage-guard';
 import { lang, setLang, type Lang } from './i18n';
 import type { GradeBand } from './levels';
 import { musicFor, setMusicEnabled } from './music';
@@ -177,8 +178,9 @@ export function lockParent(): void {
 async function render(): Promise<void> {
   const turn = ++renderTurn;
   let { name, args } = parse(location.hash);
-  // The very first time (no PIN yet) a parent sets the app up.
-  if (!state.settings.pinHash) name = 'welcome';
+  // The very first time (no PIN yet) a parent sets the app up. But a tablet that HAD a PIN and now reads back none has
+  // lost its store (the browser threw it away, or it could not be read): that is said, and nothing is written over it.
+  if (!state.settings.pinHash) name = wasSetUp() && routes.has('lost') ? 'lost' : 'welcome';
   else if (!routes.has(name) || name === 'welcome') name = 'profiles';
   let def = routes.get(name)!;
   if (def.needsProfile && !state.profile) {

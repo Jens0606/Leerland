@@ -29,6 +29,7 @@ installCrashGuard();
 registerGames();
 
 defineRoute('welcome', { make: welcomeScreen, parent: () => '/profiles' });
+defineRoute('lost', { make: async () => (await import('./ui/lost')).lostScreen(), parent: () => '/profiles' });
 defineRoute('profiles', { make: profilesScreen, parent: () => '/profiles' });
 defineRoute('together', { make: async () => (await import('./ui/together')).togetherScreen(), parent: () => '/profiles' });
 defineRoute('parents', { make: async () => (await import('./ui/parents')).parentsScreen(), parent: () => '/profiles' });

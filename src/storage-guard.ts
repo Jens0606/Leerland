@@ -7,6 +7,19 @@ import { normChallenge, normCounts, normGrade } from './levels';
 import type { Profile, Settings } from './db';
 
 const DAMAGE_KEY = 'leerland-damage';
+/** Set once a PIN has been saved: afterwards a store that reads back empty is lost data, not a fresh install. */
+const SETUP_KEY = 'leerland-set-up';
+
+export function markSetUp(): void {
+  try { localStorage.setItem(SETUP_KEY, '1'); } catch { /* the note is a help only */ }
+}
+export function wasSetUp(): boolean {
+  try { return localStorage.getItem(SETUP_KEY) === '1'; } catch { return false; }
+}
+export function clearSetUp(): void {
+  try { localStorage.removeItem(SETUP_KEY); } catch { /* none */ }
+}
+
 const damaged = new Set<string>();
 
 /** Notes that something stored was damaged and had to be left out or repaired (a parent is told, see the parents' area). */
