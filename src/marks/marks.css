@@ -69,11 +69,14 @@
 .offline-card[data-state="waiting"] { border-style: solid; }
 
 @media (max-width: 40rem) {
-  .rc-subject > summary { grid-template-columns: minmax(0, 1fr) auto auto auto; row-gap: 0.15rem; column-gap: 0.4rem; }
-  .rc-name { overflow-wrap: anywhere; font-size: 0.95rem; }
-  .rc-mark { min-width: 2.6rem; }
-  .rc-subject .rc-bar { grid-column: 1 / 5; }
-  .rc-subject .rc-meta { grid-column: 1 / 5; text-align: left; font-size: 0.78rem; }
+  /* the name has the first row (never broken letter by letter); the mark, the bar and the rest come under it */
+  .rc-subject > summary { grid-template-columns: minmax(0, 1fr) auto auto; grid-template-areas: 'name code trend' 'mark mark mark' 'bar bar bar' 'meta meta meta'; row-gap: 0.15rem; column-gap: 0.4rem; }
+  .rc-subject > summary > .rc-name { grid-area: name; font-size: 0.95rem; }
+  .rc-subject > summary > .rc-mark { grid-area: mark; text-align: left; font-size: 0.95rem; }
+  .rc-subject > summary > .rc-code { grid-area: code; }
+  .rc-subject > summary > .rc-trend { grid-area: trend; }
+  .rc-subject > summary > .rc-bar { grid-area: bar; }
+  .rc-subject > summary > .rc-meta { grid-area: meta; text-align: left; font-size: 0.78rem; }
   .rc-subject .rc-meta:empty { display: none; }
   .rc-detail { padding-left: 0.4rem; }
   .rc-cover-subject > summary { grid-template-columns: 1fr; gap: 0.2rem; }
