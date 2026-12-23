@@ -6,7 +6,7 @@ import { zooClips } from './clips';
 import { ZOO_SAY } from './text';
 
 /** The things that are read when tapped, besides the ones that have their own speaker button. */
-const READABLE = '.need > span:not(.need-mark), .need small, .zoo-fact, .zoo-sub, .panel-note, .zoo-goal .goal-name, .zoo-mission .goal-name, .meter-label, .hours-label, .zoo-fact-row > span, .zoo-value, .zoo-tip, .mood-what strong, .mood-what small, .star-tip, .about, .upkeep, h2, h3, .shop-name, .zoo-ex-row strong, .guest-feel, .guest-doing, .guest-line, .hint-text, .mode-note';
+const READABLE = '.nd-words > span, .nd-words > small, .need > span:not(.need-mark), .need small, .zoo-fact, .zoo-sub, .panel-note, .zoo-goal .goal-name, .zoo-mission .goal-name, .meter-label, .hours-label, .zoo-fact-row > span, .zoo-value, .zoo-tip, .mood-what strong, .mood-what small, .star-tip, .about, .upkeep, h2, h3, .shop-name, .zoo-ex-row strong, .guest-feel, .guest-doing, .guest-line, .hint-text, .mode-note';
 
 /** The words of an element as they are said: marks like a tick are left out, and numbers and prices are not part of it. */
 export function wordsOf(el: Element): string {

@@ -101,6 +101,9 @@ function check(what, ok, detail = '') {
     await tool('animals').click();
     await page.waitForSelector('.zoo-menu');
     await page.locator(`.zoo-card[data-kind="${sp}"]`).click();
+    // (needs batch) the card opens "This animal needs" first; "Put in a pen" starts the animal mode
+    await page.waitForSelector('.zoo-animal-needs [data-action="put-in-pen"]');
+    await page.locator('.zoo-animal-needs [data-action="put-in-pen"]').click();
     await gone();
     await tapTile(2, 2);
     await cancel();

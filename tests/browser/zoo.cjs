@@ -198,8 +198,12 @@ const section = (name) => {
     before = await spokenCount();
     const dollarsBefore = (await zoo()).dollars;
     await page.locator('.zoo-card[data-kind="springbok"]').click();
-    await gone();
+    // (needs batch) the card opens "This animal needs" first: what its pen must have, a ready pen, and "Put in a pen"
+    await page.waitForSelector('.zoo-animal-needs [data-action="put-in-pen"]');
+    check('the card opens the needs panel of the springbok', (await page.locator('.zoo-animal-needs .nd-fact').count()) >= 6);
     check('the name of the animal is said', await spokenHas(before, /^af:Springbok$/));
+    await page.locator('.zoo-animal-needs [data-action="put-in-pen"]').click();
+    await gone();
     await tapTile(4, 3);
     await tapTile(5, 3);
     await tapTile(6, 4);

@@ -3,8 +3,8 @@
 // friends, something to do, the fence; sim.ts: hunger, dirt and sickness; feeding.ts: the trough), so a tick is never a pretend tick.
 // Pure (no screen): view-needs.ts draws it, and the fixes are the older actions of the zoo.
 import { isOpen, paint, type Done } from './actions';
-import { wallNeed } from './b6a-tiles';
-import { LEVELLED } from './b6a-tiles';
+import { LEVELLED, wallNeed } from './b6a-tiles';
+import { levelChoice } from './b6a-wall';
 import { HEAL_COST } from './sim';
 import { ITEM, GROUND } from './catalogue';
 import { speciesOf } from './data';
@@ -121,7 +121,8 @@ export function needRows(zoo: Zoo, ex: Exhibit, sp: Species, n: Needs, mine: Zoo
   // the fence: strong enough for this kind (a one-tap upgrade when the wall has levels, else the fence card)
   const need = wallNeed(sp);
   const levelled = Object.keys(ex.fence).some((k) => LEVELLED.has(k as never));
-  row('fence', !n.weakFence && !n.wallShort, levelled ? { kind: 'fence', level: need } : { kind: 'fencecard' }, 0, { n: need });
+  const fenceCost = levelled ? Math.max(0, levelChoice(zoo, layoutOf(zoo), ex.id, need).cost) : 0;
+  row('fence', !n.weakFence && !n.wallShort, levelled ? { kind: 'fence', level: need } : { kind: 'fencecard' }, fenceCost, { n: need });
   const dirty = mine.filter((a) => a.dirt > PIN_AT.dirt).length;
   row('clean', dirty === 0, { kind: 'clean' }, 0, { n: dirty });
   const tree = treeFor(sp);

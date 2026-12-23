@@ -1387,8 +1387,8 @@ export async function zooScreen(): Promise<Screen> {
       clearTimeout(holdTimer);
       mvHold = null;
       if (mode.type === 'moveitem') {
-        const m = movableAt(pt.x, pt.y);
-        if (m && (!mode.sel || mode.at === null || sameSel(m, mode.sel))) { if (!mode.sel || !sameSel(m, mode.sel)) pickUp(m); mvHold = { pid: e.pointerId, tile: tileAt(cam, size, pt.x, pt.y), at: mode.type === 'moveitem' ? mode.at ?? homeOf(zoo, m) : null }; }
+        const m = movableAt(pt.x, pt.y, Boolean(mode.sel));
+        if (m && (!mode.sel || sameSel(m, mode.sel) || (m.type === 'item' && mode.at === null))) { if (!mode.sel || !sameSel(m, mode.sel)) pickUp(m); mvHold = { pid: e.pointerId, tile: tileAt(cam, size, pt.x, pt.y), at: mode.type === 'moveitem' ? mode.at ?? homeOf(zoo, m) : null }; }
       } else if (mode.type === 'play' && !open) {
         const pid = e.pointerId;
         holdTimer = window.setTimeout(() => {
@@ -1535,8 +1535,8 @@ export async function zooScreen(): Promise<Screen> {
     const va = tv.zoo.animals.find((q) => q.id === a.id);
     return va ? tankSpotFor(tankEnv, tv.zoo, tv.L, va, t0) : null;
   }
-  /** The thing under a screen point: animals, staff, guests, then things and enclosures. */
-  function pick(px: number, py: number): Selection | null {
+  /** The thing under a screen point: animals, staff, guests, then things and enclosures (`things`: the people are looked past, for the Move mode). */
+  function pick(px: number, py: number, things = false): Selection | null {
     const best: { sel: Selection; depth: number } | null = null as { sel: Selection; depth: number } | null;
     const consider = (sel: Selection, x: number, y: number, rx: number, top: number, bottom: number) => {
       const s = toScreen(cam, size, x, y);
@@ -1565,8 +1565,10 @@ export async function zooScreen(): Promise<Screen> {
       if (spot) wrap({ type: 'animal', id: a.id }, spot.x, spot.y, 20 + (sp?.size ?? 1) * 6, spot.z + spot.up + 6, 12 - spot.z, true);
       else wrap({ type: 'animal', id: a.id }, a.x, a.y, 16 + (sp?.size ?? 1) * 5, 20 + (sp?.size ?? 1) * 12, 10);
     }
-    for (const s of zoo.staff) wrap({ type: 'staff', id: s.id }, s.x, s.y, 14, 38, 8);
-    for (const v of zoo.visitors) wrap({ type: 'visitor', id: v.id }, v.x, v.y, 12, v.look.kid ? 28 : 36, 8);
+    if (!things) {
+      for (const s of zoo.staff) wrap({ type: 'staff', id: s.id }, s.x, s.y, 14, 38, 8);
+      for (const v of zoo.visitors) wrap({ type: 'visitor', id: v.id }, v.x, v.y, 12, v.look.kid ? 28 : 36, 8);
+    }
     if (pickBest) return (pickBest as { sel: Selection }).sel;
     const tl = tileAt(cam, size, px, py);
     // things: the tile may be any tile of the footprint, or a little above it (tall things)
@@ -1619,14 +1621,17 @@ export async function zooScreen(): Promise<Screen> {
       const m = movableAt(px, py);
       if (!mode.sel) {
         if (m) { pickUp(m); sfx('tap'); bars(); return; }
-        const sel = pick(px, py);
+        const sel = pick(px, py, true);
         if (sel?.type === 'exhibit') { startMove(sel.id); return; }
         sfx('tap');
         toast('zoo-no', pic('information', 'toast-pic'), ui('mvNothingHere'));
         return;
       }
-      if (m && sameSel(m, mode.sel)) { bars(); return; }
-      if (m && m.type !== 'path' && mode.at === null) { pickUp(m); sfx('tap'); bars(); return; }
+      // (while something is held, only a tap right on another thing's tiles picks that one up instead; an animal's picture is big and a tap on it is a target)
+      const on = movableAt(px, py, true);
+      // (a tap on the held thing itself takes the ghost back home: "never mind")
+      if (on && sameSel(on, mode.sel)) { mode = { ...mode, at: null }; mvGhost(); bars(); return; }
+      if (on && on.type === 'item' && mode.at === null) { pickUp(on); sfx('tap'); bars(); return; }
       const fp = footOf(zoo, mode.sel, mode.f);
       mode = { ...mode, at: cornerFor(fp, tl) };
       sfx('tap');
@@ -1940,13 +1945,22 @@ export async function zooScreen(): Promise<Screen> {
   // ----- (needs batch) Move mode: tap a thing, an animal or a path piece, then tap where it goes (or hold it and drag); a pen's floor lifts the whole pen -----
 
   const sameSel = (a: MoveSel, b: MoveSel): boolean => a.type === b.type && (a.type === 'path' ? b.type === 'path' && a.x === b.x && a.y === b.y : 'id' in b && a.id === b.id);
-  /** What a finger on the picture could pick up: a thing or an animal under it, else a piece of path on its tile. */
-  function movableAt(px: number, py: number): MoveSel | null {
-    const sel = pick(px, py);
-    if (sel?.type === 'item') return { type: 'item', id: sel.id };
-    if (sel?.type === 'animal') return { type: 'animal', id: sel.id };
-    if (sel && sel.type !== 'exhibit') return null;
+  /**
+   * What a finger on the picture could pick up: a thing or an animal under it, else a piece of path on its tile. With `exact` a thing counts only when
+   * the tile under the finger is one of its own tiles (the tolerant pick that lets a tall thing be tapped by its top would otherwise swallow a tap on
+   * the tile in front of it, the most natural place to put something down).
+   */
+  function movableAt(px: number, py: number, exact = false): MoveSel | null {
+    const sel = pick(px, py, true);
     const tl = tileAt(cam, size, px, py);
+    if (sel?.type === 'item') {
+      const it = zoo.items.find((o) => o.id === sel.id);
+      const def = it && ITEM.get(it.kind);
+      const fp = it && def ? sizeOf(def, it) : { w: 1, h: 1 };
+      const on = Boolean(it) && tl.x >= it!.x && tl.x < it!.x + fp.w && tl.y >= it!.y && tl.y < it!.y + fp.h;
+      if (!exact || on) return { type: 'item', id: sel.id };
+    } else if (sel?.type === 'animal') return { type: 'animal', id: sel.id };
+    else if (sel && sel.type !== 'exhibit') return null;
     const kind = zoo.paths[tileKey(tl.x, tl.y)];
     return kind && !(tl.x === ENTRANCE.x && tl.y === ENTRANCE.y) ? { type: 'path', x: tl.x, y: tl.y, kind } : null;
   }
@@ -2906,6 +2920,7 @@ export async function zooScreen(): Promise<Screen> {
       moveState: () => (mode.type === 'moveitem' ? { sel: mode.sel, at: mode.at, f: mode.f, r: mode.r, drag: mode.drag, why: mode.sel ? mvWhy() : null, ghost: ghost ? { ...ghost } : null } : null),
       commitMove: () => { commitMoveItem(); return mode.type; },
       placeIn: (kind: string, exId: number) => { startPlace(kind, exId); return mode.type === 'place' ? { x: mode.x, y: mode.y } : null; },
+      dbg: () => ({ open: Boolean(open), pointers: pointers.size, moved, start: Boolean(start), hold: Boolean(mvHold), mode: mode.type }),
     },
     /** (tests) zoo ux: the fence card, the bigger / smaller mode and the food card */
     zux: {
