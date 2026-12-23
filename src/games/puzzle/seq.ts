@@ -6,7 +6,7 @@ import type { TierBands } from '../../levels';
 import { sfx } from '../../sfx';
 import { say } from '../../voice/player';
 import { button, h, icon, shuffle, wait } from '../../ui/dom';
-import { between } from '../kit';
+import { between, questionText } from '../kit';
 import type { AnswerCtl, CustomView, Question, QuizSpec, Rnd } from '../quiz';
 import { COLOURS, shape, type ShapeId } from '../thinking/draw';
 
@@ -98,7 +98,7 @@ function playQuestion(board: SeqBoard, step: SeqStep): Question {
   const q: Question = {
     show(host) {
       box = h('div', { class: `sq sq-${board.kind}` });
-      host.append(box);
+      host.append(questionText(t(board.kind === 'reverse' ? 'seqWatchBack' : 'seqWatch')), box);
     },
     say: [t(board.kind === 'reverse' ? 'seqWatchBack' : 'seqWatch')],
     answer: {
@@ -204,7 +204,7 @@ function missingQuestion(board: SeqBoard): Question {
   const q: Question = {
     show(host) {
       row = h('div', { class: `sq-row n${board.shown.length}` }, ...board.shown.map((i) => h('span', { class: 'sq-cell' }, face(board.tiles[i]))));
-      host.append(row);
+      host.append(questionText(t('seqLook')), row);
     },
     say: [t('seqLook')],
     answer: {

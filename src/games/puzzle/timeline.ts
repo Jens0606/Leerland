@@ -7,7 +7,7 @@ import type { TierBands } from '../../levels';
 import { sfx } from '../../sfx';
 import { say } from '../../voice/player';
 import { h, pic, pick, shuffle } from '../../ui/dom';
-import { between } from '../kit';
+import { between, questionText } from '../kit';
 import type { AnswerCtl, CustomView, Question, QuizSpec, Rnd } from '../quiz';
 import { HISTORY_STAGES, TL_SETS, historyItem, type TlItem } from './content';
 
@@ -61,7 +61,7 @@ function timelineQuestion(tier: number, rnd: Rnd): Question {
   return {
     show(host) {
       box = h('div', { class: `tl n${n}` });
-      host.append(box);
+      host.append(questionText(t(tl.ask)), box);
     },
     say: [t(tl.ask)],
     answer: {
