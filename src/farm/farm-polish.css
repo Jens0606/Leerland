@@ -448,8 +448,8 @@
   position: absolute; left: 50%; bottom: calc(100% - 0.2rem); transform: translateX(-50%); width: max-content; max-width: calc(100% - 0.4rem); z-index: 1;
   display: flex; justify-content: center; align-items: stretch; gap: 0.5rem; padding: 0.45rem 0.6rem 0.65rem; border-radius: 1.4rem 1.4rem 0.6rem 0.6rem;
   background: linear-gradient(#fff6dc, #ffe9b8); border: 0.17rem solid #3a200b; border-bottom: 0; box-shadow: 0 -0.3rem 1rem rgba(0, 0, 0, 0.2), inset 0 0.14rem 0 rgba(255, 255, 255, 0.6);
-  animation: farm-shelf 0.18s ease-out both;
 }
+.screen.farm .farm-drawer.fresh { animation: farm-shelf 0.18s ease-out both; }
 .screen.farm .farm-drawer[hidden] { display: none; }
 @keyframes farm-shelf { from { transform: translateX(-50%) translateY(0.6rem); opacity: 0; } }
 .screen.farm .farm-drawer .farm-tool { flex: 0 0 auto; min-width: 4.8rem; }

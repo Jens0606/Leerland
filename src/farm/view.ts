@@ -90,6 +90,8 @@ export async function farmScreen(): Promise<Screen> {
   let mode: Mode = { type: 'play' };
   /** the area of the dock whose row of tools is open, and the tool each area used last */
   let drawerTab: Tab | null = null;
+  /** the row that was on the screen the last time the dock was drawn (the row only slides out when it is new) */
+  let drawerShown: Tab | null = null;
   const lastTool: Partial<Record<Tab, string>> = {};
   let open: Dialog | null = null;
   let disposed = false;
@@ -155,6 +157,7 @@ export async function farmScreen(): Promise<Screen> {
     stashChip.classList.toggle('on', stashOpen);
     stashChip.setAttribute('aria-expanded', String(stashOpen));
     if (stashOpen) sfx('tap');
+    else setTimeout(pumpToasts, 250);
   }
   // (a tap anywhere else folds the pocket again)
   document.addEventListener('pointerdown', (e) => {
@@ -704,8 +707,8 @@ export async function farmScreen(): Promise<Screen> {
   const toastQueue: Array<{ box: HTMLElement; ms: number }> = [];
   function pumpToasts(): void {
     if (disposed || toasts.children.length || !toastQueue.length) return;
-    // a card that is open, or a thing in the hand with its hint line, comes first: the note waits for it
-    if (open || mode.type !== 'play') return;
+    // a card that is open, the store pocket, or a thing in the hand with its hint line, comes first: the note waits for it
+    if (open || stashOpen || mode.type !== 'play') return;
     const { box, ms } = toastQueue.shift()!;
     toasts.append(box);
     const done = () => {
@@ -925,6 +928,7 @@ export async function farmScreen(): Promise<Screen> {
       if (on) {
         drawer.hidden = false;
         drawer.dataset.tab = tb.id;
+        drawer.classList.toggle('fresh', drawerShown !== tb.id);
         for (const it of items) {
           it.b.classList.toggle('last', lastTool[tb.id] === it.id);
           drawer.append(it.b);
@@ -932,6 +936,7 @@ export async function farmScreen(): Promise<Screen> {
       }
     }
     el.dataset.drawer = drawerTab ?? '';
+    drawerShown = drawerTab;
     showActions();
     stepsBar();
     syncCare();
