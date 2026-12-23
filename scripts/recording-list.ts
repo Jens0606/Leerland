@@ -29,7 +29,7 @@ export function slug(text: string): string {
 }
 
 const NAMES_SAID: Record<Lang, Record<string, string>> = {
-  af: Object.fromEntries('a=aa b=bee c=see d=dee e=ee f=ef g=gee h=haa i=ie j=jee k=kee l=el m=em n=en o=oo p=pee q=koe r=er s=es t=tee u=uu v=fee w=wee x=eks y=ei z=zet'.split(' ').map((x) => x.split('='))),
+  af: Object.fromEntries('a=aa b=bee c=see d=dee e=ee f=ef g=gee h=haa i=ie j=jee k=kaa l=el m=em n=en o=oo p=pee q=kuu r=er s=es t=tee u=uu v=fee w=wee x=eks y=ei z=zet'.split(' ').map((x) => x.split('='))),
   en: Object.fromEntries('a=ay b=bee c=see d=dee e=ee f=ef g=jee h=aitch i=eye j=jay k=kay l=el m=em n=en o=oh p=pee q=cue r=ar s=ess t=tee u=you v=vee w=double-you x=ex y=why z=zed'.split(' ').map((x) => x.split('='))),
 };
 

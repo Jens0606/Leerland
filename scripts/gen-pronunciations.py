@@ -41,7 +41,7 @@ MAX_ONE_WORD = 6  # one-word phrases of the main packs up to this many letters
 
 # ---------------------------------------------------------------------------
 # Letters. Afrikaans letter NAMES follow the Afrikaans alphabet as taught in school (a, bee, see,
-# dee, ee, ef, gee, haa, ie, jee, kee, el, em, en, oo, pee, koe, er, es, tee, uu, fee, wee, eks,
+# dee, ee, ef, gee, haa, ie, jee, kaa, el, em, en, oo, pee, kuu, er, es, tee, uu, fee, wee, eks,
 # ei, zet); each is written with the symbols that espeak-ng "af" writes for that spelling ("ee" is
 # espeak's iə, "oo" is ʊə, "uu" is y, "aa" is ɑː), so the voice has seen every symbol.
 HAND_NAMES = {

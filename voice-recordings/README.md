@@ -72,13 +72,13 @@ which file belongs to which phrase, when a file cannot be renamed (see the notes
 | haa | `letter-h-name.mp3` | the NAME of the letter H |
 | ie | `letter-i-name.mp3` | the NAME of the letter I |
 | jee | `letter-j-name.mp3` | the NAME of the letter J |
-| kee | `letter-k-name.mp3` | the NAME of the letter K |
+| kaa | `letter-k-name.mp3` | the NAME of the letter K |
 | el | `letter-l-name.mp3` | the NAME of the letter L |
 | em | `letter-m-name.mp3` | the NAME of the letter M |
 | en | `letter-n-name.mp3` | the NAME of the letter N |
 | oo | `letter-o-name.mp3` | the NAME of the letter O |
 | pee | `letter-p-name.mp3` | the NAME of the letter P |
-| koe | `letter-q-name.mp3` | the NAME of the letter Q |
+| kuu | `letter-q-name.mp3` | the NAME of the letter Q |
 | er | `letter-r-name.mp3` | the NAME of the letter R |
 | es | `letter-s-name.mp3` | the NAME of the letter S |
 | tee | `letter-t-name.mp3` | the NAME of the letter T |
