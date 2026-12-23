@@ -54,4 +54,5 @@ export const FARM_UI = {
   farmMore: P('Meer…', 'More…'),
   farmLess: P('Minder', 'Less'),
   farmComingLater: P('Kom later ({n})', 'Coming later ({n})'),
+  farmOrdersShort: P('Bestel', 'Orders'),
 } satisfies Record<string, Pair>;

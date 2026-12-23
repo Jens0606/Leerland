@@ -92,6 +92,8 @@ export async function farmScreen(): Promise<Screen> {
   let drawerTab: Tab | null = null;
   /** the row that was on the screen the last time the dock was drawn (the row only slides out when it is new) */
   let drawerShown: Tab | null = null;
+  /** what the dock showed the last time it was built (it is built again only when this changes) */
+  let dockWas = '';
   const lastTool: Partial<Record<Tab, string>> = {};
   let open: Dialog | null = null;
   let disposed = false;
@@ -151,6 +153,15 @@ export async function farmScreen(): Promise<Screen> {
     const want = force ?? !stashOpen;
     if (want === stashOpen) return;
     stashOpen = want;
+    if (stashOpen) {
+      // one thing over the farm at a time: a card that is open closes, and a note that is showing steps aside until the pocket folds
+      if (open) {
+        open.close();
+        open = null;
+        syncCare();
+      }
+    }
+    toasts.hidden = stashOpen;
     // (the pocket hangs from the bottom of the bar, whatever height the bar has on this screen)
     if (stashOpen) stash.style.top = `${Math.max(0, (el.querySelector('.topbar') as HTMLElement | null)?.offsetHeight ?? 0) - 6}px`;
     stash.hidden = !stashOpen;
@@ -872,71 +883,82 @@ export async function farmScreen(): Promise<Screen> {
 
     // the buttons at the bottom: four areas; a tap on one opens a row of its tools above the bar
     tools.hidden = mode.type !== 'play';
-    tools.replaceChildren();
     if (mode.type !== 'play') toggleStash(false);
-    const drawer = h('div', { class: 'farm-drawer', hidden: true });
-    const tabRow = h('div', { class: 'farm-tabs' });
-    tools.append(drawer, tabRow);
-    const list: Record<Tab, Array<{ id: string; b: HTMLButtonElement; badge: number; run: () => void }>> = { build: [], work: [], things: [], album: [] };
-    const tool = (tab: Tab, id: string, picName: string, title: string, onTap: () => void, badge = 0, clip: string | null = title) => {
-      const run = () => {
-        lastTool[tab] = id;
-        if (clip) void say(clip);
-        onTap();
+    // (the dock is built again only when something on it changed: a finger on a button must not find it replaced under it)
+    const badges = [farm.jobs.filter((j) => j.done >= j.goal).length, taskRows(farm).filter((r) => !r.paid).length, farm.orders.filter((o) => canDeliver(farm, o)).length, RECIPES.filter((r) => canCook(farm, r.id)).length];
+    const dockSig = JSON.stringify([drawerTab, lastTool, lv.level, has(farm, 'oven'), badges, anyFull, lang()]);
+    if (dockSig !== dockWas) {
+      dockWas = dockSig;
+      tools.replaceChildren();
+      const drawer = h('div', { class: 'farm-drawer', hidden: true });
+      const tabRow = h('div', { class: 'farm-tabs' });
+      tools.append(drawer, tabRow);
+      const list: Record<Tab, Array<{ id: string; b: HTMLButtonElement; badge: number; run: () => void }>> = { build: [], work: [], things: [], album: [] };
+      /** `badge` counts on the tool and, when `onTab`, on its area too (only what waits for the child goes up to the area) */
+      const tool = (tab: Tab, id: string, picName: string, title: string | Node, onTap: () => void, badge = 0, clip: string | null = typeof title === 'string' ? title : null, onTab = true) => {
+        const run = () => {
+          lastTool[tab] = id;
+          if (clip) void say(clip);
+          onTap();
+        };
+        const b = button('farm-tool', run, pic(picName), h('span', { class: 'tool-name' }, title), badge ? h('span', { class: 'badge' }, String(badge)) : null);
+        b.dataset.tool = id;
+        b.dataset.badge = String(badge);
+        list[tab].push({ id, b, badge: onTab ? badge : 0, run });
       };
-      const b = button('farm-tool', run, pic(picName), h('span', { class: 'tool-name' }, title), badge ? h('span', { class: 'badge' }, String(badge)) : null);
-      b.dataset.tool = id;
-      b.dataset.badge = String(badge);
-      list[tab].push({ id, b, badge, run });
-    };
-    tool('build', 'shop', 'shopping-cart', t('farmShop'), () => shop('plants'));
-    tool('build', 'pen', 'house-with-garden', t('farmPen'), () => startPen());
-    tool('build', 'move', 'raised-hand', t('farmMove'), startMulti);
-    tool('work', 'workers', 'construction-worker', t('farmWorkers'), workersPanel);
-    tool('work', 'jobs', 'clipboard', t('farmJobs'), jobs, farm.jobs.filter((j) => j.done >= j.goal).length);
-    {
-      const left = taskRows(farm).filter((r) => !r.paid).length;
-      tool('work', 'daily', 'sun', ui('farmDailyTool'), () => dailyPanel(), left, null);
-      list.work[list.work.length - 1].b.setAttribute('aria-label', ui('farmDailyTitle'));
-    }
-    if (lv.level >= ORDERS_LEVEL) tool('work', 'orders', 'package', t('farmOrders'), orders, farm.orders.filter((o) => canDeliver(farm, o)).length);
-    tool('things', 'store', 'basket', t('farmStore'), storeRoomPanel);
-    if (has(farm, 'oven')) tool('things', 'kitchen', 'cooking', t('farmKitchen'), kitchen, RECIPES.filter((r) => canCook(farm, r.id)).length);
-    if (lv.level >= MINE_LEVEL) tool('things', 'mine', 'hammer-and-pick', t('farmMine'), () => void save().then(() => go('/mine')));
-    tool('album', 'album', 'open-book', t('farmAlbum'), album);
-    for (const tb of TABS) {
-      const items = list[tb.id];
-      const badge = items.reduce((n, it) => n + it.badge, 0);
-      const on = drawerTab === tb.id;
-      const b = button(`farm-tab tab-${tb.id} ${on ? 'on' : ''}`.trim(), () => {
-        // an area with one tool opens that tool at once; the others open (or fold) their row
-        if (items.length === 1) {
-          drawerTab = null;
+      tool('build', 'shop', 'shopping-cart', t('farmShop'), () => shop('plants'));
+      tool('build', 'pen', 'house-with-garden', t('farmPen'), () => startPen());
+      tool('build', 'move', 'raised-hand', t('farmMove'), startMulti);
+      tool('work', 'workers', 'construction-worker', t('farmWorkers'), workersPanel);
+      tool('work', 'jobs', 'clipboard', t('farmJobs'), jobs, farm.jobs.filter((j) => j.done >= j.goal).length);
+      {
+        const left = taskRows(farm).filter((r) => !r.paid).length;
+        tool('work', 'daily', 'sun', ui('farmDailyTool'), () => dailyPanel(), left, null);
+        list.work[list.work.length - 1].b.setAttribute('aria-label', ui('farmDailyTitle'));
+      }
+      // (the name of the orders is long: a phone shows a short one)
+      if (lv.level >= ORDERS_LEVEL) tool('work', 'orders', 'package', h('span', {}, h('span', { class: 'name-long' }, t('farmOrders')), h('span', { class: 'name-short' }, ui('farmOrdersShort'))), orders, farm.orders.filter((o) => canDeliver(farm, o)).length, t('farmOrders'));
+      tool('things', 'store', 'basket', t('farmStore'), storeRoomPanel);
+      if (has(farm, 'oven')) tool('things', 'kitchen', 'cooking', t('farmKitchen'), kitchen, RECIPES.filter((r) => canCook(farm, r.id)).length, t('farmKitchen'), false);
+      if (lv.level >= MINE_LEVEL) tool('things', 'mine', 'hammer-and-pick', t('farmMine'), () => void save().then(() => go('/mine')));
+      tool('album', 'album', 'open-book', t('farmAlbum'), album);
+      for (const tb of TABS) {
+        const items = list[tb.id];
+        const badge = items.reduce((n, it) => n + it.badge, 0);
+        // "things" has nothing that waits, except a store that is full (the workers stop then): a red mark
+        const full = tb.id === 'things' && anyFull;
+        const on = drawerTab === tb.id;
+        const b = button(`farm-tab tab-${tb.id} ${on ? 'on' : ''}`.trim(), () => {
+          // an area with one tool opens that tool at once; the others open (or fold) their row
+          if (items.length === 1) {
+            drawerTab = null;
+            bars();
+            items[0].run();
+            return;
+          }
+          drawerTab = on ? null : tb.id;
+          sfx('tap');
           bars();
-          items[0].run();
-          return;
-        }
-        drawerTab = on ? null : tb.id;
-        sfx('tap');
-        bars();
-      }, pic(tb.pic), h('span', { class: 'tool-name' }, tb.name()), badge ? h('span', { class: 'badge' }, String(badge)) : null);
-      b.dataset.tab = tb.id;
-      b.dataset.badge = String(badge);
-      b.dataset.tools = items.map((it) => it.id).join(' ');
-      b.setAttribute('aria-expanded', String(on));
-      tabRow.append(b);
-      if (on) {
-        drawer.hidden = false;
-        drawer.dataset.tab = tb.id;
-        drawer.classList.toggle('fresh', drawerShown !== tb.id);
-        for (const it of items) {
-          it.b.classList.toggle('last', lastTool[tb.id] === it.id);
-          drawer.append(it.b);
+        }, pic(tb.pic), h('span', { class: 'tool-name' }, tb.name()), badge ? h('span', { class: 'badge' }, String(badge)) : full ? h('span', { class: 'badge full', 'aria-hidden': 'true' }, '!') : null);
+        b.dataset.tab = tb.id;
+        b.dataset.badge = String(badge);
+        b.dataset.full = String(full);
+        b.dataset.tools = items.map((it) => it.id).join(' ');
+        b.setAttribute('aria-expanded', String(on));
+        tabRow.append(b);
+        if (on) {
+          drawer.hidden = false;
+          drawer.dataset.tab = tb.id;
+          drawer.classList.toggle('fresh', drawerShown !== tb.id);
+          for (const it of items) {
+            it.b.classList.toggle('last', lastTool[tb.id] === it.id);
+            drawer.append(it.b);
+          }
         }
       }
+      el.dataset.drawer = drawerTab ?? '';
+      drawerShown = drawerTab;
     }
-    el.dataset.drawer = drawerTab ?? '';
-    drawerShown = drawerTab;
     showActions();
     stepsBar();
     syncCare();

@@ -453,6 +453,7 @@
 .screen.farm .farm-drawer[hidden] { display: none; }
 @keyframes farm-shelf { from { transform: translateX(-50%) translateY(0.6rem); opacity: 0; } }
 .screen.farm .farm-drawer .farm-tool { flex: 0 0 auto; min-width: 4.8rem; }
+.screen.farm .farm-tool .tool-name .name-short { display: none; }
 /* the tool this area used last keeps a soft ring */
 .screen.farm .farm-drawer .farm-tool.last { box-shadow: 0 0.16rem 0 #3a200b, 0 0 0 0.2rem rgba(255, 159, 28, 0.55); }
 /* while the shelf is out, the bar of the chosen thing and the care tray step up out of its way */
@@ -508,6 +509,7 @@
   .screen.farm .farm-tab .tool-name { font-size: 0.7rem; }
   .screen.farm .farm-drawer { gap: 0.3rem; padding: 0.35rem 0.4rem 0.55rem; }
   .screen.farm .farm-drawer .farm-tool { flex: 0 0 3.9rem; min-width: 3.9rem; }
+  .screen.farm .farm-tool .tool-name .name-long { display: none; }
   .screen.farm[data-drawer]:not([data-drawer='']) .farm-actions { bottom: 5.4rem; }
   .screen.farm[data-drawer]:not([data-drawer='']) .farm-care { bottom: 10rem; }
   .screen.farm .stash-chip .lv-word { display: none; }
@@ -520,4 +522,10 @@
 @media (orientation: landscape) and (max-height: 30rem) {
   .screen.farm .farm-tab { min-height: 3.2rem; }
   .screen.farm .farm-tab .tool-name { display: none; }
+}
+
+/* the notes step aside while the store pocket is open */
+.screen.farm .farm-toasts[hidden] { display: none; }
+@media (max-width: 40rem) {
+  .screen.farm .farm-tool .tool-name .name-short { display: inline; }
 }
