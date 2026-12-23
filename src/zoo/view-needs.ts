@@ -153,12 +153,23 @@ export function createNeeds(ctx: NeedsCtx) {
     return li;
   }
 
-  /** The list for one kind: worst first, with the count of crosses on top. */
+  /** The list for one kind: worst first, with the count of crosses on top; the ticks are folded away behind one button, so the crosses stand out. */
   function list(rows: NeedRow[], exId: number, sp: Species, animalId: number | undefined, after: () => void): HTMLElement {
     const sorted = worstFirst(rows);
     const bad = badCount(rows);
     const head = h('p', { class: `zoo-sub nd-count ${bad ? 'bad' : 'good'}`, 'data-bad': bad }, bad === 0 ? `✓ ${ui('ndAllGood')}` : bad === 1 ? ui('ndBadOne') : ui('ndBadCount', { n: bad }));
-    return h('div', { class: 'nd-block', 'data-sp': sp.id, 'data-bad': bad }, head, h('ul', { class: 'zoo-needs nd-list' }, ...sorted.map((r) => rowEl(r, exId, sp, animalId, after))));
+    const els = sorted.map((r) => rowEl(r, exId, sp, animalId, after));
+    const ticks = els.filter((el) => el.dataset.state === 'ok');
+    for (const el of ticks) el.hidden = true;
+    const ul = h('ul', { class: 'zoo-needs nd-list' }, ...els);
+    const more: HTMLButtonElement | null = ticks.length ? button('pill act nd-show', () => {
+      const show = ticks[0].hidden;
+      for (const el of ticks) el.hidden = !show;
+      more!.replaceChildren(h('span', {}, show ? ui('ndHideTicks') : ui('ndShowTicks', { n: ticks.length })));
+      more!.setAttribute('aria-expanded', String(show));
+    }, h('span', {}, ui('ndShowTicks', { n: ticks.length }))) : null;
+    if (more) { more.dataset.action = 'show-ticks'; more.setAttribute('aria-expanded', 'false'); }
+    return h('div', { class: 'nd-block', 'data-sp': sp.id, 'data-bad': bad }, head, ul, more);
   }
 
   /** The checklist of one animal (for the top of its card). */
@@ -227,11 +238,11 @@ export function createNeeds(ctx: NeedsCtx) {
     const dlg = ctx.panel('zoo-animal-needs', ui('ndAnimalNeeds', { name: spName(sp) }), [spName(sp), eatsSentence(sp, lang())],
       h('div', { class: 'zoo-scroll' },
         h('div', { class: 'zoo-card-head' }, ctx.speciesThumb(sp, 84), h('div', {}, h('p', { class: 'zoo-fact' }, eatsSentence(sp, lang())), h('p', { class: 'zoo-sub' }, `${money(sp.price)} · ${t(HABITAT_KEY[sp.habitat] ?? 'zooHaGrass')}`))),
-        facts,
         h('div', { class: 'nd-ready-box', 'data-why': rp.why ?? '' },
+          ready, note ? h('p', { class: 'panel-note nd-why' }, note) : null,
           h('p', { class: 'panel-note' }, ui('ndReadyWhat')),
-          rp.why ? null : h('p', { class: 'zoo-sub nd-parts' }, ui('ndReadyParts', { pen: money(rp.parts.pen), wall: money(rp.parts.wall), things: money(rp.parts.things) })),
-          ready, note ? h('p', { class: 'panel-note nd-why' }, note) : null),
+          rp.why ? null : h('p', { class: 'zoo-sub nd-parts' }, ui('ndReadyParts', { pen: money(rp.parts.pen), wall: money(rp.parts.wall), things: money(rp.parts.things) }))),
+        facts,
         h('p', { class: 'panel-note nd-fit', 'data-fit': house.state }, house.state === 'yes' ? `✓ ${ui('npFits', { n: house.pen + 1 })} ${ui('ndPutInHelp')}` : house.state === 'none' ? ui('ndNoPenYet') : ui('ndPutInHelp'))),
       h('div', { class: 'dialog-actions zoo-actions' }, putIn));
     dlg.el.dataset.panel = 'needs';

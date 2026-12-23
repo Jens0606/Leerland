@@ -25,9 +25,12 @@
 /* the "This animal needs" panel */
 .nd-facts { list-style: none; margin: 0.3rem 0; padding: 0; display: grid; gap: 0.25rem; }
 .nd-fact { display: flex; align-items: center; gap: 0.5rem; padding: 0.2rem 0.4rem; border-radius: 0.8rem; background: rgba(255, 250, 235, 0.75); font-weight: 700; }
-.nd-fact .nd-ic { width: 1.8rem; height: 1.8rem; }
-.nd-fact canvas { width: 2.5rem !important; height: 2.5rem !important; }
-.nd-ready-box { margin: 0.5rem 0; padding: 0.5rem; border-radius: 1rem; background: rgba(200, 235, 190, 0.5); border: 0.12rem solid rgba(46, 125, 50, 0.35); display: flex; flex-direction: column; align-items: center; gap: 0.3rem; }
+.nd-fact .nd-ic { width: 1.8rem; height: 1.8rem; flex: 0 0 auto; }
+.nd-fact canvas { width: 2.5rem !important; height: 2.5rem !important; flex: 0 0 auto; margin: 0; }
+.nd-fact > span { flex: 1 1 auto; text-align: left; }
+.nd-show { min-height: 2.8rem; margin-top: 0.3rem; font-size: 0.9rem; }
+@media (min-width: 40rem) { .nd-facts { grid-template-columns: 1fr 1fr; } }
+.nd-ready-box { margin: 0.3rem 0 0.5rem; padding: 0.5rem; border-radius: 1rem; background: rgba(200, 235, 190, 0.5); border: 0.12rem solid rgba(46, 125, 50, 0.35); display: flex; flex-direction: column; align-items: center; gap: 0.3rem; }
 .nd-ready-box[data-why]:not([data-why='']) { background: rgba(255, 236, 170, 0.45); border-color: rgba(199, 119, 0, 0.35); }
 .nd-ready-box .panel-note { margin: 0; }
 .nd-ready { min-height: 3.2rem; }
@@ -56,4 +59,14 @@
   .screen.zoo .zoo-modebar[data-mode='moveitem'] .mv-hint { font-size: 0.85rem; }
   .screen.zoo .zoo-modebar[data-mode='animal'] { max-width: 100%; width: 100%; box-sizing: border-box; gap: 0.25rem 0.3rem; }
   .nd-pill span { font-size: 0.85rem; }
+}
+/* the big buttons of the panel keep their picture small */
+.nd-ready .pic, .nd-pill .pic, .nd-putin .pic { width: 1.7rem; height: 1.7rem; flex: 0 0 auto; }
+.nd-ready { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; }
+/* a phone: the animal card's many buttons take less of the height, so the checklist shows under the name */
+@media (max-width: 480px) {
+  .zoo-animal .dialog-actions { gap: 0.3rem 0.35rem; margin-top: 0.35rem; }
+  .zoo-animal .dialog-actions .btn { min-height: 2.6rem; padding: 0.15rem 0.6rem; font-size: 0.9rem; }
+  .zoo-animal .dialog-actions .btn .pic { width: 1.3rem; height: 1.3rem; }
+  .nd-sec { padding: 0.3rem 0.4rem; }
 }

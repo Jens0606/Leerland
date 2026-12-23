@@ -14,6 +14,8 @@ export const NEEDS_UI = {
   ndOkFed: P('Nie honger nie', 'Not hungry'),
   ndClean: P('Skoon', 'Clean'),
   ndNice: P('lekker om te hê', 'nice to have'),
+  ndShowTicks: P('Wys ook wat reg is ({n})', 'Show what is fine too ({n})'),
+  ndHideTicks: P('Wys net wat kort', 'Show only what is missing'),
   ndRoomWords: P('{free} van {want} blokkies oop', '{free} of {want} tiles free'),
   ndFriendsShort: P('nog {n}', '{n} more'),
   ndFenceLevel: P('vlak {n}', 'level {n}'),
