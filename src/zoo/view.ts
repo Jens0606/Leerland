@@ -265,7 +265,7 @@ export async function zooScreen(): Promise<Screen> {
     gfxChip.replaceChildren(gfxIcon());
     gfxChip.title = t(gfxLevel() === 'normal' ? 'zooGfxNormal' : 'zooGfxLight');
     gfxChip.setAttribute('aria-label', gfxChip.title);
-    toast('zoo-yes', null, t(gfxLevel() === 'normal' ? 'zooGfxNormal' : 'zooGfxLight'), t('zooGfxHint'));
+    quickToast('gfx', 'zoo-yes', null, t(gfxLevel() === 'normal' ? 'zooGfxNormal' : 'zooGfxLight'), t('zooGfxHint'));
   }, gfxIcon());
   // the tick box: animals in 3D (the default) or flat pictures
   const tick3d = h('label', { class: 'zoo-tick zoo-tick-3d', title: ui('zooTick3dHint') }, h('input', { type: 'checkbox', 'data-action': 'tick-3d', 'aria-label': ui('zooTick3d') }), h('span', {}, '3D'));
@@ -274,7 +274,7 @@ export async function zooScreen(): Promise<Screen> {
   tickBox.addEventListener('change', () => {
     setUse3d(tickBox.checked);
     sfx('tap');
-    toast('zoo-yes', null, ui('zooTick3d') + (tickBox.checked ? ' ✓' : ' ✗'), ui('zooTick3dHint'));
+    quickToast('gfx', 'zoo-yes', null, ui('zooTick3d') + (tickBox.checked ? ' ✓' : ' ✗'), ui('zooTick3dHint'));
   });
   gfxChip.dataset.action = 'gfx';
   gfxChip.title = t(gfxLevel() === 'normal' ? 'zooGfxNormal' : 'zooGfxLight');
@@ -431,6 +431,16 @@ export async function zooScreen(): Promise<Screen> {
       setTimeout(next, 2600);
     };
     setTimeout(next, 300);
+  }
+  /** Feedback on a tap that may come many times in a row (turning the view): shown at once, in place of the last one of its kind. */
+  function quickToast(key: string, cls: string, ...content: Array<Node | string | null>): void {
+    for (const old of toasts.querySelectorAll(`[data-key="${key}"]`)) old.remove();
+    const box = h('button', { class: `farm-toast zoo-toast ${cls}`, type: 'button', 'data-key': key });
+    for (const c of content) if (c) box.append(c);
+    box.addEventListener('click', () => box.remove());
+    toasts.append(box);
+    while (toasts.children.length > 2) toasts.firstElementChild?.remove();
+    setTimeout(() => box.remove(), 2500);
   }
   /** A toast that does something when it is tapped (an undo): it stays a little longer and says what a tap does. */
   function actionToast(cls: string, icon: Node | null, text: string, label: string, act: () => void): void {
@@ -2907,7 +2917,7 @@ export async function zooScreen(): Promise<Screen> {
     const m = isoOf(c.x, c.y);
     cam = { ...cam, x: m.x, y: m.y };
     touched();
-    if (announce) toast('zoo-yes', pic('repeat-button', 'toast-pic'), ui(`zooTurnView${to}` as UiKey));
+    if (announce) quickToast('view', 'zoo-yes', pic('repeat-button', 'toast-pic'), ui(`zooTurnView${to}` as UiKey));
   }
   function turnBy(d: number): void {
     sfx('tap');
@@ -2917,7 +2927,7 @@ export async function zooScreen(): Promise<Screen> {
     zoo.extra.flip = on;
     applyFlip();
     touched();
-    toast('zoo-yes', pic('left-right-arrow', 'toast-pic'), ui(on ? 'zooFlipOn' : 'zooFlipOff'));
+    quickToast('view', 'zoo-yes', pic('left-right-arrow', 'toast-pic'), ui(on ? 'zooFlipOn' : 'zooFlipOff'));
   }
   function openSounds(): void {
     soundsPanel(panelCtx, { paid: (n) => { sfx('coin'); toast('zoo-yes', pic('dollar-banknote', 'toast-pic'), `+${money(n)}`); } });
