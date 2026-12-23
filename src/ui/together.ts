@@ -6,7 +6,7 @@ import { GRADE_BANDS, GRADE_LABEL, type GradeBand } from '../levels';
 import { t, ui } from '../i18n';
 import { say } from '../voice/player';
 import { button, h } from './dom';
-import { avatar, speaker, topBar } from './common';
+import { avatar, topBar } from './common';
 
 export function togetherScreen(): Screen {
   const seats: [Seat | null, Seat | null] = [null, null];
@@ -87,7 +87,13 @@ export function togetherScreen(): Screen {
     const ok = valid();
     play.disabled = !ok;
     const [a, b] = seats;
-    note.textContent = a && b && !('id' in a) && !('id' in b) ? ui('togetherNeedOne') : '';
+    // why "Play" is grey is said on the screen too
+    const filled = (s: Seat | null) => Boolean(s && ('id' in s || s.guest.trim()));
+    note.textContent = ok ? ui('togetherReady')
+      : a && b && !('id' in a) && !('id' in b) ? ui('togetherNeedOne')
+      : !filled(a) && !filled(b) ? ui('togetherPickTwo')
+      : ui('togetherPickOther', { n: filled(a) ? 2 : 1 });
+    note.dataset.state = ok ? 'ready' : 'wait';
     el.dataset.ready = ok ? '1' : '0';
   }
 
@@ -105,10 +111,8 @@ export function togetherScreen(): Screen {
   const title = t('togetherWho');
   const el = h('main', { class: 'screen together' },
     topBar({ title, say: [title] }),
-    h('div', { class: 'spoken hero' }, h('h1', {}, title), speaker(() => title)),
     h('div', { class: 'together-seats' }, ...columns),
-    note,
-    h('div', { class: 'together-actions' }, play));
+    h('div', { class: 'together-actions' }, note, play));
   draw();
   void say(title);
   return { el };
