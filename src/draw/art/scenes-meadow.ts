@@ -4,6 +4,10 @@
 // all the steps together are the colouring page, so every shape that is to be coloured is closed.
 import { dots, ellipsePath, feathers, fur, hatch, leaves, scales, stripes, waves } from '../pattern';
 import type { Lesson, Piece } from '../lessons';
+import { lazyScenes } from './lazy';
+
+// The pictures are built together the first time one of them is opened (see lazy.ts); until then the list knows their names.
+function build(): Lesson[] {
 
 // ---------------------------------------------------------------- path tools
 type Pt = [number, number];
@@ -957,5 +961,15 @@ const TOUCAN: Lesson = {
     [...butterfly(120, 236, 1, -14)],
   ],
 };
-export const SCENES_MEADOW: Lesson[] = [BIRD_HILL, MOTHER_BIRD, HUMMING, DUCKS, OWL5, TOUCAN];
 void [dots, ellipsePath, feathers, fur, hatch, leaves, scales, stripes, waves, mirror, hp, eyeSmall, eye, line, leaf, tuft, heart, star, sunPieces, flower, pebble, under, box, cloud, spot, circ, starD, leafO];
+  return [BIRD_HILL, MOTHER_BIRD, HUMMING, DUCKS, OWL5, TOUCAN];
+}
+
+export const SCENES_MEADOW: Lesson[] = lazyScenes([
+  ['meadow-bird-hill', 'Die diksak voël op die heuwel', 'The chubby bird on the hill'],
+  ['meadow-mother-nest', 'Ma-voël en haar drie kuikens', 'Mother bird and her three chicks'],
+  ['meadow-hummingbird', 'Kolibrie by die groot blomme', 'The hummingbird at the big flowers'],
+  ['meadow-duck-pond', 'Eende en eendjies op die dam', 'Ducks and ducklings on the pond'],
+  ['meadow-owl-night', 'Uil in die groot boom in die nag', 'The owl in the big tree at night'],
+  ['meadow-toucan-rainforest', 'Toekan in die reënwoud', 'The toucan in the rainforest']
+], build, 400);

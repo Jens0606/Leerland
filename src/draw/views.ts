@@ -257,9 +257,19 @@ const LEVEL_TEXT = { 1: 'drawEasy', 2: 'drawMedium', 3: 'drawHard', 4: 'drawExpe
 export function learnPicker(): Screen {
   const p = state.profile!;
   const grid = h('div', { class: 'lesson-grid' });
+  // the small pictures are drawn when they come near the screen (the detailed ones from their ready-made files), not all at once
+  const watch = typeof IntersectionObserver === 'function'
+    ? new IntersectionObserver((seen) => {
+      for (const e of seen) {
+        if (!e.isIntersecting) continue;
+        watch!.unobserve(e.target);
+        thumbFill.get(e.target)?.();
+      }
+    }, { rootMargin: '200px' })
+    : null;
   for (const l of lessonsFor(p.gender, p.age)) {
-    const art = svg('svg', { viewBox: `0 0 ${l.size ?? 100} ${l.size ?? 100}`, class: 'lesson-thumb', 'aria-hidden': 'true' });
-    art.innerHTML = lessonSvg(l);
+    const art = thumbOf(l, watch);
+    art.classList.add('lesson-thumb');
     const b = button('lesson-card', () => go(`/game/learn/${l.id}`), art, h('span', { class: 'lesson-name' }, l[lang()]), h('span', { class: `lesson-level level-${l.level}`, title: ui(LEVEL_TEXT[l.level]) }, '●'.repeat(l.level)));
     b.dataset.lesson = l.id;
     grid.append(b);

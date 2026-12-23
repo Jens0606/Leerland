@@ -5,6 +5,10 @@
 import { bricks, crosshatch, dots, ellipsePath, feathers, hatch, scales, shingles, waves } from '../pattern';
 import type { Box } from '../pattern';
 import type { Lesson, Piece } from '../lessons';
+import { lazyScenes } from './lazy';
+
+// The pictures are built together the first time one of them is opened (see lazy.ts); until then the list knows their names.
+function build(): Lesson[] {
 
 // ---------- small tools ----------
 type Pt = [number, number];
@@ -489,7 +493,7 @@ const CORAL_D = xf(CORAL, { x: 292, y: 386, s: 0.8 });
 const STARFISH_D = star(215, 378, 16, 12);
 const PEBBLES = [rock(150, 380, 12, 7, 1), rock(176, 384, 8, 5, 2), rock(246, 382, 13, 7, 3), rock(334, 382, 9, 5, 4)];
 
-export const MERMAID: Lesson = {
+const MERMAID: Lesson = {
   id: 'fairy-mermaid-crown', af: 'Meermin met kroon', en: 'Mermaid with a crown', level: 4, size: 400,
   steps: [
     [P(M_FACE)],
@@ -560,7 +564,7 @@ const sunAt = (x: number, y: number, r: number): Piece[] => {
   return [C(x, y, r), P(rays.join(' '))];
 };
 
-export const UNICORN: Lesson = {
+const UNICORN: Lesson = {
   id: 'fairy-unicorn-meadow', af: 'Eenhoring in die blomme-weiveld', en: 'Unicorn in a flower meadow', level: 4, size: 400,
   steps: [
     [hide(U_TORSO, [U_HEAD, U_MANE])],
@@ -642,7 +646,7 @@ const F_CHIM = 'M92 158 V120 H118 V150Z';
 const F_SPOTS = [oval(120, 192, 13, 9, -10), oval(176, 214, 9, 6), oval(264, 164, 12, 9, 20), oval(300, 208, 10, 7), oval(228, 206, 8, 6), oval(86, 226, 6, 4), oval(322, 176, 8, 6, 30), oval(140, 150, 7, 5, -30)];
 const CAP_BAND = 'M62 232 Q200 262 338 232';
 
-export const FAIRY: Lesson = {
+const FAIRY: Lesson = {
   id: 'fairy-mushroom-house', af: 'Fee op haar sampioenhuis', en: 'Fairy on her mushroom house', level: 4, size: 400,
   steps: [
     [hide(F_CAP, [...F_FRONT, F_CHIM])],
@@ -719,7 +723,7 @@ const D_FRONT = [D_HEAD, D_FOOT_L, D_FOOT_R];
 const C_TREE_C = puff(44, 214, 26, 9);
 const C_TREE_TRUNK = 'M38 262 L40 238 M50 262 L48 238';
 
-export const CASTLE: Lesson = {
+const CASTLE: Lesson = {
   id: 'fairy-princess-castle', af: 'Prinsessekasteel met draak', en: 'Princess castle with a friendly dragon', level: 4, size: 400,
   steps: [
     [ck(P(CT)), ck(P(ROOF_C))],
@@ -784,7 +788,7 @@ const BAT_W = 'M0 0 C-6 -10 -18 -12 -26 -6 Q-22 -2 -20 4 Q-14 0 -10 6 Q-6 2 0 6Z
 const bat = (x: number, y: number, s: number, r = 0): Piece[] => [P(xf(BAT_W, { x, y, s, r })), P(xf(BAT_W, { x, y, s, r, m: true })), P(xf(ellipsePath(0, 0, 4, 6), { x, y: y + 2 * s, s, r }))];
 const comet = (x: number, y: number): Piece[] => [P(star(x, y, 13)), P(`M${f(x - 14)} ${f(y - 8)} Q${f(x - 46)} ${f(y - 22)} ${f(x - 80)} ${f(y - 24)} M${f(x - 12)} ${f(y + 1)} Q${f(x - 44)} ${f(y - 6)} ${f(x - 74)} ${f(y - 4)} M${f(x - 10)} ${f(y + 10)} Q${f(x - 34)} ${f(y + 8)} ${f(x - 58)} ${f(y + 14)}`, 0.8)];
 
-export const WIZARD: Lesson = {
+const WIZARD: Lesson = {
   id: 'fairy-wizard-tower', af: 'Towenaarstoring op die rots', en: 'Wizard tower on the cliff', level: 4, size: 400,
   steps: [
     [P(W_CLIFF)],
@@ -866,7 +870,7 @@ const FAR_L = 'M8 236 L34 176 L96 300';
 const FAR_R = 'M300 300 L366 160 L392 217';
 const CASTLE6 = [LT_Z, RT_Z, CT_Z, KEEP_Z, ROOF_LZ, ROOF_RZ, ROOF_CZ].map(cs);
 
-export const KNIGHT: Lesson = {
+const KNIGHT: Lesson = {
   id: 'fairy-knight-dragon-friends', af: 'Ridder en draak is vriende', en: 'The knight and the dragon are friends', level: 4, size: 400,
   steps: [
     [hide(K_BODY, [K_HELM, K_PAUL_L, K_PAUL_R])],
@@ -911,5 +915,14 @@ export const KNIGHT: Lesson = {
     [P(FRAME)],
   ],
 };
+  return [MERMAID, UNICORN, FAIRY, CASTLE, WIZARD, KNIGHT];
+}
 
-export const SCENES_FANTASY: Lesson[] = [MERMAID, UNICORN, FAIRY, CASTLE, WIZARD, KNIGHT];
+export const SCENES_FANTASY: Lesson[] = lazyScenes([
+  ['fairy-mermaid-crown', 'Meermin met kroon', 'Mermaid with a crown'],
+  ['fairy-unicorn-meadow', 'Eenhoring in die blomme-weiveld', 'Unicorn in a flower meadow'],
+  ['fairy-mushroom-house', 'Fee op haar sampioenhuis', 'Fairy on her mushroom house'],
+  ['fairy-princess-castle', 'Prinsessekasteel met draak', 'Princess castle with a friendly dragon'],
+  ['fairy-wizard-tower', 'Towenaarstoring op die rots', 'Wizard tower on the cliff'],
+  ['fairy-knight-dragon-friends', 'Ridder en draak is vriende', 'The knight and the dragon are friends']
+], build, 400);

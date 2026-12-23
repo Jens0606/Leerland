@@ -4,6 +4,7 @@
 import { dots, ellipsePath, feathers, fur, grid, hatch, leaves, scales } from '../pattern';
 import type { Box } from '../pattern';
 import type { Lesson, Piece } from '../lessons';
+import { lazyLesson } from './lazy';
 
 // ---------- small tools ----------
 const f = (n: number): string => String(Math.round(n * 10) / 10);
@@ -982,4 +983,11 @@ const meerkatsKalahari = (): Lesson => {
     ].filter((st) => st.length > 0),
   };
 };
-export const SCENES_CUTE: Lesson[] = [bearPicnic(), pandaStream(), koalaTree(), elephantBath(), penguinNight(), meerkatsKalahari()];
+export const SCENES_CUTE: Lesson[] = [
+  lazyLesson(['cute-bear-picnic', 'Beer met waatlemoen', 'Bear with a watermelon'], 400, bearPicnic),
+  lazyLesson(['cute-panda-stream', 'Panda by die stroompie', 'Panda by the stream'], 400, pandaStream),
+  lazyLesson(['cute-koala-tree', 'Koala met haar kleintjie', 'Koala with her baby'], 400, koalaTree),
+  lazyLesson(['cute-elephant-bath', 'Olifantjie in die borrelbad', 'Baby elephant in a bubble bath'], 400, elephantBath),
+  lazyLesson(['cute-penguin-iceberg', 'Pikkewyne op \'n ysberg', 'Penguins on an iceberg'], 400, penguinNight),
+  lazyLesson(['cute-meerkats-kalahari', 'Meerkatte in die Kalahari', 'Meerkats in the Kalahari'], 400, meerkatsKalahari)
+];

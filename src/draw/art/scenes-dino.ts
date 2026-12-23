@@ -5,6 +5,7 @@
 // is made by little functions so that every scene can use them with other sizes and turns.
 import { ellipsePath, bricks, feathers, hatch, scales, fur, dots, leaves, waves, shingles, stripes } from '../pattern';
 import type { Lesson, Piece } from '../lessons';
+import { lazyLesson } from './lazy';
 
 // ---------------------------------------------------------------- geometry core
 type Pt = [number, number];
@@ -1082,4 +1083,11 @@ function packSteps(from: Piece[][]): Piece[][] {
   }
   return steps;
 }
-export const SCENES_DINO: Lesson[] = [sceneRexes, sceneStego, sceneTricera, scenePtero, sceneDragon, sceneHatch].map((f) => pack(f()));
+export const SCENES_DINO: Lesson[] = [
+  lazyLesson(['dino-rexes', 'Twee brullende T-rexe', 'Two roaring T-rexes'], 400, () => pack(sceneRexes())),
+  lazyLesson(['dino-stego', 'Stegosourus en die vulkaan', 'Stegosaurus and the volcano'], 400, () => pack(sceneStego())),
+  lazyLesson(['dino-tricera', 'Driehoringdinosourus-gesin', 'Triceratops family'], 400, () => pack(sceneTricera())),
+  lazyLesson(['dino-ptero', 'Pterodaktiele oor die see', 'Pterodactyls over the sea'], 400, () => pack(scenePtero())),
+  lazyLesson(['dino-dragon', 'Die vriendelike draak en sy skat', 'The friendly dragon and his treasure'], 400, () => pack(sceneDragon())),
+  lazyLesson(['dino-hatch', 'Dinosourusbabatjie kom uit die eier', 'A baby dino hatches from its egg'], 400, () => pack(sceneHatch()))
+];
