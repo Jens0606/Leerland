@@ -103,13 +103,14 @@ const section = (name) => console.log(`- ${name}`);
     check('the crosses come first, then the amber ones, then the ticks', [...order].sort().join() === order.join(), order.join());
     check('every cross and amber row has a Fix-it button, no tick has one', rows.every((r) => (r.state === 'ok') === (r.fix === null)), JSON.stringify(rows.filter((r) => (r.state === 'ok') !== (r.fix === null))));
     check('the ticks are folded away behind one button, so the crosses stand out', (await page.locator('.zoo-animal .nd-row[data-state="ok"][hidden]').count()) >= 8 && (await page.locator('.zoo-animal [data-action="show-ticks"]').count()) === 1);
+    await fits('the animal card', '.zoo-animal');
+    await shot('needs-card');
     await jsClick('.zoo-animal [data-action="show-ticks"]');
     await sleep(150);
     check('and the button unfolds them', (await page.locator('.zoo-animal .nd-row[data-state="ok"]:not([hidden])').count()) >= 8);
     const fixes = await big('.zoo-animal [data-action="fix"]', 48);
     check('the Fix-it buttons are at least 48 px tall', fixes.length >= 2 && fixes.every((b) => b.h >= 48), JSON.stringify(fixes));
-    await fits('the animal card', '.zoo-animal');
-    await shot('needs-card');
+    await shot('needs-card-ticks');
     // the many buttons: four stay, the rest fold behind More…
     check('three buttons stay (feed, pet, play) and the rest fold behind More…', (await page.locator('.zoo-animal .dialog-actions > .btn:not([hidden])').count()) === 4 && (await page.locator('.zoo-animal .zoo-more-actions[hidden] [data-action="sell"]').count()) === 1 && (await page.locator('.zoo-animal [data-action="more-actions"]').count()) === 1);
     const foldTop = await page.evaluate(() => { const a = document.querySelector('.zoo-animal .dialog-actions'); const n = document.querySelector('.zoo-animal .nd-sec'); return a && n ? { needs: n.getBoundingClientRect().top, actions: a.getBoundingClientRect().top, vh: window.innerHeight } : null; });

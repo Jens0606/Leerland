@@ -70,10 +70,6 @@
   .zoo-animal .dialog-actions .btn .pic { width: 1.3rem; height: 1.3rem; }
   .nd-sec { padding: 0.3rem 0.4rem; }
 }
-/* a phone: the animal card and the pen card scroll as one long page (the checklist is not squeezed between the name and the buttons); the name stays on top */
-@media (max-width: 480px) {
-  .dialog.zoo-panel.zoo-animal .zoo-scroll, .dialog.zoo-panel.zoo-exhibit .zoo-scroll { flex: none; overflow: visible; min-height: auto; }
-  .dialog.zoo-panel.zoo-animal .panel-head, .dialog.zoo-panel.zoo-exhibit .panel-head { position: sticky; top: -1.25rem; z-index: 2; background: linear-gradient(#fffefa, #fffdf5); margin-top: -1.25rem; padding-top: 1.25rem; padding-bottom: 0.3rem; }
 }
 /* who can live here (the pen card): small cards like the shop's */
 .nd-who-list { display: flex; flex-wrap: wrap; gap: 0.4rem; justify-content: center; }

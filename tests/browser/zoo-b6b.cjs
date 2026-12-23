@@ -121,7 +121,7 @@ const SHOPS = ['shop-slushy', 'shop-icecream', 'shop-waffle', 'shop-hotdog', 'sh
     await closePanel();
 
     console.log('- the entrance gate');
-    await page.locator('.zoo-price-chip').first().evaluate((e) => e.click());
+    await page.locator('.zoo-tool[data-tool="price"]').first().evaluate((e) => e.click());
     await page.locator('[data-action="open-gate"]').evaluate((e) => e.click());
     await page.waitForSelector('.b6-gate .b6-chip');
     check('the entrance box shows a level and an upgrade button', (await page.locator('[data-action="upgrade-gate"]').count()) === 1);

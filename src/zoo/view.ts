@@ -756,6 +756,7 @@ export async function zooScreen(): Promise<Screen> {
     const nameTool = tool('zoo', 'name', 'pencil', 'arName', () => namePanel(), 0, false);
     nameTool.dataset.action = 'name-zoo';
     nameTool.dataset.named = zoo.name ? '1' : '0';
+    if (zoo.name) nameTool.querySelector('.tool-name')!.textContent = zoo.name;
     tool('zoo', 'land', 'world-map', 'zooToolLand', () => startLand());
     tool('zoo', 'wardrobe', 'top-hat', 'wrOpen', () => openWardrobe(), 0, false);
     drawers.more.append(speedChip);

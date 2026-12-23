@@ -129,7 +129,7 @@ const section = (name) => {
     await layout('the zoo');
     await app.shot('zoo-new');
     await dismissHint();
-    check('the first mission asks for a name, with a pulse and a show-me button', (await page.locator('.zoo-banner[data-mission="name"]').count()) === 1 && (await page.locator('.zoo-name-chip.pulse').count()) === 1 && (await page.locator('[data-action="mission-show"]').count()) === 1);
+    check('the first mission asks for a name, with a pulse and a show-me button', (await page.locator('.zoo-banner[data-mission="name"]').count()) === 1 && (await page.locator('.zoo-area[data-area="zoo"].pulse, .zoo-tool[data-tool="name"].pulse').count()) >= 1 && (await page.locator('[data-action="mission-show"]').count()) === 1);
     await layout('the mission banner');
     await app.shot('zoo-mission');
     await page.locator('[data-action="mission-skip"]').click();
@@ -232,7 +232,7 @@ const section = (name) => {
     await page.waitForSelector('.zoo-animal');
     check('tapping an animal opens its card with the fun fact', (await page.locator('.zoo-animal .zoo-fact').count()) === 1 && (await page.locator('.zoo-animal .zoo-meter').count()) === 3);
     check('an animal shows only its health, happiness and fed bars (hunger is an animal need since batch 3)', (await page.locator('.zoo-animal .zoo-meter.m-health').count()) === 1 && (await page.locator('.zoo-animal .zoo-meter.m-happy').count()) === 1 && (await page.locator('.zoo-animal .zoo-meter.m-food').count()) === 1 && (await page.locator('.zoo-animal .m-clean').count()) === 0);
-    check('the name and the fun fact are read aloud', await spokenHas(before, /^af:Springbok$/) && await spokenHas(before, /^af:.n Springbok spring hoog/));
+    check('the name and the fun fact are read aloud', await spokenHas(before, /^af:Springbok$/) && await spokenHas(before, /^af:.n Springbok spring hoog/), await page.evaluate(() => `asked: ${window.__leerland.asked.slice(-5).join(' || ')} ; spoken: ${window.__leerland.spoken.slice(-5).join(' || ')}`));
     check('the needs are listed with ticks', (await page.locator('.zoo-animal .need').count()) >= 6 && (await page.locator('.zoo-animal .need.ok').count()) >= 4);
     await layout('the animal card');
     await page.locator('.zoo-animal [data-action="close"]').click();
@@ -292,7 +292,8 @@ const section = (name) => {
     await page.locator('.zoo-exhibit [data-action="close"]').click();
     await gone();
     // the price
-    await page.locator('.zoo-price-chip').click();
+    await openArea('care');
+    await page.locator('.zoo-tool[data-tool="price"]').click();
     await page.waitForSelector('.zoo-price-panel');
     await layout('the price panel');
     await page.locator('.zoo-steps [data-step="100"]').click();
@@ -509,13 +510,14 @@ const section = (name) => {
     await app.shot('zoo-starpanel');
     await page.locator('.zoo-starpanel [data-action="close"]').click();
     await gone();
-    await page.locator('.zoo-name-chip').click();
+    await openArea('zoo');
+    await page.locator('.zoo-tool[data-tool="name"]').click();
     await page.waitForSelector('.zoo-name');
     await layout('the naming panel');
     await page.locator('.zoo-name .idea').first().click();
     await page.locator('[data-action="name-save"]').click();
     await gone();
-    check('the zoo has a name, shown in the top bar chip', (await zoo()).name.length > 0 && (await page.locator('.zoo-name-chip').textContent()).includes((await zoo()).name));
+    check('the zoo has a name, shown in the top bar chip', (await zoo()).name.length > 0 && (await page.locator('.zoo-tool[data-tool="name"]').textContent()).includes((await zoo()).name));
     // a fresh zoo with the missions on (the screen is opened again: an earlier check removed the banner from the page)
     await api('A.save()');
     await page.locator('.topbar .back').click();
@@ -671,6 +673,7 @@ const section = (name) => {
 
     section('the speed of time: pause, normal, fast');
     await api('A.still(false)');
+    await openArea('more');
     check('there are three speeds', (await page.locator('.zoo-speedbar [data-action="speed"]').count()) === 3 && (await page.locator('.zoo-speedbar [data-speed="0"]').count()) === 1);
     const m0 = (await zoo()).minute;
     await page.locator('.zoo-speedbar [data-speed="0"]').click();
@@ -731,7 +734,8 @@ const section = (name) => {
     await sleep(300);
     const probe = await api(`A.screenOf(${pathKey[0]}, ${pathKey[1]})`);
     const base = await paint('#d84a3a', probe);
-    await page.locator('.zoo-name-chip').click();
+    await openArea('zoo');
+    await page.locator('.zoo-tool[data-tool="name"]').click();
     await page.waitForSelector('.zoo-brand');
     check('the panel is called Name and logo', (await page.locator('.zoo-brand h2').textContent()) === 'Naam en logo');
     check('it has a name, at least 8 colours, emblems and four themes', (await page.locator('.zoo-brand .zoo-name-input').count()) === 1 && (await page.locator('.zoo-colour').count()) >= 8 && (await page.locator('.zoo-emblem').count()) >= 12 && (await page.locator('.zoo-theme').count()) === 4);
@@ -775,7 +779,8 @@ const section = (name) => {
     await api('A.clock(12 * 60)');
     await sleep(900);
     check('the gate says it is open until closing time', (await page.locator('.zoo-hours-tag').getAttribute('data-hours')) === 'open' && /18:00/.test(await page.locator('.zoo-hours-tag').innerText()));
-    await page.locator('.zoo-price-chip').click();
+    await openArea('care');
+    await page.locator('.zoo-tool[data-tool="price"]').click();
     await page.waitForSelector('.zoo-price-panel .zoo-hours');
     check('the price panel has opening hours and a night zoo part', (await page.locator('.zoo-hours-row').count()) === 3 && (await page.locator('.zoo-night').count()) === 1);
     await shot('zoo-hours');
@@ -820,7 +825,8 @@ const section = (name) => {
 
     const built = await api("[A.act('place', 'night-zoo', 14, 14), ...[14, 17, 20, 22].map((x) => A.act('place', 'lamp-post', x, 8))]");
     check('the night zoo building and lamps are built', (await zoo()).items.filter((i) => i.kind === 'night-zoo').length === 1 && (await zoo()).items.filter((i) => i.kind === 'lamp-post').length >= 4, JSON.stringify(built));
-    await page.locator('.zoo-price-chip').click();
+    await openArea('care');
+    await page.locator('.zoo-tool[data-tool="price"]').click();
     await page.waitForSelector('.zoo-price-panel .zoo-night');
     check('then the night zoo can be switched on', (await page.locator('.zoo-night').getAttribute('data-ready')) === '1');
     await page.locator('[data-action="night-toggle"]').click();

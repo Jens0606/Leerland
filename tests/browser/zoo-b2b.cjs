@@ -482,7 +482,7 @@ function weatherOf(seed, day) {
     check('"none" takes a garment off', (await api('A.raw()')).extra.dress.hat === '');
     await closeAll();
     // the same panel in the price panel's guide row
-    await jsClick('.zoo-price-chip');
+    await jsClick('.zoo-tool[data-tool="price"]');
     await page.waitForSelector('.zoo-price-panel');
     check('the gate panel has the wardrobe button and a dressed meerkat', (await page.locator('[data-action="wardrobe-row"]').count()) === 1 && (await page.locator('.zoo-guide-row canvas').count()) === 1);
     await fits('the gate panel');

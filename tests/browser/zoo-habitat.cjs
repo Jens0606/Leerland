@@ -76,6 +76,8 @@ function check(what, ok, detail = '') {
 
     // ---- the 3D tick box
     console.log('- the tick box');
+    await api('A.needs.camera(true)');
+    await sleep(200);
     const tick = page.locator('[data-action="tick-3d"]');
     check('there is a tick box for animals in 3D, on by default', (await tick.count()) === 1 && (await tick.isChecked()));
     await shot('tick-on');

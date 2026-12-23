@@ -41,6 +41,9 @@ const ring = (x0, y0, x1, y1) => { const o = []; for (let x = x0; x <= x1; x++) 
     await api('A.clock(11 * 60)');
 
     console.log('- the 3D tick box');
+    // (areas) the 3D box is in the camera column, folded behind the Camera button
+    await api('A.needs.camera(true)');
+    await sleep(200);
     check('3D is on by default on a fresh save', await page.locator('[data-action="tick-3d"]').isChecked());
     await page.locator('[data-action="tick-3d"]').uncheck({ force: true });
     await sleep(200);
