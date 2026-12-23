@@ -154,7 +154,7 @@ export async function stickerScreen(): Promise<Screen> {
   const title = t('stickerBook');
   const el = h('main', { class: 'screen stickers' },
     topBar({ back: () => go('/map'), title, say: [title], right: [playerChip()] }),
-    h('div', { class: 'sticker-head' }, toggle, h('span', { class: 'sticker-total', 'data-total': countOf(col) }, ui('stickerTotal', { n: countOf(col) }))),
+    h('div', { class: 'sticker-head' }, toggle, h('span', { class: 'sticker-total', 'data-total': countOf(col) }, countOf(col) === 1 ? ui('stickerTotalOne') : ui('stickerTotal', { n: countOf(col) }))),
     body,
     stickerDefs());
   draw();

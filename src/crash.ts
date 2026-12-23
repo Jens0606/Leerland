@@ -92,7 +92,7 @@ export function oopsCard(detail: string, opts: { dismiss?: () => void } = {}): H
     h('h1', {}, say('Oeps! Iets het skeefgeloop.', 'Oops! Something went wrong.')),
     h('p', {}, say('Niks is verlore nie. Jou sterre en vordering is veilig.', 'Nothing is lost. Your stars and progress are safe.')),
     row,
-    h('details', { class: 'oops-detail' }, h('summary', {}, say('Vir ’n ouer', 'For a parent')), h('p', {}, detail)));
+    h('details', { class: 'oops-detail' }, h('summary', {}, say('Vir \'n ouer', 'For a parent')), h('p', {}, detail)));
 }
 
 /** A whole screen showing the card (when a screen could not be made). */
@@ -117,7 +117,7 @@ function showQuota(): void {
   if (quotaShown) return;
   quotaShown = true;
   const box = h('div', { class: 'crash-banner', role: 'alert' },
-    h('span', {}, say('Die tablet se bergingspasie is vol, so nuwe vordering kan nie gestoor word nie. Vra ’n ouer om spasie vry te maak.', 'The tablet’s storage is full, so new progress cannot be saved. Ask a parent to free some space.')));
+    h('span', {}, say('Die tablet se bergingspasie is vol, so nuwe vordering kan nie gestoor word nie. Vra \'n ouer om spasie vry te maak.', 'The tablet’s storage is full, so new progress cannot be saved. Ask a parent to free some space.')));
   const ok = h('button', { class: 'btn plain', type: 'button' }, 'OK');
   ok.addEventListener('click', () => box.remove());
   box.append(ok);
