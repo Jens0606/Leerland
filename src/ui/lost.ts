@@ -15,7 +15,7 @@ export function lostScreen(): Screen {
   over.dataset.action = 'lost-start-over';
   const el = h('main', { class: 'screen lost-screen' },
     h('div', { class: 'card lost-card' },
-      pic('open-file-folder', 'lost-pic'),
+      pic('file-folder', 'lost-pic'),
       h('h1', {}, ui('lostTitle')),
       h('p', {}, ui('lostText')),
       h('div', { class: 'lost-actions' }, retry, over)));
