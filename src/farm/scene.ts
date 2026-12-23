@@ -7,10 +7,9 @@ import { animal, hasLook, hive, person, shadowOf, type Pose } from './creatures'
 import { fromScreen, toIso, toScreen, visible, type Cam, type Size } from './iso';
 import { key, nodeAt, plotOf, plotsForSale, strength, type NodeKind } from './land';
 import type { Farm, Placed } from './logic';
-import type { Piece } from './pens';
+import { penAt, pensOf, roomOf, type Piece } from './pens';
 import { P, ground, poly, shadow, sprite, stroke } from './paint';
 import { field, fence, fruitTree, groundTile, plotEdge, thing, wild } from './scenery';
-import { roomOf } from './pens';
 import type { Run } from './workers';
 
 /** Where an animal or a worker is drawn: between tiles while it walks. */
@@ -45,7 +44,9 @@ export type Sel =
   | { type: 'item'; id: number }
   | { type: 'worker'; id: number }
   | { type: 'node'; x: number; y: number }
-  | { type: 'plot'; plot: string };
+  | { type: 'plot'; plot: string }
+  /** a pen, by a tile inside it */
+  | { type: 'pen'; x: number; y: number };
 
 export interface SceneState {
   farm: Farm;
@@ -417,6 +418,14 @@ export function render(ctx: CanvasRenderingContext2D, s: SceneState): void {
     const m = s.movers.get(sel.id);
     const w = s.farm.workers.find((q) => q.id === sel.id);
     if (w) footprint(ctx, Math.round(m?.x ?? w.x), Math.round(m?.y ?? w.y), 1, 1, 'rgba(255,255,255,0.28)', '#ffd640', 3);
+  } else if (sel?.type === 'pen') {
+    // the whole floor of the pen lights up
+    const pen = penAt(pensOf(s.farm, s.now), sel.x, sel.y);
+    const glow = 0.22 + 0.08 * Math.sin(s.t * 4);
+    for (const tl of pen?.tiles ?? []) {
+      const [x, y] = tl.split(',').map(Number);
+      ground(ctx, x + 0.04, y + 0.04, 0.92, 0.92, `rgba(255,214,64,${glow})`);
+    }
   }
 
   // several things picked up together: where they stand, and where they would go

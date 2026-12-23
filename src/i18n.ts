@@ -288,6 +288,8 @@ export const SAY = {
   farmSend: { af: 'Stuur na', en: 'Send to' },
   farmLandPrice: { af: 'Hierdie grond is te koop.', en: 'This land is for sale.' },
   farmNoRoomHere: { af: 'Dit pas nie hier nie.', en: 'It does not fit here.' },
+  farmNeedsTitle: { af: 'Wat ek nodig het', en: 'What I need' },
+  farmAnimalNeeds: { af: 'Hierdie dier het nodig:', en: 'This animal needs:' },
 
   // ----- Thinking Island -----
   gameFind: { af: 'Vind dit', en: 'Find it' },

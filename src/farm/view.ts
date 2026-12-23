@@ -25,7 +25,8 @@ import {
   fillOrders, fits, harvest, has, hire, house, itemAt, lacking, levelOf, matCount, medalsWon, move, news, nextHouse, penCost, placeNew, plant, plotCost, plotsForSale,
   canUpgrade, groupCorner, growing, movable, moveGroup, wholePen, minutesLeft, priceOf, shopList, statOf, store, storeRoom, thirst, tractor, unlockedAt, unstore, upgrade, upgradeHouse, water, type Farm, type Gain, type Job, type Placed,
 } from './logic';
-import { planRing, pensOf, roomOf, type Pen } from './pens';
+import { penAt, planRing, pensOf, roomOf, type Pen } from './pens';
+import { fenceAround, needsOf, penOf, readyPenOffer, sourceOf, tilesFor, worstOf, type Need, type ReadyOffer } from './needs';
 import { pick, render, type Fx, type Hit, type Mover, type SceneState, type Sel } from './scene';
 import { loadFarm, playContext, saveFarm } from './store';
 import { catchUp, newRun, stepWorker, wander, STROKE, type Run } from './workers';
@@ -79,6 +80,14 @@ export async function farmScreen(): Promise<Screen> {
   let open: Dialog | null = null;
   let disposed = false;
   let dirty = false;
+  /** the child has tapped a place for the held thing (or the group): the hint then says what comes next */
+  let touched = false;
+  /** the last move, so that it can be undone with one tap (everything moves back by the same distance) */
+  let lastMove: { ids: number[]; dx: number; dy: number; at: number } | null = null;
+  /** a thing held down and dragged about (a long press picks it up) */
+  let drag: { id: number; pointerId: number } | null = null;
+  /** an animal that was petted by a hold: moving the finger on carries it */
+  let armed: Placed | null = null;
 
   /** what a child can pay for something of a kind: its points and the general stars */
   const coins = (kind: PointKind = 'building') => power(p, kind);
@@ -125,7 +134,12 @@ export async function farmScreen(): Promise<Screen> {
   zoomOut.dataset.action = 'zoom-out';
   zoomIn.setAttribute('aria-label', 'Zoom in');
   zoomOut.setAttribute('aria-label', 'Zoom out');
-  stage.append(h('div', { class: 'farm-zooms' }, zoomIn, zoomOut), actions);
+  // a third button brings the whole farm back into view (a child who has dragged the picture away is never lost)
+  const zoomFit = button('round farm-zoom fit', () => fitAll(), icon('fit'));
+  zoomFit.dataset.action = 'zoom-fit';
+  zoomFit.setAttribute('aria-label', ui('farmFitAll'));
+  zoomFit.title = ui('farmFitAll');
+  stage.append(h('div', { class: 'farm-zooms' }, zoomIn, zoomOut, zoomFit), actions);
   // (the parent's test tools: only for the test profile, floating on the picture so that the top bar stays as it is)
   const testBtn = testToolsButton(() => refresh(), () => farm);
   if (testBtn) {
@@ -187,6 +201,15 @@ export async function farmScreen(): Promise<Screen> {
 
   function zoomBy(f: number): void {
     cam = zoomAt(cam, size, size.w / 2, size.h / 2, f);
+    sfx('tap');
+  }
+
+  /** Looks at all the land of the farm at once. */
+  function fitAll(): void {
+    const xs = farm.plots.map((q) => Number(q.split(',')[0]));
+    const ys = farm.plots.map((q) => Number(q.split(',')[1]));
+    const c = fit(size, Math.min(...xs) * PLOT, Math.min(...ys) * PLOT, (Math.max(...xs) + 1) * PLOT, (Math.max(...ys) + 1) * PLOT, 0.92);
+    cam = { ...c, zoom: Math.min(1.25, c.zoom) };
     sfx('tap');
   }
 
@@ -707,9 +730,12 @@ export async function farmScreen(): Promise<Screen> {
     modeBar.replaceChildren();
     if (mode.type === 'place') {
       const k = mode.kind;
-      modeBar.append(h('span', { class: 'mode-what' }, farmPic(k.pic), h('span', {}, t('farmWhere'))));
-      if (mode.from === 'shop') modeBar.append(costRow(k.cost, priceOf(farm, k), kindOf(k)));
       const ok = Boolean(scene.ghost?.ok);
+      // one line says what to do next: where to tap, that it does not fit here, or that the tick is waiting
+      const state = !ok ? 'nofit' : touched || mode.from === 'move' ? 'tick' : 'where';
+      const hint = state === 'nofit' ? (touched ? ui('farmHintNoFit') : k.size ? t('farmNeedPen') : t('farmWhere')) : state === 'tick' ? ui('farmHintTick') : t('farmWhere');
+      modeBar.append(h('span', { class: `mode-what ${state === 'nofit' && touched ? 'warn' : state === 'tick' ? 'good' : ''}`.trim(), 'data-hint': state }, farmPic(k.pic), h('span', {}, hint)));
+      if (mode.from === 'shop') modeBar.append(costRow(k.cost, priceOf(farm, k), kindOf(k)));
       const yes = button(`round primary mode-done ${ok ? '' : 'dim'}`.trim(), () => void commitPlace(), icon('check'));
       yes.dataset.action = 'mode-done';
       yes.dataset.ok = String(ok);
@@ -719,7 +745,9 @@ export async function farmScreen(): Promise<Screen> {
       const g = scene.group!;
       const count = g.ids.size;
       const ready = mode.step === 'pick' ? count > 0 : g.ok === true;
-      modeBar.append(h('span', { class: 'mode-what' }, pic('raised-hand'), h('span', {}, mode.step === 'pick' ? `${t('farmMove')} · ${count}` : t('farmWhere'))));
+      const state = mode.step === 'pick' ? (count ? 'more' : 'pick') : !touched ? 'where' : g.ok ? 'tick' : 'nofit';
+      const hint = state === 'pick' ? t('farmMoveMany') : state === 'more' ? ui('farmHintMore') : state === 'where' ? t('farmWhere') : state === 'tick' ? ui('farmHintTick') : ui('farmHintNoFit');
+      modeBar.append(h('span', { class: `mode-what ${state === 'nofit' ? 'warn' : state === 'tick' ? 'good' : ''}`.trim(), 'data-hint': state }, pic('raised-hand'), mode.step === 'pick' ? h('b', { class: 'mode-count' }, String(count)) : null, h('span', {}, hint)));
       if (mode.step === 'pick') {
         const pen = button(`pill act whole-pen ${count ? '' : 'dim'}`.trim(), () => {
           const first = [...g.ids][0];
@@ -800,16 +828,43 @@ export async function farmScreen(): Promise<Screen> {
     scene.valid = null;
     scene.pen = null;
     scene.group = null;
+    touched = false;
+    drag = null;
     bars();
   }
 
-  function startMulti(): void {
+  /** Picking up several things; given ids (a whole pen) it goes straight to choosing where. */
+  function startMulti(ids: number[] = []): void {
     close();
     scene.selected = null;
-    scene.group = { ids: new Set(), dx: 0, dy: 0, ok: null };
+    const mine = ids.filter((id) => farm.items.some((i) => i.id === id && movable(i)));
+    scene.group = { ids: new Set(mine), dx: 0, dy: 0, ok: null };
     mode = { type: 'multi', step: 'pick' };
+    touched = false;
     bars();
-    void say(t('farmMoveMany'));
+    if (mine.length) void commitMulti();
+    else void say(t('farmMoveMany'));
+  }
+
+  /** Remembers a move, so that one tap can undo it. */
+  function noteMove(ids: number[], dx: number, dy: number): void {
+    lastMove = dx || dy ? { ids, dx, dy, at: Date.now() } : null;
+  }
+
+  async function undoMove(): Promise<void> {
+    const m = lastMove;
+    lastMove = null;
+    if (!m || !moveGroup(farm, m.ids, -m.dx, -m.dy, false, scene.now)) {
+      sfx('oops');
+      bars();
+      return;
+    }
+    dirty = true;
+    await save();
+    sfx('stroke');
+    for (const id of m.ids) pop(id);
+    scene.selected = m.ids.length === 1 ? { type: 'item', id: m.ids[0] } : null;
+    bars();
   }
 
   /** The tick while moving several things: first "these", then "there". */
@@ -832,6 +887,7 @@ export async function farmScreen(): Promise<Screen> {
       return;
     }
     if (!moveGroup(farm, [...g.ids], g.dx, g.dy, false, scene.now)) return void sfx('oops');
+    noteMove([...g.ids], g.dx, g.dy);
     dirty = true;
     await save();
     sfx('star');
@@ -844,22 +900,56 @@ export async function farmScreen(): Promise<Screen> {
   function showActions(): void {
     actions.replaceChildren();
     const sel = scene.selected;
-    actions.hidden = !sel || mode.type !== 'play';
-    if (!sel || mode.type !== 'play') return;
-    if (sel.type === 'item') {
+    // (an undo that is older than half a minute is let go)
+    if (lastMove && Date.now() - lastMove.at > 30_000) lastMove = null;
+    actions.hidden = (!sel && !lastMove) || mode.type !== 'play';
+    if (mode.type !== 'play') return;
+    const penPill = (pen: Pen) => {
+      const b = button('pill act', () => penCard(pen), pic('house-with-garden'), h('span', {}, ui('farmPenCard')));
+      b.dataset.action = 'pen-card';
+      return b;
+    };
+    const togetherPill = (ids: number[]) => {
+      const b = button('pill act', () => startMulti(ids), pic('raised-hand'), h('span', {}, ui('farmMoveTogether')));
+      b.dataset.action = 'move-pen';
+      return b;
+    };
+    if (sel?.type === 'item') {
       const item = farm.items.find((i) => i.id === sel.id);
       if (!item) return;
       const k = kind(item.kind);
       actions.append(button('act-name', () => void say(k.note ? [nameOf(k), t(k.note)] : nameOf(k)), farmPic(k.pic), h('span', {}, nameOf(k))));
+      if (k.eats) {
+        // an animal: its checklist, with a dot in the colour of what it still needs
+        const worst = worstOf(needsOf(farm, item, scene.now));
+        const needs = button(`pill act needs ${worst === 'ok' ? '' : 'primary'}`.trim(), () => needsCard(item), h('span', { class: `need-dot ${worst}` }), h('span', {}, t('farmNeedsTitle')));
+        needs.dataset.action = 'needs';
+        needs.dataset.state = worst;
+        actions.append(needs);
+      }
       const mv = button('pill act', () => beginMove(item), pic('raised-hand'), h('span', {}, t('farmMove')));
       mv.dataset.action = 'move';
       actions.append(mv);
+      if (k.fence || k.gate) {
+        // a piece of fence: the pen it closes, and the whole pen to move together
+        const pens = pensOf(farm, scene.now);
+        const pen = pens.find((q) => fenceAround(farm, q).some((f) => f.id === item.id));
+        if (pen) actions.append(penPill(pen));
+        actions.append(togetherPill(wholePen(farm, item.id, scene.now)));
+      }
       if (canStore(item, farm)) {
         const away = button('pill act', () => void putAway(item.id), pic('basket'), h('span', {}, t('farmPutAway')));
         away.dataset.action = 'put-away';
         actions.append(away);
       }
-    } else if (sel.type === 'plot') {
+    } else if (sel?.type === 'pen') {
+      const pen = penAt(pensOf(farm, scene.now), sel.x, sel.y);
+      if (!pen) return;
+      actions.append(h('span', { class: 'act-name' }, pic('house-with-garden'), h('span', {}, `${ui('farmPenCard')} ${pen.used}/${pen.capacity}`)));
+      actions.append(penPill(pen));
+      const fence = fenceAround(farm, pen)[0];
+      if (fence) actions.append(togetherPill(wholePen(farm, fence.id, scene.now)));
+    } else if (sel?.type === 'plot') {
       const price = plotCost(farm);
       const afford = coins('building') >= price;
       actions.append(h('span', { class: 'act-name' }, pic('world-map'), h('span', {}, t('farmLandPrice'))));
@@ -867,7 +957,7 @@ export async function farmScreen(): Promise<Screen> {
       buy.dataset.action = 'buy-land';
       buy.dataset.price = String(price);
       actions.append(buy);
-    } else if (sel.type === 'worker') {
+    } else if (sel?.type === 'worker') {
       const w = farm.workers.find((q) => q.id === sel.id);
       if (!w) return;
       const wt = WORKER.get(w.job)!;
@@ -876,6 +966,199 @@ export async function farmScreen(): Promise<Screen> {
       actions.append(button('act-name', () => void say(nameOf(wt)), pic(wt.pic), h('span', {}, nameOf(wt))));
       if (status) actions.append(h('span', { class: 'act-status' }, status));
     }
+    if (lastMove) {
+      const undo = button('pill act undo', () => void undoMove(), icon('undo'), h('span', {}, ui('farmUndo')));
+      undo.dataset.action = 'undo';
+      actions.append(undo);
+    }
+  }
+
+  // ----- what an animal needs, what a pen holds, and the ready pen for a new animal -----
+
+  const NEED_NAME: Record<Need['id'], string> = { food: ui('farmNeedFood'), home: ui('farmNeedHome'), room: ui('farmNeedRoom'), collect: ui('farmNeedCollect'), brush: ui('farmNeedBrush') };
+
+  /** A tick, an amber "soon" or a red cross, in the colour of the state. */
+  function stateMark(state: Need['state']): HTMLElement {
+    return h('span', { class: `need-mark ${state}`, 'data-state': state }, state === 'ok' ? icon('check') : state === 'soon' ? h('b', {}, '!') : icon('close'));
+  }
+
+  /** Where a good comes from, as a small picture: the field, the tree or the animal. */
+  function sourcePic(good: string): Element {
+    const src = sourceOf(good);
+    return src.kind === 'crop' ? farmPic('art:field') : farmPic(src.by?.pic ?? 'seedling');
+  }
+
+  /** Does what the "fix it" button of a need says, in this pen, with this animal. */
+  async function fixNeed(item: Placed, need: Need): Promise<void> {
+    const fx = need.fix;
+    if (fx.type === 'none') return;
+    close();
+    if (fx.type === 'feed' || fx.type === 'collect') {
+      await onItem(item);
+      needsCard(item, true);
+      return;
+    }
+    if (fx.type === 'grow') {
+      // the food is grown or made somewhere else: go there
+      const src = sourceOf(fx.good);
+      const field = src.kind === 'crop' ? farm.items.find((i) => i.kind === 'field' && !i.crop) : undefined;
+      if (field) {
+        lookAt(field);
+        return seeds(field);
+      }
+      return shop(src.kind === 'animal' ? 'animals' : 'plants');
+    }
+    if (fx.type === 'pen') return startPen();
+    if (fx.type === 'move') {
+      beginMove(item);
+      return;
+    }
+    if (fx.type === 'brush') {
+      held = 'brush';
+      lookAt(item);
+      syncCare();
+    }
+  }
+
+  function needRow(item: Placed, need: Need): HTMLElement {
+    const row = h('div', { class: `need-row ${need.state}`, 'data-need': need.id, 'data-state': need.state },
+      farmPic(need.pic, 'need-pic'),
+      h('span', { class: 'need-text' }, h('span', { class: 'need-name' }, NEED_NAME[need.id]),
+        need.id === 'food' ? h('span', { class: 'need-sub' }, `${need.have ?? 0} ${ui('farmInStore')}`, need.state === 'no' ? h('span', { class: 'need-from' }, ` · ${ui('farmFoodFrom')} `, sourcePic(kind(item.kind).eats!)) : null)
+          : need.id === 'room' ? h('span', { class: 'need-sub' }, `${need.used}/${need.cap}`) : null),
+      stateMark(need.state));
+    if (need.fix.type !== 'none') {
+      const fix = button(`pill act fix ${need.state === 'no' ? 'warn' : 'primary'}`, () => void fixNeed(item, need), icon('next'), h('span', {}, ui('farmFix')));
+      fix.dataset.action = 'fix';
+      fix.dataset.fix = need.fix.type;
+      row.append(fix);
+    }
+    return row;
+  }
+
+  /** The animal's checklist: "What I need", each row with a big picture, a tick or a cross, and a button that puts it right. */
+  function needsCard(item: Placed, quiet = false): void {
+    const k = kind(item.kind);
+    const list = needsOf(farm, item, scene.now);
+    const rows = h('div', { class: 'need-rows' }, ...list.map((n) => needRow(item, n)));
+    const head = h('div', { class: 'need-head' }, farmPic(k.pic, 'need-animal'), h('span', { class: 'need-who' }, nameOf(k)), stateMark(worstOf(list)));
+    const pen = penOf(farm, item, scene.now);
+    const more = h('div', { class: 'need-more' });
+    if (pen) {
+      const b = button('pill act', () => penCard(pen), pic('house-with-garden'), h('span', {}, `${ui('farmPenCard')} ${pen.used}/${pen.capacity}`));
+      b.dataset.action = 'pen-card';
+      more.append(b);
+    }
+    const mv = button('pill act', () => {
+      close();
+      beginMove(item);
+    }, pic('raised-hand'), h('span', {}, t('farmMove')));
+    mv.dataset.action = 'move';
+    more.append(mv);
+    const d = panel('needs-panel', 'farmNeedsTitle', [nameOf(k), t('farmNeedsTitle')], head, rows, more);
+    d.el.dataset.panel = 'needs';
+    d.el.dataset.item = String(item.id);
+    d.el.dataset.state = worstOf(list);
+    if (!quiet) void say([nameOf(k), t('farmNeedsTitle')]);
+  }
+
+  /** The pen's card: how full it is, and every animal in it with its checklist in small. */
+  function penCard(pen: Pen): void {
+    const animals = pen.animals.map((id) => farm.items.find((i) => i.id === id)).filter((i): i is Placed => Boolean(i));
+    const full = pen.used > pen.capacity;
+    const roomRow = h('div', { class: `need-row ${full ? 'no' : 'ok'}`, 'data-need': 'room', 'data-state': full ? 'no' : 'ok' },
+      farmPic('art:fence', 'need-pic'), h('span', { class: 'need-text' }, h('span', { class: 'need-name' }, ui('farmNeedRoom')), h('span', { class: 'need-sub' }, `${pen.used}/${pen.capacity} · ${ui('farmPenTiles', { n: pen.free })}`)), stateMark(full ? 'no' : 'ok'));
+    const list = h('div', { class: 'need-rows pen-animals' });
+    for (const a of animals) {
+      const ka = kind(a.kind);
+      const needs = needsOf(farm, a, scene.now);
+      const row = button(`need-row animal ${worstOf(needs)}`, () => needsCard(a), farmPic(ka.pic, 'need-pic'), h('span', { class: 'need-text' }, h('span', { class: 'need-name' }, nameOf(ka)),
+        h('span', { class: 'need-minis' }, ...needs.map((n) => h('span', { class: `need-mini ${n.state}`, 'data-need': n.id, 'data-state': n.state }, farmPic(n.pic))))), stateMark(worstOf(needs)));
+      row.dataset.animal = String(a.id);
+      list.append(row);
+    }
+    if (!animals.length) list.append(h('p', { class: 'panel-empty' }, ui('farmPenEmpty')));
+    const more = h('div', { class: 'need-more' });
+    const fence = fenceAround(farm, pen)[0];
+    if (fence) {
+      const b = button('pill act', () => startMulti(wholePen(farm, fence.id, scene.now)), pic('raised-hand'), h('span', {}, ui('farmMoveTogether')));
+      b.dataset.action = 'move-pen';
+      more.append(b);
+    }
+    const add = button('pill act', () => shop('animals'), pic('shopping-cart'), h('span', {}, t('farmShop')));
+    add.dataset.action = 'shop-animals';
+    more.append(add);
+    const d = panelText('pen-panel', ui('farmPenCard'), null, roomRow, list, more);
+    d.el.dataset.panel = 'pen';
+    d.el.dataset.animals = String(animals.length);
+  }
+
+  /** The card of a new animal in the shop: what it needs, and the ready pen with its whole price. */
+  function animalGuide(k: Kind): void {
+    const check = canBuy(farm, k, coins(kindOf(k)));
+    const offer = readyPenOffer(farm, k, coins('animal'), scene.now, priceOf(farm, k));
+    const have = farm.goods[k.eats!] ?? 0;
+    const rows = h('div', { class: 'need-rows guide' },
+      h('div', { class: 'need-row guide', 'data-need': 'food' }, farmPic(GOOD.get(k.eats!)!.pic, 'need-pic'),
+        h('span', { class: 'need-text' }, h('span', { class: 'need-name' }, `${ui('farmNeedFood')}: ${goodName(k.eats!)}`), h('span', { class: 'need-sub' }, `${have} ${ui('farmInStore')} · ${ui('farmFoodFrom')} `, sourcePic(k.eats!)))),
+      h('div', { class: 'need-row guide', 'data-need': 'home' }, farmPic('art:fence', 'need-pic'),
+        h('span', { class: 'need-text' }, h('span', { class: 'need-name' }, ui('farmNeedHome')), h('span', { class: 'need-sub' }, k.size ? ui('farmPenTiles', { n: tilesFor(k.size) }) : ui('farmNoPenNeeded')))),
+    );
+    const buttons = h('div', { class: 'guide-buttons' });
+    // "place it": in a pen that has room (or anywhere, for a pet)
+    const spots = check === 'ok' ? validTiles(k).size : 0;
+    const placeCheck = check !== 'ok' ? check : spots ? 'ok' : 'pen';
+    const place = button(`pill act big primary ${placeCheck === 'ok' ? '' : 'dim'}`.trim(), () => {
+      if (placeCheck === 'ok') return choose(k, true);
+      if (placeCheck === 'pen') return void say(t('farmNeedPen'));
+      choose(k, true);
+    }, farmPic(k.pic), h('span', {}, ui('farmPlaceIt')), priceTag(k));
+    place.dataset.action = 'place-animal';
+    place.dataset.check = placeCheck;
+    buttons.append(place);
+    if (k.size) {
+      const why = offer.check === 'level' ? `${t('farmLevel')} ${Math.max(k.level, 1)}` : offer.check === 'stars' ? t('farmNoStars') : offer.check === 'mats' ? t('farmNoMats') : offer.check === 'space' ? ui('farmNoSpacePen') : '';
+      const ready = button(`pill act big ready-pen ${offer.check === 'ok' ? 'primary' : 'dim'}`, () => {
+        if (offer.check === 'ok') return void buildReadyPen(offer);
+        void say(offer.check === 'stars' ? t('farmNoStars') : offer.check === 'mats' ? t('farmNoMats') : offer.check === 'level' ? t('farmLater') : t('farmNoRoom'));
+      }, farmPic('art:gate'), h('span', { class: 'ready-text' }, h('span', {}, ui('farmReadyPen')), h('span', { class: 'ready-size' }, `${offer.inner.w + 2} × ${offer.inner.h + 2}`)),
+      costRow({ wood: offer.wood }, offer.total, 'animal'));
+      ready.dataset.action = 'ready-pen';
+      ready.dataset.check = offer.check;
+      ready.dataset.total = String(offer.total);
+      buttons.append(ready);
+      if (why) buttons.append(h('p', { class: 'guide-why', 'data-why': offer.check }, why));
+    }
+    const d = panel('guide-panel', 'farmAnimalNeeds', [nameOf(k), t('farmAnimalNeeds')], h('div', { class: 'need-head' }, farmPic(k.pic, 'need-animal'), h('span', { class: 'need-who' }, nameOf(k))), rows, buttons);
+    d.el.dataset.panel = 'guide';
+    d.el.dataset.kind = k.id;
+    void say([nameOf(k), t('farmAnimalNeeds')]);
+  }
+
+  /** Builds the ready pen and puts the new animal in it, paying for both. */
+  async function buildReadyPen(offer: ReadyOffer): Promise<void> {
+    const k = offer.kind;
+    const fresh = readyPenOffer(farm, k, coins('animal'), scene.now, priceOf(farm, k));
+    if (fresh.check !== 'ok' || !fresh.pen) return void say(t('farmNoRoom'));
+    if (!buildPen(farm, fresh.pen.pieces)) return void say(t('farmPenBlocked'));
+    await spend(fresh.penStars, 'animal');
+    const inside = fresh.pen.inside;
+    const mid = inside[Math.floor(inside.length / 2)];
+    const item = placeNew(farm, k, mid.x, mid.y) ?? inside.map((s) => placeNew(farm, k, s.x, s.y)).find(Boolean) ?? null;
+    if (item) await spend(fresh.animalStars, kindOf(k));
+    dirty = true;
+    await save();
+    close();
+    sfx('win');
+    for (const pc of fresh.pen.pieces) pop(farm.items.find((i) => i.x === pc.x && i.y === pc.y)?.id ?? 0);
+    if (item) {
+      pop(item.id);
+      lookAt(item);
+      scene.selected = { type: 'item', id: item.id };
+    } else startPlacing(k, 'shop');
+    bars();
+    void say(t('farmPenBuilt'));
+    celebrate();
   }
 
   // ----- pop-ups -----
@@ -985,6 +1268,7 @@ export async function farmScreen(): Promise<Screen> {
     }
     scene.ghost = { kind: k, x: best!.x, y: best!.y, ok: true };
     scene.selected = null;
+    touched = false;
     bars();
     void say([nameOf(k), t('farmWhere')]);
   }
@@ -998,13 +1282,15 @@ export async function farmScreen(): Promise<Screen> {
     }
   }
 
-  function moveGhost(tx: number, ty: number): void {
+  function moveGhost(tx: number, ty: number, quiet = false): void {
     if (mode.type !== 'place' || !scene.ghost) return;
     const k = mode.kind;
     const x = tx - Math.floor((k.w - 1) / 2);
     const y = ty - Math.floor((k.h - 1) / 2);
+    if (quiet && scene.ghost.x === x && scene.ghost.y === y) return;
     scene.ghost = { kind: k, x, y, ok: fits(farm, k, x, y, mode.id, scene.now) };
-    sfx('tap');
+    touched = true;
+    if (!quiet) sfx('tap');
     bars();
   }
 
@@ -1020,8 +1306,11 @@ export async function farmScreen(): Promise<Screen> {
     }
     let item: Placed | null = null;
     if (mode.from === 'move') {
+      const was = farm.items.find((i) => i.id === heldId);
+      const from = was ? { x: was.x, y: was.y } : null;
       if (!move(farm, heldId!, x, y)) return;
       item = farm.items.find((i) => i.id === heldId) ?? null;
+      if (item && from) noteMove([item.id], item.x - from.x, item.y - from.y);
     } else if (mode.from === 'shed') {
       item = unstore(farm, k.id, x, y);
     } else {
@@ -1124,10 +1413,12 @@ export async function farmScreen(): Promise<Screen> {
 
   // ----- the shop -----
 
-  function choose(k: Kind): void {
+  /** A tap on a card of the shop. An animal first shows what it needs (and the ready pen); `direct` skips that. */
+  function choose(k: Kind, direct = false): void {
     const check = canBuy(farm, k, coins(kindOf(k)));
     if (check === 'have') void say([nameOf(k), t('farmHaveIt')]);
     else if (check === 'level') void say([nameOf(k), t('farmLater')]);
+    else if (k.eats && !direct) animalGuide(k);
     else if (check === 'stars') void say([nameOf(k), t('farmNoStars')]);
     else if (check === 'mats') void say([nameOf(k), t('farmNoMats')]);
     else startPlacing(k, 'shop');
@@ -1154,7 +1445,9 @@ export async function farmScreen(): Promise<Screen> {
     }
     for (const k of shopList(cat)) {
       const mine = count(farm, k.id);
-      const card = button(`shop-card ${canBuy(farm, k, coins(kindOf(k)))}`, () => choose(k), farmPic(k.pic), h('span', { class: 'shop-name' }, nameOf(k)), priceTag(k),
+      // an animal's card says in small what it eats and how much pen it needs
+      const needs = k.eats ? h('span', { class: 'card-needs' }, pic(GOOD.get(k.eats)!.pic), k.size ? h('span', { class: 'card-pen' }, farmPic('art:fence'), String(tilesFor(k.size))) : null) : null;
+      const card = button(`shop-card ${canBuy(farm, k, coins(kindOf(k)))}`, () => choose(k), farmPic(k.pic), h('span', { class: 'shop-name' }, nameOf(k)), needs, priceTag(k),
         mine > 0 && !k.single && !k.fence && !k.gate ? h('span', { class: 'have-count owned' }, `×${mine}`) : null);
       card.dataset.kind = k.id;
       card.dataset.check = canBuy(farm, k, coins(kindOf(k)));
@@ -1639,6 +1932,8 @@ export async function farmScreen(): Promise<Screen> {
         pop(item.id);
         floatItem(item, '?', GOOD.get(k.eats)!.pic);
         void say([nameOf(k), t('farmHungry'), goodName(k.eats)]);
+        // the checklist shows what it eats and where that comes from
+        needsCard(item, true);
         return;
       }
       noteHand(farm, 'fed');
@@ -1710,6 +2005,7 @@ export async function farmScreen(): Promise<Screen> {
       g.dx = Math.floor(f.x) - corner.x;
       g.dy = Math.floor(f.y) - corner.y;
       g.ok = moveGroup(farm, [...g.ids], g.dx, g.dy, true, scene.now);
+      touched = true;
       sfx('tap');
       bars();
       return;
@@ -1742,6 +2038,13 @@ export async function farmScreen(): Promise<Screen> {
         showActions();
         void say(t('farmLandPrice'));
         return;
+      case 'tile': {
+        // the floor of a pen: the pen itself is chosen
+        const pen = penAt(pensOf(farm, scene.now), hitAt.x, hitAt.y);
+        scene.selected = pen ? { type: 'pen', x: hitAt.x, y: hitAt.y } : null;
+        showActions();
+        return;
+      }
       default:
         scene.selected = null;
         showActions();
@@ -1783,9 +2086,18 @@ export async function farmScreen(): Promise<Screen> {
           if (pinUnder(e.clientX, e.clientY) !== null) return;
           const hitAt = pick(scene, pt.x, pt.y);
           const item = hitAt.type === 'item' ? farm.items.find((i) => i.id === hitAt.id) : undefined;
-          if (!item || !canPet(farm, item.id)) return;
+          if (!item) return;
+          if (canPet(farm, item.id)) {
+            holdFired = true;
+            petIt(item);
+            // (the finger that then moves on carries the animal with it)
+            armed = item;
+            return;
+          }
+          if (!movable(item)) return;
+          // a long press on anything else picks it up: it follows the finger and is put down where the finger lifts
           holdFired = true;
-          petIt(item);
+          liftItem(item, e.pointerId);
         }, 550);
       }
       if (mode.type === 'pen') {
@@ -1802,6 +2114,16 @@ export async function farmScreen(): Promise<Screen> {
     }
   });
 
+  /** Picks a thing up under the finger: the ghost follows the finger until it lifts. */
+  function liftItem(item: Placed, pointerId: number): void {
+    beginMove(item);
+    if (mode.type !== 'place') return;
+    drag = { id: item.id, pointerId };
+    moved = true;
+    stage.classList.add('dragging');
+    sfx('tap');
+  }
+
   canvas.addEventListener('pointermove', (e) => {
     const prev = pointers.get(e.pointerId);
     if (!prev) return;
@@ -1809,6 +2131,20 @@ export async function farmScreen(): Promise<Screen> {
     pointers.set(e.pointerId, pt);
     if (careDrag && careDrag.source === 'canvas' && careDrag.pointerId === e.pointerId) {
       careMove(e.clientX, e.clientY);
+      return;
+    }
+    if (drag && drag.pointerId === e.pointerId) {
+      if (mode.type === 'place') {
+        const f = fromScreen(cam, size, pt.x, pt.y);
+        moveGhost(Math.floor(f.x), Math.floor(f.y), true);
+      }
+      return;
+    }
+    if (armed && start && pointers.size === 1 && mode.type === 'play' && Math.hypot(pt.x - start.x, pt.y - start.y) >= 12) {
+      const a = armed;
+      armed = null;
+      clearHold();
+      liftItem(a, e.pointerId);
       return;
     }
     if (pendingFood && pendingFood.pointerId === e.pointerId && start && Math.hypot(pt.x - start.x, pt.y - start.y) >= 9 && pointers.size === 1) {
@@ -1848,6 +2184,20 @@ export async function farmScreen(): Promise<Screen> {
     pointers.delete(e.pointerId);
     clearHold();
     pendingFood = null;
+    armed = null;
+    if (drag && drag.pointerId === e.pointerId) {
+      // the finger lets go: the thing is put down if it fits here; if not, it stays held, and the hint says so
+      drag = null;
+      stage.classList.remove('dragging');
+      if (pointers.size < 2) pinch = null;
+      if (pointers.size === 0) start = null;
+      if (mode.type === 'place' && scene.ghost?.ok) void commitPlace();
+      else {
+        sfx('oops');
+        bars();
+      }
+      return;
+    }
     if (careDrag && careDrag.source === 'canvas' && careDrag.pointerId === e.pointerId) {
       if (pointers.size < 2) pinch = null;
       if (pointers.size === 0) start = null;
@@ -1873,6 +2223,12 @@ export async function farmScreen(): Promise<Screen> {
   canvas.addEventListener('pointercancel', (e) => {
     clearHold();
     pendingFood = null;
+    armed = null;
+    if (drag) {
+      drag = null;
+      stage.classList.remove('dragging');
+      bars();
+    }
     if (careDrag?.source === 'canvas') endCare(e.clientX, e.clientY, true);
     pointers.delete(e.pointerId);
     pinch = null;
@@ -2070,6 +2426,10 @@ export async function farmScreen(): Promise<Screen> {
     stats: { ...farm.stats },
     owned: Object.keys(farm.owned),
     selected: scene.selected,
+    needs: scene.selected?.type === 'item' ? needsOf(farm, farm.items.find((i) => i.id === (scene.selected as { id: number }).id)!, Date.now()).map((n) => ({ id: n.id, state: n.state, fix: n.fix.type })) : null,
+    lastMove: lastMove ? { ids: [...lastMove.ids], dx: lastMove.dx, dy: lastMove.dy } : null,
+    hint: (modeBar.querySelector('.mode-what') as HTMLElement | null)?.dataset.hint ?? null,
+    dragging: drag ? drag.id : null,
     zoom: cam.zoom,
     landPrice: plotCost(farm),
     forSale: plotsForSale(farm),
@@ -2105,6 +2465,12 @@ export async function farmScreen(): Promise<Screen> {
       return null;
     },
     sizeOf: (kindId: string) => ({ w: kind(kindId).w, h: kind(kindId).h }),
+    /** (for the tests) the checklist of a thing, and the ready pen for a kind */
+    needsOf: (id: number) => needsOf(farm, farm.items.find((i) => i.id === id)!, Date.now()).map((n) => ({ id: n.id, state: n.state, fix: n.fix.type, have: n.have, used: n.used, cap: n.cap })),
+    readyOffer: (kindId: string) => {
+      const o = readyPenOffer(farm, kind(kindId), coins('animal'), Date.now(), priceOf(farm, kind(kindId)));
+      return { check: o.check, total: o.total, penStars: o.penStars, wood: o.wood, inner: o.inner, at: o.pen ? o.pen.a : null };
+    },
     owned: (x: number, y: number) => farm.plots.includes(plotOf(x, y)),
     wild: (x: number, y: number) => wildKind(farm.seed, x, y),
     itemAt: (x: number, y: number) => itemAt(farm, x, y)?.id ?? null,
