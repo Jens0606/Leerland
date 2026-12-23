@@ -189,7 +189,7 @@ export const LESSONS: Record<string, Step[]> = {
     s('Links! Dit draai elke keer dieselfde kant toe. Kies die pyl wat volgende kom.', 'Left! It turns the same way every time. Choose the arrow that comes next.', 'fig:0|fig:90|fig:180|fig:270'),
   ],
   maze: [
-    s('Help die diertjie om by die kos uit te kom. Sleep jou vinger deur die paadjie.', 'Help the little animal get to the food. Drag your finger along the path.', 'pic:mouse|pic:right-arrow|pic:cheese-wedge'),
+    s('Help die diertjie om by die ster uit te kom. Sleep jou vinger deur die paadjie.', 'Help the little animal get to the star. Drag your finger along the path.', 'pic:mouse|pic:right-arrow|pic:glowing-star'),
     s('As jy teen \'n muur vasloop, probeer \'n ander pad.', 'If you run into a wall, try another way.', 'pic:compass'),
   ],
   logic: [
