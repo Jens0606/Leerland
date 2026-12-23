@@ -5,11 +5,11 @@
 .nd-count.good { color: #2e7d32; }
 .nd-count.bad { color: #b3261e; }
 .nd-list { display: grid; gap: 0.3rem; }
-.zoo-needs .nd-row { display: grid; grid-template-columns: 1.3rem 1.7rem 1fr; grid-template-areas: 'mark pic words' 'fix fix fix'; align-items: center; gap: 0.1rem 0.35rem; padding: 0.25rem 0.3rem; border-radius: 0.8rem; }
+.zoo-needs .nd-row { display: grid; grid-template-columns: 1.3rem 1.7rem auto 1fr; grid-template-areas: 'mark pic words detail' 'fix fix fix fix'; align-items: center; gap: 0.1rem 0.35rem; padding: 0.25rem 0.3rem; border-radius: 0.8rem; }
 .zoo-needs .nd-row .need-mark { grid-area: mark; font-size: 1.15rem; text-align: center; }
 .zoo-needs .nd-row .nd-ic { grid-area: pic; width: 1.6rem; height: 1.6rem; }
-.zoo-needs .nd-row .nd-words { grid-area: words; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.2rem; font-weight: 700; }
-.zoo-needs .nd-row .nd-words small { font-weight: 500; }
+.zoo-needs .nd-row .nd-words { grid-area: words; font-weight: 700; }
+.zoo-needs .nd-row .nd-detail { grid-area: detail; font-weight: 500; }
 .zoo-needs .nd-row .nd-fix { grid-area: fix; justify-self: start; min-height: 3rem; margin-left: 2.9rem; padding: 0.35rem 0.9rem; font-weight: 800; }
 .zoo-needs .nd-row .nd-fix .nd-fix-pic { width: 1.4rem; height: 1.4rem; }
 .zoo-needs .nd-row.bad { background: rgba(255, 205, 190, 0.55); }
@@ -17,7 +17,7 @@
 .zoo-needs .nd-row.warn .need-mark { color: #c77700; font-weight: 800; }
 .zoo-needs .nd-row.ok { opacity: 0.9; }
 @media (min-width: 40rem) {
-  .zoo-needs .nd-row { grid-template-columns: 1.3rem 1.7rem 1fr auto; grid-template-areas: 'mark pic words fix'; }
+  .zoo-needs .nd-row { grid-template-columns: 1.3rem 1.7rem auto 1fr auto; grid-template-areas: 'mark pic words detail fix'; }
   .zoo-needs .nd-row .nd-fix { margin-left: 0; justify-self: end; }
 }
 .nd-pen .nd-kind { grid-template-columns: 3rem 1fr; }
@@ -69,4 +69,35 @@
   .zoo-animal .dialog-actions .btn { min-height: 2.6rem; padding: 0.15rem 0.6rem; font-size: 0.9rem; }
   .zoo-animal .dialog-actions .btn .pic { width: 1.3rem; height: 1.3rem; }
   .nd-sec { padding: 0.3rem 0.4rem; }
+}
+/* a phone: the animal card and the pen card scroll as one long page (the checklist is not squeezed between the name and the buttons); the name stays on top */
+@media (max-width: 480px) {
+  .dialog.zoo-panel.zoo-animal .zoo-scroll, .dialog.zoo-panel.zoo-exhibit .zoo-scroll { flex: none; overflow: visible; min-height: auto; }
+  .dialog.zoo-panel.zoo-animal .panel-head, .dialog.zoo-panel.zoo-exhibit .panel-head { position: sticky; top: -1.25rem; z-index: 2; background: linear-gradient(#fffefa, #fffdf5); margin-top: -1.25rem; padding-top: 1.25rem; padding-bottom: 0.3rem; }
+}
+/* who can live here (the pen card): small cards like the shop's */
+.nd-who-list { display: flex; flex-wrap: wrap; gap: 0.4rem; justify-content: center; }
+.nd-who { display: flex; flex-direction: column; align-items: center; gap: 0.1rem; min-width: 5.2rem; min-height: 3rem; padding: 0.3rem 0.4rem; border-radius: 1rem; background: linear-gradient(#fff, #fff9ec); border: 1px solid rgba(110, 76, 24, 0.25); font-weight: 700; font-size: 0.85rem; }
+.nd-who canvas { width: 2.6rem !important; height: 2.6rem !important; margin: 0; }
+.nd-who.short { opacity: 0.6; }
+/* the animal card: four buttons, then "More…" */
+.zoo-more-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem; flex: 1 1 100%; }
+.zoo-more-btn { min-height: 3rem; }
+.zoo-actions .btn.danger.armed { background: #c62828; color: #fff; outline: 0.2rem solid #ffcdd2; }
+/* the undo toast */
+.zoo-toast-act { pointer-events: auto; }
+.zoo-toast-act .toast-act { margin-left: 0.5rem; padding: 0.15rem 0.6rem; border-radius: 999px; background: #fff; color: #3b2a1a; }
+/* a phone: the dock is one row that scrolls sideways, so the map keeps most of the height; the level chip and the toasts stay off the guide */
+@media (max-width: 40rem) {
+  .screen.zoo .zoo-tools { flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; gap: 0.3rem; padding: 0.3rem 0.35rem; align-items: stretch; }
+  .screen.zoo .zoo-tools::-webkit-scrollbar { display: none; }
+  .screen.zoo .zoo-tg { flex: 0 0 auto; min-width: 0; gap: 0.3rem; }
+  .screen.zoo .zoo-tg.tg-main { order: 1; } .screen.zoo .zoo-tg.tg-learn { order: 2; } .screen.zoo .zoo-tg.tg-edit { order: 3; padding-left: 0.3rem; border-left: 2px dotted rgba(110, 76, 24, 0.25); } .screen.zoo .zoo-tg.tg-more { order: 4; padding-left: 0.3rem; border-left: 2px dotted rgba(110, 76, 24, 0.25); flex-wrap: nowrap; }
+  .screen.zoo .zoo-tools .zoo-tool { flex: 0 0 auto; width: 3.4rem; min-width: 3.4rem; max-width: none; min-height: 3.6rem; height: auto; padding: 0.15rem; }
+  .screen.zoo .zoo-tools .zoo-tool.t-main, .screen.zoo .zoo-tools .zoo-tool.t-learn { width: 3.9rem; min-width: 3.9rem; min-height: 3.9rem; }
+  .screen.zoo .zoo-tools .zoo-tool.t-learn { width: 4.6rem; min-width: 4.6rem; }
+  .screen.zoo .zoo-tools .zoo-tool.t-main img, .screen.zoo .zoo-tools .zoo-tool.t-learn img { width: 1.9rem !important; height: 1.9rem !important; }
+  .screen.zoo .zoo-tools .zoo-tool.t-main .tool-name, .screen.zoo .zoo-tools .zoo-tool.t-learn .tool-name { font-size: 0.62rem; line-height: 1.05; }
+  .screen.zoo .farm-chip.zoo-chip.b7-level-chip { top: auto; bottom: 0.5rem; left: auto; right: 0.5rem; transform: none; }
+  .zoo .farm-toasts { top: auto; bottom: 13rem; }
 }

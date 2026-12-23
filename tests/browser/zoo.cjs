@@ -485,6 +485,8 @@ const section = (name) => {
     check('the animal card says glass is not needed any more (all needs are listed)', (await page.locator('.zoo-animal .need').count()) >= 7);
     await layout('the aquarium animal card');
     check('an animal can be given a name', (await page.locator('[data-action="name-animal"]').count()) === 1);
+    // (needs batch: the seldom-used buttons fold behind More…)
+    await page.locator('.zoo-animal [data-action="more-actions"]').click().catch(() => {});
     await page.locator('[data-action="name-animal"]').click();
     await page.waitForSelector('.zoo-name');
     await page.locator('.zoo-name-input').fill('Nemo');

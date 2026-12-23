@@ -497,7 +497,7 @@ export const ZOO_UI = {
   zooTipShade: P('Plant ’n boom of ’n bos: Woonplek.', 'Plant a tree or a bush: Habitat.'),
   zooNeedPlay: P('Iets om te geniet (speelgoed, rotse, stompe)', 'Something to enjoy (toys, rocks, logs)'),
   zooTipPlay: P('Sit speelgoed, ’n rots of ’n stomp in: Woonplek.', 'Put in a toy, a rock or a log: Habitat.'),
-  zooRoom: P('Plek: {free} van {want} blokkies nodig', 'Room: {free} tiles free, {want} needed'),
+  zooRoom: P('Plek: {free} blokkies oop, {want} nodig', 'Room: {free} tiles free, {want} needed'),
   zooBarePen: P('’n Kaal hok! Kies Woonplek om dit te versier: water, ’n boom, ’n skuilplek en speelgoed.', 'A bare pen! Open Habitat to furnish it: water, a tree, a shelter and toys.'),
   zooRotateFirst: P('Tik eers op ’n gebou of ding, dan op Draai.', 'Tap a building or thing first, then Rotate.'),
   zooTurned: P('Gedraai.', 'Turned.'),

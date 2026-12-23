@@ -72,7 +72,7 @@ import { groundChanged } from './gfx-ground';
 import { THOUGHT_ICON, weatherDrawn, drawAnimalPicture, drawFencePicture, drawGroundPicture, drawThingPicture, renderZoo, tankEnv, type Floater, type Scene, type Selection } from './render';
 import { tankSpotFor } from './tank';
 import * as ACTIONS from './actions';
-import { loadZoo, mend, saveZoo } from './state';
+import { loadZoo, mend, saveZoo, zooReadFailed } from './state';
 import { animalCall } from './sounds';
 import { currentHoliday, eggsOf, findEgg, resetEvents, setDateSource, setHolidayOverride } from './events';
 import { phaseOf } from './hours';
@@ -191,8 +191,11 @@ export async function zooScreen(): Promise<Screen> {
   const floats: Floater[] = [];
   let t0 = 0;
 
+  // (a zoo whose storage could not be read is only looked at: saving would write a fresh zoo over the real one)
+  const readFailed = zooReadFailed();
   const save = async () => {
     dirty = false;
+    if (readFailed) return;
     await saveZoo(p.id, zoo);
   };
   const touched = () => {
@@ -374,13 +377,36 @@ export async function zooScreen(): Promise<Screen> {
 
   // ----- little helpers -----
 
+  /** Good news that came while the meerkat was walking a new child through the first pen: shown once the guide is done, one at a time. */
+  const toastQueue: Array<() => void> = [];
   function toast(cls: string, ...content: Array<Node | string | null>): void {
+    // (the guide's card must stay readable: cheers and trophies wait until it is done; a "no" or a warning is shown at once)
+    if (zoo.firstPen === 'on' && !cls.includes('zoo-no') && !cls.includes('zoo-warn')) {
+      if (toastQueue.length < 8) toastQueue.push(() => showToast(cls, ...content));
+      return;
+    }
+    showToast(cls, ...content);
+  }
+  function flushToasts(): void {
+    if (!toastQueue.length) return;
+    toastQueue.shift()?.();
+    if (toastQueue.length) setTimeout(flushToasts, 1500);
+  }
+  function showToast(cls: string, ...content: Array<Node | string | null>): void {
     const box = h('button', { class: `farm-toast zoo-toast ${cls}`, type: 'button' });
     for (const c of content) if (c) box.append(c);
     box.addEventListener('click', () => box.remove());
     toasts.append(box);
     while (toasts.children.length > 3) toasts.firstElementChild?.remove();
     setTimeout(() => box.remove(), cls.includes('zoo-aotd') ? 11000 : 4500);
+  }
+  /** A toast that does something when it is tapped (an undo): it stays a little longer and says what a tap does. */
+  function actionToast(cls: string, icon: Node | null, text: string, label: string, act: () => void): void {
+    const box = h('button', { class: `farm-toast zoo-toast zoo-toast-act ${cls}`, type: 'button', 'data-toast': 'action' }, icon, h('span', {}, text), h('strong', { class: 'toast-act' }, label));
+    box.addEventListener('click', () => { box.remove(); act(); });
+    toasts.append(box);
+    while (toasts.children.length > 3) toasts.firstElementChild?.remove();
+    setTimeout(() => box.remove(), 8000);
   }
   const floatAt = (x: number, y: number, text: string, colour = '#ffd54f') => floats.push({ x, y, born: t0, life: 1.6, text, colour });
   const L = (): Layout => layoutOf(zoo);
@@ -490,6 +516,7 @@ export async function zooScreen(): Promise<Screen> {
       toast('zoo-yes medal-won', pic('trophy', 'toast-pic'), t('fpDone'));
       sfx('fanfare');
       void say(t('fpDone'));
+      setTimeout(flushToasts, 2500);
     }
     const paid = checkDaily(zoo);
     for (const task of paid.tasks) {
@@ -957,7 +984,7 @@ export async function zooScreen(): Promise<Screen> {
     hintShown = key;
     banner.hidden = false;
     banner.replaceChildren(...firstPenCard(zoo, text, {
-      onSkip: () => { fpSkip(zoo); hintShown = null; sfx('tap'); touched(); fpPulse(); bars(); },
+      onSkip: () => { fpSkip(zoo); hintShown = null; sfx('tap'); touched(); fpPulse(); bars(); setTimeout(flushToasts, 800); },
       onSay: () => void say(text),
     }, pic('light-bulb', 'hint-pic')));
     banner.dataset.hint = 'first-pen';
@@ -1730,6 +1757,8 @@ export async function zooScreen(): Promise<Screen> {
 
   /** The fact an animal card tells now (kept while the card is open; a tap on an animal picks a new one). */
   let factNow: { id: number; idx: number; said: boolean } | null = null;
+  /** the animal whose send-away button was tapped once (the second tap within a few seconds sends it) */
+  let sellArm: { id: number; at: number } | null = null;
   function animalCard(id: number): void {
     const a = zoo.animals.find((x) => x.id === id);
     const sp = a && speciesOf(a.sp);
@@ -1809,12 +1838,40 @@ export async function zooScreen(): Promise<Screen> {
     const rename = button('pill act', () => namePanel(a.id), pic('pencil'), h('span', {}, t('zooRename')));
     rename.dataset.action = 'name-animal';
     actions.append(pickFood, moveB, rename);
+    // (needs batch) sending an animal away takes two taps (the second within a few seconds), and the toast afterwards is the undo
+    const sellText = `${t(a.baby ? 'zooSendBaby' : 'zooSend')} +${money(sellValue(a))}`;
     const sell = button('pill act danger', () => {
+      if (!sellArm || sellArm.id !== a.id || Date.now() - sellArm.at > 4000) {
+        sellArm = { id: a.id, at: Date.now() };
+        sell.classList.add('armed');
+        sell.dataset.confirm = '1';
+        sell.replaceChildren(pic('warning'), h('span', {}, ui('ndSellSure', { name: a.name ?? spName(sp) })));
+        setTimeout(() => { if (sell.isConnected && sellArm?.id === a.id) { sellArm = null; sell.classList.remove('armed'); delete sell.dataset.confirm; sell.replaceChildren(pic('package'), h('span', {}, sellText)); } }, 4000);
+        return;
+      }
+      sellArm = null;
       const r = sellAnimal(zoo, a.id);
-      if (done(r, 'sell', undefined, () => sellAnimal(zoo, a.id))) { close(); selected = null; }
-    }, pic('package'), h('span', {}, `${t(a.baby ? 'zooSendBaby' : 'zooSend')} +${money(sellValue(a))}`));
+      if (done(r, 'sell', undefined, () => sellAnimal(zoo, a.id))) {
+        close();
+        selected = null;
+        actionToast('zoo-warn', pic('package', 'toast-pic'), ui('ndSold', { name: a.name ?? spName(sp) }), ui('ndUndo'), () => undoLast());
+      }
+    }, pic('package'), h('span', {}, sellText));
     sell.dataset.action = 'sell';
-    actions.append(sell);
+    // the first four buttons are the ones a child uses all the time; the rest fold behind "More…", so that the checklist is not pushed away
+    const more = h('div', { class: 'zoo-more-actions', hidden: true });
+    const moreBtn = button('pill act zoo-more-btn', () => {
+      const show = more.hidden;
+      more.hidden = !show;
+      moreBtn.replaceChildren(h('span', {}, show ? ui('ndLess') : ui('ndMore')));
+      moreBtn.setAttribute('aria-expanded', String(show));
+    }, h('span', {}, ui('ndMore')));
+    moreBtn.dataset.action = 'more-actions';
+    moreBtn.setAttribute('aria-expanded', 'false');
+    const keep = new Set(['treat', 'pet', 'play', 'feed']);
+    for (const b of [...actions.children]) if (!keep.has((b as HTMLElement).dataset.action ?? '')) more.append(b);
+    more.append(sell);
+    actions.append(moreBtn, more);
     // (needs batch) "What I need" sits right under the name: every need a tick or a cross with a Fix-it button
     const needsBlock = needsUi.animalBlock(id, () => animalCard(id));
     panel('zoo-animal', a.name ? `${a.name} · ${spName(sp)}` : spName(sp), a.name ? [a.name, ...clips] : clips,
@@ -2083,6 +2140,7 @@ export async function zooScreen(): Promise<Screen> {
         h('p', { class: 'zoo-sub zoo-ex-kind', 'data-kind': ex.kind }, t(EX_KEY[ex.kind])),
         h('p', { class: 'zoo-sub' }, `${ex.tiles.length} ${t('zooTiles')} · ${ex.open.length ? t('zooHasGate') : t('zooNoGate')} · ${ex.shelters ? t('zooHasShelter') : t('zooNoShelter')} · ${ex.water ? t('zooHasWater') : t('zooNoWater')}`),
         all.length ? needsBlock : h('p', { class: 'panel-note' }, t('zooEmptyEnclosure')),
+        needsUi.whoFits(id),
         ex.items.length === 0 ? h('p', { class: 'panel-note zoo-bare' }, ui('zooBarePen')) : null,
         petBlock(zoo, l, id),
         b7b.penBlock(id, () => exhibitCard(id)),
@@ -2835,6 +2893,7 @@ export async function zooScreen(): Promise<Screen> {
   if (zoo.extra.offer) setTimeout(() => { if (!disposed && !open && zoo.extra.offer) offerPanel(fb); }, 3000);
   touched();
   const aotdTimer = setTimeout(() => { if (!disposed && mode.type === 'play' && !open) aotdToast(); }, 2500);
+  if (readFailed) setTimeout(() => { if (!disposed) showToast('zoo-no', pic('warning', 'toast-pic'), ui('ndReadFail')); }, 600);
 
   const snapshot = () => {
     const l = L();

@@ -35,7 +35,7 @@ import {
 } from './gfx';
 import { drawGround, outsideKind, resetGround, waterLive } from './gfx-ground';
 import { sceneryPieces } from './scenery';
-import { flipped, onFlip, upright } from './flip';
+import { flipped, onFlip, unflipped, upright } from './flip';
 import { groundWeather, penSnow, screenWeather, sunGlow, seasonTree, umbrella, windOf, clearSeasonTrees } from './weather';
 import { comfortOf } from './climate';
 import { drawFireflies, drawHeli, drawSkin, drawZoneNames, drawZoneTints, type B5Scene } from './b5-draw';
@@ -1318,12 +1318,12 @@ function drawEntrance(g: CanvasRenderingContext2D, t: number, def: Item | undefi
 
 /** The gate of a zoo (with its theme and logo) as a picture of size by size (for the logo panel). */
 export function drawGatePicture(g: CanvasRenderingContext2D, zoo: Pick<Zoo, 'logo' | 'theme'> & { name?: string; extra?: Pick<Zoo['extra'], 'b6b'> }, size: number): void {
-  fitted(g, `gate:${zoo.extra?.b6b.gate.lv ?? 4}`, size, 2.2, (gg, t) => drawBuilding(gg, 'entrance-gate', 0, 0, 1, t, gateStyleOf(zoo, drawAnimalPicture)));
+  unflipped(() => fitted(g, `gate:${zoo.extra?.b6b.gate.lv ?? 4}`, size, 2.2, (gg, t) => drawBuilding(gg, 'entrance-gate', 0, 0, 1, t, gateStyleOf(zoo, drawAnimalPicture))));
 }
 
 /** The logo of a zoo as a round badge that fills a size by size square. */
 export function drawLogoPicture(g: CanvasRenderingContext2D, zoo: Pick<Zoo, 'logo'>, size: number): void {
-  drawBadge(g, zoo, size / 2, size / 2, size / 2 - 1, drawAnimalPicture);
+  unflipped(() => drawBadge(g, zoo, size / 2, size / 2, size / 2 - 1, drawAnimalPicture));
 }
 
 /** The two little bars over an animal: health (red to green) and happiness (yellow). */

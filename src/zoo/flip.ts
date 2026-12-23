@@ -17,6 +17,12 @@ export function setFlip(v: boolean): void {
 /** Called after the flag changes (caches that hold pictures with text, or shadows, are emptied). */
 export const onFlip = (f: () => void): (() => void) => { listeners.add(f); return () => listeners.delete(f); };
 
+/** Draws something with the mirror off (a picture in a panel is not on the mirrored canvas, so its text must not be pre-mirrored). */
+export function unflipped<T>(fn: () => T): T {
+  const was = on;
+  on = false;
+  try { return fn(); } finally { on = was; }
+}
 /** The screen x that is the mirror of x (the same x when the view is not flipped). */
 export const mirrorX = (x: number, size: Size): number => (on ? size.w - x : x);
 

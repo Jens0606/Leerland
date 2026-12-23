@@ -79,6 +79,9 @@ function coverageCard(cov: CoverageSubject[]): HTMLElement {
   return card;
 }
 
+/** "1 sterre" becomes "1 ster": the one-of-a-kind words of the zoo lines (the templates are written for many). */
+const ONES: Array<[RegExp, string]> = [[/\b1 sterre\b/g, '1 ster'], [/\b1 stars\b/g, '1 star'], [/\b1 soorte diere\b/g, '1 soort dier'], [/\b1 kinds of animals\b/g, '1 kind of animal'], [/\b1 gaste\b/g, '1 gas'], [/\b1 guests\b/g, '1 guest'], [/\b1 dae oop\b/g, '1 dag oop'], [/\b1 days open\b/g, '1 day open'], [/\b1 soorte ooit\b/g, '1 soort ooit'], [/\b1 kinds ever\b/g, '1 kind ever']];
+export const ones = (text: string): string => ONES.reduce((t, [re, to]) => t.replace(re, to), text);
 export async function reportScreen(args: string[]): Promise<Screen> {
   const p = state.profiles.find((x) => x.id === args[0]);
   if (!parentIsUnlocked() || !p) {
@@ -90,7 +93,7 @@ export async function reportScreen(args: string[]): Promise<Screen> {
   const data = await loadReportData(p);
   const zoo = await import('../zoo/state').then((m) => m.loadZoo(p.id)).catch(() => null);
   const zooStarted = Boolean(zoo && (zoo.animals.length > 0 || zoo.stats.guestsTotal > 0 || zoo.stats.rounds > 0));
-  const zooLine = !zoo ? '' : zooStarted ? ui('reportZooLine', { stars: zoo.bestStars || zoo.stars, species: new Set(zoo.animals.map((a) => a.sp)).size, guests: zoo.stats.guestsTotal }) : ui('reportZooNone');
+  const zooLine = !zoo ? '' : zooStarted ? ones(ui('reportZooLine', { stars: zoo.bestStars || zoo.stars, species: new Set(zoo.animals.map((a) => a.sp)).size, guests: zoo.stats.guestsTotal })) : ui('reportZooNone');
   // the farm: how much water learning brought, and the small daily tasks (only what a grown-up wants to know, in one line)
   const farm = await import('../farm/store').then((m) => m.loadFarm(p.id)).catch(() => null);
   const farmLevel = farm ? (await import('../farm/logic').catch(() => null))?.farmLevel : undefined;
@@ -124,7 +127,7 @@ export async function reportScreen(args: string[]): Promise<Screen> {
     });
     if (farm) text += `\n${ui('reportFarm')}: ${farmLine}\n`;
     if (zoo) text += `\n${ui('reportZoo')}: ${zooLine}\n`;
-    if (zoo && zooStarted) text += `${ui('reportZooStats', { days: zoo.day, best: zoo.stats.bestDay, peak: zoo.stats.peakGuests, kinds: new Set(zoo.everKept).size })}\n${ui('reportZooMore', { animals: zoo.stats.animalsBought, healed: zoo.stats.healed, shows: zoo.stats.shows, goals: zoo.goals.length, missions: zoo.missions.length })}\n`;
+    if (zoo && zooStarted) text += `${ones(ui('reportZooStats', { days: zoo.day, best: zoo.stats.bestDay, peak: zoo.stats.peakGuests, kinds: new Set(zoo.everKept).size }))}\n${ui('reportZooMore', { animals: zoo.stats.animalsBought, healed: zoo.stats.healed, shows: zoo.stats.shows, goals: zoo.goals.length, missions: zoo.missions.length })}\n`;
     box.value = text;
     tabs.replaceChildren(...periods.map((x) => {
       const b = button(x.id === current ? 'seg on' : 'seg', () => {
@@ -146,7 +149,7 @@ export async function reportScreen(args: string[]): Promise<Screen> {
       zoo ? h('p', { class: 'rc-zoo', 'data-started': zooStarted ? 1 : 0, 'data-stars': zoo.bestStars || zoo.stars }, h('strong', {}, `${ui('reportZoo')}: `), zooLine) : null,
       zoo && zooStarted ? h('div', { class: 'rc-zoo-stats' },
         zoo.name ? h('p', {}, `${ui('reportZooName')}: ${zoo.name}`) : null,
-        h('p', {}, ui('reportZooStats', { days: zoo.day, best: zoo.stats.bestDay, peak: zoo.stats.peakGuests, kinds: new Set(zoo.everKept).size })),
+        h('p', {}, ones(ui('reportZooStats', { days: zoo.day, best: zoo.stats.bestDay, peak: zoo.stats.peakGuests, kinds: new Set(zoo.everKept).size }))),
         h('p', {}, ui('reportZooMore', { animals: zoo.stats.animalsBought, healed: zoo.stats.healed, shows: zoo.stats.shows, goals: zoo.goals.length, missions: zoo.missions.length }))) : null,
       h('small', {}, ui('reportHint')));
     const scale = h('details', { class: 'caps-note rc-scale' }, h('summary', {}, ui('scaleTitle')),

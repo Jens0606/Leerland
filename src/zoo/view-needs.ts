@@ -13,7 +13,10 @@ import { FENCE, GROUND, ITEM, type Item } from './catalogue';
 import { speciesOf } from './data';
 import { FOOD_PIC } from './diet';
 import { eatsSentence } from './eatsay';
-import { houser } from './needspreview';
+import { HARD, houser, lacksOf, newcomer } from './needspreview';
+import { isOpen } from './actions';
+import { SPECIES } from './data';
+import { animalsIn, needsOf } from './habitat';
 import { animalNeeds, badCount, penNeeds, regroundPen, worstFirst, type NeedId, type NeedRow } from './needs';
 import type { Layout } from './layout';
 import type { PanelCtx } from './panels';
@@ -133,9 +136,10 @@ export function createNeeds(ctx: NeedsCtx) {
   /** One row of the checklist: a tick or a cross, the picture, the words and (for a cross) the Fix-it button. */
   function rowEl(r: NeedRow, exId: number, sp: Species, animalId: number | undefined, after: () => void): HTMLElement {
     const mark = r.state === 'ok' ? '✓' : r.state === 'warn' ? '!' : '✗';
+    // (the words are the second child, as on the older lists: the voice reads them when they are tapped, and the small print is not part of them)
     const li = h('li', { class: `need nd-row ${r.state === 'ok' ? 'ok' : r.state === 'warn' ? 'warn' : 'bad'}`, 'data-need': r.id, 'data-state': r.state },
-      h('span', { class: 'need-mark', 'aria-hidden': 'true' }, mark), pic(NEED_PIC[r.id], 'nd-ic'),
-      h('span', { class: 'nd-words' }, h('span', {}, needLabel(r)), detail(r) ? h('small', {}, ` ${detail(r)}`) : null));
+      h('span', { class: 'need-mark', 'aria-hidden': 'true' }, mark), h('span', { class: 'nd-words' }, needLabel(r)), pic(NEED_PIC[r.id], 'nd-ic'),
+      detail(r) ? h('small', { class: 'nd-detail' }, detail(r)) : null);
     if (r.state !== 'ok' && r.fix.kind !== 'none') {
       const w = fixWords(r);
       const short = w.price > zoo.dollars;
@@ -185,6 +189,25 @@ export function createNeeds(ctx: NeedsCtx) {
     if (!kinds.length) return null;
     return h('div', { class: 'b3-sec nd-sec nd-pen', 'data-sec': 'needs' }, h('h3', { class: 'zoo-sub nd-title' }, ui('ndPenTitle')),
       ...kinds.map((k) => h('div', { class: 'zoo-ex-row nd-kind', 'data-sp': k.sp.id }, ctx.speciesThumb(k.sp, 48), h('strong', {}, `${spName(k.sp)} × ${k.animals.length}`), list(k.rows, exId, k.sp, undefined, after))));
+  }
+
+  /** Who could live in a pen as it is now: the kinds already there first, then the cheapest that it suits (a tap starts buying one). */
+  function whoFits(exId: number): HTMLElement | null {
+    const L = ctx.layout();
+    const ex = L.exhibits[exId];
+    if (!ex) return null;
+    const there = animalsIn(zoo, L, ex);
+    const here = new Set(there.map((a) => a.sp));
+    const fits = SPECIES.filter((sp) => isOpen(zoo, sp.id, sp.stars) && !lacksOf(needsOf(zoo, ex, sp, [...there, newcomer(sp.id)])).some((l) => HARD.includes(l)))
+      .sort((a, b) => Number(here.has(b.id)) - Number(here.has(a.id)) || a.price - b.price).slice(0, 8);
+    const chips = fits.map((sp) => {
+      const b = button(`nd-who ${zoo.dollars < sp.price ? 'short' : ''}`.trim(), () => { ctx.close(); ctx.startAnimal(sp.id); ctx.toast('zoo-yes', pic('backhand-index-pointing-down', 'toast-pic'), t('zooTapEnclosure')); }, ctx.speciesThumb(sp, 44), h('span', { class: 'nd-who-name' }, spName(sp)), h('small', { class: 'price' }, money(sp.price)));
+      b.dataset.action = 'who-buy';
+      b.dataset.sp = sp.id;
+      return b;
+    });
+    return h('div', { class: 'b3-sec nd-sec nd-who-sec', 'data-sec': 'who', 'data-n': fits.length }, h('h3', { class: 'zoo-sub nd-title' }, ui('ndWhoFits')),
+      chips.length ? h('div', { class: 'nd-who-list' }, ...chips) : h('p', { class: 'panel-note' }, ui('ndWhoNone')), chips.length ? h('p', { class: 'panel-note' }, ui('ndWhoHelp')) : null);
   }
 
   // ----- the "This animal needs" panel -----
@@ -267,7 +290,7 @@ export function createNeeds(ctx: NeedsCtx) {
     return out;
   }
 
-  return { animalBlock, penBlock, speciesPanel, modePills, debug: { speciesPanel } };
+  return { animalBlock, penBlock, whoFits, speciesPanel, modePills, debug: { speciesPanel } };
 }
 export type NeedsUi = ReturnType<typeof createNeeds>;
 

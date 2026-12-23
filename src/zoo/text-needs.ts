@@ -67,4 +67,14 @@ export const NEEDS_UI = {
   mvItem: P('Skuif dit', 'Move it'),
   mvHold: P('Hou vas en sleep', 'Hold and drag'),
   mvWhat: P('Skuif: {name}', 'Move: {name}'),
+  // the animal card's folded buttons, the send-away check, who fits a pen, a zoo that could not be read
+  ndMore: P('Meer…', 'More…'),
+  ndLess: P('Minder', 'Less'),
+  ndSellSure: P('Tik weer om {name} weg te stuur', 'Tap again to send {name} away'),
+  ndSold: P('{name} is weggestuur.', '{name} was sent away.'),
+  ndUndo: P('Ongedaan maak', 'Undo'),
+  ndWhoFits: P('Wie kan hier bly?', 'Who can live here?'),
+  ndWhoNone: P('Nog niemand pas hier nie. Kyk hierbo wat kort.', 'Nobody fits here yet. See above what is missing.'),
+  ndWhoHelp: P('Tik op ’n dier om dit te koop, dan tik in die hok.', 'Tap an animal to buy it, then tap inside the pen.'),
+  ndReadFail: P('Jou dieretuin kon nie gelees word nie. Niks word gestoor totdat dit weer werk nie.', 'Your zoo could not be read. Nothing is saved until it works again.'),
 } as const satisfies Record<string, Pair>;
