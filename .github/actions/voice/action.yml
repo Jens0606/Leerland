@@ -52,7 +52,7 @@ runs:
         path: |
           public/voice
           build/voice-meta
-        key: voice-v3-${{ hashFiles('build/phrases.json', 'scripts/make-voice.py', 'scripts/voice_overrides.py', 'scripts/pronunciations.json', 'voice-recordings/**') }}-${{ github.run_id }}-${{ github.run_attempt }}
+        key: voice-v3-${{ hashFiles('build/phrases.json', 'scripts/make-voice.py', 'scripts/voice_overrides.py', 'scripts/voice_cut.py', 'scripts/pronunciations.json', 'voice-recordings/**') }}-${{ github.run_id }}-${{ github.run_attempt }}
     - name: Check that every phrase has a clip
       shell: bash
       run: |

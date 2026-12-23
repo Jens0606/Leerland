@@ -148,6 +148,10 @@ phrase and put it in this folder, the app uses your recording instead of the com
 
 You do not need to record everything. Every phrase you add makes the app better. Start with the letter sounds.
 
+(The computer no longer says the lone vowels a, o, u, oo, ui and ô on their own: it says them inside a short word,
+"hat", and the vowel is cut out, which keeps them from drifting into "uh" or "oo". The held sounds m, n, l, r, z, w
+are checked for a hum. A real recording is still better than any of this.)
+
 There are ${counts} in the checklist: the names of the letters, the sounds of the letters, the vowel sounds, and
 the most common short words. A printable list is in \`recording-list.html\` (open it and print it) and the same list is
 at the bottom of this page.

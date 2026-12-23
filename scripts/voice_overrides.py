@@ -25,6 +25,19 @@ Why short sounds go wrong with Piper (found by reading piper-tts 1.9.0 and the e
 The fixes are in pronunciations.json (explicit phonemes with a stress mark, and per-category settings)
 and in make-voice.py (the "echo": the phonemes are said twice in one breath, "kat, kat", so that the model
 has a context, and the second one is cut out).
+
+Two more keys an entry may carry (scripts/voice_cut.py does the audio work, make-voice.py calls it):
+  * "carrier": an IPA word the sound is cut out of. An acoustic check of the shipped clips showed that a
+    lone vowel drifts even with the echo (the lone a [[ˈɐ]] came out as the "uh" of "vis", the lone o too
+    close to "oo", the lone u towards "o", the oo tile too front, the ui tile unrounded) while the same
+    symbol inside a word came out right. So "a" carries "hˈɐt": the voice says "hat", and the vowel (the
+    one loud, voiced stretch: the h before it is quiet noise, the t after it a closure) is cut out, faded,
+    and the word is said more slowly until the cut lasts minMs. When nothing can be cut the plain clip is
+    used as before.
+  * "voiced": true marks a held consonant that must hum (m, n, l, r, z, w). The shipped m, z and w had no
+    voicing at all (a hiss, an "s", an "f"). The clip is checked after it is made; one that is not voiced is
+    made again from its carrier ("ˈɐmː": "amm", the part after the vowel is kept), and when that fails too
+    the build prints a WARNING and keeps the plain clip.
 """
 
 from __future__ import annotations
@@ -175,7 +188,8 @@ def plan_item(lang: str, item: dict, pron: Pron, recs: Recordings) -> dict:
             text = f"[[{ipa}]]"
         elif entry.get("text"):
             text = entry["text"]
-        for name in ("lengthScale", "noiseScale", "noiseW", "echo", "minMs"):
+        # (carrier and voiced are part of the settings, so the fingerprint changes and the clip is made again)
+        for name in ("lengthScale", "noiseScale", "noiseW", "echo", "minMs", "carrier", "voiced"):
             if name in entry:
                 settings[name] = entry[name]
     # the phrase's own speed (held sounds like "mmm" are made very slow) wins over the category's
