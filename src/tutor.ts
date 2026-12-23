@@ -1,6 +1,6 @@
 // The tutor: a short, voiced lesson before an activity. It is shown every time
 // the activity is opened, and can be skipped at any moment.
-import type { Screen } from './app';
+import { state, type Screen } from './app';
 import { LESSONS, type Step } from './content/lessons';
 import { clockFace } from './games/clock';
 import { figure } from './games/patterns';
@@ -65,17 +65,18 @@ function animateClock(holder: HTMLElement, from: { h: number; m: number }, to: {
 }
 
 /** The activity, preceded by its lesson (if it has one, and lessons are on). */
-/** Lists the child comes back to many times in a row (every "Done" in colouring): their lesson is given once a session. */
+/** Lists the child comes back to many times in a row (every "Done" in colouring): their lesson is given once a session, per child and grade. */
 const ONCE_A_SESSION = new Set(['colour']);
 const given = new Set<string>();
+const givenKey = (id: string): string => `${id}@${state.profile?.id ?? ''}:${state.profile?.age ?? ''}`;
 
 export function withLesson(g: Game, args: string[]): Screen | Promise<Screen> {
   const steps = LESSONS[g.id];
   // A game with a list to choose from (letters, stories, words ...) gives its lesson on the list only.
   if (!steps || !lessonsOn() || ((g.picker || g.id === 'write') && args.length > 0) || args[0] === 'play') return g.open(args);
   if (ONCE_A_SESSION.has(g.id)) {
-    if (given.has(g.id)) return g.open(args);
-    given.add(g.id);
+    if (given.has(givenKey(g.id))) return g.open(args);
+    given.add(givenKey(g.id));
   }
 
   let index = 0;
