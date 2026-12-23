@@ -732,7 +732,7 @@ export async function farmScreen(): Promise<Screen> {
       const k = mode.kind;
       const ok = Boolean(scene.ghost?.ok);
       // one line says what to do next: where to tap, that it does not fit here, or that the tick is waiting
-      const state = !ok ? 'nofit' : touched || mode.from === 'move' ? 'tick' : 'where';
+      const state = !ok ? 'nofit' : touched ? 'tick' : 'where';
       const hint = state === 'nofit' ? (touched ? ui('farmHintNoFit') : k.size ? t('farmNeedPen') : t('farmWhere')) : state === 'tick' ? ui('farmHintTick') : t('farmWhere');
       modeBar.append(h('span', { class: `mode-what ${state === 'nofit' && touched ? 'warn' : state === 'tick' ? 'good' : ''}`.trim(), 'data-hint': state }, farmPic(k.pic), h('span', {}, hint)));
       if (mode.from === 'shop') modeBar.append(costRow(k.cost, priceOf(farm, k), kindOf(k)));

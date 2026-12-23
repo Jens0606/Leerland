@@ -233,10 +233,14 @@ const section = (name) => console.log(`- ${name}`);
     f = await app.farm();
     check('the farm is bigger, the stars are paid, and the next piece costs more', f.plots.length === 2 && f.stars === 140 && f.landPrice === 15, JSON.stringify({ plots: f.plots, stars: f.stars, price: f.landPrice }));
 
-    // an animal needs a pen
+    // an animal needs a pen: the shop first shows what it needs
     before = await spokenCount();
     await choose('animals', 'cow');
-    check('a cow without a pen to stand in: the shop says that it needs a pen', await spokenHas(before, /^af:Hierdie dier het 'n kampie nodig\. Bou eers 'n heining met 'n hek\.$/) && (await mode()) === 'play' && !(await app.farm()).items.some((i) => i.kind === 'cow'));
+    await page.waitForSelector('.guide-panel');
+    check('a cow: the shop first shows what it needs, and offers a ready pen', await spokenHas(before, /^af:Hierdie dier het nodig:$/) && (await page.locator('.guide-panel[data-kind="cow"] [data-action="ready-pen"]').count()) === 1);
+    before = await spokenCount();
+    await page.locator('[data-action="place-animal"]').click();
+    check('without a pen to stand in, "place it" says that it needs a pen', await spokenHas(before, /^af:Hierdie dier het 'n kampie nodig\. Bou eers 'n heining met 'n hek\.$/) && (await mode()) === 'play' && !(await app.farm()).items.some((i) => i.kind === 'cow'));
     await app.closePanel();
 
     // the pen: a ring of fence drawn with one finger, a gate in the front
@@ -268,6 +272,8 @@ const section = (name) => console.log(`- ${name}`);
     await page.locator('[data-action="mode-cancel"]').click();
     check('the cross ends it', (await mode()) === 'play');
     await choose('animals', 'cow');
+    await page.waitForSelector('.guide-panel');
+    await page.locator('[data-action="place-animal"]').click();
     await gone();
     check('with a pen the cow can be placed', (await mode()) === 'place' && (await app.farm()).placing === 'cow');
     await app.look(11, 3, 1);

@@ -322,3 +322,82 @@
   .screen.farm .farm-tool .tool-name { display: none; }
   .screen.farm .farm-care { bottom: 3.8rem; }
 }
+
+/* ---------- the animal's checklist ("what I need"), the pen's card and the ready pen ---------- */
+.dialog.needs-panel, .dialog.pen-panel, .dialog.guide-panel { width: min(34rem, 100%); gap: 0.5rem; }
+.need-head { display: flex; align-items: center; gap: 0.7rem; padding: 0 0.3rem; flex: none; }
+.need-head .need-animal, .need-head svg.need-animal { width: 3.6rem !important; height: 3.6rem !important; flex: none; }
+.need-head .need-who { flex: 1; min-width: 0; font-size: 1.35rem; font-weight: 800; color: var(--wood-d); }
+.need-rows { display: flex; flex-direction: column; gap: 0.5rem; overflow: auto; min-height: 0; padding: 0.2rem 0.2rem 0.4rem; }
+.need-row {
+  display: flex; align-items: center; gap: 0.6rem; min-height: 3.6rem; padding: 0.35rem 0.5rem 0.35rem 0.6rem; border-radius: 1.2rem; font: inherit; text-align: left; color: var(--wood-d);
+  background: linear-gradient(#ffffff, #fff4d8); border: 0.15rem solid var(--wood-l); box-shadow: 0 0.16rem 0 var(--wood);
+}
+.need-row.ok { background: linear-gradient(#f4ffee, #dcf5cc); border-color: var(--leaf); box-shadow: 0 0.16rem 0 var(--leaf-d); }
+.need-row.soon { background: linear-gradient(#fff9e6, #ffe9b0); border-color: #e8a800; box-shadow: 0 0.16rem 0 #b97800; }
+.need-row.no { background: linear-gradient(#fff1ee, #ffd6cf); border-color: var(--berry); box-shadow: 0 0.16rem 0 var(--berry-d); }
+.need-row .need-pic, .need-row svg.need-pic { width: 2.9rem !important; height: 2.9rem !important; flex: none; background: radial-gradient(#fffdf0, #ffe9b0); border-radius: 50%; padding: 0.2rem; border: 0.12rem solid var(--wood-d); box-sizing: border-box; }
+.need-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 0.1rem; line-height: 1.15; }
+.need-name { font-weight: 800; font-size: 1.1rem; }
+.need-sub { font-size: 0.9rem; font-weight: 700; color: #7a5a3a; display: inline-flex; align-items: center; flex-wrap: wrap; gap: 0.15rem; }
+.need-sub img, .need-sub svg.farm-art { width: 1.4rem !important; height: 1.4rem !important; vertical-align: middle; }
+.need-from { display: inline-flex; align-items: center; gap: 0.2rem; }
+.need-mark { width: 2.2rem; height: 2.2rem; flex: none; border-radius: 50%; display: grid; place-items: center; color: #fff; border: 0.12rem solid #fff; box-shadow: 0 0.12rem 0.3rem rgba(0, 0, 0, 0.3); font-weight: 900; font-size: 1.3rem; }
+.need-mark .icon { width: 1.4rem; height: 1.4rem; stroke-width: 3.4; }
+.need-mark.ok { background: radial-gradient(circle at 40% 30%, #8ae07b, var(--leaf-d)); }
+.need-mark.soon { background: radial-gradient(circle at 40% 30%, #ffe08a, #e8a800); color: #4a2400; }
+.need-mark.no { background: radial-gradient(circle at 40% 30%, #ff9a88, var(--berry-d)); }
+.need-head .need-mark { width: 2.6rem; height: 2.6rem; }
+.need-row .btn.pill.act.fix { min-height: 3rem; padding: 0.3rem 0.9rem 0.3rem 0.6rem; flex: none; gap: 0.25rem; }
+.need-row .btn.pill.act.fix .icon { width: 1.3rem; height: 1.3rem; stroke-width: 3; }
+.need-row .btn.pill.act.fix.warn { background: linear-gradient(#ff9a88, var(--berry)); color: #fff; border-color: var(--berry-d); box-shadow: 0 0.16rem 0 var(--berry-d); text-shadow: 0 0.06rem 0 rgba(0, 0, 0, 0.3); }
+.need-more { display: flex; flex-wrap: wrap; gap: 0.5rem; justify-content: center; flex: none; padding-top: 0.2rem; }
+.need-more .btn.pill.act { min-height: 3rem; }
+/* the pen's card: each animal is a row that opens its own checklist; its needs in small */
+.need-row.animal { cursor: pointer; }
+.need-minis { display: inline-flex; flex-wrap: wrap; gap: 0.25rem; margin-top: 0.1rem; }
+.need-mini { width: 1.7rem; height: 1.7rem; border-radius: 50%; display: grid; place-items: center; border: 0.12rem solid var(--leaf); background: #fff; box-sizing: border-box; }
+.need-mini img, .need-mini svg.farm-art { width: 1.1rem !important; height: 1.1rem !important; }
+.need-mini.soon { border-color: #e8a800; background: #fff3c4; }
+.need-mini.no { border-color: var(--berry); background: #ffd6cf; }
+/* the dot on the "what I need" pill under the picture */
+.need-dot { width: 1.1rem; height: 1.1rem; border-radius: 50%; flex: none; border: 0.12rem solid #fff; box-shadow: 0 0 0 0.1rem var(--wood-d); background: var(--leaf); }
+.need-dot.soon { background: #ffc21a; }
+.need-dot.no { background: var(--berry); animation: care-bob 1s ease-in-out infinite; }
+/* the ready pen in the shop */
+.guide-buttons { display: flex; flex-direction: column; align-items: stretch; gap: 0.5rem; flex: none; padding: 0.2rem 0.2rem 0; }
+.guide-buttons .btn.pill.act.big { min-height: 3.6rem; justify-content: flex-start; gap: 0.6rem; padding: 0.4rem 0.9rem; font-size: 1.05rem; }
+.guide-buttons .btn.pill.act.big > img, .guide-buttons .btn.pill.act.big > svg.farm-art { width: 2.4rem !important; height: 2.4rem !important; }
+.guide-buttons .btn.pill.act.big > span:not(.price):not(.cost-row) { flex: 1; min-width: 0; text-align: left; }
+.guide-buttons .ready-text { display: flex; flex-direction: column; line-height: 1.1; }
+.guide-buttons .ready-size { font-size: 0.85rem; font-weight: 700; color: #7a5a3a; }
+.guide-buttons .btn.pill.act.big.primary .ready-size { color: #6a3a00; }
+.guide-why { margin: 0; padding: 0.2rem 0.6rem; text-align: center; font-weight: 700; color: var(--berry-d); font-size: 0.95rem; }
+.need-row.guide { min-height: 3.2rem; }
+/* what an animal eats and how much pen it needs, on its card in the shop */
+.shop-card .card-needs { display: inline-flex; align-items: center; gap: 0.3rem; font-size: 0.8rem; font-weight: 800; color: var(--wood-d); }
+.shop-card .card-needs img, .shop-card .card-needs svg.farm-art { width: 1.25rem !important; height: 1.25rem !important; }
+.shop-card .card-pen { display: inline-flex; align-items: center; gap: 0.1rem; }
+
+/* ---------- moving: the hint line in colour, the count, the hand that drags ---------- */
+.screen.farm .farm-modebar .mode-what.good { background: linear-gradient(#2c7d32, #1d4d20); border-color: #123314; color: #f2ffe9; }
+.screen.farm .farm-modebar .mode-what.warn { background: linear-gradient(var(--berry), var(--berry-d)); border-color: #6e150c; color: #fff; }
+.screen.farm .farm-modebar .mode-count { min-width: 1.6rem; height: 1.6rem; display: grid; place-items: center; border-radius: 999px; background: #fff3d2; color: var(--wood-d); font-weight: 900; }
+.screen.farm .farm-stage.dragging { cursor: grabbing; }
+.screen.farm .farm-stage.dragging .farm-canvas { cursor: grabbing; }
+.screen.farm .btn.pill.act.undo .icon { width: 1.4rem; height: 1.4rem; stroke-width: 3; }
+.screen.farm .btn.farm-zoom.fit .icon { width: 1.5rem; height: 1.5rem; stroke-width: 3; }
+/* everything a finger taps on the farm is at least 48 px high, on a phone too */
+.screen.farm .act-name, .screen.farm .btn.pill.act, .screen.farm .btn.mat-chip { min-height: 3rem; }
+@media (max-width: 40rem) {
+  .dialog.needs-panel, .dialog.pen-panel, .dialog.guide-panel { padding: 0.6rem; }
+  .need-row { gap: 0.4rem; padding: 0.3rem 0.4rem; }
+  .need-row .need-pic, .need-row svg.need-pic { width: 2.5rem !important; height: 2.5rem !important; }
+  .need-name { font-size: 1rem; }
+  .need-row .btn.pill.act.fix { padding: 0.3rem 0.7rem 0.3rem 0.5rem; }
+  .need-row .btn.pill.act.fix span { display: none; }
+  .need-row .btn.pill.act.fix .icon { width: 1.6rem; height: 1.6rem; }
+  .screen.farm .farm-actions { gap: 0.35rem; }
+  .screen.farm .btn.farm-zoom { width: 3rem; height: 3rem; }
+  .screen.farm .btn.pill.act { padding: 0.3rem 0.7rem 0.3rem 0.5rem; font-size: 0.95rem; }
+}
