@@ -71,14 +71,17 @@ export function joinQuestion(tier: number, rnd: Rnd, _level: Level): Question {
   let text: string;
   let spoken: string;
   let picture: string | null = null;
+  /** the word the picture stands for, when the thing to write is only a pair of letters (a rhino for "st": "renoster") */
+  let example: string | null = null;
   let lines: string[];
   if (step.kind === 'pair') {
     const candidates = PAIRS[l].filter((p) => wordsWithPair(l, p).length > 0);
     const fresh = candidates.filter((p) => !recent.items.includes(p));
     text = pick(fresh.length ? fresh : candidates, rnd);
-    const example = pick(wordsWithPair(l, text), rnd);
-    spoken = example[l];
-    picture = example.pic;
+    const w = pick(wordsWithPair(l, text), rnd);
+    spoken = w[l];
+    picture = w.pic;
+    example = w[l].toLowerCase();
     lines = [text];
   } else if (step.kind === 'word') {
     const pool = wordPool(l, step.min, step.max);
@@ -105,7 +108,9 @@ export function joinQuestion(tier: number, rnd: Rnd, _level: Level): Question {
     show(host) {
       const card = button('pic-card', () => void say(spoken), picture ? pic(picture) : icon('speaker'));
       card.dataset.word = text;
-      host.append(h('div', { class: 'wb-prompt' }, card, step.kind === 'sentence' ? null : h('span', { class: 'wb-letter', 'aria-hidden': 'true' }, text)));
+      const at = example ? example.indexOf(text) : -1;
+      const shown = example && at >= 0 ? h('span', { class: 'wb-example' }, example.slice(0, at), h('b', {}, text), example.slice(at + text.length)) : null;
+      host.append(h('div', { class: 'wb-prompt' }, card, step.kind === 'sentence' ? null : h('span', { class: 'wb-letter', 'aria-hidden': 'true' }, text), shown));
     },
     say: [t(ASK[step.mode]), spoken],
     sayEach: [spoken],
