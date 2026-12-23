@@ -561,17 +561,23 @@ class Scene {
     return out ? { ...q, d: out } : null;
   }
   lesson(id: string, af: string, en: string): Lesson {
-    const cut = this.steps.map((st) => st.map((p) => this.cut(p)).filter((p): p is Piece => p !== null)).filter((st) => st.length > 0);
-    // a step is a chunk a child can copy: more than 14 pieces are split in parts of about 12
-    const steps: Piece[][] = [];
-    // nothing is further away than the page (lines that run off the page end at its edge)
-    const edge = (d: string): string => d.replace(/-?\d*\.?\d+/g, (m) => (Number(m) > 399.9 ? '399.9' : m));
-    for (const st of cut.map((c) => c.map((p) => ({ ...p, d: edge(p.d), ...(p.clip ? { clip: edge(p.clip) } : {}) })))) {
-      const parts = st.length > 14 ? Math.ceil(st.length / 12) : 1;
-      const size = Math.ceil(st.length / parts);
-      for (let i = 0; i < st.length; i += size) steps.push(st.slice(i, i + size));
-    }
-    return { id, af, en, level: 4, size: 400, steps };
+    // The cutting is the slow part (seconds for all the scenes together, which froze the screen when the drawing code
+    // loaded): it is done the first time the picture's steps are asked for, that is when the picture is opened.
+    const build = (): Piece[][] => {
+      const cut = this.steps.map((st) => st.map((p) => this.cut(p)).filter((p): p is Piece => p !== null)).filter((st) => st.length > 0);
+      // a step is a chunk a child can copy: more than 14 pieces are split in parts of about 12
+      const steps: Piece[][] = [];
+      // nothing is further away than the page (lines that run off the page end at its edge)
+      const edge = (d: string): string => d.replace(/-?\d*\.?\d+/g, (m) => (Number(m) > 399.9 ? '399.9' : m));
+      for (const st of cut.map((c) => c.map((p) => ({ ...p, d: edge(p.d), ...(p.clip ? { clip: edge(p.clip) } : {}) })))) {
+        const parts = st.length > 14 ? Math.ceil(st.length / 12) : 1;
+        const size = Math.ceil(st.length / parts);
+        for (let i = 0; i < st.length; i += size) steps.push(st.slice(i, i + size));
+      }
+      return steps;
+    };
+    let steps: Piece[][] | null = null;
+    return { id, af, en, level: 4, size: 400, get steps() { return (steps ??= build()); } };
   }
 }
 

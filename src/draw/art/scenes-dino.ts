@@ -1063,8 +1063,13 @@ const cloudSet = (list: Array<[number, number, number, number]>): Piece[] => lis
 
 /** Pieces of a step that look alike (same thickness, same clip) become one piece; a step that still has too many pieces is split in two. */
 function pack(l: Lesson): Lesson {
+  // (packed when the picture is first opened, not when the drawing code loads)
+  let packed: Piece[][] | null = null;
+  return { ...l, get steps() { return (packed ??= packSteps(l.steps)); } };
+}
+function packSteps(from: Piece[][]): Piece[][] {
   const steps: Piece[][] = [];
-  for (const st of l.steps) {
+  for (const st of from) {
     const groups = new Map<string, Piece>();
     for (const p of st) {
       const key = `${p.w ?? 1}|${p.dot ? 1 : 0}|${p.clip ?? ''}`;
@@ -1075,6 +1080,6 @@ function pack(l: Lesson): Lesson {
     const list = [...groups.values()];
     for (let i = 0; i < list.length; i += 12) steps.push(list.slice(i, i + 12));
   }
-  return { ...l, steps };
+  return steps;
 }
 export const SCENES_DINO: Lesson[] = [sceneRexes, sceneStego, sceneTricera, scenePtero, sceneDragon, sceneHatch].map((f) => pack(f()));
