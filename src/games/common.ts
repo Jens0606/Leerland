@@ -135,7 +135,8 @@ export function showResults(host: HTMLElement, f: Finished, saved: RoundSaved, a
         stickerDefs(), stickerArt(saved.sticker.sticker, 'big'), h('strong', {}, ui(saved.sticker.upgraded ? 'stickerBetter' : 'stickerNew')))
     : null;
   const panel = h('div', { class: 'results', 'data-stars': f.stars },
-    h('h2', {}, t('youDidIt')),
+    // (nothing right at the first try: a kinder word, and the next level does not open yet)
+    h('h2', {}, f.firstTry === 0 && f.total > 0 ? ui('resultsTryAgain') : t('youDidIt')),
     extra ?? null,
     row,
     saved.newBest ? h('p', { class: 'new-best' }, t('newBest')) : null,
@@ -155,7 +156,7 @@ export function showResults(host: HTMLElement, f: Finished, saved: RoundSaved, a
     }
     if (!panel.isConnected) return;
     const count = t(f.stars === 3 ? 'stars3' : f.stars === 2 ? 'stars2' : 'stars1');
-    await say(saved.newBest ? [t('newBest'), count] : [oneOf('praise'), count]);
+    await say(saved.newBest ? [t('newBest'), count] : [oneOf(f.firstTry === 0 && f.total > 0 ? 'tryAgain' : 'praise'), count]);
     // The round is over and has been praised. If the play time for today ran
     // out meanwhile, this is the moment for "see you tomorrow".
     await wait(1200);
