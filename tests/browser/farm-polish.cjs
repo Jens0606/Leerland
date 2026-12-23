@@ -130,7 +130,7 @@ const section = (name) => console.log(`- ${name}`);
     check('the zoom is as it was', (await app.farm()).zoom === before && c.width > 0);
 
     section('the shop is a drawer');
-    await tool('shop').click();
+    await app.tapTool('shop');
     await page.waitForSelector('.shop-panel');
     await sleep(500);
     const d = await page.locator('.dialog.shop-panel').boundingBox();
@@ -190,7 +190,7 @@ const section = (name) => console.log(`- ${name}`);
     await gone();
 
     section('workers show their level as stars');
-    await tool('workers').click();
+    await app.tapTool('workers');
     await page.waitForSelector('.workers-panel');
     check('each worker has five stars, one lit', (await page.locator('.team-member[data-job="lumberjack"] .pip').count()) === 5 && (await page.locator('.team-member[data-job="lumberjack"] .pip.on').count()) === 1);
     check('and the upgrade button is still there', (await page.locator('.team-member [data-action="upgrade"]').count()) === 4);
@@ -200,7 +200,7 @@ const section = (name) => console.log(`- ${name}`);
 
     section('placing: round buttons floating over the dock, the picture does not jump');
     const canvas0 = await page.locator('.farm-canvas').boundingBox();
-    await tool('shop').click();
+    await app.tapTool('shop');
     await page.waitForSelector('.shop-panel');
     await page.locator('.tab[data-cat="plants"]').click();
     await page.locator('.shop-card[data-kind="field"]').click();
@@ -216,7 +216,12 @@ const section = (name) => console.log(`- ${name}`);
     await app.shot('placing');
     await page.locator('.mode-cancel').click();
     await sleep(200);
-    check('cancelling brings the dock and the signs back', (await tool('shop').isVisible()) && (await page.locator('.farm-pins').getAttribute('hidden')) === null);
+    check('cancelling brings the dock and the signs back, with the "build" row still out (the area remembers)', (await tool('shop').isVisible()) && (await app.farm()).drawer === 'build' && (await app.farm()).lastTool.build === 'shop' && (await page.locator('.farm-pins').getAttribute('hidden')) === null);
+    check('the row of tools stands above the bar and the picture kept its size', (await page.locator('.farm-drawer').boundingBox()).y + 2 < (await page.locator('.farm-tabs').boundingBox()).y && Math.abs((await page.locator('.farm-canvas').boundingBox()).height - canvas0.height) < 2);
+    await app.tapItem('field');
+    await sleep(200);
+    check('a tap on the farm folds the row again', (await app.farm()).drawer === null);
+    if (await page.locator('.seeds-panel').count()) await app.closePanel();
 
     section('the water chip leads to the jobs');
     await page.locator('.water-chip').click();

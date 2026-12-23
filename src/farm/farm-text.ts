@@ -45,4 +45,13 @@ export const FARM_UI = {
   farmWhyPen: P('Nie in ’n kampie nie', 'Not in a pen'),
   farmWhyFull: P('Te vol', 'Too full'),
   farmWhyFence: P('Die diere sal uitkom', 'The animals would get out'),
+  // the four areas of the dock, the store chip in the bar, and the folds that keep a card or a list short
+  farmTabBuild: P('Bou', 'Build'),
+  farmTabWork: P('Werk', 'Work'),
+  farmTabThings: P('Goed', 'Things'),
+  farmStashOpen: P('Wys die stoor', 'Show the store'),
+  farmPoints: P('Punte', 'Points'),
+  farmMore: P('Meer…', 'More…'),
+  farmLess: P('Minder', 'Less'),
+  farmComingLater: P('Kom later ({n})', 'Coming later ({n})'),
 } satisfies Record<string, Pair>;

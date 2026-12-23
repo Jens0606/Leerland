@@ -11,8 +11,8 @@ import { ISLANDS } from '../games/registry';
 import { sfx } from '../sfx';
 import { say } from '../voice/player';
 import { button, h, icon, pic, svg } from '../ui/dom';
-import { KIND_PIC, pay, power, totalHave, type PointKind } from '../wallet';
-import { dialog, speaker, topBar, walletBadge, type Dialog } from '../ui/common';
+import { KIND_PIC, POINT_KINDS, general, have, pay, power, totalHave, type PointKind } from '../wallet';
+import { dialog, speaker, topBar, type Dialog } from '../ui/common';
 import { art } from './art';
 import {
   CATEGORIES, CROPS, GROWING_PIC, UPGRADE_PIC, upgradePrice, GOOD, GOODS, KIND, KINDS, MAT, MATS, MEDALS, ORDERS_LEVEL, PLOT, RECIPES, WORKER, WORKER_TYPES, WORKS,
@@ -47,6 +47,15 @@ type Mode =
   | { type: 'multi'; step: 'pick' | 'drop' }
   | { type: 'pen'; a?: { x: number; y: number }; b?: { x: number; y: number } };
 
+/** The four areas of the dock: what builds, what works, what is kept, and the album. */
+type Tab = 'build' | 'work' | 'things' | 'album';
+const TABS: Array<{ id: Tab; pic: string; name: () => string }> = [
+  { id: 'build', pic: 'hammer-and-wrench', name: () => ui('farmTabBuild') },
+  { id: 'work', pic: 'construction-worker', name: () => ui('farmTabWork') },
+  { id: 'things', pic: 'basket', name: () => ui('farmTabThings') },
+  { id: 'album', pic: 'open-book', name: () => t('farmAlbum') },
+];
+
 const CAT_TITLE: Record<Category, SayKey> = { plants: 'catPlants', animals: 'catAnimals', buildings: 'catBuildings', fun: 'catFun' };
 const CAT_PIC: Record<Category, string> = { plants: 'seedling', animals: 'chicken', buildings: 'hut', fun: 'balloon' };
 
@@ -79,6 +88,9 @@ export async function farmScreen(): Promise<Screen> {
   ensureDaily(farm, today());
   fillOrders(farm, Math.random);
   let mode: Mode = { type: 'play' };
+  /** the area of the dock whose row of tools is open, and the tool each area used last */
+  let drawerTab: Tab | null = null;
+  const lastTool: Partial<Record<Tab, string>> = {};
   let open: Dialog | null = null;
   let disposed = false;
   let dirty = false;
@@ -112,6 +124,7 @@ export async function farmScreen(): Promise<Screen> {
     open?.close();
     open = null;
     syncCare();
+    setTimeout(pumpToasts, 250);
   };
 
   // ----- what happened while the farm was closed -----
@@ -124,7 +137,29 @@ export async function farmScreen(): Promise<Screen> {
   const levelChip = button('pill farm-chip level-chip', () => album());
   const waterChip = button('pill farm-chip water-chip', () => jobs());
   const starChip = h('span', { class: 'farm-stars' });
+  // the store chip: the four kinds of points and the materials are folded into it, and open under the bar on a tap
+  const stashChip = button('pill farm-chip stash-chip', () => toggleStash());
+  stashChip.dataset.action = 'stash';
+  stashChip.setAttribute('aria-label', ui('farmStashOpen'));
+  stashChip.setAttribute('aria-expanded', 'false');
+  const stash = h('div', { class: 'farm-stash', hidden: true });
   const mats = h('div', { class: 'farm-mats' });
+  let stashOpen = false;
+  function toggleStash(force?: boolean): void {
+    const want = force ?? !stashOpen;
+    if (want === stashOpen) return;
+    stashOpen = want;
+    // (the pocket hangs from the bottom of the bar, whatever height the bar has on this screen)
+    if (stashOpen) stash.style.top = `${Math.max(0, (el.querySelector('.topbar') as HTMLElement | null)?.offsetHeight ?? 0) - 6}px`;
+    stash.hidden = !stashOpen;
+    stashChip.classList.toggle('on', stashOpen);
+    stashChip.setAttribute('aria-expanded', String(stashOpen));
+    if (stashOpen) sfx('tap');
+  }
+  // (a tap anywhere else folds the pocket again)
+  document.addEventListener('pointerdown', (e) => {
+    if (stashOpen && !stash.contains(e.target as Node) && !stashChip.contains(e.target as Node)) toggleStash(false);
+  }, true);
   const canvas = h('canvas', { class: 'farm-canvas', 'aria-label': t('farmTitle') });
   const pinsLayer = h('div', { class: 'farm-pins' });
   const flyLayer = h('div', { class: 'farm-fly-layer' });
@@ -154,8 +189,8 @@ export async function farmScreen(): Promise<Screen> {
     stage.append(testBtn);
   }
   const el = h('main', { class: 'screen farm' },
-    topBar({ title: t('farmTitle'), say: t('farmTitle'), right: [levelChip, waterChip, starChip] }),
-    mats, stage, modeBar, tools, toasts, flyLayer,
+    topBar({ title: t('farmTitle'), say: t('farmTitle'), right: [levelChip, waterChip, starChip, stashChip] }),
+    stash, stage, modeBar, tools, toasts, flyLayer,
   );
 
   // ----- the picture -----
@@ -377,7 +412,7 @@ export async function farmScreen(): Promise<Screen> {
   function flyGain(item: Placed, gain: Gain): void {
     const from = itemScreen(item, 30);
     const n = Math.min(gain.count, 4);
-    for (let i = 0; i < n; i++) fly(flyLayer, GOOD.get(gain.good)!.pic, { x: from.x + (i - (n - 1) / 2) * 14, y: from.y }, tools.querySelector('[data-tool="store"]'), i * 90, i === 0 && gain.count > 1 ? `×${gain.count}` : undefined);
+    for (let i = 0; i < n; i++) fly(flyLayer, GOOD.get(gain.good)!.pic, { x: from.x + (i - (n - 1) / 2) * 14, y: from.y }, stashChip, i * 90, i === 0 && gain.count > 1 ? `×${gain.count}` : undefined);
     if (gain.xp > 0) fly(flyLayer, 'glowing-star', from, levelChip, 160);
   }
 
@@ -669,6 +704,8 @@ export async function farmScreen(): Promise<Screen> {
   const toastQueue: Array<{ box: HTMLElement; ms: number }> = [];
   function pumpToasts(): void {
     if (disposed || toasts.children.length || !toastQueue.length) return;
+    // a card that is open, or a thing in the hand with its hint line, comes first: the note waits for it
+    if (open || mode.type !== 'play') return;
     const { box, ms } = toastQueue.shift()!;
     toasts.append(box);
     const done = () => {
@@ -734,12 +771,29 @@ export async function farmScreen(): Promise<Screen> {
     levelChip.dataset.level = String(lv.level);
     waterChip.replaceChildren(pic('droplet'), h('span', { class: 'chip-text' }, String(farm.water)));
     waterChip.dataset.water = String(farm.water);
-    starChip.replaceChildren(walletBadge(p));
+    starChip.replaceChildren(h('span', { class: 'wallet', 'data-total-stars': general(p) },
+      h('span', { class: 'wallet-item general', 'data-kind': 'star', title: 'stars' }, h('span', { class: 'star on' }, '★'), String(Math.max(0, general(p))))));
     el.dataset.mode = mode.type;
     scene.stars = coins('building');
     scene.landPrice = plotCost(farm);
 
     const room = storeRoom(farm);
+    // the store chip itself: the basket, the wood (what most things cost), and a mark when a material has filled the store
+    const anyFull = MATS.some((m) => matCount(farm, m.id) >= room);
+    stashChip.replaceChildren(pic('basket'), h('span', { class: 'chip-text' }, h('span', { class: 'lv-word' }, `${t('farmStore')} `), h('span', { class: 'stash-wood' }, farmPic(MAT.get('wood')!.pic), String(matCount(farm, 'wood')))),
+      ...(anyFull ? [h('span', { class: 'badge full', 'aria-hidden': 'true' }, '!')] : []), h('span', { class: 'stash-caret', 'aria-hidden': 'true' }, '▾'));
+    stashChip.dataset.full = String(anyFull);
+    stashChip.classList.toggle('full', anyFull);
+    const points = h('div', { class: 'stash-row stash-points' }, h('span', { class: 'stash-label' }, ui('farmPoints')),
+      h('span', { class: 'wallet' }, ...POINT_KINDS.map((k) => h('span', { class: 'wallet-item', 'data-kind': k, 'data-have': Math.max(0, have(p, k)) }, pic(KIND_PIC[k], 'wallet-pic'), String(Math.max(0, have(p, k)))))));
+    const openStore = button('pill act primary stash-store', () => {
+      toggleStash(false);
+      void say(t('farmStore'));
+      storeRoomPanel();
+    }, pic('basket'), h('span', {}, t('farmStore')));
+    openStore.dataset.action = 'open-store';
+    stash.replaceChildren(points, h('div', { class: 'stash-row' }, h('span', { class: 'stash-label' }, t('farmMaterials')), mats), openStore);
+    if (mode.type !== 'play') toggleStash(false);
     mats.replaceChildren(
       ...MATS.filter((m) => m.id === 'wood' || m.id === 'stone' || m.id === 'clay' || matCount(farm, m.id) > 0 || has(farm, m.id === 'plank' ? 'sawmill' : 'kiln')).map((m) => {
         const b = button(`mat-chip ${matCount(farm, m.id) >= room ? 'full' : ''}`.trim(), () => {
@@ -813,36 +867,71 @@ export async function farmScreen(): Promise<Screen> {
       modeButtons.append(yes, cancelButton());
     }
 
-    // the buttons at the bottom
+    // the buttons at the bottom: four areas; a tap on one opens a row of its tools above the bar
     tools.hidden = mode.type !== 'play';
     tools.replaceChildren();
-    const tool = (id: string, picName: string, title: SayKey, onTap: () => void, badge = 0) => {
-      const b = button('farm-tool', () => {
-        void say(t(title));
+    if (mode.type !== 'play') toggleStash(false);
+    const drawer = h('div', { class: 'farm-drawer', hidden: true });
+    const tabRow = h('div', { class: 'farm-tabs' });
+    tools.append(drawer, tabRow);
+    const list: Record<Tab, Array<{ id: string; b: HTMLButtonElement; badge: number; run: () => void }>> = { build: [], work: [], things: [], album: [] };
+    const tool = (tab: Tab, id: string, picName: string, title: string, onTap: () => void, badge = 0, clip: string | null = title) => {
+      const run = () => {
+        lastTool[tab] = id;
+        if (clip) void say(clip);
         onTap();
-      }, pic(picName), h('span', { class: 'tool-name' }, t(title)), badge ? h('span', { class: 'badge' }, String(badge)) : null);
+      };
+      const b = button('farm-tool', run, pic(picName), h('span', { class: 'tool-name' }, title), badge ? h('span', { class: 'badge' }, String(badge)) : null);
       b.dataset.tool = id;
       b.dataset.badge = String(badge);
-      tools.append(b);
+      list[tab].push({ id, b, badge, run });
     };
-    tool('shop', 'shopping-cart', 'farmShop', () => shop('plants'));
-    tool('pen', 'house-with-garden', 'farmPen', () => startPen());
-    tool('move', 'raised-hand', 'farmMove', startMulti);
-    tool('workers', 'construction-worker', 'farmWorkers', workersPanel);
-    tool('jobs', 'clipboard', 'farmJobs', jobs, farm.jobs.filter((j) => j.done >= j.goal).length);
+    tool('build', 'shop', 'shopping-cart', t('farmShop'), () => shop('plants'));
+    tool('build', 'pen', 'house-with-garden', t('farmPen'), () => startPen());
+    tool('build', 'move', 'raised-hand', t('farmMove'), startMulti);
+    tool('work', 'workers', 'construction-worker', t('farmWorkers'), workersPanel);
+    tool('work', 'jobs', 'clipboard', t('farmJobs'), jobs, farm.jobs.filter((j) => j.done >= j.goal).length);
     {
       const left = taskRows(farm).filter((r) => !r.paid).length;
-      const b = button('farm-tool', () => dailyPanel(), pic('sun'), h('span', { class: 'tool-name' }, ui('farmDailyTool')), left ? h('span', { class: 'badge' }, String(left)) : null);
-      b.dataset.tool = 'daily';
-      b.dataset.badge = String(left);
-      b.setAttribute('aria-label', ui('farmDailyTitle'));
-      tools.append(b);
+      tool('work', 'daily', 'sun', ui('farmDailyTool'), () => dailyPanel(), left, null);
+      list.work[list.work.length - 1].b.setAttribute('aria-label', ui('farmDailyTitle'));
     }
-    if (lv.level >= ORDERS_LEVEL) tool('orders', 'package', 'farmOrders', orders, farm.orders.filter((o) => canDeliver(farm, o)).length);
-    if (has(farm, 'oven')) tool('kitchen', 'cooking', 'farmKitchen', kitchen, RECIPES.filter((r) => canCook(farm, r.id)).length);
-    if (lv.level >= MINE_LEVEL) tool('mine', 'hammer-and-pick', 'farmMine', () => void save().then(() => go('/mine')));
-    tool('store', 'basket', 'farmStore', storeRoomPanel);
-    tool('album', 'open-book', 'farmAlbum', album);
+    if (lv.level >= ORDERS_LEVEL) tool('work', 'orders', 'package', t('farmOrders'), orders, farm.orders.filter((o) => canDeliver(farm, o)).length);
+    tool('things', 'store', 'basket', t('farmStore'), storeRoomPanel);
+    if (has(farm, 'oven')) tool('things', 'kitchen', 'cooking', t('farmKitchen'), kitchen, RECIPES.filter((r) => canCook(farm, r.id)).length);
+    if (lv.level >= MINE_LEVEL) tool('things', 'mine', 'hammer-and-pick', t('farmMine'), () => void save().then(() => go('/mine')));
+    tool('album', 'album', 'open-book', t('farmAlbum'), album);
+    for (const tb of TABS) {
+      const items = list[tb.id];
+      const badge = items.reduce((n, it) => n + it.badge, 0);
+      const on = drawerTab === tb.id;
+      const b = button(`farm-tab tab-${tb.id} ${on ? 'on' : ''}`.trim(), () => {
+        // an area with one tool opens that tool at once; the others open (or fold) their row
+        if (items.length === 1) {
+          drawerTab = null;
+          bars();
+          items[0].run();
+          return;
+        }
+        drawerTab = on ? null : tb.id;
+        sfx('tap');
+        bars();
+      }, pic(tb.pic), h('span', { class: 'tool-name' }, tb.name()), badge ? h('span', { class: 'badge' }, String(badge)) : null);
+      b.dataset.tab = tb.id;
+      b.dataset.badge = String(badge);
+      b.dataset.tools = items.map((it) => it.id).join(' ');
+      b.setAttribute('aria-expanded', String(on));
+      tabRow.append(b);
+      if (on) {
+        drawer.hidden = false;
+        drawer.dataset.tab = tb.id;
+        for (const it of items) {
+          it.b.classList.toggle('last', lastTool[tb.id] === it.id);
+          drawer.append(it.b);
+        }
+      }
+    }
+    el.dataset.drawer = drawerTab ?? '';
     showActions();
     stepsBar();
     syncCare();
@@ -869,6 +958,7 @@ export async function farmScreen(): Promise<Screen> {
     touched = false;
     drag = null;
     bars();
+    setTimeout(pumpToasts, 250);
   }
 
   /** Picking up several things; given ids (a whole pen) it goes straight to choosing where. */
@@ -934,6 +1024,10 @@ export async function farmScreen(): Promise<Screen> {
     celebrate();
   }
 
+  /** "More…" on the bar stays open for the thing that is chosen (the bar is drawn again now and then) */
+  let moreOpen = false;
+  let moreFor = '';
+
   /** The little bar by the bottom of the picture: what is chosen, and what can be done with it. */
   function showActions(): void {
     actions.replaceChildren();
@@ -942,6 +1036,14 @@ export async function farmScreen(): Promise<Screen> {
     if (lastMove && Date.now() - lastMove.at > 30_000) lastMove = null;
     actions.hidden = (!sel && !lastMove) || mode.type !== 'play';
     if (mode.type !== 'play') return;
+    const sig = JSON.stringify(sel);
+    if (sig !== moreFor) {
+      moreFor = sig;
+      moreOpen = false;
+    }
+    // the pills that matter most stand in the bar; the others wait behind "More…" (one alone just shows)
+    const extra: HTMLElement[] = [];
+    const more = (b: HTMLElement) => extra.push(b);
     const penPill = (pen: Pen) => {
       const b = button('pill act', () => penCard(pen), pic('house-with-garden'), h('span', {}, ui('farmPenCard')));
       b.dataset.action = 'pen-card';
@@ -972,13 +1074,13 @@ export async function farmScreen(): Promise<Screen> {
         // a piece of fence: the pen it closes, and the whole pen to move together
         const pens = pensOf(farm, scene.now);
         const pen = pens.find((q) => fenceAround(farm, q).some((f) => f.id === item.id));
-        if (pen) actions.append(penPill(pen));
-        actions.append(togetherPill(wholePen(farm, item.id, scene.now)));
+        if (pen) more(penPill(pen));
+        more(togetherPill(wholePen(farm, item.id, scene.now)));
       }
       if (canStore(item, farm)) {
         const away = button('pill act', () => void putAway(item.id), pic('basket'), h('span', {}, t('farmPutAway')));
         away.dataset.action = 'put-away';
-        actions.append(away);
+        more(away);
       }
     } else if (sel?.type === 'pen') {
       const pen = penAt(pensOf(farm, scene.now), sel.x, sel.y);
@@ -1009,6 +1111,19 @@ export async function farmScreen(): Promise<Screen> {
       undo.dataset.action = 'undo';
       actions.append(undo);
     }
+    if (extra.length === 1 || (extra.length && moreOpen)) actions.append(...extra);
+    else if (extra.length) {
+      const b = button('pill act more', () => {
+        moreOpen = true;
+        sfx('tap');
+        showActions();
+      }, h('span', {}, ui('farmMore')));
+      b.dataset.action = 'more';
+      b.dataset.count = String(extra.length);
+      b.setAttribute('aria-expanded', 'false');
+      actions.append(b);
+    }
+    actions.dataset.more = extra.length > 1 ? (moreOpen ? 'open' : 'closed') : '';
   }
 
   // ----- what an animal needs, what a pen holds, and the ready pen for a new animal -----
@@ -1211,6 +1326,7 @@ export async function farmScreen(): Promise<Screen> {
   /** A pop-up whose title is a written word (clips = null: nothing is spoken). */
   function panelText(cls: string, title: string, clips: string | string[] | null, ...content: Array<Node | null>): Dialog {
     close();
+    toggleStash(false);
     const x = button('round panel-close', close, icon('close'));
     x.dataset.action = 'close';
     x.setAttribute('aria-label', lang() === 'af' ? 'Maak toe' : 'Close');
@@ -1219,9 +1335,19 @@ export async function farmScreen(): Promise<Screen> {
     syncCare();
     // a tap beside the card closes it (not the click of the very tap that opened it, which lands on the overlay a moment later)
     const openedAt = performance.now();
+    const box = open.el;
     open.el.addEventListener('click', (e) => {
       if (e.target === open?.el && performance.now() - openedAt > 400) close();
     });
+    // The click that a finger's tap makes comes after the tap has opened the card, and the browser gives it to whatever is under the finger
+    // now: a button of the new card. A click of a finger that never went down on the card, in the card's first moment, is not the child's.
+    let fingerIn = false;
+    box.addEventListener('pointerdown', () => {
+      fingerIn = true;
+    }, true);
+    box.addEventListener('click', (e) => {
+      if (!fingerIn && e.target !== box && e.detail !== 0 && (e as PointerEvent).pointerType === 'touch' && performance.now() - openedAt < 600) e.stopPropagation();
+    }, true);
     return open;
   }
 
@@ -1241,12 +1367,14 @@ export async function farmScreen(): Promise<Screen> {
     return row;
   }
 
-  function seeds(item: Placed): void {
+  function seeds(item: Placed, showLater = false): void {
     const grid = h('div', { class: 'card-grid seeds' });
     const level = farmLevel(farm);
+    const later = CROPS.filter((c) => c.level > level).length;
     for (const crop of CROPS) {
       const good = GOOD.get(crop.id)!;
       const locked = crop.level > level;
+      if (locked && !showLater) continue;
       const card = button(`shop-card ${locked ? 'level' : 'ok'}`, () => {
         if (locked) {
           void say([nameOf(good), t('farmLater')]);
@@ -1265,8 +1393,20 @@ export async function farmScreen(): Promise<Screen> {
       card.dataset.check = locked ? 'level' : 'ok';
       grid.append(card);
     }
+    if (later && !showLater) grid.append(laterFold(later, () => seeds(item, true)));
     panel('seeds-panel', 'farmWhatPlant', t('farmWhatPlant'), grid);
     void say(t('farmWhatPlant'));
+  }
+
+  /** One wide card that stands for the things of later levels; a tap unfolds them in place. */
+  function laterFold(n: number, unfold: () => void): HTMLButtonElement {
+    const b = button('shop-card later-fold', () => {
+      sfx('tap');
+      unfold();
+    }, pic('locked'), h('span', { class: 'shop-name' }, ui('farmComingLater', { n })));
+    b.dataset.action = 'later';
+    b.dataset.count = String(n);
+    return b;
   }
 
   function priceTag(k: Kind): HTMLElement {
@@ -1475,7 +1615,7 @@ export async function farmScreen(): Promise<Screen> {
     else startPlacing(k, 'shop');
   }
 
-  function shop(cat: Category): void {
+  function shop(cat: Category, showLater = false): void {
     const tabs = h('div', { class: 'tabs' });
     for (const c of CATEGORIES) {
       const tab = button(`tab ${c === cat ? 'on' : ''}`.trim(), () => {
@@ -1494,7 +1634,10 @@ export async function farmScreen(): Promise<Screen> {
       card.dataset.stored = id;
       grid.append(card);
     }
+    const level = farmLevel(farm);
+    const later = shopList(cat).filter((k) => k.level > level).length;
     for (const k of shopList(cat)) {
+      if (k.level > level && !showLater) continue;
       const mine = count(farm, k.id);
       // an animal's card says in small what it eats and how much pen it needs
       const needs = k.eats ? h('span', { class: 'card-needs' }, pic(GOOD.get(k.eats)!.pic), k.size ? h('span', { class: 'card-pen' }, farmPic('art:fence'), String(tilesFor(k.size))) : null) : null;
@@ -1513,8 +1656,10 @@ export async function farmScreen(): Promise<Screen> {
       }
       grid.append(card);
     }
+    if (later && !showLater) grid.append(laterFold(later, () => shop(cat, true)));
     const d = panel('shop-panel', 'farmShop', [t('farmShop'), t(CAT_TITLE[cat])], tabs, grid);
     (d.el.firstElementChild as HTMLElement).dataset.cat = cat;
+    (d.el.firstElementChild as HTMLElement).dataset.later = String(later && !showLater ? later : 0);
   }
 
   function houseDialog(): void {
@@ -1847,15 +1992,25 @@ export async function farmScreen(): Promise<Screen> {
     void say(t('farmJobsHint'), { after: true });
   }
 
-  function album(): void {
+  function album(page: Category | 'medals' = 'plants'): void {
     const lv = levelOf(farm.xp);
     const got = Object.keys(farm.owned).length;
+    const tabs = h('div', { class: 'tabs album-tabs' });
+    for (const c of [...CATEGORIES, 'medals' as const]) {
+      const tab = button(`tab ${c === page ? 'on' : ''}`.trim(), () => {
+        if (c !== page) album(c);
+      }, c === 'medals' ? pic('sports-medal') : pic(CAT_PIC[c]), h('span', { class: 'tab-name' }, c === 'medals' ? t('farmMedals') : t(CAT_TITLE[c])));
+      tab.dataset.page = c;
+      tab.setAttribute('aria-label', c === 'medals' ? t('farmMedals') : t(CAT_TITLE[c]));
+      tabs.append(tab);
+    }
     const head = h('div', { class: 'album-head' },
       h('span', { class: 'album-level' }, pic('glowing-star'), `${t('farmLevel')} ${lv.level}`),
       h('span', { class: 'xp-bar wide' }, h('span', { class: 'xp-fill', style: `width:${lv.need ? Math.round((100 * lv.into) / lv.need) : 100}%` })),
       h('span', { class: 'album-count', 'data-got': got, 'data-all': KINDS.length }, `${got} / ${KINDS.length}`));
     const grid = h('div', { class: 'album-grid' });
     for (const k of [...KINDS].sort((a, b) => a.level - b.level)) {
+      if (page === 'medals' || k.cat !== page) continue;
       const mine = Boolean(farm.owned[k.id]);
       const cell = button(`album-cell ${mine ? 'got' : 'not'}`, () => void say(mine ? nameOf(k) : [nameOf(k), t('farmLater')]), farmPic(k.pic), mine ? (count(farm, k.id) > 1 ? h('span', { class: 'cell-count' }, `×${count(farm, k.id)}`) : null) : h('span', { class: 'cell-level' }, String(k.level)));
       cell.dataset.kind = k.id;
@@ -1866,7 +2021,8 @@ export async function farmScreen(): Promise<Screen> {
     for (const m of MEDALS) {
       medals.append(h('span', { class: `medal ${won.has(m.id) ? 'won' : ''}`.trim(), 'data-medal': m.id, title: `${Math.min(statOf(farm, m.stat), m.goal)} / ${m.goal}` }, pic(m.pic), h('span', { class: 'medal-goal' }, String(m.goal))));
     }
-    panel('album-panel', 'farmAlbum', t('farmAlbum'), head, h('div', { class: 'album-body' }, grid, h('h3', { class: 'medal-title' }, t('farmMedals')), medals));
+    const d = panel('album-panel', 'farmAlbum', t('farmAlbum'), head, tabs, h('div', { class: 'album-body' }, page === 'medals' ? medals : grid));
+    (d.el.firstElementChild as HTMLElement).dataset.page = page;
   }
 
   // ----- what a tap does -----
@@ -2063,6 +2219,12 @@ export async function farmScreen(): Promise<Screen> {
     }
     if (mode.type === 'pen') return;
     sfx('tap');
+    if (drawerTab) {
+      drawerTab = null;
+      el.dataset.drawer = '';
+      tools.querySelector('.farm-drawer')?.setAttribute('hidden', '');
+      tools.querySelectorAll('.farm-tab.on').forEach((b) => b.classList.remove('on'));
+    }
     switch (hitAt.type) {
       case 'item': {
         const item = farm.items.find((i) => i.id === hitAt.id);
@@ -2516,6 +2678,9 @@ export async function farmScreen(): Promise<Screen> {
     flights: { ...flights },
     steps: stepsOf(farm).map((st) => ({ id: st.id, done: st.done })),
     stepsShown: !steps.hidden,
+    drawer: drawerTab,
+    lastTool: { ...lastTool },
+    stashOpen,
   });
   /** For the automatic tests: where a tile is on the screen (page pixels), and a way to let time pass faster. */
   hook().farmApi = {
