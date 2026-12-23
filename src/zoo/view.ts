@@ -1842,11 +1842,13 @@ export async function zooScreen(): Promise<Screen> {
     const sellText = `${t(a.baby ? 'zooSendBaby' : 'zooSend')} +${money(sellValue(a))}`;
     const sell = button('pill act danger', () => {
       if (!sellArm || sellArm.id !== a.id || Date.now() - sellArm.at > 4000) {
-        sellArm = { id: a.id, at: Date.now() };
+        const mine = { id: a.id, at: Date.now() };
+        sellArm = mine;
         sell.classList.add('armed');
         sell.dataset.confirm = '1';
         sell.replaceChildren(pic('warning'), h('span', {}, ui('ndSellSure', { name: a.name ?? spName(sp) })));
-        setTimeout(() => { if (sell.isConnected && sellArm?.id === a.id) { sellArm = null; sell.classList.remove('armed'); delete sell.dataset.confirm; sell.replaceChildren(pic('package'), h('span', {}, sellText)); } }, 4000);
+        // (only this arming's own timer puts the button back: a late one must not undo a newer tap)
+        setTimeout(() => { if (sell.isConnected && sellArm === mine) { sellArm = null; sell.classList.remove('armed'); delete sell.dataset.confirm; sell.replaceChildren(pic('package'), h('span', {}, sellText)); } }, 4000);
         return;
       }
       sellArm = null;
