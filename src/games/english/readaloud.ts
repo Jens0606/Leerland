@@ -10,7 +10,7 @@
 import type { Screen } from '../../app';
 import { replace } from '../../app';
 import { passageFor, wordClip, type Passage } from '../../content/readaloud';
-import { t, ui } from '../../i18n';
+import { lang, t, ui, type Lang } from '../../i18n';
 import type { TierBands } from '../../levels';
 import { hook as testHook } from '../../hook';
 import { sfx } from '../../sfx';
@@ -19,6 +19,7 @@ import * as speech from '../../speech';
 import { backButton, speaker } from '../../ui/common';
 import { button, h, pic, wait } from '../../ui/dom';
 import { inLang, say, stopVoice } from '../../voice/player';
+import { islandOfGame } from '../registry';
 import { Recent } from '../recent';
 import type { AnswerCtl, CustomView, Question, QuizSpec, Rnd } from '../quiz';
 import { quizScreen } from '../quiz';
@@ -30,6 +31,9 @@ const CHOICE_KEY = 'leerland-listen';
 
 /** How this round listens (decided when the game is opened). */
 let listening: { mode: 'device' | 'fallback'; tag?: string; offered: boolean } = { mode: 'fallback', offered: false };
+/** The language of the text: English on English Island; on the reading island the child's own (the tablet listens in English only). */
+let readLang: Lang = 'en';
+export const readingLanguage = (): Lang => (islandOfGame('readaloud') === 'english' ? 'en' : lang());
 
 /** The pause between one word lighting up and the next, while the voice reads. */
 const WORD_MS = 280;
@@ -41,11 +45,12 @@ const MAX_AGAIN = 3;
 const recent = new Recent(8);
 
 function readQuestion(tier: number, rnd: Rnd): Question {
-  const passage = passageFor(tier, rnd, recent.items);
+  const l = readLang;
+  const passage = passageFor(tier, rnd, recent.items, l);
   recent.add(passage.text);
   const words = splitWords(passage.text);
   const device = listening.mode === 'device';
-  const clips = passage.pieces.map((p) => inLang('en', passage.kind === 'sentence' || passage.kind === 'paragraph' ? p : wordClip(p)));
+  const clips = passage.pieces.map((p) => inLang(l, l === 'af' || passage.kind === 'sentence' || passage.kind === 'paragraph' ? p : wordClip(p)));
   let line: HTMLElement;
   const spans: HTMLButtonElement[] = [];
 
@@ -85,7 +90,8 @@ function readQuestion(tier: number, rnd: Rnd): Question {
     if (device) status.textContent = '';
 
     // the child can touch any word to hear it
-    spans.forEach((s) => s.addEventListener('click', () => { if (phase !== 'listening') void say([inLang('en', wordClip(s.textContent ?? ''))]); }));
+    // a touched word is said on its own (in Afrikaans the voice has the whole line, not every word of it: the line is said)
+    spans.forEach((s) => s.addEventListener('click', () => { if (phase !== 'listening') void say(l === 'en' ? [inLang('en', wordClip(s.textContent ?? ''))] : clips); }));
 
     // ---- listening on the tablet
     const onEvent = (e: speech.SpeechEvent) => {
@@ -254,7 +260,7 @@ function readQuestion(tier: number, rnd: Rnd): Question {
 
   return {
     show(host) {
-      line = h('p', { class: `read-line read-${passage.kind}`, lang: 'en' });
+      line = h('p', { class: `read-line read-${passage.kind}`, lang: l });
       words.forEach((w, i) => {
         const s = h('button', { class: 'rword', type: 'button', 'data-w': i }, w);
         spans.push(s);
@@ -275,7 +281,8 @@ function readQuestion(tier: number, rnd: Rnd): Question {
   };
 }
 
-export const readAloudQuiz: QuizSpec = { game: 'readaloud', bands: READALOUD_BANDS, untimed: true, make: (tier, rnd) => readQuestion(tier, rnd) };
+// Reading that nobody listened to ("I read it" without a microphone) is taken on trust, but cannot earn the third star.
+export const readAloudQuiz: QuizSpec = { game: 'readaloud', bands: READALOUD_BANDS, untimed: true, starCap: () => (listening.mode === 'device' ? 3 : 2), make: (tier, rnd) => readQuestion(tier, rnd) };
 
 /** What a parent is told before Android asks about the microphone. */
 function explainScreen(): Screen {
@@ -311,7 +318,8 @@ function choiceOff(): boolean {
 
 /** Opens the game: with listening if the tablet can, after the parent has been told what it means. */
 export async function openReadAloud(): Promise<Screen> {
-  const avail = await speech.isAvailable('en');
+  readLang = readingLanguage();
+  const avail: speech.Availability = readLang === 'en' ? await speech.isAvailable('en') : { ok: false, needsPermission: false };
   if (avail.ok && !choiceOff()) {
     if (avail.needsPermission) return explainScreen();
     listening = { mode: 'device', tag: avail.tag, offered: false };
@@ -320,8 +328,8 @@ export async function openReadAloud(): Promise<Screen> {
   }
   const screen = await quizScreen(readAloudQuiz);
   if (listening.mode === 'fallback') {
-    const reason = avail.ok ? 'chosen' : avail.reason ?? 'no-plugin';
-    testHook().readMode = { mode: 'fallback', reason };
+    const reason = readLang !== 'en' ? 'language' : avail.ok ? 'chosen' : avail.reason ?? 'no-plugin';
+    testHook().readMode = { mode: 'fallback', reason, lang: readLang };
     // a tablet that could listen but was told not to: a parent can change their mind
     if (avail.ok && choiceOff()) {
       const again = button('mic-again', () => {
@@ -333,7 +341,7 @@ export async function openReadAloud(): Promise<Screen> {
     }
     // listening was not possible although a speech recogniser exists: say why, for the parent
     if (!avail.ok && (avail.reason === 'no-pack' || avail.reason === 'old-android')) screen.el.append(h('p', { class: 'mic-note' }, ui('micNoPack')));
-  } else testHook().readMode = { mode: 'device', tag: listening.tag };
+  } else testHook().readMode = { mode: 'device', tag: listening.tag, lang: readLang };
   const dispose = screen.dispose;
   return {
     el: screen.el,
