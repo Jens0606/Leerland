@@ -1217,8 +1217,10 @@ export async function farmScreen(): Promise<Screen> {
     const head = h('header', { class: 'panel-head' }, h('h2', {}, title), clips ? speaker(() => clips) : null, x);
     open = dialog(`farm-panel ${cls}`, head, ...content);
     syncCare();
+    // a tap beside the card closes it (not the click of the very tap that opened it, which lands on the overlay a moment later)
+    const openedAt = performance.now();
     open.el.addEventListener('click', (e) => {
-      if (e.target === open?.el) close();
+      if (e.target === open?.el && performance.now() - openedAt > 400) close();
     });
     return open;
   }

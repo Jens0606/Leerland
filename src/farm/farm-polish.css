@@ -425,4 +425,9 @@
   .need-row { min-height: 3rem; padding: 0.2rem 0.4rem; }
   .need-rows { gap: 0.35rem; padding: 0.1rem 0.1rem 0.3rem; }
   .need-more .btn.pill.act { min-height: 3rem; padding: 0.2rem 0.7rem 0.2rem 0.5rem; }
+  .need-row.guide { min-height: 2.5rem; padding: 0.15rem 0.4rem; }
+  .need-row.guide .need-pic, .need-row.guide svg.need-pic { width: 2.1rem !important; height: 2.1rem !important; }
+  .guide-buttons { gap: 0.35rem; }
+  .guide-buttons .btn.pill.act.big { min-height: 3rem; padding: 0.25rem 0.7rem; font-size: 0.95rem; }
+  .guide-buttons .btn.pill.act.big > img, .guide-buttons .btn.pill.act.big > svg.farm-art { width: 1.9rem !important; height: 1.9rem !important; }
 }
