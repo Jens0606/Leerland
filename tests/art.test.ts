@@ -29,13 +29,16 @@ function pathProblem(d: string): string | null {
 }
 
 describe('the detailed pictures', () => {
-  it('are many, in themes, each with an id of its own', () => {
-    expect(ARTS.length).toBeGreaterThanOrEqual(40);
+  // (the first test that asks for the steps builds every picture: the whole catalogue, which takes a while)
+  it('are built only when they are opened, under the name they were listed with', () => {
     // most pictures are built only when they are opened (lazy.ts): their names are known from the start, and the
     // name a picture is built with must be the name it was listed under (the getter throws otherwise)
     const lazy = ARTS.filter((l) => Object.getOwnPropertyDescriptor(l, 'steps')?.get);
     expect(lazy.length).toBeGreaterThanOrEqual(120);
     for (const l of lazy) expect(l.steps.length, l.id).toBeGreaterThan(0);
+  }, 300000);
+  it('are many, in themes, each with an id of its own', () => {
+    expect(ARTS.length).toBeGreaterThanOrEqual(40);
     expect(new Set(ARTS.map((l) => l.id)).size).toBe(ARTS.length);
     for (const t of THEMES) expect(t.items.length, t.id).toBeGreaterThanOrEqual(4);
     for (const l of ARTS) {
