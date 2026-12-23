@@ -26,7 +26,7 @@ import {
   canUpgrade, groupCorner, growing, movable, moveGroup, wholePen, minutesLeft, priceOf, shopList, statOf, store, storeRoom, thirst, tractor, unlockedAt, unstore, upgrade, upgradeHouse, water, type Farm, type Gain, type Job, type Placed,
 } from './logic';
 import { penAt, planRing, pensOf, roomOf, type Pen } from './pens';
-import { fenceAround, needsOf, penOf, readyPenOffer, sourceOf, tilesFor, worstOf, type Need, type ReadyOffer } from './needs';
+import { canMove, fenceAround, needsOf, penOf, readyPenOffer, sourceOf, tilesFor, whyNot, worstOf, type Need, type ReadyOffer, type WhyNot } from './needs';
 import { pick, render, type Fx, type Hit, type Mover, type SceneState, type Sel } from './scene';
 import { loadFarm, playContext, saveFarm } from './store';
 import { catchUp, newRun, stepWorker, wander, STROKE, type Run } from './workers';
@@ -56,6 +56,8 @@ export function farmPic(name: string, cls = ''): Element {
 }
 
 const nameOf = (x: { name: Record<'af' | 'en', string> }) => x.name[lang()];
+/** A name as a label starts with a capital (the voice says it as it is). */
+const cap = (s: string): string => s.charAt(0).toUpperCase() + s.slice(1);
 const goodName = (id: string) => nameOf(GOOD.get(id)!);
 
 export async function farmScreen(): Promise<Screen> {
@@ -431,9 +433,8 @@ export async function farmScreen(): Promise<Screen> {
     dirty = true;
     // (it only shows, and does not take taps: the picture below stays free; the "today" button opens the full card)
     const box = h('div', { class: 'daily-toast', 'data-toast': 'daily' }, h('strong', {}, ui('farmDailyTitle')), dailyBody(true));
-    toasts.append(box);
     dailyBox = box;
-    setTimeout(() => box.remove(), 7000);
+    queueToast(box, 7000);
   }
 
   // ----- hands-on care: the watering can, the brush, food from a sign, a hold to pet -----
@@ -664,12 +665,32 @@ export async function farmScreen(): Promise<Screen> {
   const floatItem = (item: Placed, text?: string, picName?: string) => floatAt(item.x, item.y, text, picName);
   const gained = (item: Placed, gain: Gain) => floatItem(item, `+${gain.count}`, GOOD.get(gain.good)!.pic);
 
+  /** The little notes come one at a time (a level, a medal, the tasks of the day): the next shows when the one before has gone. */
+  const toastQueue: Array<{ box: HTMLElement; ms: number }> = [];
+  function pumpToasts(): void {
+    if (disposed || toasts.children.length || !toastQueue.length) return;
+    const { box, ms } = toastQueue.shift()!;
+    toasts.append(box);
+    const done = () => {
+      box.remove();
+      setTimeout(pumpToasts, 250);
+    };
+    box.addEventListener('click', done);
+    setTimeout(done, ms);
+  }
+  function queueToast(box: HTMLElement, ms: number): void {
+    toastQueue.push({ box, ms });
+    pumpToasts();
+  }
+  // (a note that is taken away by anything else, a test included, lets the next one come too)
+  if (typeof MutationObserver === 'function') new MutationObserver(() => {
+    if (!toasts.children.length && toastQueue.length) setTimeout(pumpToasts, 250);
+  }).observe(toasts, { childList: true });
+
   function toast(cls: string, ...content: Array<Node | string | null>): void {
     const box = h('button', { class: `farm-toast ${cls}`, type: 'button' });
     for (const c of content) if (c) box.append(c);
-    box.addEventListener('click', () => box.remove());
-    toasts.append(box);
-    setTimeout(() => box.remove(), 6000);
+    queueToast(box, 6000);
   }
 
   /** A new level or a new medal is shown and said, once. */
@@ -736,26 +757,30 @@ export async function farmScreen(): Promise<Screen> {
     // the bar for placing and drawing a pen
     modeBar.hidden = mode.type === 'play';
     modeBar.replaceChildren();
+    const modeTop = h('div', { class: 'mode-row top' });
+    const modeButtons = h('div', { class: 'mode-row buttons' });
+    if (mode.type !== 'play') modeBar.append(modeTop, modeButtons);
     if (mode.type === 'place') {
       const k = mode.kind;
       const ok = Boolean(scene.ghost?.ok);
       // one line says what to do next: where to tap, that it does not fit here, or that the tick is waiting
       const state = !ok ? 'nofit' : touched ? 'tick' : 'where';
-      const hint = state === 'nofit' ? (touched ? ui('farmHintNoFit') : k.size ? t('farmNeedPen') : t('farmWhere')) : state === 'tick' ? ui('farmHintTick') : t('farmWhere');
-      modeBar.append(h('span', { class: `mode-what ${state === 'nofit' && touched ? 'warn' : state === 'tick' ? 'good' : ''}`.trim(), 'data-hint': state }, farmPic(k.pic), h('span', {}, hint)));
-      if (mode.from === 'shop') modeBar.append(costRow(k.cost, priceOf(farm, k), kindOf(k)));
+      const why = !ok && scene.ghost ? whyNot(farm, k, scene.ghost.x, scene.ghost.y, mode.id, scene.now) : null;
+      const hint = state === 'nofit' ? (touched ? `${whyText(why)}. ${ui('farmHintNoFit')}` : k.size ? t('farmNeedPen') : t('farmWhere')) : state === 'tick' ? ui('farmHintTick') : t('farmWhere');
+      modeTop.append(h('span', { class: `mode-what ${state === 'nofit' && touched ? 'warn' : state === 'tick' ? 'good' : ''}`.trim(), 'data-hint': state, 'data-why': why ?? '' }, farmPic(k.pic), h('span', {}, hint)));
+      if (mode.from === 'shop') modeTop.append(costRow(k.cost, priceOf(farm, k), kindOf(k)));
       const yes = button(`round primary mode-done ${ok ? '' : 'dim'}`.trim(), () => void commitPlace(), icon('check'));
       yes.dataset.action = 'mode-done';
       yes.dataset.ok = String(ok);
       yes.setAttribute('aria-label', 'OK');
-      modeBar.append(yes, cancelButton());
+      modeButtons.append(yes, cancelButton());
     } else if (mode.type === 'multi') {
       const g = scene.group!;
       const count = g.ids.size;
       const ready = mode.step === 'pick' ? count > 0 : g.ok === true;
       const state = mode.step === 'pick' ? (count ? 'more' : 'pick') : !touched ? 'where' : g.ok ? 'tick' : 'nofit';
       const hint = state === 'pick' ? t('farmMoveMany') : state === 'more' ? ui('farmHintMore') : state === 'where' ? t('farmWhere') : state === 'tick' ? ui('farmHintTick') : ui('farmHintNoFit');
-      modeBar.append(h('span', { class: `mode-what ${state === 'nofit' ? 'warn' : state === 'tick' ? 'good' : ''}`.trim(), 'data-hint': state }, pic('raised-hand'), mode.step === 'pick' ? h('b', { class: 'mode-count' }, String(count)) : null, h('span', {}, hint)));
+      modeTop.append(h('span', { class: `mode-what ${state === 'nofit' ? 'warn' : state === 'tick' ? 'good' : ''}`.trim(), 'data-hint': state }, pic('raised-hand'), mode.step === 'pick' ? h('b', { class: 'mode-count' }, String(count)) : null, h('span', {}, hint)));
       if (mode.step === 'pick') {
         const pen = button(`pill act whole-pen ${count ? '' : 'dim'}`.trim(), () => {
           const first = [...g.ids][0];
@@ -765,27 +790,27 @@ export async function farmScreen(): Promise<Screen> {
           bars();
         }, pic('house-with-garden'), h('span', {}, t('farmWholePen')));
         pen.dataset.action = 'whole-pen';
-        modeBar.append(pen);
+        modeButtons.append(pen);
       }
       const yes = button(`round primary mode-done ${ready ? '' : 'dim'}`.trim(), () => void commitMulti(), icon('check'));
       yes.dataset.action = 'mode-done';
       yes.dataset.ok = String(ready);
       yes.setAttribute('aria-label', 'OK');
-      modeBar.append(yes, cancelButton());
+      modeButtons.append(yes, cancelButton());
     } else if (mode.type === 'pen') {
       const plan = mode.a && mode.b ? planRing(farm, mode.a.x, mode.a.y, mode.b.x, mode.b.y, scene.now) : null;
-      modeBar.append(h('span', { class: 'mode-what' }, pic('house-with-garden'), h('span', {}, plan?.why === 'small' ? t('farmPenSmall') : plan && !plan.ok ? t('farmPenBlocked') : t('farmPenHint'))));
+      modeTop.append(h('span', { class: 'mode-what' }, pic('house-with-garden'), h('span', {}, plan?.why === 'small' ? t('farmPenSmall') : plan && !plan.ok ? t('farmPenBlocked') : t('farmPenHint'))));
       let ok = false;
       if (plan?.ok && plan.pieces.length) {
         const cost = penCost(farm, plan.pieces, coins('animal'));
         ok = cost.check === 'ok';
-        modeBar.append(costRow({ wood: cost.wood }, cost.stars, 'animal'));
+        modeTop.append(costRow({ wood: cost.wood }, cost.stars, 'animal'));
       }
       const yes = button(`round primary mode-done ${ok ? '' : 'dim'}`.trim(), () => void commitPen(), icon('check'));
       yes.dataset.action = 'mode-done';
       yes.dataset.ok = String(ok);
       yes.setAttribute('aria-label', 'OK');
-      modeBar.append(yes, cancelButton());
+      modeButtons.append(yes, cancelButton());
     }
 
     // the buttons at the bottom
@@ -821,6 +846,11 @@ export async function farmScreen(): Promise<Screen> {
     showActions();
     stepsBar();
     syncCare();
+  }
+
+  /** Why a thing cannot stand where the ghost is, in one line. */
+  function whyText(why: WhyNot | null): string {
+    return why === 'land' ? ui('farmWhyLand') : why === 'pen' ? ui('farmWhyPen') : why === 'full' ? ui('farmWhyFull') : why === 'fence' ? ui('farmWhyFence') : ui('farmWhyThing');
   }
 
   function cancelButton(): HTMLButtonElement {
@@ -926,7 +956,7 @@ export async function farmScreen(): Promise<Screen> {
       const item = farm.items.find((i) => i.id === sel.id);
       if (!item) return;
       const k = kind(item.kind);
-      actions.append(button('act-name', () => void say(k.note ? [nameOf(k), t(k.note)] : nameOf(k)), farmPic(k.pic), h('span', {}, nameOf(k))));
+      actions.append(button('act-name', () => void say(k.note ? [nameOf(k), t(k.note)] : nameOf(k)), farmPic(k.pic), h('span', {}, cap(nameOf(k)))));
       if (k.eats) {
         // an animal: its checklist, with a dot in the colour of what it still needs
         const worst = worstOf(needsOf(farm, item, scene.now));
@@ -971,7 +1001,7 @@ export async function farmScreen(): Promise<Screen> {
       const wt = WORKER.get(w.job)!;
       const run = scene.runs.get(w.id);
       const status = run?.reason === 'full' ? t('farmWorkerFull') : run?.reason === 'dry' ? t('farmWorkerDry') : run?.reason === 'nothing' ? t('farmWorkerNothing') : '';
-      actions.append(button('act-name', () => void say(nameOf(wt)), pic(wt.pic), h('span', {}, nameOf(wt))));
+      actions.append(button('act-name', () => void say(nameOf(wt)), pic(wt.pic), h('span', {}, cap(nameOf(wt)))));
       if (status) actions.append(h('span', { class: 'act-status' }, status));
     }
     if (lastMove) {
@@ -993,7 +1023,7 @@ export async function farmScreen(): Promise<Screen> {
   /** Where a good comes from, as a small picture: the field, the tree or the animal. */
   function sourcePic(good: string): Element {
     const src = sourceOf(good);
-    return src.kind === 'crop' ? farmPic('art:field') : farmPic(src.by?.pic ?? 'seedling');
+    return src.kind === 'crop' ? pic('seedling') : farmPic(src.by?.pic ?? 'seedling');
   }
 
   /** Does what the "fix it" button of a need says, in this pen, with this animal. */
@@ -1049,7 +1079,7 @@ export async function farmScreen(): Promise<Screen> {
     const k = kind(item.kind);
     const list = needsOf(farm, item, scene.now);
     const rows = h('div', { class: 'need-rows' }, ...list.map((n) => needRow(item, n)));
-    const head = h('div', { class: 'need-head' }, farmPic(k.pic, 'need-animal'), h('span', { class: 'need-who' }, nameOf(k)), stateMark(worstOf(list)));
+    const head = h('div', { class: 'need-head' }, farmPic(k.pic, 'need-animal'), h('span', { class: 'need-who' }, cap(nameOf(k))), stateMark(worstOf(list)));
     const pen = penOf(farm, item, scene.now);
     const more = h('div', { class: 'need-more' });
     if (pen) {
@@ -1081,7 +1111,7 @@ export async function farmScreen(): Promise<Screen> {
     for (const a of animals) {
       const ka = kind(a.kind);
       const needs = needsOf(farm, a, scene.now);
-      const row = button(`need-row animal ${worstOf(needs)}`, () => needsCard(a), farmPic(ka.pic, 'need-pic'), h('span', { class: 'need-text' }, h('span', { class: 'need-name' }, nameOf(ka)),
+      const row = button(`need-row animal ${worstOf(needs)}`, () => needsCard(a), farmPic(ka.pic, 'need-pic'), h('span', { class: 'need-text' }, h('span', { class: 'need-name' }, cap(nameOf(ka))),
         h('span', { class: 'need-minis' }, ...needs.map((n) => h('span', { class: `need-mini ${n.state}`, 'data-need': n.id, 'data-state': n.state }, farmPic(n.pic))))), stateMark(worstOf(needs)));
       row.dataset.animal = String(a.id);
       list.append(row);
@@ -1139,7 +1169,7 @@ export async function farmScreen(): Promise<Screen> {
       buttons.append(ready);
       if (why) buttons.append(h('p', { class: 'guide-why', 'data-why': offer.check }, why));
     }
-    const d = panel('guide-panel', 'farmAnimalNeeds', [nameOf(k), t('farmAnimalNeeds')], h('div', { class: 'need-head' }, farmPic(k.pic, 'need-animal'), h('span', { class: 'need-who' }, nameOf(k))), rows, buttons);
+    const d = panel('guide-panel', 'farmAnimalNeeds', [nameOf(k), t('farmAnimalNeeds')], h('div', { class: 'need-head' }, farmPic(k.pic, 'need-animal'), h('span', { class: 'need-who' }, cap(nameOf(k)))), rows, buttons);
     const box = d.el.firstElementChild as HTMLElement;
     box.dataset.panel = 'guide';
     box.dataset.kind = k.id;
@@ -1299,9 +1329,17 @@ export async function farmScreen(): Promise<Screen> {
     const x = tx - Math.floor((k.w - 1) / 2);
     const y = ty - Math.floor((k.h - 1) / 2);
     if (quiet && scene.ghost.x === x && scene.ghost.y === y) return;
-    scene.ghost = { kind: k, x, y, ok: fits(farm, k, x, y, mode.id, scene.now) };
+    const ok = mode.id !== undefined ? canMove(farm, mode.id, x, y, scene.now) : fits(farm, k, x, y, undefined, scene.now);
+    scene.ghost = { kind: k, x, y, ok };
     touched = true;
-    if (!quiet) sfx('tap');
+    if (!quiet) {
+      sfx(ok ? 'tap' : 'oops');
+      // a tap on a red spot says why, with a phrase that fits
+      if (!ok) {
+        const why = whyNot(farm, k, x, y, mode.id, scene.now);
+        void say(why === 'pen' ? t('farmNeedPen') : why === 'full' && k.size ? t('farmPenFull') : t('farmNoRoomHere'));
+      }
+    }
     bars();
   }
 
@@ -2077,7 +2115,10 @@ export async function farmScreen(): Promise<Screen> {
     canvas.setPointerCapture(e.pointerId);
     const pt = local(e);
     pointers.set(e.pointerId, pt);
-    dailyBox?.remove();
+    if (dailyBox?.isConnected) {
+      dailyBox.remove();
+      setTimeout(pumpToasts, 250);
+    }
     if (pointers.size === 1) {
       start = pt;
       moved = false;
@@ -2494,7 +2535,7 @@ export async function farmScreen(): Promise<Screen> {
       return null;
     },
     sizeOf: (kindId: string) => ({ w: kind(kindId).w, h: kind(kindId).h }),
-    fitsAt: (kindId: string, x: number, y: number, ignore?: number) => fits(farm, kind(kindId), x, y, ignore, Date.now()),
+    fitsAt: (kindId: string, x: number, y: number, ignore?: number) => (ignore !== undefined ? canMove(farm, ignore, x, y, Date.now()) : fits(farm, kind(kindId), x, y, undefined, Date.now())),
     /** (for the tests) the checklist of a thing, and the ready pen for a kind */
     needsOf: (id: number) => needsOf(farm, farm.items.find((i) => i.id === id)!, Date.now()).map((n) => ({ id: n.id, state: n.state, fix: n.fix.type, have: n.have, used: n.used, cap: n.cap })),
     readyOffer: (kindId: string) => {

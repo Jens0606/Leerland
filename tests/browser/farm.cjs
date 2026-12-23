@@ -287,19 +287,24 @@ const section = (name) => console.log(`- ${name}`);
     await app.tapItem('cow');
     f = await app.farm();
     check('tapping the cow selects it, and the bar offers to move it', (await page.locator('.farm-actions [data-action="move"]').count()) === 1 && f.selected && f.selected.type === 'item');
+    // (a hungry cow with no wheat in the store shows her checklist, see farm-needs.cjs)
+    check('the hungry cow shows what she needs', (await page.locator('.needs-panel').count()) === 1);
+    await app.closePanel();
 
     section('moving and putting away');
-    await page.locator('[data-action="move"]').click();
+    await page.locator('.farm-actions [data-action="move"]').click();
     check('moving picks it up', (await mode()) === 'place' && (await app.farm()).placing === 'cow');
     await page.locator('[data-action="mode-cancel"]').click();
     check('cancelling leaves it where it was', Boolean(await item('cow')) && (await mode()) === 'play');
     await app.tapItem('cow');
-    await page.locator('[data-action="put-away"]').click();
+    if (await page.locator('.needs-panel').count()) await app.closePanel();
+    await page.locator('.farm-actions [data-action="put-away"]').click();
     await sleep(300);
     f = await app.farm();
     check('an animal can be put away, and waits in the shed', !f.items.some((i) => i.kind === 'cow') && f.shed.cow === 1);
     check('the chicken is still in its pen', Boolean(await item('chicken')));
-    const post = (await app.farm()).items.find((i) => i.kind === 'fence' && i.x === 1 && i.y === 4);
+    // (a side piece: a corner post can come out without opening the pen)
+    const post = (await app.farm()).items.find((i) => i.kind === 'fence' && i.x === 1 && i.y === 5);
     await app.tapItem(post.id);
     check('a piece of fence that keeps an animal in cannot be put away', (await page.locator('[data-action="put-away"]').count()) === 0 || (await page.locator('[data-action="put-away"]').isDisabled()));
     await app.tapItem('tent');
@@ -448,6 +453,7 @@ const section = (name) => console.log(`- ${name}`);
     check('other things say their name', await spokenHas(before, /^af:voëlverskrikker$/));
     await app.tapItem('lion');
     check('a big animal can be tapped like the small ones', (await app.farm()).selected?.type === 'item');
+    if (await page.locator('.needs-panel').count()) await app.closePanel();
 
     section('workers');
     await reopen({ stars: 0, farm: { ...bigFarm({ workers: true }), workers: bigFarm({ workers: true }).workers } });

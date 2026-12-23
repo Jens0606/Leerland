@@ -40,4 +40,9 @@ export const FARM_UI = {
   farmHintMore: P('Tik op nog goed, of op die groen regmerkie.', 'Tap more things, or the green tick.'),
   farmHintHold: P('Wenk: hou iets vas en sleep dit.', 'Tip: hold something and drag it.'),
   farmFitAll: P('Wys alles', 'Show all'),
+  farmWhyLand: P('Nie jou grond nie', 'Not your land'),
+  farmWhyThing: P('Daar staan al iets', 'Something is already there'),
+  farmWhyPen: P('Nie in ’n kampie nie', 'Not in a pen'),
+  farmWhyFull: P('Te vol', 'Too full'),
+  farmWhyFence: P('Die diere sal uitkom', 'The animals would get out'),
 } satisfies Record<string, Pair>;

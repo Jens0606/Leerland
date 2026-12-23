@@ -5,8 +5,8 @@
 // Pure, so that it can be tested by itself.
 import { CROP, GOOD, KIND, KINDS, kind, type Kind } from './catalogue';
 import { key, nodeAt, tileOwned } from './land';
-import { farmLevel, growing, matCount, type Farm, type Placed } from './logic';
-import { fenceCost, isFence, penAt, pensOf, ring, roomOf, standing, type Pen, type Piece } from './pens';
+import { farmLevel, growing, itemAt, matCount, type Farm, type Placed } from './logic';
+import { fenceCanGo, fenceCost, homeless, isFence, penAt, pensOf, ring, roomOf, standing, type Pen, type Piece } from './pens';
 
 export type NeedId = 'food' | 'home' | 'room' | 'collect' | 'brush';
 
@@ -182,6 +182,43 @@ export function readyPenOffer(farm: Farm, k: Kind, stars: number, now = Date.now
   const check: ReadyCheck = farmLevel(farm) < level ? 'level' : stars < total ? 'stars' : matCount(farm, 'wood') < cost.wood ? 'mats' : !pen ? 'space' : 'ok';
   return { kind: k, inner, pen, penStars: cost.stars, wood: cost.wood, animalStars: animalPrice, total, check };
 }
+
+// ----- why something cannot stand somewhere -----
+
+/** land: not the farm's own ground; thing: something stands there; pen: an animal outside a pen; full: no room in that pen (or it would leave an animal without room) */
+export type WhyNot = 'land' | 'thing' | 'pen' | 'full' | 'fence';
+
+/** Why this kind cannot stand here (null = it can). `ignore` is the thing being moved, whose own place does not count. */
+export function whyNot(farm: Farm, k: Kind, x: number, y: number, ignore?: number, now = Date.now()): WhyNot | null {
+  for (let dx = 0; dx < k.w; dx++) {
+    for (let dy = 0; dy < k.h; dy++) {
+      if (!tileOwned(farm, x + dx, y + dy)) return 'land';
+      if (nodeAt(farm, x + dx, y + dy, now) || itemAt(farm, x + dx, y + dy, ignore)) return 'thing';
+    }
+  }
+  if (k.size) {
+    const pen = penAt(pensOf(farm, now, ignore), x, y);
+    if (!pen) return 'pen';
+    if (pen.used + k.size > pen.capacity) return 'full';
+  }
+  if (ignore !== undefined) {
+    const item = farm.items.find((i) => i.id === ignore);
+    if (item && isFence(item) && !fenceCanGo(farm, ignore, now)) return 'fence';
+    // nothing may be put down on the floor of a pen if that leaves an animal in it without room (a field takes the floor)
+    if (item) {
+      const before = new Set(homeless(farm, now));
+      const after = { ...farm, items: farm.items.map((i) => (i.id === ignore ? { ...i, x, y } : i)) };
+      if (homeless(after, now).some((q) => !before.has(q))) return 'full';
+    }
+  }
+  return null;
+}
+
+/** Can this thing be moved here? */
+export const canMove = (farm: Farm, id: number, x: number, y: number, now = Date.now()): boolean => {
+  const item = farm.items.find((i) => i.id === id);
+  return Boolean(item) && whyNot(farm, kind(item!.kind), x, y, id, now) === null;
+};
 
 /** The pieces of fence round a pen, given one tile inside it. */
 export function fenceAround(farm: Farm, pen: Pen): Placed[] {

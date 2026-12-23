@@ -404,3 +404,25 @@
   .screen.farm .btn.farm-zoom { width: 3rem; height: 3rem; }
   .screen.farm .btn.pill.act { padding: 0.3rem 0.7rem 0.3rem 0.5rem; font-size: 0.95rem; }
 }
+
+/* the mode bar in two rows: the hint (with the cost) above, the round buttons below; the chosen thing's bar as wide as its pills */
+.screen.farm .farm-modebar { flex-direction: column; gap: 0.5rem; }
+.screen.farm .farm-modebar .mode-row { display: flex; align-items: center; justify-content: center; gap: 0.5rem 1.1rem; flex-wrap: wrap; max-width: 100%; }
+.screen.farm .farm-modebar .mode-row.top { gap: 0.4rem 0.6rem; }
+.screen.farm .farm-modebar .mode-what { flex: 0 1 auto; max-width: min(26rem, 100%); text-align: left; }
+.screen.farm .farm-modebar .whole-pen { min-height: 3.6rem; }
+.screen.farm .farm-actions { width: max-content; max-width: calc(100% - 1rem); }
+
+/* a phone: the checklist, the pen's card and the guide are sheets at the bottom, at most 45 % of the height, so that the farm stays in view */
+@media (max-width: 40rem) {
+  .overlay:has(> .dialog.needs-panel), .overlay:has(> .dialog.pen-panel), .overlay:has(> .dialog.guide-panel) { place-items: end center; padding: 0; background: rgba(40, 24, 0, 0.12); }
+  .dialog.needs-panel, .dialog.pen-panel, .dialog.guide-panel { width: 100%; max-height: 45dvh; max-height: 45vh; border-radius: 1.4rem 1.4rem 0 0; border-bottom: 0; gap: 0.3rem; padding: 0.5rem 0.6rem 0.6rem; animation: farm-sheet 0.25s cubic-bezier(0.2, 0.9, 0.3, 1) both; }
+  .dialog.needs-panel .panel-head h2, .dialog.pen-panel .panel-head h2, .dialog.guide-panel .panel-head h2 { font-size: 1.15rem; }
+  .dialog.needs-panel .need-head, .dialog.guide-panel .need-head { padding: 0; gap: 0.5rem; }
+  .dialog.needs-panel .need-head .need-animal, .dialog.guide-panel .need-head .need-animal, .dialog.needs-panel .need-head svg.need-animal, .dialog.guide-panel .need-head svg.need-animal { width: 2.2rem !important; height: 2.2rem !important; }
+  .dialog.needs-panel .need-head .need-who, .dialog.guide-panel .need-head .need-who { font-size: 1.05rem; }
+  .dialog.needs-panel .need-head .need-mark { width: 2rem; height: 2rem; }
+  .need-row { min-height: 3rem; padding: 0.2rem 0.4rem; }
+  .need-rows { gap: 0.35rem; padding: 0.1rem 0.1rem 0.3rem; }
+  .need-more .btn.pill.act { min-height: 3rem; padding: 0.2rem 0.7rem 0.2rem 0.5rem; }
+}

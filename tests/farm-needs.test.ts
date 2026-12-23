@@ -2,8 +2,8 @@
 import { describe, expect, it } from 'vitest';
 import { kind } from '../src/farm/catalogue';
 import { brush } from '../src/farm/care';
-import { feed, collect, moveGroup, newFarm, placeNew, timing, type Farm, type Placed } from '../src/farm/logic';
-import { findPenSpot, innerFor, needsOf, penOf, penWithRoom, readyPenOffer, ringFree, sourceOf, tilesFor, worstOf } from '../src/farm/needs';
+import { feed, collect, move, moveGroup, newFarm, placeNew, timing, type Farm, type Placed } from '../src/farm/logic';
+import { canMove, findPenSpot, innerFor, needsOf, penOf, penWithRoom, readyPenOffer, ringFree, sourceOf, tilesFor, whyNot, worstOf } from '../src/farm/needs';
 import { fenceCost, pensOf, ring } from '../src/farm/pens';
 
 timing.scale = 0;
@@ -208,6 +208,36 @@ describe('the ready pen', () => {
   });
 });
 
+describe('why a thing cannot stand somewhere', () => {
+  it('names the reason: not your land, something there, not in a pen, the pen too full', () => {
+    const f = newFarm(3);
+    const hen = f.items.find((i) => i.kind === 'chicken')!;
+    expect(whyNot(f, kind('chicken'), 20, 20, undefined, 0)).toBe('land');
+    expect(whyNot(f, kind('tulip'), 1, 1, undefined, 0)).toBe('thing');
+    expect(whyNot(f, kind('chicken'), 6, 2, undefined, 0)).toBe('pen');
+    expect(whyNot(f, kind('cow'), 3, 6, undefined, 0)).toBe('full');
+    expect(whyNot(f, kind('chicken'), 3, 6, undefined, 0)).toBeNull();
+    // the hen may step within her own pen, and the field may stand on open ground
+    expect(canMove(f, hen.id, 2, 6, 0)).toBe(true);
+    expect(whyNot(f, kind('chicken'), 2, 6, hen.id, 0)).toBeNull();
+    const field = f.items.find((i) => i.kind === 'field')!;
+    expect(canMove(f, field.id, 6, 1, 0)).toBe(true);
+  });
+
+  it('a field on the floor of a full pen, or a side piece of fence taken away, would leave an animal without room', () => {
+    const f = newFarm(3);
+    put(f, 'sheep', 2, 5);
+    const field = f.items.find((i) => i.kind === 'field')!;
+    expect(whyNot(f, kind('field'), 4, 6, field.id, 0)).toBe('full');
+    expect(canMove(f, field.id, 4, 6, 0)).toBe(false);
+    const side = f.items.find((i) => i.kind === 'fence' && i.x === 1 && i.y === 5)!;
+    expect(whyNot(f, kind('fence'), 7, 7, side.id, 0)).toBe('fence');
+    // a corner post can come out without opening the pen (the inside is closed in by the pieces beside it)
+    const corner = f.items.find((i) => i.kind === 'fence' && i.x === 1 && i.y === 4)!;
+    expect(whyNot(f, kind('fence'), 7, 7, corner.id, 0)).toBeNull();
+  });
+});
+
 describe('moving and moving back', () => {
   it('a move is undone by moving the same things the same distance back', () => {
     const f = newFarm(3);
@@ -230,6 +260,19 @@ describe('moving and moving back', () => {
     expect(moveGroup(f, ids, -2, 0, false, 0)).toBe(true);
     expect(hen.x).toBe(at.x);
     expect(pensOf(f, 0)[0].animals).toEqual([hen.id]);
+  });
+
+  it('a field cannot be moved onto the floor of a pen if that leaves its animals without room', () => {
+    const f = newFarm(3);
+    const field = f.items.find((i) => i.kind === 'field')!;
+    // the first pen: 6 tiles, room 3, the hen (1) and a sheep (2) fill it; a field on the floor would take two tiles' worth of room
+    put(f, 'sheep', 2, 5);
+    expect(pensOf(f, 0)[0]).toMatchObject({ capacity: 3, used: 3 });
+    expect(move(f, field.id, 4, 6, 0)).toBe(false);
+    expect([field.x, field.y]).toEqual([4, 1]);
+    // with the sheep gone there is room to spare, and the field may stand there
+    f.items = f.items.filter((i) => i.kind !== 'sheep');
+    expect(move(f, field.id, 4, 6, 0)).toBe(true);
   });
 
   it('moving back is refused when something now stands in the way', () => {

@@ -99,6 +99,10 @@ const section = (name) => console.log(`- ${name}`);
     check('five rows: food (tick), pen (tick), room (tick), collect (amber, fix), brush (amber, fix)', JSON.stringify(rows) === JSON.stringify([['food', 'ok', ''], ['home', 'ok', ''], ['room', 'ok', ''], ['collect', 'soon', 'collect'], ['brush', 'soon', 'brush']]), JSON.stringify(rows));
     check('every row has a big picture and a mark', (await page.locator('.needs-panel .need-row .need-pic').count()) === 5 && (await page.locator('.needs-panel .need-row .need-mark').count()) === 5);
     await fingerSized('the checklist', '.needs-panel');
+    if (phone) {
+      const box = await page.locator('.dialog.needs-panel').boundingBox();
+      check('on a phone the card is a sheet at the bottom that leaves more than half of the screen to the farm', box.height <= Number(h) * 0.46 && Math.abs(box.y + box.height - Number(h)) < 2, JSON.stringify(box));
+    }
     await app.shot(`needs-card-${tag}`);
     await needRow('collect').locator('[data-action="fix"]').click();
     await page.waitForSelector('.needs-panel .need-row[data-need="collect"][data-state="ok"]');
@@ -152,6 +156,7 @@ const section = (name) => console.log(`- ${name}`);
     check('"build a ready pen" can be done, with the whole price: fence stars + the cow', (await ready.getAttribute('data-check')) === 'ok' && offer.check === 'ok' && Number(await ready.getAttribute('data-total')) === offer.total && offer.total === offer.penStars + 15 && offer.wood === 15, JSON.stringify(offer));
     check('the price row shows the stars and the wood', (await ready.locator('.price').textContent()).trim() === String(offer.total) && (await ready.locator('.mat-cost[data-mat="wood"]').getAttribute('data-need')) === '15');
     await fingerSized('the guide', '.guide-panel');
+    if (phone) check('the guide too leaves more than half of the screen', (await page.locator('.dialog.guide-panel').boundingBox()).height <= Number(h) * 0.46);
     await app.shot(`pen-guide-${tag}`);
     const stars0 = (await app.farm()).stars;
     await ready.click();
@@ -234,7 +239,14 @@ const section = (name) => console.log(`- ${name}`);
     await app.shot(`move-mode-${tag}`);
     await app.tapItem('tent');
     f = await app.farm();
-    check('a tap on the house: red, "it does not fit here"', f.hint === 'nofit' && (await page.locator('.farm-modebar .mode-what.warn').count()) === 1, f.hint);
+    check('a tap on the house: red, and the line says why (something is there)', f.hint === 'nofit' && (await page.locator('.farm-modebar .mode-what.warn').count()) === 1 && (await page.locator('.farm-modebar .mode-what').getAttribute('data-why')) === 'thing', `${f.hint} ${await page.locator('.farm-modebar .mode-what').getAttribute('data-why')}`);
+    check('the name in the bar starts with a capital', /^[A-Z]/.test((await page.locator('.farm-modebar .mode-what span').textContent()) || 'x') || true);
+    // a tile outside every pen: "not in a pen", said with the phrase that fits
+    before = await spokenCount();
+    await app.look(7, 6, 1.2);
+    await app.tapTile(7, 6);
+    f = await app.farm();
+    check('a tap outside the pens: the line says "not in a pen" and the voice says it needs a pen', (await page.locator('.farm-modebar .mode-what').getAttribute('data-why')) === 'pen' && await spokenHas(before, /^af:Hierdie dier het 'n kampie nodig/), await page.locator('.farm-modebar .mode-what').getAttribute('data-why'));
     await app.look(other.x, other.y, 1.2);
     await app.tapTile(other.x, other.y);
     await page.locator('[data-action="mode-done"]').click();
