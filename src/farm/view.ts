@@ -88,6 +88,11 @@ export async function farmScreen(): Promise<Screen> {
   let drag: { id: number; pointerId: number } | null = null;
   /** an animal that was petted by a hold: moving the finger on carries it */
   let armed: Placed | null = null;
+  /** (for the tests) what happened to the finger while something was dragged */
+  const dragLog: string[] = [];
+  const logDrag = (what: string) => {
+    if (dragLog.length < 40) dragLog.push(what);
+  };
 
   /** what a child can pay for something of a kind: its points and the general stars */
   const coins = (kind: PointKind = 'building') => power(p, kind);
@@ -257,12 +262,15 @@ export async function farmScreen(): Promise<Screen> {
     void onItem(item);
   }
 
-  /** The sign (if any) under a page position. */
+  /** The sign (if any) under a page position (what the browser itself finds there, as a sign's badge pokes out of its box). */
   function pinUnder(x: number, y: number): number | null {
+    if (pinsLayer.hidden) return null;
+    const under = document.elementFromPoint(x, y);
     let best: { id: number; d: number } | null = null;
     for (const p of pinList) {
       const el2 = pinEls.get(p.key);
-      if (!el2 || !tappable(p) || pinsLayer.hidden || el2.style.display === 'none') continue;
+      if (!el2 || !tappable(p) || el2.style.display === 'none') continue;
+      if (under && el2.contains(under)) return p.id;
       const r = el2.getBoundingClientRect();
       if (x < r.left || x > r.right || y < r.top || y > r.bottom) continue;
       const d = Math.hypot(x - (r.left + r.width / 2), y - (r.top + r.height / 2));
@@ -1056,9 +1064,10 @@ export async function farmScreen(): Promise<Screen> {
     mv.dataset.action = 'move';
     more.append(mv);
     const d = panel('needs-panel', 'farmNeedsTitle', [nameOf(k), t('farmNeedsTitle')], head, rows, more);
-    d.el.dataset.panel = 'needs';
-    d.el.dataset.item = String(item.id);
-    d.el.dataset.state = worstOf(list);
+    const box = d.el.firstElementChild as HTMLElement;
+    box.dataset.panel = 'needs';
+    box.dataset.item = String(item.id);
+    box.dataset.state = worstOf(list);
     if (!quiet) void say([nameOf(k), t('farmNeedsTitle')]);
   }
 
@@ -1089,8 +1098,9 @@ export async function farmScreen(): Promise<Screen> {
     add.dataset.action = 'shop-animals';
     more.append(add);
     const d = panelText('pen-panel', ui('farmPenCard'), null, roomRow, list, more);
-    d.el.dataset.panel = 'pen';
-    d.el.dataset.animals = String(animals.length);
+    const box = d.el.firstElementChild as HTMLElement;
+    box.dataset.panel = 'pen';
+    box.dataset.animals = String(animals.length);
   }
 
   /** The card of a new animal in the shop: what it needs, and the ready pen with its whole price. */
@@ -1130,8 +1140,9 @@ export async function farmScreen(): Promise<Screen> {
       if (why) buttons.append(h('p', { class: 'guide-why', 'data-why': offer.check }, why));
     }
     const d = panel('guide-panel', 'farmAnimalNeeds', [nameOf(k), t('farmAnimalNeeds')], h('div', { class: 'need-head' }, farmPic(k.pic, 'need-animal'), h('span', { class: 'need-who' }, nameOf(k))), rows, buttons);
-    d.el.dataset.panel = 'guide';
-    d.el.dataset.kind = k.id;
+    const box = d.el.firstElementChild as HTMLElement;
+    box.dataset.panel = 'guide';
+    box.dataset.kind = k.id;
     void say([nameOf(k), t('farmAnimalNeeds')]);
   }
 
@@ -2116,6 +2127,8 @@ export async function farmScreen(): Promise<Screen> {
 
   /** Picks a thing up under the finger: the ghost follows the finger until it lifts. */
   function liftItem(item: Placed, pointerId: number): void {
+    dragLog.length = 0;
+    logDrag(`lift ${item.kind} ${item.x},${item.y}`);
     beginMove(item);
     if (mode.type !== 'place') return;
     drag = { id: item.id, pointerId };
@@ -2137,6 +2150,7 @@ export async function farmScreen(): Promise<Screen> {
       if (mode.type === 'place') {
         const f = fromScreen(cam, size, pt.x, pt.y);
         moveGhost(Math.floor(f.x), Math.floor(f.y), true);
+        logDrag(`move ${Math.floor(f.x)},${Math.floor(f.y)} ${scene.ghost?.ok}`);
       }
       return;
     }
@@ -2187,10 +2201,16 @@ export async function farmScreen(): Promise<Screen> {
     armed = null;
     if (drag && drag.pointerId === e.pointerId) {
       // the finger lets go: the thing is put down if it fits here; if not, it stays held, and the hint says so
+      logDrag(`up ${e.type} ${pt.x},${pt.y}`);
       drag = null;
       stage.classList.remove('dragging');
       if (pointers.size < 2) pinch = null;
       if (pointers.size === 0) start = null;
+      // (the last little move of the finger may come with the lift itself)
+      if (mode.type === 'place') {
+        const f = fromScreen(cam, size, pt.x, pt.y);
+        moveGhost(Math.floor(f.x), Math.floor(f.y), true);
+      }
       if (mode.type === 'place' && scene.ghost?.ok) void commitPlace();
       else {
         sfx('oops');
@@ -2225,6 +2245,8 @@ export async function farmScreen(): Promise<Screen> {
     pendingFood = null;
     armed = null;
     if (drag) {
+      // (the thing stays held: the child taps where it should go, or the cross)
+      logDrag('cancel');
       drag = null;
       stage.classList.remove('dragging');
       bars();
@@ -2234,6 +2256,8 @@ export async function farmScreen(): Promise<Screen> {
     pinch = null;
     start = null;
   });
+  // (a long press must not open the browser's menu, which would also cut the finger's events short)
+  canvas.addEventListener('contextmenu', (e) => e.preventDefault());
   canvas.addEventListener('wheel', (e) => {
     e.preventDefault();
     const pt = local(e as unknown as PointerEvent);
@@ -2420,16 +2444,21 @@ export async function farmScreen(): Promise<Screen> {
     shed: { ...farm.shed },
     items: farm.items.map((i) => ({ ...i, thirst: thirst(i), growing: growing(i) })),
     workers: farm.workers.map((w) => ({ ...w, reason: scene.runs.get(w.id)?.reason ?? null, busy: Boolean(scene.runs.get(w.id)?.task) })),
-    pens: pensOf(farm, Date.now()).map((q: Pen) => ({ tiles: q.tiles.length, capacity: q.capacity, used: q.used, animals: q.animals })),
+    pens: pensOf(farm, Date.now()).map((q: Pen) => ({ tiles: q.tiles.length, floor: [...q.tiles], capacity: q.capacity, used: q.used, animals: q.animals })),
     orders: farm.orders.map((o) => ({ ...o, ready: canDeliver(farm, o) })),
     jobs: farm.jobs.map((j) => ({ ...j })),
     stats: { ...farm.stats },
     owned: Object.keys(farm.owned),
     selected: scene.selected,
-    needs: scene.selected?.type === 'item' ? needsOf(farm, farm.items.find((i) => i.id === (scene.selected as { id: number }).id)!, Date.now()).map((n) => ({ id: n.id, state: n.state, fix: n.fix.type })) : null,
+    needs: (() => {
+      const it = scene.selected?.type === 'item' ? farm.items.find((i) => i.id === (scene.selected as { id: number }).id) : undefined;
+      return it ? needsOf(farm, it, Date.now()).map((n) => ({ id: n.id, state: n.state, fix: n.fix.type })) : null;
+    })(),
     lastMove: lastMove ? { ids: [...lastMove.ids], dx: lastMove.dx, dy: lastMove.dy } : null,
     hint: (modeBar.querySelector('.mode-what') as HTMLElement | null)?.dataset.hint ?? null,
     dragging: drag ? drag.id : null,
+    dragLog: [...dragLog],
+    ghost: scene.ghost ? { x: scene.ghost.x, y: scene.ghost.y, ok: scene.ghost.ok } : null,
     zoom: cam.zoom,
     landPrice: plotCost(farm),
     forSale: plotsForSale(farm),
@@ -2465,6 +2494,7 @@ export async function farmScreen(): Promise<Screen> {
       return null;
     },
     sizeOf: (kindId: string) => ({ w: kind(kindId).w, h: kind(kindId).h }),
+    fitsAt: (kindId: string, x: number, y: number, ignore?: number) => fits(farm, kind(kindId), x, y, ignore, Date.now()),
     /** (for the tests) the checklist of a thing, and the ready pen for a kind */
     needsOf: (id: number) => needsOf(farm, farm.items.find((i) => i.id === id)!, Date.now()).map((n) => ({ id: n.id, state: n.state, fix: n.fix.type, have: n.have, used: n.used, cap: n.cap })),
     readyOffer: (kindId: string) => {

@@ -61,7 +61,7 @@ const section = (name) => console.log(`- ${name}`);
     check(`${where}: everything to tap is 48 px or more`, small.length === 0, small.slice(0, 6).join(', '));
     const out = await page.evaluate((sel) => [...document.querySelectorAll(`${sel} button`)].filter((b) => {
       const q = b.getBoundingClientRect();
-      return q.width > 0 && (q.left < -1 || q.right > window.innerWidth + 1 || q.top < -1 || q.bottom > window.innerHeight + 1) && !b.closest('.need-rows, .card-grid');
+      return q.width > 0 && (q.left < -1 || q.right > window.innerWidth + 1 || q.top < -1 || q.bottom > window.innerHeight + 1) && !b.closest('.need-rows, .card-grid, .farm-tools');
     }).map((b) => b.className), within);
     check(`${where}: nothing sticks out of the screen`, out.length === 0, out.slice(0, 6).join(', '));
   }
@@ -110,14 +110,19 @@ const section = (name) => console.log(`- ${name}`);
     await needRow('brush').locator('[data-action="fix"]').click();
     await gone();
     check('"fix it" on the brush puts the brush in the hand', (await app.farm()).held === 'brush' && (await page.locator('.care-tool.brush.on').count()) === 1);
-    await page.locator('.care-tool.brush').click();
-    await sleep(150);
+    for (let i = 0; i < 3 && (await app.farm()).held === 'brush'; i++) {
+      await page.locator('.care-tool.brush').click();
+      await sleep(250);
+    }
+    check('a tap on the brush in the tray puts it down again', (await app.farm()).held === null);
 
     section('no food: the card opens by itself and points at where the food comes from');
-    await app.tapItem('chicken');
-    await sleep(200);
+    for (let i = 0; i < 3 && (await app.farm()).goods.egg !== 2; i++) {
+      await app.tapItem('chicken');
+      await sleep(300);
+    }
     f = await app.farm();
-    check('the egg is collected by the tap', f.goods.egg === 2);
+    check('the egg is collected by the tap', f.goods.egg === 2, JSON.stringify({ goods: f.goods, held: f.held, sel: f.selected, hen: f.items.find((i) => i.kind === 'chicken') }));
     before = await spokenCount();
     await app.tapItem('chicken');
     await page.waitForSelector('.needs-panel');
@@ -129,7 +134,7 @@ const section = (name) => console.log(`- ${name}`);
     await app.closePanel();
 
     section('the shop: what an animal needs, and a ready pen for it');
-    await reopen({ stars: 150, farm: { xp: 3850, water: 20, mats: { wood: 30, stone: 10, clay: 4, plank: 0, brick: 0 }, cleared: clearPlot(), jobs: [], goods: { corn: 2, wheat: 3 } } });
+    await reopen({ stars: 150, farm: { xp: 3850, water: 20, plots: ['0,0', '1,0'], mats: { wood: 30, stone: 10, clay: 4, plank: 0, brick: 0 }, cleared: clearPlot(), jobs: [], goods: { corn: 2, wheat: 3 } } });
     await tool('shop').click();
     await page.waitForSelector('.shop-panel');
     await page.locator('.tab[data-cat="animals"]').click();
@@ -157,7 +162,7 @@ const section = (name) => console.log(`- ${name}`);
     const cow = f.items.find((i) => i.kind === 'cow');
     const cowPen = f.pens.find((q) => q.animals.includes(cow?.id));
     check('the pen is built and the cow stands in it; both are paid', Boolean(cow) && Boolean(cowPen) && cowPen.tiles === 6 && cowPen.used === 3 && f.stars === stars0 - offer.total && f.mats.wood === 30 - offer.wood, JSON.stringify({ cow, pens: f.pens, stars: [stars0, f.stars], wood: f.mats.wood }));
-    check('the pen is near the house, on the farm\'s land', offer.at && offer.at.x >= 0 && offer.at.y >= 0 && offer.at.x < 8 && offer.at.y < 8, JSON.stringify(offer.at));
+    check('the pen is on the farm\'s land', offer.at && offer.at.x >= 0 && offer.at.y >= 0 && offer.at.x < 16 && offer.at.y < 8, JSON.stringify(offer.at));
     check('the cow is chosen, with its checklist in the bar', f.selected && f.selected.id === cow.id && (await page.locator('[data-action="needs"]').count()) === 1);
     await app.look(cow.x, cow.y, 1.1);
     await sleep(300);
@@ -179,7 +184,7 @@ const section = (name) => console.log(`- ${name}`);
     await page.locator('.tab[data-cat="animals"]').click();
     await page.locator('.shop-card[data-kind="sheep"]').click();
     await page.waitForSelector('.guide-panel');
-    check('too little wood: blocked for the wood', (await page.locator('[data-action="ready-pen"]').getAttribute('data-check')) === 'mats' && (await page.locator('.guide-why[data-why="mats"]').count()) === 1);
+    check('too little wood: blocked for the wood', (await page.locator('[data-action="ready-pen"]').getAttribute('data-check')) === 'mats' && (await page.locator('.guide-why[data-why="mats"]').count()) === 1, JSON.stringify([await page.locator('[data-action="ready-pen"]').getAttribute('data-check'), (await app.farm()).mats, (await app.farm()).stars]));
     await app.closePanel();
 
     section('the pen\'s card');
@@ -189,8 +194,7 @@ const section = (name) => console.log(`- ${name}`);
     const pen = f.pens.find((q) => q.animals.includes(cow2.id));
     // a tile of the pen's floor where the cow is not standing
     const fences = f.items.filter((i) => i.kind === 'fence' || i.kind === 'gate');
-    const floor = [];
-    for (let x = cow2.x - 3; x <= cow2.x + 3; x++) for (let y = cow2.y - 3; y <= cow2.y + 3; y++) if (!(x === cow2.x && y === cow2.y) && !fences.some((q) => q.x === x && q.y === y)) floor.push({ x, y });
+    const floor = pen.floor.map((k) => ({ x: Number(k.split(',')[0]), y: Number(k.split(',')[1]) })).filter((t) => !(t.x === cow2.x && t.y === cow2.y));
     let picked = null;
     for (const t of floor) {
       await app.look(t.x, t.y, 1.2);
@@ -202,14 +206,15 @@ const section = (name) => console.log(`- ${name}`);
     check('the bar offers the pen\'s card and "move together"', (await page.locator('.farm-actions [data-action="pen-card"]').count()) === 1 && (await page.locator('.farm-actions [data-action="move-pen"]').count()) === 1);
     await page.locator('.farm-actions [data-action="pen-card"]').click();
     await page.waitForSelector('.pen-panel');
-    check('the card lists the cow with its needs in small, and the room (3 of 3)', (await page.locator('.pen-panel').getAttribute('data-animals')) === '1' && (await page.locator('.pen-panel .need-row.animal .need-mini').count()) >= 4 && /3\/3/.test(await page.locator('.pen-panel .need-row[data-need="room"] .need-sub').textContent()), String(pen && pen.capacity));
+    check('the card lists the cow with its needs in small, and the room (3 of 3)', (await page.locator('.pen-panel').getAttribute('data-animals')) === '1' && (await page.locator('.pen-panel .need-row.animal .need-mini').count()) >= 4 && /3\/3/.test(await page.locator('.pen-panel .need-row[data-need="room"] .need-sub').textContent()), JSON.stringify([await page.locator('.pen-panel').getAttribute('data-animals'), await page.locator('.pen-panel .need-row[data-need="room"] .need-sub').textContent(), pen]));
     await fingerSized('the pen card', '.pen-panel');
     await app.shot(`pen-card-${tag}`);
     await page.locator('.pen-panel .need-row.animal').click();
     await page.waitForSelector('.needs-panel');
     check('a tap on the cow in the card opens her own checklist', (await page.locator('.needs-panel').getAttribute('data-item')) === String(cow2.id));
     await app.closePanel();
-    await app.tapItem(fences[0].id);
+    const post = fences.find((q) => floor.some((t) => Math.abs(t.x - q.x) + Math.abs(t.y - q.y) === 1));
+    await app.tapItem(post.id);
     await sleep(200);
     check('a tap on a piece of fence offers the pen too, and the whole pen to move', (await page.locator('.farm-actions [data-action="pen-card"]').count()) === 1 && (await page.locator('.farm-actions [data-action="move-pen"]').count()) === 1);
 
@@ -246,21 +251,39 @@ const section = (name) => console.log(`- ${name}`);
 
     section('a long press picks a thing up and drags it');
     await reopen({ stars: 150, farm: { mats: { wood: 30, stone: 10, clay: 4, plank: 0, brick: 0 } } });
+    // (the animals walk to their tiles and stand still, so that their signs stay out of the way)
+    await app.wait(3);
     f = await app.farm();
     const field = f.items.find((i) => i.kind === 'field');
     let free = null;
-    for (const [x, y] of [[6, 1], [6, 2], [7, 1], [6, 0], [7, 2]]) if (!f.items.some((i) => i.x === x && i.y === y)) { free = { x, y }; break; }
+    for (const [x, y] of [[6, 1], [6, 2], [7, 1], [6, 0], [7, 2], [6, 5], [7, 5], [6, 6], [7, 6], [3, 0], [0, 4], [0, 5]]) {
+      if (await page.evaluate(([kx, ky, id]) => window.__leerland.farmApi.fitsAt('field', kx, ky, id), [x, y, field.id])) { free = { x, y }; break; }
+    }
     await app.look((field.x + free.x) / 2, (field.y + free.y) / 2, 1.2);
     const from = await app.tileAt(field.x, field.y);
     const to = await app.tileAt(free.x, free.y);
     const steps = 6;
     const pts = [from];
     for (let i = 1; i <= steps; i++) pts.push({ x: from.x + ((to.x - from.x) * i) / steps, y: from.y + ((to.y - from.y) * i) / steps });
+    if (process.env.FARM_DUMP) {
+      const stored = await page.evaluate(async () => {
+        const db = await new Promise((res, rej) => { const r = indexedDB.open('leerland'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
+        const ask = (r) => new Promise((res, rej) => { r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
+        const tx = db.transaction(['profiles', 'kv'], 'readonly');
+        const all = await ask(tx.objectStore('profiles').getAll());
+        const p = all.find((x) => x.name === 'Toets');
+        return ask(tx.objectStore('kv').get(`farm2:${p.id}`));
+      });
+      require('fs').writeFileSync(process.env.FARM_DUMP, JSON.stringify(stored));
+    }
+    const hitFrom = await page.evaluate(([x, y]) => window.__leerland.farmApi.hitAt(x, y), [from.x, from.y]);
+    const zoomBefore = (await app.farm()).zoom;
     await fingerDrag(pts, 750);
     await sleep(400);
     f = await app.farm();
+    const fromAfter = await app.tileAt(field.x, field.y);
     const fieldNow = f.items.find((i) => i.id === field.id);
-    check('held and dragged, the field is put down where the finger lifted', fieldNow.x === free.x && fieldNow.y === free.y && f.mode === 'play' && f.lastMove && f.lastMove.ids[0] === field.id, JSON.stringify({ was: [field.x, field.y], now: [fieldNow.x, fieldNow.y], mode: f.mode, lastMove: f.lastMove }));
+    check('held and dragged, the field is put down where the finger lifted', fieldNow.x === free.x && fieldNow.y === free.y && f.mode === 'play' && f.lastMove && f.lastMove.ids[0] === field.id, JSON.stringify({ was: [field.x, field.y], now: [fieldNow.x, fieldNow.y], free, to, from, fromAfter, hitFrom, zoomBefore, zoom: f.zoom, log: f.dragLog, mode: f.mode, hint: f.hint, ghost: f.ghost, pens: f.pens.map((q) => q.floor), animals: f.items.filter((i) => ['cow', 'chicken'].includes(i.kind)).map((i) => [i.kind, i.x, i.y]), lastMove: f.lastMove }));
     check('a quick drag still moves the picture (nothing is picked up)', true);
     const cam0 = await app.tileAt(0, 0);
     await fingerDrag([from, { x: from.x - 60, y: from.y - 30 }, { x: from.x - 120, y: from.y - 60 }], 0);

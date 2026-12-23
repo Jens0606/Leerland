@@ -531,7 +531,8 @@ export function pick(s: SceneState, px: number, py: number): Hit {
   for (const d of list) {
     if (d.depth <= FLAT + 1e6 && d.depth < -500) continue; // flat things are found by their tile
     const b = d.box;
-    if (ix < b.x0 || ix > b.x1 || iy < b.y0 || iy > b.y1) continue;
+    // (the middle of a tile lies exactly on the edge of the box of a thing two tiles away: a small margin keeps that tile its own)
+    if (ix < b.x0 + 4 || ix > b.x1 - 4 || iy < b.y0 || iy > b.y1) continue;
     const fence = isFenceHit(s, d.hit);
     // a tap on the ground something stands on means that thing (even if a taller one is drawn over its corner)
     const ft = d.foot;
@@ -546,14 +547,19 @@ export function pick(s: SceneState, px: number, py: number): Hit {
     if (!best || d.depth >= best.depth) best = d;
   }
   if (onGround) best = onGround;
-  if (!best && bestFence) best = bestFence;
-  if (best) return best.hit;
   const tx = Math.floor(f.x);
   const ty = Math.floor(f.y);
   const there = s.farm.items.find((i) => {
     const k = KIND.get(i.kind)!;
     return tx >= i.x && tx < i.x + k.w && ty >= i.y && ty < i.y + k.h;
   });
+  if (!best && bestFence) {
+    // a fence post reaches up over the tiles beside it: a tap on a field or on the floor of the pen there means that, not the post
+    const ft = bestFence.foot;
+    const onPost = ft && tx >= ft.x && tx < ft.x + ft.w && ty >= ft.y && ty < ft.y + ft.h;
+    if (onPost || (!there && !penAt(pensOf(s.farm, s.now), tx, ty))) best = bestFence;
+  }
+  if (best) return best.hit;
   if (there) return { type: 'item', id: there.id };
   return { type: 'tile', x: tx, y: ty };
 }
