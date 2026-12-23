@@ -14,6 +14,7 @@ import { ZUX_UI } from './text-zux';
 import { B6A_UI } from './text-b6a';
 import { RA_UI } from './text-ra';
 import { B6B_UI } from './text-b6b';
+import { NEEDS_UI } from './text-needs';
 
 type Pair = { af: string; en: string };
 const P = (af: string, en: string): Pair => ({ af, en });
@@ -468,6 +469,12 @@ export const ZOO_SAY = {
   zooWeatherSnow: P('Sneeu', 'Snow'),
   zooWeatherLeaves: P('Blare waai', 'Falling leaves'),
   zooWeatherPetals: P('Blomblare waai', 'Blossoms'),
+  // the "What I need" checklist (needs.ts): the five spoken lines that the older need names do not cover, and the Move tool
+  zooNdSick: P('Siek: die veearts moet kom', 'Sick: the vet must come'),
+  zooNdShade: P('Skaduwee van ’n boom', 'Shade from a tree'),
+  zooNdPlay: P('Iets om mee te speel', 'Something to play with'),
+  zooNdTrough: P('Kos in die voerbak', 'Food in the trough'),
+  zooToolMove: P('Skuif', 'Move'),
   ...FB_SAY,
   ...MK_SAY,
   ...B1_SAY,
@@ -509,4 +516,5 @@ export const ZOO_UI = {
   ...B6A_UI,
   ...RA_UI,
   ...B6B_UI,
+  ...NEEDS_UI,
 } satisfies Record<string, Pair>;

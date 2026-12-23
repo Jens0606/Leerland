@@ -61,7 +61,7 @@ export interface Scene {
   t: number;
   selected: Selection | null;
   /** a thing or animal being placed */
-  ghost: { x: number; y: number; w: number; h: number; ok: boolean; kind?: string; turned?: boolean; r?: number } | null;
+  ghost: { x: number; y: number; w: number; h: number; ok: boolean; kind?: string; turned?: boolean; r?: number; /** (needs batch) a held animal (its kind) or a held piece of path, drawn faint where it hangs */ sp?: string; path?: PathKind } | null;
   /** tiles that a brush is about to change */
   preview: { tiles: Array<[number, number]>; ok: boolean } | null;
   /** blocks of land that can be bought, while choosing land */
@@ -981,6 +981,13 @@ export function renderZoo(g: CanvasRenderingContext2D, s: Scene, dpr: number): v
     if (def && !far) {
       g.globalAlpha = 0.7;
       drawThing(g, def, s.ghost.x, s.ghost.y, s.t, 0, zoo, Boolean(s.ghost.turned), s.ghost.r ?? (s.ghost.turned ? 3 : 0));
+      g.globalAlpha = 1;
+    }
+    const gsp = s.ghost.sp ? speciesOf(s.ghost.sp) : undefined;
+    if (gsp && !far) {
+      const c = toIso(s.ghost.x + 0.5, s.ghost.y + 0.5);
+      g.globalAlpha = 0.65;
+      drawAnimalCached(g, gsp, 'idle', s.t, c.x, c.y, 1, false, false, 1, -1);
       g.globalAlpha = 1;
     }
     outline(g, s.ghost.x, s.ghost.y, s.ghost.w, s.ghost.h, s.ghost.ok ? '#43a047' : '#e53935', true);
