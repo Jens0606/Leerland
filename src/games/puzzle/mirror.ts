@@ -8,6 +8,7 @@ import type { TierBands } from '../../levels';
 import { BASE } from '../../platform';
 import { sfx } from '../../sfx';
 import { button, h, icon, pick, svg } from '../../ui/dom';
+import { questionText } from '../kit';
 import type { AnswerCtl, CustomView, Option, Question, QuizSpec, Rnd } from '../quiz';
 import { COLOURS } from '../thinking/draw';
 import { SYM_SHAPES, cellKey, lineChoices, mirrorPuzzle, symmetryAxes, usable, type Axis, type Cell, type MirrorPuzzle, type SymShape } from './sym';
@@ -77,7 +78,7 @@ function mirrorQuestion(tier: number, rnd: Rnd): Question {
   return {
     show(host) {
       board = h('div', { class: 'mi' });
-      host.append(board);
+      host.append(questionText(ask), board);
     },
     say: [ask],
     answer: {
@@ -224,7 +225,7 @@ export function linesQuestion(tier: number, rnd: Rnd): Question {
   const nums = lineChoices(sh.lines, rnd);
   const options: Option[] = nums.map((n) => ({ text: String(n) }));
   return {
-    show: (host) => void host.append(h('div', { class: 'mi-shape-box' }, shapeDrawing(sh, hex))),
+    show: (host) => void host.append(questionText(t('miHowMany')), h('div', { class: 'mi-shape-box' }, shapeDrawing(sh, hex))),
     say: [t('miHowMany')],
     answer: { kind: 'choice', cls: 'big-numbers mi-numbers', options, correct: nums.indexOf(sh.lines) },
     explain: [t('theAnswerIs'), String(sh.lines)],

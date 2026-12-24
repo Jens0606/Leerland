@@ -91,6 +91,8 @@ export interface QuizSpec {
   length?: (level: Level) => number;
   /** never against the clock (the questions about a story) */
   untimed?: boolean;
+  /** the most stars a round can earn (reading that nobody listened to: two) */
+  starCap?: () => 1 | 2 | 3;
   /**
    * A speed drill: a friendly clock counts up (never a time limit), the answer is not spoken
    * about at length, and a quick right answer earns a few more points. The score is kept as a personal best.
@@ -483,7 +485,7 @@ export function quizScreen(spec: QuizSpec): Promise<Screen> {
       clearInterval(drillTick);
       stopVoice();
       const result = { firstTry: Math.min(firstTry, base), total: base };
-      const earned = roundStars(result, lv.challenge);
+      const earned = Math.min(roundStars(result, lv.challenge), spec.starCap?.() ?? 3) as 1 | 2 | 3;
       const f = {
         game: spec.game,
         item,

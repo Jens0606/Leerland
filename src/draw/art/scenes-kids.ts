@@ -5,6 +5,7 @@
 // that can be coloured is a closed shape and no line runs through something in front of it.
 import { ellipsePath, hatch, scales, dots, fur, waves, leaves, bricks, grid, stripes, feathers, shingles } from '../pattern';
 import type { Lesson, Piece } from '../lessons';
+import { lazyLesson } from './lazy';
 
 type Pt = [number, number];
 type P3 = [number, number, number?];
@@ -1061,4 +1062,11 @@ const picnic = (): Lesson => {
   return S.done('kids-picnic', 'Gesinspiknik in die park', 'A family picnic in the park', steps);
 };
 
-export const SCENES_KIDS: Lesson[] = [girlBunny(), runners(), fetchGame(), kiteHill(), rainDay(), picnic()];
+export const SCENES_KIDS: Lesson[] = [
+  lazyLesson(['kids-girl-bunny', 'Meisie met haar haasie', 'A girl hugging her bunny'], 400, girlBunny),
+  lazyLesson(['kids-run-tree', 'Kinders hardloop by die glimlagboom', 'Children running past the smiling tree'], 400, runners),
+  lazyLesson(['kids-fetch-dog', 'Seun speel gaps-gaps met sy hond', 'A boy playing fetch with his dog'], 400, fetchGame),
+  lazyLesson(['kids-kite-hill', 'Twee kinders vlieg ’n vlieër', 'Two children flying a kite'], 400, kiteHill),
+  lazyLesson(['kids-rain-puddles', 'Reëndag, plasse en ’n reënboog', 'A rainy day with puddles and a rainbow'], 400, rainDay),
+  lazyLesson(['kids-picnic', 'Gesinspiknik in die park', 'A family picnic in the park'], 400, picnic)
+];

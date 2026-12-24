@@ -3,6 +3,7 @@
 // A small toolkit comes first (paths, transforms, clouds, leaves, flowers, pebbles, ...), then the pictures.
 import { ellipsePath, scales, feathers, hatch, fur, dots, leaves, waves, bricks, shingles } from '../pattern';
 import type { Lesson, Piece } from '../lessons';
+import { lazyLesson } from './lazy';
 
 type Pt = [number, number];
 const r1 = (n: number): string => String(Math.round(n * 10) / 10);
@@ -1249,4 +1250,11 @@ const clampD = (d: string): string => d.replace(/-?\d*\.?\d+/g, (m) => { const n
 const chunk = (st: Piece[]): Piece[][] => { const out: Piece[][] = []; for (let i = 0; i < st.length; i += 12) out.push(st.slice(i, i + 12)); return out; };
 const clampLesson = (l: Lesson): Lesson => ({ ...l, steps: l.steps.filter((st) => st.length > 0).flatMap((st) => chunk(st.map((p) => ({ ...p, d: clampD(p.d) })))) });
 
-export const SCENES_NATURE: Lesson[] = [tortoiseScene(), foxScene(), butterflyGarden(), peacock(), hedgehog(), proteaScene()].map(clampLesson);
+export const SCENES_NATURE: Lesson[] = [
+  lazyLesson(['nature-tortoise-rocks', 'Skilpad tussen die klippe', 'Tortoise among the rocks'], 400, () => clampLesson(tortoiseScene())),
+  lazyLesson(['nature-fox-forest', 'Jakkals in die herfsbos', 'Fox in the autumn forest'], 400, () => clampLesson(foxScene())),
+  lazyLesson(['nature-butterfly-garden', 'Skoenlappertuin', 'Butterfly garden'], 400, () => clampLesson(butterflyGarden())),
+  lazyLesson(['nature-peacock-fan', 'Pou met sy groot waaier', 'Peacock with a full fan'], 400, () => clampLesson(peacock())),
+  lazyLesson(['nature-hedgehog-autumn', 'Krimpvarkie in die herfs', 'Hedgehog in autumn'], 400, () => clampLesson(hedgehog())),
+  lazyLesson(['nature-protea-sugarbirds', 'Proteas en suikervoëls', 'Proteas and sugarbirds'], 400, () => clampLesson(proteaScene()))
+];

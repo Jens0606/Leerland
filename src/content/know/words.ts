@@ -5,6 +5,7 @@ export const WORDS: Topic = {
   id: 'words',
   tap: 'knowTap',
   what: 'knowWhat',
+  core: 16,
   things: [
     T('police', 'police-officer', 'polisieman', 'police officer'),
     T('firefighter', 'firefighter', 'brandweerman', 'firefighter'),

@@ -6,6 +6,7 @@ export const MUSIC: Topic = {
   id: 'music',
   tap: 'knowTap',
   what: 'knowWhat',
+  core: 12,
   things: [
     T('violin', 'violin', "viool", "violin"),
     T('guitar', 'guitar', "kitaar", "guitar"),

@@ -3,6 +3,7 @@
 // paragraphs and the words with tricky sounds were written for this game.
 import { SENTENCES } from './english';
 import { WORDS, WORD_BY_ID } from './words';
+import { TALES } from './tales';
 import type { Lang } from '../i18n';
 import { normalise, splitWords } from '../speech/align';
 
@@ -60,13 +61,63 @@ const sentencesOf = (...steps: number[]) => steps.flatMap((n) => SENTENCES[n].ma
 export type Rnd = () => number;
 const pickFrom = <T>(list: readonly T[], rnd: Rnd): T => list[Math.min(list.length - 1, Math.floor(rnd() * list.length))];
 
+// ---- Afrikaans: the same ladder from what the voice already says (the picture words, and the pages of the short stories)
+
+/** The vowel pairs a young reader must learn to see as one sound. */
+export const AF_SOUNDS = ['oe', 'ui', 'eu', 'ou', 'aa', 'ee', 'oo', 'uu', 'ei', 'ie', 'y'];
+const afPlain = (w: string): boolean => /^[a-zëêïôû]+$/.test(w);
+const afEasyWords = (): Array<{ text: string; pic: string }> => WORDS.filter((w) => afPlain(w.af) && w.af.length >= 3 && w.af.length <= 5).map((w) => ({ text: w.af, pic: w.pic }));
+const afTrickyWords = (): Array<{ text: string; pic: string; sound: string }> => WORDS.flatMap((w) => {
+  const sound = afPlain(w.af) ? AF_SOUNDS.find((x) => w.af.includes(x)) : undefined;
+  return sound ? [{ text: w.af, pic: w.pic, sound }] : [];
+});
+const wordCount = (text: string): number => splitWords(text).length;
+const afPageCache = new Map<string, Array<{ text: string }>>();
+const afPages = (kind: 'heard' | 'read', longest: number): string[] =>
+  [...new Set(TALES.filter((x) => x.kind === kind).flatMap((x) => x.pages.map((pg) => pg.text.af)).filter((x) => wordCount(x) <= longest))].sort((a, b) => wordCount(a) - wordCount(b) || a.localeCompare(b));
+/** The pages of the stories for listening (two short sentences each), from the shortest up, cut in three steps. */
+function afSentencePages(step: 3 | 4 | 5): Array<{ text: string }> {
+  const key = `heard:${step}`;
+  if (!afPageCache.has(key)) {
+    const unique = afPages('heard', 20);
+    const third = Math.ceil(unique.length / 3);
+    afPageCache.set(key, unique.slice((step - 3) * third, (step - 2) * third).map((text) => ({ text })));
+  }
+  return afPageCache.get(key)!;
+}
+/** The shorter pages of the stories to read alone: a paragraph. */
+function afParagraphs(): Array<{ text: string }> {
+  if (!afPageCache.has('read')) {
+    const pages = afPages('read', 1000);
+    afPageCache.set('read', pages.slice(0, Math.ceil(pages.length / 2)).map((text) => ({ text })));
+  }
+  return afPageCache.get('read')!;
+}
+
 /** The text to read at a step of difficulty; `avoid` holds texts shown a short while ago. */
-export function passageFor(tier: number, rnd: Rnd, avoid: readonly string[] = []): Passage {
+export function passageFor(tier: number, rnd: Rnd, avoid: readonly string[] = [], lang: Lang = 'en'): Passage {
   const step = Math.max(1, Math.min(READ_TIERS, Math.round(tier)));
   const fresh = <T extends { text: string }>(list: T[]) => {
     const f = list.filter((x) => !avoid.includes(x.text));
     return pickFrom(f.length ? f : list, rnd);
   };
+  if (lang === 'af') {
+    if (step === 1) {
+      const x = fresh(afEasyWords());
+      return { kind: 'word', text: x.text, pieces: [x.text], pic: x.pic };
+    }
+    if (step === 2) {
+      const x = fresh(afTrickyWords());
+      return { kind: 'tricky', text: x.text, pieces: [x.text], sound: x.sound, pic: x.pic };
+    }
+    if (step <= 5) {
+      const x = fresh(afSentencePages(step as 3 | 4 | 5));
+      return { kind: 'sentence', text: x.text, pieces: [x.text] };
+    }
+    const x = fresh(afParagraphs());
+    // (the voice has the page as one clip)
+    return { kind: 'paragraph', text: x.text, pieces: [x.text] };
+  }
   if (step === 1) {
     const x = fresh(easyWords().map((e) => ({ ...e, text: e.word })));
     return { kind: 'word', text: x.text, pieces: [x.text], pic: x.pic };
@@ -91,8 +142,14 @@ export function wordClip(word: string): string {
   return /^i('[a-z]+)?$/i.test(w) ? w.charAt(0).toUpperCase() + w.slice(1).toLowerCase() : w.toLowerCase();
 }
 
+/** Everything the Afrikaans game can show (for the test that every piece has a clip: they are the picture words and the story pages, which the voice has already). */
+export function afReadTexts(): string[] {
+  return [...afEasyWords().map((x) => x.text), ...afTrickyWords().map((x) => x.text), ...afSentencePages(3), ...afSentencePages(4), ...afSentencePages(5), ...afParagraphs()].map((x) => (typeof x === 'string' ? x : x.text));
+}
+
 /** Every clip the game needs from the voice: the paragraphs, and each word of everything shown (for offering a word again). */
 export function readAloudClips(lang: Lang): string[] {
+  // (in Afrikaans the game reads the picture words and the story pages, which are clips already)
   if (lang !== 'en') return [];
   const out = new Set<string>();
   const texts = [

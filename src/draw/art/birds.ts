@@ -1,6 +1,10 @@
 // Detailed bird pictures: eagle, peacock, macaw, flamingo, swan, hummingbird.
 import { ellipsePath, feathers, fur, hatch, leaves, petals, scales, waves } from '../pattern';
 import type { Lesson, Piece } from '../lessons';
+import { lazyScenes } from './lazy';
+
+// The pictures are built together the first time one of them is opened (see lazy.ts); until then the list knows their names.
+function build(): Lesson[] {
 
 type Pt = [number, number];
 const f = (n: number): string => String(Math.round(n * 10) / 10);
@@ -202,7 +206,7 @@ const frondPieces = (p0: Pt, pc: Pt, p1: Pt, steps: number, len: number, hw = 2.
 
 const bothWings = (p: Piece): Piece[] => [p, mp(p, 0, 0, true)];
 
-export const EAGLE: Lesson = {
+const EAGLE: Lesson = {
   id: 'bird-eagle', af: 'Visarend bo die berge', en: 'Eagle above the mountains', level: 4, size: 200,
   steps: [
     [P(E_BODY), P(E_HEAD)],
@@ -259,7 +263,7 @@ const PK_BODY = 'M86 138 C68 142 66 174 88 178 L112 178 C134 174 132 142 114 138
 const PK_GROUND = 'M0 176 Q40 172 88 178 L112 178 Q160 172 200 176 L200 200 L0 200 Z';
 const flower = (x: number, y: number, r = 5.5): Piece => petals(x, y, 1.6, r, 5, 0.55, false, -90);
 
-export const PEACOCK: Lesson = {
+const PEACOCK: Lesson = {
   id: 'bird-peacock', af: 'Pou met sy waaier', en: 'Peacock with fanned tail', level: 4, size: 200,
   steps: [
     [P(PK_BODY), P(PK_NECK)],
@@ -300,7 +304,7 @@ const M_BAND = `M${M_TB.map((b, i) => pt(lerp(b, M_TT[i], 0.62))).join(' L')}`;
 const M_BRL = 'M0 134 L108.6 134 L109.2 146 L0 146 Z';
 const M_BRR = 'M136.9 134 L200 134 L200 146 L144.3 146 Z';
 
-export const MACAW: Lesson = {
+const MACAW: Lesson = {
   id: 'bird-macaw', af: 'Skarlakenrooi ara', en: 'Scarlet macaw on a branch', level: 4, size: 200,
   steps: [
     [P(M_BODY)],
@@ -360,7 +364,7 @@ const F_ISL_R = `M128 ${WY} Q150 130 180 126 Q195 124 200 128 L200 ${WY} Z`;
 const FK = 0.42;
 const F_REFL = [F_BODY, F_NECK, F_HEAD].map((d) => flip(d, WY, FK));
 
-export const FLAMINGO: Lesson = {
+const FLAMINGO: Lesson = {
   id: 'bird-flamingo', af: 'Flamink in die water', en: 'Flamingo in the lake', level: 4, size: 200,
   steps: [
     [P(F_BODY), P(F_NECK)],
@@ -421,7 +425,7 @@ const reed = (x: number, y0: number, y1: number, lean: number, cat = false): Pie
   return o;
 };
 
-export const SWAN: Lesson = {
+const SWAN: Lesson = {
   id: 'bird-swan', af: 'Swaan op die meer', en: 'Swan on the lake', level: 4, size: 200,
   steps: [
     [P(S_BODY), P(S_NECK)],
@@ -471,7 +475,7 @@ const hleaf = (b: Pt, t: Pt, w: number, n: number): Piece[] => { const l = leaf(
 const H_FLOWER_TL = petals(24, 30, 3, 15, 5, 0.62);
 const H_FLOWER_BR = petals(172, 160, 3, 14, 5, 0.62);
 
-export const HUMMINGBIRD: Lesson = {
+const HUMMINGBIRD: Lesson = {
   id: 'bird-hummingbird', af: 'Kolibrie by die blom', en: 'Hummingbird at the flower', level: 4, size: 200,
   steps: [
     [P(H_BODY), P(H_HEAD)],
@@ -495,5 +499,14 @@ export const HUMMINGBIRD: Lesson = {
     [P(cloud(60, 10, 0.6)), P('M132 14 Q142 12 150 20 M166 54 Q172 60 172 70 M44 54 Q50 52 56 56', 0.8)],
   ],
 };
+  return [EAGLE, PEACOCK, MACAW, FLAMINGO, SWAN, HUMMINGBIRD];
+}
 
-export const BIRDS: Lesson[] = [EAGLE, PEACOCK, MACAW, FLAMINGO, SWAN, HUMMINGBIRD];
+export const BIRDS: Lesson[] = lazyScenes([
+  ['bird-eagle', 'Visarend bo die berge', 'Eagle above the mountains'],
+  ['bird-peacock', 'Pou met sy waaier', 'Peacock with fanned tail'],
+  ['bird-macaw', 'Skarlakenrooi ara', 'Scarlet macaw on a branch'],
+  ['bird-flamingo', 'Flamink in die water', 'Flamingo in the lake'],
+  ['bird-swan', 'Swaan op die meer', 'Swan on the lake'],
+  ['bird-hummingbird', 'Kolibrie by die blom', 'Hummingbird at the flower']
+], build, 200);

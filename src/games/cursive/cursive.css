@@ -55,6 +55,8 @@
 .wb-prompt { display: flex; align-items: center; justify-content: center; gap: 1rem; margin-bottom: 0.2rem; }
 .wb-prompt .pic-card { width: 5.6rem; height: 5.6rem; padding: 0.5rem; }
 .wb-letter { font-size: 3rem; font-weight: 800; line-height: 1; color: var(--ink, #3b2a1a); }
+.wb-example { font-size: 1.3rem; color: var(--soft, #8a7a62); font-weight: 600; }
+.wb-example b { color: var(--ink, #3b2a1a); font-weight: 800; text-decoration: underline; text-underline-offset: 0.15em; }
 .wb-pattern .wb-guide-line { stroke-width: 20; }
 @media (max-height: 520px) {
   .wb-stage { --hcap: min(50vh, 18rem); }

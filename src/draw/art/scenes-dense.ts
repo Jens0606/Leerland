@@ -6,6 +6,7 @@ import { bricks, dots, ellipsePath, feathers, fur, hatch, leaves, scales, shingl
 import type { Lesson, Piece } from '../lessons';
 import { Scene, along, anemone, boxOf, branchCoral, brainCoral, bubble, bubbleSil, circ, cloudD, DOT, dotsAt, drop, eye, fanCoral, fishThing, flatten, gull, hexgrid, inShape, jelly, kelp, mapThing, mp, P, reg, ribbon, ringsIn, ripple, rock, scallop, shapeOf, smooth, spiralShell, sparkle, starD, starfish, sunRays, tf, tubes, turtleThing, walk, wavy, yRange, Zp } from './scenes-reef';
 import type { Pt, SP, Thing, Tf } from './scenes-reef';
+import { lazyLesson } from './lazy';
 
 const f = (n: number): string => String(Math.round(n * 10) / 10);
 const rad = (d: number): number => (d * Math.PI) / 180;
@@ -964,11 +965,11 @@ function jellyGarden(): Lesson {
 }
 
 /** The new dense pictures, by the theme they join (see index.ts). */
-export const DENSE = {
-  reef: [whaleWaves(), turtleWaves()],
-  world: [castleClouds()],
-  savanna: [lionFlowers(), elephantOrnate()],
-  forest: [foxForest()],
-  meadow: [peacock(), butterflyGarden()],
+export const DENSE: Record<'reef' | 'world' | 'savanna' | 'forest' | 'meadow' | 'dino', Lesson[]> = {
+  reef: [lazyLesson(['dense-whale-waves', 'Walvis tussen die golwe', 'A whale among the waves'], 400, whaleWaves), lazyLesson(['dense-turtle-waves', 'Seeskilpad tussen die golwe', 'A sea turtle among the waves'], 400, turtleWaves)],
+  world: [lazyLesson(['dense-castle-clouds', 'Kasteel tussen die wolke', 'A castle among the clouds'], 400, castleClouds)],
+  savanna: [lazyLesson(['dense-lion-flowers', 'Leeu tussen blomme', 'A lion among flowers'], 400, lionFlowers), lazyLesson(['dense-elephant-ornate', 'Versierde olifant', 'An ornate elephant'], 400, elephantOrnate)],
+  forest: [lazyLesson(['dense-fox-forest', 'Jakkals in die bos', 'A fox in the forest'], 400, foxForest)],
+  meadow: [lazyLesson(['dense-peacock', 'Pou met sy stert oop', 'A peacock with its tail spread'], 400, peacock), lazyLesson(['dense-butterfly-garden', 'Skoenlapper in die tuin', 'A butterfly in the garden'], 400, butterflyGarden)],
   dino: [],
-} as const;
+};

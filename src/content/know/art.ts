@@ -5,6 +5,7 @@ export const ART: Topic = {
   id: 'art',
   tap: 'knowTap',
   what: 'knowWhat',
+  core: 21,
   things: [
     T('palette', 'artist-palette', 'verfpalet', 'paint palette'),
     T('brush', 'paintbrush', 'verfkwas', 'paintbrush'),

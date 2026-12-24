@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { alignWords, editDistance, heardWord, heardWords, matchWords, missed, normalise, soundKey, splitWords, summarise } from '../src/speech/align';
-import { PARAGRAPHS, READ_TIERS, TRICKY, passageFor, readAloudClips, wordClip } from '../src/content/readaloud';
+import { AF_SOUNDS, PARAGRAPHS, READ_TIERS, TRICKY, afReadTexts, passageFor, readAloudClips, wordClip } from '../src/content/readaloud';
 import { SENTENCES } from '../src/content/english';
 import { phrasesFor } from '../src/voice/phrases';
 import { SAY } from '../src/i18n';
@@ -194,6 +194,38 @@ describe('what is to be read', () => {
       for (const s of p) expect(s).toMatch(/[.!?]$/);
     }
     expect(PARAGRAPHS.length).toBeGreaterThanOrEqual(8);
+  });
+});
+
+describe('what is to be read in Afrikaans (the reading island)', () => {
+  const rnd = () => 0.37;
+  it('has the same ladder: a word with a picture, a word with a vowel pair, sentences, a paragraph', () => {
+    const kinds = Array.from({ length: READ_TIERS }, (_, i) => passageFor(i + 1, rnd, [], 'af').kind);
+    expect(kinds).toEqual(['word', 'tricky', 'sentence', 'sentence', 'sentence', 'paragraph']);
+    expect(passageFor(1, rnd, [], 'af').pic).toBeTruthy();
+    const tricky = passageFor(2, rnd, [], 'af');
+    expect(AF_SOUNDS).toContain(tricky.sound);
+    expect(tricky.text).toContain(tricky.sound!);
+  });
+  it('is Afrikaans, and gets longer with each step', () => {
+    const avg = (tier: number) => {
+      let n = 0;
+      for (let i = 0; i < 100; i++) n += splitWords(passageFor(tier, () => (i * 0.0137 + 0.003) % 1, [], 'af').text).length;
+      return n / 100;
+    };
+    expect(avg(1)).toBe(1);
+    expect(avg(3)).toBeGreaterThan(2.5);
+    expect(avg(4)).toBeGreaterThanOrEqual(avg(3));
+    expect(avg(5)).toBeGreaterThanOrEqual(avg(4));
+    expect(avg(6)).toBeGreaterThan(avg(5));
+    for (let i = 0; i < 50; i++) expect(passageFor(1, () => i / 50, [], 'af').text).not.toMatch(/^(fish|cat|dog|sun|hat)$/);
+  });
+  it('every piece is a clip the Afrikaans voice has already (no new recordings)', () => {
+    const spoken = new Set(phrasesFor('af').map((p) => p.key));
+    const texts = afReadTexts();
+    expect(texts.length).toBeGreaterThan(80);
+    for (const x of texts) expect(spoken.has(x), x).toBe(true);
+    for (let tier = 1; tier <= READ_TIERS; tier++) for (let i = 0; i < 30; i++) for (const piece of passageFor(tier, () => i / 30, [], 'af').pieces) expect(spoken.has(piece), piece).toBe(true);
   });
 });
 

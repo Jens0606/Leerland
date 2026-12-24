@@ -3,6 +3,10 @@
 // as one clean silhouette, and a little geometry to stop a line where something else stands in front of it.
 import { ellipsePath, bricks, shingles, grid, hatch, fur, waves, leaves, petals } from '../pattern';
 import type { Lesson, Piece } from '../lessons';
+import { lazyScenes } from './lazy';
+
+// The pictures are built together the first time one of them is opened (see lazy.ts); until then the list knows their names.
+function build(): Lesson[] {
 
 type Pt = [number, number];
 type Nd = [number, number] | [number, number, number, number];
@@ -537,5 +541,14 @@ const GIZA: Lesson = {
     [ln(P2_FR.map((f) => f.vein).join(''), 0.6), ln(gSun.disc), ln(gSun.rays, 0.8), ln(cloud(4, 44, 0.8)), ln(cloud(122, 30, 0.7)), ln(bird(60, 20, 0.8))],
   ],
 };
+  return [CASTLE, LIGHTHOUSE, WINDMILL, CAPE, CHURCH, GIZA];
+}
 
-export const BUILDINGS: Lesson[] = [CASTLE, LIGHTHOUSE, WINDMILL, CAPE, CHURCH, GIZA];
+export const BUILDINGS: Lesson[] = lazyScenes([
+  ['building-castle', 'Middeleeuse kasteel', 'Medieval castle'],
+  ['building-lighthouse', 'Vuurtoring op die rotse', 'Lighthouse on the cliff'],
+  ['building-windmill', 'Windmeul in die veld', 'Windmill in the field'],
+  ['building-cape-dutch', 'Kaaps-Hollandse herehuis', 'Cape Dutch manor house'],
+  ['building-church', 'Klipkerk met kloktoring', 'Stone church with a bell tower'],
+  ['building-pyramids', 'Piramides van Gisa', 'Pyramids of Giza']
+], build, 200);

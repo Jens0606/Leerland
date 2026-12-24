@@ -7,6 +7,7 @@ import {
   bricks, crosshatch, dots, ellipsePath, fur, grid, hatch, leaves, scales, shingles, stripes, waves,
 } from '../pattern';
 import type { Lesson, Piece } from '../lessons';
+import { lazyLesson } from './lazy';
 
 type Pt = [number, number];
 type Xf = (x: number, y: number) => Pt;
@@ -1148,10 +1149,10 @@ function balloonScene(): Lesson {
 void [place, eye, fr, gr, stp, leaf, sunRays, pine];
 
 export const SCENES_WORLD: Lesson[] = [
-  rocketScene(),
-  trainScene(),
-  capeScene(),
-  lighthouseScene(),
-  safariScene(),
-  balloonScene(),
+  lazyLesson(['world-rocket', 'Vuurpyl tussen die planete', 'Rocket among the planets'], 400, rocketScene),
+  lazyLesson(['world-train-viaduct', 'Stoomtrein op die brug', 'Steam train on the viaduct'], 400, trainScene),
+  lazyLesson(['world-cape-town', 'Kaapstad en Tafelberg', 'Cape Town and Table Mountain'], 400, capeScene),
+  lazyLesson(['world-lighthouse', 'Vuurtoring in die aand', 'Lighthouse in the evening'], 400, lighthouseScene),
+  lazyLesson(['world-safari', 'Safari met die Groot Vyf', 'Safari with the Big Five'], 400, safariScene),
+  lazyLesson(['world-balloons-farm', 'Warmlugballonne oor die plaas', 'Hot-air balloons over the farm'], 400, balloonScene)
 ];

@@ -6,7 +6,7 @@ import { t } from '../../i18n';
 import type { TierBands } from '../../levels';
 import { sfx } from '../../sfx';
 import { button, h, icon, pick, shuffle } from '../../ui/dom';
-import { between, coin } from '../kit';
+import { between, coin, questionText } from '../kit';
 import type { AnswerCtl, CustomView, Question, QuizSpec, Rnd } from '../quiz';
 
 export const NUMGRID_BANDS: TierBands = { '3-5': [1, 1], '6-8': [1, 5], '9-11': [4, 9] };
@@ -148,8 +148,9 @@ function numQuestion(tier: number, rnd: Rnd): Question {
   const ask = p.kind === 'pyramid' ? 'ngPyramid' : p.kind === 'magic' ? 'ngMagic' : 'ngSums';
   return {
     show(host) {
-      box = h('div', { class: `ng ng-${p.kind}` });
-      host.append(box);
+      // (the rows of cells, for the size that fits the height of the screen)
+      box = h('div', { class: `ng ng-${p.kind}`, style: `--rows:${p.kind === 'sums' ? n + 1 : n}` });
+      host.append(questionText(t(ask)), box);
     },
     say: [t(ask)],
     answer: {

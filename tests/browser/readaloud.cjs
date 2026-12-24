@@ -249,6 +249,40 @@ const section = (name) => console.log(`- ${name}`);
       await app.shot('results');
     }
 
+    section('from the reading island an Afrikaans child reads Afrikaans; reading that nobody listened to earns two stars at most');
+    {
+      await noFake();
+      await toProfiles();
+      await app.play('Toets', '2-3', 'normal');
+      await toIsland('reading');
+      check('"Read to me" is on the reading island too', (await gamesShown()).includes('readaloud'));
+      await page.locator('[data-game="readaloud"]').click();
+      await app.waitScreen('game');
+      let q = await app.hook('L.q');
+      const mode = await app.hook('L.readMode');
+      check('no listening in Afrikaans (the recogniser is English), and the game says so', mode.mode === 'fallback' && mode.reason === 'language' && mode.lang === 'af', JSON.stringify(mode));
+      const r = await read();
+      check('the text is Afrikaans', (await page.locator('.read-line').getAttribute('lang')) === 'af' && !/^(fish|cat|dog|sun|hat|the|a)$/i.test(r.words[0]), r.text);
+      await layout('read to me in Afrikaans');
+      await app.shot('afrikaans');
+      for (let guard = 0; guard < 20 && !q.finished; guard++) {
+        const idx = q.index;
+        await page.locator('[data-action="read-done"]').click();
+        await next(idx);
+        q = await app.hook('L.q');
+      }
+      const stars = Number(await page.locator('.results').getAttribute('data-stars'));
+      check('"I read it" alone earns two stars, not three', stars === 2, String(stars));
+      await app.shot('afrikaans-results');
+      // and the same round opened from English Island is English again
+      await toProfiles();
+      await app.play('Toets', '2-3', 'normal');
+      await toIsland('english');
+      await page.locator('[data-game="readaloud"]').click();
+      await app.waitScreen('game');
+      check('from English Island the text is English', (await page.locator('.read-line').getAttribute('lang')) === 'en' && (await app.hook('L.readMode')).lang === 'en');
+    }
+
     section('first time on the tablet: the parent is told in plain words');
     {
       await toProfiles();

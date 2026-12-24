@@ -5,6 +5,7 @@
 // so that no hidden lines are drawn and every area stays a closed outline.
 import { dots, fur, hatch, leaves, stripes, waves } from '../pattern';
 import type { Lesson, Piece } from '../lessons';
+import { lazyLesson } from './lazy';
 
 type Pt = [number, number] | [number, number, number];
 const f = (n: number): string => String(Math.round(n * 10) / 10);
@@ -611,4 +612,11 @@ function rhinoScene(): Lesson {
 }
 
 void [tufts, dots, fur, hatch, leaves, stripes, within, spot, behind, poly, ell, creases, tube, rings, blob, sunRays, bird, blades, cloud, patches, spotsField, waves];
-export const SAVANNA: Lesson[] = [lionScene(), elephantScene(), giraffeScene(), zebraScene(), cheetahScene(), rhinoScene()];
+export const SAVANNA: Lesson[] = [
+  lazyLesson(['savanna-lion', 'Leeu op die rots', 'Lion on a rock'], 200, lionScene),
+  lazyLesson(['savanna-elephant', 'Olifant by die kremetartboom', 'Elephant by the baobab'], 200, elephantScene),
+  lazyLesson(['savanna-giraffe', 'Kameelperd by die doringboom', 'Giraffe by the acacia'], 200, giraffeScene),
+  lazyLesson(['savanna-zebra', 'Sebra in die gras', 'Zebra in the grass'], 200, zebraScene),
+  lazyLesson(['savanna-cheetah', 'Jagluiperd', 'Cheetah'], 200, cheetahScene),
+  lazyLesson(['savanna-rhino', 'Renoster en renosterwagter', 'Rhinoceros with an oxpecker'], 200, rhinoScene),
+];

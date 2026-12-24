@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { TOPICS, knowledgeClips } from '../src/content/knowledge';
-import { factTask, findTask } from '../src/games/know';
+import { coreThings, factTask, findTask } from '../src/games/know';
 import { FLAG_IDS } from '../src/ui/flags';
 import { allPhrases } from '../src/voice/phrases';
 import { GAMES } from '../src/games/registry';
@@ -58,6 +58,21 @@ describe('learning about the world', () => {
         expect(new Set(all.map((x) => x.id)).size).toBe(n);
       }
     }
+  });
+
+  it('the first levels of a quiz with a core tap the topic itself: shapes, not a door', () => {
+    for (const tp of TOPICS.filter((x) => x.core)) {
+      const core = coreThings(tp);
+      expect(core.length, tp.id).toBeGreaterThanOrEqual(8);
+      expect(core.length, tp.id).toBeLessThan(tp.things.length);
+      for (let i = 0; i < 40; i++) {
+        const task = findTask(tp, 4, rnd, [], core);
+        for (const x of [task.right, ...task.others]) expect(core, `${tp.id} ${x.id}`).toContain(x);
+      }
+    }
+    const shapes = TOPICS.find((x) => x.id === 'shapes3d')!;
+    expect(coreThings(shapes).map((x) => x.id)).not.toContain('door');
+    expect(coreThings(shapes).map((x) => x.id)).toContain('circle');
   });
 
   it('every name, question and answer is read out loud, in both languages', () => {
