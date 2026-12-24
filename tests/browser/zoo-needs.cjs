@@ -141,10 +141,11 @@ const section = (name) => console.log(`- ${name}`);
       watch.disconnect();
       const u = box.querySelector('[data-toast="action"]');
       const r = u?.getBoundingClientRect();
-      return { came, free: Boolean(u && document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)?.closest('[data-toast="action"]')), undo: box.querySelectorAll('[data-toast="action"]').length, all: box.children.length };
+      const seen = { came, free: Boolean(u && document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)?.closest('[data-toast="action"]')), undo: box.querySelectorAll('[data-toast="action"]').length, all: box.children.length };
+      u?.click(); // (the tap on the undo, in the same go: afterwards its eight seconds may be over on a slow machine)
+      return seen;
     });
     check('the undo stays while other news comes in', newsOver.came >= 3 && newsOver.undo === 1 && newsOver.free && newsOver.all <= 3, JSON.stringify(newsOver));
-    await jsClick('.zoo-toast[data-toast="action"]');
     await sleep(300);
     check('tapping the toast brings the lion back', (await raw()).animals.some((a) => a.id === lion.id));
     await api(`A.b3.card(${lion.id})`);
