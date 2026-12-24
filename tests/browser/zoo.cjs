@@ -730,12 +730,14 @@ const section = (name) => {
       while (!done(p) && Date.now() < end) { await sleep(150); p = await paint(hex, probe); }
       return p;
     };
+    // (the row of tools of the area slides out above the dock and moves the picture: open it before the spot is measured)
+    await openArea('zoo');
+    await sleep(400);
     const pathKey = Object.keys((await api('A.raw()')).paths)[2].split(',').map(Number);
     await api(`A.look(${pathKey[0]}, ${pathKey[1]}, 1.2)`);
     await sleep(300);
     const probe = await api(`A.screenOf(${pathKey[0]}, ${pathKey[1]})`);
     const base = await paint('#d84a3a', probe);
-    await openArea('zoo');
     await page.locator('.zoo-tool[data-tool="name"]').click();
     await page.waitForSelector('.zoo-brand');
     check('the panel is called Name and logo', (await page.locator('.zoo-brand h2').textContent()) === 'Naam en logo');
