@@ -10,7 +10,7 @@
 .sq-dot.done { background: var(--leaf); }
 .btn.round.sq-replay { background: var(--sky); box-shadow: 0 0.2rem 0 #5fa9c9; color: #0f4a66; }
 .btn.round.sq-replay:disabled { opacity: 0.4; }
-.sq-board { --cols: 2; --rows: 2; --t: min(7.4rem, calc((100vw - 3rem - (var(--cols) - 1) * 0.7rem) / var(--cols)), calc((100dvh - 17rem) / var(--rows))); display: grid; grid-template-columns: repeat(var(--cols), var(--t)); gap: 0.7rem; justify-content: center; }
+.sq-board { --cols: 2; --rows: 2; --t: min(7.4rem, calc((100vw - 3rem - (var(--cols) - 1) * 0.7rem) / var(--cols)), calc((100dvh - 19.5rem) / var(--rows))); display: grid; grid-template-columns: repeat(var(--cols), var(--t)); gap: 0.7rem; justify-content: center; }
 .sq-board.n3 { --cols: 3; --rows: 1; }
 .sq-board.n6 { --cols: 3; --rows: 2; }
 .sq-board.n9 { --cols: 3; --rows: 3; }
@@ -33,7 +33,7 @@
 
 /* ---- mirror ---- */
 .mi { display: flex; flex-direction: column; align-items: center; gap: 0.8rem; }
-.mi-board { --cell: min(4.6rem, calc((100vw - 2.6rem) / var(--w)), calc((100dvh - 17rem) / var(--h))); width: calc(var(--cell) * var(--w) + 6px); height: calc(var(--cell) * var(--h) + 6px); display: block; touch-action: none; user-select: none; background: var(--card); border-radius: 0.8rem; box-shadow: 0 0.2rem 0 var(--shadow); }
+.mi-board { --cell: min(4.6rem, calc((100vw - 2.6rem) / var(--w)), calc((100dvh - 19.5rem) / var(--h))); width: calc(var(--cell) * var(--w) + 6px); height: calc(var(--cell) * var(--h) + 6px); display: block; touch-action: none; user-select: none; background: var(--card); border-radius: 0.8rem; box-shadow: 0 0.2rem 0 var(--shadow); }
 .mi-cell { fill: #fff; stroke: #cdbd96; stroke-width: 1.5; }
 .mi-cell.nope { fill: #ffd9b0; }
 .mi-line { stroke: var(--pen); stroke-width: 3.5; stroke-dasharray: 8 6; stroke-linecap: round; pointer-events: none; }
@@ -72,7 +72,8 @@
 .btn.round.su-hint img.pic { width: 100%; height: 100%; }
 
 /* ---- number grids ---- */
-.ng { --c: min(3.8rem, calc((100vw - 3rem) / 6)); display: flex; flex-direction: column; align-items: center; gap: 0.7rem; }
+/* (the cells shrink on a low screen: the rows of the puzzle, the keys under it and the line of instruction above it must all fit) */
+.ng { --rows: 5; --c: min(3.8rem, calc((100vw - 3rem) / 6), calc((100dvh - 24rem) / var(--rows))); display: flex; flex-direction: column; align-items: center; gap: 0.7rem; }
 .ng-with { display: flex; align-items: center; gap: 0.8rem; }
 .ng-note { font-size: 1.5rem; font-weight: 700; background: var(--sun-pale); border-radius: 999px; padding: 0.2rem 0.8rem; color: var(--sun-dark); }
 .ng-pyramid { display: flex; flex-direction: column; align-items: center; gap: 0.3rem; }
@@ -163,9 +164,13 @@ img.pic.dd-pet { width: 2.6rem; height: 2.6rem; }
 @media (orientation: landscape) and (max-height: 30rem) {
   .su { flex-direction: row; gap: 1.2rem; }
   .su-grid { --cell: min(3.6rem, calc((100dvh - 8rem) / var(--n))); }
-  .mi-board { --cell: min(3.6rem, calc((100dvh - 9rem) / var(--h))); }
-  .sq-board { --t: min(5rem, calc((100dvh - 12rem) / var(--rows))); }
+  .mi-board { --cell: min(3.6rem, calc((100dvh - 11.5rem) / var(--h))); }
+  .sq-board { --t: min(5rem, calc((100dvh - 14.5rem) / var(--rows))); }
+  .ng { --c: min(3.8rem, calc((100vw - 3rem) / 6), calc((100dvh - 12rem) / var(--rows))); }
 }
 @media (prefers-reduced-motion: reduce) {
   .sq-tile, .mi-mark.mine, .su-cell.hinted { animation: none; transition: none; }
 }
+
+/* the line of instruction over a board (mirror, sequence, number grid, timeline): one compact line, the board needs the room */
+.quiz-mirror .q-text, .quiz-seqmem .q-text, .quiz-magic .q-text, .quiz-timeline .q-text { font-size: 1.1rem; line-height: 1.2; }

@@ -148,7 +148,8 @@ function numQuestion(tier: number, rnd: Rnd): Question {
   const ask = p.kind === 'pyramid' ? 'ngPyramid' : p.kind === 'magic' ? 'ngMagic' : 'ngSums';
   return {
     show(host) {
-      box = h('div', { class: `ng ng-${p.kind}` });
+      // (the rows of cells, for the size that fits the height of the screen)
+      box = h('div', { class: `ng ng-${p.kind}`, style: `--rows:${p.kind === 'sums' ? n + 1 : n}` });
       host.append(questionText(t(ask)), box);
     },
     say: [t(ask)],
