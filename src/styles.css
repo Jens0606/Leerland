@@ -2727,16 +2727,17 @@ img.stop-pic { width: 1.7rem; height: 1.7rem; }
 .sea[data-many] .island:nth-of-type(2n) { top: 0.8rem !important; }
 /* The regions of a map with many islands: each a box with a soft label, the boxes side by side where the screen is wide enough. */
 .sea[data-many] { align-items: flex-start; row-gap: 0.6rem; }
-.sea[data-many] .sea-region { flex: 0 1 auto; max-width: 100%; display: flex; flex-wrap: wrap; justify-content: center; column-gap: var(--gap); row-gap: 0.2rem; }
-.sea[data-many] .sea-label { flex: 0 0 100%; display: flex; justify-content: center; margin: 0 0 -0.4rem; }
+.sea[data-many] .sea-region { position: relative; flex: 0 1 auto; max-width: 100%; display: flex; flex-wrap: wrap; justify-content: center; column-gap: var(--gap); row-gap: 0.2rem; padding-top: 1.9rem; }
+/* (the label floats over the top of its box, so the box is as wide as its islands and two boxes can share a row) */
+.sea[data-many] .sea-label { position: absolute; top: 0; left: 0; right: 0; display: flex; justify-content: center; margin: 0; }
 .sea[data-many] .sea-label span { padding: 0.15rem 1.1rem; border-radius: 999px; background: rgba(255, 255, 255, 0.5); color: #0e3d57; font-weight: 700; font-size: 1.05rem; letter-spacing: 0.02em; }
-@media (orientation: landscape) and (min-width: 76rem) {
-  /* six to a row, so that the language islands and the maths islands share the first row */
-  .sea[data-many] { --cols: 6; --gap: 1.2rem; --most: 12.5rem; }
-  .sea[data-many] .island-sign { font-size: 1.05rem; padding: 0.25rem 0.7rem; }
-}
 @media (orientation: landscape) { .sea[data-many] { --cols: 5; --gap: 1.4rem; --most: 14rem; } }
 @media (orientation: landscape) and (min-width: 56rem) { .sea[data-many] { --cols: 5; --gap: 1.6rem; --most: 14.5rem; } }
+@media (orientation: landscape) and (min-width: 76rem) {
+  /* six to a row, so that the language islands and the maths islands share the first row */
+  .sea[data-many] { --cols: 6; --gap: 1rem; --side: 5rem; --most: 12.5rem; }
+  .sea[data-many] .island-sign { font-size: 1.05rem; padding: 0.25rem 0.7rem; }
+}
 @media (orientation: landscape) and (max-height: 30rem) { .sea[data-many] { --cols: 6; --most: 11rem; --gap: 1.2rem; } }
 @media (orientation: portrait) { .sea[data-many] { --cols: 2; --gap: 0.8rem; --most: 14rem; --side: 2.6rem; } }
 .sea[data-many] .drift { display: none; }

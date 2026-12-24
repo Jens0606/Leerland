@@ -3,7 +3,8 @@
 // a child sees at most eight or so tiles at once. The grouping is this small table, by game id;
 // a game of a big island that is not in it goes to a last area, "More". The labels are on-screen
 // only (nothing is spoken). Islands with eight games or fewer show no chips.
-import type { UiKey } from '../i18n';
+import { ui, type UiKey } from '../i18n';
+import { button, h } from './dom';
 import type { IslandId } from '../games/registry';
 
 export interface Area {
@@ -78,10 +79,10 @@ export function areasFor(island: IslandId, games: ReadonlyArray<{ id: string; co
   return out.length >= 2 ? out : [];
 }
 
-// The area a child opened last on an island is remembered on the device (like the other small choices of the app).
-const key = (profile: string, island: IslandId): string => `leerland-area:${profile}:${island}`;
+// The area a child opened last on an island (or a shelf of the story picker) is remembered on the device, like the other small choices of the app.
+const key = (profile: string, island: string): string => `leerland-area:${profile}:${island}`;
 
-export function rememberedArea(profile: string, island: IslandId): string | null {
+export function rememberedArea(profile: string, island: string): string | null {
   try {
     return localStorage.getItem(key(profile, island));
   } catch {
@@ -89,8 +90,53 @@ export function rememberedArea(profile: string, island: IslandId): string | null
   }
 }
 
-export function rememberArea(profile: string, island: IslandId, area: string): void {
+export function rememberArea(profile: string, island: string, area: string): void {
   try {
     localStorage.setItem(key(profile, island), area);
   } catch { /* then the first area opens next time */ }
+}
+
+/** The shelves of the story picker: the written stories, and the made ones by their kind (the id says which). */
+export const TALE_SHELVES: readonly Area[] = [
+  { id: 'quest', label: 'taleGroupQuest', games: ['quest-'] },
+  { id: 'present', label: 'taleGroupPresent', games: ['present-'] },
+  { id: 'hungry', label: 'taleGroupHungry', games: ['hungry-'] },
+  { id: 'rescue', label: 'taleGroupRescue', games: ['rescue-'] },
+  { id: 'facts', label: 'taleGroupFacts', games: ['fact-'] },
+  { id: 'learn', label: 'taleGroupLearn', games: ['learn-'] },
+];
+export const shelfOf = (taleId: string): string => TALE_SHELVES.find((a) => a.games.some((prefix) => taleId.startsWith(prefix)))?.id ?? 'stories';
+
+/** The shelves for a list of stories: the written stories first, then the kinds that are there; none when the list is short. */
+export function shelvesFor(ids: readonly string[]): Area[] {
+  if (!areasOn() || ids.length < AREAS_FROM) return [];
+  const out: Area[] = [];
+  const written = ids.filter((id) => shelfOf(id) === 'stories');
+  if (written.length) out.push({ id: 'stories', label: 'taleGroupStories', games: written });
+  for (const a of TALE_SHELVES) {
+    const mine = ids.filter((id) => shelfOf(id) === a.id);
+    if (mine.length) out.push({ ...a, games: mine });
+  }
+  return out.length >= 2 ? out : [];
+}
+
+/**
+ * A row of big chips, one for each area; the chosen one is marked, `onPick` shows its things. `start` is the area to open
+ * (the first when it is not there). The row has the look of the island chips (see .island-filter.has-areas in styles.css).
+ */
+export function areaChips(areas: readonly Area[], start: string | null, onPick: (id: string) => void): HTMLElement {
+  const row = h('div', { class: 'island-filter has-areas', role: 'group' });
+  const chips: HTMLButtonElement[] = [];
+  for (const a of areas) {
+    const chip = button('plain area-chip', () => {
+      for (const c of chips) c.classList.toggle('on', c === chip);
+      onPick(a.id);
+    }, h('span', { class: 'area-name' }, ui(a.label)), h('span', { class: 'area-count' }, String(a.games.length)));
+    chip.dataset.action = 'area';
+    chip.dataset.area = a.id;
+    chips.push(chip);
+    row.append(chip);
+  }
+  (chips.find((c) => c.dataset.area === start) ?? chips[0])?.click();
+  return row;
 }

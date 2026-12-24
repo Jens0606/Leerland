@@ -120,6 +120,34 @@ const section = (name) => console.log(`- ${name}`);
       check(`${island}: no chips`, (await chips()).length === 0 && (await page.locator('[data-action="area"]').count()) === 0);
     }
 
+    section('the story picker: fifty stories on a few shelves');
+    await page.evaluate(() => { location.hash = '#/game/hear'; });
+    await page.waitForSelector('.tale-card');
+    await page.waitForTimeout(300);
+    cs = await chips();
+    const cards = await page.locator('.tale-card').count();
+    check('the stories to hear are many, on five shelves', cards >= 40 && cs.length === 5, `${cards} stories, ${cs.map((c) => `${c.id}:${c.n}`).join(',')}`);
+    check('the shelves together hold every story', cs.reduce((n, c) => n + c.n, 0) === cards);
+    check('the written stories are the first shelf, and it is open (the next story to do is there)', cs[0].id === 'stories' && cs[0].on, JSON.stringify(cs));
+    let visible = await page.locator('.tale-card:visible').count();
+    check('only that shelf is shown', visible === cs[0].n, `${visible}`);
+    await page.locator('[data-action="area"][data-area="present"]').click();
+    visible = await page.locator('.tale-card:visible').count();
+    check('another shelf shows its stories', visible === cs.find((c) => c.id === 'present').n, `${visible}`);
+    await page.locator('.tale-card:visible').first().click();
+    await page.waitForSelector('.tale', { timeout: 10000 });
+    await page.locator('.topbar .btn').first().click();
+    await page.waitForSelector('.tale-card');
+    await page.waitForTimeout(300);
+    check('back from a story the same shelf is open', (await chips()).find((c) => c.id === 'present').on);
+    await layout('stories');
+    await app.shot('stories-shelves');
+    await page.evaluate(() => { location.hash = '#/game/read'; });
+    await page.waitForSelector('.tale-card');
+    await page.waitForTimeout(300);
+    cs = await chips();
+    check('the texts to read have shelves of their own', cs.length >= 2 && cs[0].id === 'stories', cs.map((c) => `${c.id}:${c.n}`).join(','));
+
     section('a child of Grade 1 (fewer games) still gets areas where there are many');
     await page.evaluate(() => { location.hash = '#/profiles'; });
     await app.play('Toets', '1', 'gentle');

@@ -5,7 +5,8 @@ import { registerGames } from '../src/games';
 import { gamesFor, ISLANDS, type IslandId } from '../src/games/registry';
 import { UI } from '../src/i18n';
 import { GRADE_BANDS } from '../src/levels';
-import { AREAS_FROM, areaOf, areasFor, ISLAND_AREAS, MORE_AREA } from '../src/ui/island-areas';
+import { AREAS_FROM, areaOf, areasFor, ISLAND_AREAS, MORE_AREA, shelfOf, shelvesFor, TALE_SHELVES } from '../src/ui/island-areas';
+import { TALES, talesFor } from '../src/content/tales';
 
 beforeAll(() => {
   registerGames();
@@ -55,5 +56,34 @@ describe('the areas of a big island', () => {
     // the islands that have areas
     const big = ISLANDS.filter((i) => GRADE_BANDS.some((g) => areasFor(i.id, gamesFor(i.id, g)).length > 0)).map((i) => i.id);
     expect(big.sort()).toEqual(['english', 'maths', 'reading', 'thinking']);
+  });
+});
+
+describe('the shelves of the story picker', () => {
+  it('put every story on a shelf, and the shelves are labelled in both languages', () => {
+    const shelves = new Set(TALES.map((x) => shelfOf(x.id)));
+    expect([...shelves].sort()).toEqual(['facts', 'hungry', 'learn', 'present', 'quest', 'rescue', 'stories']);
+    for (const a of TALE_SHELVES) {
+      expect(UI[a.label].af.length).toBeGreaterThan(0);
+      expect(UI[a.label].en.length).toBeGreaterThan(0);
+    }
+  });
+
+  it('split the long lists (fifty and more stories) into a few shelves that hold every story', () => {
+    for (const grade of GRADE_BANDS) {
+      for (const kind of ['heard', 'read'] as const) {
+        const ids = talesFor(kind, grade).map((x) => x.id);
+        const shelves = shelvesFor(ids);
+        if (ids.length < AREAS_FROM) {
+          expect(shelves).toEqual([]);
+          continue;
+        }
+        expect(shelves.length, `${kind} at grade ${grade}`).toBeGreaterThanOrEqual(2);
+        expect(shelves.length).toBeLessThanOrEqual(6);
+        expect(shelves.flatMap((a) => a.games).sort()).toEqual(ids.slice().sort());
+        // the written stories come first
+        expect(shelves[0].id).toBe('stories');
+      }
+    }
   });
 });

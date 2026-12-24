@@ -1196,6 +1196,14 @@ export const UI = {
   areaEngListen: { af: 'Luister en praat', en: 'Listen and speak' },
   areaEngWords: { af: 'Woorde', en: 'Words' },
   areaEngSentences: { af: 'Sinne', en: 'Sentences' },
+  // the shelves of the story picker (the stories to hear, and the texts to read, are fifty and more)
+  taleGroupStories: { af: 'Stories', en: 'Stories' },
+  taleGroupQuest: { af: 'Soek-stories', en: 'Search stories' },
+  taleGroupPresent: { af: 'Geskenke', en: 'Presents' },
+  taleGroupHungry: { af: 'Honger vriende', en: 'Hungry friends' },
+  taleGroupRescue: { af: 'Reddings', en: 'Rescues' },
+  taleGroupFacts: { af: 'Feite oor diere', en: 'Animal facts' },
+  taleGroupLearn: { af: 'Ken jy die dier?', en: 'Know the animal?' },
   // the regions of a map with many islands
   regionLanguage: { af: 'Taal', en: 'Language' },
   regionMaths: { af: 'Wiskunde en denke', en: 'Maths and thinking' },

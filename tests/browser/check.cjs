@@ -662,6 +662,7 @@ const section = (name) => console.log(`- ${name}`);
       await app.pin('2580');
       await app.waitScreen('parents');
     });
+    await app.parentsTab('sound');
     await page.locator('.switch').nth(0).click();
     await page.locator('.topbar .back').click();
     await app.waitScreen('map');

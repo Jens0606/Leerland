@@ -134,6 +134,7 @@ const section = (name) => console.log(`- ${name}`);
     check('the report says who was added', /Toets/.test(await p2.locator('.data-report').textContent()), await p2.locator('.data-report').textContent());
     await p2.locator('.data-report').locator('xpath=..').locator('.btn.primary').click();
     await p2.waitForTimeout(500);
+    await p2.locator('.parents-tabs [data-tab="children"]').click();
     const names = await p2.locator('.child-name').allTextContents();
     check('both children are back', names.includes('Toets') && names.includes('Klein'), names.join(','));
     check('the new tablet keeps its own PIN', await p2.evaluate(() => window.__leerland.state.settings.pinHash !== undefined));

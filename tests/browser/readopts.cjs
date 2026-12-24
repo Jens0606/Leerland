@@ -68,6 +68,7 @@ const section = (name) => console.log(`- ${name}`);
     await app.firstRun({ lang: 'en', children: [['Jonk', 'lion'], ['Ouer', 'zebra']] });
 
     section('the parents’ setting');
+    await app.parentsTab('sound');
     const modes = await page.evaluate(() => [...document.querySelectorAll('.read-answers .seg')].map((b) => b.dataset.readMode + (b.classList.contains('on') ? '*' : '')));
     check('Always / Grades 1–3 only / Off, with Grades 1–3 chosen at first', modes.join() === 'always,young*,off', modes.join());
     await layout('the parents’ area');
