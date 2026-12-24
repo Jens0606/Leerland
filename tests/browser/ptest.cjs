@@ -123,7 +123,7 @@ const section = (name) => console.log(`- ${name}`);
     const before = await purse();
     // something that cannot be afforded
     let target = null;
-    await page.locator('.farm-tool[data-tool="shop"]').click();
+    await app.tapTool('shop');
     await page.waitForSelector('.shop-panel');
     for (const cat of ['plants', 'animals', 'buildings', 'fun']) {
       await page.locator(`.tab[data-cat="${cat}"]`).click();
@@ -170,7 +170,7 @@ const section = (name) => console.log(`- ${name}`);
 
     section('buying what was unaffordable');
     if (target) {
-      await page.locator('.farm-tool[data-tool="shop"]').click();
+      await app.tapTool('shop');
       await page.waitForSelector('.shop-panel');
       await page.locator(`.tab[data-cat="${target.cat}"]`).click();
       await sleep(150);

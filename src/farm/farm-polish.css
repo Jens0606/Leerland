@@ -147,6 +147,8 @@
 .screen.farm .farm-pin {
   position: absolute; left: 0; top: 0; width: 3rem; height: 3.5rem; margin: -3.5rem 0 0 -1.5rem; padding: 0; border: 0; background: none; pointer-events: auto; cursor: pointer;
   -webkit-tap-highlight-color: transparent; will-change: transform;
+  /* (a finger that goes down on a sign and moves on drags the picture, or what it holds: the browser must not take the gesture) */
+  touch-action: none;
 }
 .screen.farm .farm-pin .pin-in {
   position: absolute; left: 0; top: 0; width: 3rem; height: 3rem; display: grid; place-items: center; box-sizing: border-box; border-radius: 50%;
@@ -321,4 +323,209 @@
   .screen.farm .farm-tool { min-height: 3rem; flex-basis: 3.4rem; min-width: 3.4rem; }
   .screen.farm .farm-tool .tool-name { display: none; }
   .screen.farm .farm-care { bottom: 3.8rem; }
+}
+
+/* ---------- the animal's checklist ("what I need"), the pen's card and the ready pen ---------- */
+.dialog.needs-panel, .dialog.pen-panel, .dialog.guide-panel { width: min(34rem, 100%); gap: 0.5rem; }
+.need-head { display: flex; align-items: center; gap: 0.7rem; padding: 0 0.3rem; flex: none; }
+.need-head .need-animal, .need-head svg.need-animal { width: 3.6rem !important; height: 3.6rem !important; flex: none; }
+.need-head .need-who { flex: 1; min-width: 0; font-size: 1.35rem; font-weight: 800; color: var(--wood-d); }
+.need-rows { display: flex; flex-direction: column; gap: 0.5rem; overflow: auto; min-height: 0; padding: 0.2rem 0.2rem 0.4rem; }
+.need-row {
+  display: flex; align-items: center; gap: 0.6rem; min-height: 3.6rem; padding: 0.35rem 0.5rem 0.35rem 0.6rem; border-radius: 1.2rem; font: inherit; text-align: left; color: var(--wood-d);
+  background: linear-gradient(#ffffff, #fff4d8); border: 0.15rem solid var(--wood-l); box-shadow: 0 0.16rem 0 var(--wood);
+}
+.need-row.ok { background: linear-gradient(#f4ffee, #dcf5cc); border-color: var(--leaf); box-shadow: 0 0.16rem 0 var(--leaf-d); }
+.need-row.soon { background: linear-gradient(#fff9e6, #ffe9b0); border-color: #e8a800; box-shadow: 0 0.16rem 0 #b97800; }
+.need-row.no { background: linear-gradient(#fff1ee, #ffd6cf); border-color: var(--berry); box-shadow: 0 0.16rem 0 var(--berry-d); }
+.need-row .need-pic, .need-row svg.need-pic { width: 2.9rem !important; height: 2.9rem !important; flex: none; background: radial-gradient(#fffdf0, #ffe9b0); border-radius: 50%; padding: 0.2rem; border: 0.12rem solid var(--wood-d); box-sizing: border-box; }
+.need-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 0.1rem; line-height: 1.15; }
+.need-name { font-weight: 800; font-size: 1.1rem; }
+.need-sub { font-size: 0.9rem; font-weight: 700; color: #7a5a3a; display: inline-flex; align-items: center; flex-wrap: wrap; gap: 0.15rem; }
+.need-sub img, .need-sub svg.farm-art { width: 1.4rem !important; height: 1.4rem !important; vertical-align: middle; }
+.need-from { display: inline-flex; align-items: center; gap: 0.2rem; }
+.need-mark { width: 2.2rem; height: 2.2rem; flex: none; border-radius: 50%; display: grid; place-items: center; color: #fff; border: 0.12rem solid #fff; box-shadow: 0 0.12rem 0.3rem rgba(0, 0, 0, 0.3); font-weight: 900; font-size: 1.3rem; }
+.need-mark .icon { width: 1.4rem; height: 1.4rem; stroke-width: 3.4; }
+.need-mark.ok { background: radial-gradient(circle at 40% 30%, #8ae07b, var(--leaf-d)); }
+.need-mark.soon { background: radial-gradient(circle at 40% 30%, #ffe08a, #e8a800); color: #4a2400; }
+.need-mark.no { background: radial-gradient(circle at 40% 30%, #ff9a88, var(--berry-d)); }
+.need-head .need-mark { width: 2.6rem; height: 2.6rem; }
+.need-row .btn.pill.act.fix { min-height: 3rem; padding: 0.3rem 0.9rem 0.3rem 0.6rem; flex: none; gap: 0.25rem; }
+.need-row .btn.pill.act.fix .icon { width: 1.3rem; height: 1.3rem; stroke-width: 3; }
+.need-row .btn.pill.act.fix.warn { background: linear-gradient(#ff9a88, var(--berry)); color: #fff; border-color: var(--berry-d); box-shadow: 0 0.16rem 0 var(--berry-d); text-shadow: 0 0.06rem 0 rgba(0, 0, 0, 0.3); }
+.need-more { display: flex; flex-wrap: wrap; gap: 0.5rem; justify-content: center; flex: none; padding-top: 0.2rem; }
+.need-more .btn.pill.act { min-height: 3rem; }
+/* the pen's card: each animal is a row that opens its own checklist; its needs in small */
+.need-row.animal { cursor: pointer; }
+.need-minis { display: inline-flex; flex-wrap: wrap; gap: 0.25rem; margin-top: 0.1rem; }
+.need-mini { width: 1.7rem; height: 1.7rem; border-radius: 50%; display: grid; place-items: center; border: 0.12rem solid var(--leaf); background: #fff; box-sizing: border-box; }
+.need-mini img, .need-mini svg.farm-art { width: 1.1rem !important; height: 1.1rem !important; }
+.need-mini.soon { border-color: #e8a800; background: #fff3c4; }
+.need-mini.no { border-color: var(--berry); background: #ffd6cf; }
+/* the dot on the "what I need" pill under the picture */
+.need-dot { width: 1.1rem; height: 1.1rem; border-radius: 50%; flex: none; border: 0.12rem solid #fff; box-shadow: 0 0 0 0.1rem var(--wood-d); background: var(--leaf); }
+.need-dot.soon { background: #ffc21a; }
+.need-dot.no { background: var(--berry); animation: care-bob 1s ease-in-out infinite; }
+/* the ready pen in the shop */
+.guide-buttons { display: flex; flex-direction: column; align-items: stretch; gap: 0.5rem; flex: none; padding: 0.2rem 0.2rem 0; }
+.guide-buttons .btn.pill.act.big { min-height: 3.6rem; justify-content: flex-start; gap: 0.6rem; padding: 0.4rem 0.9rem; font-size: 1.05rem; }
+.guide-buttons .btn.pill.act.big > img, .guide-buttons .btn.pill.act.big > svg.farm-art { width: 2.4rem !important; height: 2.4rem !important; }
+.guide-buttons .btn.pill.act.big > span:not(.price):not(.cost-row) { flex: 1; min-width: 0; text-align: left; }
+.guide-buttons .ready-text { display: flex; flex-direction: column; line-height: 1.1; }
+.guide-buttons .ready-size { font-size: 0.85rem; font-weight: 700; color: #7a5a3a; }
+.guide-buttons .btn.pill.act.big.primary .ready-size { color: #6a3a00; }
+.guide-why { margin: 0; padding: 0.2rem 0.6rem; text-align: center; font-weight: 700; color: var(--berry-d); font-size: 0.95rem; }
+.need-row.guide { min-height: 3.2rem; }
+/* what an animal eats and how much pen it needs, on its card in the shop */
+.shop-card .card-needs { display: inline-flex; align-items: center; gap: 0.3rem; font-size: 0.8rem; font-weight: 800; color: var(--wood-d); }
+.shop-card .card-needs img, .shop-card .card-needs svg.farm-art { width: 1.25rem !important; height: 1.25rem !important; }
+.shop-card .card-pen { display: inline-flex; align-items: center; gap: 0.1rem; }
+
+/* ---------- moving: the hint line in colour, the count, the hand that drags ---------- */
+.screen.farm .farm-modebar .mode-what.good { background: linear-gradient(#2c7d32, #1d4d20); border-color: #123314; color: #f2ffe9; }
+.screen.farm .farm-modebar .mode-what.warn { background: linear-gradient(var(--berry), var(--berry-d)); border-color: #6e150c; color: #fff; }
+.screen.farm .farm-modebar .mode-count { min-width: 1.6rem; height: 1.6rem; display: grid; place-items: center; border-radius: 999px; background: #fff3d2; color: var(--wood-d); font-weight: 900; }
+.screen.farm .farm-stage.dragging { cursor: grabbing; }
+.screen.farm .farm-stage.dragging .farm-canvas { cursor: grabbing; }
+.screen.farm .btn.pill.act.undo .icon { width: 1.4rem; height: 1.4rem; stroke-width: 3; }
+.screen.farm .btn.farm-zoom.fit .icon { width: 1.5rem; height: 1.5rem; stroke-width: 3; }
+/* everything a finger taps on the farm is at least 48 px high, on a phone too */
+.screen.farm .act-name, .screen.farm .btn.pill.act, .screen.farm .btn.mat-chip { min-height: 3rem; }
+@media (max-width: 40rem) {
+  .dialog.needs-panel, .dialog.pen-panel, .dialog.guide-panel { padding: 0.6rem; }
+  .need-row { gap: 0.4rem; padding: 0.3rem 0.4rem; }
+  .need-row .need-pic, .need-row svg.need-pic { width: 2.5rem !important; height: 2.5rem !important; }
+  .need-name { font-size: 1rem; }
+  .need-row .btn.pill.act.fix { padding: 0.3rem 0.7rem 0.3rem 0.5rem; }
+  .need-row .btn.pill.act.fix span { display: none; }
+  .need-row .btn.pill.act.fix .icon { width: 1.6rem; height: 1.6rem; }
+  .screen.farm .farm-actions { gap: 0.35rem; }
+  .screen.farm .topbar .farm-chip { min-height: 3rem; }
+  .screen.farm .btn.farm-zoom { width: 3rem; height: 3rem; }
+  .screen.farm .btn.pill.act { padding: 0.3rem 0.7rem 0.3rem 0.5rem; font-size: 0.95rem; }
+}
+
+/* the mode bar in two rows: the hint (with the cost) above, the round buttons below; the chosen thing's bar as wide as its pills */
+.screen.farm .farm-modebar { flex-direction: column; gap: 0.5rem; }
+.screen.farm .farm-modebar .mode-row { display: flex; align-items: center; justify-content: center; gap: 0.5rem 1.1rem; flex-wrap: wrap; max-width: 100%; }
+.screen.farm .farm-modebar .mode-row.top { gap: 0.4rem 0.6rem; }
+.screen.farm .farm-modebar .mode-what { flex: 0 1 auto; max-width: min(26rem, 100%); text-align: left; }
+.screen.farm .farm-modebar .whole-pen { min-height: 3.6rem; }
+.screen.farm .farm-actions { width: max-content; max-width: calc(100% - 1rem); }
+
+/* a phone: the checklist, the pen's card and the guide are sheets at the bottom, at most 45 % of the height, so that the farm stays in view */
+@media (max-width: 40rem) {
+  .overlay:has(> .dialog.needs-panel), .overlay:has(> .dialog.pen-panel), .overlay:has(> .dialog.guide-panel) { place-items: end center; padding: 0; background: rgba(40, 24, 0, 0.12); }
+  .dialog.needs-panel, .dialog.pen-panel, .dialog.guide-panel { width: 100%; max-height: 45dvh; max-height: 45vh; border-radius: 1.4rem 1.4rem 0 0; border-bottom: 0; gap: 0.3rem; padding: 0.5rem 0.6rem 0.6rem; animation: farm-sheet 0.25s cubic-bezier(0.2, 0.9, 0.3, 1) both; }
+  .dialog.needs-panel .panel-head h2, .dialog.pen-panel .panel-head h2, .dialog.guide-panel .panel-head h2 { font-size: 1.15rem; }
+  .dialog.needs-panel .need-head, .dialog.guide-panel .need-head { padding: 0; gap: 0.5rem; }
+  .dialog.needs-panel .need-head .need-animal, .dialog.guide-panel .need-head .need-animal, .dialog.needs-panel .need-head svg.need-animal, .dialog.guide-panel .need-head svg.need-animal { width: 2.2rem !important; height: 2.2rem !important; }
+  .dialog.needs-panel .need-head .need-who, .dialog.guide-panel .need-head .need-who { font-size: 1.05rem; }
+  .dialog.needs-panel .need-head .need-mark { width: 2rem; height: 2rem; }
+  .need-row { min-height: 3rem; padding: 0.2rem 0.4rem; }
+  .need-rows { gap: 0.35rem; padding: 0.1rem 0.1rem 0.3rem; }
+  .need-more .btn.pill.act { min-height: 3rem; padding: 0.2rem 0.7rem 0.2rem 0.5rem; }
+  .need-row.guide { min-height: 2.5rem; padding: 0.15rem 0.4rem; }
+  .need-row.guide .need-pic, .need-row.guide svg.need-pic { width: 2.1rem !important; height: 2.1rem !important; }
+  .guide-buttons { gap: 0.35rem; }
+  .guide-buttons .btn.pill.act.big { min-height: 3rem; padding: 0.25rem 0.7rem; font-size: 0.95rem; }
+  .guide-buttons .btn.pill.act.big > img, .guide-buttons .btn.pill.act.big > svg.farm-art { width: 1.9rem !important; height: 1.9rem !important; }
+}
+
+/* ---------- the dock in four areas: big tabs on the plank; a tap opens one row of that area's tools (a shelf) above it ---------- */
+.screen.farm .farm-tools { position: relative; z-index: 8; flex-direction: column; align-items: stretch; gap: 0; overflow: visible; }
+.screen.farm .farm-tabs { display: flex; justify-content: center; gap: 0.6rem; }
+.screen.farm .farm-tab {
+  position: relative; flex: 1 1 0; max-width: 9rem; min-width: 0; min-height: 4.2rem; padding: 0.3rem 0.4rem; gap: 0.05rem; flex-direction: column; border-radius: 1.1rem;
+  background: linear-gradient(var(--cream), var(--cream-d)); border: 0.15rem solid #3a200b; box-shadow: 0 0.16rem 0 #3a200b;
+}
+.screen.farm .farm-tab img { width: 2.3rem !important; height: 2.3rem !important; }
+.screen.farm .farm-tab .tool-name { color: var(--wood-d); font-weight: 800; font-size: 0.85rem; line-height: 1.1; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.screen.farm .farm-tab.on { background: linear-gradient(#ffd27a, var(--org)); box-shadow: 0 0.16rem 0 var(--org-dd), 0 0 0 0.2rem rgba(255, 159, 28, 0.45); }
+.screen.farm .farm-tab.on .tool-name { color: #4a2400; }
+.screen.farm .farm-tab .badge { background: linear-gradient(#ff7a6a, var(--berry)); border: 0.13rem solid #fff; box-shadow: 0 0.12rem 0.3rem rgba(150, 30, 10, 0.45); }
+.screen.farm .farm-drawer {
+  position: absolute; left: 50%; bottom: calc(100% - 0.2rem); transform: translateX(-50%); width: max-content; max-width: calc(100% - 0.4rem); z-index: 1;
+  display: flex; justify-content: center; align-items: stretch; gap: 0.5rem; padding: 0.45rem 0.6rem 0.65rem; border-radius: 1.4rem 1.4rem 0.6rem 0.6rem;
+  background: linear-gradient(#fff6dc, #ffe9b8); border: 0.17rem solid #3a200b; border-bottom: 0; box-shadow: 0 -0.3rem 1rem rgba(0, 0, 0, 0.2), inset 0 0.14rem 0 rgba(255, 255, 255, 0.6);
+}
+.screen.farm .farm-drawer.fresh { animation: farm-shelf 0.18s ease-out both; }
+.screen.farm .farm-drawer[hidden] { display: none; }
+@keyframes farm-shelf { from { transform: translateX(-50%) translateY(0.6rem); opacity: 0; } }
+.screen.farm .farm-drawer .farm-tool { flex: 0 0 auto; min-width: 4.8rem; }
+.screen.farm .farm-tool .tool-name .name-short { display: none; }
+/* the tool this area used last keeps a soft ring */
+.screen.farm .farm-drawer .farm-tool.last { box-shadow: 0 0.16rem 0 #3a200b, 0 0 0 0.2rem rgba(255, 159, 28, 0.55); }
+/* while the shelf is out, the bar of the chosen thing and the care tray step up out of its way */
+.screen.farm[data-drawer]:not([data-drawer='']) .farm-actions { bottom: 5.8rem; }
+.screen.farm[data-drawer]:not([data-drawer='']) .farm-care { bottom: 10rem; }
+
+/* ---------- the store chip in the top bar, and the pocket that opens under it ---------- */
+.screen.farm .stash-chip { background: linear-gradient(var(--cream), var(--cream-d)); color: var(--wood-d); text-shadow: none; padding-right: 0.6rem; }
+.screen.farm .stash-chip.on { background: linear-gradient(#ffd27a, var(--org)); color: #4a2400; }
+.screen.farm .stash-chip.full { background: linear-gradient(#ffd9c4, #f1b79a); }
+.screen.farm .stash-chip .chip-text { display: inline-flex; align-items: center; gap: 0.2rem; }
+.screen.farm .stash-chip .stash-wood { display: inline-flex; align-items: center; gap: 0.15rem; }
+.screen.farm .stash-chip .stash-wood img, .screen.farm .stash-chip .stash-wood svg.farm-art { width: 1.3rem !important; height: 1.3rem !important; }
+.screen.farm .stash-chip .stash-caret { font-size: 0.95rem; line-height: 1; transition: transform 0.2s; }
+.screen.farm .stash-chip.on .stash-caret { transform: rotate(180deg); }
+.screen.farm .stash-chip .badge.full { top: -0.4rem; right: -0.3rem; min-width: 1.3rem; height: 1.3rem; font-size: 0.85rem; background: linear-gradient(#ff7a6a, var(--berry)); border: 0.13rem solid #fff; }
+.screen.farm .stash-chip.landed { animation: farm-landed 0.45s ease; }
+.screen.farm .farm-stash {
+  position: absolute; right: 0.5rem; z-index: 9; width: min(26rem, calc(100% - 1rem)); display: flex; flex-direction: column; gap: 0.45rem; padding: 0.6rem 0.7rem 0.7rem; border-radius: 1.3rem;
+  background: linear-gradient(#fff6dc, #ffe9b8); border: 0.2rem solid var(--wood-d); box-shadow: 0 0.35rem 0 #3a200b, 0 0.8rem 2rem rgba(0, 0, 0, 0.3); animation: rise 0.2s ease;
+}
+.screen.farm .farm-stash[hidden] { display: none; }
+.screen.farm .farm-stash .stash-row { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
+.screen.farm .farm-stash .stash-label { font-weight: 800; color: var(--wood-d); min-width: 5rem; }
+.screen.farm .farm-stash .farm-mats { padding: 0; flex: 1; justify-content: flex-start; }
+.screen.farm .farm-stash .wallet { display: inline-flex; flex-wrap: wrap; gap: 0.3rem; }
+.screen.farm .farm-stash .wallet-item {
+  display: inline-flex; align-items: center; gap: 0.2rem; min-height: 2.4rem; padding: 0 0.55rem 0 0.35rem; border-radius: 999px; font-weight: 800; color: var(--wood-d);
+  background: linear-gradient(#ffffff, #fff4d8); border: 0.14rem solid var(--wood-l); box-shadow: 0 0.12rem 0 var(--wood);
+}
+.screen.farm .farm-stash .wallet-item img.wallet-pic { width: 1.3rem !important; height: 1.3rem !important; }
+.screen.farm .farm-stash .btn.stash-store { align-self: center; min-height: 3rem; }
+
+/* ---------- the bar under the picture: "More…" keeps it to a few pills ---------- */
+.screen.farm .btn.pill.act.more { font-weight: 800; }
+
+/* ---------- a list that is long: the things of later levels wait behind one wide card ---------- */
+.dialog.farm-panel .shop-card.later-fold { grid-column: 1 / -1; flex-direction: row; gap: 0.6rem; min-height: 3.6rem; padding: 0.4rem 0.8rem; background: linear-gradient(#ece6d8, #d9d2c0); border-color: #b9b09a; box-shadow: 0 0.16rem 0 #a89f8a; }
+.dialog.farm-panel .shop-card.later-fold > .pic { width: 2rem !important; height: 2rem !important; filter: none; }
+.dialog.farm-panel .shop-card.later-fold .shop-name { color: #5a5040; }
+
+/* ---------- the album: a page for each kind of thing, and one for the medals ---------- */
+.dialog.farm-panel .tabs.album-tabs { gap: 0.35rem; flex-wrap: wrap; justify-content: center; }
+.dialog.farm-panel .tabs.album-tabs .tab { flex: 0 1 auto; min-width: 3rem; min-height: 3rem; border-radius: 999px; padding: 0.25rem 0.8rem 0.25rem 0.5rem; background: linear-gradient(90deg, var(--wood-l), var(--wood)); color: #fff3d2; border: 0.15rem solid var(--wood-d); box-shadow: 0 0.14rem 0 #3a200b; }
+.dialog.farm-panel .tabs.album-tabs .tab.on { background: linear-gradient(90deg, #ffd27a, var(--org)); color: #4a2400; box-shadow: 0 0.14rem 0 var(--org-dd); }
+.dialog.farm-panel .tabs.album-tabs .tab .tab-name { font-weight: 800; font-size: 0.9rem; }
+.dialog.album-panel .medal-grid { justify-content: center; padding-top: 0.6rem; }
+
+@media (max-width: 40rem) {
+  .screen.farm .farm-tabs { gap: 0.3rem; }
+  .screen.farm .farm-tab { min-height: 3.9rem; padding: 0.25rem 0.1rem 0.2rem; max-width: none; }
+  .screen.farm .farm-tab img { width: 2rem !important; height: 2rem !important; }
+  .screen.farm .farm-tab .tool-name { font-size: 0.7rem; }
+  .screen.farm .farm-drawer { gap: 0.3rem; padding: 0.35rem 0.4rem 0.55rem; }
+  .screen.farm .farm-drawer .farm-tool { flex: 0 0 3.9rem; min-width: 3.9rem; }
+  .screen.farm .farm-tool .tool-name .name-long { display: none; }
+  .screen.farm[data-drawer]:not([data-drawer='']) .farm-actions { bottom: 5.4rem; }
+  .screen.farm[data-drawer]:not([data-drawer='']) .farm-care { bottom: 10rem; }
+  .screen.farm .stash-chip .lv-word { display: none; }
+  .screen.farm .stash-chip { padding-right: 0.5rem; }
+  .screen.farm .farm-stash { right: 0.3rem; width: calc(100% - 0.6rem); padding: 0.5rem 0.5rem 0.6rem; }
+  .screen.farm .farm-stash .stash-label { min-width: 0; font-size: 0.9rem; }
+  .dialog.farm-panel .tabs.album-tabs .tab { padding: 0.25rem 0.6rem; }
+  .dialog.farm-panel .tabs.album-tabs .tab .tab-name { display: inline; font-size: 0.8rem; }
+}
+@media (orientation: landscape) and (max-height: 30rem) {
+  .screen.farm .farm-tab { min-height: 3.2rem; }
+  .screen.farm .farm-tab .tool-name { display: none; }
+}
+
+/* the notes step aside while the store pocket is open */
+.screen.farm .farm-toasts[hidden] { display: none; }
+@media (max-width: 40rem) {
+  .screen.farm .farm-tool .tool-name .name-short { display: inline; }
 }

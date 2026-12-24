@@ -7,10 +7,9 @@ import { animal, hasLook, hive, person, shadowOf, type Pose } from './creatures'
 import { fromScreen, toIso, toScreen, visible, type Cam, type Size } from './iso';
 import { key, nodeAt, plotOf, plotsForSale, strength, type NodeKind } from './land';
 import type { Farm, Placed } from './logic';
-import type { Piece } from './pens';
+import { penAt, pensOf, roomOf, type Piece } from './pens';
 import { P, ground, poly, shadow, sprite, stroke } from './paint';
 import { field, fence, fruitTree, groundTile, plotEdge, thing, wild } from './scenery';
-import { roomOf } from './pens';
 import type { Run } from './workers';
 
 /** Where an animal or a worker is drawn: between tiles while it walks. */
@@ -45,7 +44,9 @@ export type Sel =
   | { type: 'item'; id: number }
   | { type: 'worker'; id: number }
   | { type: 'node'; x: number; y: number }
-  | { type: 'plot'; plot: string };
+  | { type: 'plot'; plot: string }
+  /** a pen, by a tile inside it */
+  | { type: 'pen'; x: number; y: number };
 
 export interface SceneState {
   farm: Farm;
@@ -417,6 +418,14 @@ export function render(ctx: CanvasRenderingContext2D, s: SceneState): void {
     const m = s.movers.get(sel.id);
     const w = s.farm.workers.find((q) => q.id === sel.id);
     if (w) footprint(ctx, Math.round(m?.x ?? w.x), Math.round(m?.y ?? w.y), 1, 1, 'rgba(255,255,255,0.28)', '#ffd640', 3);
+  } else if (sel?.type === 'pen') {
+    // the whole floor of the pen lights up
+    const pen = penAt(pensOf(s.farm, s.now), sel.x, sel.y);
+    const glow = 0.22 + 0.08 * Math.sin(s.t * 4);
+    for (const tl of pen?.tiles ?? []) {
+      const [x, y] = tl.split(',').map(Number);
+      ground(ctx, x + 0.04, y + 0.04, 0.92, 0.92, `rgba(255,214,64,${glow})`);
+    }
   }
 
   // several things picked up together: where they stand, and where they would go
@@ -522,7 +531,8 @@ export function pick(s: SceneState, px: number, py: number): Hit {
   for (const d of list) {
     if (d.depth <= FLAT + 1e6 && d.depth < -500) continue; // flat things are found by their tile
     const b = d.box;
-    if (ix < b.x0 || ix > b.x1 || iy < b.y0 || iy > b.y1) continue;
+    // (the middle of a tile lies exactly on the edge of the box of a thing two tiles away: a small margin keeps that tile its own)
+    if (ix < b.x0 + 4 || ix > b.x1 - 4 || iy < b.y0 || iy > b.y1) continue;
     const fence = isFenceHit(s, d.hit);
     // a tap on the ground something stands on means that thing (even if a taller one is drawn over its corner)
     const ft = d.foot;
@@ -537,14 +547,19 @@ export function pick(s: SceneState, px: number, py: number): Hit {
     if (!best || d.depth >= best.depth) best = d;
   }
   if (onGround) best = onGround;
-  if (!best && bestFence) best = bestFence;
-  if (best) return best.hit;
   const tx = Math.floor(f.x);
   const ty = Math.floor(f.y);
   const there = s.farm.items.find((i) => {
     const k = KIND.get(i.kind)!;
     return tx >= i.x && tx < i.x + k.w && ty >= i.y && ty < i.y + k.h;
   });
+  if (!best && bestFence) {
+    // a fence post reaches up over the tiles beside it: a tap on a field or on the floor of the pen there means that, not the post
+    const ft = bestFence.foot;
+    const onPost = ft && tx >= ft.x && tx < ft.x + ft.w && ty >= ft.y && ty < ft.y + ft.h;
+    if (onPost || (!there && !penAt(pensOf(s.farm, s.now), tx, ty))) best = bestFence;
+  }
+  if (best) return best.hit;
   if (there) return { type: 'item', id: there.id };
   return { type: 'tile', x: tx, y: ty };
 }

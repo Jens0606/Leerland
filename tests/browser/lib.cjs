@@ -6,6 +6,8 @@ const fs = require('fs');
 const path = require('path');
 
 const URL = process.env.LEERLAND_URL || 'http://localhost:4173/Leerland/';
+/** The area of the farm's dock that each tool lives in. */
+const FARM_AREA = { shop: 'build', pen: 'build', move: 'build', workers: 'work', jobs: 'work', daily: 'work', orders: 'work', store: 'things', kitchen: 'things', mine: 'things', album: 'album' };
 
 async function open({ width, height, shots, touch = false }) {
   const browser = await chromium.launch();
@@ -375,6 +377,20 @@ async function open({ width, height, shots, touch = false }) {
       await app.waitScreen('farm');
       await page.waitForFunction(() => window.__leerland.farmApi && window.__leerland.farm);
       await page.waitForTimeout(300);
+    },
+    /** The dock of the farm is in four areas: opens the area that holds a tool (its row comes out above the bar), unless it is open already. */
+    async openArea(toolId) {
+      const area = FARM_AREA[toolId];
+      const tab = page.locator(`.farm-tab[data-tab="${area}"]`);
+      if (await tab.evaluate((e) => e.classList.contains('on'))) return;
+      await tab.click();
+      await page.waitForTimeout(200);
+    },
+    /** Taps a tool of the farm's dock: its area first, then the tool (an area with one tool, the album, opens at once). */
+    async tapTool(toolId) {
+      await app.openArea(toolId);
+      if (FARM_AREA[toolId] === 'album') return;
+      await page.locator(`.farm-tool[data-tool="${toolId}"]`).click();
     },
     farm: () => app.hook('L.farm()'),
     /** Where a tile is on the page (its middle), for a tap. */

@@ -340,10 +340,14 @@ export function placeNew(farm: Farm, k: Kind, x: number, y: number): Placed | nu
   return item;
 }
 
-export function move(farm: Farm, id: number, x: number, y: number): boolean {
+export function move(farm: Farm, id: number, x: number, y: number, now = Date.now()): boolean {
   const item = farm.items.find((i) => i.id === id);
-  if (!item || !fits(farm, kind(item.kind), x, y, id)) return false;
-  if (isFence(item) && !fenceCanGo(farm, id, Date.now())) return false;
+  if (!item || !fits(farm, kind(item.kind), x, y, id, now)) return false;
+  if (isFence(item) && !fenceCanGo(farm, id, now)) return false;
+  // nothing may be put down on the floor of a pen if that leaves an animal in it without room (a field takes the floor)
+  const before = new Set(homeless(farm, now));
+  const after = { ...farm, items: farm.items.map((i) => (i.id === id ? { ...i, x, y } : i)) };
+  if (homeless(after, now).some((q) => !before.has(q))) return false;
   item.x = x;
   item.y = y;
   return true;

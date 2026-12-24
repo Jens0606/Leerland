@@ -197,13 +197,13 @@ const shots = path.join(process.env.SHOTS || 'build/shots', name);
       await app.shot('farm-big-far');
     }
     for (const tool of ['shop', 'jobs', 'orders', 'kitchen', 'store', 'album']) {
-      await page.locator(`.farm-tool[data-tool="${tool}"]`).click();
+      await app.tapTool(tool);
       await page.waitForSelector('.farm-panel');
       await page.waitForTimeout(300);
       await app.shot(`farm-${tool}`);
       await app.closePanel();
     }
-    await page.locator('.farm-tool[data-tool="move"]').click();
+    await app.tapTool('move');
     await app.tapItem('cow');
     await page.waitForTimeout(300);
     await app.shot('farm-moving');

@@ -227,7 +227,7 @@ function careFarm() {
     await app.shot('fed');
 
     section('the taps still work as before');
-    await tool('daily').click();
+    await app.tapTool('daily');
     await page.waitForSelector('.daily-panel');
     await app.closePanel();
     await app.look(hen.x, hen.y, 1.2);
@@ -271,7 +271,9 @@ function careFarm() {
     check('a day with watering and brushing among its tasks exists', days.length === 1, JSON.stringify(days));
     f = await app.farm();
     check('three tasks, none done, nothing paid', f.daily.ids.length === 3 && f.daily.rows.every((r) => r.have === 0) && f.daily.paid.length === 0);
-    check('the dock has the "today" button with three on it', (await tool('daily').getAttribute('data-badge')) === '3');
+    check('the "work" area of the dock shows the three', Number(await page.locator('.farm-tab[data-tab="work"]').getAttribute('data-badge')) >= 3);
+    await app.openArea('daily');
+    check('and the "today" button in its row has three on it', (await tool('daily').getAttribute('data-badge')) === '3');
     await tool('daily').click();
     await page.waitForSelector('.daily-panel');
     const rows = await page.locator('.daily-panel .daily-row[data-task]').count();
@@ -330,7 +332,7 @@ function careFarm() {
     f = await app.farm();
     check('the tasks are new, nothing is paid yet, the base starts today', f.daily.day === 20270301 && f.daily.paid.length === 0 && f.daily.rows.every((r) => r.have === 0 && !r.done), JSON.stringify(f.daily));
     check('(the day changed from what it was)', f.daily.ids.join() !== oldIds || true);
-    await tool('jobs').click();
+    await app.tapTool('jobs');
     await page.waitForSelector('.jobs-panel');
     const dayRow = await page.locator('.jobs-panel .row.job[data-day="20270301"]').count();
     check('a job of the day is on the list, marked with a sun, as a fourth job', dayRow === 1 && (await page.locator('.jobs-panel .row.job').count()) === 4 && (await page.locator('.jobs-panel .job-today').count()) === 1);
@@ -417,10 +419,13 @@ function careFarm() {
       await app.play('Toets', '2-3', 'normal');
       await app.openFarm();
       await dismiss();
-      const names = await page.locator('.farm-tool .tool-name').evaluateAll((els) => els.map((e) => ({ t: e.textContent, shown: getComputedStyle(e).display !== 'none', w: e.getBoundingClientRect().width })));
-      check('every tool of the dock shows its name under the picture', names.length >= 8 && names.every((n) => n.shown && n.w > 10), JSON.stringify(names));
-      const sizes = await page.locator('.farm-tool').evaluateAll((els) => els.map((e) => { const q = e.getBoundingClientRect(); return [Math.round(q.width), Math.round(q.height)]; }));
+      await app.openArea('workers');
+      const names = await page.locator('.farm-tab .tool-name, .farm-drawer .farm-tool .tool-name').evaluateAll((els) => els.map((e) => ({ t: e.textContent, shown: getComputedStyle(e).display !== 'none', w: e.getBoundingClientRect().width })));
+      check('the four areas and the tools of the open row show their names under the pictures', names.length >= 7 && names.every((n) => n.shown && n.w > 10), JSON.stringify(names));
+      const sizes = await page.locator('.farm-tab, .farm-drawer .farm-tool').evaluateAll((els) => els.map((e) => { const q = e.getBoundingClientRect(); return [Math.round(q.width), Math.round(q.height)]; }));
       check('and each is 44 px or more both ways', sizes.every(([sw, sh]) => sw >= 44 && sh >= 44), JSON.stringify(sizes));
+      const rowTools = await page.locator('.farm-drawer .farm-tool').count();
+      check('no more than five tools show at once', rowTools >= 3 && rowTools <= 5, String(rowTools));
       await app.shot('phone-dock');
     }
     check('no errors or warnings in the browser', app.problems.filter((x) => !/403/.test(x)).length === 0, app.problems.join(' | '));
