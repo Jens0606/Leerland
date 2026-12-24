@@ -1029,7 +1029,7 @@ public class AppFlowTest {
                 waitFor("the shop", "document.querySelector('.shop-panel .shop-card[data-kind=\"field\"]')", 20_000);
                 assertEquals("every picture in the shop is there", "true", get("Array.prototype.every.call(document.querySelectorAll('.shop-panel img.pic'),function(i){return i.complete&&i.naturalWidth>0})"));
                 assertEquals("the field can be bought", "ok", get("document.querySelector('.shop-card[data-kind=\"field\"]').dataset.check"));
-                assertEquals("the cow comes later", "level", get("(function(){document.querySelector('.tab[data-cat=\"animals\"]').click();return document.querySelector('.shop-card[data-kind=\"cow\"]').dataset.check})()"));
+                assertEquals("the cow comes later", "level", get("(function(){document.querySelector('.tab[data-cat=\"animals\"]').click();var f=document.querySelector('.shop-panel [data-action=\"later\"]');if(f)f.click();return document.querySelector('.shop-card[data-kind=\"cow\"]').dataset.check})()"));
                 tap(".tab[data-cat=\"plants\"]");
                 tap(".shop-card[data-kind=\"field\"]");
                 waitFor("the field to be held", "L.farm().mode==='place' && L.farm().placing==='field'", 20_000);
@@ -1070,7 +1070,10 @@ public class AppFlowTest {
                 tap("[data-action=\"zoom-out\"]");
                 waitFor("the farm from afar", "L.farm().zoom<" + z, 10_000);
                 tap(".level-chip");
-                waitFor("the album", "document.querySelectorAll('.album-cell.got').length>=3 && document.querySelectorAll('.album-cell.not').length>60", 20_000);
+                waitFor("the album", "document.querySelector('.album-count') && document.querySelectorAll('.album-tabs .tab').length===5", 20_000);
+                // (the album has a page for each kind of thing: what was got and what comes later is counted over its pages)
+                String cells = need("the pages of the album", "(function(){var g=0,n=0;['plants','animals','buildings','fun'].forEach(function(p){document.querySelector('.album-tabs .tab[data-page=\"'+p+'\"]').click();g+=document.querySelectorAll('.album-cell.got').length;n+=document.querySelectorAll('.album-cell.not').length});return g+','+n})()");
+                assertTrue("three things or more are in the album, and many are still to come: " + cells, Integer.parseInt(cells.split(",")[0]) >= 3 && Integer.parseInt(cells.split(",")[1]) > 60);
                 tap(".farm-panel [data-action=\"close\"]");
                 waitFor("the pop-up to close", "!document.querySelector('.farm-panel')", 10_000);
 
