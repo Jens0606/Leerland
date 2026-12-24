@@ -489,9 +489,10 @@ export async function zooScreen(): Promise<Screen> {
     // (a tap on the picture that opened the card ends with a click under the same finger: a button of the new card must not take it as its own)
     const born = performance.now();
     const fromTap = born - lastCanvasTap < 120;
-    mine.el.addEventListener('click', (e) => { if (fromTap && e.isTrusted && performance.now() - born < 120 && (e.target as Element | null)?.closest('button')) { e.stopPropagation(); e.preventDefault(); } }, true);
+    const ghost = (e: MouseEvent): boolean => fromTap && e.isTrusted && performance.now() - born < 400 && Math.hypot(e.clientX - lastTapPt.x, e.clientY - lastTapPt.y) < 14;
+    mine.el.addEventListener('click', (e) => { if (ghost(e) && (e.target as Element | null)?.closest('button')) { e.stopPropagation(); e.preventDefault(); } }, true);
     open.el.addEventListener('click', (e) => {
-      if (e.target === mine.el && !(fromTap && performance.now() - born < 120)) close();
+      if (e.target === mine.el && !ghost(e)) close();
     });
     return open;
   }
@@ -1692,8 +1693,11 @@ export async function zooScreen(): Promise<Screen> {
 
   /** when the picture was last tapped (a card that opens from it ignores the click that follows the tap) */
   let lastCanvasTap = -1e9;
+  let lastTapPt = { x: -1e9, y: -1e9 };
   function tap(px: number, py: number): void {
     lastCanvasTap = performance.now();
+    const cr = canvas.getBoundingClientRect();
+    lastTapPt = { x: cr.left + px, y: cr.top + py };
     const tl = tileAt(cam, size, px, py);
     if (mode.type === 'place') {
       const fp = sizeOf(ITEM.get(mode.kind)!, { f: mode.f });
@@ -2953,7 +2957,7 @@ export async function zooScreen(): Promise<Screen> {
     }
     // a hint when it is time (only while the zoo runs, with nothing open on top of it)
     guideCheck += dt;
-    if (guideCheck > 1.5 && !still && speed > 0 && !open && mode.type === 'play' && banner.hidden && hintDue(zoo, gs)) {
+    if (guideCheck > 1.5 && !still && speed > 0 && !open && mode.type === 'play' && hintDue(zoo, gs)) {
       guideCheck = 0;
       const id = nextHint(zoo, analyse(zoo), gs);
       if (id) sayHint(id);
