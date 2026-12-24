@@ -28,7 +28,7 @@ const section = (name) => console.log(`- ${name}`);
 
   // the sound never leaves the tablet: nothing but the app's own files is fetched, and the browser's own recogniser is never used
   const outside = [];
-  page.on('request', (r) => { if (!/^(http:\/\/localhost|data:|blob:)/.test(r.url())) outside.push(r.url()); });
+  page.on('request', (r) => { if (!/^(http:\/\/(localhost|127\.0\.0\.1)[:/]|data:|blob:)/.test(r.url())) outside.push(r.url()); });
   await page.addInitScript(() => {
     window.__srUsed = 0;
     window.SpeechRecognition = function () { window.__srUsed++; };
