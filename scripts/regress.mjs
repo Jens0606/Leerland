@@ -27,7 +27,7 @@ export const SUITES = [
   'zoo', 'zoo-b2b', 'zoo-b5', 'farm', 'deep', 'zoo-b1', 'zoo-b3', 'zoo-b4', 'zoo-b6a', 'zoo-b6b', 'zoo-habitat', 'zoo-ra', 'zoo-lion',
   'zoo3d-flicker', 'zoo3d-game', 'mine', 'bible', 'know', 'chess', 'cursive', 'levels', 'levelmap', 'tutor', 'draw', 'english',
   'older', 'parents', 'duel', 'tales', 'wordsearch', 'daily', 'check', 'ptest', 'marks', 'world', 'thinking', 'puzzle',
-  'maths-extras', 'readaloud', 'readopts', 'vspeed',
+  'maths-extras', 'readaloud', 'readopts', 'vspeed', 'areas',
 ];
 // Files in tests/browser that are tools or helpers, not part of the release set (so a NEW suite is noticed).
 const NOT_SUITES = new Set([
