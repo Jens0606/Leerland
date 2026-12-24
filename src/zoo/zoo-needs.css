@@ -42,7 +42,7 @@
 /* the animal mode bar: the two pills of this batch wrap under the name when the bar is narrow */
 .screen.zoo .zoo-modebar[data-mode='animal'] { flex-wrap: wrap; justify-content: center; }
 .nd-pill { min-height: 2.8rem; }
-.nd-pill-ready { background: var(--leaf, #4caf50); color: #fff; }
+.screen.zoo .zoo-modebar:not([data-mode='none']) .btn.pill.nd-pill-ready, .nd-pill-ready { background: linear-gradient(#d3f0c0, #a6da8f); color: #21400f; }
 /* move mode */
 .screen.zoo .zoo-modebar[data-mode='moveitem'] { flex-wrap: wrap; justify-content: center; align-items: center; gap: 0.3rem 0.5rem; max-width: 32rem; }
 .screen.zoo .zoo-modebar[data-mode='moveitem'] .mode-what { order: 0; flex: 1 1 100%; max-width: 24rem; margin-inline: auto; justify-content: center; background: rgba(91, 52, 22, 0.9); color: #fff3d2; border: 0.15rem solid #3a200b; border-radius: 999px; padding: 0.25rem 0.9rem 0.25rem 0.3rem; box-shadow: 0 0.16rem 0 #3a200b; }
