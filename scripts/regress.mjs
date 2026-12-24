@@ -28,6 +28,7 @@ export const SUITES = [
   'zoo3d-flicker', 'zoo3d-game', 'mine', 'bible', 'know', 'chess', 'cursive', 'levels', 'levelmap', 'tutor', 'draw', 'english',
   'older', 'parents', 'duel', 'tales', 'wordsearch', 'daily', 'check', 'ptest', 'marks', 'world', 'thinking', 'puzzle',
   'maths-extras', 'readaloud', 'readopts', 'vspeed', 'areas',
+  'zoo-needs', 'zoo-turn', 'zoo-ux', 'zoo-b7a', 'zoo-b7b', 'farm-needs', 'farm-care', 'farm-polish', 'robust',
 ];
 // Files in tests/browser that are tools or helpers, not part of the release set (so a NEW suite is noticed).
 const NOT_SUITES = new Set([
