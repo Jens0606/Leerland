@@ -486,11 +486,12 @@ export async function zooScreen(): Promise<Screen> {
     open = dialog(`farm-panel zoo-panel ${cls}`, head, ...content);
     const mine = open;
     speakOnTap(mine.el);
-    // (the tap that opened the card ends with a click under the same finger: a button of the new card must not take it as its own)
+    // (a tap on the picture that opened the card ends with a click under the same finger: a button of the new card must not take it as its own)
     const born = performance.now();
-    mine.el.addEventListener('click', (e) => { if (performance.now() - born < 300 && (e.target as Element | null)?.closest('button')) { e.stopPropagation(); e.preventDefault(); } }, true);
+    const fromTap = born - lastCanvasTap < 120;
+    mine.el.addEventListener('click', (e) => { if (fromTap && e.isTrusted && performance.now() - born < 350 && (e.target as Element | null)?.closest('button')) { e.stopPropagation(); e.preventDefault(); } }, true);
     open.el.addEventListener('click', (e) => {
-      if (e.target === mine.el && performance.now() - born >= 300) close();
+      if (e.target === mine.el && !(fromTap && performance.now() - born < 350)) close();
     });
     return open;
   }
@@ -1689,7 +1690,10 @@ export async function zooScreen(): Promise<Screen> {
     return null;
   }
 
+  /** when the picture was last tapped (a card that opens from it ignores the click that follows the tap) */
+  let lastCanvasTap = -1e9;
   function tap(px: number, py: number): void {
+    lastCanvasTap = performance.now();
     const tl = tileAt(cam, size, px, py);
     if (mode.type === 'place') {
       const fp = sizeOf(ITEM.get(mode.kind)!, { f: mode.f });

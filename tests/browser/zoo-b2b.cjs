@@ -130,6 +130,9 @@ function weatherOf(seed, day) {
 
     // ------------------------------------------------------------------ flip view
     section('flip view: the button');
+    // (areas) the flip button is in the camera column, folded behind the Camera button: unfolded for this test
+    await api('A.needs.camera(true)');
+    await sleep(200);
     const flipBtn = page.locator('[data-action="flip"]');
     check('there is a flip button with a picture and a word', (await flipBtn.count()) === 1 && (await flipBtn.locator('img').count()) === 1 && (await flipBtn.innerText()).trim().length >= 3, await flipBtn.innerText());
     check('it is a decent size to tap', await flipBtn.evaluate((b) => { const r = b.getBoundingClientRect(); return r.width >= 40 && r.height >= 40; }));
