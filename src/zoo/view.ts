@@ -489,9 +489,9 @@ export async function zooScreen(): Promise<Screen> {
     // (a tap on the picture that opened the card ends with a click under the same finger: a button of the new card must not take it as its own)
     const born = performance.now();
     const fromTap = born - lastCanvasTap < 120;
-    mine.el.addEventListener('click', (e) => { if (fromTap && e.isTrusted && performance.now() - born < 350 && (e.target as Element | null)?.closest('button')) { e.stopPropagation(); e.preventDefault(); } }, true);
+    mine.el.addEventListener('click', (e) => { if (fromTap && e.isTrusted && performance.now() - born < 120 && (e.target as Element | null)?.closest('button')) { e.stopPropagation(); e.preventDefault(); } }, true);
     open.el.addEventListener('click', (e) => {
-      if (e.target === mine.el && !(fromTap && performance.now() - born < 350)) close();
+      if (e.target === mine.el && !(fromTap && performance.now() - born < 120)) close();
     });
     return open;
   }
