@@ -9,6 +9,7 @@ import { activeTask, loadTaskStore, saveTaskStore, taskPercent, waitingTasks, wi
 import { say } from '../voice/player';
 import { button, h, pic } from './dom';
 import { speaker } from './common';
+import '../marks/marks.css';
 
 /** The card on an island: the task of that island's subject, "Show it to your parent". Null when the island has none. */
 export async function offlineCard(islandId: string, p: Profile = state.profile!): Promise<HTMLElement | null> {

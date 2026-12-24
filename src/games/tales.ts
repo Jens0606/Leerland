@@ -13,6 +13,7 @@ import { say, stopVoice } from '../voice/player';
 import { button, h, icon, pic, stars } from '../ui/dom';
 import { dialog, playerChip, speaker, topBar } from '../ui/common';
 import { mixOptions, quizScreen, type Option, type QuizSpec } from './quiz';
+import { areaChips, rememberArea, rememberedArea, shelfOf, shelvesFor } from '../ui/island-areas';
 
 export type TaleGame = 'hear' | 'read';
 
@@ -62,8 +63,21 @@ async function talePicker(game: TaleGame): Promise<Screen> {
     b.dataset.stars = String(best.get(x.id) ?? 0);
     grid.append(b);
   }
+  // Fifty and more stories are too many to look at: a row of chips shows one shelf at a time (the written stories, the
+  // made ones by kind). The shelf opened last is remembered; the first time, the shelf of the next story to do is open.
+  const shelves = shelvesFor(tales.map((x) => x.id));
+  let chips: HTMLElement | null = null;
+  if (shelves.length) {
+    const scope = `tales-${game}`;
+    const start = rememberedArea(p.id, scope) ?? (nextUp ? shelfOf(nextUp) : null);
+    chips = areaChips(shelves, start, (id) => {
+      grid.querySelectorAll<HTMLElement>('.tale-card').forEach((c) => (c.hidden = shelfOf(c.dataset.item!) !== id));
+      grid.dataset.area = id;
+      rememberArea(p.id, scope, id);
+    });
+  }
   const title = t('chooseStory');
-  const el = h('main', { class: `screen picker picker-tales picker-${game}` }, topBar({ title, say: title, right: [playerChip()] }), grid);
+  const el = h('main', { class: `screen picker picker-tales picker-${game}` }, topBar({ title, say: title, right: [playerChip()] }), chips, grid);
   return { el };
 }
 

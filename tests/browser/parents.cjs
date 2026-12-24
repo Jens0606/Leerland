@@ -300,6 +300,7 @@ const section = (name) => console.log(`- ${name}`);
     await app.waitScreen('parents');
 
     section('the music can be switched off');
+    await app.parentsTab('sound');
     await page.locator('[data-setting="music"]').click();
     await sleep(300);
     check('the switch is stored', (await app.hook('L.state.settings.music')) === false);
@@ -317,6 +318,7 @@ const section = (name) => console.log(`- ${name}`);
     check('it stays off after closing the app', (await app.hook('L.state.settings.music')) === false && (await music()).tune === null);
     await app.waitScreen('map');
     await openParents();
+    await app.parentsTab('sound');
     await page.locator('[data-setting="music"]').click();
     await page.locator('.topbar .back').click();
     await app.waitScreen('map');

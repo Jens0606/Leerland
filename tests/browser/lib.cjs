@@ -21,13 +21,27 @@ async function open({ width, height, shots, touch = false }) {
   let n = 0;
   const app = {
     browser, context, page, problems,
-    async start({ maps = false } = {}) {
+    async start({ maps = false, areas = false } = {}) {
       await page.goto(URL);
       await page.waitForFunction(() => window.__leerland && window.__leerland.ready === true);
       // the lessons of the tutor have their own test
       await page.evaluate(() => { localStorage.setItem('leerland-lessons', 'off'); localStorage.setItem('leerland-unlock-all', 'yes'); localStorage.setItem('leerland-grow', '0'); }, undefined);
       // the map of levels has its own test; the others look at one game at a time
       await page.evaluate((m) => { if (m) localStorage.removeItem('leerland-maps'); else localStorage.setItem('leerland-maps', 'off'); }, maps);
+      // the areas of a big island (the chips that show a few games at a time) have their own test (areas.cjs); the others see every tile
+      await page.evaluate((a) => { if (a) localStorage.removeItem('leerland-areas'); else localStorage.setItem('leerland-areas', 'off'); }, areas);
+    },
+    /** Taps a game tile on an island; with areas on, the area of the tile is opened first. */
+    async tile(game) {
+      const card = page.locator(`[data-game="${game}"]`);
+      const area = await card.evaluate((c) => (c.hidden ? c.dataset.area : '')).catch(() => '');
+      if (area) await page.locator(`[data-action="area"][data-area="${area}"]`).click();
+      await card.click();
+    },
+    /** Opens a tab of the parents' area (children, sound, backup, about); nothing happens when there are no tabs. */
+    async parentsTab(name) {
+      const b = page.locator(`.parents-tabs [data-tab="${name}"]`);
+      if (await b.count()) await b.click();
     },
     async shot(name) {
       if (!shots) return;
@@ -77,7 +91,7 @@ async function open({ width, height, shots, touch = false }) {
     async openGame(island, game) {
       await page.locator(`[data-island="${island}"]`).click();
       await app.waitScreen('island');
-      await page.locator(`[data-game="${game}"]`).click();
+      await app.tile(game);
       await app.waitScreen('game');
     },
     /** Answers the question on the screen; `right` false gives a wrong answer. */
