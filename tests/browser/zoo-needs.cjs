@@ -124,9 +124,8 @@ const section = (name) => console.log(`- ${name}`);
     check('one tap on "send away" only asks again', (await page.locator('.zoo-animal [data-action="sell"][data-confirm="1"]').count()) === 1 && (await raw()).animals.some((a) => a.id === lion.id), sellText);
     await page.waitForFunction(() => !document.querySelector('.zoo-animal [data-action="sell"][data-confirm="1"]'), undefined, { timeout: 8000 }).catch(() => {});
     check('and the question goes away by itself', (await page.locator('.zoo-animal [data-action="sell"][data-confirm="1"]').count()) === 0);
-    await jsClick('.zoo-animal [data-action="sell"]');
-    await sleep(100);
-    await jsClick('.zoo-animal [data-action="sell"]');
+    // (both taps from inside the page: the question stands for four seconds, and a slow machine may take longer than that between two calls)
+    await page.evaluate(async () => { const tap = () => document.querySelector('.zoo-animal [data-action="sell"]').click(); tap(); await new Promise((r) => { setTimeout(r, 100); }); tap(); });
     await sleep(300);
     check('two taps send it away, and the toast is the undo', !(await raw()).animals.some((a) => a.id === lion.id) && (await page.locator('.zoo-toast[data-toast="action"]').count()) === 1, `${(await raw()).animals.some((a) => a.id === lion.id)} ${await page.evaluate(() => [...document.querySelectorAll('.zoo-toast')].map((e) => e.textContent).join('|'))}`);
     // (news of a busy zoo never pushes the undo away; all in one go, for the undo stays only eight seconds and a slow machine needs them)

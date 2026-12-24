@@ -127,6 +127,8 @@ const section = (name) => console.log(`- ${name}`);
 
     // ------------------------------------------------------------------ a dirty pen is cleaned by hand
     section('cleaning');
+    // (a pin hangs over the top corner of its pen and is hidden when that corner is out of the picture: look at the pen itself)
+    await api(`A.camera(4, 3, ${Number(w) < 500 ? 0.7 : 1})`);
     await api('A.ra.need("clean")');
     await sleep(300);
     let pins = await api('A.ra.pins()');
@@ -157,6 +159,7 @@ const section = (name) => console.log(`- ${name}`);
     // ------------------------------------------------------------------ play, with the level-up card
     section('play and the level-up');
     await mod((q) => { q.extra.b7a.xp = 10; q.extra.b7a.lvlSeen = 1; for (const a of q.animals) q.extra.b7a.an[a.id] = { xp: 0, sex: 'm', play: 95, thirst: 95 }; });
+    await api(`A.camera(4, 3, ${Number(w) < 500 ? 0.7 : 1})`);
     await sleep(900);
     pins = await api('A.b7a.pins()');
     check('thirsty animals have a water pin and animals that want to play a play pin', pins.some((p) => p.kind === 'b7-water' && !p.hidden) && pins.some((p) => p.kind === 'b7-play' && !p.hidden), JSON.stringify(pins));

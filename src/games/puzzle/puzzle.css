@@ -175,7 +175,7 @@ img.pic.dd-pet { width: 2.6rem; height: 2.6rem; }
 /* the line of instruction over a board (mirror, sequence, number grid, timeline): one compact line, the board needs the room */
 .quiz-mirror .q-text, .quiz-seqmem .q-text, .quiz-magic .q-text, .quiz-timeline .q-text { font-size: 1.1rem; line-height: 1.2; }
 
-/* on a phone the option's speaker is a full 44px target (styles.css): its strip above the child is as high, so the face and the middle of the answer stay free */
+/* on a phone the option's speaker is up to 44px (styles.css): its strip above the child is as high, so the face and the middle of the answer stay free */
 @media (max-width: 40rem) {
   .q-answers.dd-options .option.has-read { padding-top: 3.1rem; }
 }

@@ -227,8 +227,15 @@ fs.mkdirSync(SHOTS, { recursive: true });
       await closeAll();
       await api(`A.camera(${burger.x}, ${burger.y}, 1.5)`);
       await sleep(350);
-      await tapTile(burger.x, burger.y);
-      const sel2 = await selectedNow();
+      // (a worker or a visitor who walks past in front of the stall is what the finger touches: then again a moment later, when the person has walked on)
+      let sel2 = null;
+      for (let n = 0; n < 6; n++) {
+        await tapTile(burger.x, burger.y);
+        sel2 = await selectedNow();
+        if (!sel2 || !['staff', 'visitor', 'guest'].includes(sel2.type)) break;
+        await closeAll();
+        await sleep(1200);
+      }
       check(`a tap on the burger stall opens its card (turn ${k})`, (await page.locator('.zoo-panel').count()) === 1 && sel2 && sel2.type === 'item' && sel2.id === burger.id, JSON.stringify(sel2));
       await closeAll();
       await api(`A.camera(${cafe.x}, ${cafe.y}, 1.3)`);
