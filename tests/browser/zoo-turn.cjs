@@ -115,6 +115,9 @@ fs.mkdirSync(SHOTS, { recursive: true });
     check('they do not overlap any other button', geo.hit.length === 0, geo.hit.join(' ; '));
     check('the page does not scroll sideways', geo.wide <= 0, String(geo.wide));
     await shot('buttons');
+    // (folded away again: the open column must not lie over the tiles that are tapped below; the turn buttons are tapped by script)
+    await api('A.needs.camera(false)');
+    await sleep(200);
 
     // ------------------------------------------------------------------ four turns come back
     section('four turns come back to the start');

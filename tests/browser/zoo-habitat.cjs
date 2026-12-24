@@ -86,6 +86,8 @@ function check(what, ok, detail = '') {
     await shot('tick-off');
     await tick.check();
     check('ticking it again switches the 3D animals on', (await page.evaluate(() => localStorage.getItem('leerland-zoo-3d'))) === 'on');
+    // (the camera column folds away again: it must not lie over the tiles that are tapped below)
+    await api('A.needs.camera(false)');
 
     // ---- a bare pen
     console.log('- a bare pen');
