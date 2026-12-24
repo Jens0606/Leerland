@@ -76,6 +76,7 @@ const section = (name) => console.log(`- ${name}`);
     await app.pin('1234').catch(() => undefined);
     await app.waitScreen('parents');
     await sleep(300);
+    await app.parentsTab('backup');
     check('an automatic copy is listed', await page.locator('.snap-row').count() >= 1);
     await layout('parents with copies');
 
@@ -123,6 +124,7 @@ const section = (name) => console.log(`- ${name}`);
     await p2.locator('.welcome .btn.primary').click();
     for (let i = 0; i < 2; i++) { for (const d of '4321') await p2.locator('.pad .key', { hasText: new RegExp(`^${d}$`) }).last().click(); await p2.waitForTimeout(300); }
     await p2.waitForFunction(() => document.getElementById('app').dataset.screen === 'parents');
+    await p2.locator('.parents-tabs [data-tab="backup"]').click();
     await p2.locator('.restore-open').click();
     await p2.locator('.restore-file').setInputFiles(file);
     await p2.waitForSelector('.restore-summary');
@@ -282,6 +284,7 @@ const section = (name) => console.log(`- ${name}`);
     await app.pin('5678').catch(() => undefined);
     await app.waitScreen('parents');
     await sleep(400);
+    await app.parentsTab('backup');
     check('the problems log is shown to a parent', await page.locator('.problems-block summary').count() === 1);
     await idb(async () => {
       const tx = db.transaction(['profiles', 'progress', 'rounds'], 'readwrite');

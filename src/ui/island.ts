@@ -9,6 +9,7 @@ import { avatar } from './common';
 import { say } from '../voice/player';
 import { ISLANDS, gamesFor, rememberIsland, type IslandId } from '../games/registry';
 import { button, h, pic, stars } from './dom';
+import { areaOf, areasFor, rememberArea, rememberedArea } from './island-areas';
 import { playerChip, topBar } from './common';
 
 export async function islandScreen(args: string[]): Promise<Screen> {
@@ -21,6 +22,8 @@ export async function islandScreen(args: string[]): Promise<Screen> {
   rememberIsland(island.id);
   const progress = await listProgress(p.id);
   const games = gamesFor(island.id, p.age);
+  // The course (the headline of its island) has a wide tile of its own above everything else; the practice games are a grid.
+  const courses = h('div', { class: games.length <= 6 ? 'game-grid few course-row' : 'game-grid course-row' });
   const cards = h('div', { class: games.length <= 6 ? 'game-grid few' : 'game-grid' });
   for (const g of games) {
     const mine = progress.filter((x) => x.game === g.id);
@@ -36,22 +39,58 @@ export async function islandScreen(args: string[]): Promise<Screen> {
     if (g.course) b.classList.add('course-card');
     b.dataset.game = g.id;
     b.dataset.subject = subjectOf(g.id, g.island, lang()) ?? '';
-    cards.append(b);
+    const area = g.course ? undefined : areaOf(island.id, g.id);
+    if (area) b.dataset.area = area;
+    (g.course ? courses : cards).append(b);
   }
-  // a big island (many subjects) can be narrowed down to one subject
+  // A big island is split into areas (a row of big chips: the grid shows one area at a time), and an island with
+  // games of more than one subject can be narrowed down to one subject. Both kinds of chip share one row.
+  const areas = areasFor(island.id, games);
   const subjects = [...new Set(games.map((g) => subjectOf(g.id, g.island, lang())).filter((x): x is NonNullable<typeof x> => !!x))];
+  const bySubject = games.length >= 6 && subjects.length >= 2;
   let filter: HTMLElement | null = null;
-  if (games.length >= 6 && subjects.length >= 2) {
-    filter = h('div', { class: 'island-filter', role: 'group', 'aria-label': ui('bySubject') });
-    const pick = (id: string) => {
-      [...filter!.children].forEach((c) => c.classList.toggle('on', (c as HTMLElement).dataset.subject === id));
-      cards.querySelectorAll<HTMLElement>('.game-card').forEach((c) => (c.hidden = id !== '' && c.dataset.subject !== id));
+  if (areas.length || bySubject) {
+    filter = h('div', { class: areas.length ? 'island-filter has-areas' : 'island-filter', role: 'group', 'aria-label': ui('bySubject') });
+    const chips: HTMLButtonElement[] = [];
+    const subjectChips: HTMLButtonElement[] = [];
+    const show = (chip: HTMLElement, keep: (c: HTMLElement) => boolean) => {
+      for (const c of [...chips, ...subjectChips]) c.classList.toggle('on', c === chip);
+      let n = 0;
+      cards.querySelectorAll<HTMLElement>('.game-card').forEach((c) => {
+        c.hidden = !keep(c);
+        if (!c.hidden) n++;
+      });
+      cards.classList.toggle('few', n <= 6);
+      cards.dataset.shown = String(n);
     };
-    for (const id of ['', ...subjects]) {
-      const chip = button(id === '' ? 'plain on' : 'plain', () => pick(id), id === '' ? t('filterAll') : ui(SUBJECT_NAME[id as keyof typeof SUBJECT_NAME]));
-      chip.dataset.subject = id;
-      chip.dataset.action = 'filter';
-      filter.append(chip);
+    for (const a of areas) {
+      const chip = button('plain area-chip', () => {
+        show(chip, (c) => c.dataset.area === a.id);
+        cards.dataset.area = a.id;
+        rememberArea(p.id, island.id, a.id);
+      }, h('span', { class: 'area-name' }, ui(a.label)), h('span', { class: 'area-count' }, String(a.games.length)));
+      chip.dataset.action = 'area';
+      chip.dataset.area = a.id;
+      chips.push(chip);
+    }
+    if (bySubject) {
+      // (with areas, "All" is not offered: the areas are the way to see everything, a few games at a time)
+      for (const id of areas.length ? subjects : ['', ...subjects]) {
+        const chip = button(id === '' ? 'plain on' : 'plain', () => {
+          show(chip, (c) => id === '' || c.dataset.subject === id);
+          delete cards.dataset.area;
+        }, id === '' ? t('filterAll') : ui(SUBJECT_NAME[id as keyof typeof SUBJECT_NAME]));
+        chip.dataset.subject = id;
+        chip.dataset.action = 'filter';
+        subjectChips.push(chip);
+      }
+    }
+    filter.append(...chips, ...(chips.length && subjectChips.length ? [h('span', { class: 'chip-gap', 'aria-hidden': 'true' })] : []), ...subjectChips);
+    if (areas.length) {
+      // the area opened last time (or the first)
+      const last = rememberedArea(p.id, island.id);
+      const start = areas.find((a) => a.id === last) ?? areas[0];
+      filter.querySelector<HTMLButtonElement>(`[data-action="area"][data-area="${start.id}"]`)?.click();
     }
   }
   // the island for two shows who plays, and lets them change
@@ -69,6 +108,7 @@ export async function islandScreen(args: string[]): Promise<Screen> {
   const el = h('main', { class: `screen island-screen island-bg-${island.id}` },
     topBar({ title: t(island.title), say: [t(island.title), t('chooseGame')], right: [playerChip()] }),
     who,
+    courses.children.length ? courses : null,
     filter,
     cards,
     offline,

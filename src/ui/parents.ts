@@ -2,7 +2,7 @@
 // clock, the PIN itself, and the notice of a newer version.
 import { READ_MODES, readMode, type ReadMode } from './readopts';
 import { back, go, lockParent, parentIsUnlocked, refresh, state, switchLang, unlockParent, updateSettings, type Screen } from '../app';
-import { LANGS, LANG_NAME, lang, ui } from '../i18n';
+import { LANGS, LANG_NAME, lang, ui, type UiKey } from '../i18n';
 import { isApp } from '../platform';
 import { button, h, icon } from './dom';
 import { avatar, dialog, starBadge, topBar } from './common';
@@ -102,6 +102,12 @@ function testSection(): HTMLElement {
   return card;
 }
 
+type TabId = 'children' | 'sound' | 'backup' | 'about';
+const TABS: TabId[] = ['children', 'sound', 'backup', 'about'];
+const TAB_LABEL: Record<TabId, UiKey> = { children: 'tabChildren', sound: 'tabSound', backup: 'tabBackup', about: 'tabAbout' };
+/** the tab open now (kept while the app runs, so that the area comes back where the parent was) */
+let tab: TabId = 'children';
+
 export function parentsScreen(): Screen {
   if (!parentIsUnlocked()) {
     const el = h('main', { class: 'screen parents locked' },
@@ -153,46 +159,78 @@ export function parentsScreen(): Screen {
   }, icon('lock'), ui('changePin'));
 
   const version = String(import.meta.env.VITE_BUILD ?? 'dev');
-  const el = h('main', { class: 'screen parents' },
-    topBar({
-      title: ui('parentsArea'),
-      back: () => {
-        lockParent();
-        back();
-      },
-    }),
-    h('div', { class: 'parents-body' },
-      updateCard(),
+  // The area is four tabs, so that a parent sees a handful of things at a time: the children, sound and language,
+  // backup, and about the app. Notices (a newer version, damaged data, the recovery code) stay above the tabs.
+  const data = dataCards();
+  const notices = data.filter((c) => c.dataset.section !== 'data');
+  const panels: Record<TabId, HTMLElement[]> = {
+    children: [
       h('section', { class: 'card' }, h('h2', {}, ui('profiles')), children, add),
       (() => {
         const b = button('plain tasks-link', () => go('/tasks'), ui('tasksOpenLink'));
         b.dataset.action = 'all-tasks';
         return h('section', { class: 'card' }, b);
       })(),
-      ...dataCards(),
       testCard,
+    ],
+    sound: [
       h('section', { class: 'card' },
         h('h2', {}, ui('sound')),
         toggle('voice', ui('soundVoice'), state.settings.voice, (on) => void updateSettings({ voice: on })),
         toggle('sfx', ui('soundEffects'), state.settings.sfx, (on) => void updateSettings({ sfx: on })),
         toggle('music', ui('soundMusic'), state.settings.music, (on) => void updateSettings({ music: on }), ui('soundMusicHint')),
         h('h2', {}, ui('voiceSpeedGlobal')),
-        voiceSpeedPicker(speedFor(null, state.settings.voiceSpeed), (s) => void updateSettings({ voiceSpeed: s })),
+        voiceSpeedPicker(speedFor(null, state.settings.voiceSpeed), (s) => void updateSettings({ voiceSpeed: s }))),
+      h('section', { class: 'card' },
         h('h2', {}, ui('language')),
         langs,
         h('small', {}, ui('languageHint')),
         readAnswersSetting(),
         toggle('timers', ui('timers'), state.settings.timers, (on) => void updateSettings({ timers: on }), ui('timersHint'))),
+    ],
+    backup: data.filter((c) => c.dataset.section === 'data'),
+    about: [
       h('section', { class: 'card' },
         h('h2', {}, ui('about')),
+        changePin,
         h('p', {}, ui('aboutPrivacy')),
         h('p', { class: 'version' }, `Leerland ${isApp ? ui('appKind') : ui('webKind')} · ${ui('version')} ${version}`),
         updateCheck(),
         isApp ? null : h('a', { class: 'btn plain', href: APK_URL, target: '_blank', rel: 'noopener' }, ui('getApp')),
         h('p', { class: 'note' }, ui('credits')),
-        h('p', { class: 'note' }, ui('creditsMeshes')),
-        changePin),
-    ),
+        h('p', { class: 'note' }, ui('creditsMeshes'))),
+    ],
+  };
+  const tabs = h('div', { class: 'segmented parents-tabs', role: 'tablist' });
+  const body = h('div', { class: 'parents-body' }, updateCard(), ...notices, tabs);
+  const pages = h('div', { class: 'parents-pages' });
+  const open = (id: TabId) => {
+    tab = id;
+    for (const b of tabs.children) {
+      b.classList.toggle('on', (b as HTMLElement).dataset.tab === id);
+      b.setAttribute('aria-selected', String((b as HTMLElement).dataset.tab === id));
+    }
+    pages.replaceChildren(...panels[id]);
+    pages.dataset.tab = id;
+  };
+  for (const id of TABS) {
+    const b = button('seg', () => open(id), ui(TAB_LABEL[id]));
+    b.dataset.tab = id;
+    b.setAttribute('role', 'tab');
+    tabs.append(b);
+  }
+  open(tab);
+  body.append(pages);
+  const el = h('main', { class: 'screen parents' },
+    topBar({
+      title: ui('parentsArea'),
+      back: () => {
+        lockParent();
+        tab = 'children';
+        back();
+      },
+    }),
+    body,
   );
   return { el };
 }

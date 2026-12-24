@@ -1180,6 +1180,36 @@ export const UI = {
   updWeb: { af: 'Die webwerf dateer homself op: maak dit net weer oop.', en: 'The website updates itself: just open it again.' },
   whatsNew: { af: 'Wat is nuut', en: 'What’s new' },
   removeBackupFirst: { af: 'Wenk: stoor eers ’n rugsteunlêer. ’n Kopie word wel eers outomaties gemaak.', en: 'Tip: save a backup file first. A copy is made automatically before anything is removed.' },
+  // the sub-areas of a big island (on-screen labels of the chips; nothing is spoken)
+  areaMore: { af: 'Meer', en: 'More' },
+  areaMathsCount: { af: 'Tel en som', en: 'Count and add' },
+  areaMathsMeasure: { af: 'Tyd, geld en meet', en: 'Time, money and measuring' },
+  areaMathsShapes: { af: 'Vorms, patrone en grafieke', en: 'Shapes, patterns and graphs' },
+  areaMathsPuzzles: { af: 'Kopsomme en raaisels', en: 'Mental maths and puzzles' },
+  areaThinkMemory: { af: 'Geheue en kyk', en: 'Memory and looking' },
+  areaThinkLogic: { af: 'Logika', en: 'Logic' },
+  areaThinkPuzzles: { af: 'Raaisels', en: 'Puzzles' },
+  areaThinkSort: { af: 'Sorteer en vorms', en: 'Sorting and shapes' },
+  areaReadSounds: { af: 'Klanke en woorde', en: 'Sounds and words' },
+  areaReadRead: { af: 'Lees', en: 'Reading' },
+  areaReadWrite: { af: 'Skryf', en: 'Writing' },
+  areaEngListen: { af: 'Luister en praat', en: 'Listen and speak' },
+  areaEngWords: { af: 'Woorde', en: 'Words' },
+  areaEngSentences: { af: 'Sinne', en: 'Sentences' },
+  // the regions of a map with many islands
+  regionLanguage: { af: 'Taal', en: 'Language' },
+  regionMaths: { af: 'Wiskunde en denke', en: 'Maths and thinking' },
+  regionWorld: { af: 'Die wêreld', en: 'The world' },
+  regionPlay: { af: 'Speel en skep', en: 'Play and create' },
+  // the tabs of the parents' area
+  tabChildren: { af: 'Kinders', en: 'Children' },
+  tabSound: { af: 'Klank en taal', en: 'Sound and language' },
+  tabBackup: { af: 'Rugsteun', en: 'Backup' },
+  tabAbout: { af: 'Oor die app', en: 'About the app' },
+  // the groups of drawing tools
+  toolGroupPen: { af: 'Pen', en: 'Pen' },
+  toolGroupBrush: { af: 'Kryt en kwas', en: 'Crayon and brush' },
+  toolGroupFx: { af: 'Effekte', en: 'Effects' },
 } satisfies Record<string, Pair>;
 
 export type UiKey = keyof typeof UI;

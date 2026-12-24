@@ -1,7 +1,7 @@
 // The world map: one island for each area of learning.
 import { isTest } from '../testmode-core';
 import { go, state, type Screen } from '../app';
-import { t, type SayKey } from '../i18n';
+import { t, ui, type SayKey, type UiKey } from '../i18n';
 import { say } from '../voice/player';
 import { listProgress } from '../db';
 import { GAMES, ISLANDS, gamesFor, type IslandId } from '../games/registry';
@@ -53,6 +53,14 @@ function islandArt(id: IslandId | 'farm' | 'zoo' | 'stickers'): SVGSVGElement {
   return art;
 }
 
+/** The regions of a map with many islands (only a soft label over each group: every island stays where a tap finds it). */
+const REGIONS: Array<{ id: string; label: UiKey; islands: string[] }> = [
+  { id: 'language', label: 'regionLanguage', islands: ['reading', 'afrikaans', 'english', 'zulu'] },
+  { id: 'maths', label: 'regionMaths', islands: ['maths', 'thinking'] },
+  { id: 'world', label: 'regionWorld', islands: ['science', 'biology', 'technology', 'geography', 'history', 'social', 'lifeskills', 'bible'] },
+  { id: 'play', label: 'regionPlay', islands: ['arts', 'together', 'farm', 'zoo', 'stickers'] },
+];
+
 function journeyButton(): HTMLElement {
   const b = button('round journey-btn', () => {
     void say(t('journeyTitle'));
@@ -79,6 +87,7 @@ export async function mapScreen(): Promise<Screen> {
     return progress.filter((x) => ids.has(x.game)).reduce((sum, x) => sum + x.stars, 0);
   };
   const sea = h('div', { class: 'sea' });
+  const tiles: HTMLButtonElement[] = [];
   // A little life on the water.
   for (const [name, cls] of [['sailboat', 'drift-1'], ['spouting-whale', 'drift-2'], ['dolphin', 'drift-3']] as const) sea.append(pic(name, `drift ${cls}`));
   for (const island of ISLANDS) {
@@ -99,7 +108,7 @@ export async function mapScreen(): Promise<Screen> {
     );
     b.dataset.island = island.id;
     b.dataset.games = String(count);
-    sea.append(b);
+    tiles.push(b);
   }
   // The child's own farm, built with the stars and the water from the games.
   const farm = await import('../farm/store').then((m) => m.loadFarm(p.id));
@@ -113,7 +122,7 @@ export async function mapScreen(): Promise<Screen> {
   );
   farmButton.dataset.island = 'farm';
   farmButton.dataset.water = String(farm.water);
-  sea.append(farmButton);
+  tiles.push(farmButton);
   // The child's own zoo, built with the dollars that every finished activity pays.
   const zoo = await import('../zoo/state').then((m) => m.loadZoo(p.id));
   const zooButton = button('island island-zoo', () => {
@@ -126,7 +135,7 @@ export async function mapScreen(): Promise<Screen> {
   );
   zooButton.dataset.island = 'zoo';
   zooButton.dataset.dollars = String(zoo.dollars);
-  sea.append(zooButton);
+  tiles.push(zooButton);
   // The sticker book beside the farm: stickers come from rounds with three stars.
   const stickerButton = button('island island-stickers', () => {
     void say(t('stickerBook'));
@@ -137,12 +146,20 @@ export async function mapScreen(): Promise<Screen> {
     h('span', { class: 'island-sign' }, h('span', { class: 'island-name' }, t('stickerBook')), h('span', { class: 'island-stars' }, pic('sparkles'), String(countOf(p.stickers)))),
   );
   stickerButton.dataset.island = 'stickers';
-  sea.append(stickerButton);
+  tiles.push(stickerButton);
   // (the rows of the map go by how many there are)
-  const tiles = sea.querySelectorAll('.island').length;
-  sea.dataset.tiles = String(tiles);
-  // (with many islands the map keeps a readable size and scrolls)
-  if (tiles > 12) sea.dataset.many = '1';
+  sea.dataset.tiles = String(tiles.length);
+  // With many islands the map keeps a readable size and scrolls, and the islands sit in regions under a soft
+  // label (language, maths and thinking, the world, play), so a child finds the way; nothing else changes.
+  if (tiles.length > 12) {
+    sea.dataset.many = '1';
+    for (const r of REGIONS) {
+      const mine = tiles.filter((b) => r.islands.includes(b.dataset.island!));
+      if (mine.length === 0) continue;
+      sea.append(h('div', { class: 'sea-region', 'data-region': r.id }, h('div', { class: 'sea-label' }, h('span', {}, ui(r.label))), ...mine));
+    }
+    for (const b of tiles) if (!b.parentElement) sea.append(b);
+  } else sea.append(...tiles);
   const title: SayKey = 'chooseIsland';
   const el = h('main', { class: 'screen map' },
     topBar({ back: () => go('/profiles'), right: [playerChip(), journeyButton(), langSwitch(), parentsButton()] }),

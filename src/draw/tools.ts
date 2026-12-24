@@ -3,7 +3,7 @@
 //   · on the right a tall panel of colours: an own-colour button, a "more colours" button, then round colour dots,
 //   · under the picture a small bar (rubber, undo, redo, fill, menu, done) and above it the "Smart colouring" switch.
 // Both panels scroll. On a narrow upright screen the two panels sit under the picture, side by side.
-import { ui } from '../i18n';
+import { ui, type UiKey } from '../i18n';
 import { button, h, icon, svg } from '../ui/dom';
 import { CRAYONS, EARTH, SPECTRUM, hsl, sliderColour } from './palette';
 
@@ -90,6 +90,13 @@ export interface Toolbox {
 }
 
 const label = (k: string): string => ui(`kind_${k}` as never);
+
+/** The groups of the tool panel: the pens, the crayons and brushes, and the effects. */
+const TOOL_GROUPS: Array<{ id: string; label: UiKey; kinds: KindId[] }> = [
+  { id: 'pen', label: 'toolGroupPen', kinds: ['pencil', 'liner', 'marker'] },
+  { id: 'brush', label: 'toolGroupBrush', kinds: ['crayon', 'brush', 'chunky'] },
+  { id: 'fx', label: 'toolGroupFx', kinds: ['glow'] },
+];
 
 // ---------- the pictures of the tools (drawn here, as small vector pictures, 120 × 36, pointing right) ----------
 
@@ -202,7 +209,13 @@ export function toolbox(o: ToolOptions): Toolbox {
 
   const toolList = h('div', { class: 'tool-list' });
   const kindButtons = new Map<KindId, HTMLButtonElement>();
-  for (const k of kinds) {
+  // With many tools the list has small headers (pen, crayon and brush, effects), so a child can find a tool in the scroll.
+  const grouped = kinds.length >= 5;
+  const order: KindId[] = grouped ? TOOL_GROUPS.flatMap((g) => g.kinds.filter((k) => kinds.includes(k))) : [...kinds];
+  for (const k of kinds) if (!order.includes(k)) order.push(k);
+  for (const k of order) {
+    const group = TOOL_GROUPS.find((g) => g.kinds.includes(k));
+    if (grouped && group && !toolList.querySelector(`[data-group="${group.id}"]`)) toolList.append(h('span', { class: 'tool-group', 'data-group': group.id }, ui(group.label)));
     const art = svg('svg', { viewBox: '-4 0 124 36', class: 'tool-art', 'aria-hidden': 'true' });
     art.innerHTML = toolArt(k);
     const b = button('tool-item', () => {

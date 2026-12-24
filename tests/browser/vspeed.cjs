@@ -42,6 +42,7 @@ const section = (name) => console.log(`- ${name}`);
     await page.locator(`.edit-dialog [data-speed="${s}"]`).click();
   }
   async function editChild(name) {
+    await app.parentsTab('children');
     await page.locator('.child-row', { hasText: name }).locator('[data-action="edit"]').click();
     await page.waitForSelector('.edit-dialog .voice-speeds');
   }
@@ -56,6 +57,7 @@ const section = (name) => console.log(`- ${name}`);
     await app.firstRun({ lang: 'en', children: [['Toets', 'lion'], ['Klein', 'zebra']] });
 
     section('the parents\' area');
+    await app.parentsTab('sound');
     const six = await page.locator('.parents .voice-speeds [data-speed]').evaluateAll((b) => b.map((x) => x.dataset.speed));
     check('the global setting offers the six speeds', six.join(',') === '0.5,0.75,1,1.25,1.5,2', six.join(','));
     check('with no child playing the speed is 1 by default', (await speed()) === 1);

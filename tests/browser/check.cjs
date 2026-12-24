@@ -634,6 +634,7 @@ const section = (name) => console.log(`- ${name}`);
     await app.pin('2580');
     await app.waitScreen('parents');
     check('the right PIN opens the parents’ area', true);
+    await app.parentsTab('sound');
     const toggles = page.locator('.switch');
     // (the switch for the clock, found by its label: the app is still in Afrikaans here)
     await page.locator('.setting', { hasText: 'Horlosie' }).locator('.switch').click();

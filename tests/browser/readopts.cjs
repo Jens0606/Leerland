@@ -177,11 +177,13 @@ const section = (name) => console.log(`- ${name}`);
     section('switched off by the parents');
     await page.evaluate(() => { location.hash = '#/parents'; });
     // (after a long sweep the parents' unlock has run out: the PIN pad is asked for, on the screen or in a dialog)
-    await page.waitForSelector('[data-read-mode], .pin-panel, .pin-dialog .pad:not(.off)');
-    if ((await page.locator('[data-read-mode]').count()) === 0) {
+    await page.waitForSelector('.parents-tabs, .pin-panel, .pin-dialog .pad:not(.off)');
+    if ((await page.locator('.parents-tabs').count()) === 0) {
       await app.pin('1234');
-      await page.waitForSelector('[data-read-mode]');
+      await page.waitForSelector('.parents-tabs');
     }
+    await app.parentsTab('sound');
+    await page.waitForSelector('[data-read-mode]');
     await page.locator('[data-read-mode="off"]').click();
     check('the choice is shown', (await page.locator('[data-read-mode="off"].on').count()) === 1);
     await toProfiles();
@@ -197,6 +199,7 @@ const section = (name) => console.log(`- ${name}`);
     section('Always: older children are read to as well');
     await page.evaluate(() => { location.hash = '#/parents'; });
     await app.waitScreen('parents');
+    await app.parentsTab('sound');
     await page.locator('[data-read-mode="always"]').click();
     await toProfiles();
     await page.locator('.profile-card', { hasText: 'Ouer' }).click();
@@ -211,6 +214,7 @@ const section = (name) => console.log(`- ${name}`);
     section('Grades 1–3 only: older children are not read to');
     await page.evaluate(() => { location.hash = '#/parents'; });
     await app.waitScreen('parents');
+    await app.parentsTab('sound');
     await page.locator('[data-read-mode="young"]').click();
     await toProfiles();
     await page.locator('.profile-card', { hasText: 'Ouer' }).click();
