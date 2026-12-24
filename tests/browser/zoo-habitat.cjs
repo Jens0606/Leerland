@@ -48,7 +48,7 @@ function check(what, ok, detail = '') {
     await sleep(100);
   }
   const cancel = async () => { await page.evaluate(() => document.querySelector('[data-action="mode-cancel"]')?.click()); await sleep(300); };
-  const playing = () => page.waitForSelector(".zoo-tool[data-tool=\"build\"]", { state: "visible", timeout: 5000 }).catch(async (e) => { await page.screenshot({ path: "/tmp/zb-dbg.png" }); throw e; });
+  const playing = () => page.waitForSelector('.zoo-tools .zoo-area[data-area="build"]', { state: 'visible', timeout: 5000 }).catch(async (e) => { await page.screenshot({ path: "/tmp/zb-dbg.png" }); throw e; });
   const gone = () => page.waitForFunction(() => !document.querySelector('.zoo-panel, .zoo-menu'));
   /** The colour of the canvas at the middle of a tile. */
   const pixel = (x, y) => page.evaluate(([px, py]) => {

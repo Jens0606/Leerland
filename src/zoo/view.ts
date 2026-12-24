@@ -404,33 +404,14 @@ export async function zooScreen(): Promise<Screen> {
     toastQueue.shift()?.();
     if (toastQueue.length) setTimeout(flushToasts, 1500);
   }
-  /** Pop-ups come one at a time: a cheer waits while another is on the screen (a "no" or a warning is shown at once, in its place). */
-  const waiting: Array<() => void> = [];
-  let pumping = false;
+  /** Pop-ups do not pile up: at most two are on the screen, the newest in place of the oldest (so a cheer and its reward can stand together). */
   function showToast(cls: string, ...content: Array<Node | string | null>): void {
-    const urgent = cls.includes('zoo-no') || cls.includes('zoo-warn');
-    const show = (): void => {
-      const box = h('button', { class: `farm-toast zoo-toast ${cls}`, type: 'button' });
-      for (const c of content) if (c) box.append(c);
-      box.addEventListener('click', () => box.remove());
-      toasts.append(box);
-      while (toasts.children.length > (urgent ? 2 : 1)) toasts.firstElementChild?.remove();
-      setTimeout(() => box.remove(), cls.includes('zoo-aotd') ? 9000 : 3800);
-    };
-    if (urgent || (!toasts.children.length && !pumping)) { show(); return; }
-    if (waiting.length < 6) waiting.push(show);
-    pump();
-  }
-  function pump(): void {
-    if (pumping) return;
-    pumping = true;
-    const next = (): void => {
-      if (!waiting.length || disposed) { pumping = false; return; }
-      if (toasts.children.length) { setTimeout(next, 500); return; }
-      waiting.shift()?.();
-      setTimeout(next, 2600);
-    };
-    setTimeout(next, 300);
+    const box = h('button', { class: `farm-toast zoo-toast ${cls}`, type: 'button' });
+    for (const c of content) if (c) box.append(c);
+    box.addEventListener('click', () => box.remove());
+    toasts.append(box);
+    while (toasts.children.length > 2) toasts.firstElementChild?.remove();
+    setTimeout(() => box.remove(), cls.includes('zoo-aotd') ? 9000 : 4000);
   }
   /** Feedback on a tap that may come many times in a row (turning the view): shown at once, in place of the last one of its kind. */
   function quickToast(key: string, cls: string, ...content: Array<Node | string | null>): void {
@@ -505,8 +486,11 @@ export async function zooScreen(): Promise<Screen> {
     open = dialog(`farm-panel zoo-panel ${cls}`, head, ...content);
     const mine = open;
     speakOnTap(mine.el);
+    // (the tap that opened the card ends with a click under the same finger: a button of the new card must not take it as its own)
+    const born = performance.now();
+    mine.el.addEventListener('click', (e) => { if (performance.now() - born < 300 && (e.target as Element | null)?.closest('button')) { e.stopPropagation(); e.preventDefault(); } }, true);
     open.el.addEventListener('click', (e) => {
-      if (e.target === mine.el) close();
+      if (e.target === mine.el && performance.now() - born >= 300) close();
     });
     return open;
   }
@@ -1844,6 +1828,8 @@ export async function zooScreen(): Promise<Screen> {
   let sellArm: { id: number; at: number } | null = null;
   /** the pen card's "Change the pen…" part is unfolded (kept while the card is drawn again after a change) */
   let penEditOpen = false;
+  /** the animal card's More… part is unfolded (the same) */
+  let moreOpen = false;
   function animalCard(id: number): void {
     const a = zoo.animals.find((x) => x.id === id);
     const sp = a && speciesOf(a.sp);
@@ -1946,15 +1932,16 @@ export async function zooScreen(): Promise<Screen> {
     }, pic('package'), h('span', {}, sellText));
     sell.dataset.action = 'sell';
     // the first four buttons are the ones a child uses all the time; the rest fold behind "More…", so that the checklist is not pushed away
-    const more = h('div', { class: 'zoo-more-actions', hidden: true });
+    // (the fold stays open while the card is drawn again after a treat or a vet visit)
+    const more = h('div', { class: 'zoo-more-actions', hidden: !moreOpen });
     const moreBtn = button('pill act zoo-more-btn', () => {
-      const show = more.hidden;
-      more.hidden = !show;
-      moreBtn.replaceChildren(h('span', {}, show ? ui('ndLess') : ui('ndMore')));
-      moreBtn.setAttribute('aria-expanded', String(show));
-    }, h('span', {}, ui('ndMore')));
+      moreOpen = more.hidden;
+      more.hidden = !moreOpen;
+      moreBtn.replaceChildren(h('span', {}, moreOpen ? ui('ndLess') : ui('ndMore')));
+      moreBtn.setAttribute('aria-expanded', String(moreOpen));
+    }, h('span', {}, moreOpen ? ui('ndLess') : ui('ndMore')));
     moreBtn.dataset.action = 'more-actions';
-    moreBtn.setAttribute('aria-expanded', 'false');
+    moreBtn.setAttribute('aria-expanded', String(moreOpen));
     const keep = new Set(['feed', 'pet', 'play']);
     for (const b of [...actions.children]) if (!keep.has((b as HTMLElement).dataset.action ?? '')) more.append(b);
     more.append(sell);

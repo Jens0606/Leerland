@@ -248,7 +248,7 @@ fs.mkdirSync(SHOTS, { recursive: true });
       await sleep(350);
       await tapTile(24, 2);
       const sel4 = await selectedNow();
-      check(`a tap on the ground of the zebra pen selects the pen (turn ${k})`, sel4 && (sel4.type === 'exhibit' || sel4.type === 'item' || sel4.type === 'animal'), JSON.stringify(sel4));
+      check(`a tap on the ground of the zebra pen selects the pen (turn ${k})`, sel4 && (sel4.type === 'exhibit' || sel4.type === 'item' || sel4.type === 'animal'), `${JSON.stringify(sel4)} mode ${await api('A.zux.mode()')} panels ${await page.evaluate(() => [...document.querySelectorAll('.zoo-panel')].map((p) => p.className).join('|'))}`);
       await closeAll();
     }
     await turnTo(0);

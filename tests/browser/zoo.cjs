@@ -232,7 +232,7 @@ const section = (name) => {
     await page.waitForSelector('.zoo-animal');
     check('tapping an animal opens its card with the fun fact', (await page.locator('.zoo-animal .zoo-fact').count()) === 1 && (await page.locator('.zoo-animal .zoo-meter').count()) === 3);
     check('an animal shows only its health, happiness and fed bars (hunger is an animal need since batch 3)', (await page.locator('.zoo-animal .zoo-meter.m-health').count()) === 1 && (await page.locator('.zoo-animal .zoo-meter.m-happy').count()) === 1 && (await page.locator('.zoo-animal .zoo-meter.m-food').count()) === 1 && (await page.locator('.zoo-animal .m-clean').count()) === 0);
-    check('the name and the fun fact are read aloud', await spokenHas(before, /^af:Springbok$/) && await spokenHas(before, /^af:.n Springbok spring hoog/), await page.evaluate(() => `asked: ${window.__leerland.asked.slice(-5).join(' || ')} ; spoken: ${window.__leerland.spoken.slice(-5).join(' || ')}`));
+    check('the name and the fun fact are read aloud', await spokenHas(before, /^af:Springbok$/) && await spokenHas(before, new RegExp('^af:(' + (await api("A.zux.facts('springbok')")).map((f) => f.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ')$')), await page.evaluate(() => `asked: ${window.__leerland.asked.slice(-5).join(' || ')} ; spoken: ${window.__leerland.spoken.slice(-5).join(' || ')}`));
     check('the needs are listed with ticks', (await page.locator('.zoo-animal .need').count()) >= 6 && (await page.locator('.zoo-animal .need.ok').count()) >= 4);
     await layout('the animal card');
     await page.locator('.zoo-animal [data-action="close"]').click();
@@ -598,7 +598,7 @@ const section = (name) => {
     await page.locator('.book-card[data-kind="springbok"]').click();
     await page.waitForSelector('.zoo-book-page');
     check('a page shows home, food, size, where in the world and the best happiness', (await page.locator('.zoo-book-page .book-row').count()) === 5 && (await page.locator('.zoo-book-page [data-continent]').count()) === 1 && (await page.locator('.zoo-book-page .book-best').count()) === 1);
-    check('the name and the fun fact are read aloud', await spokenHas(before, /^af:Springbok$/) && await spokenHas(before, /^af:.n Springbok spring hoog/));
+    check('the name and the fun fact are read aloud', await spokenHas(before, /^af:Springbok$/) && await spokenHas(before, new RegExp('^af:(' + (await api("A.zux.facts('springbok')")).map((f) => f.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ')$')));
     await layout('a page of the book');
     await page.locator('[data-action="book-back"]').click();
     await page.waitForSelector('.zoo-book');
@@ -635,6 +635,7 @@ const section = (name) => {
     check('the sell button pays back 70 percent', (await page.locator('.zoo-animal [data-action="sell"]').textContent())  .includes(`+$${Math.floor(goatPrice * 0.7)}`), await page.locator('.zoo-animal [data-action="sell"]').textContent());
     const treatId = Number(await page.locator('[data-animal]').first().getAttribute('data-animal'));
     const happy0 = (await zoo()).animals.find((a) => a.id === treatId).happy;
+    await page.locator('.zoo-animal [data-action="more-actions"]').click().catch(() => {});
     const left0 = await page.locator('.zoo-animal [data-action="treat"]').getAttribute('data-left');
     await page.locator('.zoo-animal [data-action="treat"]').click();
     await sleep(200);
