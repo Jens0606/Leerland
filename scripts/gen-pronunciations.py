@@ -41,7 +41,7 @@ MAX_ONE_WORD = 6  # one-word phrases of the main packs up to this many letters
 
 # ---------------------------------------------------------------------------
 # Letters. Afrikaans letter NAMES follow the Afrikaans alphabet as taught in school (a, bee, see,
-# dee, ee, ef, gee, haa, ie, jee, kee, el, em, en, oo, pee, koe, er, es, tee, uu, fee, wee, eks,
+# dee, ee, ef, gee, haa, ie, jee, kaa, el, em, en, oo, pee, kuu, er, es, tee, uu, fee, wee, eks,
 # ei, zet); each is written with the symbols that espeak-ng "af" writes for that spelling ("ee" is
 # espeak's iə, "oo" is ʊə, "uu" is y, "aa" is ɑː), so the voice has seen every symbol.
 HAND_NAMES = {
@@ -66,6 +66,18 @@ HAND_SOUNDS = {
                m="m", n="n", o="ˈɒ", p="pˈə", q="kwˈə", r="ɹ", s="s", t="tˈə", u="ˈʌ", v="v", w="wˈə", x="ks",
                y="jˈə", z="z"),
 }
+# A lone vowel drifts (an acoustic check of the shipped clips: the lone a came out as "uh", the lone o too close to
+# "oo", the lone u towards "o", the oo tile too front, the ui tile unrounded) while the same symbol inside a word
+# comes out right. These sounds are said inside a carrier word (h + vowel + t: the h is quiet noise, the t a
+# closure) and the vowel is cut out (scripts/voice_cut.py). The held consonants that must hum are checked for
+# voicing (the shipped m, z and w were a hiss) and made from "amm" when they have none. The settled noise makes a
+# rebuild of these clips reproducible. See voice_overrides.py.
+SETTLED = {"noiseScale": 0.25, "noiseW": 0.3}
+HAND_CARRIERS = {
+    "af": {"sounds": {"a": "hˈɐt", "o": "hˈɔt", "u": "hˈœt"}, "graphemes": {"oo": "hˈʊət", "ui": "hˈøyt", "ô": "hˈɔːt"}},
+    "en": {"sounds": {}, "graphemes": {}},
+}
+HAND_VOICED = {"af": {"m": "ˈɐmː", "n": "ˈɐnː", "l": "ˈɐlː", "r": "ˈɐrː", "z": "ˈɐzː", "w": "ˈɐvː"}, "en": {}}
 # Vowel combinations and digraphs said on their own (the letters tiles of the spelling units).
 # espeak-ng spells "sh", "ch", "th", "ck", "ng" out as letter names ("ess aitch"), so they MUST be given
 # as phonemes. Afrikaans values are what espeak writes for the spelling (checked with the phonemizer):
@@ -180,6 +192,11 @@ def main() -> None:
         names = {c: {"ipa": v} for c, v in HAND_NAMES[lang].items()}
         sounds = {c: {"ipa": v} for c, v in HAND_SOUNDS[lang].items()}
         graphemes = {g: {"ipa": v} for g, v in HAND_GRAPHEMES[lang].items()}
+        for table, carriers in (("sounds", sounds), ("graphemes", graphemes)):
+            for c, carrier in HAND_CARRIERS[lang][table].items():
+                carriers[c].update({"carrier": carrier, **SETTLED})
+        for c, carrier in HAND_VOICED[lang].items():
+            sounds[c].update({"voiced": True, "carrier": carrier, **SETTLED})
         out[lang] = {"inventory": inventory, "names": names, "sounds": sounds, "graphemes": graphemes, "words": words}
         print(f"{lang}: {len(words)} words ({len(short)} short), inventory {inventory}")
     (root / "scripts" / "pronunciations.json").write_text(

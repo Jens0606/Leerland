@@ -77,13 +77,13 @@ export const LETTER_INFO: Record<Lang, Record<string, LetterInfo>> = {
 
 /**
  * What a letter is CALLED ("bee", "ef"), in the phonetic alphabet of the voice. Afrikaans: a, bee, see, dee, ee,
- * ef, gee, haa, ie, jee, kee, el, em, en, oo, pee, koe, er, es, tee, uu, fee, wee, eks, ei, zet. English: ay, bee, see...
+ * ef, gee, haa, ie, jee, kaa, el, em, en, oo, pee, kuu, er, es, tee, uu, fee, wee, eks, ei, zet. English: ay, bee, see...
  * (scripts/pronunciations.json holds the version that is really spoken; this one is the clip's key.)
  */
 export const LETTER_NAME_IPA: Record<Lang, Record<string, string>> = {
   af: {
-    a: 'ˈɑː', b: 'bˈiə', c: 'sˈiə', d: 'dˈiə', e: 'ˈiə', f: 'ˈɛf', g: 'xˈiə', h: 'hˈɑː', i: 'ˈi', j: 'jˈiə', k: 'kˈiə', l: 'ˈɛl', m: 'ˈɛm',
-    n: 'ˈɛn', o: 'ˈʊə', p: 'pˈiə', q: 'kˈu', r: 'ˈɛr', s: 'ˈɛs', t: 'tˈiə', u: 'ˈy', v: 'fˈiə', w: 'vˈiə', x: 'ˈɛks', y: 'ˈɛɪ', z: 'zˈɛt',
+    a: 'ˈɑː', b: 'bˈiə', c: 'sˈiə', d: 'dˈiə', e: 'ˈiə', f: 'ˈɛf', g: 'xˈiə', h: 'hˈɑː', i: 'ˈi', j: 'jˈiə', k: 'kˈɑː', l: 'ˈɛl', m: 'ˈɛm',
+    n: 'ˈɛn', o: 'ˈʊə', p: 'pˈiə', q: 'kˈy', r: 'ˈɛr', s: 'ˈɛs', t: 'tˈiə', u: 'ˈy', v: 'fˈiə', w: 'vˈiə', x: 'ˈɛks', y: 'ˈɛɪ', z: 'zˈɛt',
   },
   en: {
     a: 'ˈeɪ', b: 'bˈiː', c: 'sˈiː', d: 'dˈiː', e: 'ˈiː', f: 'ˈɛf', g: 'dʒˈiː', h: 'ˈeɪtʃ', i: 'ˈaɪ', j: 'dʒˈeɪ', k: 'kˈeɪ', l: 'ˈɛl', m: 'ˈɛm',

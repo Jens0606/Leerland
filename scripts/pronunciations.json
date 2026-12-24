@@ -64,7 +64,7 @@
     "ipa": "jˈiə"
    },
    "k": {
-    "ipa": "kˈiə"
+    "ipa": "kˈɑː"
    },
    "l": {
     "ipa": "ˈɛl"
@@ -82,7 +82,7 @@
     "ipa": "pˈiə"
    },
    "q": {
-    "ipa": "kˈu"
+    "ipa": "kˈy"
    },
    "r": {
     "ipa": "ˈɛr"
@@ -114,7 +114,10 @@
   },
   "sounds": {
    "a": {
-    "ipa": "ˈɐ"
+    "ipa": "ˈɐ",
+    "carrier": "hˈɐt",
+    "noiseScale": 0.25,
+    "noiseW": 0.3
    },
    "b": {
     "ipa": "bˈə"
@@ -147,16 +150,31 @@
     "ipa": "kˈə"
    },
    "l": {
-    "ipa": "l"
+    "ipa": "l",
+    "voiced": true,
+    "carrier": "ˈɐlː",
+    "noiseScale": 0.25,
+    "noiseW": 0.3
    },
    "m": {
-    "ipa": "m"
+    "ipa": "m",
+    "voiced": true,
+    "carrier": "ˈɐmː",
+    "noiseScale": 0.25,
+    "noiseW": 0.3
    },
    "n": {
-    "ipa": "n"
+    "ipa": "n",
+    "voiced": true,
+    "carrier": "ˈɐnː",
+    "noiseScale": 0.25,
+    "noiseW": 0.3
    },
    "o": {
-    "ipa": "ˈɔ"
+    "ipa": "ˈɔ",
+    "carrier": "hˈɔt",
+    "noiseScale": 0.25,
+    "noiseW": 0.3
    },
    "p": {
     "ipa": "pˈə"
@@ -165,7 +183,11 @@
     "ipa": "kwˈə"
    },
    "r": {
-    "ipa": "r"
+    "ipa": "r",
+    "voiced": true,
+    "carrier": "ˈɐrː",
+    "noiseScale": 0.25,
+    "noiseW": 0.3
    },
    "s": {
     "ipa": "s"
@@ -174,13 +196,20 @@
     "ipa": "tˈə"
    },
    "u": {
-    "ipa": "ˈœ"
+    "ipa": "ˈœ",
+    "carrier": "hˈœt",
+    "noiseScale": 0.25,
+    "noiseW": 0.3
    },
    "v": {
     "ipa": "f"
    },
    "w": {
-    "ipa": "v"
+    "ipa": "v",
+    "voiced": true,
+    "carrier": "ˈɐvː",
+    "noiseScale": 0.25,
+    "noiseW": 0.3
    },
    "x": {
     "ipa": "ks"
@@ -189,7 +218,11 @@
     "ipa": "ˈɛɪ"
    },
    "z": {
-    "ipa": "z"
+    "ipa": "z",
+    "voiced": true,
+    "carrier": "ˈɐzː",
+    "noiseScale": 0.25,
+    "noiseW": 0.3
    }
   },
   "graphemes": {
@@ -200,7 +233,10 @@
     "ipa": "ˈiə"
    },
    "oo": {
-    "ipa": "ˈʊə"
+    "ipa": "ˈʊə",
+    "carrier": "hˈʊət",
+    "noiseScale": 0.25,
+    "noiseW": 0.3
    },
    "uu": {
     "ipa": "ˈy"
@@ -215,7 +251,10 @@
     "ipa": "ˈəʊ"
    },
    "ui": {
-    "ipa": "ˈøy"
+    "ipa": "ˈøy",
+    "carrier": "hˈøyt",
+    "noiseScale": 0.25,
+    "noiseW": 0.3
    },
    "eu": {
     "ipa": "ˈøə"
@@ -242,7 +281,10 @@
     "ipa": "ˈɛ"
    },
    "ô": {
-    "ipa": "ˈɔː"
+    "ipa": "ˈɔː",
+    "carrier": "hˈɔːt",
+    "noiseScale": 0.25,
+    "noiseW": 0.3
    },
    "û": {
     "ipa": "ˈœː"

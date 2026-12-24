@@ -25,6 +25,7 @@ from piper_tts import PiperVoice, SynthesisConfig
 from piper_tts.download_voices import download_voice
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import voice_cut as cut  # the vowel cut out of a carrier word; the voicing check of a held consonant
 import voice_overrides as ov  # recordings and the pronunciation layer
 import voice_reuse as reuse  # clip-by-clip reuse of the last run's clips
 
@@ -37,6 +38,10 @@ VOICES = {
 # some voices. It is made again, more slowly each time, until it lasts this long.
 SOUND_MIN_MS = 300
 SOUND_TRIES = 6
+# A sound made from a carrier word ("hat" for the a) is cut out of the word; of this many tries of the word the
+# longest cut is kept (the engine is not deterministic: the same word comes out a little different each time).
+CARRIER_CANDIDATES = 3
+VOICED_MIN = 0.5  # a held consonant (mmm) with less of its loud part voiced than this is a hiss, not a hum
 SENTENCE_GAP = 0.22  # seconds of quiet between two sentences of one phrase
 EDGE = 0.03  # seconds of quiet kept before and after a clip
 BITRATE = 48  # kbit/s, mono
@@ -117,6 +122,31 @@ def normalise(audio: np.ndarray) -> np.ndarray:
     return audio * (0.89 / peak) if peak > 1e-6 else audio
 
 
+def ms_of(audio: np.ndarray, rate: int) -> int:
+    return round(1000 * audio.size / rate)
+
+
+def from_carrier(voice: PiperVoice, carrier: str, scale: float | None, noise: float | None, noise_w: float | None,
+                 min_ms: int, keep) -> tuple[np.ndarray, int] | None:
+    """A sound cut out of its carrier word: `keep` (cut.vowel_core or cut.after_vowel) takes the part that is
+    wanted out of the spoken word. The word is said more slowly until the cut lasts min_ms; of the candidates
+    of a try the longest cut wins. None when no cut of MIN_CUT_MS could be made (the caller then uses the plain
+    clip, as before)."""
+    best = None
+    for _try in range(SOUND_TRIES):
+        for _candidate in range(CARRIER_CANDIDATES):
+            whole, rate = speak(voice, f"[[{carrier}]]", scale, noise, noise_w)
+            got = keep(whole, rate) if whole.size else None
+            if got is not None and got.size and (best is None or ms_of(got, rate) > ms_of(*best)):
+                best = (got, rate)
+        if best is not None and ms_of(*best) >= min_ms:
+            break
+        scale = (scale or 1.0) * 1.5
+    if best is None or ms_of(*best) < cut.MIN_CUT_MS:
+        return None
+    return normalise(best[0]), best[1]
+
+
 def synth_clip(voice: PiperVoice, item: dict, plan: dict) -> tuple[np.ndarray, int, str]:
     """Makes the clip of a phrase with the settings of the pronunciation layer. Returns audio, rate and a note."""
     cfg = plan.get("settings", {})
@@ -125,9 +155,15 @@ def synth_clip(voice: PiperVoice, item: dict, plan: dict) -> tuple[np.ndarray, i
     is_sound = item["key"].startswith("[[")
     min_ms = int(cfg.get("minMs") or (SOUND_MIN_MS if is_sound else 0))
     note = ""
-
-    def ms_of(a: np.ndarray, r: int) -> int:
-        return round(1000 * a.size / r)
+    carrier = cfg.get("carrier")
+    # a held consonant that must hum (m, z, w): the carrier is the second choice, taken when the plain clip is a hiss
+    held = bool(cfg.get("voiced"))
+    if carrier and not held:
+        # a lone vowel drifts (a lone "a" comes out "uh"): it is said inside its carrier word ("hat") and cut out
+        got = from_carrier(voice, carrier, scale, noise, noise_w, min_ms or SOUND_MIN_MS, cut.vowel_core)
+        if got is not None:
+            return got[0], got[1], f"carrier {carrier}"
+        print(f"  WARNING no vowel could be cut out of [[{carrier}]] for {item['key']!r}: the plain clip is used", flush=True)
 
     audio, rate = speak(voice, text, scale, noise, noise_w)
     ms = ms_of(audio, rate)
@@ -152,6 +188,16 @@ def synth_clip(voice: PiperVoice, item: dict, plan: dict) -> tuple[np.ndarray, i
             if second.size and ms_of(second, r2) >= 0.9 * ms:
                 audio, rate, ms = second, r2, ms_of(second, r2)
                 note = "echo"
+    if held and audio.size:
+        voiced = cut.voiced_fraction(audio, rate)
+        if voiced < VOICED_MIN:
+            # the engine said the consonant without its voice (a hiss for mmm): it is taken out of "amm" instead
+            got = from_carrier(voice, carrier, 1.5, noise, noise_w, min_ms or SOUND_MIN_MS, cut.after_vowel) if carrier else None
+            if got is not None:
+                return got[0], got[1], f"carrier {carrier}"
+            print(f"  WARNING the sound {item['key']} has no voice in it ({voiced:.0%} of it is voiced): "
+                  f"it will sound like a hiss{' (nothing could be cut out of [[' + carrier + ']])' if carrier else ''}", flush=True)
+            note = (note + " " if note else "") + "unvoiced"
     return audio, rate, note
 
 

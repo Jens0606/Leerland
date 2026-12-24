@@ -11,7 +11,7 @@ import { allPhrases, phrasesFor } from '../src/voice/phrases';
 import { LANGS } from '../src/i18n';
 import { listHtml, listMarkdown, readme, recordingRows, slug } from '../scripts/recording-list';
 
-type Entry = { ipa?: string; text?: string };
+type Entry = { ipa?: string; text?: string; carrier?: string; voiced?: boolean };
 interface Section { inventory: string; names: Record<string, Entry>; sounds: Record<string, Entry>; graphemes: Record<string, Entry>; words: Record<string, Entry> }
 const PRON = JSON.parse(readFileSync('scripts/pronunciations.json', 'utf8')) as Record<string, Section> & { categories: Record<string, Record<string, unknown>> };
 
@@ -87,6 +87,7 @@ describe('the pronunciation file', () => {
           expect(value, `${lang} ${part} ${key}`).not.toBe('');
           if (entry.ipa) {
             for (const c of entry.ipa) expect(known.has(c), `${lang} ${part} ${key}: the symbol ${c} is not one that espeak-ng writes`).toBe(true);
+            for (const c of entry.carrier ?? '') expect(known.has(c), `${lang} ${part} ${key}: the carrier symbol ${c} is not one that espeak-ng writes`).toBe(true);
             // a word of one syllable needs a stress mark, or the voice says it weakly
             if (part === 'words' || part === 'graphemes') expect(entry.ipa, `${lang} ${key}`).toMatch(/[ˈˌ]|^[^aeiouyɐɑɛɔœøəɪʊæɒʌɜ]+$/);
           }
@@ -110,6 +111,26 @@ describe('the pronunciation file', () => {
         expect(p.settings.echo, `${lang} ${p.key}`).toBe(true);
       }
     }
+  });
+
+  it('cuts the Afrikaans vowels that drift out of a carrier word, and checks the held consonants for a hum', () => {
+    // (the acoustic report on the shipped clips: a lone a/o/u, oo, ui and ô come out as other vowels; m, z, w as a hiss)
+    for (const l of ['a', 'o', 'u']) expect(PRON.af.sounds[l].carrier, l).toMatch(new RegExp(`^h${PRON.af.sounds[l].ipa}t$`));
+    for (const g of ['oo', 'ui', 'ô']) expect(PRON.af.graphemes[g].carrier, g).toMatch(new RegExp(`^h${PRON.af.graphemes[g].ipa}t$`));
+    for (const l of ['m', 'n', 'l', 'r', 'z', 'w']) {
+      expect(PRON.af.sounds[l].voiced, l).toBe(true);
+      expect(PRON.af.sounds[l].carrier, l).toBe(`ˈɐ${PRON.af.sounds[l].ipa}ː`);
+    }
+    // the ones the report measured as right keep their plain phonemes
+    for (const l of ['e', 'i']) expect(PRON.af.sounds[l].carrier).toBeUndefined();
+    for (const g of ['aa', 'ee', 'ie', 'uu', 'ei', 'ou', 'aai', 'ê', 'ë', 'û']) expect(PRON.af.graphemes[g].carrier).toBeUndefined();
+    // the carrier is part of how the clip is made (its fingerprint), not of its key
+    const planned = plan({ af: [{ key: '[[ˈɐ]]', text: '[[ˈɐ]]', id: 'sound:a', lengthScale: 1.35 }, { key: 'oo', text: 'oo', id: 'vowel:oo' }, { key: '[[m]]', text: '[[m]]', id: 'sound:m', lengthScale: 2.4 }] }, 'no-such-folder').af;
+    expect(planned[0].settings.carrier).toBe('hˈɐt');
+    expect(planned[0].text).toBe('[[ˈɐ]]');
+    expect(planned[0].fingerprint.some((f: unknown) => JSON.stringify(f).includes('hˈɐt'))).toBe(true);
+    expect(planned[1].settings.carrier).toBe('hˈʊət');
+    expect(planned[2].settings).toMatchObject({ voiced: true, carrier: 'ˈɐmː', lengthScale: 2.4, echo: false });
   });
 
   it('gives the digraphs and accented letters phonemes (the engine spells them out otherwise)', () => {
@@ -234,6 +255,12 @@ describe('the Python helpers', () => {
     expect(run.stderr + run.stdout).toMatch(/OK/);
     expect(run.status).toBe(0);
   });
+
+  it.skipIf(!hasNumpy)('cut a vowel out of a carrier word and tell a hum from a hiss (scripts/voice_cut.py)', () => {
+    const run = python(['scripts/test_voice_cut.py']);
+    expect(run.stderr + run.stdout).toMatch(/OK/);
+    expect(run.status).toBe(0);
+  }, 60000);
 
   it('pass their own self-test', () => {
     expect(python(['scripts/voice_overrides.py', 'selftest']).stdout.trim()).toBe('ok');

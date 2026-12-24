@@ -6,6 +6,10 @@ phrase and put it in this folder, the app uses your recording instead of the com
 
 You do not need to record everything. Every phrase you add makes the app better. Start with the letter sounds.
 
+(The computer no longer says the lone vowels a, o, u, oo, ui and ô on their own: it says them inside a short word,
+"hat", and the vowel is cut out, which keeps them from drifting into "uh" or "oo". The held sounds m, n, l, r, z, w
+are checked for a hum. A real recording is still better than any of this.)
+
 There are 103 for Afrikaans and 106 for English in the checklist: the names of the letters, the sounds of the letters, the vowel sounds, and
 the most common short words. A printable list is in `recording-list.html` (open it and print it) and the same list is
 at the bottom of this page.
@@ -72,13 +76,13 @@ which file belongs to which phrase, when a file cannot be renamed (see the notes
 | haa | `letter-h-name.mp3` | the NAME of the letter H |
 | ie | `letter-i-name.mp3` | the NAME of the letter I |
 | jee | `letter-j-name.mp3` | the NAME of the letter J |
-| kee | `letter-k-name.mp3` | the NAME of the letter K |
+| kaa | `letter-k-name.mp3` | the NAME of the letter K |
 | el | `letter-l-name.mp3` | the NAME of the letter L |
 | em | `letter-m-name.mp3` | the NAME of the letter M |
 | en | `letter-n-name.mp3` | the NAME of the letter N |
 | oo | `letter-o-name.mp3` | the NAME of the letter O |
 | pee | `letter-p-name.mp3` | the NAME of the letter P |
-| koe | `letter-q-name.mp3` | the NAME of the letter Q |
+| kuu | `letter-q-name.mp3` | the NAME of the letter Q |
 | er | `letter-r-name.mp3` | the NAME of the letter R |
 | es | `letter-s-name.mp3` | the NAME of the letter S |
 | tee | `letter-t-name.mp3` | the NAME of the letter T |
