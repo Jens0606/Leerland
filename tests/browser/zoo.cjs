@@ -576,8 +576,8 @@ const section = (name) => {
     await sleep(400);
     check('the search finds an earned animal by name', (await page.locator('.book-card[data-kind="springbok"]').count()) === 1);
     await page.locator('.zoo-book-search').fill('leeu');
-    await sleep(400);
-    check('the search cannot find an animal that is not earned yet', (await page.locator('.book-card').count()) === 0 && (await page.locator('.book-none').count()) === 1);
+    await page.waitForSelector('.book-none', { timeout: 5000 }).catch(() => undefined);
+    check('the search cannot find an animal that is not earned yet', (await page.locator('.book-card').count()) === 0 && (await page.locator('.book-none').count()) === 1, JSON.stringify(await page.evaluate(() => [document.querySelector('.zoo-book-search')?.value, ...[...document.querySelectorAll('.book-card')].map((c) => `${c.dataset.kind}:${c.dataset.found}`)])));
     await page.locator('.zoo-book-search').fill('');
     await sleep(400);
     check('the filter "found" lists only earned pages', (await page.locator('.book-card[data-found="0"]').count()) === 0 && (await page.locator('.book-card').count()) === have0);

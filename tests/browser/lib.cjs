@@ -13,6 +13,18 @@ async function open({ width, height, shots, touch = false }) {
   const browser = await chromium.launch();
   // Movement that never ends (the islands bob on the sea) is switched off, so the test can tap things that would otherwise never stand still.
   const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: Number(process.env.DSF || 1), hasTouch: touch, reducedMotion: 'reduce' });
+  // The zoo decorates itself on a holiday (more guests, one more note at the start): on such a day its suites see a date some days
+  // earlier or later, so that they check the same ordinary day all year round (the holidays themselves are tried through the test mode).
+  if (/^zoo/.test(require('path').basename(process.argv[1] || ''))) await context.addInitScript(() => {
+    const Real = Date; const now = new Real(); const m = now.getMonth() + 1; const d = now.getDate();
+    const holiday = (m === 12 && d >= 24) || (m === 1 && d <= 2) || (m === 9 && d === 24) || (m === 3 || m === 4);
+    if (!holiday) return;
+    const shift = (m === 12 ? -12 : m === 3 || m === 4 ? 70 : 12) * 86400000;
+    window.Date = class extends Real {
+      constructor(...a) { if (a.length) super(...a); else super(Real.now() + shift); }
+      static now() { return Real.now() + shift; }
+    };
+  });
   const page = await context.newPage();
   const problems = [];
   page.on('pageerror', (e) => problems.push(`page error: ${e.message}`));

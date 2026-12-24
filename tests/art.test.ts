@@ -28,14 +28,20 @@ function pathProblem(d: string): string | null {
   return null;
 }
 
+const breath = (): Promise<void> => new Promise((done) => { setTimeout(done, 0); });
+
 describe('the detailed pictures', () => {
   // (the first test that asks for the steps builds every picture: the whole catalogue, which takes a while)
-  it('are built only when they are opened, under the name they were listed with', () => {
+  // (it stops for a breath after each picture: a minute without one and the test runner gives up on this file's messages)
+  it('are built only when they are opened, under the name they were listed with', async () => {
     // most pictures are built only when they are opened (lazy.ts): their names are known from the start, and the
     // name a picture is built with must be the name it was listed under (the getter throws otherwise)
     const lazy = ARTS.filter((l) => Object.getOwnPropertyDescriptor(l, 'steps')?.get);
     expect(lazy.length).toBeGreaterThanOrEqual(120);
-    for (const l of lazy) expect(l.steps.length, l.id).toBeGreaterThan(0);
+    for (const l of lazy) {
+      expect(l.steps.length, l.id).toBeGreaterThan(0);
+      await breath();
+    }
   }, 300000);
   it('are many, in themes, each with an id of its own', () => {
     expect(ARTS.length).toBeGreaterThanOrEqual(40);
@@ -62,8 +68,9 @@ describe('the detailed pictures', () => {
     }
   });
 
-  it('are made of paths a browser can draw', () => {
+  it('are made of paths a browser can draw', async () => {
     for (const l of ARTS) {
+      await breath();
       l.steps.forEach((step, s) =>
         step.forEach((p, k) => {
           expect(pathProblem(p.d), `${l.id} step ${s + 1} piece ${k + 1}: ${p.d.slice(0, 60)}`).toBeNull();
@@ -73,8 +80,9 @@ describe('the detailed pictures', () => {
     }
   });
 
-  it('keep every coordinate on the page (a little over is fine)', () => {
+  it('keep every coordinate on the page (a little over is fine)', async () => {
     for (const l of ARTS) {
+      await breath();
       for (const step of l.steps) {
         for (const p of step) {
           const nums = (p.d.match(/-?\d*\.?\d+/g) ?? []).map(Number);
