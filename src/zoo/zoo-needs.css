@@ -70,7 +70,6 @@
   .zoo-animal .dialog-actions .btn .pic { width: 1.3rem; height: 1.3rem; }
   .nd-sec { padding: 0.3rem 0.4rem; }
 }
-}
 /* who can live here (the pen card): small cards like the shop's */
 .nd-who-list { display: flex; flex-wrap: wrap; gap: 0.4rem; justify-content: center; }
 .nd-who { display: flex; flex-direction: column; align-items: center; gap: 0.1rem; min-width: 5.2rem; min-height: 3rem; padding: 0.3rem 0.4rem; border-radius: 1rem; background: linear-gradient(#fff, #fff9ec); border: 1px solid rgba(110, 76, 24, 0.25); font-weight: 700; font-size: 0.85rem; }
@@ -83,7 +82,6 @@
 /* the undo toast */
 .zoo-toast-act { pointer-events: auto; }
 .zoo-toast-act .toast-act { margin-left: 0.5rem; padding: 0.15rem 0.6rem; border-radius: 999px; background: #fff; color: #3b2a1a; }
-}
 
 /* ---- (areas) the dock: five area tabs, one row of tools above them; the camera folded into one button; the status chip ---- */
 .screen.zoo .zoo-tools { flex-direction: column; align-items: stretch; gap: 0.3rem; padding: 0.35rem 0.5rem; }

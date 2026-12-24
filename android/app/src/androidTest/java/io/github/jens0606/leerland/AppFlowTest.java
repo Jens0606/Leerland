@@ -275,8 +275,31 @@ public class AppFlowTest {
         tap(selector, MotionEvent.TOOL_TYPE_FINGER);
     }
 
+    /**
+     * A game of a big island, a tool of the farm and a story sit in an area of their own: the area is opened first, by a tap on its tab,
+     * as a child would do. Nothing happens when the thing is already on the screen.
+     */
+    private void openAreaOf(String selector) throws Exception {
+        String tab = null;
+        if (selector.startsWith("[data-game=\"")) {
+            waitFor("the game " + selector, "document.querySelector('" + selector + "')", 30_000);
+            String area = get("(function(){var e=document.querySelector('" + selector + "');return e.hidden&&e.dataset.area?e.dataset.area:null})()");
+            if (area != null) tab = "[data-action=\"area\"][data-area=\"" + area + "\"]";
+        } else if (selector.startsWith(".farm-tool[data-tool=\"")) {
+            String tool = selector.substring(selector.indexOf('"') + 1, selector.lastIndexOf('"'));
+            String area = "workers".equals(tool) || "jobs".equals(tool) ? "work" : "build";
+            String find = ".farm-tab[data-tab=\"" + area + "\"]";
+            waitFor("the tab " + area, "document.querySelector('" + find + "')", 30_000);
+            if (!"true".equals(get("String(document.querySelector('" + find + "').classList.contains('on'))"))) tab = find;
+        } else if (selector.startsWith("[data-setting=\"music\"]")) {
+            tab = ".parents-tabs [data-tab=\"sound\"]";
+        }
+        if (tab != null) tap(tab, MotionEvent.TOOL_TYPE_FINGER);
+    }
+
     /** The same tap, with a finger or with the pen. */
     private void tap(String selector, int toolType) throws Exception {
+        openAreaOf(selector);
         String sel = selector.replace("\\", "\\\\").replace("'", "\\'");
         String find = "var all=document.querySelectorAll('" + sel + "');var e=all[all.length-1];";
         // It must be there, be switched on, and be the thing a finger would really touch at that spot
@@ -1436,8 +1459,8 @@ public class AppFlowTest {
                 waitScreen("island");
                 tap("[data-game=\"hear\"]", MotionEvent.TOOL_TYPE_STYLUS);
                 waitFor("the stories to choose from", "location.hash==='#/game/hear' && document.querySelectorAll('.tale-card').length>=8", 30_000);
-                assertEquals("every story has its picture", "true", get("String(Array.prototype.every.call(document.querySelectorAll('.tale-card img'),function(i){return i.complete&&i.naturalWidth>0}))"));
-                String id = get("document.querySelector('.tale-card').dataset.item");
+                assertEquals("every story has its picture", "true", get("String(Array.prototype.every.call(document.querySelectorAll('.tale-card:not([hidden]) img'),function(i){return i.complete&&i.naturalWidth>0}))"));
+                String id = get("document.querySelector('.tale-card:not([hidden])').dataset.item");
                 tap(".tale-card[data-item=\"" + id + "\"]", MotionEvent.TOOL_TYPE_STYLUS);
                 waitFor("the first page", "L.tale && L.tale.id==='" + id + "' && L.tale.page===0 && document.querySelector('.tale-text')", 30_000);
                 assertEquals("five pages", "5", get("L.tale.pages"));
@@ -1496,7 +1519,7 @@ public class AppFlowTest {
                 waitScreen("island");
                 tap("[data-game=\"read\"]");
                 waitFor("the texts to choose from", "location.hash==='#/game/read' && document.querySelectorAll('.tale-card').length>=8", 30_000);
-                String text = get("document.querySelector('.tale-card').dataset.item");
+                String text = get("document.querySelector('.tale-card:not([hidden])').dataset.item");
                 tap(".tale-card[data-item=\"" + text + "\"]");
                 waitFor("the text", "L.tale && L.tale.id==='" + text + "' && document.querySelectorAll('.tale-read .tale-para').length===4", 30_000);
                 waitFor("what to do", "L.played.indexOf('af:Lees die storie. Tik dan op die groen knoppie.')>=0", 30_000);
