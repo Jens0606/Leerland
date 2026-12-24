@@ -2747,7 +2747,8 @@ export async function zooScreen(): Promise<Screen> {
     }
     if (events.length) {
       touched();
-      bars();
+      if (pressing()) sinceBars = 1; // (as soon as the finger is up)
+      else bars();
     }
   }
   let lastCoin = -9;
@@ -2780,6 +2781,11 @@ export async function zooScreen(): Promise<Screen> {
   let sinceSave = 0;
   let sinceBars = 0;
   let sinceBest = 0;
+  // A finger on a button must not find that button replaced under it (the tap would be lost): while one is down, and for a moment after,
+  // the news of the zoo itself waits with building the bars and the dock again. What the child does still shows at once.
+  let pressAt = -Infinity;
+  el.addEventListener('pointerdown', (e) => { if ((e.target as Element | null)?.closest?.('button')) pressAt = performance.now(); }, true);
+  const pressing = (): boolean => performance.now() - pressAt < 900;
   function loop(now: number): void {
     if (disposed) return;
     frame = requestAnimationFrame(loop);
@@ -2808,7 +2814,7 @@ export async function zooScreen(): Promise<Screen> {
       if (trackBest(zoo)) touched();
     }
     sinceBars += dt;
-    if (sinceBars > 0.8) {
+    if (sinceBars > 0.8 && !pressing()) {
       sinceBars = 0;
       checks();
       bars();

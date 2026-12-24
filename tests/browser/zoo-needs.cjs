@@ -85,6 +85,41 @@ const section = (name) => console.log(`- ${name}`);
     const lion = (await raw()).animals.find((a) => a.sp === 'african-lion');
 
     // ------------------------------------------------------------------ the needs card
+    section('every tool of the dock can be reached');
+    for (const a of ['build', 'animals', 'care', 'zoo', 'more']) {
+      await api(`A.needs.area('${a}')`);
+      await clearToasts();
+      await sleep(350);
+      const off = await page.evaluate(() => [...document.querySelectorAll('.zoo-tools button')].filter((e) => e.offsetParent).filter((e) => {
+        const r = e.getBoundingClientRect();
+        const q = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+        return r.left < 0 || r.right > innerWidth || r.bottom > innerHeight || r.width < 43.5 || r.height < 43.5 || !(q && e.contains(q));
+      }).map((e) => { const r = e.getBoundingClientRect(); return `${e.dataset.tool || e.dataset.area || e.className} ${Math.round(r.left)}-${Math.round(r.right)} ${Math.round(r.width)}x${Math.round(r.height)}`; }));
+      check(`the ${a} row: every button is on the screen, free and big enough`, off.length === 0, off.join(' | '));
+    }
+    await api("A.needs.area('build')");
+    // (the bars are built again as the zoo lives: the button under a finger stays the same one until the finger is up)
+    const kept = await page.evaluate(async () => {
+      const wait = (ms) => new Promise((r) => { setTimeout(r, ms); });
+      const undo = () => document.querySelector('.zoo-tool[data-tool="undo"]');
+      let same = 0;
+      let lost = 0;
+      // (the dock waits 0.9 s for a finger; a turn in which a slow machine itself took longer than that says nothing and is done again)
+      for (let k = 0; k < 12 && same + lost < 3; k++) {
+        const b = undo();
+        const p0 = performance.now();
+        b.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
+        while (b.isConnected && performance.now() - p0 < 750) await wait(20);
+        if (b.isConnected) same++;
+        else if (performance.now() - p0 < 880) lost++;
+      }
+      const b = undo();
+      const t0 = performance.now();
+      while (b.isConnected && performance.now() - t0 < 15000) await wait(100);
+      return { same, lost, fresh: !b.isConnected };
+    });
+    check('a button under a finger is not replaced, and afterwards the dock is brought up to date again', kept.same === 3 && kept.lost === 0 && kept.fresh, JSON.stringify(kept));
+
     section('the "What I need" card of an animal');
     const rows0 = await api(`A.needs.animal(${lion.id})`);
     check('the lion has a checklist of a dozen needs', rows0 && rows0.length >= 12, JSON.stringify(rows0));

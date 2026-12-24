@@ -234,7 +234,10 @@ fs.mkdirSync(SHOTS, { recursive: true });
         sel2 = await selectedNow();
         if (!sel2 || !['staff', 'visitor', 'guest'].includes(sel2.type)) break;
         await closeAll();
-        await sleep(1200);
+        await api('A.still(false)'); // (the zoo stands still in this suite: let it walk for a moment)
+        await sleep(1500);
+        await api('A.still(true)');
+        await sleep(200);
       }
       check(`a tap on the burger stall opens its card (turn ${k})`, (await page.locator('.zoo-panel').count()) === 1 && sel2 && sel2.type === 'item' && sel2.id === burger.id, JSON.stringify(sel2));
       await closeAll();

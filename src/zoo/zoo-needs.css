@@ -84,7 +84,8 @@
 .zoo-toast-act .toast-act { margin-left: 0.5rem; padding: 0.15rem 0.6rem; border-radius: 999px; background: #fff; color: #3b2a1a; }
 
 /* ---- (areas) the dock: five area tabs, one row of tools above them; the camera folded into one button; the status chip ---- */
-.screen.zoo .zoo-tools { flex-direction: column; align-items: stretch; gap: 0.3rem; padding: 0.35rem 0.5rem; }
+/* (nowrap: a column that may wrap grows as wide as its longest row, and then the last tools and tabs fall off a phone's screen) */
+.screen.zoo .zoo-tools { flex-direction: column; flex-wrap: nowrap; align-items: stretch; gap: 0.3rem; padding: 0.35rem 0.5rem; }
 .screen.zoo .zoo-drawer { display: flex; gap: 0.35rem; justify-content: center; align-items: stretch; flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; padding: 0.1rem 0.1rem 0.2rem; border-bottom: 2px dotted rgba(110, 76, 24, 0.25); }
 .screen.zoo .zoo-drawer::-webkit-scrollbar { display: none; }
 .screen.zoo .zoo-drawer .zoo-tool { flex: 0 0 auto; width: 4.6rem; min-width: 4.6rem; max-width: none; min-height: 3.6rem; height: auto; padding: 0.15rem; border-radius: 1rem; background: linear-gradient(#ffffff, #f4ecd8); box-shadow: 0 0.1rem 0 rgba(110, 76, 24, 0.16); }
@@ -135,4 +136,8 @@
   .screen.zoo .zoo-areas { gap: 0.25rem; justify-content: space-between; }
   .screen.zoo .zoo-areas .zoo-area { width: 3.05rem; min-width: 3.05rem; padding: 0.15rem 0.05rem; }
   .screen.zoo .zoo-areas .zoo-tool.t-learn { width: 3.5rem; min-width: 3.5rem; }
+  /* the seven building tools share the width of the phone, so none of them has to be looked for */
+  .screen.zoo .zoo-drawer[data-area="build"] { gap: 0.2rem; }
+  .screen.zoo .zoo-drawer[data-area="build"] .zoo-tool { flex: 1 1 0; width: auto; min-width: 2.75rem; max-width: 3.7rem; padding: 0.15rem 0; }
+  .screen.zoo .zoo-drawer[data-area="build"] .zoo-tool .tool-name { font-size: 0.55rem; }
 }
