@@ -43,18 +43,17 @@ export async function islandScreen(args: string[]): Promise<Screen> {
     if (area) b.dataset.area = area;
     (g.course ? courses : cards).append(b);
   }
-  // A big island is split into areas (a row of big chips: the grid shows one area at a time), and an island with
-  // games of more than one subject can be narrowed down to one subject. Both kinds of chip share one row.
+  // A big island is split into areas (a row of big chips: the grid shows one area at a time). A smaller island with
+  // games of more than one subject can be narrowed down to one subject instead (the areas replace that choice).
   const areas = areasFor(island.id, games);
   const subjects = [...new Set(games.map((g) => subjectOf(g.id, g.island, lang())).filter((x): x is NonNullable<typeof x> => !!x))];
-  const bySubject = games.length >= 6 && subjects.length >= 2;
+  const bySubject = !areas.length && games.length >= 6 && subjects.length >= 2;
   let filter: HTMLElement | null = null;
   if (areas.length || bySubject) {
     filter = h('div', { class: areas.length ? 'island-filter has-areas' : 'island-filter', role: 'group', 'aria-label': ui('bySubject') });
     const chips: HTMLButtonElement[] = [];
-    const subjectChips: HTMLButtonElement[] = [];
     const show = (chip: HTMLElement, keep: (c: HTMLElement) => boolean) => {
-      for (const c of [...chips, ...subjectChips]) c.classList.toggle('on', c === chip);
+      for (const c of chips) c.classList.toggle('on', c === chip);
       let n = 0;
       cards.querySelectorAll<HTMLElement>('.game-card').forEach((c) => {
         c.hidden = !keep(c);
@@ -74,18 +73,14 @@ export async function islandScreen(args: string[]): Promise<Screen> {
       chips.push(chip);
     }
     if (bySubject) {
-      // (with areas, "All" is not offered: the areas are the way to see everything, a few games at a time)
-      for (const id of areas.length ? subjects : ['', ...subjects]) {
-        const chip = button(id === '' ? 'plain on' : 'plain', () => {
-          show(chip, (c) => id === '' || c.dataset.subject === id);
-          delete cards.dataset.area;
-        }, id === '' ? t('filterAll') : ui(SUBJECT_NAME[id as keyof typeof SUBJECT_NAME]));
+      for (const id of ['', ...subjects]) {
+        const chip = button(id === '' ? 'plain on' : 'plain', () => show(chip, (c) => id === '' || c.dataset.subject === id), id === '' ? t('filterAll') : ui(SUBJECT_NAME[id as keyof typeof SUBJECT_NAME]));
         chip.dataset.subject = id;
         chip.dataset.action = 'filter';
-        subjectChips.push(chip);
+        chips.push(chip);
       }
     }
-    filter.append(...chips, ...(chips.length && subjectChips.length ? [h('span', { class: 'chip-gap', 'aria-hidden': 'true' })] : []), ...subjectChips);
+    filter.append(...chips);
     if (areas.length) {
       // the area opened last time (or the first)
       const last = rememberedArea(p.id, island.id);

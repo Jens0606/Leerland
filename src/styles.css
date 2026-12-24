@@ -2638,7 +2638,6 @@ img.stop-pic { width: 1.7rem; height: 1.7rem; }
 .island-filter .area-chip { min-height: 3rem; font-size: 1rem; gap: 0.45rem; padding: 0.3rem 0.9rem 0.3rem 1rem; }
 .island-filter .area-chip .area-count { display: inline-flex; align-items: center; justify-content: center; min-width: 1.5rem; height: 1.5rem; padding: 0 0.35rem; border-radius: 999px; background: var(--sun-pale); color: var(--sun-text); font-size: 0.85rem; font-weight: 700; }
 .island-filter .area-chip.on .area-count { background: var(--card); }
-.island-filter .chip-gap { flex: none; width: 2px; align-self: stretch; margin: 0.4rem 0.3rem; border-radius: 2px; background: var(--line); }
 .game-grid.course-row { padding-bottom: 0.1rem; }
 .game-grid.course-row + .island-filter { padding-top: 0.5rem; }
 .island-empty { text-align: center; color: var(--soft); padding: 1rem; }
@@ -2651,8 +2650,6 @@ img.stop-pic { width: 1.7rem; height: 1.7rem; }
   .island-filter.has-areas { flex-wrap: wrap; overflow: visible; justify-content: center; gap: 0.4rem; padding-bottom: 0.4rem; }
   .island-filter.has-areas .area-chip { flex: 1 1 42%; min-width: 0; justify-content: center; white-space: normal; line-height: 1.15; padding: 0.25rem 0.5rem; font-size: 0.95rem; }
   .island-filter.has-areas .area-chip .area-name { flex: 0 1 auto; }
-  .island-filter.has-areas .chip-gap { flex: 0 0 100%; width: auto; height: 0; margin: 0; background: none; }
-  .island-filter.has-areas [data-action="filter"] { flex: 0 1 auto; min-height: 3rem; }
 }
 /* ----- the learning island: lessons and the questions that follow (src/deep/) ----- */
 .deep-host { display: contents; }

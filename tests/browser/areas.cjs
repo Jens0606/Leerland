@@ -88,21 +88,16 @@ const section = (name) => console.log(`- ${name}`);
     check('and it is still open after a visit to the map', cs.find((c) => c.id === 'measure').on, JSON.stringify(cs));
     check('the stars of a game are shown on its tile', (await page.locator('[data-game="clock"] .star').count()) === 3);
 
-    section('the Thinking island: areas and the subject chips share one row');
+    section('the Thinking island: areas only, no subject chips beside them');
     await toIsland('thinking');
     cs = await chips();
     check('four area chips', cs.length === 4, cs.map((c) => c.id).join(','));
-    const rows = await page.evaluate(() => new Set([...document.querySelectorAll('.island-filter')].map((e) => e.className)).size);
-    check('one row of chips', rows === 1 && (await page.locator('.island-filter').count()) === 1);
-    const subjects = await page.locator('[data-action="filter"]').evaluateAll((b) => b.map((x) => x.dataset.subject));
-    check('the subject chips are there too (no "All" with areas)', subjects.length >= 2 && !subjects.includes(''), subjects.join(','));
-    await page.locator('[data-action="filter"][data-subject="maths"]').click();
-    s = await shown();
-    check('a subject chip narrows the island to that subject', s.length >= 1 && s.every((g) => g === 'puzzles'), s.join(' '));
-    check('and no area chip is on then', !(await chips()).some((c) => c.on));
+    check('one row of chips', (await page.locator('.island-filter').count()) === 1);
+    check('no subject chips on an island with areas (the areas replace them)', (await page.locator('[data-action="filter"]').count()) === 0);
+    check('the game of another subject (number puzzles) is in an area', (await page.locator('[data-game="puzzles"]').getAttribute('data-area')) === 'puzzles');
     await page.locator('[data-action="area"][data-area="logic"]').click();
     s = await shown();
-    check('an area chip shows its games again', s.includes('logic') && s.includes('chess') && !s.includes('memory'), s.join(' '));
+    check('an area chip shows its games', s.includes('logic') && s.includes('chess') && !s.includes('memory'), s.join(' '));
     await layout('thinking');
     await app.shot('thinking-areas');
 
