@@ -276,7 +276,8 @@ const section = (name) => console.log(`- ${name}`);
         const centre = cx >= q.left && cx <= q.right && cy >= q.top && cy <= q.bottom;
         const top = document.elementFromPoint(cx, cy);
         const hit = Boolean(top) && top.closest('.option') === o && !top.closest('.opt-speak');
-        if (centre || share > 0.15 || !hit || q.width < 28 - 0.5) bad.push(`${Math.round(r.width)}x${Math.round(r.height)} speaker ${Math.round(q.width)}px, ${Math.round(share * 100)}% of it${centre ? ', on the middle' : ''}${hit ? '' : ', middle does not tap the option'}`);
+        // (a speaker of 44px, the smallest thing a finger hits well, may take a little more of a small answer on a phone)
+        if (centre || share > (q.width <= 44.5 && innerWidth < 500 ? 0.2 : 0.15) || !hit || q.width < 28 - 0.5) bad.push(`${Math.round(r.width)}x${Math.round(r.height)} speaker ${Math.round(q.width)}px, ${Math.round(share * 100)}% of it${centre ? ', on the middle' : ''}${hit ? '' : ', middle does not tap the option'}`);
       }
       return { bad, seen };
     });

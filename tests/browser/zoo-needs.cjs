@@ -129,6 +129,9 @@ const section = (name) => console.log(`- ${name}`);
     await jsClick('.zoo-animal [data-action="sell"]');
     await sleep(300);
     check('two taps send it away, and the toast is the undo', !(await raw()).animals.some((a) => a.id === lion.id) && (await page.locator('.zoo-toast[data-toast="action"]').count()) === 1, `${(await raw()).animals.some((a) => a.id === lion.id)} ${await page.evaluate(() => [...document.querySelectorAll('.zoo-toast')].map((e) => e.textContent).join('|'))}`);
+    // (news of a busy zoo never pushes the undo away)
+    for (let i = 0; i < 4; i++) { await jsClick('[data-action="tick-3d"]'); await sleep(60); await api("A.preview('trip')").catch(() => undefined); }
+    check('the undo stays while other news comes in', (await page.locator('.zoo-toast[data-toast="action"]').count()) === 1, String(await page.locator('.zoo-toast').count()));
     await page.locator('.zoo-toast[data-toast="action"]').click();
     await sleep(300);
     check('tapping the toast brings the lion back', (await raw()).animals.some((a) => a.id === lion.id));

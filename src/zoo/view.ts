@@ -404,13 +404,18 @@ export async function zooScreen(): Promise<Screen> {
     toastQueue.shift()?.();
     if (toastQueue.length) setTimeout(flushToasts, 1500);
   }
+  /** Takes the oldest news away when there is too much of it. An undo is never pushed out by news: it is the only way back to an animal sent away. */
+  function trimToasts(max: number): void {
+    const news = [...toasts.children].filter((e) => (e as HTMLElement).dataset.toast !== 'action');
+    for (let over = toasts.children.length - max; over > 0 && news.length > 1; over--) news.shift()?.remove();
+  }
   /** Pop-ups do not pile up: at most two are on the screen, the newest in place of the oldest (so a cheer and its reward can stand together). */
   function showToast(cls: string, ...content: Array<Node | string | null>): void {
     const box = h('button', { class: `farm-toast zoo-toast ${cls}`, type: 'button' });
     for (const c of content) if (c) box.append(c);
     box.addEventListener('click', () => box.remove());
     toasts.append(box);
-    while (toasts.children.length > 2) toasts.firstElementChild?.remove();
+    trimToasts(2);
     setTimeout(() => box.remove(), cls.includes('zoo-aotd') ? 9000 : 4000);
   }
   /** Feedback on a tap that may come many times in a row (turning the view): shown at once, in place of the last one of its kind. */
@@ -420,7 +425,7 @@ export async function zooScreen(): Promise<Screen> {
     for (const c of content) if (c) box.append(c);
     box.addEventListener('click', () => box.remove());
     toasts.append(box);
-    while (toasts.children.length > 2) toasts.firstElementChild?.remove();
+    trimToasts(2);
     setTimeout(() => box.remove(), 2500);
   }
   /** A toast that does something when it is tapped (an undo): it stays a little longer and says what a tap does. */
@@ -428,7 +433,7 @@ export async function zooScreen(): Promise<Screen> {
     const box = h('button', { class: `farm-toast zoo-toast zoo-toast-act ${cls}`, type: 'button', 'data-toast': 'action' }, icon, h('span', {}, text), h('strong', { class: 'toast-act' }, label));
     box.addEventListener('click', () => { box.remove(); act(); });
     toasts.append(box);
-    while (toasts.children.length > 3) toasts.firstElementChild?.remove();
+    trimToasts(3);
     setTimeout(() => box.remove(), 8000);
   }
   const floatAt = (x: number, y: number, text: string, colour = '#ffd54f') => floats.push({ x, y, born: t0, life: 1.6, text, colour });
