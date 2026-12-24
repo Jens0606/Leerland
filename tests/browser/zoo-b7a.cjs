@@ -228,6 +228,7 @@ const section = (name) => console.log(`- ${name}`);
 
     // ------------------------------------------------------------------ tills
     section('tills');
+    await api(`A.camera(7, 7, ${Number(w) < 500 ? 0.7 : 1})`); // (back from the pen: the gate and the stall in the picture)
     await mod((q) => { q.extra.b7a.tills.gate = { n: 75, lvl: 1 }; q.extra.b7a.tills[String(q.items.find((i) => i.kind === 'stall-burger').id)] = { n: 30, lvl: 1 }; q.dollars = 1000; });
     await sleep(900);
     pins = await api('A.b7a.pins()');
