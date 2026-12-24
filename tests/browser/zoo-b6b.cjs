@@ -56,6 +56,7 @@ const SHOPS = ['shop-slushy', 'shop-icecream', 'shop-waffle', 'shop-hotdog', 'sh
     console.log('- the shops');
     const prices = await api(`${JSON.stringify(SHOPS)}.map((k) => A.itemPrice(k))`);
     check('all ten shops are for sale', prices.length === 10 && prices.every((p) => p > 0), JSON.stringify(prices));
+    await page.evaluate(() => { const A = window.__leerland.zooApi; if (A && A.needs) A.needs.area('animals'); }); await page.waitForTimeout(120);
     await page.locator('.zoo-tool[data-tool="animals"]').click();
     await page.waitForSelector('.zoo-menu');
     await sleep(400);
@@ -120,7 +121,7 @@ const SHOPS = ['shop-slushy', 'shop-icecream', 'shop-waffle', 'shop-hotdog', 'sh
     await closePanel();
 
     console.log('- the entrance gate');
-    await page.locator('.zoo-price-chip').first().evaluate((e) => e.click());
+    await page.locator('.zoo-tool[data-tool="price"]').first().evaluate((e) => e.click());
     await page.locator('[data-action="open-gate"]').evaluate((e) => e.click());
     await page.waitForSelector('.b6-gate .b6-chip');
     check('the entrance box shows a level and an upgrade button', (await page.locator('[data-action="upgrade-gate"]').count()) === 1);

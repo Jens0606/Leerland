@@ -110,6 +110,8 @@ const section = (name) => console.log(`- ${name}`);
     await shot('fence-card');
     await closeAll();
     await tapTile(14.5, 5.5);
+    await jsClick('.zoo-exhibit [data-action="pen-edit"]');
+    await sleep(200);
     check('one tap on the pen floor opens the pen card with the fence tools on top', (await page.locator('.zoo-exhibit .zux-tools [data-action="pen-expand"]').count()) === 1 && (await page.locator('.zoo-exhibit .zux-tools [data-action="pen-shrink"]').count()) === 1 && (await page.locator('.zoo-exhibit .zux-tools [data-action="pen-fence"]').count()) === 1);
     await shot('pen-card');
     await jsClick('.zoo-exhibit [data-action="pen-fence"]');

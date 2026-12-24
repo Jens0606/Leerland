@@ -119,7 +119,7 @@ function GB(id: string, bands: GradeBand[], af: string, en: string, dollars: num
 GB('g1-pen', ['1'], 'Bou ’n hok met water vir 1 dier', 'Build a pen with water for 1 animal', 40, 1, (z, an) => [housed(z, an).filter((x) => x.watered).length, 1]);
 GB('g1-star2', ['1'], 'Kry 2 sterre', 'Get 2 stars', 60, 1, (z) => [z.bestStars, 2]);
 GB('g1-three', ['1'], 'Hou 3 diere', 'Keep 3 animals', 40, 0, (_z, an) => [an.facts.animals, 3]);
-GB('g1-trees', ['1'], 'Plant 3 borne', 'Plant 3 trees', 30, 0, (z) => [tagged(z, 'tree'), 3]);
+GB('g1-trees', ['1'], 'Plant 3 bome', 'Plant 3 trees', 30, 0, (z) => [tagged(z, 'tree'), 3]);
 GB('g1-guests', ['1'], 'Verwelkom 10 gaste', 'Welcome 10 guests', 40, 0, (z) => [z.stats.guestsTotal, 10]);
 // Grades 2-3
 GB('g2-pens', ['2-3'], 'Maak 2 hokke waar diere goed bly', 'Make 2 pens where animals live well', 80, 1, (z, an) => [goodPens(z, an).length, 2]);

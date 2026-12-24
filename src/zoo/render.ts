@@ -35,7 +35,7 @@ import {
 } from './gfx';
 import { drawGround, outsideKind, resetGround, waterLive } from './gfx-ground';
 import { sceneryPieces } from './scenery';
-import { flipped, onFlip, upright } from './flip';
+import { flipped, onFlip, unflipped, upright } from './flip';
 import { groundWeather, penSnow, screenWeather, sunGlow, seasonTree, umbrella, windOf, clearSeasonTrees } from './weather';
 import { comfortOf } from './climate';
 import { drawFireflies, drawHeli, drawSkin, drawZoneNames, drawZoneTints, type B5Scene } from './b5-draw';
@@ -61,7 +61,7 @@ export interface Scene {
   t: number;
   selected: Selection | null;
   /** a thing or animal being placed */
-  ghost: { x: number; y: number; w: number; h: number; ok: boolean; kind?: string; turned?: boolean; r?: number } | null;
+  ghost: { x: number; y: number; w: number; h: number; ok: boolean; kind?: string; turned?: boolean; r?: number; /** (needs batch) a held animal (its kind) or a held piece of path, drawn faint where it hangs */ sp?: string; path?: PathKind } | null;
   /** tiles that a brush is about to change */
   preview: { tiles: Array<[number, number]>; ok: boolean } | null;
   /** blocks of land that can be bought, while choosing land */
@@ -983,6 +983,13 @@ export function renderZoo(g: CanvasRenderingContext2D, s: Scene, dpr: number): v
       drawThing(g, def, s.ghost.x, s.ghost.y, s.t, 0, zoo, Boolean(s.ghost.turned), s.ghost.r ?? (s.ghost.turned ? 3 : 0));
       g.globalAlpha = 1;
     }
+    const gsp = s.ghost.sp ? speciesOf(s.ghost.sp) : undefined;
+    if (gsp && !far) {
+      const c = toIso(s.ghost.x + 0.5, s.ghost.y + 0.5);
+      g.globalAlpha = 0.65;
+      drawAnimalCached(g, gsp, 'idle', s.t, c.x, c.y, 1, false, false, 1, -1);
+      g.globalAlpha = 1;
+    }
     outline(g, s.ghost.x, s.ghost.y, s.ghost.w, s.ghost.h, s.ghost.ok ? '#43a047' : '#e53935', true);
   }
   if (s.b5?.zones.length && !far) drawZoneNames(g, s.b5.zones);
@@ -1311,12 +1318,12 @@ function drawEntrance(g: CanvasRenderingContext2D, t: number, def: Item | undefi
 
 /** The gate of a zoo (with its theme and logo) as a picture of size by size (for the logo panel). */
 export function drawGatePicture(g: CanvasRenderingContext2D, zoo: Pick<Zoo, 'logo' | 'theme'> & { name?: string; extra?: Pick<Zoo['extra'], 'b6b'> }, size: number): void {
-  fitted(g, `gate:${zoo.extra?.b6b.gate.lv ?? 4}`, size, 2.2, (gg, t) => drawBuilding(gg, 'entrance-gate', 0, 0, 1, t, gateStyleOf(zoo, drawAnimalPicture)));
+  unflipped(() => fitted(g, `gate:${zoo.extra?.b6b.gate.lv ?? 4}`, size, 2.2, (gg, t) => drawBuilding(gg, 'entrance-gate', 0, 0, 1, t, gateStyleOf(zoo, drawAnimalPicture))));
 }
 
 /** The logo of a zoo as a round badge that fills a size by size square. */
 export function drawLogoPicture(g: CanvasRenderingContext2D, zoo: Pick<Zoo, 'logo'>, size: number): void {
-  drawBadge(g, zoo, size / 2, size / 2, size / 2 - 1, drawAnimalPicture);
+  unflipped(() => drawBadge(g, zoo, size / 2, size / 2, size / 2 - 1, drawAnimalPicture));
 }
 
 /** The two little bars over an animal: health (red to green) and happiness (yellow). */

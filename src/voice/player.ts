@@ -38,6 +38,8 @@ let stops = 0;
 const LOG_LENGTH = 1000;
 /** What was said last (newest at the end); used by the automatic tests. */
 export const spokenLog: string[] = [];
+/** every request to speak, as it was asked (the tests see what cut a sentence short) */
+export const askedLog: string[] = [];
 /** Clips that really went to the loudspeaker (newest at the end); used by the automatic tests. */
 export const playedLog: string[] = [];
 /** Clips that were asked for but do not exist. */
@@ -272,6 +274,8 @@ let lastSpeech: Promise<void> = Promise.resolve();
 export function say(keys: string | string[], options: SayOptions = {}): Promise<void> {
   const before = lastSpeech;
   const request = ++asked;
+  askedLog.push((Array.isArray(keys) ? keys : [keys]).join(' | ').slice(0, 80));
+  if (askedLog.length > LOG_LENGTH) askedLog.shift();
   const stopsAt = stops;
   const mine = (async () => {
     if (options.after) {

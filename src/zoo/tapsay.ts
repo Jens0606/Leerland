@@ -29,7 +29,10 @@ export function isKnown(text: string): boolean {
 
 /** Lets a panel (or the whole screen) read its text when it is tapped. Returns a function that stops it. */
 export function speakOnTap(root: HTMLElement): () => void {
+  const born = Date.now();
   const on = (e: Event): void => {
+    // (the tap that opened the panel ends with a click under the same finger: that one is not a tap on a line)
+    if (Date.now() - born < 150) return;
     const target = e.target as Element | null;
     if (!target || target.closest('button, input, a, canvas, .speaker')) return;
     const hit = target.closest(READABLE);

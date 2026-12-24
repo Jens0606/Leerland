@@ -91,6 +91,10 @@ fs.mkdirSync(SHOTS, { recursive: true });
 
     // ------------------------------------------------------------------ the buttons
     section('the turn buttons');
+    // (areas) the zoom, turn, flip and 3D buttons fold behind one Camera button: unfolded for this test
+    check('there is one Camera button that unfolds the zoom, turn and flip buttons', (await page.locator('[data-action="camera"]').count()) >= 1 && (await page.locator('[data-action="turn-left"]').isVisible()) === false);
+    await api('A.needs.camera(true)');
+    await sleep(300);
     const L = page.locator('[data-action="turn-left"]');
     const R = page.locator('[data-action="turn-right"]');
     check('there is a turn left and a turn right button, with labels', (await L.count()) === 1 && (await R.count()) === 1 && /left/i.test((await L.getAttribute('aria-label')) ?? '') && /right/i.test((await R.getAttribute('aria-label')) ?? ''));
@@ -111,6 +115,9 @@ fs.mkdirSync(SHOTS, { recursive: true });
     check('they do not overlap any other button', geo.hit.length === 0, geo.hit.join(' ; '));
     check('the page does not scroll sideways', geo.wide <= 0, String(geo.wide));
     await shot('buttons');
+    // (folded away again: the open column must not lie over the tiles that are tapped below; the turn buttons are tapped by script)
+    await api('A.needs.camera(false)');
+    await sleep(200);
 
     // ------------------------------------------------------------------ four turns come back
     section('four turns come back to the start');
@@ -244,7 +251,7 @@ fs.mkdirSync(SHOTS, { recursive: true });
       await sleep(350);
       await tapTile(24, 2);
       const sel4 = await selectedNow();
-      check(`a tap on the ground of the zebra pen selects the pen (turn ${k})`, sel4 && (sel4.type === 'exhibit' || sel4.type === 'item' || sel4.type === 'animal'), JSON.stringify(sel4));
+      check(`a tap on the ground of the zebra pen selects the pen (turn ${k})`, sel4 && (sel4.type === 'exhibit' || sel4.type === 'item' || sel4.type === 'animal'), `${JSON.stringify(sel4)} mode ${await api('A.zux.mode()')} panels ${await page.evaluate(() => [...document.querySelectorAll('.zoo-panel')].map((p) => p.className).join('|'))}`);
       await closeAll();
     }
     await turnTo(0);

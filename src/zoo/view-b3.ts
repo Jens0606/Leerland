@@ -278,7 +278,7 @@ function troughPicker(ctx: PanelCtx, itemId: number, back: () => void): void {
 
 // ----- moving an animal to another pen -----
 
-export function movePanel(ctx: PanelCtx, id: number, after: () => void): void {
+export function movePanel(ctx: PanelCtx, id: number, after: () => void, onMap?: () => void): void {
   const zoo = ctx.zoo;
   const a = zoo.animals.find((x) => x.id === id);
   const sp = a && speciesOf(a.sp);
@@ -306,7 +306,10 @@ export function movePanel(ctx: PanelCtx, id: number, after: () => void): void {
     return b;
   });
   const note = h('p', { class: 'panel-note b3-move-note', 'aria-live': 'polite' }, rows.length ? '' : ui('b3MoveNone'));
-  ctx.panel('zoo-move', ui('b3MoveTitle'), [ui('b3MoveTitle')], h('div', { class: 'b3-move-list' }, ...rows), note);
+  // (needs batch) or tap the very tile on the map: the Move mode with this animal held
+  const map = onMap ? button('pill act primary b3-move-map', () => { ctx.close(); onMap(); }, pic('backhand-index-pointing-down'), h('span', {}, ui('mvOnMap'))) : null;
+  if (map) map.dataset.action = 'move-on-map';
+  ctx.panel('zoo-move', ui('b3MoveTitle'), [ui('b3MoveTitle')], map, h('div', { class: 'b3-move-list' }, ...rows), note);
 }
 
 // ----- the card album -----

@@ -14,6 +14,7 @@ import { ZUX_UI } from './text-zux';
 import { B6A_UI } from './text-b6a';
 import { RA_UI } from './text-ra';
 import { B6B_UI } from './text-b6b';
+import { NEEDS_UI } from './text-needs';
 
 type Pair = { af: string; en: string };
 const P = (af: string, en: string): Pair => ({ af, en });
@@ -468,6 +469,12 @@ export const ZOO_SAY = {
   zooWeatherSnow: P('Sneeu', 'Snow'),
   zooWeatherLeaves: P('Blare waai', 'Falling leaves'),
   zooWeatherPetals: P('Blomblare waai', 'Blossoms'),
+  // the "What I need" checklist (needs.ts): the five spoken lines that the older need names do not cover, and the Move tool
+  zooNdSick: P('Siek: die veearts moet kom', 'Sick: the vet must come'),
+  zooNdShade: P('Skaduwee van ’n boom', 'Shade from a tree'),
+  zooNdPlay: P('Iets om mee te speel', 'Something to play with'),
+  zooNdTrough: P('Kos in die voerbak', 'Food in the trough'),
+  zooToolMove: P('Skuif', 'Move'),
   ...FB_SAY,
   ...MK_SAY,
   ...B1_SAY,
@@ -490,7 +497,7 @@ export const ZOO_UI = {
   zooTipShade: P('Plant ’n boom of ’n bos: Woonplek.', 'Plant a tree or a bush: Habitat.'),
   zooNeedPlay: P('Iets om te geniet (speelgoed, rotse, stompe)', 'Something to enjoy (toys, rocks, logs)'),
   zooTipPlay: P('Sit speelgoed, ’n rots of ’n stomp in: Woonplek.', 'Put in a toy, a rock or a log: Habitat.'),
-  zooRoom: P('Plek: {free} van {want} blokkies nodig', 'Room: {free} tiles free, {want} needed'),
+  zooRoom: P('Plek: {free} blokkies oop, {want} nodig', 'Room: {free} tiles free, {want} needed'),
   zooBarePen: P('’n Kaal hok! Kies Woonplek om dit te versier: water, ’n boom, ’n skuilplek en speelgoed.', 'A bare pen! Open Habitat to furnish it: water, a tree, a shelter and toys.'),
   zooRotateFirst: P('Tik eers op ’n gebou of ding, dan op Draai.', 'Tap a building or thing first, then Rotate.'),
   zooTurned: P('Gedraai.', 'Turned.'),
@@ -509,4 +516,5 @@ export const ZOO_UI = {
   ...B6A_UI,
   ...RA_UI,
   ...B6B_UI,
+  ...NEEDS_UI,
 } satisfies Record<string, Pair>;

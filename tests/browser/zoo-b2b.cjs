@@ -36,7 +36,10 @@ function weatherOf(seed, day) {
   const zoo = () => app.hook('L.zoo()');
   const api = (expr) => page.evaluate(`(() => { const A = window.__leerland.zooApi; return ${expr}; })()`);
   const at = (x, y) => api(`A.screenOf(${x}, ${y})`);
-  const tool = (id) => page.locator(`.zoo-tool[data-tool="${id}"]`);
+  // (areas) the dock's tools sit in five rows, one open at a time: a tool's row is opened before it is tapped (the tap itself is as before)
+  const AREA_OF = { build: 'build', path: 'build', fence: 'build', move: 'build', erase: 'build', rotate: 'build', undo: 'build', redo: 'build', animals: 'animals', book: 'animals', album: 'animals', staff: 'care', price: 'care', mood: 'care', goals: 'zoo', level: 'zoo', name: 'zoo', land: 'zoo', wardrobe: 'zoo', camera: 'more', gfx: 'more' };
+  const openArea = async (a) => { await page.evaluate((x) => { const A = window.__leerland.zooApi; if (A && A.needs) A.needs.area(x); }, a); await page.waitForTimeout(120); };
+  const tool = (id) => { const loc = page.locator(`.zoo-tool[data-tool="${id}"]`); return new Proxy(loc, { get(t, k) { if (k === 'click' && AREA_OF[id]) return async (o) => { await openArea(AREA_OF[id]); return loc.click(o); }; const v = t[k]; return typeof v === 'function' ? v.bind(t) : v; } }); };
   const gone = () => page.waitForFunction(() => !document.querySelector('.zoo-panel'));
   const clearToasts = () => page.evaluate(() => document.querySelectorAll('.zoo-toast, .zoo-banner').forEach((e) => e.remove()));
   const closeAll = async () => { await page.evaluate(() => document.querySelectorAll('.zoo-panel [data-action="close"], .zoo-menu [data-action="close"]').forEach((b) => b.click())); await sleep(200); };
@@ -127,6 +130,9 @@ function weatherOf(seed, day) {
 
     // ------------------------------------------------------------------ flip view
     section('flip view: the button');
+    // (areas) the flip button is in the camera column, folded behind the Camera button: unfolded for this test
+    await api('A.needs.camera(true)');
+    await sleep(200);
     const flipBtn = page.locator('[data-action="flip"]');
     check('there is a flip button with a picture and a word', (await flipBtn.count()) === 1 && (await flipBtn.locator('img').count()) === 1 && (await flipBtn.innerText()).trim().length >= 3, await flipBtn.innerText());
     check('it is a decent size to tap', await flipBtn.evaluate((b) => { const r = b.getBoundingClientRect(); return r.width >= 40 && r.height >= 40; }));
@@ -479,7 +485,7 @@ function weatherOf(seed, day) {
     check('"none" takes a garment off', (await api('A.raw()')).extra.dress.hat === '');
     await closeAll();
     // the same panel in the price panel's guide row
-    await jsClick('.zoo-price-chip');
+    await jsClick('.zoo-tool[data-tool="price"]');
     await page.waitForSelector('.zoo-price-panel');
     check('the gate panel has the wardrobe button and a dressed meerkat', (await page.locator('[data-action="wardrobe-row"]').count()) === 1 && (await page.locator('.zoo-guide-row canvas').count()) === 1);
     await fits('the gate panel');

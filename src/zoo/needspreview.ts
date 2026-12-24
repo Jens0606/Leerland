@@ -44,7 +44,7 @@ export function needFacts(sp: Species): NeedFacts {
 
 /** What a pen lacks for an animal. The first six must be put right (the animal would be unhappy); the last three are good to have. */
 export type Lack = 'ground' | 'space' | 'water' | 'shelter' | 'mixed' | 'fence' | 'mesh' | 'glass' | 'shade' | 'play' | 'friends';
-const HARD: readonly Lack[] = ['ground', 'space', 'water', 'shelter', 'mixed', 'fence', 'mesh', 'glass'];
+export const HARD: readonly Lack[] = ['ground', 'space', 'water', 'shelter', 'mixed', 'fence', 'mesh', 'glass'];
 
 export interface House {
   /** `none`: no pen at all yet; `yes`: a pen could house it today; `not-yet`: the nearest pen still lacks something */
@@ -55,7 +55,7 @@ export interface House {
   lacks: Lack[];
 }
 
-function lacksOf(n: Needs): Lack[] {
+export function lacksOf(n: Needs): Lack[] {
   const out: Lack[] = [];
   if (n.noMesh) out.push('mesh');
   else if (n.noGlass || n.shallow) out.push('glass');
@@ -72,7 +72,7 @@ function lacksOf(n: Needs): Lack[] {
 }
 
 /** A pretend newcomer (only its kind matters to the pen's needs). */
-const newcomer = (sp: string): ZooAnimal => ({ id: -1, sp, x: 0, y: 0, food: 100, health: 100, happy: 100, dirt: 0, age: 5, baby: false, tx: 0, ty: 0, wait: 0, dir: 1 });
+export const newcomer = (sp: string): ZooAnimal => ({ id: -1, sp, x: 0, y: 0, food: 100, health: 100, happy: 100, dirt: 0, age: 5, baby: false, tx: 0, ty: 0, wait: 0, dir: 1 });
 
 /** Works out, for any species, whether a pen of this zoo could house it (the pens' animals are looked up once, so that a whole shop list is cheap). */
 export function houser(zoo: Zoo): (sp: Species) => House {

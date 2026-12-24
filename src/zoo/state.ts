@@ -232,12 +232,20 @@ export function looksLikeZoo(raw: unknown): boolean {
   return Array.isArray(r.land) && r.land.length > 0 && typeof r.dollars === 'number' && Number.isFinite(r.dollars) && typeof r.paths === 'object' && Array.isArray(r.animals);
 }
 
+/** The last load could not read the device's storage: the screen then saves nothing, so that the stored zoo is not written over by a fresh one. */
+let readFailed = false;
+export const zooReadFailed = (): boolean => readFailed;
+
 export async function loadZoo(profileId: string): Promise<Zoo> {
   let raw: unknown;
+  readFailed = false;
   try {
     raw = await getValue<unknown>(zooKey(profileId));
   } catch {
-    raw = undefined;
+    // the storage could not be read: the copy from an earlier day if it can be read, else a zoo to look at that is never saved
+    const bak = await getValue<unknown>(zooBackupKey(profileId)).catch(() => undefined);
+    readFailed = true;
+    return mend(looksLikeZoo(bak) ? bak : undefined);
   }
   if (raw !== undefined && !looksLikeZoo(raw)) {
     // damaged: the copy from an earlier day, if there is one

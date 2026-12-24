@@ -16,7 +16,10 @@ function check(what, ok, detail = '') {
   const sleep = (ms) => page.waitForTimeout(ms);
   const zoo = () => app.hook('L.zoo()');
   const api = (expr) => page.evaluate(`(() => { const A = window.__leerland.zooApi; return ${expr}; })()`);
-  const tool = (id) => page.locator(`.zoo-tool[data-tool="${id}"]`);
+  // (areas) the dock's tools sit in five rows, one open at a time: a tool's row is opened before it is tapped (the tap itself is as before)
+  const AREA_OF = { build: 'build', path: 'build', fence: 'build', move: 'build', erase: 'build', rotate: 'build', undo: 'build', redo: 'build', animals: 'animals', book: 'animals', album: 'animals', staff: 'care', price: 'care', mood: 'care', goals: 'zoo', level: 'zoo', name: 'zoo', land: 'zoo', wardrobe: 'zoo', camera: 'more', gfx: 'more' };
+  const openArea = async (a) => { await page.evaluate((x) => { const A = window.__leerland.zooApi; if (A && A.needs) A.needs.area(x); }, a); await page.waitForTimeout(120); };
+  const tool = (id) => { const loc = page.locator(`.zoo-tool[data-tool="${id}"]`); return new Proxy(loc, { get(t, k) { if (k === 'click' && AREA_OF[id]) return async (o) => { await openArea(AREA_OF[id]); return loc.click(o); }; const v = t[k]; return typeof v === 'function' ? v.bind(t) : v; } }); };
   const shot = (n) => (pre ? page.screenshot({ path: `${pre}${n}${w === '1280' ? '' : `-${w}`}.png` }) : Promise.resolve());
   const clean = () => page.evaluate(() => document.querySelectorAll('.zoo-toast, .zoo-banner, .farm-toasts > *').forEach((e) => { if (e.classList.contains('zoo-banner')) e.hidden = true; else e.remove(); }));
   const at = (x, y) => api(`A.screenOf(${x}, ${y})`);
@@ -45,7 +48,7 @@ function check(what, ok, detail = '') {
     await sleep(100);
   }
   const cancel = async () => { await page.evaluate(() => document.querySelector('[data-action="mode-cancel"]')?.click()); await sleep(300); };
-  const playing = () => page.waitForSelector(".zoo-tool[data-tool=\"build\"]", { state: "visible", timeout: 5000 }).catch(async (e) => { await page.screenshot({ path: "/tmp/zb-dbg.png" }); throw e; });
+  const playing = () => page.waitForSelector('.zoo-tools .zoo-area[data-area="build"]', { state: 'visible', timeout: 5000 }).catch(async (e) => { await page.screenshot({ path: "/tmp/zb-dbg.png" }); throw e; });
   const gone = () => page.waitForFunction(() => !document.querySelector('.zoo-panel, .zoo-menu'));
   /** The colour of the canvas at the middle of a tile. */
   const pixel = (x, y) => page.evaluate(([px, py]) => {
@@ -73,6 +76,8 @@ function check(what, ok, detail = '') {
 
     // ---- the 3D tick box
     console.log('- the tick box');
+    await api('A.needs.camera(true)');
+    await sleep(200);
     const tick = page.locator('[data-action="tick-3d"]');
     check('there is a tick box for animals in 3D, on by default', (await tick.count()) === 1 && (await tick.isChecked()));
     await shot('tick-on');
@@ -81,6 +86,8 @@ function check(what, ok, detail = '') {
     await shot('tick-off');
     await tick.check();
     check('ticking it again switches the 3D animals on', (await page.evaluate(() => localStorage.getItem('leerland-zoo-3d'))) === 'on');
+    // (the camera column folds away again: it must not lie over the tiles that are tapped below)
+    await api('A.needs.camera(false)');
 
     // ---- a bare pen
     console.log('- a bare pen');
@@ -101,6 +108,9 @@ function check(what, ok, detail = '') {
     await tool('animals').click();
     await page.waitForSelector('.zoo-menu');
     await page.locator(`.zoo-card[data-kind="${sp}"]`).click();
+    // (needs batch) the card opens "This animal needs" first; "Put in a pen" starts the animal mode
+    await page.waitForSelector('.zoo-animal-needs [data-action="put-in-pen"]');
+    await page.locator('.zoo-animal-needs [data-action="put-in-pen"]').click();
     await gone();
     await tapTile(2, 2);
     await cancel();

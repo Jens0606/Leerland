@@ -66,6 +66,7 @@ function check(what, ok, detail = '') {
     await page.evaluate(() => document.querySelectorAll('.zoo-banner').forEach((e) => { e.hidden = true; }));
 
     console.log('- the shop drawer');
+    await page.evaluate((a) => { const A = window.__leerland.zooApi; if (A && A.needs) A.needs.area(a); }, 'animals'); await page.waitForTimeout(120);
     await page.locator('.zoo-tool[data-tool="animals"]').click();
     await page.waitForSelector('.zoo-menu');
     await sleep(500);
@@ -89,6 +90,7 @@ function check(what, ok, detail = '') {
     await page.locator('.zoo-menu [data-action="close"]').click();
     await gone();
     // reopening: the cards that were seen lose the NEW badge
+    await page.evaluate((a) => { const A = window.__leerland.zooApi; if (A && A.needs) A.needs.area(a); }, 'build'); await page.waitForTimeout(120);
     await page.locator('.zoo-tool[data-tool="build"]').click();
     await page.waitForSelector('.zoo-menu');
     await page.locator('.zoo-tab[data-cat="habitat"]').click();
@@ -99,6 +101,7 @@ function check(what, ok, detail = '') {
 
     console.log('- placing: drag a card, then the three round buttons');
     await api('A.look(6, 6, 1.1)');
+    await page.evaluate((a) => { const A = window.__leerland.zooApi; if (A && A.needs) A.needs.area(a); }, 'build'); await page.waitForTimeout(120);
     await page.locator('.zoo-tool[data-tool="build"]').click();
     await page.waitForSelector('.zoo-menu');
     await page.locator('.zoo-tab[data-cat="comfort"]').click();
@@ -137,6 +140,7 @@ function check(what, ok, detail = '') {
     await sleep(200);
     check('the red button puts the thing away and costs nothing', (await zoo()).items.length === was && (await zoo()).placing === null && (await zoo()).dollars === 6600);
     // the same again, with a tap on the card and a tap on the ground, then the green button
+    await page.evaluate((a) => { const A = window.__leerland.zooApi; if (A && A.needs) A.needs.area(a); }, 'build'); await page.waitForTimeout(120);
     await page.locator('.zoo-tool[data-tool="build"]').click();
     await page.waitForSelector('.zoo-menu');
     await page.locator('.zoo-tab[data-cat="comfort"]').click();
@@ -152,6 +156,7 @@ function check(what, ok, detail = '') {
     check('tapping a card still works: the green button places and pays', z.items.some((i) => i.kind === 'bench') && z.dollars < 6600, JSON.stringify(z.items.map((i) => i.kind)));
     await page.locator('[data-action="mode-cancel"]').click();
     await sleep(200);
+    await page.evaluate((a) => { const A = window.__leerland.zooApi; if (A && A.needs) A.needs.area(a); }, 'build'); await page.waitForTimeout(120);
     await page.locator('.zoo-tool[data-tool="build"]').click();
     await page.waitForSelector('.zoo-menu');
     await page.locator('.zoo-tab[data-cat="comfort"]').click();
@@ -197,6 +202,7 @@ function check(what, ok, detail = '') {
 
     console.log('- drag an animal onto a pen');
     await api(phone ? 'A.look(5, 9, 0.9)' : 'A.look(5, 3, 1.1)');
+    await page.evaluate((a) => { const A = window.__leerland.zooApi; if (A && A.needs) A.needs.area(a); }, 'animals'); await page.waitForTimeout(120);
     await page.locator('.zoo-tool[data-tool="animals"]').click();
     await page.waitForSelector('.zoo-menu');
     await page.locator('.zoo-menu .zoo-groups .btn[data-group="all"]').first().click();

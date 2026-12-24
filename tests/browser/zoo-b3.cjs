@@ -105,6 +105,7 @@ const section = (name) => console.log(`- ${name}`);
 
     section('food: the picker');
     await openCard(zebras[0].id);
+    await page.locator('.zoo-animal [data-action="more-actions"]').click().catch(() => {});
     await page.locator('.zoo-animal [data-action="food-pick"]').click();
     await page.waitForSelector('.zoo-food');
     check('the picker offers five foods', (await page.locator('.zoo-food .b3-food').count()) === 5);
@@ -196,6 +197,7 @@ const section = (name) => console.log(`- ${name}`);
     await openCard(baby.id);
     check('the baby card says baby and when it grows', (await page.locator('.zoo-animal .b3-age[data-stage="baby"]').count()) === 1 && (await page.locator('.zoo-animal .b3-grows').innerText()).length > 5);
     check('a baby can be sent away or moved', (await page.locator('.zoo-animal [data-action="sell"]').count()) === 1 && (await page.locator('.zoo-animal [data-action="move-animal"]').count()) === 1);
+    await page.locator('.zoo-animal [data-action="more-actions"]').click().catch(() => {});
     await page.locator('.zoo-animal [data-action="move-animal"]').click();
     await page.waitForSelector('.zoo-move');
     check('with one pen there is nowhere to move it, and it says so', /\w/.test(await page.locator('.b3-move-note').innerText()));
