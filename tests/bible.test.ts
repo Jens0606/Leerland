@@ -1,11 +1,11 @@
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { ERAS, STORIES, bibleClips, packOf, questionsFor, storyNumber } from '../src/content/bible';
 import { allPhrases } from '../src/voice/phrases';
 import { LANGS } from '../src/i18n';
 
 const NOTO = JSON.parse(readFileSync('node_modules/@iconify-json/noto/icons.json', 'utf8'));
-const inSet = (name: string) => Boolean(NOTO.icons[name] || NOTO.aliases?.[name]);
+const inSet = (name: string) => Boolean(NOTO.icons[name] || NOTO.aliases?.[name]) || existsSync(`src/pics/${name}.svg`);
 const words = (s: string) => s.trim().split(/\s+/).length;
 
 describe('the Bible stories', () => {

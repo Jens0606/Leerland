@@ -42,6 +42,9 @@ for (const name of names) {
   const h = icon.height ?? set.height;
   writeFileSync(join(out, `${name}.svg`), `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 ${w} ${h}">${icon.body}</svg>`);
 }
+// The app's own drawings (scripts/own-pics.mjs) sit next to the emoji.
+const OWN = join('src', 'pics');
+for (const f of readdirSync(OWN)) if (f.endsWith('.svg')) writeFileSync(join(out, f), readFileSync(join(OWN, f)));
 if (missing.length) {
   console.error('Pictures missing from the set: ' + missing.join(', '));
   process.exit(1);

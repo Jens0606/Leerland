@@ -77,12 +77,18 @@ export function backdrop(kind: Sky): SVGSVGElement {
   if (look.peaks) root.append(el('polygon', { points: '0,70 28,28 52,62 78,22 110,64 138,34 160,66 160,100 0,100', fill: '#9aa8b8' }), el('polygon', { points: '28,28 36,42 28,38 20,44', fill: '#ffffff' }), el('polygon', { points: '78,22 87,38 78,34 70,40', fill: '#ffffff' }));
   if (look.hills) root.append(el('ellipse', { cx: 30, cy: 80, rx: 60, ry: 22, fill: look.hills }), el('ellipse', { cx: 125, cy: 84, rx: 70, ry: 24, fill: look.hills, opacity: 0.9 }));
   if (look.city) {
-    const g = el('g', { fill: '#d6b98f' });
-    for (let i = 0; i < 9; i++) g.append(el('rect', { x: 6 + i * 17, y: 52 - (i % 3) * 8, width: 13, height: 40 + (i % 3) * 8, rx: 1.5 }));
+    // flat-roofed clay houses, close together, some with an upper room
+    const g = el('g', {});
+    for (let i = 0; i < 8; i++) {
+      const x = -4 + i * 21;
+      const y = [60, 52, 58, 48, 56, 50, 61, 54][i];
+      if (i % 2) g.append(el('rect', { x: x + 4, y: y - 9, width: 11, height: 10, fill: '#dcc197' }), el('rect', { x: x + 8, y: y - 6, width: 3, height: 4, fill: '#9c7a50' }));
+      g.append(el('rect', { x, y, width: 23, height: 100 - y, fill: i % 2 ? '#d3b487' : '#dfc69e' }), el('rect', { x: x - 0.8, y, width: 24.6, height: 2, fill: '#c3a171' }), el('rect', { x: x + 4, y: y + 7, width: 3.4, height: 5, rx: 1.5, fill: '#9c7a50' }), el('rect', { x: x + 14, y: y + 7, width: 3.4, height: 5, rx: 1.5, fill: '#9c7a50' }), el('path', { d: `M${x + 8} 88 v-12 q3.5 -5 7 0 v12 Z`, fill: '#a5835a' }));
+    }
     root.append(g);
   }
   if (look.wall) {
-    root.append(el('rect', { x: 0, y: 0, width: W, height: 70, fill: look.top }), el('rect', { x: 62, y: 12, width: 36, height: 34, rx: 3, fill: '#a8dcff', stroke: '#8a5a2b', 'stroke-width': 2.5 }), el('path', { d: 'M80 12 V46 M62 29 H98', stroke: '#8a5a2b', 'stroke-width': 1.6 }));
+    root.append(el('rect', { x: 0, y: 0, width: W, height: 70, fill: look.top }), el('path', { d: 'M66 46 V24 Q66 11 80 11 Q94 11 94 24 V46 Z', fill: '#a8dcff', stroke: '#c9a873', 'stroke-width': 3 }), el('path', { d: 'M67.5 45 V39 Q74 35 80 39 T92.5 38 V45 Z', fill: '#9ccf7d' }), el('rect', { x: 61, y: 45, width: 38, height: 4, rx: 1, fill: '#d9bb88' }), el('path', { d: 'M10 18 h9 M24 34 h8 M120 16 h10 M138 36 h9 M112 52 h8 M36 56 h9', stroke: '#dcc094', 'stroke-width': 1.6, 'stroke-linecap': 'round' }));
   }
   if (look.ground) {
     const [c, back, hgt] = look.ground;
@@ -104,11 +110,14 @@ export function backdrop(kind: Sky): SVGSVGElement {
   return root;
 }
 
+const PEOPLE = /^bible-(man|woman|old|boy|girl|king|queen|ruler|angel|blind|farmer|shepherd|soldier|adam|eve)/;
+
 function actorEl(a: Actor): HTMLElement {
   const img = pic(a.pic, `actor${a.move ? ` move-${a.move}` : ''}${a.flip ? ' flip' : ''}`);
   img.style.left = `${a.x}%`;
   img.style.top = `${a.y}%`;
-  img.style.width = `${a.size}%`;
+  // (the drawn people show head and shoulders, so they are given a little more room than a face)
+  img.style.width = `${PEOPLE.test(a.pic) ? a.size * 1.25 : a.size}%`;
   img.dataset.pic = a.pic;
   return img as unknown as HTMLElement;
 }
