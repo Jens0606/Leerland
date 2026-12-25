@@ -650,6 +650,7 @@ public class AppFlowTest {
                     tap(".add-child");
                     waitFor("the new-child form", "document.querySelector('.name-input')", 15_000);
                     eval("var i=document.querySelector('.name-input');i.value='" + child[0] + "';i.dispatchEvent(new Event('input',{bubbles:true}));return 1;");
+                    tap(".edit-dialog [data-grade=\"1\"]");
                     tap("[data-animal=\"" + child[1] + "\"]");
                     tap(".edit-dialog .btn.primary");
                     waitFor("the child in the list", "[].some.call(document.querySelectorAll('.child-name'),function(e){return e.textContent==='" + child[0] + "'})", 15_000);

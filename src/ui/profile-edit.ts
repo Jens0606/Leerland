@@ -5,7 +5,8 @@ import { reloadProfiles, state } from '../app';
 import { word } from '../content/words';
 import { takeSnapshot } from '../backup';
 import { deleteProfile, newProfileId, saveProfile, type Profile } from '../db';
-import { AVATARS, lang, ui, type Avatar } from '../i18n';
+import { AVATARS, lang, t, ui, type Avatar } from '../i18n';
+import { GRADE_BANDS, GRADE_LABEL, GRADE_PIC, GRADE_SAY, type GradeBand } from '../levels';
 import { button, h, pic } from './dom';
 import { avatar, dialog } from './common';
 import { voiceSpeedPicker } from './voice-speed';
@@ -22,6 +23,8 @@ export function editProfile(existing?: Profile): Promise<Profile | null> {
       animal: existing?.animal ?? (AVATARS.find((a) => !used.has(a)) ?? AVATARS[0]),
       colour: existing?.colour ?? COLOURS[state.profiles.length % COLOURS.length],
       gender: (existing?.gender ?? 'other') as NonNullable<Profile['gender']>,
+      // the grade: a new child has none until the parent chooses one
+      age: existing?.age as GradeBand | undefined,
       // stays unset until a parent chooses, so that the default of the child's band keeps following their grade
       voiceSpeed: existing?.voiceSpeed as number | undefined,
     };
@@ -41,13 +44,15 @@ export function editProfile(existing?: Profile): Promise<Profile | null> {
     const animals = h('div', { class: 'choice-grid animals' });
     const colours = h('div', { class: 'choice-grid colours' });
     const genders = h('div', { class: 'choice-grid genders' });
+    const grades = h('div', { class: 'choice-grid grades' });
     const save = button('primary', () => void finish(), ui('save'));
     const draw = () => {
       preview.replaceChildren(avatar(draft, 'big'));
       [...animals.children].forEach((c) => c.classList.toggle('on', (c as HTMLElement).dataset.animal === draft.animal));
       [...colours.children].forEach((c) => c.classList.toggle('on', (c as HTMLElement).dataset.colour === draft.colour));
       [...genders.children].forEach((c) => c.classList.toggle('on', (c as HTMLElement).dataset.gender === draft.gender));
-      save.disabled = draft.name.trim().length === 0;
+      [...grades.children].forEach((c) => c.classList.toggle('on', (c as HTMLElement).dataset.grade === draft.age));
+      save.disabled = draft.name.trim().length === 0 || !draft.age;
     };
     for (const a of AVATARS) {
       const b = button('choice', () => {
@@ -65,6 +70,15 @@ export function editProfile(existing?: Profile): Promise<Profile | null> {
       }, pic(picName), h('small', {}, ui(label)));
       b.dataset.gender = g;
       genders.append(b);
+    }
+    for (const a of GRADE_BANDS) {
+      const b = button('choice grade', () => {
+        draft.age = a;
+        draw();
+      }, pic(GRADE_PIC[a]), h('small', {}, GRADE_LABEL[a]));
+      b.dataset.grade = a;
+      b.setAttribute('aria-label', t(GRADE_SAY[a]));
+      grades.append(b);
     }
     for (const c of COLOURS) {
       const b = button('choice colour', () => {
@@ -89,14 +103,14 @@ export function editProfile(existing?: Profile): Promise<Profile | null> {
     };
     async function finish() {
       const p: Profile = existing
-        ? { ...existing, name: draft.name.trim(), animal: draft.animal as Avatar, colour: draft.colour, gender: draft.gender, voiceSpeed: draft.voiceSpeed }
+        ? { ...existing, name: draft.name.trim(), animal: draft.animal as Avatar, colour: draft.colour, age: draft.age ?? existing.age, gender: draft.gender, voiceSpeed: draft.voiceSpeed }
         : {
             id: newProfileId(),
             name: draft.name.trim(),
             animal: draft.animal as Avatar,
             colour: draft.colour,
             lang: lang(),
-            age: '2-3',
+            age: draft.age ?? '2-3',
             gender: draft.gender,
             voiceSpeed: draft.voiceSpeed,
             challenge: 'gentle',
@@ -126,6 +140,9 @@ export function editProfile(existing?: Profile): Promise<Profile | null> {
     dlg.el.firstElementChild!.append(
       h('h2', {}, existing ? ui('editChild') : ui('newChild')),
       h('div', { class: 'edit-top' }, preview, h('div', { class: 'edit-name' }, name, h('small', {}, ui('firstNameHint')))),
+      h('h3', {}, ui('chooseGrade')),
+      grades,
+      h('small', {}, ui('gradeHint')),
       h('h3', {}, ui('chooseAnimal')),
       animals,
       h('h3', {}, ui('chooseColour')),

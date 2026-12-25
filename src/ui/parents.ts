@@ -15,6 +15,7 @@ import { childProfiles, newTestProfile, setUnlockAll, testProfileOf } from '../t
 import { reloadProfiles } from '../app';
 import { pinChooser, pinGate } from './pinpad';
 import { voiceSpeedPicker } from './voice-speed';
+import { GRADE_LABEL } from '../levels';
 import { speedFor } from '../voice/speed';
 import { editProfile } from './profile-edit';
 import { dataCards, updateCheck } from './data-card';
@@ -130,7 +131,7 @@ export function parentsScreen(): Screen {
       await refresh();
     }, icon('pen'), h('span', {}, ui('editChild')));
     edit.dataset.action = 'edit';
-    const row = h('div', { class: 'child-row' }, avatar(p, 'small'), h('span', { class: 'child-name' }, p.name), starBadge(totalHave(p)),
+    const row = h('div', { class: 'child-row' }, avatar(p, 'small'), h('span', { class: 'child-name' }, p.name), h('span', { class: 'child-grade' }, GRADE_LABEL[p.age]), starBadge(totalHave(p)),
       progress, edit);
     row.dataset.profile = p.id;
     children.append(row);

@@ -8,6 +8,7 @@ import { avatar, langSwitch, speaker, starBadge } from './common';
 import { totalHave } from '../wallet';
 import { childProfiles } from '../testmode-core';
 import { askPin } from './pinpad';
+import { mapsOn } from '../games/levelplay';
 
 export async function openParents(): Promise<void> {
   if (parentIsUnlocked() || (await askPin())) {
@@ -28,7 +29,8 @@ export function profilesScreen(): Screen {
     const b = button('profile-card', () => {
       chooseProfile(p);
       void say(helloText(lang(), word(p.animal)[lang()]));
-      go('/start');
+      // (the grade is set by a parent, so the child goes straight to the islands; the test profile may choose)
+      go(p.test || !mapsOn() ? '/start' : '/map');
     }, avatar(p, 'big'), h('span', { class: 'profile-name' }, p.name), p.test ? h('span', { class: 'test-badge' }, ui('testBadge')) : null, starBadge(totalHave(p)));
     b.dataset.profile = p.id;
     if (p.test) b.dataset.test = '1';

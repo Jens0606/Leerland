@@ -1,16 +1,15 @@
-// After a child taps their animal: choose the grade and how much of a
-// challenge it should be. The choice of last time is already selected, so
+// Only for the parent's test profile (and the automatic tests): choose the grade and how much of a
+// challenge it should be. A child does not see this screen: their grade is set in the parents' area.
+// The choice of last time is already selected, so
 // one tap on "Play" carries on.
 import { mapsOn, unlockAll } from '../games/levelplay';
 import { go, state, type Screen } from '../app';
 import { saveProfile } from '../db';
 import { t, ui } from '../i18n';
-import { GRADE_BANDS, GRADE_LABEL, GRADE_SAY, CHALLENGES, CHALLENGE_PIC, CHALLENGE_SAY, UNLOCK_THREES, levelsOpen, type GradeBand, type Challenge } from '../levels';
+import { GRADE_BANDS, GRADE_LABEL, GRADE_PIC, GRADE_SAY, CHALLENGES, CHALLENGE_PIC, CHALLENGE_SAY, UNLOCK_THREES, levelsOpen, type GradeBand, type Challenge } from '../levels';
 import { say } from '../voice/player';
 import { button, h, icon, pic } from './dom';
 import { avatar, langSwitch, speaker, topBar } from './common';
-
-const GRADE_PIC: Record<GradeBand, string> = { '1': 'baby-chick', '2-3': 'monkey', '4-5': 'owl', '6-7': 'eagle' };
 
 export function startScreen(): Screen {
   const p = state.profile!;

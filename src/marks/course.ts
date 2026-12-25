@@ -1,6 +1,6 @@
 // How far a child has come through the courses of a subject: the levels passed in each of the
-// three settings (Easy, Medium, Hard) out of 100, and the units finished. Pure.
-import type { GameLevels } from '../levels';
+// three settings (Easy and Medium out of 100, Hard out of 300), and the units finished. Pure.
+import { levelsIn, type GameLevels } from '../levels';
 import type { UnitState } from './coverage';
 import type { MarkSubject } from './subjects';
 
@@ -9,7 +9,7 @@ export const TIER_IDS = ['gentle', 'normal', 'hard'] as const;
 export type TierId = (typeof TIER_IDS)[number];
 
 export interface CourseProgress {
-  /** levels passed out of 100, the furthest of any game of the subject, in each tier */
+  /** levels passed, the furthest of any game of the subject, in each tier */
   tiers: Record<TierId, number>;
   /** units finished, out of the units of the courses of the subject at the child's age */
   unitsDone: number;
@@ -40,7 +40,7 @@ export function courseProgress(
     const p = s ? out.get(s) : undefined;
     if (!p) continue;
     for (const tier of TIER_IDS) {
-      const passed = Math.min(100, Math.max(0, (g.reached?.[tier] ?? 1) - 1));
+      const passed = Math.min(levelsIn(tier), Math.max(0, (g.reached?.[tier] ?? 1) - 1));
       if (passed > p.tiers[tier]) p.tiers[tier] = passed;
     }
   }

@@ -48,6 +48,30 @@ export function readPagesOn(mode: ReadMode = readMode(), reach: Reach = childRea
   return mode !== 'off' && reach === 'one';
 }
 
+// ----- answers that would be given away -----
+
+const plain = (clip: string): string => ` ${clip.replace(/^@(af|en):/, '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim()} `;
+const bare = (clip: string): string => plain(clip).replace(/^ (?:die|’?n|'n|the|a|an) (?=\S)/, ' ');
+
+/**
+ * True when reading the options would tell the child the answer: the question names the thing ("Where is the boat?")
+ * and the right option is called just that, so that hearing "boat" is enough. Then nothing is read and no option gets a
+ * speaker. (A question that names more than one of its options, as in "Is a bat a bird or a mammal?", gives nothing away.)
+ */
+export function givesAway(question: readonly string[], options: ReadonlyArray<readonly string[]>, correct: number): boolean {
+  const asked = plain(question.map((q) => plain(q)).join(' '));
+  const right = bare((options[correct] ?? []).join(' '));
+  if (!right.trim() || !asked.includes(right)) return false;
+  // (a sum names numbers: in "1 times 5" the 5 is not a hint, it is part of the sum)
+  if (/^\d+$/.test(right.trim()) && (asked.match(/\d+/g) ?? []).length > 1) return false;
+  // what is left without the right answer: "alarm clock" does not also name the clock beside it
+  const rest = asked.split(right).join(' | ');
+  return options.every((o, i) => {
+    const other = bare(o.join(' '));
+    return i === correct || !other.trim() || !rest.includes(other);
+  });
+}
+
 // ----- the sequence -----
 
 /** The pause between two options, in milliseconds. */

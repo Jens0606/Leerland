@@ -2942,3 +2942,20 @@ img.pic.deep-q-pic { width: clamp(4.5rem, 14vh, 8rem); height: clamp(4.5rem, 14v
 .own-line { min-height: 3em; display: grid; place-items: center; font-weight: 700; }
 .own-hears { display: flex; flex-wrap: wrap; gap: 0.5rem; justify-content: center; }
 .own-steps { align-self: stretch; display: flex; justify-content: space-between; gap: 0.6rem; margin-top: 0.4rem; }
+
+/* the grade of a child: chosen by a parent, in the parents' area */
+.choice-grid.grades { grid-template-columns: repeat(4, 1fr); }
+.choice.grade { aspect-ratio: auto; display: flex; flex-direction: column; align-items: center; gap: 0.15rem; padding: 0.45rem 0.2rem; }
+.choice.grade img { width: 2.6rem; height: 2.6rem; }
+.choice.grade small { font-size: 0.95rem; font-weight: 700; white-space: nowrap; }
+.child-grade { padding: 0.15rem 0.6rem; border-radius: 1rem; background: var(--leaf-pale); font-weight: 700; font-size: 0.9rem; white-space: nowrap; }
+/* the end of a round: the next level, and the next game with its own picture */
+.results-actions { flex-wrap: wrap; justify-content: center; }
+.result-act { width: 5.2rem; }
+.result-act small { text-align: center; line-height: 1.1; }
+.btn.next-game { position: relative; background: #fff; }
+.btn.next-game .next-game-pic { width: 68%; height: 68%; }
+.btn.next-game .icon { position: absolute; right: -0.35rem; bottom: -0.35rem; width: 1.7rem; height: 1.7rem; padding: 0.2rem; border-radius: 50%; background: var(--leaf-dark); color: #fff; }
+@media (max-width: 480px) { .results-actions { gap: 0.4rem; } .result-act { width: 4.4rem; } }
+/* where the extra levels of Hard begin */
+.level-extra { align-self: center; margin: 0.4rem 0; padding: 0.35rem 1rem; border-radius: 1.2rem; background: #fff; color: var(--ink); font-weight: 700; text-align: center; }

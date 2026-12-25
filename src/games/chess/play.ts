@@ -6,7 +6,7 @@ import { t, ui } from '../../i18n';
 import { sfx } from '../../sfx';
 import { button, h, icon, pic, wait } from '../../ui/dom';
 import { avatar, closeDialogs, dialog } from '../../ui/common';
-import { showResults, storeRound } from '../common';
+import { nextGameButton, showResults, storeRound } from '../common';
 import type { Marks } from './board';
 import { MoveInput } from './input';
 import { createBot } from './botClient';
@@ -264,7 +264,7 @@ export function playView(shell: Shell, o: PlayOptions): View {
     } else {
       recordGame(shell.progress, o.level, result, 0);
       await shell.save();
-      d.el.firstElementChild!.append(h('div', { class: 'results-actions' }, button('round big', actions.back, icon('home')), button('round big primary', actions.again, icon('again'))));
+      d.el.firstElementChild!.append(h('div', { class: 'results-actions' }, button('round big', actions.back, icon('home')), button('round big primary', actions.again, icon('again')), nextGameButton('chess')));
     }
     testHook().chess = { ...(testHook().chess as object), over: true, result, stars };
   }

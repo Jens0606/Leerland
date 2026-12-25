@@ -1,8 +1,10 @@
 // What every game shares: who is playing at which level, saving a finished
 // round, and the "you did it" panel with the stars.
-import { refresh, replace, state } from '../app';
+import { moveOn, refresh, replace, state } from '../app';
 import { saveRound, type RoundSaved } from '../db';
 import { game as gameOf } from './registry';
+import { nextGameAfter } from './next-game';
+import { closeDialogs } from '../ui/common';
 import { SAY_MANY, lang, t, ui, type SayManyKey } from '../i18n';
 import { CHALLENGE_PIC, CHALLENGE_SAY, type Challenge, type Level } from '../levels';
 import { KIND_PIC } from '../wallet';
@@ -78,11 +80,27 @@ export interface ResultActions {
   back: () => void;
   /** e.g. the next letter */
   next?: () => void;
+  /** the words under that button ("Next" when nothing is said) */
+  nextName?: string;
 }
 
 /** A round button with its name under it (an icon alone is not always understood). */
 function labelled(b: HTMLElement, text: string): HTMLElement {
   return h('div', { class: 'result-act' }, b, h('small', {}, text));
+}
+
+/** The button to the game after this one on the island (its own picture on it), or nothing when there is none. */
+export function nextGameButton(id: string): HTMLElement | null {
+  const g = nextGameAfter(id, state.profile!.age);
+  if (!g) return null;
+  const b = button('round big next-game', () => {
+    closeDialogs();
+    moveOn(id, `/game/${g.id}`);
+  }, pic(g.pic, 'next-game-pic'), icon('next'));
+  b.dataset.action = 'next-game';
+  b.dataset.to = g.id;
+  b.setAttribute('aria-label', `${ui('nextGame')}: ${t(g.title)}`);
+  return labelled(b, ui('nextGame'));
 }
 
 /** The panel at the end of a round: stars, praise, and what to do next. */
@@ -100,7 +118,7 @@ export function showResults(host: HTMLElement, f: Finished, saved: RoundSaved, a
   backBtn.dataset.action = 'back';
   const next = actions.next ? button('round big primary', actions.next, icon('next')) : null;
   if (next) {
-    next.setAttribute('aria-label', t('next'));
+    next.setAttribute('aria-label', actions.nextName ?? t('next'));
     next.dataset.action = 'next';
   }
   // The water this round earned for the farm; a tap goes there. The farm takes the
@@ -142,7 +160,7 @@ export function showResults(host: HTMLElement, f: Finished, saved: RoundSaved, a
     saved.newBest ? h('p', { class: 'new-best' }, t('newBest')) : null,
     score,
     h('div', { class: 'results-total' }, total, toFarm, toZoo, earned, won, opened),
-    h('div', { class: 'results-actions' }, labelled(backBtn, t('back')), labelled(again, t('again')), next ? labelled(next, t('next')) : null));
+    h('div', { class: 'results-actions' }, labelled(backBtn, t('back')), labelled(again, t('again')), next ? labelled(next, actions.nextName ?? t('next')) : null, nextGameButton(f.game)));
   host.append(panel);
   void (async () => {
     sfx('win');

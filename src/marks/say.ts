@@ -33,7 +33,7 @@ export const MARKS_UI = {
   markByParent: { af: 'deur ouer gemerk', en: 'marked by parent' },
   includesTasks: { af: 'Sluit {n} taak in wat deur ’n ouer gemerk is', en: 'Includes {n} task marked by a parent' },
   includesTasksN: { af: 'Sluit {n} take in wat deur ’n ouer gemerk is', en: 'Includes {n} tasks marked by a parent' },
-  courseLevels: { af: 'Vlakke deur: {easy} / {medium} / {hard} van 100 (Maklik / Middelmatig / Moeilik)', en: 'Levels passed: {easy} / {medium} / {hard} of 100 (Easy / Medium / Hard)' },
+  courseLevels: { af: 'Vlakke deur: {easy} van 100 / {medium} van 100 / {hard} van 300 (Maklik / Middelmatig / Moeilik)', en: 'Levels passed: {easy} of 100 / {medium} of 100 / {hard} of 300 (Easy / Medium / Hard)' },
   courseUnits: { af: 'Eenhede voltooi: {a} van {b}', en: 'Units finished: {a} of {b}' },
   topicStrongest: { af: 'Sterkste onderwerp: {topic} ({n}%)', en: 'Strongest topic: {topic} ({n}%)' },
   topicWeakest: { af: 'Swakste onderwerp: {topic} ({n}%)', en: 'Weakest topic: {topic} ({n}%)' },

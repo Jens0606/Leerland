@@ -28,11 +28,8 @@ const section = (name) => console.log(`- ${name}`);
     section('the start screen no longer asks for a difficulty');
     await toProfiles();
     await page.locator('.profile-card', { hasText: 'Toets' }).click();
-    await app.waitScreen('start');
-    check('no difficulty row', (await page.locator('[data-challenge]').count()) === 0);
-    await page.locator('[data-age="2-3"]').click();
-    await page.locator('.btn.play').click();
     await app.waitScreen('map');
+    check('no difficulty row', (await page.locator('[data-challenge]').count()) === 0);
 
     section('an activity opens on its map');
     await page.locator('[data-island="thinking"]').click();

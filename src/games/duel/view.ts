@@ -12,6 +12,7 @@ import { listRounds, saveRound, type Profile } from '../../db';
 import { WORD_BY_ID } from '../../content/words';
 import { hook as testHook } from '../../hook';
 import { AVATARS, lang, t, ui, type Lang, type SayKey } from '../../i18n';
+import { nextGameButton } from '../common';
 import { GRADE_BANDS, GRADE_LABEL, type GradeBand } from '../../levels';
 import { dayOf } from '../../playtime';
 import { sfx } from '../../sfx';
@@ -303,7 +304,7 @@ async function endOfMatch(m: Match, winner: number, duration: number, again: () 
     h('h2', {}, headline),
     h('div', { class: 'duel-results' }, ...lines),
     capped ? h('p', { class: 'note duel-capped' }, t('duelNoStars')) : null,
-    h('div', { class: 'results-actions' }, home, againBtn));
+    h('div', { class: 'results-actions' }, home, againBtn, nextGameButton(m.game)));
   m.el.append(h('div', { class: 'duel-end-wrap' }, panel));
   m.hook.over = { winner, stars };
   sfx('win');

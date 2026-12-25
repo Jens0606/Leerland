@@ -6,14 +6,14 @@
 import { back, go, replace, state, type Screen } from '../app';
 import { getProgress, type RoundSaved } from '../db';
 import { t, ui } from '../i18n';
-import { PASS_STARS, LEVELS, isOlder, type Challenge, clockFactor, isTimed, levelClock, nextTier, pickTier, roundLength, roundStars, tierAt, tierRange, type Level, type TierBands } from '../levels';
+import { PASS_STARS, levelsIn, isOlder, type Challenge, clockFactor, isTimed, levelClock, nextTier, pickTier, roundLength, roundStars, tierAt, tierRange, type Level, type TierBands } from '../levels';
 import { takePlayContext } from './levelplay';
 import { sfx } from '../sfx';
 import { say, stopVoice } from '../voice/player';
 import { button, h, icon, pic, shuffle, wait } from '../ui/dom';
 import { numberPad, speaker, topBar, type Pad } from '../ui/common';
 import { hook as testHook } from '../hook';
-import { attachReader, type ReadItem, type Reader } from '../ui/readopts';
+import { attachReader, givesAway, type ReadItem, type Reader } from '../ui/readopts';
 import { level, oneOf, showResults, storeRound } from './common';
 
 export interface Option {
@@ -296,7 +296,9 @@ export function quizScreen(spec: QuizSpec): Promise<Screen> {
           el: answers.children[i] as HTMLElement,
           clips: o.silent ? [] : o.read ? [o.read] : o.say ? [o.say] : o.text ? [o.text] : [],
         }));
-        reading = attachReader(items, said);
+        // (never when the names of the options would give the answer away: "where is the boat?" and then "boat")
+        const asked = [...current.say, ...(current.sayEach ?? [])];
+        reading = givesAway(asked, items.map((x) => x.clips), current.answer.correct) ? null : attachReader(items, said);
       }
       startClock(secondsOf());
     }
@@ -513,12 +515,14 @@ export function quizScreen(spec: QuizSpec): Promise<Screen> {
         // the map of levels: with enough stars the next level opens, and the way on is "next"
         const passedNow = earned >= PASS_STARS;
         const nextLevel = mapped.level + 1;
+        const last = levelsIn(mapped.setting);
         const play = (n: number) => replace(`/game/${spec.game}/play/${mapped.setting}/${n}`);
         showResults(stage, f, saved, {
           again: () => play(mapped.level),
           back,
-          next: passedNow ? () => (nextLevel > LEVELS ? replace(`/game/${spec.game}`) : play(nextLevel)) : undefined,
-        }, h('p', { class: `level-line ${passedNow ? 'passed' : 'again'}`, 'data-level': mapped.level, 'data-passed': passedNow ? 1 : 0, 'data-next': passedNow ? Math.min(nextLevel, LEVELS + 1) : mapped.level },
+          next: passedNow ? () => (nextLevel > last ? replace(`/game/${spec.game}`) : play(nextLevel)) : undefined,
+          nextName: nextLevel > last ? undefined : ui('nextLevel'),
+        }, h('p', { class: `level-line ${passedNow ? 'passed' : 'again'}`, 'data-level': mapped.level, 'data-passed': passedNow ? 1 : 0, 'data-next': passedNow ? Math.min(nextLevel, last + 1) : mapped.level },
           passedNow ? ui('levelPassed', { n: mapped.level }) : ui('levelTryAgain', { n: mapped.level })));
         return;
       }

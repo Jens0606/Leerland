@@ -215,7 +215,7 @@ describe('coverage of the curriculum', () => {
 });
 
 describe('the progress through a course', () => {
-  it('gives the levels passed in each tier, out of 100, and the units finished', () => {
+  it('gives the levels passed in each tier, and the units finished', () => {
     const levels = { 'deep-maths:9-11': { setting: 'hard' as const, reached: { gentle: 101, normal: 31, hard: 4 } }, 'deep-maths:6-8': { setting: 'gentle' as const, reached: { gentle: 11 } }, 'plus:9-11': { setting: 'gentle' as const, reached: { gentle: 5 } } };
     const states = new Map([['a', { covered: true, completed: true }], ['b', { covered: true, completed: false }]]);
     const p = courseProgress(levels, (g) => markSubjectOf(g, undefined, 'af'), (s) => (s === 'maths' ? ['a', 'b', 'c'] : []), states, MARK_SUBJECTS);

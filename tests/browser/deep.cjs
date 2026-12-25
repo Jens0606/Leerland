@@ -53,9 +53,6 @@ const section = (name) => console.log(`- ${name}`);
     await app.firstRun({ lang: 'en', children: [['Toets', 'lion']] });
     await toProfiles();
     await page.locator('.profile-card', { hasText: 'Toets' }).click();
-    await app.waitScreen('start');
-    await page.locator('[data-age="4-5"]').click();
-    await page.locator('.btn.play').click();
     await app.waitScreen('map');
 
     section('the island and the map of the course');

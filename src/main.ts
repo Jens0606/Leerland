@@ -8,6 +8,7 @@ import { audio, installAudioUnlock, quietAudio } from './audio';
 import { installCrashGuard, noteProblem, oopsScreen } from './crash';
 import { hook } from './hook';
 import { registerGames } from './games/index';
+import { mapsOn } from './games/levelplay';
 import { GAMES, game, islandOfGame, offeredAt } from './games/registry';
 import { normGrade } from './levels';
 import { h } from './ui/dom';
@@ -39,8 +40,10 @@ defineRoute('report', { make: async (args) => (await import('./ui/reportcard')).
 defineRoute('voice', { make: async () => (await import('./ui/record-voice')).recordVoiceScreen(), parent: () => '/parents' });
 defineRoute('tasks', { make: async () => (await import('./ui/tasks-list')).tasksListScreen(), parent: () => '/parents' });
 defineRoute('timeup', { make: async () => (await import('./ui/timeup')).timeUpScreen(), needsProfile: true, parent: () => '/profiles' });
-defineRoute('start', { make: startScreen, needsProfile: true, parent: () => '/profiles' });
-defineRoute('map', { make: mapScreen, needsProfile: true, parent: () => '/start' });
+// (the start screen, where a grade can be chosen, is only for the parent's test profile and the automatic tests)
+const choosesGrade = (): boolean => state.profile?.test === true || !mapsOn();
+defineRoute('start', { make: () => { if (choosesGrade()) return startScreen(); replace('/map'); return { el: h('main', {}) }; }, needsProfile: true, parent: () => '/profiles' });
+defineRoute('map', { make: mapScreen, needsProfile: true, parent: () => (choosesGrade() ? '/start' : '/profiles') });
 defineRoute('island', { make: islandScreen, needsProfile: true, parent: () => '/map' });
 defineRoute('journey', { make: async () => (await import('./ui/journey')).journeyScreen(), needsProfile: true, parent: () => '/map' });
 defineRoute('stickers', { make: async () => (await import('./ui/stickers')).stickerScreen(), needsProfile: true, parent: () => '/map' });

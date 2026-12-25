@@ -81,11 +81,12 @@ async function open({ width, height, shots, touch = false, args = [] }) {
       await page.waitForTimeout(300);
       await app.pin(pin);
       await app.waitScreen('parents');
-      for (const [name, animal] of children) await app.addChild(name, animal);
+      for (const [name, animal, grade] of children) await app.addChild(name, animal, grade);
     },
-    async addChild(name, animal) {
+    async addChild(name, animal, grade = '2-3') {
       await page.locator('.add-child').click();
       await page.locator('.name-input').fill(name);
+      await page.locator(`.edit-dialog [data-grade="${grade}"]`).click();
       await page.locator(`[data-animal="${animal}"]`).click();
       await app.shot(`edit-${name}`);
       await page.locator('.edit-dialog .btn.primary').click();

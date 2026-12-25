@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CHALLENGES, LEVELS, OPEN_AFTER, SETTING_STEP, climb, difficulty, levelClock, passLevel, pickTier, reachedIn, settingsOpen, tierAt, newGameLevels, bandRange, GRADE_BANDS, type TierBands } from '../src/levels';
+import { CHALLENGES, HARD_LEVELS, LEVELS, OPEN_AFTER, levelsIn, SETTING_STEP, climb, difficulty, levelClock, passLevel, pickTier, reachedIn, settingsOpen, tierAt, newGameLevels, bandRange, GRADE_BANDS, type TierBands } from '../src/levels';
 import { awardMilestone, type Collection } from '../src/content/stickers';
 
 const BANDS: TierBands = { '3-5': [1, 4], '6-8': [2, 8], '9-11': [4, 14] };
@@ -53,6 +53,30 @@ describe('difficulty of a level', () => {
     expect(pickTier(5.9, () => 0.99, 5)).toBe(5);
     expect(levelClock(1)).toBe(1);
     expect(levelClock(LEVELS)).toBeCloseTo(0.85, 9);
+  });
+});
+
+describe('the extra levels of Hard', () => {
+  it('Easy and Medium have 100 levels, Hard has 300', () => {
+    expect(CHALLENGES.map(levelsIn)).toEqual([100, 100, 300]);
+  });
+  it('levels 101 to 300 are exactly as hard as level 100', () => {
+    for (const l of [101, 150, 299, HARD_LEVELS]) {
+      expect(difficulty('hard', l)).toBe(difficulty('hard', LEVELS));
+      expect(levelClock(l)).toBe(levelClock(LEVELS));
+      for (const age of GRADE_BANDS) expect(tierAt(BANDS, age, 'hard', l)).toBe(tierAt(BANDS, age, 'hard', LEVELS));
+    }
+  });
+  it('are passed one by one, with a sticker at every tenth', () => {
+    let l = { setting: 'hard' as const, reached: { gentle: 101, normal: 101, hard: 101 } } as ReturnType<typeof newGameLevels>;
+    const got: number[] = [];
+    for (let n = 101; n <= HARD_LEVELS; n++) {
+      const r = passLevel(l, 'hard', n, 2);
+      l = r.levels;
+      if (r.milestone) got.push(r.milestone);
+    }
+    expect(reachedIn(l, 'hard')).toBe(HARD_LEVELS + 1);
+    expect(got).toHaveLength(20);
   });
 });
 

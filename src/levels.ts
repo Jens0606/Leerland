@@ -91,6 +91,8 @@ export const levelRank = (c: Challenge | LegacyChallenge): number => CHALLENGES.
 export const GRADE_SAY: Record<GradeBand, SayKey> = { '1': 'grade1', '2-3': 'grade23', '4-5': 'grade45', '6-7': 'grade67' };
 /** Short label: the same in both languages ("Gr" is the usual short form of Graad and Grade). */
 export const GRADE_LABEL: Record<GradeBand, string> = { '1': 'Gr 1', '2-3': 'Gr 2–3', '4-5': 'Gr 4–5', '6-7': 'Gr 6–7' };
+/** The animal of each grade band: chick, monkey, owl, eagle. */
+export const GRADE_PIC: Record<GradeBand, string> = { '1': 'baby-chick', '2-3': 'monkey', '4-5': 'owl', '6-7': 'eagle' };
 export const CHALLENGE_SAY: Record<Challenge, SayKey> = { gentle: 'gentle', normal: 'normal', hard: 'hard' };
 /** The picture for each challenge level: tortoise, rabbit, leopard. */
 export const CHALLENGE_PIC: Record<Challenge, string> = { gentle: 'turtle', normal: 'rabbit', hard: 'leopard' };
@@ -168,6 +170,7 @@ export function levelsOpen(threes: Partial<Record<Challenge, number>> | undefine
 
 // ----- The map of 100 levels -----
 //
+// (Hard has two hundred more after that, all as hard as its level 100: see HARD_LEVELS.)
 // Every activity has a map of levels 1 to 100 for each of the three tiers (Easy,
 // Medium, Hard): three hundred levels in one climb. Every level is a very little
 // harder than the one before it (0.25%), also from the last level of one tier to
@@ -179,6 +182,13 @@ export function levelsOpen(threes: Partial<Record<Challenge, number>> | undefine
 // Easy covers the lower third of the climb, Medium the middle third, Hard the top third.
 
 export const LEVELS = 100;
+/**
+ * Hard goes on after its last step: levels 101 to 300 are as hard as level 100 (and pay the same), so that a
+ * child who has got to the top can keep practising with new examples.
+ */
+export const HARD_LEVELS = 300;
+/** How many levels the map of a setting has. */
+export const levelsIn = (c: Challenge): number => (c === 'hard' ? HARD_LEVELS : LEVELS);
 /** The most a map can hold (the Bible's map has more stories than a map of levels has levels). */
 export const LEVEL_CAP = 500;
 /** How much harder a level is than the one before it (a quarter of a percent). */

@@ -10,6 +10,8 @@ export interface Spot {
   k: number;
   /** how many levels the unit has */
   len: number;
+  /** a level after the hundredth (Hard only): a mixed revision level, with no lesson before it */
+  extra?: boolean;
 }
 
 /** First level (1-based) of unit `u` when `units` units share the hundred levels evenly. */
@@ -19,12 +21,22 @@ export const unitStart = (units: number, u: number): number => Math.ceil((u * LE
 export function spotOf(units: number, level: number): Spot | null {
   const count = Math.min(units, LEVELS);
   if (count < 1) return null;
-  const n = Math.max(1, Math.min(LEVELS, level));
+  if (level > LEVELS) {
+    // the extra levels of Hard take the units in turn, each at its hardest
+    const u = (level - LEVELS - 1) % count;
+    const from = unitStart(count, u);
+    const len = (u + 1 >= count ? LEVELS + 1 : unitStart(count, u + 1)) - from;
+    return { unit: u, k: len - 1, len, extra: true };
+  }
+  const n = Math.max(1, level);
   const unit = Math.min(count - 1, Math.floor(((n - 1) * count) / LEVELS));
   const start = unitStart(count, unit);
   const end = unit + 1 >= count ? LEVELS + 1 : unitStart(count, unit + 1);
   return { unit, k: n - start, len: end - start };
 }
+
+/** True when the level opens with the lesson of its unit. */
+export const opensLesson = (spot: Spot): boolean => spot.k === 0 && !spot.extra;
 
 /** The levels of every unit: first and last level (1-based), for the map. */
 export function unitRanges(units: number): Array<{ from: number; to: number }> {
@@ -40,10 +52,10 @@ export function unitRanges(units: number): Array<{ from: number; to: number }> {
  * level that opens with the lesson asks easy questions, as the lesson has just been read.
  */
 export function hardnessOf(spot: Spot, setting: Challenge, age: GradeBand): number {
-  const pos = spot.len <= 1 ? 0.5 : spot.k / (spot.len - 1);
+  const pos = spot.extra ? 1 : spot.len <= 1 ? 0.5 : spot.k / (spot.len - 1);
   const s = levelRank(setting) / (CHALLENGES.length - 1);
   const raw = 1 + 4 * (0.55 * pos + 0.45 * s);
-  const capped = spot.k === 0 ? Math.min(raw, 1.5 + s) : raw;
+  const capped = opensLesson(spot) ? Math.min(raw, 1.5 + s) : raw;
   // (the youngest do not meet the very hardest questions)
   return Math.max(1, Math.min(age === '1' || age === '2-3' ? 3.5 : 5, capped));
 }

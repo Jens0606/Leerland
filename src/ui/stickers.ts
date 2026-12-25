@@ -56,7 +56,7 @@ export async function stickerScreen(): Promise<Screen> {
     for (const g of games) {
       const mine = col[g.id] ?? [];
       const grid = h('div', { class: 'sticker-grid' });
-      for (let i = 0; i < PER_GAME; i++) {
+      for (let i = 0; i < Math.max(PER_GAME, mine.length); i++) {
         const s = mine[i];
         const slot = h('div', { class: `sticker-slot${s ? ' have' : ''}`, 'data-i': i + 1 }, s ? stickerArt(s) : h('span', { class: 'slot-n' }, String(i + 1)));
         if (s) {
@@ -67,7 +67,7 @@ export async function stickerScreen(): Promise<Screen> {
         grid.append(slot);
       }
       list.append(h('section', { class: 'sticker-page', 'data-game': g.id, 'data-count': mine.length },
-        h('header', {}, pic(g.pic, 'sticker-page-pic'), h('h2', {}, t(g.title)), h('span', { class: 'sticker-count' }, `${mine.length} / ${PER_GAME}`)),
+        h('header', {}, pic(g.pic, 'sticker-page-pic'), h('h2', {}, t(g.title)), h('span', { class: 'sticker-count' }, `${mine.length} / ${Math.max(PER_GAME, mine.length)}`)),
         grid));
     }
     return list;

@@ -1,9 +1,9 @@
-// The map of one activity: a winding path of a hundred levels, from the first at
+// The map of one activity: a winding path of a hundred levels (three hundred on Hard), from the first at
 // the bottom to the last at the top, with a sticker at every tenth.
 import { go, state, type Screen } from '../app';
 import { chooseSetting, getGameLevels, saveProfile } from '../db';
 import { t, ui } from '../i18n';
-import { CHALLENGES, CHALLENGE_PIC, CHALLENGE_SAY, LEVELS, STICKER_EVERY, reachedIn, settingsOpen, type Challenge, type GameLevels } from '../levels';
+import { CHALLENGES, CHALLENGE_PIC, CHALLENGE_SAY, LEVELS, STICKER_EVERY, levelsIn, reachedIn, settingsOpen, type Challenge, type GameLevels } from '../levels';
 import { hook } from '../hook';
 import { unlockAllFor } from '../testmode-core';
 import { game } from '../games/registry';
@@ -33,7 +33,7 @@ export async function levelMapScreen(id: string): Promise<Screen> {
   const scroller = h('div', { class: 'level-scroll' }, path);
 
   async function start(level: number): Promise<void> {
-    const n = Math.min(LEVELS, level);
+    const n = Math.min(levelsIn(setting), level);
     p.challenge = setting;
     await Promise.all([saveProfile(p), chooseSetting(p.id, id, p.age, setting)]);
     setPlayContext({ game: id, setting, level: n });
@@ -45,7 +45,8 @@ export async function levelMapScreen(id: string): Promise<Screen> {
   }
 
   function draw(): void {
-    const reached = unlockAllFor(p) ? LEVELS : reachedIn(levels, setting);
+    const count = levelsIn(setting);
+    const reached = unlockAllFor(p) ? count : reachedIn(levels, setting);
     L.levelmap = { game: id, setting, reached, open };
     settingRow.replaceChildren(
       ...CHALLENGES.map((c, i) => {
@@ -66,22 +67,22 @@ export async function levelMapScreen(id: string): Promise<Screen> {
         return b;
       }),
     );
-    const done = reached > LEVELS;
-    info.textContent = done ? ui('levelDone') : ui('levelOf', { n: reached });
+    const done = reached > count;
+    info.textContent = done ? ui('levelDone') : ui('levelOf', { n: reached, m: count });
     // (a course of the learning island says which unit the level is in)
     const unitLine = done ? undefined : g.levelInfo?.(p.age, reached);
     if (unitLine) info.append(h('span', { class: 'map-unit', 'data-lesson': unitLine.lesson ? '1' : '0' }, unitLine.label));
     info.dataset.reached = String(reached);
     delete info.dataset.hint;
-    play.replaceChildren(h('span', {}, done ? ui('levelPlay', { n: LEVELS }) : ui('levelPlay', { n: reached })));
+    play.replaceChildren(h('span', {}, done ? ui('levelPlay', { n: count }) : ui('levelPlay', { n: reached })));
     // the nodes: the top row is the last, so the rows are made from the top down
-    const rows = Math.ceil(LEVELS / PER_ROW);
+    const rows = Math.ceil(count / PER_ROW);
     const kids: HTMLElement[] = [];
     for (let r = rows - 1; r >= 0; r--) {
       const row = h('div', { class: `level-line-row${r % 2 ? ' back' : ''}` });
       for (let c = 0; c < PER_ROW; c++) {
         const n = r * PER_ROW + c + 1;
-        const here = n === Math.min(reached, LEVELS) && !done;
+        const here = n === Math.min(reached, count) && !done;
         const passed = n < reached;
         const ahead = n > reached;
         const prize = n % STICKER_EVERY === 0;
@@ -93,7 +94,7 @@ export async function levelMapScreen(id: string): Promise<Screen> {
         node.dataset.level = String(n);
         node.dataset.state = here ? 'here' : passed ? 'passed' : 'ahead';
         if (prize) node.dataset.prize = s ? 'won' : 'open';
-        node.setAttribute('aria-label', `${ui('levelOf', { n })}${prize ? `. ${ui('levelSticker', { n })}` : ''}`);
+        node.setAttribute('aria-label', `${ui('levelOf', { n, m: count })}${prize ? `. ${ui('levelSticker', { n })}` : ''}`);
         if (prize && s) node.append(stickerDefs(), stickerArt(s, 'node-sticker'));
         else if (prize) node.append(pic('wrapped-gift', 'node-gift'));
         node.append(h('span', { class: 'node-n' }, String(n)));
@@ -105,6 +106,8 @@ export async function levelMapScreen(id: string): Promise<Screen> {
         row.append(node);
       }
       kids.push(row);
+      // (the climb ends at 100; above this line the levels stay as hard as that)
+      if (count > LEVELS && r * PER_ROW === LEVELS) kids.push(h('p', { class: 'level-extra' }, ui('levelExtra')));
     }
     path.replaceChildren(...kids);
   }

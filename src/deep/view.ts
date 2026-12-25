@@ -14,7 +14,7 @@ import { Recent } from '../games/recent';
 import { button, h, pic, shuffle } from '../ui/dom';
 import { diagramView } from './diagram';
 import { lessonView } from './lesson';
-import { hardnessOf, itemsOf, pickItem, roundSize, spotOf, unitRanges, type Item, type Spot } from './plan';
+import { hardnessOf, itemsOf, opensLesson, pickItem, roundSize, spotOf, unitRanges, type Item, type Spot } from './plan';
 import { openUnitVoice } from './voice';
 
 /** (only used for the parents' view: the questions of a level are chosen by src/deep/plan.ts) */
@@ -43,7 +43,7 @@ export function levelInfo(courseId: string, age: GradeBand, level: number): { la
   const spot = spotOf(units.length, level);
   if (!spot) return undefined;
   const u = units[spot.unit];
-  return { label: ui('deepUnitOf', { n: spot.unit + 1, m: Math.min(units.length, 100), title: u.title[lang()] }), lesson: spot.k === 0 };
+  return { label: ui('deepUnitOf', { n: spot.unit + 1, m: Math.min(units.length, 100), title: u.title[lang()] }), lesson: opensLesson(spot) };
 }
 
 export { unitRanges };
@@ -197,7 +197,7 @@ export async function openDeep(courseId: string): Promise<Screen> {
     if (overlay) host.append(overlay.el);
   };
   const setHook = (phase: string) => {
-    testHook().deep = { course: courseId, unit: unit.id, level: ctx.level, setting: ctx.setting, k: spot.k, len: spot.len, phase, lessonFirst: spot.k === 0 };
+    testHook().deep = { course: courseId, unit: unit.id, level: ctx.level, setting: ctx.setting, k: spot.k, len: spot.len, phase, lessonFirst: opensLesson(spot) };
   };
   const closeOverlay = () => {
     overlay?.dispose();
@@ -219,7 +219,7 @@ export async function openDeep(courseId: string): Promise<Screen> {
     if (!gone) mount(s);
   };
 
-  if (spot.k === 0 && !status[unit.id]) {
+  if (opensLesson(spot) && !status[unit.id]) {
     setHook('lesson');
     const lesson = lessonView({
       unit,

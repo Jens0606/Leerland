@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { COURSE_META, collectUnits, contentLangOf, coursesFor, unitClips, unitsFor } from '../src/content/deep';
 import { COURSES } from '../src/content/deep/all';
 import { B, type Unit } from '../src/content/deep/kit';
-import { hardnessOf, itemsOf, pickItem, roundSize, spotOf, unitRanges } from '../src/deep/plan';
+import { hardnessOf, itemsOf, opensLesson, pickItem, roundSize, spotOf, unitRanges } from '../src/deep/plan';
 import { askView } from '../src/deep/view';
 import { SAY } from '../src/i18n';
 import { deepPhrases } from '../src/voice/deep-phrases';
@@ -72,6 +72,18 @@ describe('the levels of a course', () => {
       }
     }
     expect(spotOf(0, 5)).toBeNull();
+  });
+  it('takes the units in turn on the extra levels of Hard, at their hardest and without a lesson', () => {
+    for (const n of [1, 7, 20, 100]) {
+      const seen = new Set<number>();
+      for (let level = 101; level <= 300; level++) {
+        const s = spotOf(n, level)!;
+        seen.add(s.unit);
+        expect(opensLesson(s)).toBe(false);
+        expect(hardnessOf(s, 'hard', '4-5')).toBe(5);
+      }
+      expect(seen.size).toBe(n);
+    }
   });
   it('makes the first level of a unit the lesson level', () => {
     expect(spotOf(10, 1)!.k).toBe(0);

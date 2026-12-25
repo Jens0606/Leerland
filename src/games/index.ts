@@ -54,7 +54,7 @@ const drawing = (): Promise<typeof import('../draw/views')> => import('../draw/v
 import { levelMapScreen } from '../ui/levelmap';
 import { mapsOn, setPlayContext } from './levelplay';
 import { GAMES, type IslandId } from './registry';
-import { normChallenge } from '../levels';
+import { levelsIn, normChallenge } from '../levels';
 /** (The same as ZOO_QUIZ_GAME and ZOO_QUIZ_BANDS in src/zoo/quiz.ts, which is loaded only when the zoo quiz is opened; tests/perf-split.test.ts keeps the two in step.) */
 const ZOO_QUIZ_GAME = 'zooquiz';
 const ZOO_QUIZ_BANDS: TierBands = { '3-5': [1, 2], '6-8': [1, 4], '9-11': [2, 5] };
@@ -212,7 +212,7 @@ export function registerGames(): void {
         if (!mapsOn()) return round(args);
         if (args[0] === 'play') {
           const setting = normChallenge(args[1]);
-          setPlayContext({ game: g.id, setting, level: Math.max(1, Math.min(100, Number(args[2]) || 1)) });
+          setPlayContext({ game: g.id, setting, level: Math.max(1, Math.min(levelsIn(setting), Number(args[2]) || 1)) });
           return round([]);
         }
         return levelMapScreen(g.id);

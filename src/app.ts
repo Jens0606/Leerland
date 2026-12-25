@@ -85,14 +85,32 @@ export function go(path: string): void {
     void render();
     return;
   }
-  history.pushState({ i: depth() + 1 }, '', `#${path}`);
+  history.pushState({ i: depth() + 1, from: currentPath() }, '', `#${path}`);
   void render();
 }
 
 /** Opens a screen in place of the current one (Back will skip the current one). */
 export function replace(path: string): void {
-  history.replaceState({ i: depth() }, '', `#${path}`);
+  history.replaceState({ ...(history.state as object | null), i: depth() }, '', `#${path}`);
   void render();
+}
+
+/** Where the next step back should land, when it was taken only to leave no trace of a finished game (see `moveOn`). */
+let landOn: string | null = null;
+
+/**
+ * From a finished round to another game. When the round was opened from the map (or list) of its own game, that page
+ * gives way too, so that Back from the new game leads to the island and not to the game before.
+ */
+export function moveOn(gameId: string, path: string): void {
+  stopVoice();
+  const from = (history.state as { from?: string } | null)?.from;
+  if (depth() > 0 && from === `/game/${gameId}`) {
+    landOn = path;
+    history.back();
+    return;
+  }
+  replace(path);
 }
 
 /** One step back: to the previous screen, or to the screen "above" this one. */
@@ -199,7 +217,7 @@ async function render(): Promise<void> {
     def = routes.get(name)!;
   }
   const wanted = `/${[name, ...args].map(encodeURIComponent).join('/')}`;
-  if (currentPath() !== wanted) history.replaceState({ i: depth() }, '', `#${wanted}`);
+  if (currentPath() !== wanted) history.replaceState({ ...(history.state as object | null), i: depth() }, '', `#${wanted}`);
   // The old screen is told that it is over before the new one is made, so
   // that the new one starts with a clean slate (clocks, sounds, test hooks).
   try { current?.dispose?.(); } catch (e) { noteProblem(e, name); }
@@ -248,7 +266,15 @@ export async function startApp(el: HTMLElement): Promise<void> {
   const p = state.profiles.find((x) => x.id === remembered);
   if (p) chooseProfile(p);
   // The tablet's Back button or gesture, and addresses typed by hand.
-  window.addEventListener('popstate', () => void render());
+  window.addEventListener('popstate', () => {
+    if (landOn !== null) {
+      const path = landOn;
+      landOn = null;
+      replace(path);
+      return;
+    }
+    void render();
+  });
   await render();
 }
 
