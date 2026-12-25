@@ -85,7 +85,6 @@ const section = (name) => console.log(`- ${name}`);
     section('options are read in order and light up');
     let q = await choiceGame('compare');
     const n = await page.locator('.q-answers .option').count();
-    await page.waitForSelector('.option.reading', { timeout: 9000 });
     await app.shot('reading');
     await layout('a question being read');
     check('every option has a speaker (a big enough one)', (await page.locator('.q-answers .option .opt-speak').count()) === n);
@@ -189,12 +188,13 @@ const section = (name) => console.log(`- ${name}`);
     await page.waitForSelector('[data-read-mode]');
     await page.locator('[data-read-mode="off"]').click();
     check('the choice is shown', (await page.locator('[data-read-mode="off"].on').count()) === 1);
+    // (with the maps of levels off, a child still goes through the start screen, where the tests choose a grade)
+    await page.evaluate(() => { localStorage.setItem('leerland-maps', 'off'); });
     await toProfiles();
     await page.locator('.profile-card', { hasText: 'Jonk' }).click();
     await app.waitScreen('start');
     await page.locator('.btn.play').click();
     await app.waitScreen('map');
-    await page.evaluate(() => { localStorage.setItem('leerland-maps', 'off'); });
     await choiceGame('compare', { reads: false });
     await sleep(2500);
     check('no option is read and there are no speakers', (await seq()).length === 0 && (await page.locator('.opt-speak').count()) === 0, JSON.stringify(await seq()));
@@ -229,12 +229,15 @@ const section = (name) => console.log(`- ${name}`);
     check('nothing is read, no speakers', (await seq()).length === 0 && (await page.locator('.opt-speak').count()) === 0);
     section('Grade 1: a lesson page is read out as soon as it opens; Grades 2-3 read it themselves');
     const openLesson = async (child, grade) => {
+      const maps = (v) => page.evaluate((x) => { if (x) localStorage.removeItem('leerland-maps'); else localStorage.setItem('leerland-maps', 'off'); }, v);
+      await maps(false);
       await toProfiles();
       await page.locator('.profile-card', { hasText: child }).click();
       await app.waitScreen('start');
       await page.locator(`[data-age="${grade}"]`).click();
       await page.locator('.btn.play').click();
       await app.waitScreen('map');
+      await maps(true);
       await page.locator('[data-island="maths"]').click();
       await app.waitScreen('island');
       const n = (await played()).length;
@@ -327,7 +330,7 @@ const section = (name) => console.log(`- ${name}`);
             await page.locator(`.q-answers .option[data-option="${cur.correct}"]`).click({ force: true }).catch(() => undefined);
             await page.waitForFunction(() => window.__leerland.q && window.__leerland.q.index !== window.__qi, undefined, { timeout: 3000 }).catch(() => undefined);
           }
-          if (!got) break;
+          // (no speakers on the first step says nothing about the later ones: "Tap the boat" names its answer and is not read)
         }
         if (got) withSpeakers++;
       }

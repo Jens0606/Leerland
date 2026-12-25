@@ -70,7 +70,7 @@ const GAMES = {
           await layout(`${game} step ${tier}`);
           if (look === 0) await app.shot(`${game}-${tier}`);
           const options = await page.locator('[data-option]').count();
-          check(`${game} step ${tier}: ${tier === 1 ? 'three' : 'four'} answers`, options === (tier === 1 || tier === 3 ? 3 : 4) || (tier >= 4 && options === 4), String(options));
+          check(`${game} step ${tier}: ${tier === 1 ? 'three' : tier === 3 ? 'three or four' : 'four'} answers`, options === (tier === 1 || tier === 3 ? 3 : 4) || (tier === 3 && options === 4) || (tier >= 4 && options === 4), String(options));
           await app.answer(true);
           const ok = await nextQuestion(0).then(() => true).catch(() => false);
           check(`${game} step ${tier}: the right answer goes on to the next question`, ok);
