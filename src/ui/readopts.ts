@@ -184,12 +184,14 @@ export function attachReader(items: ReadItem[], after: Promise<unknown>, deps: R
   const rows: ReadRow[] = items.map((it) => ({ clips: [], mark: (on) => it.el.classList.toggle('reading', on) }));
   const reader = createReader(rows, deps);
   const ready = (async () => {
-    // only what the voice has a clip for is read (the options of units made for older children have none)
-    for (let i = 0; i < items.length; i++) {
-      const ok = await Promise.all(items[i].clips.map((c) => canSay(c)));
-      rows[i].clips = items[i].clips.filter((_, k) => ok[k]);
-      if (rows[i].clips.length) addSpeaker(items[i].el, () => void reader.replay(i));
-    }
+    // only what the voice has a clip for is read (the options of units made for older children have none). When it can say some
+    // of the options but not all, it says none: the one option that is read could be the answer.
+    const ok = await Promise.all(items.map((it) => Promise.all(it.clips.map((c) => canSay(c)))));
+    if (items.some((it, i) => it.clips.length > 0 && !ok[i].some(Boolean))) return;
+    items.forEach((it, i) => {
+      rows[i].clips = it.clips.filter((_, k) => ok[i][k]);
+      if (rows[i].clips.length) addSpeaker(it.el, () => void reader.replay(i));
+    });
   })();
   // (started now, so that a cancel before the clips are known still counts)
   void reader.start(Promise.all([after, ready]));

@@ -4,7 +4,7 @@
 // in sets, so that the wrong answers are always of the same kind.
 import type { Lang } from '../i18n';
 
-import { F, FL, T, type Both, type Fact, type Thing, type Topic } from './knowledge-kit';
+import { F, FL, T, type Both, type Fact, type Thing, type Topic, type Upper } from './knowledge-kit';
 import { ANIMALS } from './know/animals';
 import { ART } from './know/art';
 import { CULTURE } from './know/culture';
@@ -18,10 +18,17 @@ import { MUSIC } from './know/music';
 import { SA } from './know/sa';
 import { SCIENCE } from './know/science';
 import { SHAPES } from './know/shapes';
+import { UP_SCIENCE } from './know/up-science';
+import { UP_ANIMALS } from './know/up-animals';
+import { UP_LIFE } from './know/up-life';
+import { UP_EARTH } from './know/up-earth';
+import { UP_BODY } from './know/up-body';
+import { UP_NATURE } from './know/up-nature';
+import { UP_SPACE } from './know/up-space';
 import { WORDS } from './know/words';
 import { ZULU } from './know/zulu';
 export { F, FL, T };
-export type { Both, Fact, Thing, Topic };
+export type { Both, Fact, Thing, Topic, Upper };
 
 const BODY: Topic = {
   id: 'body',
@@ -228,6 +235,10 @@ const GEO: Topic = {
 
 export const TOPICS: Topic[] = [BODY, NATURE, SPACE, CARS, GEO, SCIENCE, SA, LIFE, ANIMALS, EARTH, HISTORY, CULTURE, MUSIC, LANGUAGE, WORDS, ZULU, MEASURE, SHAPES, ART, MAPS];
 
+/** The questions of the older grades, by topic (know/up-*.ts). */
+const UPPER: Record<string, Upper[]> = { science: UP_SCIENCE, animals: UP_ANIMALS, life: UP_LIFE, earth: UP_EARTH, body: UP_BODY, nature: UP_NATURE, space: UP_SPACE };
+for (const tp of TOPICS) if (UPPER[tp.id]?.length) tp.upper = UPPER[tp.id];
+
 export const topic = (id: Topic['id']): Topic => TOPICS.find((x) => x.id === id)!;
 
 /** Every sentence and name that is read out, for the voice. */
@@ -238,6 +249,10 @@ export function knowledgeClips(lang: Lang): string[] {
     for (const f of tp.facts) {
       out.add(f.q[lang]);
       out.add(f.a[lang]);
+    }
+    for (const u of tp.upper ?? []) {
+      out.add(u.q[lang]);
+      out.add(u.a[lang]);
     }
   }
   return [...out];
