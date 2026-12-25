@@ -6,6 +6,19 @@ phrase and put it in this folder, the app uses your recording instead of the com
 
 You do not need to record everything. Every phrase you add makes the app better. Start with the letter sounds.
 
+## The easy way: record in the app itself
+
+1. In the app: **Parents' area, Sound and language, Record your own voice**. Tap a letter, tap **Record**, say it once.
+   The app uses it at once on that tablet, also without internet. **Next** goes to the following letter.
+2. Tap **Save the recordings to a file**. You get one file: `leerland-voice.zip`.
+3. Open this folder on GitHub (`voice-recordings`), press **Add file**, **Upload files**, choose the file and press
+   **Commit changes**. Do not unpack it. An upload starts the build of a new version of the app with your voice in it.
+
+This project is public: anybody can listen to what is uploaded here, and it stays in the history of the project.
+Use the voice of an adult who agrees to that, and only the letters and words of the list.
+
+The rest of this page is for recordings made with another recorder.
+
 (The computer no longer says the lone vowels a, o, u, oo, ui and ô on their own: it says them inside a short word,
 "hat", and the vowel is cut out, which keeps them from drifting into "uh" or "oo". The held sounds m, n, l, r, z, w
 are checked for a hum. A real recording is still better than any of this.)
@@ -116,9 +129,9 @@ which file belongs to which phrase, when a file cannot be renamed (see the notes
 | r (sound) | `sound-r.mp3` | the SOUND of the letter R, as at the start of "renoster" |
 | s (sound) | `sound-s.mp3` | the SOUND of the letter S, as at the start of "son" |
 | t (sound) | `sound-t.mp3` | the SOUND of the letter T, as at the start of "tand" |
-| u (sound) | `sound-u.mp3` | the SOUND of the letter U, as at the start of "uil" |
+| u (sound) | `sound-u.mp3` | the SOUND of the letter U, as in "bus" |
 | w (sound) | `sound-w.mp3` | the SOUND of the letter W, as at the start of "wortel" |
-| x (sound) | `sound-x.mp3` | the SOUND of the letter X, as at the start of "x-straal" |
+| x (sound) | `sound-x.mp3` | the SOUND of the letter X, as in "taxi" |
 | z (sound) | `sound-z.mp3` | the SOUND of the letter Z, as at the start of "zoem" |
 
 **Vowel and letter-pair sounds**
@@ -133,7 +146,7 @@ which file belongs to which phrase, when a file cannot be renamed (see the notes
 | oe | `vowel-oe.mp3` | as in "boek" |
 | ou | `vowel-ou.mp3` | as in "ou" |
 | ui | `vowel-ui.mp3` | as in "huis" |
-| eu | `vowel-eu.mp3` | as in "leeu" (first part) |
+| eu | `vowel-eu.mp3` | as in "seun" |
 | ei | `vowel-ei.mp3` | as in "by" |
 | aai | `vowel-aai.mp3` | as in "braai" |
 | ooi | `vowel-ooi.mp3` | as in "mooi" |
@@ -244,7 +257,7 @@ which file belongs to which phrase, when a file cannot be renamed (see the notes
 | u (sound) | `sound-u.mp3` | the SOUND of the letter U, as at the start of "umbrella" |
 | v (sound) | `sound-v.mp3` | the SOUND of the letter V, as at the start of "van" |
 | w (sound) | `sound-w.mp3` | the SOUND of the letter W, as at the start of "web" |
-| x (sound) | `sound-x.mp3` | the SOUND of the letter X, as at the start of "box" |
+| x (sound) | `sound-x.mp3` | the SOUND of the letter X, as in "box" |
 | y (sound) | `sound-y.mp3` | the SOUND of the letter Y, as at the start of "yo-yo" |
 | z (sound) | `sound-z.mp3` | the SOUND of the letter Z, as at the start of "zebra" |
 
@@ -318,6 +331,8 @@ which file belongs to which phrase, when a file cannot be renamed (see the notes
 - A recording is found by its file name (above) or through `voice-recordings/index.json`:
   `{ "af": { "kat": "my-recording-1.m4a", "sound:a": "x.wav" }, "en": { } }` (keys are the phrase as the app says it,
   or `sound:a`, `name:a`, `vowel:aa`; the file is looked for inside the language folder).
+- A `.zip` in this folder that was saved by the app holds `af/<name>.wav` and `en/<name>.wav`. When two of them have the
+  same phrase the newest recording is used, and a loose file in the language folder goes before a zip.
 - The build (scripts/make-voice.py) makes each recording like the other clips: one channel, the quiet cut off, the same loudness,
   MP3. This needs ffmpeg (it is on the GitHub runners). Without ffmpeg only .mp3 files can be used.
 - When a recording is added, replaced or removed, only the voice pack that holds the phrase is made again.

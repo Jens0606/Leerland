@@ -3,7 +3,8 @@
 Two things sit between a phrase and its clip:
 
   1. recordings: a real voice always wins. A file in voice-recordings/<lang>/ (or one named in
-     voice-recordings/index.json) is used in place of synthesis for its phrase;
+     voice-recordings/index.json) is used in place of synthesis for its phrase; so is a recording in a
+     .zip that the app itself saved (src/voice/own.ts) and that was put in voice-recordings/;
   2. the pronunciation layer (scripts/pronunciations.json): the phonemes (or a replacement text)
      and the synthesis settings for letters, vowels and short words.
 
@@ -46,7 +47,9 @@ import hashlib
 import json
 import re
 import sys
+import tempfile
 import unicodedata
+import zipfile
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -75,6 +78,42 @@ def id_slug(clip_id: str) -> str:
     if kind == "name":
         return f"letter-{slug(rest)}-name"
     return f"{slug(kind)}-{slug(rest)}"
+
+
+# what a zip saved by the app may hold; anything else in it is left alone
+IN_ZIP = re.compile(r"(af|en)/([a-z0-9-]{1,40})\.wav")
+ZIP_ONE_MAX = 2_000_000
+
+
+def unpack_app_zips(folder: Path, into: Path) -> dict[str, dict[str, Path]]:
+    """The recordings in the zips that the app saved: {lang: {name: file}}. Of two recordings of one phrase the newest counts."""
+    best: dict[tuple[str, str], tuple[float, bytes]] = {}
+    for path in sorted(folder.glob("*.zip")):
+        try:
+            with zipfile.ZipFile(path) as z:
+                info = json.loads(z.read("voice.json"))
+                if not isinstance(info, dict) or info.get("app") != "leerland-voice":
+                    raise ValueError("it was not saved by the app")
+                made = info.get("made") if isinstance(info.get("made"), dict) else {}
+                for item in z.infolist():
+                    m = IN_ZIP.fullmatch(item.filename)
+                    if not m or not 0 < item.file_size <= ZIP_ONE_MAX:
+                        continue
+                    lang, name = m.groups()
+                    at = made.get(f"{lang}/{name}")
+                    at = float(at) if isinstance(at, (int, float)) else 0.0
+                    if (lang, name) not in best or at >= best[lang, name][0]:
+                        best[lang, name] = (at, z.read(item))
+        except (zipfile.BadZipFile, KeyError, ValueError, OSError) as error:
+            # (a wrong file must not break the build: the computer voice stays, and the log says why)
+            print(f"  WARNING {path.name} is not used: {error}", file=sys.stderr, flush=True)
+    out: dict[str, dict[str, Path]] = {}
+    for (lang, name), (_, data) in best.items():
+        file = into / lang / f"{name}.wav"
+        file.parent.mkdir(parents=True, exist_ok=True)
+        file.write_bytes(data)
+        out.setdefault(lang, {})[name] = file
+    return out
 
 
 def norm_key(key: str) -> str:
@@ -128,10 +167,12 @@ class Recordings:
             except ValueError as error:
                 raise SystemExit(f"voice-recordings/index.json is not valid JSON: {error}")
         self._files: dict[str, dict[str, Path]] = {}
+        self._temp = tempfile.TemporaryDirectory(prefix="leerland-voice-")  # (gone with this object)
+        self._zipped = unpack_app_zips(self.folder, Path(self._temp.name)) if self.folder.is_dir() else {}
 
     def files(self, lang: str) -> dict[str, Path]:
         if lang not in self._files:
-            found: dict[str, Path] = {}
+            found: dict[str, Path] = dict(self._zipped.get(lang, {}))  # a loose file goes before a zip
             folder = self.folder / lang
             if folder.is_dir():
                 # earlier endings in AUDIO_EXTS win when one phrase has two files

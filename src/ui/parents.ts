@@ -181,6 +181,11 @@ export function parentsScreen(): Screen {
         toggle('music', ui('soundMusic'), state.settings.music, (on) => void updateSettings({ music: on }), ui('soundMusicHint')),
         h('h2', {}, ui('voiceSpeedGlobal')),
         voiceSpeedPicker(speedFor(null, state.settings.voiceSpeed), (s) => void updateSettings({ voiceSpeed: s }))),
+      (() => {
+        const b = button('plain own-link', () => go('/voice'), icon('speaker'), ui('ownOpen'));
+        b.dataset.action = 'own-voice';
+        return h('section', { class: 'card' }, h('h2', {}, ui('ownTitle')), h('small', {}, ui('ownOpenHint')), b);
+      })(),
       h('section', { class: 'card' },
         h('h2', {}, ui('language')),
         langs,

@@ -44,8 +44,12 @@
 
     <!-- "Read to me" listens while a child reads out loud. The sound is turned into words by the
          tablet itself (Android's on-device recogniser): nothing is recorded, kept or sent anywhere.
-         The app explains this to the parent before Android asks (see src/games/english/readaloud.ts). -->
+         The app explains this to the parent before Android asks (see src/games/english/readaloud.ts).
+         A parent can also record their own voice for the letters (src/ui/record-voice.ts, behind the PIN):
+         those clips stay on the tablet, and leave it only in a file the parent saves. The web view asks for
+         MODIFY_AUDIO_SETTINGS together with the microphone, and gets neither when one is missing here. -->
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
     <uses-feature android:name="android.hardware.microphone" android:required="false" />
 
     <queries>

@@ -58,9 +58,9 @@ Tick each line when it is recorded and uploaded. The file name must be exactly a
 | r (sound) | `sound-r.mp3` | the SOUND of the letter R, as at the start of "renoster" |
 | s (sound) | `sound-s.mp3` | the SOUND of the letter S, as at the start of "son" |
 | t (sound) | `sound-t.mp3` | the SOUND of the letter T, as at the start of "tand" |
-| u (sound) | `sound-u.mp3` | the SOUND of the letter U, as at the start of "uil" |
+| u (sound) | `sound-u.mp3` | the SOUND of the letter U, as in "bus" |
 | w (sound) | `sound-w.mp3` | the SOUND of the letter W, as at the start of "wortel" |
-| x (sound) | `sound-x.mp3` | the SOUND of the letter X, as at the start of "x-straal" |
+| x (sound) | `sound-x.mp3` | the SOUND of the letter X, as in "taxi" |
 | z (sound) | `sound-z.mp3` | the SOUND of the letter Z, as at the start of "zoem" |
 
 **Vowel and letter-pair sounds**
@@ -75,7 +75,7 @@ Tick each line when it is recorded and uploaded. The file name must be exactly a
 | oe | `vowel-oe.mp3` | as in "boek" |
 | ou | `vowel-ou.mp3` | as in "ou" |
 | ui | `vowel-ui.mp3` | as in "huis" |
-| eu | `vowel-eu.mp3` | as in "leeu" (first part) |
+| eu | `vowel-eu.mp3` | as in "seun" |
 | ei | `vowel-ei.mp3` | as in "by" |
 | aai | `vowel-aai.mp3` | as in "braai" |
 | ooi | `vowel-ooi.mp3` | as in "mooi" |
@@ -186,7 +186,7 @@ Tick each line when it is recorded and uploaded. The file name must be exactly a
 | u (sound) | `sound-u.mp3` | the SOUND of the letter U, as at the start of "umbrella" |
 | v (sound) | `sound-v.mp3` | the SOUND of the letter V, as at the start of "van" |
 | w (sound) | `sound-w.mp3` | the SOUND of the letter W, as at the start of "web" |
-| x (sound) | `sound-x.mp3` | the SOUND of the letter X, as at the start of "box" |
+| x (sound) | `sound-x.mp3` | the SOUND of the letter X, as in "box" |
 | y (sound) | `sound-y.mp3` | the SOUND of the letter Y, as at the start of "yo-yo" |
 | z (sound) | `sound-z.mp3` | the SOUND of the letter Z, as at the start of "zebra" |
 

@@ -7,6 +7,7 @@ import { BASE } from '../platform';
 import type { Lang } from '../i18n';
 import { clampSpeed, type VoiceSpeed } from './speed';
 import { stretchChannels } from './stretch';
+import { onOwnChange, ownVoice } from './own';
 
 interface Pack {
   clips: Record<string, [offset: number, length: number, ms: number]>;
@@ -83,8 +84,21 @@ export function closeVoicePack(name: string): void {
   for (const id of [...extras.keys()]) if (id.endsWith(`:${name}`)) extras.delete(id);
 }
 
-/** The pack that holds a clip: the main one of the language, or an extra one that is open. */
-async function holder(lang: Lang, key: string): Promise<Pack | null> {
+/** The recordings the parent made in the app (src/voice/own.ts), as a pack like the others: they go before the built-in voice. */
+const own = new Map<Lang, Promise<Pack | null>>();
+onOwnChange(() => own.clear());
+function ownPack(lang: Lang): Promise<Pack | null> {
+  let p = own.get(lang);
+  if (!p) own.set(lang, (p = ownVoice(lang).then((v) => v && { ...v, decoded: new Map(), stretched: new Map() }).catch(() => null)));
+  return p;
+}
+
+/** The pack that holds a clip: the parent's own recordings, the main one of the language, or an extra one that is open. */
+async function holder(lang: Lang, key: string, builtIn = false): Promise<Pack | null> {
+  if (!builtIn) {
+    const mine = await ownPack(lang);
+    if (mine?.clips[key]) return mine;
+  }
   const main = await (packs.get(lang) ?? (packs.set(lang, load(lang)), packs.get(lang)!));
   if (main?.clips[key]) return main;
   for (const [id, loading] of extras) {
@@ -261,6 +275,8 @@ export interface SayOptions {
   after?: boolean;
   /** say it at this voice speed instead of the child's own (for the sample in the parents' area) */
   speed?: number;
+  /** the built-in voice, also when the parent recorded this clip (to compare the two) */
+  builtIn?: boolean;
 }
 
 let lastSpeech: Promise<void> = Promise.resolve();
@@ -299,12 +315,17 @@ async function speak(keys: string | string[], options: SayOptions): Promise<void
   for (let i = 0; i < list.length; i++) {
     if (myTurn !== turn) return;
     const { key, lang } = clipLang(list[i], usual);
-    const pack = await holder(lang, key);
+    let pack = await holder(lang, key, options.builtIn);
     if (myTurn !== turn) return;
     spokenLog.push(`${lang}:${key}`);
     if (spokenLog.length > LOG_LENGTH) spokenLog.shift();
     const ctx = audio();
-    const buf = pack ? await buffer(pack, key) : null;
+    let buf = pack ? await buffer(pack, key) : null;
+    if (!buf && ctx && pack && pack === (await ownPack(lang))) {
+      // a recording that cannot be played: the built-in voice says it
+      pack = await holder(lang, key, true);
+      buf = pack ? await buffer(pack, key) : null;
+    }
     if (!buf || !ctx) {
       if (pack && !pack.clips[key]) {
         missingLog.push(`${lang}:${key}`);

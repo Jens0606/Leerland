@@ -9,8 +9,8 @@ const URL = process.env.LEERLAND_URL || 'http://localhost:4173/Leerland/';
 /** The area of the farm's dock that each tool lives in. */
 const FARM_AREA = { shop: 'build', pen: 'build', move: 'build', workers: 'work', jobs: 'work', daily: 'work', orders: 'work', store: 'things', kitchen: 'things', mine: 'things', album: 'album' };
 
-async function open({ width, height, shots, touch = false }) {
-  const browser = await chromium.launch();
+async function open({ width, height, shots, touch = false, args = [] }) {
+  const browser = await chromium.launch({ args });
   // Movement that never ends (the islands bob on the sea) is switched off, so the test can tap things that would otherwise never stand still.
   const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: Number(process.env.DSF || 1), hasTouch: touch, reducedMotion: 'reduce' });
   // The zoo decorates itself on a holiday (more guests, one more note at the start): on such a day its suites see a date some days

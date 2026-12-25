@@ -21,7 +21,8 @@ import { startScreen } from './ui/start';
 import { checkForUpdate } from './ui/update';
 import { welcomeScreen } from './ui/welcome';
 import { withLesson } from './tutor';
-import { askedLog, getVoiceSpeed, isSpeaking, lastPlayed, missingLog, playedLog, spokenLog, stopVoice } from './voice/player';
+import { askedLog, getVoiceSpeed, isSpeaking, lastPlayed, missingLog, playedLog, say, spokenLog, stopVoice } from './voice/player';
+import { ownRows } from './voice/own';
 import { sfxLog } from './sfx';
 import { maybeAutoSnapshot, takeSnapshot } from './backup';
 
@@ -35,6 +36,7 @@ defineRoute('together', { make: async () => (await import('./ui/together')).toge
 defineRoute('parents', { make: async () => (await import('./ui/parents')).parentsScreen(), parent: () => '/profiles' });
 defineRoute('progress', { make: async (args) => (await import('./ui/progress')).progressScreen(args), parent: () => '/parents' });
 defineRoute('report', { make: async (args) => (await import('./ui/reportcard')).reportScreen(args), parent: (args) => `/progress/${args[0] ?? ''}` });
+defineRoute('voice', { make: async () => (await import('./ui/record-voice')).recordVoiceScreen(), parent: () => '/parents' });
 defineRoute('tasks', { make: async () => (await import('./ui/tasks-list')).tasksListScreen(), parent: () => '/parents' });
 defineRoute('timeup', { make: async () => (await import('./ui/timeup')).timeUpScreen(), needsProfile: true, parent: () => '/profiles' });
 defineRoute('start', { make: startScreen, needsProfile: true, parent: () => '/profiles' });
@@ -71,6 +73,8 @@ h0.played = playedLog;
 /** the voice speed in use and what the last clip played was like (recorded and played length) */
 h0.voiceSpeed = getVoiceSpeed;
 h0.voiceLast = lastPlayed;
+h0.say = (key: string) => say(key);
+h0.ownRows = ownRows;
 h0.speaking = isSpeaking;
 h0.audioState = () => audio()?.state ?? 'none';
 h0.sfx = sfxLog;

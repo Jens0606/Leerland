@@ -1,11 +1,13 @@
 // Writes the guide and the checklists for the parent who records the voice:
 //   voice-recordings/README.md, voice-recordings/recording-list.md, voice-recordings/recording-list.html
+// and the list of the app's own recording screen: src/voice/own-list.json
 // Run with: npm run voice:recordings (scripts/recording-list-write.ts); a test checks that the files are up to date.
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { LETTERS, LETTER_INFO, VOWEL_SOUNDS, letterNameClip, letterSoundClip } from '../src/content/letters';
 import { word } from '../src/content/words';
 import { phrasesFor } from '../src/voice/phrases';
 import type { Lang } from '../src/i18n';
+import type { OwnKind, OwnRow } from '../src/voice/own-types';
 
 export interface Row {
   /** what to say */
@@ -15,6 +17,12 @@ export interface Row {
   /** the file name, without the ending */
   file: string;
   group: string;
+  /** what the app's own recording screen needs (src/voice/own-list.json): the kind of phrase, the letter(s), and a word to hear it in */
+  kind: OwnKind;
+  of: string;
+  like?: string;
+  /** the other letters that share this one clip ("sound:k") */
+  also?: string[];
 }
 
 const MARKS: Record<string, string> = {
@@ -36,7 +44,7 @@ const NAMES_SAID: Record<Lang, Record<string, string>> = {
 const VOWEL_HINT: Record<Lang, Record<string, string>> = {
   af: {
     aa: 'as in "maan"', ee: 'as in "meer"', oo: 'as in "boom"', uu: 'as in "muur"', ie: 'as in "nie"', oe: 'as in "boek"', ou: 'as in "ou"',
-    ui: 'as in "huis"', eu: 'as in "leeu" (first part)', ei: 'as in "by"', aai: 'as in "braai"', ooi: 'as in "mooi"', oei: 'as in "koei"', eeu: 'as in "leeu"',
+    ui: 'as in "huis"', eu: 'as in "seun"', ei: 'as in "by"', aai: 'as in "braai"', ooi: 'as in "mooi"', oei: 'as in "koei"', eeu: 'as in "leeu"',
     'ê': 'as in "bê"', 'ë': 'as in "reën" (the part with the dots)', 'ô': 'as in "môre"', 'û': 'as in "brûe"',
   },
   en: {
@@ -45,6 +53,9 @@ const VOWEL_HINT: Record<Lang, Record<string, string>> = {
     ow: 'as in "cow"', oy: 'as in "boy"', ar: 'as in "car"', or: 'as in "fork"', er: 'as in "her"', igh: 'as in "night"',
   },
 };
+
+/** The word of the alphabet picture does not always hold the letter's own sound ("uil" begins with "ui"): then another word shows it. */
+const SOUND_WORD: Record<Lang, Record<string, string>> = { af: { u: 'bus', x: 'taxi' }, en: {} };
 
 const SKIP_WORDS = new Set(['re', 'mi', 'fa', 'so', 'la', 'ti', 'do', 'iso', 'olá', 'cha']);
 
@@ -57,30 +68,62 @@ export function recordingRows(lang: Lang): Row[] {
   const add = (row: Row, clip: string, own: string) => {
     if (seen.has(clip)) return;
     seen.add(clip);
-    const same = (clipOf.get(clip) ?? []).filter((i) => i !== own).map(shared);
-    rows.push(same.length ? { ...row, hint: `${row.hint}; one clip, also used for ${same.join(' and ')}, so say it once` } : row);
+    const also = (clipOf.get(clip) ?? []).filter((i) => i !== own);
+    rows.push(also.length ? { ...row, also, hint: `${row.hint}; one clip, also used for ${also.map(shared).join(' and ')}, so say it once` } : row);
   };
   const shared = (id: string) => {
     const [kind, rest] = id.split(':');
     return kind === 'name' ? `the name of ${rest.toUpperCase()}` : `the sound of ${rest.toUpperCase()}`;
   };
   for (const l of LETTERS) {
-    add({ group: 'Letter names', say: NAMES_SAID[lang][l], hint: `the NAME of the letter ${l.toUpperCase()}`, file: `letter-${l}-name` }, letterNameClip(lang, l), `name:${l}`);
+    add({ group: 'Letter names', say: NAMES_SAID[lang][l], hint: `the NAME of the letter ${l.toUpperCase()}`, file: `letter-${l}-name`, kind: 'name', of: l }, letterNameClip(lang, l), `name:${l}`);
   }
   for (const l of LETTERS) {
-    const ex = word(LETTER_INFO[lang][l].word)[lang];
-    add({ group: 'Letter sounds', say: `${l} (sound)`, hint: `the SOUND of the letter ${l.toUpperCase()}, as at the start of "${ex}"`, file: `sound-${l}` }, letterSoundClip(lang, l), `sound:${l}`);
+    const other = SOUND_WORD[lang][l];
+    const ex = other ?? word(LETTER_INFO[lang][l].word)[lang];
+    add({ group: 'Letter sounds', say: `${l} (sound)`, hint: `the SOUND of the letter ${l.toUpperCase()}, ${other || !ex.toLowerCase().startsWith(l) ? 'as in' : 'as at the start of'} "${ex}"`, file: `sound-${l}`, kind: 'sound', of: l, like: ex }, letterSoundClip(lang, l), `sound:${l}`);
   }
   for (const g of VOWEL_SOUNDS[lang]) {
-    rows.push({ group: 'Vowel and letter-pair sounds', say: g, hint: VOWEL_HINT[lang][g] ?? '', file: `vowel-${slug(g)}` });
+    rows.push({ group: 'Vowel and letter-pair sounds', say: g, hint: VOWEL_HINT[lang][g] ?? '', file: `vowel-${slug(g)}`, kind: 'vowel', of: g, like: /"([^"]+)"/.exec(VOWEL_HINT[lang][g] ?? '')?.[1] });
   }
   const pron = JSON.parse(readFileSync('scripts/pronunciations.json', 'utf8'))[lang].words as Record<string, unknown>;
   const rank = new Map(Object.keys(pron).map((w, i) => [w, i]));
   const spoken = phrasesFor(lang).map((p) => p.key).filter((k) => /^[a-zêëôûîï]{1,4}$/.test(k) && !SKIP_WORDS.has(k) && !VOWEL_SOUNDS[lang].includes(k));
   const words = [...new Set(spoken)].sort((a, b) => (rank.get(a) ?? 1e6) - (rank.get(b) ?? 1e6)).slice(0, 36);
-  for (const w of words) rows.push({ group: 'Short words', say: w, hint: 'the word, said once, clearly', file: slug(w) });
+  for (const w of words) rows.push({ group: 'Short words', say: w, hint: 'the word, said once, clearly', file: slug(w), kind: 'word', of: w });
   return rows;
 }
+
+/** The names a recording of this phrase may have, best first: the same rule as Recordings.find() in scripts/voice_overrides.py (a test compares the two). */
+function fileNames(p: { key: string; id?: string; ids?: string[] }): string[] {
+  const idName = (id: string) => {
+    const [kind, rest] = id.split(':');
+    return kind === 'name' ? `letter-${slug(rest)}-name` : `${slug(kind)}-${slug(rest)}`;
+  };
+  if (p.id) return (p.ids ?? [p.id]).map(idName);
+  const k = p.key.trim().replace(/[.,!?;:]+$/, '').trim();
+  return [...(/^\p{Lu}$/u.test(k) ? [`letter-${slug(k)}-name`] : []), slug(p.key), `vowel-${slug(p.key)}`];
+}
+
+/** The list the app's own recording screen shows, with every clip a recording takes the place of. */
+export function ownList(): Record<Lang, OwnRow[]> {
+  const list = (lang: Lang): OwnRow[] => {
+    const rows = recordingRows(lang);
+    const files = new Set(rows.map((r) => r.file));
+    const keys = new Map<string, string[]>();
+    for (const p of phrasesFor(lang)) {
+      const f = fileNames(p).find((n) => files.has(n));
+      if (f) keys.set(f, [...(keys.get(f) ?? []), p.key]);
+    }
+    return rows.map((r) => ({ file: r.file, kind: r.kind, of: r.of, ...(r.like ? { like: r.like } : {}), ...(r.also ? { also: r.also } : {}), keys: keys.get(r.file) ?? [] }));
+  };
+  return { af: list('af'), en: list('en') };
+}
+
+export const ownListJson = (): string => {
+  const l = ownList();
+  return `{\n${(['af', 'en'] as Lang[]).map((k) => `"${k}": [\n${l[k].map((r) => JSON.stringify(r)).join(',\n')}\n]`).join(',\n')}\n}\n`;
+};
 
 const LANG_NAME: Record<Lang, string> = { af: 'Afrikaans', en: 'English' };
 
@@ -148,6 +191,19 @@ phrase and put it in this folder, the app uses your recording instead of the com
 
 You do not need to record everything. Every phrase you add makes the app better. Start with the letter sounds.
 
+## The easy way: record in the app itself
+
+1. In the app: **Parents' area, Sound and language, Record your own voice**. Tap a letter, tap **Record**, say it once.
+   The app uses it at once on that tablet, also without internet. **Next** goes to the following letter.
+2. Tap **Save the recordings to a file**. You get one file: \`leerland-voice.zip\`.
+3. Open this folder on GitHub (\`voice-recordings\`), press **Add file**, **Upload files**, choose the file and press
+   **Commit changes**. Do not unpack it. An upload starts the build of a new version of the app with your voice in it.
+
+This project is public: anybody can listen to what is uploaded here, and it stays in the history of the project.
+Use the voice of an adult who agrees to that, and only the letters and words of the list.
+
+The rest of this page is for recordings made with another recorder.
+
 (The computer no longer says the lone vowels a, o, u, oo, ui and ô on their own: it says them inside a short word,
 "hat", and the vowel is cut out, which keeps them from drifting into "uh" or "oo". The held sounds m, n, l, r, z, w
 are checked for a hum. A real recording is still better than any of this.)
@@ -208,6 +264,8 @@ ${(['af', 'en'] as Lang[]).map((lang) => `\n### ${LANG_NAME[lang]}: put these fi
 - A recording is found by its file name (above) or through \`voice-recordings/index.json\`:
   \`{ "af": { "kat": "my-recording-1.m4a", "sound:a": "x.wav" }, "en": { } }\` (keys are the phrase as the app says it,
   or \`sound:a\`, \`name:a\`, \`vowel:aa\`; the file is looked for inside the language folder).
+- A \`.zip\` in this folder that was saved by the app holds \`af/<name>.wav\` and \`en/<name>.wav\`. When two of them have the
+  same phrase the newest recording is used, and a loose file in the language folder goes before a zip.
 - The build (scripts/make-voice.py) makes each recording like the other clips: one channel, the quiet cut off, the same loudness,
   MP3. This needs ffmpeg (it is on the GitHub runners). Without ffmpeg only .mp3 files can be used.
 - When a recording is added, replaced or removed, only the voice pack that holds the phrase is made again.
@@ -220,4 +278,5 @@ export function writeAll(): void {
   writeFileSync('voice-recordings/README.md', readme());
   writeFileSync('voice-recordings/recording-list.md', listMarkdown());
   writeFileSync('voice-recordings/recording-list.html', listHtml());
+  writeFileSync('src/voice/own-list.json', ownListJson());
 }
