@@ -5,6 +5,7 @@
 import { guestOf, party, pickKind, type Member } from './guests';
 import { BONUS_FEE_CAP, BONUS_GUESTS, BONUS_TIP, bonusPending, dayNumber } from './bonus';
 import { ENTRANCE, unkey, type Layout } from './layout';
+import { comeBy, resetArrivals } from './arrivals';
 import { isNocturnal, phaseOf, sendHome, shutAt, openAt, ticketOf, type Phase } from './hours';
 import type { Analysis } from './sim';
 import { speciesOf } from './data';
@@ -109,7 +110,6 @@ interface Rt {
   eggs: Egg[];
   eggDay: number;
   announced: number;
-  bus: number;
   trip: Trip | null;
   phase: Phase | null;
   clock: number;
@@ -118,20 +118,18 @@ interface Rt {
 const rts = new WeakMap<Zoo, Rt>();
 const rt = (zoo: Zoo): Rt => {
   let r = rts.get(zoo);
-  if (!r) { r = { bonus: null, eggs: [], eggDay: 0, announced: 0, bus: -1, trip: null, phase: null, clock: 0, eggId: 1 }; rts.set(zoo, r); }
+  if (!r) { r = { bonus: null, eggs: [], eggDay: 0, announced: 0, trip: null, phase: null, clock: 0, eggId: 1 }; rts.set(zoo, r); }
   return r;
 };
 const stamp = (zoo: Zoo): number => zoo.day * 1440 + zoo.minute;
 
 export const eggsOf = (zoo: Zoo): readonly Egg[] => rt(zoo).eggs;
-/** The school bus stands at the gate until this time (a stamp of day and minute), or -1. */
-export const busUntil = (zoo: Zoo): number => rt(zoo).bus;
-export const nowStamp = stamp;
 export const tripOn = (zoo: Zoo): boolean => Boolean(rt(zoo).trip);
 export const isTripGuest = (zoo: Zoo, v: ZooVisitor): boolean => Boolean(rt(zoo).trip?.ids.has(v.id));
 /** Forget what ran (a zoo replaced by a saved one). */
 export function resetEvents(zoo: Zoo): void {
   rts.delete(zoo);
+  resetArrivals(zoo);
 }
 
 type Rnd = () => number;
@@ -270,7 +268,7 @@ export function startTrip(zoo: Zoo, an: Analysis, rnd: Rnd, ev: FbEv[], force = 
   zoo.extra.ev.trip = zoo.day;
   r.trip = { ids, kids: ids.size - 1, moods: new Map(), facts: 0, seen: new Set(), bornAt: stamp(zoo) };
   tripStart(zoo, an, ids.size - 1);
-  r.bus = stamp(zoo) + 80;
+  comeBy(zoo, zoo.visitors.filter((v) => ids.has(v.id)), 'school');
   ev.push({ type: 'trip', phase: 'arrive', kids: ids.size - 1 });
   return ids.size;
 }
@@ -360,7 +358,7 @@ export function startBonus(zoo: Zoo, an: Analysis, rnd: Rnd, ev: FbEv[], force =
   if (today) zoo.extra.bonusKey = today;
   zoo.extra.stats.bonusDays++;
   r.bonus = { ids, moods: new Map() };
-  r.bus = Math.max(r.bus, stamp(zoo) + 80);
+  comeBy(zoo, zoo.visitors.filter((v) => ids.has(v.id)), 'coach');
   ev.push({ type: 'bonus', phase: 'start', guests: ids.size });
   return ids.size;
 }

@@ -1,29 +1,33 @@
 // Only pictures: what the events and the new staff add to the picture of the zoo. Holiday decorations (lights and a
-// tree at Christmas, flags and braai smoke on Heritage Day, balloons and fireworks at New Year), Easter eggs, the school
-// bus, the patient of the conservation centre, the speech bubbles of guests and the guide, and the fireworks sky.
+// tree at Christmas, flags and braai smoke on Heritage Day, balloons and fireworks at New Year), Easter eggs, the vehicles
+// that bring the guests, the patient of the conservation centre, the speech bubbles of guests and the guide, and the fireworks sky.
 // render.ts calls the three functions at its three places; nothing here changes the zoo.
 import { upright } from './flip';
 import { toIso } from '../farm/iso';
 import { personHeight, fromGuest, drawBubble, type BubbleIcon } from './artapi';
 import { openRequests } from './b4-guests';
 import type { ReqKind } from './b4-rt';
-import { drawBus, drawEgg, drawFlag, drawLights, drawXmasTree } from './art/extra';
+import { drawEgg, drawFlag, drawLights, drawXmasTree } from './art/extra';
 import { ITEM } from './catalogue';
 import { speciesOf } from './data';
-import { busUntil, eggsOf, nowStamp } from './events';
+import { stepArrivals, vehiclesNow, walkersNow } from './arrivals';
+import { eggsOf } from './events';
+import { forecourtThings, stampVehicle } from './forecourt';
 import { ENTRANCE } from './layout';
 import { rotPoint } from './turn';
 import { realOf } from './turn-zoo';
 import type { Scene } from './render';
 import { CENTRE } from './rescue';
 import { nameInSentence, sayingOf, sentenceText } from './talk';
-import type { Species } from './types';
+import type { Species, VisitorLook } from './types';
 
 export interface Drawable { d: number; f: () => void }
 interface View { x0: number; y0: number; x1: number; y1: number }
 export interface Helpers {
   /** draws an animal standing at a picture position */
   animal: (sp: Species, x: number, y: number, t: number, asleep: boolean) => void;
+  /** draws a guest who walks at a picture position */
+  person: (id: number, look: VisitorLook, x: number, y: number, t: number, left: boolean) => void;
 }
 
 /** How big people are drawn (PEOPLE_SCALE of render.ts). */
@@ -107,8 +111,18 @@ export function extraDrawables(g: CanvasRenderingContext2D, s: Scene, v: View, h
     if (!seenR(e.x, e.y)) continue;
     out.push({ d: dR(e.x, e.y), f: () => { const c = isoR(e.x, e.y); drawEgg(g, c.x, c.y, e.col, 1.15, s.t); } });
   }
-  // the school bus
-  if (busUntil(rz) > nowStamp(rz)) out.push({ d: dR(gate.x + 3.6, gate.y + 1.6), f: () => { const c = isoR(gate.x + 3.6, gate.y + 1.6); drawBus(g, c.x, c.y, 0.9, false, s.t); } });
+  // the vehicles on the road and in the bays, and the guests on their way between them and the gate
+  stepArrivals(rz, s.t);
+  if (!s.far) for (const f of forecourtThings(g, rz, K)) if (seenR(f.x, f.y)) out.push({ d: dR(f.x, f.y), f: f.f });
+  for (const c of vehiclesNow(rz)) {
+    if (!seenR(c.x, c.y)) continue;
+    out.push({ d: dR(c.x, c.y) + 0.1, f: () => { const p = isoR(c.x, c.y); stampVehicle(g, c, c.angle + (K * Math.PI) / 2, p.x, p.y); } });
+  }
+  for (const w of walkersNow(rz)) {
+    if (!seenR(w.x, w.y)) continue;
+    const p = isoR(w.x, w.y);
+    out.push({ d: dR(w.x, w.y), f: () => h.person(w.id, w.look, p.x, p.y, s.t, K === 0 ? w.left : K === 2 ? !w.left : false) });
+  }
   // the patient of the conservation centre rests in its pen
   const p = zoo.extra.patient;
   const sp = p ? speciesOf(p.sp) : undefined;

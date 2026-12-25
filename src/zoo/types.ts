@@ -133,7 +133,13 @@ export type Plan =
   | { type: 'leave' }
   | { type: 'wander' };
 
+/** The vehicle a party came with (see arrivals.ts): not saved. */
+export interface Ride { id: number; kind: 'car' | 'bakkie' | 'minibus' | 'coach' | 'school' | 'walk'; col: number }
+
 export interface ZooVisitor {
+  /** how the guest came, and the seconds left until they reach the gate (still in the vehicle, or walking from it) */
+  ride?: Ride;
+  come?: number;
   id: number;
   look: VisitorLook;
   x: number;

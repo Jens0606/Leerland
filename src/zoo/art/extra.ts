@@ -1,8 +1,8 @@
 // More art for the zoo: two buildings (the Night Zoo lantern trail and the animal hospital and conservation centre),
 // the new staff (security guard, photographer and a mascot in an animal costume, drawn on the people of people.ts),
-// and the small things of events (a school bus, a Christmas tree, a flag, an Easter egg). Same angled view and the
+// and the small things of events (a Christmas tree, a flag, an Easter egg). Same angled view and the
 // same conventions as the rest of the art: buildings have the top corner of their footprint at the origin; people,
-// the bus and the tree stand with their feet at the origin.
+// and the tree stand with their feet at the origin.
 import { upright } from '../flip';
 import type { BuildingDef } from './buildings';
 import { type Ctx, type Pt, P, ball, blob, box, colours, gable, oval, placed, poly, shade, shadow, stroke } from './kit';
@@ -203,30 +203,6 @@ export function drawEgg(ctx: Ctx, x: number, y: number, col: number, scale = 1, 
     stroke(ctx, [[-4, -6.4 - hop], [-2, -5 - hop], [0, -6.4 - hop], [2, -5 - hop], [4, -6.4 - hop]], shade(c, 0.7), 1);
     ball(ctx, -1.2, -9.4 - hop, 0.8, '#ffffff', 0);
     ball(ctx, 1.6, -3.2 - hop, 0.8, '#ffffff', 0);
-  });
-}
-
-/** A school bus (yellow, seen from the side) with its feet on the ground at (x, y). */
-export function drawBus(ctx: Ctx, x: number, y: number, scale = 1, flip = false, t = 0): void {
-  placed(ctx, x, y, scale, flip, () => {
-    ctx.fillStyle = 'rgba(20,30,10,0.28)';
-    ctx.beginPath();
-    ctx.ellipse(0, 1, 38, 6, 0, 0, Math.PI * 2);
-    ctx.fill();
-    blob(ctx, [[-34, -4], [-34, -26], [-30, -30], [26, -30], [34, -24], [35, -8], [32, -4]], '#f2b82a', 'rgba(60,40,10,0.6)');
-    stroke(ctx, [[-34, -12], [34, -12]], '#2a2a30', 1.2);
-    for (let i = 0; i < 5; i++) poly(ctx, [[-30 + i * 11, -26], [-21 + i * 11, -26], [-21 + i * 11, -16], [-30 + i * 11, -16]], '#bfe6f5', 'rgba(60,40,10,0.6)');
-    poly(ctx, [[26, -26], [32, -22], [33, -16], [26, -16]], '#bfe6f5', 'rgba(60,40,10,0.6)');
-    for (const wx of [-20, 18]) { ball(ctx, wx, -3, 5.4, '#2a2a30', 0); ball(ctx, wx, -3, 2.4, '#c8c8cc', 0); }
-    ctx.font = 'bold 7px sans-serif';
-    ctx.fillStyle = '#2a2a30';
-    ctx.textAlign = 'center';
-    ctx.save();
-    upright(ctx, 0);
-    ctx.fillText('SCHOOL', 0, -8);
-    ctx.restore();
-    ctx.textAlign = 'left';
-    ball(ctx, 33, -9, 1.6, Math.sin(t * 6) > 0 ? '#fff6c0' : '#e8c070', 0);
   });
 }
 

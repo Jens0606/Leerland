@@ -15,6 +15,8 @@ import {
   type AnimalLook, type BubbleIcon, type PersonPose, type StaffRole, type VisitorLook as ArtLook,
 } from './artapi';
 import { wallLook } from './b6a-tiles';
+import { onForecourt } from './arrivals';
+import { drawForecourt } from './forecourt';
 import { drawBadge, gateStyleOf, pathArtOf, tintDecor, tintPath } from './brand-draw';
 import { logoHex, themeOf } from './brand';
 import { FENCE, ITEM, sizeOf, type Item, type Plan } from './catalogue';
@@ -666,6 +668,7 @@ export function renderZoo(g: CanvasRenderingContext2D, s: Scene, dpr: number): v
     },
     penAt: (x, y) => x >= L.minX && y >= L.minY && x < L.minX + L.w && y < L.minY + L.h && L.grounds[(y - L.minY) * L.w + (x - L.minX)] === 1,
   }, { px: { x0: cam.x - size.w / (2 * cam.zoom) - 8, y0: cam.y - size.h / (2 * cam.zoom) - 8, x1: cam.x + size.w / (2 * cam.zoom) + 8, y1: cam.y + size.h / (2 * cam.zoom) + 8 }, land: lb, t: s.t, far, zoom: cam.zoom, water: (x, y, art) => waterLive(g, x, y, art, s.t) });
+  drawForecourt(g, s.real ?? zoo, turnK, far);
   prof('ground');
   windNow = windOf(s.weather);
   const wctx = { zoo, L, v, isOwned, skip: tks.floor, t: s.t, weather: s.weather ?? 'sun', season: seasonOf(zoo.day), far };
@@ -714,7 +717,7 @@ export function renderZoo(g: CanvasRenderingContext2D, s: Scene, dpr: number): v
   {
     const px = { x0: cam.x - size.w / (2 * cam.zoom), y0: cam.y - size.h / (2 * cam.zoom), x1: cam.x + size.w / (2 * cam.zoom), y1: cam.y + size.h / (2 * cam.zoom) };
     const skip = new Set<number>(tks.byEx.keys());
-    for (const d of sceneryPieces(g, { zoo, L, px, v, sun, far, land: lb, isOwned, skip, zoom: cam.zoom })) drawn.push(d);
+    for (const d of sceneryPieces(g, { zoo, L, px, v, sun, far, land: lb, isOwned, skip, zoom: cam.zoom, road: (x, y) => { const q = unrotPoint(turnK, x, y); return onForecourt(s.real ?? zoo, q.x, q.y); } })) drawn.push(d);
   }
   prof('scenery');
   // litter
@@ -866,7 +869,7 @@ export function renderZoo(g: CanvasRenderingContext2D, s: Scene, dpr: number): v
   // guests (a crowd of more than 90 on the screen: the rest are little dots, so that a full zoo stays quick)
   let shown = 0;
   for (const p of zoo.visitors) {
-    if (p.x < v.x0 || p.x > v.x1 || p.y < v.y0 || p.y > v.y1) continue;
+    if (p.come || p.x < v.x0 || p.x > v.x1 || p.y < v.y0 || p.y > v.y1) continue; // (still outside the gate: drawn with the vehicles)
     const o = off.get(-p.id);
     const wx = p.x + (o?.ox ?? 0);
     const wy = p.y + (o?.oy ?? 0);
@@ -887,7 +890,14 @@ export function renderZoo(g: CanvasRenderingContext2D, s: Scene, dpr: number): v
     } });
   }
   // the holiday decorations, Easter eggs, the school bus and the patient of the conservation centre
-  for (const d of extraDrawables(g, s, v, { animal: (sp, x, y, t, asleep) => drawAnimalCached(g, sp, asleep ? 'sleep' : 'idle', t, x, y, 1, false, false, 1.5, 0) })) drawn.push(d);
+  for (const d of extraDrawables(g, s, v, {
+    animal: (sp, x, y, t, asleep) => drawAnimalCached(g, sp, asleep ? 'sleep' : 'idle', t, x, y, 1, false, false, 1.5, 0),
+    person: (id, l, x, y, t, left) => {
+      const look = artLook(id, l);
+      if (!far && blobs++ < 90) blobShadow(g, x, y, 7.5, personHeight(look) * PEOPLE_SCALE, sun);
+      drawPersonCached(g, `v${id}`, 'walk', t + id * 0.31, 'happy', undefined, x, y, left, res, look.child ? 2 : look.elder ? 1 : 0, personHeight(look), (gg, tt) => drawVisitor(gg, look, { pose: 'walk', t: tt, face: 'happy' }, 0, 0, 1, false));
+    },
+  })) drawn.push(d);
   for (const m of zoo.staff) {
     if (m.off || m.x < v.x0 || m.x > v.x1 || m.y < v.y0 || m.y > v.y1) continue;
     const c = toIso(m.x, m.y);

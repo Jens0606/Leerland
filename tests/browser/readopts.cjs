@@ -157,8 +157,10 @@ const section = (name) => console.log(`- ${name}`);
     // (some questions of a course are "tap the part": wrong answer, on to the next, until one has options)
     for (let i = 0; i < 12; i++) {
       await page.waitForFunction(() => window.__leerland.q && document.querySelector('.q-answers .option, .q-answers .deep-dot'), undefined, { timeout: 15000 });
-      if ((await page.locator('.q-answers .option').count()) > 0) break;
-      await page.locator('.q-answers .deep-dot').first().click();
+      const choices = (await page.locator('.q-answers .option').count()) > 0;
+      // (a question that names its own answer is not read: see the section on giving the answer away)
+      if (choices && (await page.waitForSelector('.option.has-read', { timeout: 4000 }).then(() => true, () => false))) break;
+      await page.locator(choices ? '.q-answers .option' : '.q-answers .deep-dot').first().click();
       await page.waitForSelector('[data-action="note-next"]', { timeout: 15000 });
       await page.evaluate(() => { window.__seq = []; });
       await page.locator('[data-action="note-next"]').click();

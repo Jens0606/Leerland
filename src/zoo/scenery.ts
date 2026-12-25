@@ -311,7 +311,7 @@ function stampProp(g: G, p: Prop, c: { x: number; y: number }, wildSc = false): 
 const onScreen = (c: { x: number; y: number }, px: View, pad = 90): boolean => c.x > px.x0 - pad && c.x < px.x1 + pad && c.y > px.y0 - pad * 0.7 && c.y < px.y1 + pad * 2;
 
 /** All the scenery pieces to draw this frame, to be sorted in with the rest by `d`. */
-export function sceneryPieces(g: G, o: { zoo: Zoo; L: Layout; px: View; v: View; sun: Sun; far: boolean; land: { x0: number; y0: number; x1: number; y1: number }; isOwned: (x: number, y: number) => boolean; skip: Set<number>; zoom: number }): Piece[] {
+export function sceneryPieces(g: G, o: { zoo: Zoo; L: Layout; px: View; v: View; sun: Sun; far: boolean; land: { x0: number; y0: number; x1: number; y1: number }; isOwned: (x: number, y: number) => boolean; skip: Set<number>; zoom: number; /** the road outside the gate: nothing grows on it */ road?: (x: number, y: number) => boolean }): Piece[] {
   const out: Piece[] = [];
   const { px, sun, far } = o;
   // hills first, then the rest
@@ -359,7 +359,7 @@ export function sceneryPieces(g: G, o: { zoo: Zoo; L: Layout; px: View; v: View;
       }
       for (const p of list) {
         const c = toIso(p.x, p.y);
-        if (!onScreen(c, px)) continue;
+        if (!onScreen(c, px) || o.road?.(p.x, p.y)) continue;
         out.push({ d: p.x + p.y, f: () => stampProp(g, p, c, true) });
       }
     }

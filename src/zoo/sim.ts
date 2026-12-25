@@ -32,6 +32,8 @@ import { rt as b4rt, type B4Ev } from './b4-rt';
 import { GATE, bankFor, payIn } from './b7a-tills';
 import { happyDelta } from './b7a-care';
 import { stepB7a } from './b7a';
+import { comeBy, vehicleFor } from './arrivals';
+import { brand } from './b4-rt';
 import { awayAtTraining, careBonus, giveXp, patrolGoal, rangerNear, safetyNow, speedMult, stepPatrol, sweepRadius, trainingDay, workMult } from './b4-staff';
 
 /** Seconds a game day lasts while the zoo is open on the screen. */
@@ -499,6 +501,8 @@ function lookAt(zoo: Zoo, L: Layout, v: ZooVisitor, exId: number): void {
 }
 
 function updateVisitor(zoo: Zoo, L: Layout, v: ZooVisitor, dt: number, gm: number, used: Map<number, number>, grid: Map<number, number>, ev: Ev[]): boolean {
+  // still on the way from the road to the gate (arrivals.ts)
+  if (v.come) { v.come = v.come > dt ? v.come - dt : undefined; return false; }
   v.stayed += gm;
   v.hunger = clamp(v.hunger + RATE.hunger * gm);
   v.thirst = clamp(v.thirst + RATE.thirst * gm);
@@ -942,7 +946,8 @@ export function nextShow(zoo: Zoo): number | null {
   return SHOW_TIMES.find((t) => t > zoo.minute) ?? SHOW_TIMES[0] + 1440;
 }
 
-function admit(zoo: Zoo, an: Analysis, members: ZooVisitor[], ev: Ev[], bus?: Set<number>): number {
+/** Lets a party in (as many as there is room for, and as can pay). Those who came through are added to `inn`, for the vehicle they came with. */
+function admit(zoo: Zoo, an: Analysis, members: ZooVisitor[], ev: Ev[], bus?: Set<number>, inn: ZooVisitor[] = []): number {
   let k = 0;
   let n = 0;
   for (const v of members) {
@@ -965,6 +970,7 @@ function admit(zoo: Zoo, an: Analysis, members: ZooVisitor[], ev: Ev[], bus?: Se
     zoo.stats.guestsTotal++;
     if (fee > 0) ev.push({ type: 'money', x: ENTRANCE.x + 0.5, y: ENTRANCE.y + 0.5, n: fee });
     zoo.visitors.push(v);
+    inn.push(v);
     bus?.add(v.id);
     n++;
   }
@@ -999,7 +1005,9 @@ function stepShow(zoo: Zoo, L: Layout, an: Analysis, gm: number, ev: Ev[]): void
     // a bus of extra guests comes for the show (the better the cast, the bigger the bus)
     const want = Math.min(14, 2 + 3 * Math.min(4, an.cast.length));
     let got = 0;
-    for (let tries = 0; tries < 6 && got < want; tries++) got += admit(zoo, an, newParty(zoo), ev, run.bus);
+    const inn: ZooVisitor[] = [];
+    for (let tries = 0; tries < 6 && got < want; tries++) got += admit(zoo, an, newParty(zoo), ev, run.bus, inn);
+    comeBy(zoo, inn, inn.length >= 5 ? 'coach' : 'minibus');
     // and the guests who are in the zoo and free look up
     for (const v of zoo.visitors) {
       if (v.plan.type === 'leave' || (v.plan.type === 'item' && v.using) || run.bus.has(v.id)) continue;
@@ -1067,8 +1075,13 @@ function tick(zoo: Zoo, dt: number, ev: Ev[]): void {
     while ((arrive.get(zoo) ?? 0) >= 1) {
       // a whole party comes through the gate (every member counts as a guest, so the numbers per day do not change)
       const members = newParty(zoo);
+      const kind = members[0].kind;
+      // a zoo that is known (two stars) is visited by tours too: a coach full of guests, who then are the guests of the next while
+      if (kind !== 'school' && zoo.stars >= 2 && an.facts.capacity - zoo.visitors.length >= 14 && brand(zoo) < 0.05) for (let i = 0; i < 4 && members.length < 10; i++) members.push(...newParty(zoo, i % 2 ? 'couple' : 'tourist'));
       arrive.set(zoo, (arrive.get(zoo) ?? 0) - members.length);
-      admit(zoo, an, members, ev);
+      const inn: ZooVisitor[] = [];
+      admit(zoo, an, members, ev, undefined, inn);
+      comeBy(zoo, inn, vehicleFor(kind, inn.length, brand(zoo)));
     }
   }
   stepShow(zoo, L, an, gm, ev);
