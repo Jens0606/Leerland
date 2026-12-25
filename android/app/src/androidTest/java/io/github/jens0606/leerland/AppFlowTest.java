@@ -1180,6 +1180,65 @@ public class AppFlowTest {
     }
 
     /** Opens the parents' area from the screen that is showing (the PIN is asked for when it is locked). */
+    /**
+     * The parent's own voice: Android lets the web view have the microphone (this tablet has none that hears
+     * anything, so the answer is "nothing heard", and never "not allowed"), and the file with the recordings
+     * comes out of the "save as" screen whole, also when it is bigger than Android lets an app keep in a call.
+     */
+    private void ownVoice() throws Exception {
+        Instrumentation inst = InstrumentationRegistry.getInstrumentation();
+        android.content.Context app = inst.getTargetContext();
+        inst.getUiAutomation().grantRuntimePermission(app.getPackageName(), android.Manifest.permission.RECORD_AUDIO);
+        eval("window.__kept=0;var n=1500000,b=new ArrayBuffer(44+n),v=new DataView(b);"
+            + "function t(o,s){for(var i=0;i<4;i++)v.setUint8(o+i,s.charCodeAt(i))}"
+            + "t(0,'RIFF');v.setUint32(4,36+n,true);t(8,'WAVE');t(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);"
+            + "v.setUint32(24,22050,true);v.setUint32(28,44100,true);v.setUint16(32,2,true);v.setUint16(34,16,true);t(36,'data');v.setUint32(40,n,true);"
+            + "for(var i=0;i<n;i+=2)v.setInt16(44+i,(i*7)%2000,true);"
+            + "L.keepOwn('af','sound-m',b).then(function(){window.__kept=1},function(e){window.__kept='ERR '+e});return 1;");
+        assertEquals("a recording is kept", "1", waitFor("the recording to be kept", "window.__kept", 20_000));
+        openParents();
+        tap(".parents-tabs [data-tab=\"sound\"]");
+        tap("[data-action=\"own-voice\"]");
+        waitScreen("voice");
+        waitFor("the recording on its tile", "document.querySelector('.own-tile.has[data-file=\"sound-m\"]')", 20_000);
+
+        tap(".own-tile[data-file=\"sound-b\"]");
+        tap("[data-action=\"own-record\"]");
+        String heard = waitFor("the recorder to answer", "document.querySelector('.own-line').dataset.result", 40_000);
+        log("own voice: the microphone said " + heard);
+        assertNotEquals("the app may use the microphone", "denied", heard);
+        tap(".own-close");
+
+        java.io.File to = new java.io.File(app.getCacheDir(), "chosen.zip");
+        android.content.IntentFilter saveAs = new android.content.IntentFilter(android.content.Intent.ACTION_CREATE_DOCUMENT);
+        saveAs.addCategory(android.content.Intent.CATEGORY_OPENABLE);
+        saveAs.addDataType("application/zip");
+        Instrumentation.ActivityMonitor chosen = inst.addMonitor(saveAs,
+            new Instrumentation.ActivityResult(Activity.RESULT_OK, new android.content.Intent().setData(android.net.Uri.fromFile(to))), true);
+        try {
+            tap(".own-save");
+            waitFor("the file to be saved", "document.querySelector('.own-voice .data-status').textContent", 30_000);
+            assertEquals("the save-as screen was asked for once", 1, chosen.getHits());
+        } finally {
+            inst.removeMonitor(chosen);
+        }
+        try (java.util.zip.ZipFile zip = new java.util.zip.ZipFile(to)) {
+            java.util.zip.ZipEntry clip = zip.getEntry("af/sound-m.wav");
+            assertNotNull("the recording is in the file", clip);
+            java.util.zip.CheckedInputStream in = new java.util.zip.CheckedInputStream(zip.getInputStream(clip), new java.util.zip.CRC32());
+            byte[] part = new byte[65536];
+            long size = 0;
+            for (int n = in.read(part); n > 0; n = in.read(part)) size += n;
+            assertEquals("all of it", 1500044, size);
+            assertEquals("and undamaged", clip.getCrc(), in.getChecksum().getValue());
+        }
+        assertFalse("nothing is left behind", new java.io.File(app.getCacheDir(), "to-save.bin").exists());
+        to.delete();
+        log("own voice: the file of " + 1500044 + " bytes of sound was saved whole");
+        eval("['sound-m','sound-b'].forEach(function(f){L.dropOwn('af',f)});location.hash='#/map';return 1;");
+        waitScreen("map");
+    }
+
     private void openParents() throws Exception {
         tap(".parents-btn");
         waitFor("the PIN pad or the parents' area", "document.querySelector('.pin-dialog .pad:not(.off)') || document.getElementById('app').dataset.screen==='parents'", 30_000);
@@ -1284,6 +1343,7 @@ public class AppFlowTest {
                 tap(".topbar .back");
                 waitScreen("map");
                 assertEquals("it plays again", "map", get("L.music().tune"));
+                ownVoice();
                 assertNull("no clip was missing: " + get("L.missing.join(' | ')"), get("L.missing.length?L.missing.join(' | '):null"));
             } finally {
                 hush();

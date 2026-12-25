@@ -183,6 +183,7 @@ export async function recordVoiceScreen(): Promise<Screen> {
           line.textContent = ui('ownFailed'); // (no room on the tablet)
         }
       } else line.textContent = got.why === 'stopped' ? '' : ui(PROBLEM[got.why]);
+      line.dataset.result = got.ok ? 'ok' : got.why;
       show();
     }
     rec.addEventListener('click', () => void onRecord());

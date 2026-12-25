@@ -22,7 +22,7 @@ import { checkForUpdate } from './ui/update';
 import { welcomeScreen } from './ui/welcome';
 import { withLesson } from './tutor';
 import { askedLog, getVoiceSpeed, isSpeaking, lastPlayed, missingLog, playedLog, say, spokenLog, stopVoice } from './voice/player';
-import { ownRows } from './voice/own';
+import { dropOwn, keepOwn, ownRows } from './voice/own';
 import { sfxLog } from './sfx';
 import { maybeAutoSnapshot, takeSnapshot } from './backup';
 
@@ -75,6 +75,8 @@ h0.voiceSpeed = getVoiceSpeed;
 h0.voiceLast = lastPlayed;
 h0.say = (key: string) => say(key);
 h0.ownRows = ownRows;
+h0.keepOwn = keepOwn;
+h0.dropOwn = dropOwn;
 h0.speaking = isSpeaking;
 h0.audioState = () => audio()?.state ?? 'none';
 h0.sfx = sfxLog;

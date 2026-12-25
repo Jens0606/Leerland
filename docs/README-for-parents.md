@@ -52,7 +52,9 @@ Tap **Parents** and enter your **PIN**. Here you can:
 
 Everything the app says is spoken. The voice was made in advance by a computer speech engine (Piper) and is packed into the app as sound clips, so it works offline and does not depend on the tablet. It is a computer voice and sometimes makes a mistake; if you hear a wrong word or sound, note which one, because each clip can be corrected.
 
-- The **letter sounds** ("b" as in "bed", not "bee") are the most important clips to get right. A computer voice cannot always say a single letter sound well, so the plan is that a person records the letters (see the list below).
+- The **letter sounds** ("b" as in "bed", not "bee") are the most important clips to get right. A computer voice cannot always say a single letter sound well, so you can record them yourself, in the app.
+- **Your own voice.** Parents' area, **Sound and language**, **Record your own voice**. Tap a letter, a sound or a short word, tap Record and say it. The recording stops by itself, is played back, and is used in the whole app from then on, also without internet. Record only what sounds wrong. The recordings stay on that tablet until you save them.
+- **Keeping your recordings.** On the same screen, **Save the recordings to a file** makes one file, `leerland-voice.zip`. Upload it to the folder `voice-recordings` of the project on GitHub (the screen has a button that leads there). A new version of the app is then built by itself, with your voice in it for every tablet. **The project on GitHub is public: anybody can listen to a recording that is uploaded there.** So let a grown-up make the recordings, not a child.
 - The website (GitHub Pages) has the main voice in both languages (the games, menus and tutors). The voices of every lesson and every Bible story are about 1 GB together, too much for the website, so the **website leaves those out** (the app then simply does not speak them, and carries on). **The Android app has all the voice.** Use the app on the tablet; the website is a spare.
 
 ## How to update the app
@@ -71,7 +73,7 @@ These things cannot be finished by the computer. Roughly in order of importance.
 
 1. **Proofread the Afrikaans and the isiZulu.** The texts were written by a computer and need a first-language speaker to read them: spelling, natural wording, and (for isiZulu) correct grammar and tone. Wrong text in a children's app is worse than no text.
 2. **A teacher should check the lessons.** Facts, how hard each lesson is for its age, and whether the curriculum codes (CAPS grade, term and topic) are right. Especially South African history and geography, the maths questions and the offline-task rubrics.
-3. **Record the letters.** The voice recordings of the letter sounds (and the first words of the reading games) should be made by a person, not the speech engine. About 26 letters in each language.
+3. **Record the letters.** The voice recordings of the letter sounds (and the first words of the reading games) can be made by a person: see "Your own voice" above. Start with the letters that sound wrong.
 4. **Check the voice**: listen to a sample of the clips in both languages (numbers, names of places, Afrikaans words with English names) and report wrong ones.
 5. **The GitHub Pages setting.** In the project on GitHub: **Settings, Pages, Source: "GitHub Actions"**. Without it the website is not published. The website size limit is about 1 GB: that is why the website build leaves out the lesson and Bible voice (`LEERLAND_WEB_LITE` in `.github/workflows/deploy.yml`).
 6. **Try it with a real child** on the real tablet, with the stand-in voice replaced by the real voice, and write down where the child gets stuck or bored.
