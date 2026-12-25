@@ -26,13 +26,14 @@ import { dietBonus, refillTroughs, stepTroughs, troughLow } from './feeding';
 import { toyJoy } from './toys';
 import { SHOP_ID, TRAIN_ID, noteRide, safariLevel, safariShare, safariWorth, salesTotal, shopVisit, stepTour, stepWard, trainFee, zoneReport, type B5Ev } from './b5';
 import { healMult } from './b5-hosp';
-import { binNear, dropLitter as dropLitterB4, isPetCorner, litterMood, stepPet, stepRequests, tryPet } from './b4-guests';
+import { binNear, crowdLitter, dropLitter as dropLitterB4, isPetCorner, litterMood, stepPet, stepRequests, tryPet } from './b4-guests';
 import { likeBonus } from './b4-likes';
 import { rt as b4rt, type B4Ev } from './b4-rt';
 import { GATE, bankFor, payIn } from './b7a-tills';
 import { happyDelta } from './b7a-care';
 import { stepB7a } from './b7a';
 import { comeBy, vehicleFor } from './arrivals';
+import { GUESTS_PER_CLEANER, SPEC_HAPPY, SPEC_TIME, effectMult, goodShare, goodShop, goodWith, guestMult, hasSpec, jobMult, restMult, skillOf, walkMult } from './traits';
 import { brand } from './b4-rt';
 import { awayAtTraining, careBonus, giveXp, patrolGoal, rangerNear, safetyNow, speedMult, stepPatrol, sweepRadius, trainingDay, workMult } from './b4-staff';
 
@@ -367,6 +368,13 @@ function decide(zoo: Zoo, L: Layout, v: ZooVisitor, used: Map<number, number>): 
   }
 }
 
+/** A shop assistant beside the counter serves the guests quicker. */
+function serveMult(zoo: Zoo, item: { x: number; y: number }, tag: Item['tag']): number {
+  if (zoo.strike) return 1;
+  const help = zoo.staff.find((s) => s.kind === 'attendant' && Math.hypot(s.x - item.x, s.y - item.y) < 4);
+  return help ? 0.7 * jobMult(help) * (goodShop(help, tag) ? 0.8 : 1) : 1;
+}
+
 /** A guest has finished at a thing: pay, and feel better. */
 function useItem(zoo: Zoo, v: ZooVisitor, itemId: number, ev: Ev[]): void {
   const item = zoo.items.find((i) => i.id === itemId);
@@ -414,7 +422,7 @@ function useItem(zoo: Zoo, v: ZooVisitor, itemId: number, ev: Ev[]): void {
   if (fx.thirst) v.thirst = clamp(v.thirst + fx.thirst);
   if (fx.bladder) v.bladder = clamp(v.bladder + fx.bladder);
   if (fx.energy) v.energy = clamp(v.energy + fx.energy);
-  if (fx.happy) v.happy = clamp(v.happy + fx.happy * bst.happy * (attended ? 1.25 : 1));
+  if (fx.happy) v.happy = clamp(v.happy + fx.happy * bst.happy * (helper ? 1 + 0.25 * effectMult(helper) * (goodShop(helper, def.tag) ? 2 : 1) : 1));
   if (def.tag === 'atm') {
     v.money += 40;
     v.seen.push('atm');
@@ -572,7 +580,7 @@ function updateVisitor(zoo: Zoo, L: Layout, v: ZooVisitor, dt: number, gm: numbe
       v.y = ty + 0.5;
       v.route.shift();
       // unhappy guests drop their litter more readily
-      if (rand(zoo) < (v.mood < 40 ? 0.04 : 0.012) * (guardNear(zoo, v.x, v.y) ? 0.4 : 1) * (binNear(zoo, v.x, v.y) ? 0.35 : 1)) {
+      if (rand(zoo) < (v.mood < 40 ? 0.04 : 0.012) * (guardNear(zoo, v.x, v.y) ? 0.4 : 1) * (binNear(zoo, v.x, v.y) ? 0.35 : 1) * crowdLitter(zoo.visitors.length)) {
         dropLitter(zoo, v);
         if (v.mood < 40) doing(v, 'throw', 0.9);
       }
@@ -625,7 +633,7 @@ function updateVisitor(zoo: Zoo, L: Layout, v: ZooVisitor, dt: number, gm: numbe
     v.waitFor = '';
     v.using = true;
     const shw = def.tag === 'show' ? showOn(zoo) : null;
-    v.busy = shw ? Math.max(5, shw.left * 0.625) + between(zoo, 0, 3) : def.time * boostFor(item!).time * between(zoo, 0.8, 1.2) * (!zoo.strike && zoo.staff.some((s) => s.kind === 'attendant' && Math.hypot(s.x - item!.x, s.y - item!.y) < 4) ? 0.7 : 1);
+    v.busy = shw ? Math.max(5, shw.left * 0.625) + between(zoo, 0, 3) : def.time * boostFor(item!).time * between(zoo, 0.8, 1.2) * serveMult(zoo, item!, def.tag);
     if (!shw && ROOFED.includes(def.tag) && isRainy(zoo)) v.busy *= RAIN_STAY; // waiting for the rain to ease
     return false;
   }
@@ -710,6 +718,23 @@ function updateAnimal(zoo: Zoo, L: Layout, a: ZooAnimal, ex: Exhibit | undefined
 
 // ----- staff -----
 
+/** A shop, stall or place to eat close to a tile. */
+const nearShop = (zoo: Zoo, x: number, y: number): boolean => zoo.items.some((i) => { const t = ITEM.get(i.kind)?.tag; return (t === 'food' || t === 'snack' || t === 'drink' || t === 'restaurant' || t === 'souvenir') && Math.hypot(i.x - x, i.y - y) < 6; });
+/** What a worker is best at goes quicker. */
+function specTime(zoo: Zoo, L: Layout, s: ZooStaff): number {
+  const j = s.job;
+  if (!j || !s.spec?.length) return 1;
+  if ((j.type === 'feed' || j.type === 'heal') && j.ex !== undefined && L.exhibits[j.ex]) {
+    const all = animalsIn(zoo, L, L.exhibits[j.ex]).filter((a) => j.type === 'feed' || a.health < 70);
+    return 1 - (1 - SPEC_TIME) * goodShare(s, all.map((a) => a.sp));
+  }
+  if (j.type === 'litter' && j.key) {
+    if (hasSpec(s, 'busy') && zoo.visitors.length >= GUESTS_PER_CLEANER) return SPEC_TIME;
+    if (hasSpec(s, 'shops') && nearShop(zoo, ...unkey(j.key))) return SPEC_TIME;
+  }
+  return 1;
+}
+
 function gateFor(L: Layout, ex: Exhibit, s: ZooStaff): Array<[number, number]> {
   void L;
   void s;
@@ -740,7 +765,7 @@ function updateStaff(zoo: Zoo, L: Layout, s: ZooStaff, dt: number, an: Analysis,
     const dx = tx + 0.5 - s.x;
     const dy = ty + 0.5 - s.y;
     const d = Math.hypot(dx, dy);
-    const step = 1.5 * dt * speedMult(s);
+    const step = 1.5 * dt * speedMult(s) * walkMult(s);
     if (dx !== 0) s.dir = dx + dy > 0 ? 1 : -1;
     if (d <= step) {
       s.x = tx + 0.5;
@@ -754,7 +779,7 @@ function updateStaff(zoo: Zoo, L: Layout, s: ZooStaff, dt: number, an: Analysis,
   }
   if (s.job && s.job.type !== 'wander' && s.job.type !== 'mind') {
     // arrived: start the work
-    s.busy = ((s.job.type === 'litter' ? 1.6 : s.job.type === 'heal' ? 6 / healMult(zoo) : 5)) * workMult(s);
+    s.busy = ((s.job.type === 'litter' ? 1.6 : s.job.type === 'heal' ? 6 / healMult(zoo) : 5)) * workMult(s) * jobMult(s) * specTime(zoo, L, s);
     return;
   }
   s.job = null;
@@ -775,11 +800,15 @@ function updateStaff(zoo: Zoo, L: Layout, s: ZooStaff, dt: number, an: Analysis,
       const all = animalsIn(zoo, L, ex);
       if (!all.length) continue;
       const need = all.reduce((n, a) => n + (a.food < 62 ? (100 - a.food) / 100 : 0) + (a.dirt > 30 ? a.dirt / 100 : 0), 0) + (troughLow(zoo, ex) ? 0.5 : 0);
-      if (need > 0.35 && (!best || need > best.need)) best = { ex, need };
+      // (a keeper goes to the animals they are best with first, unless others need it far more)
+      const want = need * (1 + 0.6 * goodShare(s, all.map((a) => a.sp)));
+      if (need > 0.35 && (!best || want > best.need)) best = { ex, need: want };
     }
     if (best && set({ type: 'feed', ex: best.ex.id }, gateFor(L, best.ex, s))) claimed.add(`f${best.ex.id}`);
   } else if (s.kind === 'vet') {
-    for (const a of zoo.animals) {
+    // (the animals this vet is best with first)
+    const sick = zoo.animals.filter((a) => a.health < 70).sort((a, b) => Number(goodWith(s, b.sp)) - Number(goodWith(s, a.sp)));
+    for (const a of sick) {
       const exId = an.exOf.get(a.id);
       if (exId === undefined || a.health >= 70 || claimed.has(`h${exId}`)) continue;
       const ex = L.exhibits[exId];
@@ -787,13 +816,15 @@ function updateStaff(zoo: Zoo, L: Layout, s: ZooStaff, dt: number, an: Analysis,
     }
   } else if (s.kind === 'cleaner') {
     const keys = Object.keys(zoo.litter).filter((k) => !claimed.has(`l${k}`));
-    keys.sort((a, b) => { const [ax, ay] = unkey(a); const [bx, by] = unkey(b); return Math.hypot(ax - at[0], ay - at[1]) - Math.hypot(bx - at[0], by - at[1]); });
+    // (one who is best at the shops goes to the litter near them first)
+    const far = (k: string): number => { const [x, y] = unkey(k); return Math.hypot(x - at[0], y - at[1]) - (hasSpec(s, 'shops') && nearShop(zoo, x, y) ? 8 : 0); };
+    keys.sort((a, b) => far(a) - far(b));
     for (const k of keys.slice(0, 3)) {
       const [x, y] = unkey(k);
       if (set({ type: 'litter', key: k }, [[x, y]])) { claimed.add(`l${k}`); break; }
     }
   }
-  if (!s.job && s.idle > 2.5) {
+  if (!s.job && s.idle > 2.5 * restMult(s)) {
     // stroll about: guides and entertainers go where the guests are, the others wander the paths
     let goal: [number, number] | null = null;
     if (s.kind === 'entertainer' && zoo.visitors.length) {
@@ -805,7 +836,7 @@ function updateStaff(zoo: Zoo, L: Layout, s: ZooStaff, dt: number, an: Analysis,
       if (shops.length) { const sh = pickOf(zoo, shops); goal = nearestWalk(L, sh.x, sh.y + 1); }
     }
     goal ??= strollTile(L, s.x, s.y, () => rand(zoo), 7);
-    if (goal && set({ type: 'wander' }, [goal])) s.idle = s.kind === 'ranger' ? -1 : -between(zoo, 0, 4);
+    if (goal && set({ type: 'wander' }, [goal])) s.idle = s.kind === 'ranger' ? -1 : -between(zoo, 0, 4) * restMult(s);
   }
 }
 
@@ -820,20 +851,20 @@ function finishJob(zoo: Zoo, L: Layout, s: ZooStaff, an: Analysis, ev: Ev[]): vo
       if (a.food < 99) zoo.stats.animalsFed++;
       a.food = 100;
       a.dirt = 0;
-      if (careBonus(s)) a.happy = clamp(a.happy + careBonus(s));
+      a.happy = clamp(a.happy + Math.max(0, careBonus(s) + skillOf(s) * 1.5) + (goodWith(s, a.sp) ? SPEC_HAPPY : 0));
     }
     refillTroughs(zoo, L, ex);
     giveXp(zoo, s, 1 + Math.min(3, fed.length * 0.5));
   } else if (job.type === 'heal' && job.ex !== undefined) {
     const ex = L.exhibits[job.ex];
     if (!ex) return;
-    for (const a of animalsIn(zoo, L, ex)) if (a.health < 70) { a.health = 100; delete a.ill; a.happy = clamp(a.happy + 10 + careBonus(s)); zoo.stats.healed++; ev.push({ type: 'heal', sp: a.sp }); giveXp(zoo, s, 3); }
+    for (const a of animalsIn(zoo, L, ex)) if (a.health < 70) { a.health = 100; delete a.ill; a.happy = clamp(a.happy + 10 + careBonus(s) + skillOf(s) * 3 + (goodWith(s, a.sp) ? SPEC_HAPPY * 2 : 0)); zoo.stats.healed++; ev.push({ type: 'heal', sp: a.sp }); giveXp(zoo, s, 3); }
   } else if (job.type === 'litter' && job.key) {
     delete zoo.litter[job.key];
     zoo.stats.litterPicked++;
     giveXp(zoo, s, 1);
     // a cleaner of level 3 and up sweeps the tiles around as well
-    const rad = sweepRadius(s);
+    const rad = sweepRadius(s) + (hasSpec(s, 'sweep') ? 1 : 0) + (skillOf(s) >= 2 ? 1 : 0);
     if (rad) {
       const [jx, jy] = unkey(job.key);
       for (const k of Object.keys(zoo.litter)) {
@@ -1128,8 +1159,8 @@ function tick(zoo: Zoo, dt: number, ev: Ev[]): void {
     if (zoo.strike || s.off || s.kind !== 'entertainer') continue;
     for (const v of zoo.visitors) {
       if (Math.hypot(v.x - s.x, v.y - s.y) >= 4.5) continue;
-      v.happy = clamp(v.happy + 0.16 * gm);
-      v.fun = clamp(v.fun + 0.3 * gm);
+      v.happy = clamp(v.happy + 0.16 * gm * guestMult(s, v));
+      v.fun = clamp(v.fun + 0.3 * gm * guestMult(s, v));
       if (v.wait > 0) v.wait = Math.max(0, v.wait - dt * 1.2);
       if (now - (cheeredAt.get(v) ?? -1e9) > 45) {
         cheeredAt.set(v, now);

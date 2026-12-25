@@ -1,5 +1,6 @@
 // A child's zoo: a new one, reading an old save safely, keeping it on the device (IndexedDB, with
 // everything else, one entry per profile) and adding the dollars that a finished activity pays.
+import { mendTraits } from './traits';
 import { getValue, setValue } from '../db';
 import { normGrade, type Challenge } from '../levels';
 import { validLogo, THEME_IDS, DEFAULT_LOGO } from './brand';
@@ -145,10 +146,12 @@ function mendUnsafe(raw: unknown, now: number): Zoo {
     }
     z.dollars = Math.min(1e9, z.dollars + back);
   }
-  z.staff = arr<Zoo['staff'][number]>(r.staff).filter((s) => s && typeof s.kind === 'string' && ['keeper', 'vet', 'cleaner', 'guide', 'entertainer', 'attendant', 'security', 'photographer', 'mascot', 'ranger'].includes(s.kind)).slice(0, MAX.staff).map((s) => ({
+  const kept = arr<Zoo['staff'][number]>(r.staff).filter((s) => s && typeof s.kind === 'string' && ['keeper', 'vet', 'cleaner', 'guide', 'entertainer', 'attendant', 'security', 'photographer', 'mascot', 'ranger'].includes(s.kind)).slice(0, MAX.staff);
+  z.staff = kept.map((s) => ({
     id: fresh(s.id), kind: s.kind, x: num(s.x, ENTRANCE.x), y: num(s.y, ENTRANCE.y), route: [], job: null, busy: 0, face: Math.max(0, Math.round(num(s.face, 0))) % 6, dir: 1 as const, wage: Math.max(0, Math.min(500, num(s.wage, 20))), idle: 0,
     ...(num(s.lvl, 1) > 1 ? { lvl: Math.max(2, Math.min(5, Math.floor(num(s.lvl, 1)))) } : {}), ...(num(s.xp, 0) > 0 ? { xp: Math.min(9999, Math.floor(num(s.xp, 0))) } : {}), ...(num(s.train, 0) > 0 ? { train: Math.min(9, Math.floor(num(s.train, 0))) } : {}),
   }));
+  z.staff.forEach((s, i) => Object.assign(s, mendTraits(kept[i], s.kind, s.id, z.seed)));
   z.visitors = [];
   z.litter = {};
   for (const [k, v] of Object.entries(obj<Record<string, number>>(r.litter))) if (TILE.test(k) && Number.isFinite(v) && Object.keys(z.litter).length < MAX.litter) z.litter[k] = Math.max(1, Math.min(3, Math.round(v)));

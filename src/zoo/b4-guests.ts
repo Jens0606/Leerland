@@ -155,6 +155,10 @@ export function tapGuest(zoo: Zoo, id: number): TapAnswer {
 /** The most tiles with litter at once (the picture and the sums stay cheap), and how much of it a guest minds before the whole zoo feels it. */
 export const LITTER_CAP = 40;
 export const LITTER_OK = 12;
+/** A full zoo gets dirtier: with more guests there is room for more litter, and a crowd is more careless (see `crowdLitter`). */
+export const LITTER_MOST = 140;
+export const litterCap = (zoo: Zoo): number => Math.min(LITTER_MOST, LITTER_CAP + Math.floor(Math.max(0, zoo.visitors.length - 20) * 0.6));
+export const crowdLitter = (guests: number): number => 1 + Math.max(0, Math.min(1, (guests - 25) / 125));
 /** A bin this close takes the litter of a guest (most of it). */
 export const BIN_REACH = 4;
 export const litterTiles = (zoo: Zoo): number => Object.keys(zoo.litter).length;
@@ -164,7 +168,7 @@ export function binNear(zoo: Zoo, x: number, y: number, r = BIN_REACH): boolean 
 }
 /** A piece of litter lands on the ground, unless the tiles are full or a bin catches it. */
 export function dropLitter(zoo: Zoo, v: { x: number; y: number }): boolean {
-  if (litterTiles(zoo) >= LITTER_CAP) return false;
+  if (litterTiles(zoo) >= litterCap(zoo)) return false;
   if (binNear(zoo, v.x, v.y) && brand(zoo) < 0.8) { zoo.extra.b4.binned++; return false; }
   const k = key(Math.floor(v.x), Math.floor(v.y));
   zoo.litter[k] = Math.min(3, (zoo.litter[k] ?? 0) + 1);

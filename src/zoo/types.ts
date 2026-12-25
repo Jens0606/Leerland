@@ -225,6 +225,11 @@ export interface ZooStaff {
   /** a look for the sprite (0..5) */
   face: number;
   dir: 1 | -1;
+  /** the name, what the worker is like (1 to 5), what they are best at, and points still to spend (traits.ts) */
+  name?: string;
+  att?: { work: number; speed: number; skill: number };
+  spec?: import('./traits').SpecId[];
+  pts?: number;
   /** wage paid each day (set when hired) */
   wage: number;
   idle: number;

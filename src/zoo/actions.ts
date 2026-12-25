@@ -1,5 +1,6 @@
 // What the child can do to the zoo: build, buy, hire, sell, erase. Each action checks the rules and
 // the dollars, changes the zoo and hands back a way to undo it. Pure (no screen).
+import type { Candidate } from './traits';
 import { BLOCK, FENCE, GATE_FACTOR, GROUND, ITEM, PATH, PLAN, PLAN_MAX, RESEARCH_FACTOR, SELL_BACK, BABY_SELL, STAFF, landPrice, sizeOf } from './catalogue';
 import { speciesOf } from './data';
 import { facingOf, nextFacing, swapsSides } from './facing';
@@ -491,13 +492,14 @@ export function cleanName(name: string, max: number): string {
   return name.replace(/[\u0000-\u001f<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, max);
 }
 
-export function hire(zoo: Zoo, kind: StaffKind): Done {
+/** Hires somebody: one of the three who offer themselves (traits.ts), or just an ordinary worker. */
+export function hire(zoo: Zoo, kind: StaffKind, who?: Candidate): Done {
   const def = STAFF.get(kind);
   if (!def) return fail('unknown');
   if (!isOpen(zoo, `staff-${kind}`, def.stars)) return fail('locked');
   if (zoo.dollars < def.hire) return fail('money');
   zoo.dollars -= def.hire;
-  const s = { id: zoo.nextId++, kind, x: ENTRANCE.x + 0.5, y: ENTRANCE.y + 0.5, route: [], job: null, busy: 0, face: zoo.staff.length % 6, dir: 1 as const, wage: def.wage, idle: 0 };
+  const s: Zoo['staff'][number] = { id: zoo.nextId++, kind, x: ENTRANCE.x + 0.5, y: ENTRANCE.y + 0.5, route: [], job: null, busy: 0, face: who?.face ?? zoo.staff.length % 6, dir: 1 as const, wage: who?.wage ?? def.wage, idle: 0, ...(who ? { name: who.name, att: { ...who.att }, spec: [...who.spec] } : {}) };
   zoo.staff.push(s);
   zoo.strike = false;
   return {

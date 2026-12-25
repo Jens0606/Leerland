@@ -2,6 +2,7 @@
 // the security guard (keeps the crowd calm: gentle, nothing scary), the photographer (a happy photo moment next
 // to the animals) and the mascot (a costumed animal that cheers everybody up). The sim calls `stepCrew` for every
 // step and `calmGuest` while a guest looks around; the picture reads `talk` of a guide. Pure.
+import { effectMult, goodWith, guestMult, hasSpec, restMult, skillOf } from './traits';
 import { doing, feel } from './mood';
 import { nearestWalk, type Layout } from './layout';
 import type { Analysis } from './sim';
@@ -33,9 +34,11 @@ export const onDuty = (zoo: Zoo, kind: StaffKind): ZooStaff[] => zoo.staff.filte
 export function guardNear(zoo: Zoo, x: number, y: number): boolean {
   return guardStaff(zoo, x, y) !== undefined;
 }
+/** How far a guard or ranger watches: further with each level, with skill, and when they are best at watching. */
+const guardReach = (s: ZooStaff): number => REACH.guard + 0.4 * (levelOf(s) - 1) + 0.4 * skillOf(s) + (hasSpec(s, 'watch') ? 2 : 0);
 /** The guard or ranger who is keeping an eye on a place (a higher level reaches a little further), or undefined. */
 export function guardStaff(zoo: Zoo, x: number, y: number): ZooStaff | undefined {
-  for (const s of zoo.staff) if ((s.kind === 'security' || s.kind === 'ranger') && working(zoo, s) && near(s, { x, y }, REACH.guard + 0.4 * (levelOf(s) - 1))) return s;
+  for (const s of zoo.staff) if ((s.kind === 'security' || s.kind === 'ranger') && working(zoo, s) && near(s, { x, y }, guardReach(s))) return s;
   return undefined;
 }
 
@@ -106,18 +109,20 @@ export function stepCrew(zoo: Zoo, an: Analysis, dt: number, gm: number, ev: FbE
         if (!audience.length) break;
         const all = an.byEx.get((audience[0].plan as { ex: number }).ex) ?? [];
         if (!all.length) break;
-        const sp = all[Math.floor(d.rnd() * all.length)].sp;
+        const known = all.filter((a) => goodWith(s, a.sp));
+        const from = known.length ? known : all;
+        const sp = from[Math.floor(d.rnd() * from.length)].sp;
         s.talk = { sp, left: 7 };
         for (const v of audience) {
-          v.happy = clamp(v.happy + 5 + 1.5 * (levelOf(s) - 1));
-          v.fun = clamp(v.fun + 10);
+          v.happy = clamp(v.happy + (5 + 1.5 * (levelOf(s) - 1)) * effectMult(s) + (goodWith(s, sp) ? 5 : 0));
+          v.fun = clamp(v.fun + (goodWith(s, sp) ? 16 : 10));
           d.think(v, 'wow', sp, 4, true);
         }
         zoo.stats.guided += audience.length;
         giveXp(zoo, s, 2);
         zoo.extra.stats.tours++;
         ev.push({ type: 'tour', sp, x: s.x, y: s.y });
-        cool.set(s, 16);
+        cool.set(s, 16 * restMult(s));
         break;
       }
       case 'photographer': {
@@ -127,8 +132,8 @@ export function stepCrew(zoo: Zoo, an: Analysis, dt: number, gm: number, ev: FbE
         photoAt.set(v, now);
         doing(v, 'photo', 3);
         d.think(v, 'photo', undefined, 3, true);
-        v.happy = clamp(v.happy + 6);
-        v.fun = clamp(v.fun + 8);
+        v.happy = clamp(v.happy + 6 * guestMult(s, v));
+        v.fun = clamp(v.fun + 8 * guestMult(s, v));
         zoo.extra.stats.photographed++;
         giveXp(zoo, s, 1);
         // some guests buy the print
@@ -138,14 +143,14 @@ export function stepCrew(zoo: Zoo, an: Analysis, dt: number, gm: number, ev: FbE
           zoo.stats.incomeToday += 2;
           zoo.stats.guestMoney += 2;
         }
-        cool.set(s, 5);
+        cool.set(s, 5 * restMult(s));
         break;
       }
       case 'mascot': {
         for (const v of zoo.visitors) {
           if (v.plan.type === 'leave' || !near(v, s, REACH.mascot)) continue;
-          v.happy = clamp(v.happy + 0.22 * gm);
-          v.fun = clamp(v.fun + 0.4 * gm);
+          v.happy = clamp(v.happy + 0.22 * gm * guestMult(s, v));
+          v.fun = clamp(v.fun + 0.4 * gm * guestMult(s, v));
           if (v.wait > 0) v.wait = Math.max(0, v.wait - dt * 1.2);
           if (now - (cheerAt.get(v) ?? -1e9) > 40) {
             cheerAt.set(v, now);
@@ -159,17 +164,17 @@ export function stepCrew(zoo: Zoo, an: Analysis, dt: number, gm: number, ev: FbE
       case 'ranger': {
         // a ranger on the paths: guests close by feel looked after
         for (const v of zoo.visitors) {
-          if (!near(v, s, REACH.guard + 0.4 * (levelOf(s) - 1))) continue;
-          v.happy = clamp(v.happy + 0.07 * gm);
-          if (v.wait > 0) v.wait = Math.max(0, v.wait - dt * 0.3);
+          if (!near(v, s, guardReach(s))) continue;
+          v.happy = clamp(v.happy + 0.07 * gm * effectMult(s));
+          if (v.wait > 0) v.wait = Math.max(0, v.wait - dt * (hasSpec(s, 'queues') ? 0.7 : 0.3));
         }
         break;
       }
       case 'security': {
         for (const v of zoo.visitors) {
-          if (!near(v, s, REACH.guard)) continue;
-          if (v.wait > 0) v.wait = Math.max(0, v.wait - dt * 0.8);
-          v.happy = clamp(v.happy + 0.05 * gm);
+          if (!near(v, s, guardReach(s))) continue;
+          if (v.wait > 0) v.wait = Math.max(0, v.wait - dt * (hasSpec(s, 'queues') ? 1.6 : 0.8));
+          v.happy = clamp(v.happy + 0.05 * gm * effectMult(s));
         }
         break;
       }

@@ -78,7 +78,8 @@ describe('learning about the world', () => {
   it('every name, question and answer is read out loud, in both languages', () => {
     const phrases = allPhrases();
     for (const l of ['af', 'en'] as const) {
-      const spoken = new Set(phrases[l].map((p) => p.text));
+      // (the key is the sentence as it is written; the text is what the voice is given, with plain apostrophes)
+      const spoken = new Set(phrases[l].flatMap((p) => [p.key, p.text]));
       for (const text of knowledgeClips(l)) expect(spoken.has(text), `${l}: ${text}`).toBe(true);
     }
   });

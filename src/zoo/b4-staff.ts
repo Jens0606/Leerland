@@ -38,6 +38,7 @@ export function giveXp(zoo: Zoo, s: ZooStaff, n: number): void {
   s.xp = xpOf(s) + n;
   while (levelOf(s) < MAX_LEVEL && s.xp >= LEVEL_XP[levelOf(s)]) {
     s.lvl = levelOf(s) + 1;
+    s.pts = (s.pts ?? 0) + 1;
     rt(zoo).out.push({ type: 'b4', k: 'level', id: s.id, kind: s.kind, lvl: s.lvl, trained: false });
   }
 }
@@ -74,6 +75,7 @@ export function trainingDay(zoo: Zoo): void {
     if ((s.train ?? 0) > 0) continue;
     delete s.train;
     s.lvl = Math.min(MAX_LEVEL, levelOf(s) + 1);
+    s.pts = (s.pts ?? 0) + 1;
     s.xp = Math.max(xpOf(s), LEVEL_XP[s.lvl - 1]);
     s.x = ENTRANCE.x + 0.5;
     s.y = ENTRANCE.y + 0.5;

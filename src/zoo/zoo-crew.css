@@ -1,0 +1,38 @@
+/* workers' attributes, the choice between three people, and how many guests fit in */
+.crew-block, .crew-crowd { display: grid; gap: 0.45rem; margin: 0.6rem 0; padding: 0.7rem 0.8rem; border-radius: 1.1rem; background: rgba(255, 255, 255, 0.72); border: 2px solid rgba(120, 80, 30, 0.18); }
+.crew-title { font-size: 1.05rem; }
+.crew-tip { margin: 0; font-weight: 700; color: #1d6b2f; }
+.crew-att { display: flex; align-items: center; gap: 0.55rem; min-width: 0; }
+.crew-att-pic { width: 1.7rem !important; height: 1.7rem !important; flex: none; }
+.crew-att-what { flex: 1 1 auto; min-width: 0; display: grid; gap: 0.12rem; }
+.crew-att-name { font-weight: 700; font-size: 0.92rem; }
+.crew-dots { display: flex; gap: 0.25rem; }
+.crew-dots i { flex: 1 1 0; max-width: 2.4rem; height: 0.6rem; border-radius: 0.4rem; background: #dccfb4; }
+.crew-dots i.on { background: linear-gradient(#ffc83d, #f08a1a); }
+.crew-plus { width: 3rem; height: 3rem; min-width: 3rem; flex: none; font-size: 1.6rem; font-weight: 800; color: #fff; background: #2f9e44; border: 3px solid #fff; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3); }
+.crew-best { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; }
+.crew-specs { display: flex; flex-wrap: wrap; gap: 0.35rem; min-width: 0; }
+.crew-spec { display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.2rem 0.65rem 0.2rem 0.35rem; border-radius: 1rem; background: #e3f3d9; font-weight: 700; font-size: 0.88rem; }
+.crew-spec img { width: 1.5rem !important; height: 1.5rem !important; }
+.crew-spec.pick { min-height: 3rem; background: #fff; border: 2px solid #2f9e44; }
+.crew-learn { display: grid; gap: 0.4rem; }
+.crew-cands { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.7rem; margin-top: 0.5rem; }
+.crew-cand { display: grid; align-content: start; gap: 0.5rem; padding: 0.75rem; border-radius: 1.2rem; background: rgba(255, 255, 255, 0.85); border: 2px solid rgba(120, 80, 30, 0.22); min-width: 0; }
+.crew-cand .crew-att-pic { width: 1.4rem !important; height: 1.4rem !important; }
+.crew-cand-head { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
+.crew-cand-head img { width: 2.2rem !important; height: 2.2rem !important; }
+.crew-cand-head strong { font-size: 1.15rem; flex: 1 1 auto; }
+.crew-cand .pill.act { width: 100%; justify-content: center; min-height: 3rem; }
+.crew-here { color: #1d6b2f; font-weight: 700; }
+.crew-who { display: grid; flex: 1 1 auto; min-width: 0; text-align: left; }
+.crew-new { flex: none; width: 1.6rem; height: 1.6rem; border-radius: 50%; display: grid; place-items: center; background: #2f9e44; color: #fff; font-weight: 800; }
+.crew-parts { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr)); gap: 0.3rem; }
+.crew-parts li { display: flex; justify-content: space-between; gap: 0.5rem; padding: 0.25rem 0.6rem; border-radius: 0.8rem; background: #f3ead6; font-size: 0.9rem; }
+.crew-clean-row { display: flex; align-items: center; flex-wrap: wrap; gap: 0.5rem; }
+.crew-clean-row .pill { min-height: 3rem; }
+.crew-clean-row.short > span { font-weight: 700; color: #a33a12; }
+@media (max-width: 44rem) {
+  .crew-cands { grid-template-columns: minmax(0, 1fr); }
+  .crew-cand { gap: 0.35rem; }
+  .crew-here:empty { display: none; }
+}

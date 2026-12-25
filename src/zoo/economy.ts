@@ -5,9 +5,28 @@ import { PATH, ITEM, BLOCK, canPerform } from './catalogue';
 import { speciesOf } from './data';
 import { animalsIn } from './habitat';
 import { pullBonus, sightOf7 } from './b7a-animals';
+import { playerLevel } from './b7a-xp';
 import { key, layoutOf, type Layout } from './layout';
 import type { Zoo } from './types';
 import { LEVEL_BONUS, type Challenge } from '../levels';
+
+// ----- how many guests fit in -----
+
+export const CAPACITY_MAX = 250;
+/** Guests that each level of the zoo makes room for. */
+export const CAPACITY_PER_LEVEL = 2;
+/** How many guests can be in the zoo at once, and what each part of it makes room for (the same parts are shown to the child). */
+export function capacityOf(zoo: Zoo, pens: number): { all: number; base: number; level: number; stars: number; pens: number; paths: number; parking: number } {
+  const part = {
+    base: 12,
+    level: CAPACITY_PER_LEVEL * (playerLevel(zoo) - 1),
+    stars: 7 * zoo.stars,
+    pens: 2 * pens,
+    paths: Math.floor(Object.keys(zoo.paths).length / 6),
+    parking: 18 * zoo.items.filter((i) => i.kind === 'car-park').length,
+  };
+  return { ...part, all: Math.min(CAPACITY_MAX, part.base + part.level + part.stars + part.pens + part.paths + part.parking) };
+}
 
 // ----- what learning pays -----
 
@@ -89,13 +108,15 @@ export function factsOf(zoo: Zoo, L: Layout = layoutOf(zoo)): Facts {
   const clean = Math.max(0, 1 - litter / (8 + pathTiles * 0.25 + zoo.visitors.length * 0.5) - (animals ? dirty / animals : 0) * 0.5);
   const stars = zoo.stars;
   const parking = (count['car-park'] ?? 0) * 18;
-  const capacity = Math.min(220, 12 + 7 * stars + 2 * L.exhibits.length + parking + Math.floor(pathTiles / 6));
+  const room = Math.min(220, 12 + 7 * stars + 2 * L.exhibits.length + parking + Math.floor(pathTiles / 6));
+  const capacity = capacityOf(zoo, L.exhibits.length).all;
   const toilets = countTag(zoo, 'toilet') + (count['toilets'] ?? 0) * 2;
   const eats = countTag(zoo, 'food') + countTag(zoo, 'restaurant') * 2 + countTag(zoo, 'snack');
   const drinks = countTag(zoo, 'drink') + countTag(zoo, 'fountain') + countTag(zoo, 'restaurant');
   const seats = countTag(zoo, 'bench') + 0;
   const bins = countTag(zoo, 'bin');
-  const need = Math.max(1, capacity / 25);
+  // (the room that the level of the zoo adds asks for no more shops and toilets here, so that a higher level never costs a star)
+  const need = Math.max(1, room / 25);
   const ratio = (have: number, want: number) => Math.min(1, have / Math.max(1, want));
   const extra = (countTag(zoo, 'info') ? 0.4 : 0) + (countTag(zoo, 'firstaid') ? 0.3 : 0) + (countTag(zoo, 'souvenir') ? 0.3 : 0);
   const facilities = Math.min(1, (ratio(toilets, need) + ratio(eats, need) + ratio(drinks, need) + ratio(seats, need) + ratio(bins, Math.max(1, pathTiles / 14))) / 5 * 0.8 + extra * 0.2);
@@ -180,7 +201,9 @@ export function guestsPerDay(zoo: Zoo, f: Facts = factsOf(zoo), worth: number = 
   // a small zoo draws what it always did; past 40 each extra point of pull counts less than half
   const pull = raw <= 40 ? raw : 40 + (raw - 40) * 0.45;
   const pop = 0.55 + 0.12 * zoo.stars;
-  const full = Math.min(160, pull * pop) * priceFactor(zoo.price, worth) * (0.55 + 0.45 * Math.min(1, zoo.mood / 70));
+  // (a zoo of a higher level is better known: each level draws a little more)
+  const known = 1 + 0.008 * (playerLevel(zoo) - 1);
+  const full = Math.min(160, pull * pop) * known * priceFactor(zoo.price, worth) * (0.55 + 0.45 * Math.min(1, zoo.mood / 70));
   // guests walk only on paths: when no animal can be seen from a path, hardly anyone comes (the ones who do are lost and leave)
   return Math.round(full * gateAttract(zoo) * (anySeen(zoo) ? 1 : UNSEEN_SHARE));
 }

@@ -92,6 +92,8 @@ import { canTrain, levelOf, safetyOf, trainStaff } from './b4-staff';
 import { tripSee, tripTask } from './b4-trip';
 import { babyParty, guestSentence, hoursSection, hoursTag, reactFb, rescueSection, offerPanel, type FbCtx } from './ui-fb';
 import { runPreview, type Preview } from './preview';
+import { canImprove } from './traits';
+import { cleanerNote, crowdSection, pickList, specLine, traitBlock } from './view-crew';
 import { createB7a } from './view-b7a';
 import { createB7b } from './view-b7b';
 import { createZux, whyOf } from './view-zux';
@@ -110,7 +112,7 @@ import { COLLECTION } from './b7b-album';
 import { syncB7b } from './b7b';
 import { levelOpen, mapOldSave } from './b7a-xp';
 import { DRAWER_TABS, PIN_PIC, TAB_WORD, isNewCard, levelProgress, markSeen, pinsOf, seenCards, type Pin } from './restyle-a';
-import { CONTINENTS, type Act, type Face, type GuestKind, type Need, type PathKind, type Species, type Terrain, type Thought, type Zoo, type ZooAnimal, type ZooVisitor } from './types';
+import { CONTINENTS, type Act, type Face, type GuestKind, type Need, type PathKind, type Species, type Terrain, type Thought, type Zoo, type ZooAnimal, type ZooVisitor, StaffKind } from './types';
 
 type Shape = 'line' | 'ring' | 'rect' | 'free';
 type Mode =
@@ -2305,7 +2307,7 @@ export async function zooScreen(): Promise<Screen> {
       return row;
     });
     const list = rows.length ? h('ul', { class: 'mood-list' }, ...rows) : h('p', { class: 'zoo-fact' }, ms.guests ? t('zooMoodAllGood') : t('zooMoodNone'));
-    panel('zoo-mood', t('zooMoodTitle'), [t('zooMoodTitle'), ...ms.complaints.map((c) => t(NEED_KEYS[c.need].n))], h('div', { class: 'zoo-scroll' }, head, rows.length ? h('h3', { class: 'zoo-sub' }, t('zooMoodTopComplaints')) : null, list, happinessSection(zoo, b4Hooks)));
+    panel('zoo-mood', t('zooMoodTitle'), [t('zooMoodTitle'), ...ms.complaints.map((c) => t(NEED_KEYS[c.need].n))], h('div', { class: 'zoo-scroll' }, head, rows.length ? h('h3', { class: 'zoo-sub' }, t('zooMoodTopComplaints')) : null, list, crowdSection(zoo, analyse(zoo).facts.capacity, () => { close(); staffPanel(); }), happinessSection(zoo, b4Hooks)));
   }
 
   let cardUpdate: (() => void) | null = null;
@@ -2377,11 +2379,12 @@ export async function zooScreen(): Promise<Screen> {
       if (done(r, 'fire', undefined, () => fire(zoo, s.id))) { close(); selected = null; }
     }, pic('waving-hand'), h('span', {}, t('zooFire')));
     sack.dataset.action = 'fire';
-    panel('zoo-staff-card', name(def), [name(def), def.about[lang()]],
+    panel('zoo-staff-card', s.name ? `${s.name} · ${name(def)}` : name(def), [name(def), def.about[lang()]],
       h('p', { class: 'zoo-fact' }, def.about[lang()]),
       h('p', { class: 'zoo-sub' }, `${t('zooWage')}: ${money(s.wage)}/${t('zooDayShort')}`, zoo.strike ? ` · ${t('zooOnStrike')}` : ''),
       did ? h('p', { class: 'zoo-sub staff-did', 'data-n': did[0] }, `${t('zooStaffInAll')}: ${did[0]} ${t(did[1])}`) : null,
       s.kind === 'ranger' ? h('p', { class: 'zoo-sub staff-did', 'data-n': zoo.extra.b4.patrols }, ui('b4DidRanger', { n: zoo.extra.b4.patrols })) : null,
+      traitBlock(s, () => { touched(); staffCard(s.id); }),
       levelBlock(panelCtx, s, b4Hooks),
       h('div', { class: 'dialog-actions zoo-actions' }, sack));
   }
@@ -2502,13 +2505,22 @@ export async function zooScreen(): Promise<Screen> {
 
   // ----- staff -----
 
+  /** the three people who offer themselves for a job */
+  function pickPanel(kind: StaffKind): void {
+    const def = STAFF.get(kind)!;
+    panel('zoo-pick', name(def), [name(def)], h('div', { class: 'zoo-scroll' }, pickList(zoo, kind, PIC_FOR_STAFF[kind], (who) => {
+      const r = hire(zoo, kind, who);
+      if (done(r, 'hire', undefined, () => hire(zoo, kind, who))) { toast('zoo-yes', pic(PIC_FOR_STAFF[kind], 'toast-pic'), `${who.name} · ${name(def)} ✓`); staffPanel(); }
+    })));
+  }
+
   function staffPanel(): void {
     const draw = () => {
       const c = costsPerDay(zoo);
       const hired = h('div', { class: 'zoo-staff-list' }, ...(zoo.staff.length ? zoo.staff.map((s) => {
         const def = STAFF.get(s.kind)!;
         const row = button('zoo-staff-row', () => { close(); selected = { type: 'staff', id: s.id }; staffCard(s.id); },
-          pic(PIC_FOR_STAFF[s.kind] ?? 'bust-in-silhouette'), h('strong', {}, name(def)), levelChip(s), h('span', { class: 'price' }, `${money(s.wage)}/${t('zooDayShort')}`));
+          pic(PIC_FOR_STAFF[s.kind] ?? 'bust-in-silhouette'), h('span', { class: 'crew-who' }, h('strong', {}, s.name ? `${s.name} · ${name(def)}` : name(def)), specLine(s)), canImprove(s) ? h('span', { class: 'crew-new' }, '+') : null, levelChip(s), h('span', { class: 'price' }, `${money(s.wage)}/${t('zooDayShort')}`));
         row.dataset.staff = s.kind;
         return row;
       }) : [h('p', { class: 'panel-note' }, t('zooNoStaff'))]));
@@ -2522,8 +2534,7 @@ export async function zooScreen(): Promise<Screen> {
         }
         const c = button(`shop-card zoo-card ${zoo.dollars < def.hire ? 'short' : 'ok'}`, () => {
           void say(name(def));
-          const r = hire(zoo, def.id);
-          if (done(r, 'hire', undefined, () => hire(zoo, def.id))) { toast('zoo-yes', pic(PIC_FOR_STAFF[def.id], 'toast-pic'), `${name(def)} ✓`); draw(); }
+          pickPanel(def.id);
         }, pic(PIC_FOR_STAFF[def.id]), h('span', { class: 'shop-name' }, name(def)),
           h('small', { class: 'about' }, def.about[lang()]),
           h('span', { class: `price ${zoo.dollars < def.hire ? 'short' : ''}`.trim() }, money(def.hire)), h('small', { class: 'upkeep' }, `${money(def.wage)}/${t('zooDayShort')}`));
@@ -2533,7 +2544,7 @@ export async function zooScreen(): Promise<Screen> {
       }));
       const strike = zoo.strike ? h('p', { class: 'panel-note strike' }, pic('zzz', 'note-pic'), t('zooStrike')) : null;
       panel('zoo-staff', t('zooToolStaff'), [t('zooToolStaff')],
-        h('p', { class: 'zoo-sub' }, `${t('zooDailyBill')}: ${money(c.total)} (${t('zooWages')} ${money(c.wages)})`), strike, hired, h('h3', {}, t('zooHire')), cards);
+        h('p', { class: 'zoo-sub' }, `${t('zooDailyBill')}: ${money(c.total)} (${t('zooWages')} ${money(c.wages)})`), strike, cleanerNote(zoo), hired, h('h3', {}, t('zooHire')), cards);
     };
     draw();
   }

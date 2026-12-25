@@ -15,6 +15,7 @@ import { B6A_UI } from './text-b6a';
 import { RA_UI } from './text-ra';
 import { B6B_UI } from './text-b6b';
 import { NEEDS_UI } from './text-needs';
+import { CREW_UI } from './text-crew';
 
 type Pair = { af: string; en: string };
 const P = (af: string, en: string): Pair => ({ af, en });
@@ -517,4 +518,5 @@ export const ZOO_UI = {
   ...RA_UI,
   ...B6B_UI,
   ...NEEDS_UI,
+  ...CREW_UI,
 } satisfies Record<string, Pair>;

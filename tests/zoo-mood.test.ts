@@ -222,14 +222,23 @@ describe('a zoo full of guests', () => {
 
 describe('balance', () => {
   it('guests per day stay as before (about 14 a day for the small zoo)', () => {
-    let tot = 0;
-    for (const seed of [1, 2, 3]) {
-      const z = smallZoo();
-      z.rnd = seed * 7919;
-      fastForward(z, DAY_SECONDS * 3);
-      tot += z.stats.guestsTotal;
-    }
-    expect(tot / 3).toBeGreaterThan(35);
-    expect(tot / 3).toBeLessThan(50);
+    // (at level 1; a zoo of a higher level is better known, and draws up to half as many again)
+    const run = (xp?: number): number => {
+      let tot = 0;
+      for (const seed of [1, 2, 3]) {
+        const z = smallZoo();
+        if (xp !== undefined) z.extra.b7a.xp = xp;
+        z.rnd = seed * 7919;
+        fastForward(z, DAY_SECONDS * 3);
+        tot += z.stats.guestsTotal;
+      }
+      return tot / 3;
+    };
+    const low = run(0);
+    expect(low).toBeGreaterThan(35);
+    expect(low).toBeLessThan(50);
+    const high = run();
+    expect(high).toBeGreaterThan(low * 1.2);
+    expect(high).toBeLessThan(low * 1.6);
   });
 });
