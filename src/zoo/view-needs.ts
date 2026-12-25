@@ -51,8 +51,8 @@ export interface NeedsCtx extends PanelCtx {
 }
 
 const NEED_PIC: Record<NeedId, string> = {
-  mixed: 'warning', vet: 'hospital', hungry: 'ear-of-corn', glass: 'window', tank: 'straight-ruler', mesh: 'bird', ground: 'herb', water: 'droplet', space: 'straight-ruler',
-  shelter: 'house', fence: 'brick', clean: 'broom', shade: 'deciduous-tree', friends: 'busts-in-silhouette', play: 'teddy-bear', trough: 'bucket',
+  mixed: 'warning', vet: 'stethoscope', hungry: 'zoo-feed', glass: 'window', tank: 'zoo-space', mesh: 'bird', ground: 'zoo-ground', water: 'droplet', space: 'zoo-space',
+  shelter: 'zoo-shelter', fence: 'zoo-fence', clean: 'broom', shade: 'deciduous-tree', friends: 'paw-prints', play: 'zoo-toy', trough: 'bucket',
 };
 const SAY_OF: Partial<Record<NeedId, SayKey>> = {
   mixed: 'zooNeedNeighbours', glass: 'zooNeedGlass', tank: 'zooNeedTank', mesh: 'zooNeedMesh', ground: 'zooNeedGround', water: 'zooNeedWater', space: 'zooNeedSpace',
@@ -117,7 +117,7 @@ export function createNeeds(ctx: NeedsCtx) {
       if (q.why === 'stars') { sfx('tap'); ctx.toast('zoo-no', pic('prohibited', 'toast-pic'), ui('b6aWallStars', { n: WALL_TRACK.stars[f.level] ?? 0 })); ctx.fenceCard(exId); return; }
       if (q.why === 'same' || q.why === 'none') { ctx.fenceCard(exId); return; }
       const r2 = setWallLevel(zoo, L, exId, f.level);
-      if (ctx.done(r2, 'wall', undefined, () => setWallLevel(zoo, ctx.layout(), exId, f.level))) { sfx('win'); ctx.toast('zoo-yes', pic('building-construction', 'toast-pic'), ui('b6aWallDone', { name: wallLevelName(f.level, lang()) })); }
+      if (ctx.done(r2, 'wall', undefined, () => setWallLevel(zoo, ctx.layout(), exId, f.level))) { sfx('win'); ctx.toast('zoo-yes', pic('zoo-pen', 'toast-pic'), ui('b6aWallDone', { name: wallLevelName(f.level, lang()) })); }
       after();
       return;
     }
@@ -128,7 +128,7 @@ export function createNeeds(ctx: NeedsCtx) {
     if (f.kind === 'ground') {
       const ex = L.exhibits[exId];
       const at = ex?.tiles[0] ? { x: ex.tiles[0][0] + 0.5, y: ex.tiles[0][1] + 0.5 } : undefined;
-      if (ctx.done(regroundPen(zoo, exId, f.terrain), 'ground', at, () => regroundPen(zoo, exId, f.terrain))) ctx.toast('zoo-yes', pic('herb', 'toast-pic'), `${GROUND.get(f.terrain)?.name[lang()] ?? ''} ✓`);
+      if (ctx.done(regroundPen(zoo, exId, f.terrain), 'ground', at, () => regroundPen(zoo, exId, f.terrain))) ctx.toast('zoo-yes', pic('zoo-ground', 'toast-pic'), `${GROUND.get(f.terrain)?.name[lang()] ?? ''} ✓`);
       after();
     }
   }
@@ -144,7 +144,7 @@ export function createNeeds(ctx: NeedsCtx) {
       const w = fixWords(r);
       const short = w.price > zoo.dollars;
       const b = button(`pill act nd-fix ${r.state === 'bad' ? 'primary' : ''} ${short ? 'dim' : ''}`.trim(), () => {
-        if (short) { sfx('tap'); ctx.toast('zoo-no', pic('prohibited', 'toast-pic'), t('zooNoMoney')); return; }
+        if (short) { sfx('tap'); ctx.toast('zoo-no', pic('money-with-wings', 'toast-pic'), t('zooNoMoney')); return; }
         fix(r, exId, sp, animalId, after);
       }, pic('hammer-and-wrench', 'nd-fix-pic'), h('span', {}, w.text));
       b.dataset.action = 'fix';
@@ -229,13 +229,13 @@ export function createNeeds(ctx: NeedsCtx) {
     const base = BASE_LEVEL[spec.fence];
     const facts = h('ul', { class: 'nd-facts' },
       fact(ctx.groundThumb(spec.ground, 40), ui('ndGroundIs', { name: GROUND.get(spec.ground)?.name[lang()] ?? spec.ground }), 'ground'),
-      fact(pic('straight-ruler', 'nd-ic'), ui('ndPenSize', { n: spec.side }), 'size'),
+      fact(pic('zoo-space', 'nd-ic'), ui('ndPenSize', { n: spec.side }), 'size'),
       fact(ctx.fenceThumb(spec.fence, 40), ui('ndFenceIs', { name: base !== undefined && spec.level > base ? `${fenceName} · ${wallLevelName(spec.level, lang())}` : fenceName }), 'fence'),
       fact(pic(FOOD_PIC[spec.food], 'nd-ic'), ui('ndFoodIs', { name: foodName(spec.food) }), 'food'),
       fact(pic('droplet', 'nd-ic'), sp.needsWater || sp.habitat === 'ocean' ? ui('ndWaterYes') : ui('ndWaterNo'), 'water'),
       ...spec.items.filter((k) => ITEM.get(k)?.tag === 'shelter').map((k) => fact(ctx.itemThumb(ITEM.get(k)!, 40), ui('ndShelterYes', { name: itemName(k) }), 'shelter')),
       ...spec.items.filter((k) => ITEM.get(k)?.tag === 'tree').map((k) => fact(ctx.itemThumb(ITEM.get(k)!, 40), ui('ndShadeYes', { name: itemName(k) }), 'shade')),
-      fact(pic('busts-in-silhouette', 'nd-ic'), sp.social[0] > 1 ? ui('ndFriendsN', { n: sp.social[0] }) : ui('ndAlone'), 'friends'),
+      fact(pic('paw-prints', 'nd-ic'), sp.social[0] > 1 ? ui('ndFriendsN', { n: sp.social[0] }) : ui('ndAlone'), 'friends'),
       ...spec.items.filter((k) => ITEM.get(k)?.tag === 'toy' || ITEM.get(k)?.tag === 'perch').map((k) => fact(ctx.itemThumb(ITEM.get(k)!, 40), ui('ndToy', { name: itemName(k) }), 'toy')));
     const note = readyNote(rp);
     const ready = button(`pill primary big nd-ready ${rp.why ? 'dim' : ''}`.trim(), () => {
@@ -247,10 +247,10 @@ export function createNeeds(ctx: NeedsCtx) {
       sfx('win');
       ctx.close();
       ctx.look(mid.x, mid.y);
-      ctx.toast('zoo-yes', pic('building-construction', 'toast-pic'), ui('ndReadyBuilt', { name: spName(sp) }));
+      ctx.toast('zoo-yes', pic('zoo-pen', 'toast-pic'), ui('ndReadyBuilt', { name: spName(sp) }));
       void say(t('zooPlanBuilt'));
       ctx.startAnimal(sp.id);
-    }, pic('building-construction'), h('span', {}, rp.why ? ui('ndReady') : `${ui('ndReady')} · ${money(rp.cost)}`));
+    }, pic('zoo-pen'), h('span', {}, rp.why ? ui('ndReady') : `${ui('ndReady')} · ${money(rp.cost)}`));
     ready.dataset.action = 'ready-pen';
     ready.dataset.why = rp.why ?? '';
     ready.dataset.cost = String(rp.cost);
@@ -283,7 +283,7 @@ export function createNeeds(ctx: NeedsCtx) {
     needsB.dataset.action = 'animal-needs';
     out.push(needsB);
     if (!rp.why) {
-      const rb = button('pill act nd-pill nd-pill-ready', () => speciesPanel(spId, false), pic('building-construction'), h('span', {}, `${ui('ndReady')} · ${money(rp.cost)}`));
+      const rb = button('pill act nd-pill nd-pill-ready', () => speciesPanel(spId, false), pic('zoo-pen'), h('span', {}, `${ui('ndReady')} · ${money(rp.cost)}`));
       rb.dataset.action = 'ready-pen-pill';
       out.push(rb);
     }

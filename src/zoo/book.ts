@@ -51,6 +51,15 @@ export function trackBest(zoo: Zoo): boolean {
   return rose;
 }
 
+/** The kind of animal, for the first row of filters (the second row says where it lives, so this one never names a place). */
+export type AnimalKind = 'mammals' | 'birds' | 'reptiles' | 'ocean' | 'prehistoric';
+export const ANIMAL_KINDS: AnimalKind[] = ['mammals', 'birds', 'reptiles', 'ocean', 'prehistoric'];
+const KIND_OF_SHAPE: Record<string, AnimalKind> = { bird: 'birds', bigbird: 'birds', waterbird: 'birds', penguin: 'birds', reptile: 'reptiles', frog: 'reptiles', snake: 'reptiles', croc: 'reptiles', seal: 'ocean' };
+export function kindOf(sp: Pick<Species, 'group' | 'shape'>): AnimalKind {
+  if (sp.group === 'prehistoric' || sp.group === 'ocean' || sp.group === 'birds' || sp.group === 'reptiles') return sp.group;
+  return KIND_OF_SHAPE[sp.shape] ?? 'mammals';
+}
+
 export interface BookQuery { q?: string; group?: string; continent?: string; show?: 'all' | 'found' | 'missing' }
 export interface BookRow { sp: Species; found: boolean; best: number }
 
@@ -68,7 +77,7 @@ export function bookRows(zoo: Pick<Zoo, 'everKept' | 'animals' | 'best'>, lang: 
   const rows: BookRow[] = [];
   for (const sp of SPECIES) {
     const found = have.has(sp.id);
-    if (query.group && query.group !== 'all' && sp.group !== query.group) continue;
+    if (query.group && query.group !== 'all' && kindOf(sp) !== query.group) continue;
     if (query.continent && query.continent !== 'all' && sp.continent !== (query.continent as Continent)) continue;
     if (query.show === 'found' && !found) continue;
     if (query.show === 'missing' && found) continue;

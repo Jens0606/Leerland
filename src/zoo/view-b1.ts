@@ -41,8 +41,8 @@ export function needsPreview(sp: Species, house: House): HTMLElement {
   const chips: HTMLElement[] = [];
   if (f.water) chips.push(chip('droplet', t('zooNeedWater'), 'water'));
   if (f.shade) chips.push(chip('deciduous-tree', ui('npShade'), 'shade'));
-  chips.push(chip('straight-ruler', ui('npPen', { n: f.side }), 'room'));
-  if (f.friends > 1) chips.push(chip('busts-in-silhouette', ui('npFriends', { n: f.friends }), 'friends'));
+  chips.push(chip('zoo-space', ui('npPen', { n: f.side }), 'room'));
+  if (f.friends > 1) chips.push(chip('paw-prints', ui('npFriends', { n: f.friends }), 'friends'));
   if (f.climbing) chips.push(chip('person-climbing', ui('npClimb'), 'climb'));
   chips.push(chip(DIET_PIC[f.food], t(DIET_KEY[f.food]), 'food'));
   chips.push(chip(CLIMATE_PIC[f.climate], ui(CLIMATE_KEY[f.climate]), 'climate'));

@@ -94,8 +94,8 @@ export function createZux(ctx: ZuxCtx) {
         const again = (): Done => setWallLevel(zoo, ctx.layout(), exId, lvl);
         if (ctx.done(r, 'wall', undefined, again)) {
           sfx('win');
-          ctx.toast('zoo-yes', pic('building-construction', 'toast-pic'), ui('b6aWallDone', { name: wallLevelName(lvl, lang()) }));
-        } else if (q.why === 'money') ctx.toast('zoo-no', pic('prohibited', 'toast-pic'), ui('b6aWallMoney'));
+          ctx.toast('zoo-yes', pic('zoo-pen', 'toast-pic'), ui('b6aWallDone', { name: wallLevelName(lvl, lang()) }));
+        } else if (q.why === 'money') ctx.toast('zoo-no', pic('money-with-wings', 'toast-pic'), ui('b6aWallMoney'));
         else if (q.why === 'stars') ctx.toast('zoo-no', pic('prohibited', 'toast-pic'), ui('b6aWallStars', { n: WALL_TRACK.stars[lvl] ?? 0 }));
         redraw();
       }, h('span', {}, label));
@@ -210,7 +210,7 @@ export function createZux(ctx: ZuxCtx) {
       ? button('pill act primary zux-place-trough', () => { ctx.close(); ctx.startPlace(TROUGH); }, pic('bucket'), h('span', {}, `${ui('zuxPlaceTrough')} ${money(ITEM.get(TROUGH)?.price ?? 0)}`))
       : null;
     if (place) place.dataset.action = 'place-trough';
-    const all = exId !== undefined ? button('pill act', () => { ctx.feedPen(exId); redraw(); }, pic('ear-of-corn'), h('span', {}, t('zooFeedAll'))) : null;
+    const all = exId !== undefined ? button('pill act', () => { ctx.feedPen(exId); redraw(); }, pic('zoo-feed'), h('span', {}, t('zooFeedAll'))) : null;
     if (all) all.dataset.action = 'feed-pen';
     const back = button('pill act', () => ctx.animalCard(animalId), h('span', {}, '←'));
     back.dataset.action = 'back-animal';

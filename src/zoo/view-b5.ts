@@ -57,7 +57,7 @@ export const zoneLabel = (theme: string): string => ui(ZONE_NAME[theme] ?? 'b5Zo
 const SKIN_NAME: Record<string, UiKey> = { classic: 'b5SkinClassic', jungle: 'b5SkinJungle', winter: 'b5SkinWinter', fairground: 'b5SkinFair' };
 const SKIN_COLOUR: Record<string, string> = { classic: '#80b957', jungle: '#2e9a4a', winter: '#bcd8f4', fairground: '#f08a6a' };
 const STYLE_NAME: Record<string, UiKey> = { birds: 'b5MusBirds', crickets: 'b5MusCrickets', stream: 'b5MusStream', savanna: 'b5MusSavanna', fair: 'b5MusFair' };
-const STYLE_PIC: Record<string, string> = { birds: 'bird', crickets: 'crescent-moon', stream: 'water-wave', savanna: 'sun', fair: 'circus-tent' };
+const STYLE_PIC: Record<string, string> = { birds: 'bird', crickets: 'cricket', stream: 'water-wave', savanna: 'sun', fair: 'circus-tent' };
 
 /** Puts the children in (the ones that are null are left out). */
 function fill(el: HTMLElement, ...kids: Array<Node | string | null | undefined | false>): void {
@@ -79,7 +79,7 @@ function stepper(id: string, value: string, canDown: boolean, canUp: boolean, do
 
 function toastBuy(ctx: PanelCtx, ok: boolean, why: string | null, what: string): void {
   if (ok) { sfx('win'); ctx.toast('zoo-yes', pic('sparkles', 'toast-pic'), what); }
-  else { sfx('oops'); ctx.toast('zoo-no', pic('prohibited', 'toast-pic'), why === 'money' ? ui('b5NoMoney') : why === 'max' ? ui('b5AtMax') : ui('b5CannotNow')); }
+  else { sfx('oops'); ctx.toast('zoo-no', pic(why === 'money' ? 'money-with-wings' : 'prohibited', 'toast-pic'), why === 'money' ? ui('b5NoMoney') : why === 'max' ? ui('b5AtMax') : ui('b5CannotNow')); }
 }
 
 type Open = (ctx: PanelCtx, hooks: B5Hooks) => void;
@@ -228,7 +228,7 @@ export function zonesPanel(ctx: PanelCtx, hooks: B5Hooks): void {
     const an = analyse(zoo);
     const rep = zoneReport(zoo, L, an.byEx);
     const prices = nextPlots(zoo);
-    const land = button('pill primary', () => { ctx.close(); hooks.startLand(); }, pic('world-map'), h('span', {}, ui('b5ZoneLand', { cost: money(prices[0]) })));
+    const land = button('pill primary', () => { ctx.close(); hooks.startLand(); }, pic('zoo-land'), h('span', {}, ui('b5ZoneLand', { cost: money(prices[0]) })));
     land.dataset.action = 'zone-land';
     const list = zoo.land.slice(0, 40).map((key, i) => {
       const theme = zoo.extra.b5.zones[key] ?? '';
@@ -356,7 +356,7 @@ export function toursPanel(ctx: PanelCtx, hooks: B5Hooks): void {
       const at = onRoute.indexOf(ex.id);
       const ok = tourable(L, an.byEx, ex.id);
       const b = button(`b5-pen ${at >= 0 ? 'on' : ''} ${ok ? '' : 'dim'}`.trim(), () => {
-        if (!ok) { sfx('oops'); ctx.toast('zoo-no', pic('person-walking', 'toast-pic'), ui('b5TourNoPath')); return; }
+        if (!ok) { sfx('oops'); ctx.toast('zoo-no', pic('zoo-path', 'toast-pic'), ui('b5TourNoPath')); return; }
         if (at < 0 && t.route.length >= TOUR_STOPS) { sfx('oops'); ctx.toast('zoo-no', pic('prohibited', 'toast-pic'), ui('b5TourFull', { n: TOUR_STOPS })); return; }
         toggleStop(zoo, L, ex.id);
         ctx.touched();
@@ -555,7 +555,7 @@ export function habitatPanel(ctx: PanelCtx, hooks: B5Hooks, rnd: () => number = 
     ctx.touched();
     ctx.bars();
     sfx(stars >= 2 ? 'win' : 'star');
-    const again = button('pill primary', () => { round = 0; mistakes = 0; matched = 0; recent.length = 0; next(); }, pic('counterclockwise-arrows-button'), h('span', {}, ui('b5HabAgain')));
+    const again = button('pill primary', () => { round = 0; mistakes = 0; matched = 0; recent.length = 0; next(); }, pic('repeat-button'), h('span', {}, ui('b5HabAgain')));
     again.dataset.action = 'hab-again';
     const close = button('pill act', () => extrasPanel(ctx, hooks), h('span', {}, ui('b5Back')));
     close.dataset.action = 'hab-close';

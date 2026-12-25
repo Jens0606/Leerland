@@ -295,7 +295,7 @@ export function movePanel(ctx: PanelCtx, id: number, after: () => void, onMap?: 
         ctx.touched();
         sfx('star');
         ctx.close();
-        ctx.toast('zoo-yes', pic('house', 'toast-pic'), ui('b3MoveDone'));
+        ctx.toast('zoo-yes', pic('zoo-pen', 'toast-pic'), ui('b3MoveDone'));
         after();
       } else {
         sfx('oops');
@@ -307,7 +307,7 @@ export function movePanel(ctx: PanelCtx, id: number, after: () => void, onMap?: 
   });
   const note = h('p', { class: 'panel-note b3-move-note', 'aria-live': 'polite' }, rows.length ? '' : ui('b3MoveNone'));
   // (needs batch) or tap the very tile on the map: the Move mode with this animal held
-  const map = onMap ? button('pill act primary b3-move-map', () => { ctx.close(); onMap(); }, pic('backhand-index-pointing-down'), h('span', {}, ui('mvOnMap'))) : null;
+  const map = onMap ? button('pill act primary b3-move-map', () => { ctx.close(); onMap(); }, pic('zoo-move'), h('span', {}, ui('mvOnMap'))) : null;
   if (map) map.dataset.action = 'move-on-map';
   ctx.panel('zoo-move', ui('b3MoveTitle'), [ui('b3MoveTitle')], map, h('div', { class: 'b3-move-list' }, ...rows), note);
 }
@@ -475,7 +475,7 @@ export function soundsPanel(ctx: PanelCtx, hooks: SoundHooks, rnd: () => number 
     ctx.touched();
     ctx.bars();
     sfx(stars >= 2 ? 'win' : 'star');
-    const again = button('pill primary', () => { round = 0; firstTry = 0; recent.length = 0; next(); }, pic('counterclockwise-arrows-button'), h('span', {}, ui('b3SoundAgain')));
+    const again = button('pill primary', () => { round = 0; firstTry = 0; recent.length = 0; next(); }, pic('repeat-button'), h('span', {}, ui('b3SoundAgain')));
     again.dataset.action = 'sound-again';
     const close = button('pill act', () => ctx.close(), h('span', {}, ui('b3SoundClose')));
     close.dataset.action = 'sound-close';

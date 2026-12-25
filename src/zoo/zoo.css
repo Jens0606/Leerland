@@ -679,3 +679,8 @@
 /* ---- turn view: two round buttons (turn left, turn right) under the flip chip ---- */
 .zoo .farm-zooms .zoo-turn-row { display: flex; gap: 0.4rem; align-self: flex-end; }
 .zoo .farm-zooms .btn.zoo-turn { width: 2.7rem; height: 2.7rem; font-size: 1.5rem; line-height: 1; padding: 0; display: flex; align-items: center; justify-content: center; }
+
+/* the name in front of a row of filters ("Kind", "Lives in") */
+.zoo-groups-name { flex: none; align-self: center; font-weight: 800; font-size: 0.9rem; color: var(--wood, #7a4d27); min-width: 4.2rem; }
+.b7b-shop-pop { display: block; }
+.zoo-trip-float { z-index: 8; }

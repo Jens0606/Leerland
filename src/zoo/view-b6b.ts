@@ -53,7 +53,7 @@ export function levelSection(ctx: PanelCtx, id: number, again: () => void): HTML
       const r = upgradeItem(zoo, id);
       if (!r.ok) {
         sfx('oops');
-        ctx.toast('zoo-no', pic('prohibited', 'toast-pic'), ui('b6NoMoney'));
+        ctx.toast('zoo-no', pic('money-with-wings', 'toast-pic'), ui('b6NoMoney'));
         return;
       }
       sfx('win');
@@ -61,7 +61,7 @@ export function levelSection(ctx: PanelCtx, id: number, again: () => void): HTML
       ctx.bars();
       ctx.toast('zoo-yes', pic('sparkles', 'toast-pic'), ui('b6Bought', { n: r.lv }));
       again();
-    }, pic('sparkles'), h('span', {}, ui('b6Upgrade', { n: lv + 1, cost: money(cost) })));
+    }, pic('up-arrow'), h('span', {}, ui('b6Upgrade', { n: lv + 1, cost: money(cost) })));
     btn.dataset.action = 'upgrade-item';
   }
   const weather = weatherMult({ seed: zoo.seed, day: zoo.day }, it.kind);
@@ -92,7 +92,7 @@ function gateBody(ctx: PanelCtx, openBrand: () => void): HTMLElement {
         const r = upgradeGate(zoo);
         if (!r.ok) {
           sfx('oops');
-          ctx.toast('zoo-no', pic('prohibited', 'toast-pic'), ui('b6NoMoney'));
+          ctx.toast('zoo-no', pic('money-with-wings', 'toast-pic'), ui('b6NoMoney'));
           return;
         }
         sfx('win');
@@ -100,7 +100,7 @@ function gateBody(ctx: PanelCtx, openBrand: () => void): HTMLElement {
         ctx.bars();
         ctx.toast('zoo-yes', pic('sparkles', 'toast-pic'), ui('b6Bought', { n: r.lv }));
         draw();
-      }, pic('sparkles'), h('span', {}, ui('b6Upgrade', { n: lv + 1, cost: money(cost) })));
+      }, pic('up-arrow'), h('span', {}, ui('b6Upgrade', { n: lv + 1, cost: money(cost) })));
       up.dataset.action = 'upgrade-gate';
     }
     const swatch = (pid: string, label: string, bg: string): HTMLElement => {

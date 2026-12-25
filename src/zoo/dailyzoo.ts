@@ -27,13 +27,13 @@ export interface DailyTask {
 const count = (zoo: Zoo, tag: string): number => zoo.items.filter((i) => ITEM.get(i.kind)?.tag === tag).length;
 
 export const DAILY_TASKS: readonly DailyTask[] = [
-  { id: 'feed', af: 'Voer 3 diere met die hand', en: 'Feed 3 animals by hand', need: 3, dollars: 15, group: 'care', icon: 'carrot', measure: (z) => z.stats.treated, offer: (z) => z.animals.length > 0 },
+  { id: 'feed', af: 'Voer 3 diere met die hand', en: 'Feed 3 animals by hand', need: 3, dollars: 15, group: 'care', icon: 'zoo-feed', measure: (z) => z.stats.treated, offer: (z) => z.animals.length > 0 },
   { id: 'name', af: 'Gee ’n dier ’n naam', en: 'Name an animal', need: 1, dollars: 10, group: 'care', icon: 'name-badge', measure: (z) => z.animals.filter((a) => a.name).length, offer: (z) => z.animals.some((a) => !a.name) },
   { id: 'bin', af: 'Bou ’n asblik', en: 'Build a bin', need: 1, dollars: 15, group: 'build', icon: 'wastebasket', measure: (z) => count(z, 'bin'), offer: (z) => z.dollars >= 40 },
   { id: 'bench', af: 'Sit ’n bankie neer', en: 'Put down a bench', need: 1, dollars: 15, group: 'build', icon: 'chair', measure: (z) => count(z, 'bench'), offer: (z) => z.dollars >= 70 },
   { id: 'tree', af: 'Plant ’n boom', en: 'Plant a tree', need: 1, dollars: 15, group: 'build', icon: 'deciduous-tree', measure: (z) => count(z, 'tree'), offer: (z) => z.dollars >= 30 },
-  { id: 'path', af: 'Lê 10 stukke pad', en: 'Lay 10 pieces of path', need: 10, dollars: 15, group: 'build', icon: 'person-walking', measure: (z) => Object.keys(z.paths).length, offer: (z) => z.dollars >= 30 },
-  { id: 'learn', af: 'Verdien $20 met leer', en: 'Earn $20 from learning', need: 20, dollars: 20, group: 'learn', icon: 'open-book', measure: (z) => z.stats.learned, offer: () => true },
+  { id: 'path', af: 'Lê 10 stukke pad', en: 'Lay 10 pieces of path', need: 10, dollars: 15, group: 'build', icon: 'zoo-path', measure: (z) => Object.keys(z.paths).length, offer: (z) => z.dollars >= 30 },
+  { id: 'learn', af: 'Verdien $20 met leer', en: 'Earn $20 from learning', need: 20, dollars: 20, group: 'learn', icon: 'graduation-cap', measure: (z) => z.stats.learned, offer: () => true },
   { id: 'guests', af: 'Verwelkom 20 gaste', en: 'Welcome 20 guests', need: 20, dollars: 15, group: 'zoo', icon: 'busts-in-silhouette', measure: (z) => z.stats.guestsTotal, offer: (z) => z.animals.length > 0 },
   { id: 'buy', af: 'Koop ’n dier', en: 'Buy an animal', need: 1, dollars: 15, group: 'zoo', icon: 'paw-prints', measure: (z) => z.stats.animalsBought, offer: (z) => z.dollars >= 100 },
 ];

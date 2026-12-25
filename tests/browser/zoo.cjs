@@ -582,9 +582,9 @@ const section = (name) => {
     await sleep(400);
     check('the filter "found" lists only earned pages', (await page.locator('.book-card[data-found="0"]').count()) === 0 && (await page.locator('.book-card').count()) === have0);
     await page.locator('.zoo-book-show [data-show="all"]').click();
-    await page.locator('.zoo-book-groups [data-group="africa"]').click();
-    const rowsAfrica = Number(await page.locator('.zoo-book-grid').getAttribute('data-rows'));
-    check('the group filter narrows the list', rowsAfrica >= 20 && rowsAfrica < total0, String(rowsAfrica));
+    await page.locator('.zoo-book-groups [data-group="birds"]').click();
+    const rowsBirds = Number(await page.locator('.zoo-book-grid').getAttribute('data-rows'));
+    check('the kind filter narrows the list', rowsBirds >= 20 && rowsBirds < total0, String(rowsBirds));
     await page.locator('.zoo-book-groups [data-group="all"]').click();
     await page.locator('.zoo-book-conts [data-continent="oceania"]').click();
     check('the continent filter narrows the list', Number(await page.locator('.zoo-book-grid').getAttribute('data-rows')) < total0);

@@ -180,7 +180,7 @@ function speech(g: CanvasRenderingContext2D, x: number, y: number, lines: string
 }
 
 /** The picture in the bubble of each kind of request. */
-const REQ_ICON: Record<ReqKind, BubbleIcon | 'sun'> = { toilet: 'toilet', snack: 'hungry', shade: 'sun', bench: 'tired', species: 'love', photo: 'camera' };
+const REQ_ICON: Record<ReqKind, BubbleIcon | 'tree'> = { toilet: 'toilet', snack: 'hungry', shade: 'tree', bench: 'tired', species: 'love', photo: 'camera' };
 
 /** What the guests ask for: a bubble with a picture, a gold ring that glows and a little "!" (the child answers by building the thing, or by a tap). */
 function drawRequests(g: CanvasRenderingContext2D, s: Scene, v: View): void {
@@ -198,27 +198,23 @@ function drawRequests(g: CanvasRenderingContext2D, s: Scene, v: View): void {
     const icon = REQ_ICON[req.kind];
     g.save();
     g.globalAlpha = Math.max(0, al);
-    drawBubble(g, icon === 'sun' ? 'happy' : icon, c.x, top, sc, s.t, 1);
+    drawBubble(g, icon === 'tree' ? 'happy' : icon, c.x, top, sc, s.t, 1);
     const bob = Math.sin(s.t * 3) * 1.1 * sc;
     const cx = c.x;
     const cy = top - 12.2 * sc + bob;
-    if (icon === 'sun') {
+    if (icon === 'tree') {
       g.fillStyle = '#ffffff';
       g.beginPath();
       g.arc(cx, cy, 9 * sc, 0, Math.PI * 2);
       g.fill();
-      g.fillStyle = '#ffc928';
-      g.beginPath();
-      g.arc(cx, cy, 4 * sc, 0, Math.PI * 2);
-      g.fill();
-      g.strokeStyle = '#ffa000';
-      g.lineWidth = 1.2 * sc;
-      for (let i = 0; i < 8; i++) {
-        const a = (i / 8) * Math.PI * 2;
+      // (a shady tree: what the guest asks for)
+      g.fillStyle = '#8a5a34';
+      g.fillRect(cx - 1.1 * sc, cy + 1 * sc, 2.2 * sc, 6 * sc);
+      for (const [dx, dy, r, c2] of [[-3, -0.5, 3.6, '#3f8a30'], [3, -0.5, 3.6, '#3f8a30'], [0, -3.2, 4.2, '#5fae46']] as const) {
+        g.fillStyle = c2;
         g.beginPath();
-        g.moveTo(cx + Math.cos(a) * 5.6 * sc, cy + Math.sin(a) * 5.6 * sc);
-        g.lineTo(cx + Math.cos(a) * 8 * sc, cy + Math.sin(a) * 8 * sc);
-        g.stroke();
+        g.arc(cx + dx * sc, cy + dy * sc, r * sc, 0, Math.PI * 2);
+        g.fill();
       }
     }
     // the gold ring (it glows) and a "!"

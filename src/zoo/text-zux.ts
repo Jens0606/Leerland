@@ -47,4 +47,17 @@ export const ZUX_UI = {
   zuxPlaceTrough: P('Sit ’n voerbak neer', 'Place a trough'),
   zuxPlaceHint: P('’n Voerbak hou kos vir al die diere in die hok.', 'A trough keeps food for all the animals in the pen.'),
   zuxTroughs: P('Voerbakke in die hok: {n}', 'Troughs in this pen: {n}'),
+  // the two rows of filters above the animals (build menu and animal book)
+  zuxKind: P('Soort', 'Kind'),
+  zuxLives: P('Woon in', 'Lives in'),
+  zuxKindMammals: P('Landsoogdiere', 'Land mammals'),
+  zuxKindBirds: P('Voëls', 'Birds'),
+  zuxKindReptiles: P('Reptiele en paddas', 'Reptiles and frogs'),
+  zuxKindOcean: P('Seediere', 'Sea animals'),
+  zuxKindPrehistoric: P('Uitgestorwe diere', 'Extinct animals'),
+  zuxSpaceN: P('Neem plek: {n}', 'Takes space: {n}'),
+  zuxSpaceFree: P('Neem geen plek', 'Takes no space'),
+  zuxPlanSize: P('Minstens {n} by {n} blokkies', 'At least {n} by {n} blocks'),
+  zuxPlanFor: P('Goed vir: {name}', 'Good for: {name}'),
+  zuxUpkeep: P('Kos {n} per dag om te hou', 'Costs {n} a day to keep'),
 } as const satisfies Record<string, Pair>;

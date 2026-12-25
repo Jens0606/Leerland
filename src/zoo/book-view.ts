@@ -1,11 +1,11 @@
 // The animal book: every kind of animal of the zoo on a page. A page that the child has not earned yet (by owning that
 // animal once) is a dark shape and "???"; an earned page shows the picture in colour, the name, the home, what it eats,
 // its size, the fun fact (read aloud), where in the world it lives and how happy it was in the child's best enclosure.
-import { lang, t, ui, type SayKey } from '../i18n';
+import { lang, t, ui, type SayKey, type UiKey } from '../i18n';
 import { sfx } from '../sfx';
 import { button, h, pic } from '../ui/dom';
 import { say } from '../voice/player';
-import { BOOK_STICKERS, bookCount, bookRows, type BookQuery } from './book';
+import { ANIMAL_KINDS, BOOK_STICKERS, bookCount, bookRows, type AnimalKind, type BookQuery } from './book';
 import { CONTINENTS, type Diet, type Species } from './types';
 import { SPECIES } from './data';
 import type { PanelCtx } from './panels';
@@ -32,6 +32,9 @@ const spFact = (s: Species): string => (lang() === 'af' ? s.funAf : s.funEn);
 /** How many pages are drawn at first, and added by "Show more". */
 const PAGE = 36;
 /** What the book remembers between two openings. */
+/** The words of the kinds of animal in the first row of filters. */
+export const ANIMAL_KIND_WORD: Record<AnimalKind, UiKey> = { mammals: 'zuxKindMammals', birds: 'zuxKindBirds', reptiles: 'zuxKindReptiles', ocean: 'zuxKindOcean', prehistoric: 'zuxKindPrehistoric' };
+
 const state: Required<BookQuery> & { shown: number } = { q: '', group: 'all', continent: 'all', show: 'all', shown: PAGE };
 
 /** An animal picture of a size, in colour or as a dark shape. */
@@ -82,8 +85,8 @@ export function bookPanel(ctx: PanelCtx, cards?: { open: () => void; unseen: num
   };
   const drawChips = (): void => {
     chips.replaceChildren(...(['all', 'found', 'missing'] as const).map((k) => chip(k === 'all' ? t('zooAll') : k === 'found' ? t('zooBookFound') : t('zooBookMissing'), state.show === k, ['show', k], () => { state.show = k; })));
-    groups.replaceChildren(...['all', ...new Set(SPECIES.map((s) => s.group))].map((g) => chip(g === 'all' ? t('zooAll') : groupName(g), state.group === g, ['group', g], () => { state.group = g; })));
-    conts.replaceChildren(...['all', ...CONTINENTS.filter((c) => SPECIES.some((s) => s.continent === c))].map((c) => chip(c === 'all' ? t('zooAll') : continentName(c), state.continent === c, ['continent', c], () => { state.continent = c; })));
+    groups.replaceChildren(h('span', { class: 'zoo-groups-name' }, ui('zuxKind')), ...['all', ...ANIMAL_KINDS].map((g) => chip(g === 'all' ? t('zooAll') : ui(ANIMAL_KIND_WORD[g as AnimalKind]), state.group === g, ['group', g], () => { state.group = g; })));
+    conts.replaceChildren(h('span', { class: 'zoo-groups-name' }, ui('zuxLives')), ...['all', ...CONTINENTS.filter((c) => SPECIES.some((s) => s.continent === c))].map((c) => chip(c === 'all' ? t('zooAll') : continentName(c), state.continent === c, ['continent', c], () => { state.continent = c; })));
   };
   const drawGrid = (): void => {
     const rows = bookRows(zoo, lang(), state);

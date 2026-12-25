@@ -154,11 +154,11 @@ export function reactFb(e: { type: string }, c: FbCtx): void {
       break;
     }
     case 'offer':
-      if (document.querySelector('.zoo-panel')) c.toast('zoo-yes', pic('hospital', 'toast-pic'), t('fbRescueArrived'));
+      if (document.querySelector('.zoo-panel')) c.toast('zoo-yes', pic('adhesive-bandage', 'toast-pic'), t('fbRescueArrived'));
       else offerPanel(c);
       break;
     case 'patient':
-      c.toast('zoo-yes level-up', pic('hospital', 'toast-pic'), `${speciesOf(ev.sp) ? spName(speciesOf(ev.sp)!) : ''} ${t('fbRescueWell')}`);
+      c.toast('zoo-yes level-up', pic('adhesive-bandage', 'toast-pic'), `${speciesOf(ev.sp) ? spName(speciesOf(ev.sp)!) : ''} ${t('fbRescueWell')}`);
       sfx('win');
       void say(t('fbRescueWell'));
       break;
@@ -191,10 +191,10 @@ export function offerPanel(c: FbCtx): void {
       c.touched();
       sfx('star');
       c.close();
-      c.toast('zoo-yes', pic('hospital', 'toast-pic'), `${spName(sp)} ✓`);
+      c.toast('zoo-yes', pic('adhesive-bandage', 'toast-pic'), `${spName(sp)} ✓`);
       c.bars();
     }
-  }, pic('hospital'), h('span', {}, t('fbRescueTake')));
+  }, pic('adhesive-bandage'), h('span', {}, t('fbRescueTake')));
   yes.dataset.action = 'rescue-take';
   const no = button('pill act', () => { declineOffer(zoo); c.touched(); c.close(); }, h('span', {}, t('fbRescueLater')));
   no.dataset.action = 'rescue-later';
@@ -212,7 +212,7 @@ export function rescueSection(c: FbCtx, redraw: () => void): HTMLElement {
   const sp = p ? speciesOf(p.sp) : undefined;
   if (!p || !sp) {
     if (x.offer) {
-      const b = button('pill act', () => offerPanel(c), pic('hospital'), h('span', {}, t('fbRescueTitle')));
+      const b = button('pill act', () => offerPanel(c), pic('adhesive-bandage'), h('span', {}, t('fbRescueTitle')));
       b.dataset.action = 'rescue-open-offer';
       return h('div', { class: 'zoo-rescue', 'data-state': 'offer' }, b);
     }

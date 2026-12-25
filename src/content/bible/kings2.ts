@@ -66,7 +66,7 @@ export const KINGS_2: Story[] = [
     sc('field', [a('bible-man', 24, 68, 16, 'b'), a('bible-old-man', 60, 68, 18, 's'), a('horse', 84, 76, 12, 'b'), a('donkey', 12, 82, 9)],
       'Agab het vir Obadja gesê: "Gaan deur die land na al die fonteine en valleie. Dalk kry ons gras om die perde en muile aan die lewe te hou." Hulle het die land verdeel, en elkeen het in \'n ander rigting gegaan. Op pad het Obadja vir Elia raakgeloop. Hy het gebuig en gesê: "Is dit regtig u, my heer Elia?"',
       'Ahab said to Obadiah, "Go through the land to all the springs and valleys. Maybe we can find some grass to keep the horses and mules alive." They divided the land, and each went in a different direction. As Obadiah walked, Elijah met him. Obadiah bowed down and said, "Is it really you, my lord Elijah?"'),
-    sc('day', [a('bible-old-man', 30, 66, 18, 'b'), a('bible-man', 62, 66, 16, 's'), a('crown', 82, 48, 12, 'p'), a('sun', 14, 16, 12, 'p')],
+    sc('day', [a('bible-old-man', 30, 66, 18, 'b'), a('bible-man', 62, 66, 16, 's'), a('sun', 14, 16, 12, 'p'), a('bible-king', 82, 70, 19, 'b')],
       'Elia het gesê: "Ja. Gaan sê vir jou heer: Elia is hier." Elia het belowe: "Ek sal myself vandag vir Agab wys." Obadja het Agab gaan sê, en Agab het Elia gaan ontmoet. Toe Agab hom sien, het hy gesê: "Is dit jy, jy moeilikheidmaker van Israel?"',
       'Elijah said, "Yes. Go tell your master: Elijah is here." Elijah promised, "I will surely present myself to Ahab today." Obadiah went and told Ahab, and Ahab went to meet Elijah. When Ahab saw him, he said, "Is that you, you troubler of Israel?"'),
     sc('mountain', [a('bible-old-man', 24, 62, 18, 'b'), a('bible-man', 52, 66, 14, 's'), a('bible-man-2', 74, 68, 14, 'sf'), a('mountain', 86, 50, 22), a('ewe', 40, 84, 8)],
@@ -93,7 +93,7 @@ export const KINGS_2: Story[] = [
     sc('mountain', [a('bible-old-man', 28, 68, 16, 'b'), a('bible-boy', 62, 62, 14, 'w'), a('cloud', 82, 24, 10, 'l'), a('sun', 50, 22, 12, 'p')],
       'Elia het vir Agab gesê: "Gaan eet en drink, want ek hoor die geluid van swaar reën." Agab het gaan eet en drink. Maar Elia het bo-op die Karmel geklim, voorgebuig tot op die grond en sy gesig tussen sy knieë gesit. Hy het vir sy dienaar gesê: "Gaan kyk na die see toe." Die dienaar het gegaan en gesê: "Daar is niks nie." Sewe keer het Elia gesê: "Gaan terug."',
       'Elijah said to Ahab, "Go, eat and drink, for there is the sound of heavy rain." Ahab went to eat and drink. But Elijah climbed to the top of Carmel, bent down to the ground and put his face between his knees. He said to his servant, "Go and look toward the sea." The servant went and said, "There is nothing there." Seven times Elijah said, "Go back."'),
-    sc('storm', [a('cloud-with-rain', 24, 22, 20, 'l'), a('cloud-with-rain', 70, 18, 22, 'l'), a('bible-old-man', 36, 72, 16, 'w'), a('crown', 78, 62, 12, 'b'), a('droplet', 50, 50, 7, 'b')],
+    sc('storm', [a('cloud-with-rain', 24, 22, 20, 'l'), a('cloud-with-rain', 70, 18, 22, 'l'), a('bible-old-man', 36, 72, 16, 'w'), a('droplet', 50, 50, 7, 'b'), a('bible-king', 82, 70, 19, 'b')],
       'Die sewende keer het die dienaar gesê: "\'n Wolkie so klein soos \'n man se hand kom uit die see op." Elia het gesê: "Sê vir Agab: Span jou wa in en ry af, sodat die reën jou nie keer nie." Die lug het swart geword van wolke, die wind het opgesteek en daar was swaar reën. Agab het na Jisreel gery. Die Here se krag het oor Elia gekom, en hy het al die pad voor Agab uit na Jisreel gehardloop.',
       'The seventh time the servant said, "A cloud as small as a man\'s hand is rising from the sea." Elijah said, "Tell Ahab: Hitch up your chariot and go down before the rain stops you." The sky grew black with clouds, the wind rose and a heavy rain came. Ahab rode to Jezreel. The power of the Lord came on Elijah, and he ran ahead of Ahab all the way to Jezreel.'),
   ], [
@@ -219,7 +219,7 @@ export const KINGS_2: Story[] = [
   ]),
 
   story('naaman', 'kings', '2 Kings 5', ['Naäman en die rivier die Jordaan', 'Naaman and the River Jordan'], 'water-wave', [
-    sc('city', [a('bible-soldier', 30, 66, 18, 'b'), a('horse', 62, 74, 14, 'b'), a('crown', 82, 48, 10, 'p'), a('bible-house', 88, 60, 12)],
+    sc('city', [a('bible-soldier', 30, 66, 18, 'b'), a('horse', 62, 74, 14, 'b'), a('bible-house', 88, 60, 12), a('bible-king', 82, 70, 19, 'b')],
       'Naäman was die bevelvoerder van die leër van die koning van Aram. Hy was \'n groot man by sy heer en baie hoog geag, want deur hom het die Here oorwinning aan Aram gegee. Hy was \'n dapper soldaat, maar hy het melaatsheid gehad, \'n siekte van die vel.',
       'Naaman was the commander of the army of the king of Aram. He was a great man to his master and highly respected, because through him the Lord had given victory to Aram. He was a brave soldier, but he had leprosy, a disease of the skin.'),
     sc('indoor', [a('bible-girl', 28, 68, 16, 'b'), a('bible-woman', 62, 66, 18, 's'), a('bible-soldier', 84, 70, 12, 'b')],
@@ -228,7 +228,7 @@ export const KINGS_2: Story[] = [
     sc('city', [a('bible-soldier', 28, 66, 18, 'b'), a('bible-king', 70, 68, 16, 's'), a('scroll', 50, 36, 8, 'l')],
       'Naäman het na sy heer gegaan en vertel wat die meisie uit Israel gesê het. Die koning van Aram het gesê: "Gaan gerus. Ek sal \'n brief vir die koning van Israel stuur." Naäman het vertrek en tien talente silwer, goud en tien stelle klere saamgeneem.',
       'Naaman went to his master and told him what the girl from Israel had said. The king of Aram said, "By all means, go. I will send a letter to the king of Israel." Naaman left, taking with him ten talents of silver, gold and ten sets of clothing.'),
-    sc('indoor', [a('crown', 50, 32, 14, 'p'), a('bible-man', 30, 68, 16, 'b'), a('scroll', 70, 62, 12, 'b'), a('bible-soldier', 86, 72, 12, 's')],
+    sc('indoor', [a('bible-man', 30, 68, 16, 'b'), a('scroll', 70, 62, 12, 'b'), a('bible-soldier', 86, 72, 12, 's'), a('bible-king', 50, 70, 19, 'b')],
       'Die brief aan die koning van Israel het gesê: "Met hierdie brief stuur ek my dienaar Naäman na u, sodat u hom van sy melaatsheid kan genees." Toe die koning van Israel dit lees, het hy sy klere geskeur en gesê: "Is ek God? Kan ek doodmaak en lewendig maak? Waarom stuur hierdie man iemand na my om genees te word? Kyk hoe soek hy rusie met my!"',
       'The letter to the king of Israel said, "With this letter I am sending my servant Naaman to you, so that you may cure him of his leprosy." When the king of Israel read it, he tore his clothes and said, "Am I God? Can I kill and bring back to life? Why does this man send someone to me to be cured? See how he is looking for a quarrel with me!"'),
     sc('day', [a('bible-old-man', 30, 66, 18, 'b'), a('bible-man', 68, 68, 16, 's'), a('scroll', 52, 34, 8, 'l'), a('sun', 86, 16, 12, 'p')],

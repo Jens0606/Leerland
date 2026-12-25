@@ -128,14 +128,14 @@ export function createB7b(ctx: B7bCtx) {
     const price = feedPrice(zoo, a.sp);
     const feedB = button(`pill act b7b-feed ${maxed ? 'dim' : zoo.dollars < price ? 'short' : ''}`.trim(), () => {
       const r = buyFeed(zoo, a.sp);
-      if (!r.ok) { ctx.toast('zoo-warn', pic('ear-of-corn', 'toast-pic'), r.why === 'money' ? ui('b7bNoMoney') : ui('b7bFeedMax')); return; }
+      if (!r.ok) { ctx.toast('zoo-warn', pic(r.why === 'money' ? 'money-with-wings' : 'zoo-feed', 'toast-pic'), r.why === 'money' ? ui('b7bNoMoney') : ui('b7bFeedMax')); return; }
       sfx('coin');
       ctx.floatAt(a.x, a.y, `-${money(r.cost)}`, '#ffab91');
-      ctx.toast('zoo-yes', pic('ear-of-corn', 'toast-pic'), ui('b7bFeedDone', { n: pct(oddsOf(zoo, a.sp).total) }));
+      ctx.toast('zoo-yes', pic('zoo-feed', 'toast-pic'), ui('b7bFeedDone', { n: pct(oddsOf(zoo, a.sp).total) }));
       ctx.touched();
       ctx.bars();
       redraw();
-    }, pic('ear-of-corn'), h('span', {}, maxed ? ui('b7bFeedMax') : ui('b7bFeed', { money: money(price) })));
+    }, pic('zoo-feed'), h('span', {}, maxed ? ui('b7bFeedMax') : ui('b7bFeed', { money: money(price) })));
     feedB.dataset.action = 'fertility-feed';
     feedB.dataset.price = String(price);
     const feedBlock = h('div', { class: 'b7-sec b7b-feedsec', 'data-sec': 'feed', 'data-uses': luck.feed }, feedB, h('small', { class: 'panel-note' }, ui('b7bFeedHelp')));
@@ -294,7 +294,7 @@ export function createB7b(ctx: B7bCtx) {
   /** The button for the toolbar (not spoken), with a badge when a collection can be claimed. */
   function albumTool(): HTMLButtonElement {
     const n = claimable(zoo).length + zoo.extra.b7b.gifts.length;
-    const b = button('farm-tool zoo-tool t-more b7b-tool', () => albumPanel(), pic('sparkles'), h('span', { class: 'tool-name' }, ui('b7bAlbumShort')), n ? h('span', { class: 'badge' }, String(n)) : null);
+    const b = button('farm-tool zoo-tool t-more b7b-tool', () => albumPanel(), pic('framed-picture'), h('span', { class: 'tool-name' }, ui('b7bAlbumShort')), n ? h('span', { class: 'badge' }, String(n)) : null);
     b.dataset.tool = 'album';
     b.dataset.badge = String(n);
     return b;
@@ -316,7 +316,7 @@ export function createB7b(ctx: B7bCtx) {
       const rare = list.filter((a) => zoo.extra.b7b.fam[String(a.id)]?.v).length;
       return h('div', { class: 'b7b-ov-row', 'data-sp': sp.id, 'data-low': low ? 1 : 0 }, portrait(sp.id, '', 40), h('strong', {}, `${spName(sp)} × ${list.length}`), h('small', {}, `${ui('b7bLvShort', { n: lv })}${rare ? ` · ✦${rare}` : ''}`), h('small', { class: low ? 'b7b-low' : 'b7b-fine' }, low ? `⚠ ${ui('b7bGearLow')}` : `✓ ${ui('b7bGearOk')}`));
     });
-    const album = button('pill act primary b7b-open-album', () => albumPanel(), pic('sparkles'), h('span', {}, ui('b7bOpenAlbum')));
+    const album = button('pill act primary b7b-open-album', () => albumPanel(), pic('framed-picture'), h('span', {}, ui('b7bOpenAlbum')));
     album.dataset.action = 'open-album';
     const book = button('pill act', () => ctx.openBook(), pic('open-book'), h('span', {}, ui('b7bOpenBook')));
     const dlg = ctx.panel('zoo-b7b zoo-b7b-visitor', ui('b7bVisitorTitle'), [],
@@ -370,7 +370,7 @@ export function createB7b(ctx: B7bCtx) {
     if (!r.ok) { sfx('tap'); ctx.toast('zoo-no', pic('prohibited', 'toast-pic'), whyText(r.why)); return; }
     sfx('win');
     ctx.touched();
-    ctx.toast('zoo-yes', pic('building-construction', 'toast-pic'), ui('b7bGrown'), `-${money(r.cost)}`);
+    ctx.toast('zoo-yes', pic('zoo-pen', 'toast-pic'), ui('b7bGrown'), `-${money(r.cost)}`);
     ctx.bars();
     redraw();
   }
@@ -379,7 +379,7 @@ export function createB7b(ctx: B7bCtx) {
     if (!r.ok) { sfx('tap'); ctx.toast('zoo-no', pic('prohibited', 'toast-pic'), whyText(r.why)); return; }
     sfx('coin');
     ctx.touched();
-    ctx.toast('zoo-yes', pic('building-construction', 'toast-pic'), ui('b7bShrunk', { money: money(-r.cost) }));
+    ctx.toast('zoo-yes', pic('zoo-pen', 'toast-pic'), ui('b7bShrunk', { money: money(-r.cost) }));
     ctx.bars();
     redraw();
   }
@@ -397,7 +397,7 @@ export function createB7b(ctx: B7bCtx) {
     const price = thingUpgradePrice(zoo, it.id, kind);
     const b = button(`pill act b7-upgrade b7b-upgrade ${price === null ? 'dim' : ''}`.trim(), () => {
       const r = upgradeThing(zoo, it.id, kind);
-      if (!r.ok) { ctx.toast('zoo-warn', pic('toolbox', 'toast-pic'), r.why === 'money' ? ui('b7bNoMoney') : ui('b7bMaxed')); return; }
+      if (!r.ok) { ctx.toast('zoo-warn', pic(r.why === 'money' ? 'money-with-wings' : 'toolbox', 'toast-pic'), r.why === 'money' ? ui('b7bNoMoney') : ui('b7bMaxed')); return; }
       sfx('win');
       ctx.toast('zoo-yes', pic('glowing-star', 'toast-pic'), ui('b7bUpgraded', { n: r.lvl }));
       ctx.touched();
@@ -432,7 +432,7 @@ export function createB7b(ctx: B7bCtx) {
   function shopNote(def: Item): HTMLElement | null {
     if (def.building || !['scenery', 'habitat', 'toys'].includes(def.cat)) return null;
     const c = decorCost(def);
-    return h('small', { class: 'b7b-shopnote', 'data-tiles': c }, c ? `▦ ${c}` : '▦ 0', def.appeal ? ` · ★${def.appeal}` : '');
+    return h('small', { class: 'b7b-shopnote', 'data-tiles': c }, c ? ui('zuxSpaceN', { n: c }) : ui('zuxSpaceFree'), def.appeal ? h('span', { class: 'b7b-shop-pop' }, ui('b7bItemPop', { n: def.appeal })) : '');
   }
 
   return {

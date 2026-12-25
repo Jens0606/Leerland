@@ -64,7 +64,7 @@ export async function earnPoints(ctx: PanelCtx): Promise<number> {
 
 const REQ_TEXT: Record<ReqKind, UiKey> = { toilet: 'b4ReqToilet', snack: 'b4ReqSnack', shade: 'b4ReqShade', bench: 'b4ReqBench', species: 'b4ReqSpecies', photo: 'b4ReqPhoto' };
 const REQ_HOW: Record<ReqKind, UiKey> = { toilet: 'b4HowToilet', snack: 'b4HowSnack', shade: 'b4HowShade', bench: 'b4HowBench', species: 'b4HowSpecies', photo: 'b4HowPhoto' };
-export const REQ_PIC: Record<ReqKind, string> = { toilet: 'toilet', snack: 'hamburger', shade: 'sun', bench: 'chair', species: 'lion', photo: 'camera' };
+export const REQ_PIC: Record<ReqKind, string> = { toilet: 'toilet', snack: 'hamburger', shade: 'umbrella-on-ground', bench: 'chair', species: 'lion', photo: 'camera' };
 const THING_KEY: Record<Thing, UiKey> = { pets: 'b4ThingPets', photos: 'b4ThingPhotos', snacks: 'b4ThingSnacks', shade: 'b4ThingShade', rides: 'b4ThingRides' };
 const DISLIKE_KEY: Record<Dislike, UiKey> = { litter: 'b4DisLitter', queues: 'b4DisQueues', crowds: 'b4DisCrowds' };
 

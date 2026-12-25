@@ -23,7 +23,7 @@ export interface Pin {
 }
 
 /** What each kind of pin is called (shown) and drawn with. */
-export const PIN_PIC: Record<PinKind, string> = { food: 'ear-of-corn', clean: 'broom', sick: 'hospital' };
+export const PIN_PIC: Record<PinKind, string> = { food: 'zoo-feed', clean: 'broom', sick: 'stethoscope' };
 
 /** Levels at which an animal needs the pin (food 0..100 full, dirt 0..100 filthy, health 0..100). */
 export const PIN_AT = { food: 40, dirt: 60, health: 60 } as const;

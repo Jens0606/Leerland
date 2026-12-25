@@ -193,6 +193,7 @@
 .zoo-menu .zoo-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.8rem 0.6rem; padding: 0.4rem 0.2rem 0.4rem; overflow: visible; }
 .zoo-menu .zoo-card { position: relative; min-height: 11rem; border: 0.17rem solid var(--wood-l); border-radius: 1.2rem; padding: 0.5rem 0.3rem 0.45rem; background: linear-gradient(#ffffff, #fff4d8); box-shadow: 0 0.16rem 0 var(--wood), 0 0.5rem 0.8rem rgba(60, 40, 10, 0.1); }
 .zoo-menu .zoo-card .zoo-thumb { width: 100% !important; height: auto !important; max-width: 6.8rem; aspect-ratio: 1; }
+.zoo-menu .zoo-plans .zoo-card .zoo-thumb { max-width: 9rem; }
 .zoo-menu .zoo-card .shop-name { font-size: 1rem; font-weight: 800; line-height: 1.1; }
 .zoo-menu .zoo-card .price { background: linear-gradient(#ffb94a, var(--org)); color: #4a2400; font-weight: 800; border: 0.12rem solid var(--wood-d); box-shadow: 0 0.1rem 0 var(--wood-d); padding: 0.1rem 0.8rem; }
 .zoo-menu .zoo-card .price.short { background: linear-gradient(#f1e6d4, #e0d3bb); color: #8a7a62; box-shadow: 0 0.1rem 0 #b9a98c; border-color: #b9a98c; }

@@ -17,7 +17,7 @@ import {
 import { wallLook } from './b6a-tiles';
 import { drawBadge, gateStyleOf, pathArtOf, tintDecor, tintPath } from './brand-draw';
 import { logoHex, themeOf } from './brand';
-import { FENCE, ITEM, sizeOf, type Item } from './catalogue';
+import { FENCE, ITEM, sizeOf, type Item, type Plan } from './catalogue';
 import { speciesOf } from './data';
 import { seasonOf, type Weather } from './day';
 import { ENTRANCE, key, type Layout } from './layout';
@@ -1449,4 +1449,29 @@ export function drawFencePicture(g: CanvasRenderingContext2D, kind: string, size
     }
     else drawFenceBack(gg, art, 32, 16, 1, { n: true });
   });
+}
+
+/** A ready-made pen: a small yard with its own ground and fence, and an animal that likes it standing inside. */
+export function drawPlanPicture(g: CanvasRenderingContext2D, pl: Plan, sp: Species, size: number, again?: () => void): void {
+  const art = pl.fence === 'mesh' ? 'aviary' : pl.fence;
+  const N2 = 3;
+  const k = (size * 0.98) / (N2 * 64 + 6);
+  g.save();
+  g.translate(size / 2, size - N2 * 32 * k - 5 * k);
+  g.scale(k, k);
+  for (let y = 0; y < N2; y++) for (let x = 0; x < N2; x++) {
+    const at = toIso(x, y);
+    drawTerrain(g, GROUND_ART[pl.ground], at.x, at.y, 1, tileSeed(x + 1, y), 0.4);
+  }
+  const side = (x: number, y: number, edge: { n?: boolean; w?: boolean }): void => { const at = toIso(x, y); drawFenceBack(g, art, at.x, at.y, 1, edge); };
+  for (let i = 0; i < N2; i++) { side(i, 0, { n: true }); side(0, i, { w: true }); }
+  g.save();
+  const a = N2 * 32;
+  g.translate(-a / 2, N2 * 16 - a * 0.68);
+  drawAnimalPicture(g, sp, a, again);
+  g.restore();
+  // (the front fence covers only the feet: low walls whole, tall ones see-through)
+  g.globalAlpha = (FENCE.get(pl.fence)?.tall ?? 16) > 20 ? 0.45 : 1;
+  for (let i = 0; i < N2; i++) { side(i, N2, { n: true }); side(N2, i, { w: true }); }
+  g.restore();
 }
