@@ -92,6 +92,7 @@ import { canTrain, levelOf, safetyOf, trainStaff } from './b4-staff';
 import { tripSee, tripTask } from './b4-trip';
 import { babyParty, guestSentence, hoursSection, hoursTag, reactFb, rescueSection, offerPanel, type FbCtx } from './ui-fb';
 import { runPreview, type Preview } from './preview';
+import { arrivalsState } from './arrivals';
 import { canImprove } from './traits';
 import { cleanerNote, crowdSection, pickList, specLine, traitBlock } from './view-crew';
 import { createB7a } from './view-b7a';
@@ -3043,6 +3044,7 @@ export async function zooScreen(): Promise<Screen> {
       items: zoo.items.map((i) => ({ ...i })),
       animals: zoo.animals.map((a) => ({ id: a.id, sp: a.sp, x: a.x, y: a.y, food: Math.round(a.food), health: Math.round(a.health), happy: Math.round(a.happy), baby: a.baby })),
       visitors: zoo.visitors.length,
+      arrivals: arrivalsState(zoo),
       mood: summarise(zoo),
       bubbles: zoo.visitors.filter((v) => v.thoughtLeft > 0).length,
       guestList: zoo.visitors.slice(0, 60).map((v) => ({ id: v.id, name: v.name, kind: v.kind, role: v.role, gid: v.gid, face: v.face, mood: Math.round(v.mood), need: topNeed(v), thought: v.thought ?? null, act: actOf(zoo, v), x: v.x, y: v.y })),

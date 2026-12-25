@@ -401,8 +401,20 @@ const section = (name) => {
     await layout('the staff panel');
     const before$ = (await zoo()).dollars;
     await page.locator('.zoo-card[data-staff="keeper"][data-action="hire"]').click();
-    await sleep(150);
+    await page.waitForSelector('.zoo-pick');
+    check('three people offer themselves, each with three bars and something they are best with', await page.locator('.crew-cand').evaluateAll((l) => l.length === 3 && l.every((c) => c.querySelectorAll('.crew-att').length === 3 && c.querySelectorAll('.crew-spec').length === 1)));
+    await layout('the choice of three people');
+    await page.locator('.crew-cand [data-action="hire-one"]').nth(1).click();
+    await page.waitForSelector('.zoo-staff');
     check('a keeper is hired and paid for', (await zoo()).staff.length === 1 && (await zoo()).dollars < before$);
+    await page.locator('.zoo-staff-row[data-staff="keeper"]').click();
+    await page.waitForSelector('.zoo-staff-card');
+    check('the card shows how the keeper works', (await page.locator('.zoo-staff-card .crew-att').count()) === 3 && (await page.locator('.zoo-staff-card .crew-best .crew-spec').count()) === 1);
+    await layout('the card of a worker');
+    await page.locator('.zoo-staff-card [data-action="close"]').click();
+    await gone();
+    await tool('staff').click();
+    await page.waitForSelector('.zoo-staff');
     check('the locked staff show their stars', (await zoo()).bestStars >= 2 || (await page.locator('.zoo-card[data-staff="guide"][data-locked="1"]').count()) === 1, `stars ${(await zoo()).stars} guide locked ${await page.locator('.zoo-card[data-staff="guide"]').count()} ${await page.locator('.zoo-card[data-staff]').evaluateAll((l) => l.map((e) => e.dataset.staff + (e.dataset.locked || '')).join())}`);
     await page.locator('.zoo-staff [data-action="close"]').click();
     await gone();
@@ -1039,6 +1051,8 @@ const section = (name) => {
     await page.waitForSelector('.zoo-staff');
     for (const k of ['security', 'photographer', 'mascot']) {
       await page.locator(`.zoo-card[data-staff="${k}"][data-action="hire"]`).click();
+      await page.locator('.crew-cand [data-action="hire-one"]').first().click();
+      await page.waitForSelector('.zoo-staff');
       await sleep(120);
     }
     const kinds = (await zoo()).staff.map((s) => s.kind);
