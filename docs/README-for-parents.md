@@ -13,24 +13,29 @@ Leerland is a learning app for children from about 3 to 11, in **Afrikaans and E
 
 ## Which age and grade is it for?
 
-Each child chooses an age level when they play. It can be changed at any time.
+A parent chooses the grade of each child in the parents' area (behind the PIN), and can change it there at any time. The child cannot change it.
 
 | Level | For children of | School grades it follows |
 |---|---|---|
 | 3–5 | 3 to 5 years | Pre-school and Grade R: sounds, letters, counting, shapes, listening to stories. Nothing needs to be read. |
 | 6–8 | 6 to 8 years | Grades 1 to 3 (the national CAPS curriculum). |
-| 9–11 | 9 to 11 years | Grades 4 to 6. |
+| 9–11 | 9 to 12 years | Grades 4 to 7. |
 
 The lessons say which part of the curriculum they cover; the report card (below) uses this.
 
-## The three tiers of 100 levels
+## The three tiers of levels
 
-Every game and every lesson course has a **map of levels**. There are three tiers: **Easy, Medium and Hard**, and each tier has **100 levels**: 300 levels in one long climb. Every level is only a tiny bit harder than the one before it (a quarter of a percent), so a child hardly notices the step. From level 50 of a tier, the next tier opens. Medium and Hard are always a little harder than the tier below at the same level number.
+Every game and every lesson course has a **map of levels**. There are three tiers: **Easy, Medium and Hard**, **Easy and Medium have 100 levels each, and Hard has 300**. Past level 100 Hard does not get any harder and pays the same points: it is more practice, so a child never runs out. Every level is only a tiny bit harder than the one before it (a quarter of a percent), so a child hardly notices the step. From level 50 of a tier, the next tier opens. Medium and Hard are always a little harder than the tier below at the same level number.
 
+- After a round the child can tap **Next level** or **Next game** and stays on the island.
 - A level gives one to three stars. Stars are only ever added, never taken away.
 - A mistake is never marked with a red cross: the child gets a hint and a second try, then sees the answer, and the question comes back later.
 - Every tenth level gives a sticker. Hard has a clock (a parent can switch it off).
 - The first level of a lesson unit shows the lesson (there is a Skip button), the next levels ask more and more difficult questions about it.
+
+## Zoo Manager
+
+The zoo is the second reward, and it too is paid for by learning. Guests arrive by car, bakkie, minibus, tour coach and school bus and park outside the gate. A zoo of a higher level has room for more guests; more guests make more litter, so more cleaners are needed. Three people offer themselves for every job. Each one works hard, is quick or is skilled in a different measure, and is best with something (a vet for African animals, a cleaner for busy days). Every new level of a worker gives a point that the child spends on what must get better.
 
 ## My Farm
 
