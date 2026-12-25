@@ -71,7 +71,7 @@
 {"file":"op","kind":"word","of":"op","keys":["op"]},
 {"file":"deel","kind":"word","of":"deel","keys":["deel"]},
 {"file":"sy","kind":"word","of":"sy","keys":["sy"]},
-{"file":"was","kind":"word","of":"was","keys":["was"]},
+{"file":"was","kind":"word","of":"was","keys":["was","Was"]},
 {"file":"een","kind":"word","of":"een","keys":["een"]},
 {"file":"by","kind":"word","of":"by","keys":["by","by."]},
 {"file":"toe","kind":"word","of":"toe","keys":["toe"]},
@@ -102,7 +102,7 @@
 {"file":"reg","kind":"word","of":"reg","keys":["reg"]},
 {"file":"geen","kind":"word","of":"geen","keys":["geen"]},
 {"file":"seun","kind":"word","of":"seun","keys":["seun"]},
-{"file":"lig","kind":"word","of":"lig","keys":["lig"]}
+{"file":"lig","kind":"word","of":"lig","keys":["lig","Lig"]}
 ],
 "en": [
 {"file":"letter-a-name","kind":"name","of":"a","keys":["[[ˈeɪ]]","A"]},

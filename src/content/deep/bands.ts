@@ -15,5 +15,5 @@ export const COURSE_BANDS: Record<string, GradeBand[]> = {
   english: ['1', '2-3', '4-5', '6-7'],
   afrikaans: ['1', '2-3', '4-5', '6-7'],
   geography: ['2-3', '4-5', '6-7'],
-  life: ['1', '2-3', '4-5'],
+  life: ['1', '2-3', '4-5', '6-7'],
 };
