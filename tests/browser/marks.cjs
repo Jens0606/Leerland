@@ -126,7 +126,7 @@ const section = (name) => console.log(`- ${name}`);
     check('a plain-language tip is given', (await row('maths').locator('.rc-tip').textContent()).length > 20);
     check('the levels in the three tiers are shown', /van 100/.test(await row('maths').locator('.rc-levels').textContent()));
     await row('biology').locator('summary').click();
-    check('Life Sciences shows levels passed', /29 \/ 5 \/ 0/.test(await row('biology').locator('.rc-levels').textContent()), await row('biology').locator('.rc-levels').textContent());
+    check('Life Sciences shows levels passed', /29 van 100 \/ 5 van 100 \/ 0 van 300/.test(await row('biology').locator('.rc-levels').textContent()), await row('biology').locator('.rc-levels').textContent());
     check('the unit of the round is a topic', (await row('biology').locator('.rc-topic[data-topic^="unit:"]').count()) >= 1);
     await layout('an open subject');
     await app.shot('report-open');
