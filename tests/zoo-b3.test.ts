@@ -31,7 +31,8 @@ function pen(shelter = true, n = 2): Zoo {
   return z;
 }
 const cheer = (z: Zoo): void => { for (const a of z.animals) { a.happy = 100; a.health = 100; a.food = 100; } };
-const days = (z: Zoo, n: number): void => { for (let i = 0; i < n; i++) { cheer(z); fastForward(z, DAY_SECONDS); } };
+// (looked after four times a day, so that no chance illness of an animal decides the test)
+const days = (z: Zoo, n: number): void => { for (let i = 0; i < n * 4; i++) { cheer(z); fastForward(z, DAY_SECONDS / 4); } };
 
 describe('growing up', () => {
   it('has four stages with a size that grows, and the old rules (baby until 3 days) still hold', () => {

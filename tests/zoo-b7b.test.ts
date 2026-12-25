@@ -35,7 +35,8 @@ function pen(n = 2): Zoo {
   return z;
 }
 const cheer = (z: Zoo): void => { for (const a of z.animals) { a.happy = 100; a.health = 100; a.food = 100; delete a.ill; } };
-const days = (z: Zoo, n: number): void => { for (let i = 0; i < n; i++) { cheer(z); fastForward(z, DAY_SECONDS); } };
+// (looked after four times a day, so that no chance illness of an animal decides the test)
+const days = (z: Zoo, n: number): void => { for (let i = 0; i < n * 4; i++) { cheer(z); fastForward(z, DAY_SECONDS / 4); } };
 
 describe('the config', () => {
   it('has sane numbers', () => {

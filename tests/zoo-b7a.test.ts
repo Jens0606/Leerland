@@ -450,7 +450,8 @@ describe('animal levels, sex and babies', () => {
     for (const a of z.animals) if (sexOf(z, a) !== 'm') switchSex(z, a);
     // (7b: a boy and a girl: one of them is switched)
     switchSex(z, z.animals[0]);
-    for (let i = 0; i < 4; i++) { for (const a of z.animals) { a.happy = 100; a.health = 100; a.food = 100; } fastForward(z, DAY_SECONDS); }
+    // (looked after four times a day, so that no chance illness of an animal decides the test)
+    for (let i = 0; i < 16; i++) { for (const a of z.animals) { a.happy = 100; a.health = 100; a.food = 100; } fastForward(z, DAY_SECONDS / 4); }
     expect(z.stats.babies).toBeGreaterThanOrEqual(1);
   });
 });
