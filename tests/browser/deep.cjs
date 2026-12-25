@@ -50,7 +50,7 @@ const section = (name) => console.log(`- ${name}`);
   try {
     await app.start({ maps: true });
     await page.evaluate(() => { localStorage.removeItem('leerland-unlock-all'); });
-    await app.firstRun({ lang: 'en', children: [['Toets', 'lion']] });
+    await app.firstRun({ lang: 'en', children: [['Toets', 'lion', '4-5']] });
     await toProfiles();
     await page.locator('.profile-card', { hasText: 'Toets' }).click();
     await app.waitScreen('map');

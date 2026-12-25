@@ -93,4 +93,16 @@ describe('learning about the world', () => {
     for (const p of SEARCH_PICS) expect(have.has(p)).toBe(true);
     expect(tables.length).toBeGreaterThan(0);
   });
+
+  it('asks no question twice within a round, also when a topic has only a few', () => {
+    for (const tp of TOPICS) {
+      let recent: string[] = [];
+      for (let i = 0; i < 120; i++) {
+        const q = factTask(tp, false, Math.random, recent.slice(-14)).fact.q.en;
+        const pool = tp.facts.filter((f) => !f.hard).length;
+        expect(recent.slice(-Math.min(10, Math.floor(pool * 0.7))), tp.id).not.toContain(q);
+        recent = [...recent.filter((x) => x !== q), q];
+      }
+    }
+  });
 });

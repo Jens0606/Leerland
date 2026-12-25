@@ -39,8 +39,7 @@ export const coreThings = (tp: Topic): Thing[] => (tp.core && tp.core < tp.thing
 
 /** "Tap the heart": the thing, and wrong things next to it (from `pool`, the whole topic when it is not given). */
 export function findTask(tp: Topic, howMany: number, rnd: Rnd, avoid: readonly string[] = [], pool: readonly Thing[] = tp.things): FindTask {
-  const fresh = pool.filter((x) => !avoid.includes(x.id));
-  const right = pick(fresh.length ? fresh : pool, rnd);
+  const right = pick(freshest(pool, (x) => x.id, avoid), rnd);
   const others = distinct(right.id, shuffle(pool, rnd).map((x) => x.id), howMany - 1).map((id) => pool.find((x) => x.id === id)!);
   return { right, others };
 }
@@ -52,13 +51,19 @@ export interface FactTask {
   correct: number;
 }
 
+/** Those that were not asked lately; when all of them were, the ones asked longest ago (so that a short list never gives the same one twice in a round). */
+export function freshest<T>(pool: readonly T[], id: (x: T) => string, avoid: readonly string[]): readonly T[] {
+  const fresh = pool.filter((x) => !avoid.includes(id(x)));
+  if (fresh.length) return fresh;
+  return [...pool].sort((a, b) => avoid.indexOf(id(a)) - avoid.indexOf(id(b))).slice(0, Math.max(1, Math.floor(pool.length / 4)));
+}
+
 /** A question about the topic, with four answers of the same kind. */
 export function factTask(tp: Topic, hard: boolean, rnd: Rnd, avoid: readonly string[] = [], l: 'af' | 'en' = lang()): FactTask {
   // at the hardest step two questions in three are hard ones (when the topic has enough of them)
   const difficult = tp.facts.filter((f) => f.hard);
   const pool = !hard ? tp.facts.filter((f) => !f.hard) : difficult.length >= 12 && rnd() < 0.67 ? difficult : tp.facts;
-  const fresh = pool.filter((f) => !avoid.includes(f.q.en));
-  const fact = pick(fresh.length ? fresh : pool, rnd);
+  const fact = pick(freshest(pool, (f) => f.q.en, avoid), rnd);
   const sameSet = tp.facts.filter((f) => f.set === fact.set).map((f) => f.a[l]);
   const wrong = distinct(fact.a[l], shuffle(sameSet, rnd), 3);
   const answers = shuffle([fact.a[l], ...wrong], rnd);
@@ -72,8 +77,7 @@ export function upperTask(tp: Topic, g: 4 | 6, hard: boolean, rnd: Rnd, avoid: r
   const want = rnd() < (hard ? 0.8 : 0.1);
   const kind = mine.filter((u) => Boolean(u.hard) === want);
   const pool = kind.length ? kind : mine;
-  const fresh = pool.filter((u) => !avoid.includes(u.q.en));
-  return pick(fresh.length ? fresh : pool, rnd);
+  return pick(freshest(pool, (u) => u.q.en, avoid), rnd);
 }
 
 const factScreen = (en: string, text: string): Question['show'] => (host) => host.append(h('div', { class: 'know-stage', 'data-fact': en }, questionText(text)));

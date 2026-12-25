@@ -2380,14 +2380,14 @@ export async function zooScreen(): Promise<Screen> {
       if (done(r, 'fire', undefined, () => fire(zoo, s.id))) { close(); selected = null; }
     }, pic('waving-hand'), h('span', {}, t('zooFire')));
     sack.dataset.action = 'fire';
-    panel('zoo-staff-card', s.name ? `${s.name} · ${name(def)}` : name(def), [name(def), def.about[lang()]],
+    panel('zoo-staff-card', s.name ? `${s.name} · ${name(def)}` : name(def), [name(def), def.about[lang()]], h('div', { class: 'zoo-scroll' },
       h('p', { class: 'zoo-fact' }, def.about[lang()]),
       h('p', { class: 'zoo-sub' }, `${t('zooWage')}: ${money(s.wage)}/${t('zooDayShort')}`, zoo.strike ? ` · ${t('zooOnStrike')}` : ''),
       did ? h('p', { class: 'zoo-sub staff-did', 'data-n': did[0] }, `${t('zooStaffInAll')}: ${did[0]} ${t(did[1])}`) : null,
       s.kind === 'ranger' ? h('p', { class: 'zoo-sub staff-did', 'data-n': zoo.extra.b4.patrols }, ui('b4DidRanger', { n: zoo.extra.b4.patrols })) : null,
       traitBlock(s, () => { touched(); staffCard(s.id); }),
       levelBlock(panelCtx, s, b4Hooks),
-      h('div', { class: 'dialog-actions zoo-actions' }, sack));
+      h('div', { class: 'dialog-actions zoo-actions' }, sack)));
   }
 
   const TAG_ABOUT: Partial<Record<string, SayKey>> = {
